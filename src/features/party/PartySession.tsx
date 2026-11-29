@@ -787,6 +787,11 @@ function reasonText(error: ActionNotAllowedError, name: string): string {
     case 'notCompletionZone':
     case 'completionRequirementNotMet':
     case 'mountNotEmpty':
+    case 'notYourTurn':
+    case 'staleTradeRevision':
+    case 'tradeTargetUnavailable':
+    case 'tradeOfferUnavailable':
+    case 'staleTrade':
       return error.message
     case 'notBooster':
       return `${name} não é um booster.`
@@ -1048,6 +1053,11 @@ function vaultReasonText(error: ActionNotAllowedError, name: string): string {
     case 'notCompletionZone':
     case 'completionRequirementNotMet':
     case 'mountNotEmpty':
+    case 'notYourTurn':
+    case 'staleTradeRevision':
+    case 'tradeTargetUnavailable':
+    case 'tradeOfferUnavailable':
+    case 'staleTrade':
       return error.message
     case 'notBooster':
       return `${name} não é um booster.`

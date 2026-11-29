@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.13 · **Data:** 2026-11-27
+> **Versão da spec:** 1.14 · **Data:** 2026-11-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -976,6 +976,35 @@ Base: ROADMAP v1.10 §3, README §§II.4–II.5, FEAT-02 e CONTRATO v1.21 (FEAT-
 
 **Dado** um save solo novo, criado no navegador com API real e MSW desligado, **quando** o jogador cumpre os requisitos publicados, chega à zona de conclusão e vence o chefe final, se houver, **então** a interface mostra o resultado e o prêmio reportados pela API. Com sucessora publicada, a sessão passa à próxima dimensão. Ao fim do conteúdo publicado, a sessão termina e o save aparece como congelado. Após recarga, tela, lista de saves e consulta à API refletem o mesmo desfecho.
 
+### Negociação (FEAT-23)
+
+Base: README §23, CONTRATO v1.24 e ROADMAP v1.14. Campanha com um humano e ajudantes de IA. Reutiliza a rota de ações, os recibos das FEATs 20 e 21 e a retomada de escolhas da FEAT-22.
+
+#### REQ-120 — Disponibilidade e composição da oferta
+
+- **Dado** que o humano está na vez e a projeção oferece `negotiate` com destinatários elegíveis, **quando** abrir **Negociar** nas ações de zona, **então** pode escolher uma IA e montar os dois lados da oferta, inclusive com 0 PA.
+- **Dado** combate, escolha pendente, vez da IA, zona proibitiva ou ausência de alvo elegível, **quando** a projeção for exibida, **então** a ação fica indisponível.
+
+#### REQ-121 — Bens, quantidades e confirmação
+
+- **Dado** um destinatário selecionado, **quando** o humano montar e revisar **Você oferece** e **Você pede**, **então** vê os bens negociáveis projetados com origem, quantidade máxima e estado de cada equipamento indexado, inclusive o padrão.
+- **Dada** a confirmação, **quando** houver ao menos uma transferência, quantidades inteiras válidas e uma entrada por origem, **então** o frontend envia o lote bilateral com a revisão consultada. A edição usa os máximos projetados e a API decide posse e capacidade final.
+
+#### REQ-122 — Resultado da oferta do humano
+
+- **Dada** uma oferta enviada, **quando** a IA aceitar ou recusar, **então** a tela apresenta o `tradeResult` do próprio recibo, atualiza os bens conforme a projeção recebida e preserva os PA.
+- **Dada** uma recusa HTTP, **quando** for `staleTradeRevision`, **então** o frontend atualiza as opções e exige nova conferência antes de reenviar. **Quando** for `tradeOfferUnavailable`, **então** apresenta o membro afetado e a causa.
+
+#### REQ-123 — Oferta da IA ao humano e retomada
+
+- **Dada** uma oferta pendente da IA, **quando** ela chegar por ação, consulta do save ou abertura de sessão, **então** a área de decisão mostra participantes e lotes, sem contagem regressiva, com **Aceitar** e **Recusar** como únicas ações de jogo.
+- **Dada** a resposta do humano, **quando** for bem-sucedida, **então** a tela associa o resultado à oferta resolvida e acompanha a retomada do ator e da rodada gravados, apresentando a próxima escolha quando houver. **Quando** a revalidação do aceite falhar, **então** a oferta continua disponível com o motivo da recusa HTTP.
+
+#### REQ-124 — Histórico e recuperação
+
+- **Dado** um lote automático, **quando** ele contiver `tradeOpened` e `tradeResolved`, **então** a apresentação respeita a ordem e atribui os acontecimentos ao dono da vez, inclusive quando o humano responde.
+- **Dado** um reenvio com a chave e o corpo originais, **quando** a API recuperar o recibo, **então** a apresentação deduplica acontecimentos e resultados e preserva a escolha atual. Saves e recibos legados continuam legíveis quando omitem os campos de negociação.
+
 ## Decisões
 
 - **D-68 — Recrutamento e combate em grupo (FEAT-22, aprovada em 2026-11-27):** inclui evento, missão e chefe final no momento 2. Seleção e confirmação antes do primeiro ciclo, com convite e resposta de IA decididos no backend. Ordem da campanha como desempate padrão, com acordo prévio permitido. Decisões do humano persistem mesmo na vez de uma IA. O servidor resolve a distribuição por Celeridade efetiva no desfecho e entrega uma carta por vez, preservando a ordem gravada. Os detalhes da interface HTTP e da conclusão do chefe final seguem para acordo no contrato.
@@ -1295,6 +1324,25 @@ Consultar estas referências antes de propor a composição da revisão visual. 
 
 **Validação real da T-116.** Usar Chrome com `VITE_USE_MOCKS=false` e a API disponibilizada pelo autor, com classe inicial e dimensão publicada concluível por um personagem. Criar um save novo pela interface, abrir a sessão, movimentar, executar uma ação de zona, encerrar a vez e recarregar para conferir a retomada. Cumprir os requisitos publicados, chegar à zona de conclusão e resolver o chefe final, se houver. Conferir resumo, prêmio, estado persistido e passagem à sucessora ou congelamento. Conferir o outro desfecho em cenário complementar, que pode usar dados preparados. A validação exige o percurso completo e os dois desfechos. Registrar revisões do frontend e do backend, navegador, dimensão, ID do save, evidências HTTP e de tela e resultado por cenário.
 
+### FEAT-23 — Negociação
+
+- [x] **T-117 — Integrar cliente e MSW** (REQ-120 a REQ-124). Tipar intenções, inclusive `cancelTrade`, projeções, resultados, erros e acontecimentos. Preparar fixtures determinísticas de recibos históricos, pausas consecutivas e reenvios.
+- [ ] **T-118 — Compor oferta e apresentar resultado** (REQ-120 a REQ-122). Integrar ação de zona, destinatário, revisão bilateral, confirmação, resultados e recusas.
+- [ ] **T-119 — Responder a convite e retomar a campanha** (REQ-123 e REQ-124). Integrar decisão pendente, histórico e recuperação de recibos e verificar regressões nas FEATs 20–22.
+- [ ] **T-120 — Validar com API real** (REQ-120 a REQ-124). Executar a matriz com MSW desligado. Registrar revisões dos dois lados, saves, evidências HTTP e de tela e resultado por cenário. Marcar a FEAT como validada após a aprovação de todos os cenários aplicáveis.
+
+| Cenário | MSW | API real |
+|---|---|---|
+| Humano → IA com 0 PA | Exercitar aceite e recusa, payload bilateral e resultado em tela. | Conferir 200, resultado explícito, oferta pendente nula, PA preservados, transferência só no aceite e recibo original no reenvio. |
+| Projeção e legado | Exibir equipamentos padrão e modificados, bens da montaria, bloqueios e recibos legados. | Comparar estado dos equipamentos e bens com as origens. Conferir opções nulas e ação ausente nos cinco bloqueios do contrato. Carregar save legado e recuperar recibo histórico. |
+| IA → humano | Aceitar, recusar, recarregar durante a oferta e apresentar nova escolha no recibo da resposta. | Comparar oferta, revisão, ações e prazo nulo entre resposta, GET e nova sessão. Conferir retomada do ator e rodada, nova pausa e igualdade integral dos recibos reenviados. |
+| IA → IA | Exibir abertura e resolução em ordem para aceite e recusa e deduplicar o lote repetido. | Usar dimensão que exige A e B e preparar compra de B que habilita a conclusão. Preparar recusa por perda líquida da convidada conforme o contrato. Conferir desfechos, bens, IDs e ordem no reenvio. |
+| Capacidade bilateral | Aplicar projeção de aceite e mostrar membro e causa nas recusas. | Trocar entre inventários cheios com espaço liberado pelas saídas, preservar refino, encantamentos, reparos e quebra, usar a pasta extra e conferir bolsa no limite. Uma unidade acima deve retornar `purseFull` e preservar todos os bens. |
+| Recusas e revalidação | Exercitar corpo inválido, revisão antiga, motivos de indisponibilidade e oferta aberta após falha no aceite. | Conferir 400 e precedência dos 409, com membro e causa quando aplicáveis. Alterar posse ou capacidade em estado controlado e comparar oferta, bens, PA, revisão e RNG após o aceite rejeitado. |
+| Concorrência e cancelamento | Simular avanço pendente, recuperação, conflito de chave, oferta superada e cancelamento pelo convidado. | Enviar duas chaves e interromper após o consumo em cenário controlado. Conferir avanço pendente, recuperação pela chave original ou sessão, consumo único, oferta superada após conclusão e conflito com corpo diferente na chave vencedora. Cancelar como convidado deve produzir `choicePending` com ID corrente e `staleTrade` com ID superado. O cancelamento autorizado é cenário de domínio do backend. |
+
+A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. A interrupção após consumo e a alteração de posse ou capacidade durante a pausa dependem de cenários controlados no backend. O MSW cobre a reação da interface enquanto esses cenários são preparados.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -1412,3 +1460,4 @@ Consultar estas referências antes de propor a composição da revisão visual. 
 | 1.11 | 2026-11-27 | FEAT-21 aprovada no FE. D-67, REQ-107 a REQ-109 e T-105 a T-108. T-105 aguarda o acordo do CONTRATO v1.11. |
 | 1.12 | 2026-11-27 | FEAT-22 aprovada no FE. D-68, REQ-110 a REQ-114 e T-109 a T-112. T-109 aguarda o acordo do CONTRATO v1.16. |
 | 1.13 | 2026-11-27 | Planejamento da FEAT-30 aprovado no FE. REQ-115 a REQ-119 e T-113 a T-116, com roteiro de validação solo pela API real. |
+| 1.14 | 2026-11-29 | Planejamento da FEAT-23 aprovado no FE. REQ-120 a REQ-124, T-117 a T-120 e matriz de validação com MSW e API real, com base no CONTRATO v1.24 e no ROADMAP v1.14. |

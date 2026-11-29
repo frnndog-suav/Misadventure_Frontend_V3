@@ -11,6 +11,15 @@ import {
   type QuestAction,
 } from './quests'
 import { z } from 'zod'
+import {
+  pendingTradeSchema,
+  tradeActionTypes,
+  tradeOptionsSchema,
+  tradeReferenceSchema,
+  tradeResolutionSchema,
+  tradeUnavailableCauseSchema,
+  type TradeAction,
+} from './trade'
 import { playerMarketFields, type VisitMarketAction } from './market'
 import {
   equipmentStateSchema,
@@ -120,6 +129,7 @@ export const partyActionTypeSchema = z.enum([
   'saveRespawnPoint',
   ...randomEventActionTypes,
   ...combatActionTypes,
+  ...tradeActionTypes,
   'completeDimension',
   'endTurn',
 ])
@@ -317,6 +327,9 @@ export type DimensionCompletionResult = z.infer<
 >
 
 export const partySchema = z.object({
+  availableActions: z.array(partyActionTypeSchema).optional(),
+  tradeOptions: tradeOptionsSchema.nullable().optional(),
+  pendingTrade: pendingTradeSchema.nullable().optional(),
   revision: z.int().positive().optional(),
   lastDimensionCompletion: dimensionCompletionResultSchema
     .nullable()
@@ -399,6 +412,14 @@ const domainEventSchema = z.discriminatedUnion('type', [
     }),
   }),
   domainEvent.extend({
+    type: z.literal('tradeOpened'),
+    payload: tradeReferenceSchema,
+  }),
+  domainEvent.extend({
+    type: z.literal('tradeResolved'),
+    payload: tradeResolutionSchema,
+  }),
+  domainEvent.extend({
     type: z.literal('combatUpdated'),
     payload: z.object({
       update: combatUpdateSchema,
@@ -425,6 +446,7 @@ export type PartySessionResponse = z.infer<typeof partySessionResponseSchema>
 export const partyActionResponseSchema = partySchema
   .extend({
     revision: z.int().nonnegative().optional(),
+    tradeResult: tradeResolutionSchema.optional(),
     combatUpdates: z.array(combatUpdateSchema).optional(),
     domainEvents,
   })
@@ -653,6 +675,7 @@ export function useStartSession(
 /** Intenção de jogo (CONTRATO §1.6); as FEATs seguintes acrescentam variantes. */
 export type PartyAction =
   | QuestAction
+  | TradeAction
   | MoveAction
   | { type: 'saveRespawnPoint' }
   | CompleteDimensionAction
@@ -756,7 +779,7 @@ export interface ScavengeAction {
   cardId: string
 }
 
-export const actionNotAllowedDetailsSchema = z.object({
+const actionNotAllowedDetails = z.object({
   reason: z.enum([
     'notConnected',
     'noActionPoints',
@@ -867,6 +890,11 @@ export const actionNotAllowedDetailsSchema = z.object({
     'mountAlreadyOwned',
     'mountNotOffered',
     'mountNotEmpty',
+    'notYourTurn',
+    'staleTradeRevision',
+    'tradeTargetUnavailable',
+    'tradeOfferUnavailable',
+    'staleTrade',
   ]),
   questId: z.string().optional(),
   questCardId: z.string().optional(),
@@ -877,7 +905,15 @@ export const actionNotAllowedDetailsSchema = z.object({
   cardId: z.string().optional(),
   /** FEAT-32, FEAT-16 e FEAT-17: nos lotes (cofre, mercado, ferreiro), índice da operação recusada (a partir de 0). */
   operationIndex: nonNegativeInt.optional(),
+  memberId: z.string().min(1).optional(),
+  cause: tradeUnavailableCauseSchema.optional(),
 })
+export const actionNotAllowedDetailsSchema = actionNotAllowedDetails.refine(
+  ({ reason, memberId, cause }) =>
+    reason !== 'tradeOfferUnavailable' ||
+    (memberId !== undefined && cause !== undefined),
+  { path: ['reason'] },
+)
 export type ActionNotAllowedDetails = z.infer<
   typeof actionNotAllowedDetailsSchema
 >
@@ -888,6 +924,8 @@ export class ActionNotAllowedError extends ApiError {
   readonly cardId: string | undefined
   readonly operationIndex: number | undefined
   readonly checks: ActionNotAllowedDetails['checks']
+  readonly memberId: ActionNotAllowedDetails['memberId']
+  readonly cause: ActionNotAllowedDetails['cause']
 
   constructor(message: string, details: ActionNotAllowedDetails) {
     super('ACTION_NOT_ALLOWED', message, details)
@@ -896,10 +934,12 @@ export class ActionNotAllowedError extends ApiError {
     this.cardId = details.cardId
     this.operationIndex = details.operationIndex
     this.checks = details.checks
+    this.memberId = details.memberId
+    this.cause = details.cause
   }
 }
 
-async function takePartyAction(
+export async function takePartyAction(
   partyId: string,
   { idempotencyKey, ...action }: PartyActionRequest,
 ): Promise<PartyActionResponse> {

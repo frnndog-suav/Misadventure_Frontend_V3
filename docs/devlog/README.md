@@ -190,3 +190,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 151 | T-112 | [Validação integrada parcial da FEAT-22](151-t-112-validacao-parcial-feat-22.md) | concluída |
 | 152 | FEAT-30 | [Entrega visual da campanha solo](152-feat-30-entrega-visual-solo.md) | T-116 concluída com API real |
 | 153 | FEAT-30 | [Referências para a revisão visual com IA](153-feat-30-referencias-visuais-ia.md) | referências registradas |
+| 154 | FEAT-23 | [Planejamento aprovado da negociação](154-feat-23-planejamento.md) | concluída |
+| 155 | T-117 | [Cliente HTTP e fixtures MSW da FEAT-23](155-t-117-cliente-msw-feat-23.md) | concluída com MSW |

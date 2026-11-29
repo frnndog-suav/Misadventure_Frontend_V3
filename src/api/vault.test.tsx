@@ -301,6 +301,9 @@ describe('REQ-50: PlayerState com o cofre e o Vasculhar', () => {
       'combatAttack',
       'endCombatTurn',
       'resolveTriggeredEffect',
+      'negotiate',
+      'respondToTrade',
+      'cancelTrade',
       'completeDimension',
       'endTurn',
     ])

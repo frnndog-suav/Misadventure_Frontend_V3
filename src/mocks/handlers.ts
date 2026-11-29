@@ -1,3 +1,4 @@
+import { tradeAction, tradeParty, tradeSession } from './tradeFixtures'
 import {
   helperPresentation,
   helperPresentationId,
@@ -305,6 +306,12 @@ async function partyActionScenario(
 ): Promise<Response> {
   const body: unknown = await request.json().catch(() => undefined)
   const type = field(body, 'type')
+  const trade = tradeAction(
+    partyId,
+    body,
+    request.headers.get('Idempotency-Key'),
+  )
+  if (trade) return trade
   const groupCombat = groupCombatAction(
     partyId,
     body,
@@ -1063,7 +1070,8 @@ function knownParty(
   partyId: unknown,
   ok: () => Response | Promise<Response>,
 ): Response | Promise<Response> {
-  return groupCombatParty(partyId) !== undefined ||
+  return tradeParty(partyId) !== undefined ||
+    groupCombatParty(partyId) !== undefined ||
     completionParty(partyId) !== undefined ||
     questParty(partyId) !== undefined ||
     mountParty(partyId) !== undefined ||
@@ -1641,7 +1649,8 @@ export const handlers: RequestHandler[] = [
   http.get('*/parties/:partyId', ({ params }) =>
     knownParty(params.partyId, () =>
       HttpResponse.json(
-        groupCombatParty(params.partyId) ??
+        tradeParty(params.partyId) ??
+          groupCombatParty(params.partyId) ??
           completionParty(params.partyId) ??
           questParty(params.partyId) ??
           mountParty(params.partyId) ??
@@ -1666,7 +1675,12 @@ export const handlers: RequestHandler[] = [
       ),
     ),
   ),
-  http.post('*/parties/:partyId/session', ({ params }) => {
+  http.post('*/parties/:partyId/session', ({ params, request }) => {
+    const trade = tradeSession(
+      params.partyId,
+      request.headers.get('Idempotency-Key'),
+    )
+    if (trade) return trade
     if (params.partyId === helperPresentationId) {
       const { party, domainEvents } = helperPresentation(1)
       return HttpResponse.json({ ...party, domainEvents })
