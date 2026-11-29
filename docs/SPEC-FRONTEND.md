@@ -1327,7 +1327,7 @@ Consultar estas referências antes de propor a composição da revisão visual. 
 ### FEAT-23 — Negociação
 
 - [x] **T-117 — Integrar cliente e MSW** (REQ-120 a REQ-124). Tipar intenções, inclusive `cancelTrade`, projeções, resultados, erros e acontecimentos. Preparar fixtures determinísticas de recibos históricos, pausas consecutivas e reenvios.
-- [ ] **T-118 — Compor oferta e apresentar resultado** (REQ-120 a REQ-122). Integrar ação de zona, destinatário, revisão bilateral, confirmação, resultados e recusas.
+- [x] **T-118 — Compor oferta e apresentar resultado** (REQ-120 a REQ-122). Integrar ação de zona, destinatário, revisão bilateral, confirmação, resultados e recusas.
 - [ ] **T-119 — Responder a convite e retomar a campanha** (REQ-123 e REQ-124). Integrar decisão pendente, histórico e recuperação de recibos e verificar regressões nas FEATs 20–22.
 - [ ] **T-120 — Validar com API real** (REQ-120 a REQ-124). Executar a matriz com MSW desligado. Registrar revisões dos dois lados, saves, evidências HTTP e de tela e resultado por cenário. Marcar a FEAT como validada após a aprovação de todos os cenários aplicáveis.
 

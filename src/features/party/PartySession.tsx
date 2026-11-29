@@ -47,6 +47,7 @@ import { categoryCatalog } from '../../ui/categories'
 import { formatSavedAt } from '../../ui/formatSavedAt'
 import { Term } from '../../ui/Term'
 import { PartyMap } from './PartyMap'
+import { TradeOffer, type NegotiateAction } from './TradeOffer'
 import { HelperPresentation } from './HelperPresentation'
 import { EffectsPanel, type ActivateEffect } from './EffectsPanel'
 import { nameOf } from './cardNames'
@@ -165,6 +166,10 @@ function cardIdsOf(party: Party): string[] {
     party.dimension.dimensionCardId,
     party.dimension.startingCityZoneId,
     ...party.dimension.map.zones.map(({ zoneId }) => zoneId),
+    ...[
+      party.tradeOptions?.initiator,
+      ...(party.tradeOptions?.targets ?? []),
+    ].flatMap((side) => side?.items.map(({ cardId }) => cardId) ?? []),
     ...eventReceiptCardIds(party.randomEventEncounter?.payments ?? []),
     ...(party.lastDimensionCompletion?.members.flatMap(({ cards }) =>
       cards.map(({ cardId }) => cardId),
@@ -1650,6 +1655,7 @@ function TurnState({
   marketing,
   smithing,
   pending,
+  tradeControl,
 }: {
   party: Party
   cards: Cards
@@ -1667,6 +1673,7 @@ function TurnState({
   marketing: boolean
   smithing: BlacksmithSource | null
   pending: boolean
+  tradeControl: ReactNode
 }) {
   const { round, memberId, actionPoints } = party.turn
   const current = party.members.find((m) => m.id === memberId)
@@ -1786,6 +1793,7 @@ function TurnState({
             Concluir dimensão (1 PA)
           </button>
         )}
+        {tradeControl}
         {host?.player.availableActions.includes('endTurn') && (
           <button
             className="campaign-primary"
@@ -1934,11 +1942,15 @@ function PreparedMatch({
   setSmithing,
   moving,
   quests,
+  tradeControl,
+  tradeEditor,
 }: {
   party: Party
   classes: ClassDefinition[]
   cards: Cards
   quests: ReactNode
+  tradeControl: ReactNode
+  tradeEditor: ReactNode
   onMove: (zoneId: string, viaZoneId?: string) => void
   onEndTurn: () => void
   onCompleteDimension: () => void
@@ -2012,8 +2024,10 @@ function PreparedMatch({
           marketing={marketing}
           smithing={smithing}
           pending={moving}
+          tradeControl={tradeControl}
         />
       )}
+      {tradeEditor}
       <div className={party.combat ? undefined : 'campaign-exploration'}>
         {!party.combat && (
           <PartyMap
@@ -2377,8 +2391,25 @@ function PartySessionView({ partyId }: { partyId: string }) {
       event.type === 'combatUpdated' ? [event.payload.combatUpdateIndex] : [],
     ),
   )
+  const [tradeOpen, setTradeOpen] = useState(false)
+  const [tradeRefresh, setTradeRefresh] = useState<
+    'loading' | 'failed' | 'updated'
+  >()
+  const [tradeDraftVersion, setTradeDraftVersion] = useState(0)
+  const tradeOptions =
+    party?.availableActions?.includes('negotiate') &&
+    !party.combat &&
+    !party.pendingTrade &&
+    party.turn.memberId === host?.id &&
+    party.tradeOptions?.initiator.memberId === host?.id &&
+    party.tradeOptions?.targets.length &&
+    party.revision !== undefined
+      ? party.tradeOptions
+      : null
+
   const sessionBlocked =
     presenting ||
+    tradeRefresh === 'loading' ||
     busy ||
     unresolvedAction ||
     advancePending ||
@@ -2433,6 +2464,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
       inFlight.current
     )
       return
+    if (intent.type !== 'negotiate') setTradeRefresh(undefined)
     if (!hasHelpers) {
       action.mutate(intent, handlers)
       return
@@ -2445,6 +2477,45 @@ function PartySessionView({ partyId }: { partyId: string }) {
     setPendingRequest(request)
     storePendingAction(storageKey, request)
     sendPending(request, false)
+  }
+
+  async function refreshTrade(): Promise<void> {
+    setTradeRefresh('loading')
+    try {
+      const fetched = await getParty(partyId)
+      const current = latestParty.current
+      const snapshot =
+        current && (current.revision ?? -1) > (fetched.revision ?? -1)
+          ? current
+          : fetched
+      latestParty.current = snapshot
+      setConfirmed({ party: snapshot })
+      if (
+        !snapshot.tradeOptions?.targets.length ||
+        !snapshot.availableActions?.includes('negotiate')
+      )
+        setTradeOpen(false)
+      setTradeDraftVersion((version) => version + 1)
+      action.reset()
+      setTradeRefresh('updated')
+    } catch {
+      setTradeRefresh('failed')
+    }
+  }
+
+  function confirmTrade(intent: NegotiateAction): void {
+    setTradeRefresh(undefined)
+    sendAction(intent, {
+      onSuccess: () => setTradeOpen(false),
+      onError: (error) => {
+        if (
+          error instanceof ActionNotAllowedError &&
+          error.reason === 'staleTradeRevision'
+        ) {
+          void refreshTrade()
+        }
+      },
+    })
   }
 
   function resumeAdvance(): void {
@@ -2557,6 +2628,13 @@ function PartySessionView({ partyId }: { partyId: string }) {
   )
   const rewardAction = action.variables?.type === 'resolveReward'
 
+  const tradeResult =
+    action.variables?.type === 'negotiate'
+      ? action.data?.tradeResult
+      : undefined
+  const tradeRecipient = party?.members.find(
+    ({ id }) => id === tradeResult?.inviteeMemberId,
+  )
   let status = ''
   if (hasHelpers && start.isPending)
     status = 'Retomando o avanço dos ajudantes…'
@@ -2572,7 +2650,36 @@ function PartySessionView({ partyId }: { partyId: string }) {
   else if (unresolvedAction && action.isError) status = errorText(action.error)
   else if (unresolvedAction) status = 'Aguardando a confirmação da ação.'
   else if (end.isError) status = errorText(end.error)
+  else if (tradeRefresh === 'loading')
+    status = 'Atualizando as opções de negociação…'
+  else if (tradeRefresh === 'failed')
+    status = 'Não foi possível atualizar as opções de negociação.'
+  else if (tradeRefresh === 'updated')
+    status = 'Confira as opções atualizadas antes de confirmar uma nova oferta.'
   else if (
+    action.variables?.type === 'negotiate' &&
+    action.error instanceof ActionNotAllowedError &&
+    action.error.reason === 'tradeOfferUnavailable' &&
+    action.error.cause &&
+    action.error.memberId
+  ) {
+    const { memberId, cause } = action.error
+    const member = party?.members.find(({ id }) => id === memberId)
+    const causes = {
+      assetUnavailable: 'o bem oferecido não está disponível',
+      inventoryFull: 'falta espaço no inventário',
+      tcgFolderFull: 'falta espaço na pasta de TCG',
+      purseFull: 'a bolsa não comporta o ouro',
+    }
+    status = `${member?.characterName ?? memberId}: ${causes[cause]}.`
+  } else if (
+    tradeResult?.outcome === 'accepted' ||
+    tradeResult?.outcome === 'declined'
+  ) {
+    const result =
+      tradeResult.outcome === 'accepted' ? 'Oferta aceita' : 'Oferta recusada'
+    status = `${result} por ${tradeRecipient?.characterName ?? tradeResult.inviteeMemberId}.`
+  } else if (
     action.isError &&
     !adjustFailed &&
     !vaultFailed &&
@@ -2946,6 +3053,49 @@ function PartySessionView({ partyId }: { partyId: string }) {
             setMarketing={setMarketing}
             smithing={smithing}
             setSmithing={setSmithing}
+            tradeControl={
+              tradeOptions && (
+                <button
+                  type="button"
+                  disabled={actionsBlocked || tradeOpen}
+                  onClick={() => {
+                    setTradeRefresh(undefined)
+                    setTradeOpen(true)
+                  }}
+                >
+                  Negociar
+                </button>
+              )
+            }
+            tradeEditor={
+              tradeRefresh === 'failed' ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void refreshTrade()}
+                >
+                  Atualizar opções de negociação
+                </button>
+              ) : (
+                tradeOptions &&
+                tradeOpen &&
+                party.revision !== undefined && (
+                  <TradeOffer
+                    revision={party.revision}
+                    draftVersion={tradeDraftVersion}
+                    options={tradeOptions}
+                    members={party.members}
+                    cards={cards.cards}
+                    pending={actionsBlocked}
+                    onConfirm={confirmTrade}
+                    onClose={() => {
+                      setTradeOpen(false)
+                      setTradeRefresh(undefined)
+                    }}
+                  />
+                )
+              )
+            }
             moving={actionsBlocked}
           />
           {delivery && (

@@ -1,0 +1,262 @@
+import { useId, useState } from 'react'
+import type { Card } from '../../api/catalog'
+import type { PartyMember } from '../../api/parties'
+import {
+  tradeActionSchema,
+  type TradeAction,
+  type TradeItemView,
+  type TradeOptions,
+  type TradeSideView,
+} from '../../api/trade'
+import { nameOf } from './cardNames'
+import { equipmentStateSuffix } from './equipmentState'
+
+export type NegotiateAction = Extract<TradeAction, { type: 'negotiate' }>
+
+const spaces: Record<TradeItemView['space'], string> = {
+  inventory: 'Inventário',
+  mountInventory: 'Inventário da montaria',
+  tcgFolder: 'Pasta de TCG',
+  mountTcgFolder: 'Pasta de TCG da montaria',
+  completionItems: 'Itens de conclusão',
+}
+
+function origin(item: TradeItemView) {
+  return JSON.stringify([
+    item.space,
+    'slotIndex' in item ? item.slotIndex : item.cardId,
+  ])
+}
+
+function itemLabel(item: TradeItemView, cards: ReadonlyMap<string, Card>) {
+  const slot = 'slotIndex' in item ? ` · posição ${item.slotIndex + 1}` : ''
+  const state = 'equipmentState' in item ? item.equipmentState : undefined
+  const detail = equipmentStateSuffix(state)
+  const equipment =
+    state &&
+    (detail
+      ? ` · ${detail.replace(/^, /, '').replace(/^ \+/, 'refino +')}`
+      : ' · estado padrão')
+  return `${nameOf(cards, item.cardId, item.cardId)} · ${spaces[item.space]}${slot}${equipment ?? ''}`
+}
+
+type Amounts = Record<string, string>
+
+function toSide(side: TradeSideView, amounts: Amounts) {
+  const gold = Number(amounts.gold ?? 0)
+  if (gold > side.gold) return
+  const items = []
+  for (const item of side.items) {
+    const copies = Number(amounts[origin(item)] ?? 0)
+    if (copies === 0) continue
+    if (copies > item.copies) return
+    const { space, cardId } = item
+    items.push(
+      'slotIndex' in item
+        ? { space, cardId, slotIndex: item.slotIndex, copies }
+        : { space, cardId, copies },
+    )
+  }
+  return { gold, items }
+}
+
+function TradeSideFields({
+  label,
+  side,
+  amounts,
+  onChange,
+  cards,
+  reviewing,
+}: {
+  label: string
+  side: TradeSideView
+  amounts: Amounts
+  onChange: (amounts: Amounts) => void
+  cards: ReadonlyMap<string, Card>
+  reviewing: boolean
+}) {
+  const fields = [
+    { key: 'gold', label: 'Ouro', max: side.gold },
+    ...side.items.map((item) => ({
+      key: origin(item),
+      label: itemLabel(item, cards),
+      max: item.copies,
+    })),
+  ]
+  const selected = fields.filter(({ key }) => Number(amounts[key]) > 0)
+  return (
+    <fieldset>
+      <legend>{label}</legend>
+      {reviewing ? (
+        selected.length > 0 ? (
+          <ul>
+            {selected.map(({ key, label }) => (
+              <li key={key}>
+                {amounts[key]} × {label}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>Nenhuma transferência.</p>
+        )
+      ) : (
+        fields.map(({ key, label, max }) => (
+          <p key={key}>
+            <label>
+              <span>
+                {label} (máximo {max})
+              </span>{' '}
+              <input
+                type="number"
+                min={0}
+                max={max}
+                step={1}
+                value={amounts[key] ?? '0'}
+                onChange={(event) =>
+                  onChange({
+                    ...amounts,
+                    [key]: event.target.validity.badInput
+                      ? 'NaN'
+                      : event.target.value,
+                  })
+                }
+              />
+            </label>
+          </p>
+        ))
+      )}
+    </fieldset>
+  )
+}
+
+function TradeDraft({
+  revision,
+  initiator,
+  target,
+  cards,
+  pending,
+  onConfirm,
+}: {
+  revision: number
+  initiator: TradeSideView
+  target: TradeOptions['targets'][number]
+  cards: ReadonlyMap<string, Card>
+  pending: boolean
+  onConfirm: (action: NegotiateAction) => void
+}) {
+  const [offered, setOffered] = useState<Amounts>({})
+  const [requested, setRequested] = useState<Amounts>({})
+  const [reviewing, setReviewing] = useState(false)
+  const draft = tradeActionSchema.safeParse({
+    type: 'negotiate',
+    inviteeMemberId: target.memberId,
+    expectedRevision: revision,
+    offered: toSide(initiator, offered),
+    requested: toSide(target, requested),
+  })
+  const intent = draft.data?.type === 'negotiate' ? draft.data : undefined
+  return (
+    <fieldset disabled={pending}>
+      {reviewing && <h3>Revisão da oferta</h3>}
+      <TradeSideFields
+        label="Você oferece"
+        side={initiator}
+        amounts={offered}
+        onChange={setOffered}
+        cards={cards}
+        reviewing={reviewing}
+      />
+      <TradeSideFields
+        label="Você pede"
+        side={target}
+        amounts={requested}
+        onChange={setRequested}
+        cards={cards}
+        reviewing={reviewing}
+      />
+      <div className="campaign-controls">
+        {reviewing ? (
+          <>
+            <button type="button" onClick={() => setReviewing(false)}>
+              Editar oferta
+            </button>
+            <button
+              type="button"
+              disabled={!intent}
+              onClick={() => intent && onConfirm(intent)}
+            >
+              Confirmar oferta
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            disabled={!intent}
+            onClick={() => setReviewing(true)}
+          >
+            Revisar oferta
+          </button>
+        )}
+      </div>
+    </fieldset>
+  )
+}
+
+export function TradeOffer({
+  revision,
+  options,
+  draftVersion,
+  members,
+  cards,
+  pending,
+  onConfirm,
+  onClose,
+}: {
+  revision: number
+  draftVersion: number
+  options: TradeOptions
+  members: PartyMember[]
+  cards: ReadonlyMap<string, Card>
+  pending: boolean
+  onConfirm: (action: NegotiateAction) => void
+  onClose: () => void
+}) {
+  const titleId = useId()
+  const [recipient, setRecipient] = useState('')
+  const target = options.targets.find(({ memberId }) => memberId === recipient)
+  return (
+    <section className="campaign-panel" aria-labelledby={titleId}>
+      <h3 id={titleId}>Negociação</h3>
+      <label>
+        Destinatário{' '}
+        <select
+          disabled={pending}
+          value={target?.memberId ?? ''}
+          onChange={(event) => setRecipient(event.target.value)}
+        >
+          <option value="">Selecione</option>
+          {options.targets.map(({ memberId }) => (
+            <option key={memberId} value={memberId}>
+              {members.find(({ id }) => id === memberId)?.characterName ??
+                memberId}
+            </option>
+          ))}
+        </select>
+      </label>
+      {target && (
+        <TradeDraft
+          key={JSON.stringify([revision, draftVersion, recipient])}
+          revision={revision}
+          initiator={options.initiator}
+          target={target}
+          cards={cards}
+          pending={pending}
+          onConfirm={onConfirm}
+        />
+      )}
+      <button type="button" disabled={pending} onClick={onClose}>
+        Fechar negociação
+      </button>
+    </section>
+  )
+}

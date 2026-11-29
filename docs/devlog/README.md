@@ -192,3 +192,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 153 | FEAT-30 | [Referências para a revisão visual com IA](153-feat-30-referencias-visuais-ia.md) | referências registradas |
 | 154 | FEAT-23 | [Planejamento aprovado da negociação](154-feat-23-planejamento.md) | concluída |
 | 155 | T-117 | [Cliente HTTP e fixtures MSW da FEAT-23](155-t-117-cliente-msw-feat-23.md) | concluída com MSW |
+| 156 | T-118 | [Oferta do humano na FEAT-23](156-t-118-oferta-humana-feat-23.md) | concluída com MSW |
