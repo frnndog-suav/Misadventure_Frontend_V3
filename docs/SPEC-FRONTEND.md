@@ -1280,6 +1280,19 @@ A T-53 fecha o lado FE da FEAT-32 com MSW; depois, `/retorno-backend` contra o b
 - [x] **T-115 — Dar acabamento aos estados e desfechos** (REQ-117 a REQ-119). Aplicar a direção visual a encontros, combate, recompensas e conclusão. Integrar artes, ícones e transições, incluindo booster e forja. Verificar recusa de ação, arte ausente e movimento reduzido.
 - [x] **T-116 — Validar e entregar a revisão solo** (REQ-115 a REQ-119). Executar as verificações de frontend com MSW e o roteiro abaixo com API real. Entregar a revisão identificada e o roteiro reproduzível ao autor.
 
+#### Direção visual para a revisão com ajudantes de IA (Momento 2)
+
+Os protótipos do autor orientam apenas a composição e a perspectiva. As cores, as artes e o estilo visual das imagens ficam fora da referência. A posição dos elementos pode ser ajustada durante a implementação.
+
+- [Exploração](visual-references/feat-30/vision_in_game_1.png) e [evento ou combate](visual-references/feat-30/facing_event.png). Mapa no centro da exploração, evento ou inimigo em destaque no encontro e mão na borda inferior, próxima ao jogador.
+- [Perspectiva da mesa 1](visual-references/feat-30/example_of_user_pov_1.png) e [perspectiva da mesa 2](visual-references/feat-30/example_of_user_pov_2.png). Mostrar a mesa do lado do jogador, em ângulo que faça as cartas parecerem deitadas sobre a superfície.
+- A mão fica em leque. Ao passar o mouse sobre uma carta, ela aumenta.
+- O clique direito em qualquer carta abre um modal sobre a mesa com a imagem ampliada e as informações da carta. O conteúdo e a organização do modal serão refinados com o autor.
+- Fora de batalha, o inventário começa recolhido. Um botão abre um painel lateral à direita por padrão. O lado de abertura deverá ser ajustável nas configurações.
+- Mostrar contadores discretos junto ao deck do jogador e à pilha de descarte de atributos, com o número de cartas restantes no deck e o número de cartas no descarte.
+
+Consultar estas referências antes de propor a composição da revisão visual. Ajustar a composição dentro dessas diretrizes e consultar o autor durante a implementação de cada elemento quando houver dúvida sobre sua preferência.
+
 **Validação real da T-116.** Usar Chrome com `VITE_USE_MOCKS=false` e a API disponibilizada pelo autor, com classe inicial e dimensão publicada concluível por um personagem. Criar um save novo pela interface, abrir a sessão, movimentar, executar uma ação de zona, encerrar a vez e recarregar para conferir a retomada. Cumprir os requisitos publicados, chegar à zona de conclusão e resolver o chefe final, se houver. Conferir resumo, prêmio, estado persistido e passagem à sucessora ou congelamento. Conferir o outro desfecho em cenário complementar, que pode usar dados preparados. A validação exige o percurso completo e os dois desfechos. Registrar revisões do frontend e do backend, navegador, dimensão, ID do save, evidências HTTP e de tela e resultado por cenário.
 
 ## 8. Histórico

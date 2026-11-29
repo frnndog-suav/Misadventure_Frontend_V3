@@ -189,3 +189,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 150 | T-111 | [Combate e recompensas em grupo na FEAT-22](150-t-111-combate-e-recompensas-feat-22.md) | concluída com MSW |
 | 151 | T-112 | [Validação integrada parcial da FEAT-22](151-t-112-validacao-parcial-feat-22.md) | concluída |
 | 152 | FEAT-30 | [Entrega visual da campanha solo](152-feat-30-entrega-visual-solo.md) | T-116 concluída com API real |
+| 153 | FEAT-30 | [Referências para a revisão visual com IA](153-feat-30-referencias-visuais-ia.md) | referências registradas |
