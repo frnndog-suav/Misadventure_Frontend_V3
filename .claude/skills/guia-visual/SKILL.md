@@ -81,7 +81,7 @@ description: Guia visual do Misadventures (referência, não fluxo) - direção 
 
 ## 8. FEAT-30 — Acabamento visual (pendente)
 
-**Até a FEAT-30, nenhuma tarefa faz passada de layout** (decisão do autor, 2026-11-15; ROADMAP v0.22). As telas usam só os tokens e a estrutura semântica; layout, componentes e tratamento PSX ficam para a FEAT-30, que vem depois de todas as FEATs funcionais e antes da FEAT-29. Os itens "a definir" deste guia são resolvidos nela. Fluxo: `/mudar-spec` para planejar a FEAT-30, depois uma `/visual` por tela.
+**Até a FEAT-30, nenhuma tarefa faz passada de layout** (decisão do autor, 2026-11-15; ROADMAP v0.22). As telas usam só os tokens e a estrutura semântica; layout, componentes e tratamento PSX ficam para a FEAT-30, que vem depois de todas as FEATs funcionais. A revisão visual dos fluxos com IA (spec REQ-128 a REQ-136) segue o mesmo guia. Os itens "a definir" deste guia são resolvidos nela. Fluxo: `/mudar-spec` para planejar a FEAT-30, depois uma `/visual` por tela.
 
 **Diretrizes pesquisadas (2026-11-15), a transformar em regras deste guia:**
 

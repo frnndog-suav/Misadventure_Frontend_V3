@@ -1,12 +1,12 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.18 · **Data:** 2026-11-30
+> **Versão da spec:** 1.19 · **Data:** 2026-11-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
 ## 1. Visão
 
-**O quê:** o cliente do Misadventures, um TCG/RPG cooperativo jogado em vezes alternadas (README 1). Primeiro roda na web; depois vira executável de PC com Tauri, sempre ligado a um servidor remoto (README II.2, decisão F28).
+**O quê:** o cliente do Misadventures, um TCG/RPG cooperativo jogado em vezes alternadas (README 1). Roda na web, no navegador de PC, ligado a um servidor remoto. O executável Tauri (README II.2, decisão F28) está adiado por decisão do autor (D-72).
 
 **Papel do frontend:** mostrar o estado da partida que o backend envia, com destaque para os termos do jogo, cartas legíveis e animações simples no estilo PSX, e enviar as intenções do jogador. O backend é autoritativo desde o início (README II.1).
 
@@ -51,7 +51,7 @@ Em [`CONTRATO.md`](CONTRATO.md) §2, porque os identificadores são compartilhad
 | React Router DOM ^7.18 | instalada (T-03) | rotas |
 | MSW ^3.0 (com o plugin `msw/vite`, D-15) | instalada (T-03) | mocks de rede no dev e nos testes |
 | Zod ^4.6 | instalada (T-03, D-14) | validação dos dados recebidos em `src/api/` |
-| Tauri | autorizada (README II.2), FEAT-29 | executável de PC |
+| Tauri | **adiada** (D-72): não instalar nem preparar até o autor retomar a FEAT-29 | executável de PC |
 
 Qualquer outra **só com autorização**.
 
@@ -955,7 +955,7 @@ Base: README §§3.2, 11.3, 19.1, 19.5, 20.2, 21.1 e II.7, D-68 e CONTRATO FEAT-
 
 ### Acabamento visual da campanha solo (FEAT-30)
 
-Base: ROADMAP v1.10 §3, README §§II.4–II.5, FEAT-02 e CONTRATO v1.21 (FEAT-05 e FEAT-19). Escopo: campanha de um personagem no navegador de PC, com tratamento PSX 2D, artes e ícones do autor e animações simples. Aplicam-se as regras e o contrato existentes. A revisão dos fluxos com ajudantes de IA e o executável Tauri pertencem ao Momento 2.
+Base: ROADMAP v1.10 §3, README §§II.4–II.5, FEAT-02 e CONTRATO v1.21 (FEAT-05 e FEAT-19). Escopo: campanha de um personagem no navegador de PC, com tratamento PSX 2D, artes e ícones do autor e animações simples. Aplicam-se as regras e o contrato existentes. A revisão dos fluxos com ajudantes de IA pertence ao Momento 2; o executável Tauri está adiado (D-72).
 
 #### REQ-115 — Criar e retomar
 
@@ -1028,6 +1028,46 @@ Alinha o REQ-06.
 - **Dado** `meanRoundsToComplete: null` ou `value: null`, **então** mostra "Nenhuma execução concluída" no lugar do número.
 - **Então** a tabela de execuções lista, em ordem de `index`, a semente, "Concluiu" (Sim/Não), rodadas, nocautes e nocautes por 100 rodadas, como vêm.
 - **Dado** um novo relatório, **então** substitui o anterior. O relatório não é gravado (não aparece em grupos) e some ao sair do `/lab`.
+
+### Revisão visual com ajudantes de IA (Momento 2)
+
+Base: ROADMAP v1.22 §3 (Momento 2 e pausa obrigatória), README §§II.1, II.4, II.5, FEAT-30 (REQ-115 a REQ-119) e a "Direção visual para a revisão com ajudantes de IA" das tarefas da FEAT-30. Contrato sem mudança (CONTRATO v1.33): contadores, ordem, acontecimentos, participantes e relatórios já vêm prontos. Mesmo padrão da FEAT-30: 1280×720 e 2560×1440 sem rolagem horizontal, teclado com foco visível, carregamento, sucesso e recusa distintos, recusa preservando o último estado confirmado, arte ausente legível e movimento reduzido. Só aparência e composição: textos e comportamentos dos REQ-102 a REQ-127 se mantêm.
+
+#### REQ-128 — Mesa da exploração e do encontro
+
+**Dado** a tela do grupo em exploração, **então** o mapa ocupa o centro, a mesa do lado do jogador aparece em perspectiva com as cartas deitadas sobre a superfície e a mão fica em leque na borda inferior. **Dado** um evento ou combate, **então** o evento ou os inimigos ficam em destaque no centro e a mão continua na borda inferior. **Quando** o ponteiro ou o foco do teclado chega a uma carta da mão, **então** ela aumenta sem esconder os controles das ações. Junto ao deck de atributos e à pilha de descarte aparecem contadores discretos com `attributeDeckCount` e `attributeDiscardPileCount` como vêm, com nomes acessíveis "Deck: {n} cartas" e "Descarte: {n} cartas".
+
+#### REQ-129 — Detalhe da carta
+
+**Quando** o jogador clica com o botão direito em qualquer carta da mesa, da mão, do inventário ou de um painel, ou usa a tecla de menu de contexto (ou Shift+F10) com a carta em foco, **então** abre um modal sobre a mesa com a imagem ampliada e as informações que a carta já exibe (nome, categoria, textos prontos). O menu de contexto do navegador não aparece sobre cartas. Esc ou "Fechar" fecha o modal e devolve o foco à carta. Sem arte, o modal fica legível como no REQ-118.
+
+#### REQ-130 — Inventário recolhido e lado do painel
+
+**Dado** a exploração (fora de combate), **então** o inventário começa recolhido e o botão "Inventário" abre um painel lateral, à direita por padrão, com os controles atuais (REQ-44, REQ-45). **Dado** um combate, **então** o painel segue o fluxo atual do combate. **Quando** o jogador escolhe "Inventário à esquerda" ou "Inventário à direita" em "Configurações" (D-71), **então** o painel passa a abrir desse lado, e a escolha vale depois de recarregar e em outros saves no mesmo navegador.
+
+#### REQ-131 — Criação do grupo com IA
+
+**Dado** o novo jogo em 1280×720 ou 2560×1440, **quando** o jogador escolhe classe e quantidade de ajudantes (REQ-102) e confirma, **então** quantidade, limites e erros de campo ficam legíveis e operáveis por teclado, e a tela do grupo mostra membros e ordem (REQ-103) com o humano e cada ajudante distinguíveis por rótulo, não só por cor, e o membro da vez em destaque.
+
+#### REQ-132 — Vezes dos ajudantes
+
+**Dado** um lote de acontecimentos (REQ-107 a REQ-109), **quando** a apresentação roda, **então** cada passo identifica o ajudante e o acontecimento sobre a mesa (movimento no mapa, evento, combate), o controle de pular fica visível e acessível por teclado, e as ações bloqueadas aparecem como indisponíveis. Com movimento reduzido, os passos trocam sem animação e mantêm a ordem. Ao fim, a mesa mostra o estado confirmado.
+
+#### REQ-133 — Recrutamento e combate em grupo
+
+**Dado** recrutamento, decisão humana na vez da IA, combate em grupo ou recompensas (REQ-110 a REQ-114), **então** convite, participantes, combatente da vez, alvos e resultado por participante são distinguíveis na mesa de combate, com os inimigos em destaque (REQ-128), e o progresso de missão ou dimensão aparece no desfecho. Carregamento, sucesso e recusa seguem o REQ-117.
+
+#### REQ-134 — Negociação
+
+**Dado** a composição, a revisão, o convite da IA ou o histórico (REQ-120 a REQ-124), **então** os dois lados da oferta ficam lado a lado, com bens e quantidades identificáveis por carta (com o detalhe do REQ-129), a confirmação é explícita e aceite, recusa e cancelamento têm apresentações distintas. Uma recusa mantém visíveis a oferta e o último estado confirmado.
+
+#### REQ-135 — Métricas no laboratório
+
+**Dado** a seção "Métricas da IA" do `/lab` (REQ-125 a REQ-127) em 1280×720 ou 2560×1440, **então** formulário, resumo, metas e tabela de execuções ficam legíveis sem rolagem horizontal da página (a tabela pode rolar dentro do próprio bloco), "Atingida" e "Não atingida" se distinguem por texto e ícone além da cor, e "Simulando…" e os erros aparecem na área de status sem deslocar o relatório anterior.
+
+#### REQ-136 — Campanha com IA até a conclusão (navegador)
+
+**Dado** um save novo com um humano e ao menos um ajudante, criado no navegador com API real e MSW desligado, **quando** o jogador percorre a campanha (vezes dos ajudantes, recrutamento, combate em grupo, negociação) até a conclusão da dimensão, **então** a interface mostra o resultado e o prêmio reportados pela API, com passagem à sucessora ou save congelado, e após recarga a tela, a lista de saves e a API refletem o mesmo desfecho (como no REQ-119).
 
 ## Decisões
 
@@ -1108,6 +1148,8 @@ Alinha o REQ-06.
 
 - **D-69 — Cliente e MSW da FEAT-24 (T-121):** (1) as quatro chaves novas de `LabConfig` usam `.default()` com os padrões e faixas do contrato, como as das FEATs 16 a 19 (tolera backend anterior à FEAT-24). (2) Até a T-122 elas ficam fora do mapa de rótulos do `LabPage` (o tipo exige rótulo para cada chave numérica); a T-122 tira a exclusão e fixa os textos. (3) O MSW escolhe a fixture pelo pedido, sem validar nem simular (D-29): sem `dimensionCardId` → `required`; `aiCount: 0` → o `AI_SIMULATION_INVALID` do contrato; `fixture.nope` → `CARD_NOT_FOUND`; `seed: 1` → relatório sem conclusão (representa `aiSimulationMaxRounds: 1`); o resto → relatório de 3 execuções. `PATCH` com `aiSimulationMaxRuns: 0` → `outOfRange`. (4) Os números dos relatórios são de exemplo, escritos à mão coerentes com as fórmulas do contrato; os reais chegam na T-123. *(T-121, 2026-11-30.)*
 - **D-70 — Tela da FEAT-24 no `/lab` (T-122):** (1) Rótulos: "Simulação da IA: máximo de execuções", "Simulação da IA: rodadas por execução", "Meta da IA: nocautes por 100 rodadas", "Meta da IA: rodadas até concluir"; aparecem depois do grupo "Prioridades dos ajudantes", no mesmo formulário (Salvar/Restaurar padrões). (2) "Dimensão" é uma seleção com a opção vazia "Escolha" e as Cartas de Dimensão de cada coleção com `cardCounts.dimension > 0` (`GET …/cards?type=dimension`); os três números começam vazios e "Simular" fica desabilitado enquanto algum campo estiver vazio (como o REQ-06); a faixa aparece como "De {mín} a {máx}." para "Ajudantes de IA" (1 a `maxPlayers`) e "Execuções" (1 a `aiSimulationMaxRuns`); "Semente" sem dica, e o `outOfRange` dela usa a faixa do contrato (0 a 2147483647). (3) Motivos: `required` "Preencha este campo.", `notString` "Use um texto.", `notInteger`/`outOfRange` como no REQ-06; `unknownKey` "Campo desconhecido: {campo}." e `invalidBody` "Pedido inválido." abaixo dos campos. A `message` e "Simulando…" ficam na área de status da seção. (4) Números do relatório em pt-BR (vírgula decimal, até 2 casas, só formatação); taxa = `completionRate × 100` + "%"; metas como "{rótulo}: até {target} · medido {value} · Atingida/Não atingida"; tabela "Execuções" com Semente, Concluiu, Rodadas, Nocautes, Nocautes por 100 rodadas. *(T-122, 2026-11-30.)*
+- **D-71 — Preferências locais do cliente:** o lado do painel de inventário (REQ-130) é preferência de apresentação, não estado da partida: fica no `localStorage` do navegador e não vai ao backend. "Configurações" é um botão no cabeçalho da tela do grupo e no menu inicial, que abre um diálogo com o grupo "Inventário" e as opções "Inventário à direita" (padrão) e "Inventário à esquerda". Local e textos confirmados com o autor no início da T-124.
+- **D-72 — Executável Tauri adiado (decisão do autor, 2026-11-30; README B.22, ROADMAP v1.23):** a FEAT-29 sai do Momento 2 e da pausa obrigatória. Nenhuma tarefa instala, configura ou prepara o Tauri (dependência, `src-tauri/`, scripts, ajustes de código para a webview) até o autor decidir retomá-la. A entrega da pausa é a versão jogável no navegador. A decisão F28 (servidor remoto obrigatório) continua valendo para quando a FEAT for retomada.
 
 ## 4. Tarefas
 
@@ -1376,6 +1418,14 @@ A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. 
 - [x] **T-122 — Valores e seção "Métricas da IA" no `/lab`** (REQ-125 a REQ-127). Rótulos das chaves, formulário, estados de envio e erro, resumo, metas e tabela de execuções; e2e em `tests/e2e/lab/`.
 - [x] **T-123 — Validar com API real** (REQ-125 a REQ-127). MSW desligado, conteúdo `fixture` do backend: rodar todos os cenários do CONTRATO FEAT-24, comparar a tela com os corpos HTTP (mesmo pedido → mesmo relatório; `aiSimulationMaxRounds: 1`; erros), conferir que `/parties` não muda, e registrar o tempo de resposta com padrões e limites máximos contra o timeout do cliente. Marcar a FEAT como validada.
 
+### Revisão visual com ajudantes de IA (Momento 2)
+
+- [ ] **T-124 — Compor a mesa e o detalhe da carta** (REQ-128 a REQ-130). Revisar com o autor a composição a partir das referências da FEAT-30; mesa em perspectiva, mão em leque com aumento, contadores, modal de detalhe por clique direito e teclado, inventário recolhido e "Configurações" com o lado do painel (D-71). E2E em `party` e `app` nas duas resoluções.
+- [ ] **T-125 — Acabamento da criação e das vezes da IA** (REQ-131, REQ-132). E2E em `app` e `party`, com movimento reduzido e pular.
+- [ ] **T-126 — Acabamento do recrutamento, do combate em grupo e da negociação** (REQ-133, REQ-134). E2E em `party`, com recusa preservando o estado.
+- [ ] **T-127 — Acabamento das métricas no laboratório** (REQ-135). E2E em `lab`.
+- [ ] **T-128 — Validar a campanha com IA e entregar a pausa** (REQ-128 a REQ-136). Chrome, `VITE_USE_MOCKS=false`, API real e dimensão concluível com ajudantes: percurso completo e os dois desfechos (sucessora e congelado; o segundo pode usar dados preparados). Registrar revisões dos dois lados, save, evidências HTTP e de tela; conferir as evidências já registradas e fechar as caixas pendentes da T-104 e da T-105. Entregar ao autor a versão jogável no navegador (revisão identificada dos dois lados, CONTRATO v1.33) e o roteiro reproduzível de uma campanha com IA, da criação do save à conclusão da dimensão; registrar no devlog e interromper o desenvolvimento nos dois repositórios (ROADMAP §3, pausa obrigatória).
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -1498,3 +1548,4 @@ A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. 
 | 1.16 | 2026-11-30 | T-121 concluída com MSW: `useRunAiSimulation`, quatro chaves novas de `LabConfig` e fixtures da FEAT-24 (D-69). |
 | 1.17 | 2026-11-30 | T-122 concluída com MSW: chaves da simulação na configuração e seção "Métricas da IA" no `/lab` (D-70). |
 | 1.18 | 2026-11-30 | T-123 concluída: FEAT-24 validada contra a API real (CONTRATO v1.33). |
+| 1.19 | 2026-11-30 | Revisão visual com ajudantes de IA planejada (REQ-128 a REQ-136, T-124 a T-128), com a entrega da pausa obrigatória no navegador (T-128). D-71 (preferências locais) e D-72 (Tauri adiado, decisão do autor). Contrato sem mudança (v1.33). |

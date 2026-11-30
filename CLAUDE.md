@@ -1,6 +1,6 @@
 # Misadventures — Frontend
 
-Cliente web (depois executável Tauri) do Misadventures, um TCG/RPG cooperativo jogado em vezes alternadas. O frontend **exibe o estado** que vem do backend autoritativo e **envia as intenções** do jogador. Não existe motor de regras aqui.
+Cliente web do Misadventures (executável Tauri adiado por decisão do autor: não implementar nem preparar, spec D-72), um TCG/RPG cooperativo jogado em vezes alternadas. O frontend **exibe o estado** que vem do backend autoritativo e **envia as intenções** do jogador. Não existe motor de regras aqui.
 
 ## Fontes da verdade
 
@@ -88,7 +88,7 @@ Agentes (`.claude/agents/`):
 
 ## Stack (autorizada)
 
-TypeScript 6 (spec D-11), Vite 8, React 19 (com React Compiler), TanStack Query, React Router DOM, Vitest (+ jsdom e Testing Library, D-12), Playwright, MSW, Prettier, ESLint; Tauri na FEAT-29. Ainda não instaladas: TanStack Query, React Router DOM e MSW (T-03), Tauri (veja a spec 3.2). Qualquer outra lib: pergunte.
+TypeScript 6 (spec D-11), Vite 8, React 19 (com React Compiler), TanStack Query, React Router DOM, Vitest (+ jsdom e Testing Library, D-12), Playwright, MSW, Prettier, ESLint. Tauri: **adiado** (spec D-72, README B.22); não instalar. Ainda não instaladas: TanStack Query, React Router DOM e MSW (T-03), Tauri (veja a spec 3.2). Qualquer outra lib: pergunte.
 
 ## Convenções
 
