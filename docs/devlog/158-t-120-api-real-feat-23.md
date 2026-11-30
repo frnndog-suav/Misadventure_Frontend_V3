@@ -58,3 +58,37 @@ No Chromium, com o Vite em `http://localhost:5173`, a API real em `http://localh
 | `15023f4b-de36-4415-85b7-67db8ab85c3e` | Seção da vez e ação Negociar renderizadas. |
 
 A abertura dos quatro saves está confirmada. T-120 e FEAT-23 seguem em validação pelos cenários restantes da matriz da spec, incluindo recibos reenviados, revalidação do aceite e recuperação após interrupção controlada.
+
+## Revalidação e recuperação após interrupção
+
+- **Data** 2026-11-29 · **Horas** `null`
+- **Ambiente** API real em `http://127.0.0.1:3391`, chamadas HTTP diretas sem MSW. FE `3a12370` · BE `d35425c` informado, com alteração local no roteiro de preparação · CONTRATO v1.26.
+
+| Save | Resultado HTTP |
+| --- | --- |
+| `6ebf4f5e-352d-4484-87c7-3cb0ae3747de` | Aceite 409 `ACTION_NOT_ALLOWED`, com `tradeOfferUnavailable`, `assetUnavailable` e membro `f14bad38-f091-443b-ae15-b59e84e2c97e`. Os GETs antes e depois tiveram corpo idêntico, com a oferta pendente, bens preservados, r3 e 0 PA. |
+| `ac1b2ab9-e734-4648-86d7-988c2f74761e` | Controle sem corte. Aceite 200 com `accepted`, seguido de reenvio com recibo integral idêntico. |
+| `9cd00d83-abdc-4bf4-a217-d8dfda439420` | Corte no primeiro aceite, tentativa com chave concorrente durante a interrupção e retomada pela chave e corpo originais. A campanha terminou na r5. |
+| `dafd2309-7bd5-4ac5-97be-9d47e26940d6` | Corte 500. Chave concorrente recebeu 409 `ACTION_ADVANCE_PENDING`. Nova sessão 200, seguida de aceite com a chave original 200, reenvio integral idêntico e 409 `ACTION_NOT_ALLOWED` com `staleTrade` na concorrente. O recibo trouxe `tradeResolved` antes de `turnEnded`. |
+
+O controle e as duas retomadas foram conferidos por GET na r5, com 3 PA, saldos Lia/A1/A2 de 11/9/10 e o fragmento B exclusivamente com A1, em uma cópia. A evidência de RNG vem da conferência de banco informada pelo backend, que confirmou RNG preservado na revalidação e `[0,0,0,10]` no controle e nas retomadas. A saída do roteiro HTTP foi truncada no percurso pela chave original. Esta execução também não produziu evidência de tela. O fechamento da matriz completa da spec segue pendente de conciliação com as evidências dos demais casos.
+
+## Retomada pela chave original e decisão sobre o recibo
+
+- **Data** 2026-11-29 · **Horas** `null`
+- **Ambiente** API real em `http://127.0.0.1:3391`, chamadas HTTP diretas sem MSW. FE `3a12370` · CONTRATO v1.26. Save `794f24ee-a677-4698-8cff-a6633b2831fd` na r3, oferta `3dbfbc5a-472c-4c61-8fe0-fc4ddd91e2a7`.
+
+| # | Chamada | Resultado |
+| --- | --- | --- |
+| 1 | Aceite com a chave original e `X-T91-Cut-After-Ai-Turns: 0` | 500 `INTERNAL_ERROR` |
+| 2 | Mesmo aceite com chave concorrente | 409 `ACTION_ADVANCE_PENDING` |
+| 3 | Retomada com a chave original, sem corte | 200, `tradeResult.outcome: accepted`, `pendingTrade: null`, `tradeResolved` antes de `turnEnded` |
+| 4 | Reenvio com a chave original | 200, mesmo JSON do item 3 |
+| 5 | Chave concorrente após a conclusão | 409 `ACTION_NOT_ALLOWED`, `staleTrade` |
+| 6 | GET | 200 na r5, 3 PA, ouro 11/9/10, uma cópia de `fixture.trade-b` (com `fixture.trade-a`) no segundo membro |
+| 7 | Chave original com `accept: false` | 409 `ACTION_IDEMPOTENCY_CONFLICT` |
+| 8 | `cancelTrade` com o ID consumido | 409 `ACTION_NOT_ALLOWED`, `staleTrade` |
+
+Os GETs antes e depois dos itens 7 e 8 tiveram corpo idêntico. Os recibos 3 e 4 têm o mesmo tamanho e diferem só na ordem das chaves. Com as chaves ordenadas, são iguais. O backend decidiu que comparar o recibo integralmente significa comparar o mesmo JSON, não os mesmos bytes. A ordem das chaves não tem significado (RFC 8259), e o contrato já diz que ela não é garantida. O cenário passa, o backend não muda e o contrato segue na v1.26.
+
+**Matriz.** Ficam aprovados com API real Humano → IA com 0 PA, IA → humano e retomada, Concorrência e recuperação, e a parte de `staleTrade` do Cancelamento. IA → IA tem evidência só do aceite. Seguem sem evidência a recusa entre IAs, as projeções em combate, escolha pendente, vez da IA, zona proibitiva e sem alvo, o save legado e o recibo histórico, a capacidade bilateral com `purseFull` e pasta extra, as restrições de corpo inválido, revisão antiga, zona proibida e alvo inelegível, e o cancelamento pelo convidado (`choicePending`). Todos exigem saves preparados no backend. T-120 e FEAT-23 seguem em validação.
