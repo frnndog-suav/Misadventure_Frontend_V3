@@ -977,3 +977,38 @@ it('REQ-70 shows the two quest completion Peak settings from MSW', async () => {
   expect(await screen.findByLabelText('Pico por missão de zona')).toHaveValue(3)
   expect(screen.getByLabelText('Pico por missão genérica')).toHaveValue(5)
 })
+
+it('REQ-125: as 4 chaves da simulação aparecem depois das prioridades dos ajudantes, com erro e reset', async () => {
+  renderLab()
+  await loaded()
+  const runs = screen.getByRole('spinbutton', {
+    name: 'Simulação da IA: máximo de execuções',
+  })
+  expect(runs).toHaveValue(20)
+  expect(runs).toHaveAccessibleDescription('Padrão: 20 · Mín. 1 · Máx. 100')
+  expect(
+    screen.getByLabelText('Simulação da IA: rodadas por execução'),
+  ).toHaveValue(200)
+  expect(
+    screen.getByLabelText('Meta da IA: nocautes por 100 rodadas'),
+  ).toHaveValue(10)
+  expect(screen.getByLabelText('Meta da IA: rodadas até concluir')).toHaveValue(
+    60,
+  )
+  const priorities = screen.getByRole('group', {
+    name: 'Prioridades dos ajudantes',
+  })
+  expect(
+    priorities.compareDocumentPosition(runs) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
+  fireEvent.change(runs, { target: { value: '0' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+  await waitFor(() =>
+    expect(runs).toHaveAccessibleDescription(
+      'Padrão: 20 · Mín. 1 · Máx. 100 Use um valor entre 1 e 100.',
+    ),
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Restaurar padrões' }))
+  await screen.findByText('Padrões restaurados.')
+  expect(runs).toHaveValue(20)
+})

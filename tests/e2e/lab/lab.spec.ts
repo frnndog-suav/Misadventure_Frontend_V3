@@ -465,3 +465,34 @@ test('REQ-90 e REQ-91: valores, doação e catálogo da conclusão', async ({
     grant.getByRole('list', { name: 'Itens de conclusão' }),
   ).toHaveText('3× Fragmento')
 })
+
+test('REQ-125 a REQ-127: chaves da simulação, simulação e erro na seção "Métricas da IA" (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab')
+  await expect(
+    page.getByRole('spinbutton', {
+      name: 'Simulação da IA: máximo de execuções',
+    }),
+  ).toHaveValue('20')
+  const section = page.getByRole('region', { name: 'Métricas da IA' })
+  await section
+    .getByRole('combobox', { name: 'Dimensão' })
+    .selectOption({ label: 'Dimensão de Teste' })
+  await section.getByRole('spinbutton', { name: 'Ajudantes de IA' }).fill('2')
+  await section.getByRole('spinbutton', { name: 'Execuções' }).fill('3')
+  await section.getByRole('spinbutton', { name: 'Semente' }).fill('42')
+  await section.getByRole('button', { name: 'Simular' }).click()
+  await expect(section.getByText('Taxa de conclusão: 67%')).toBeVisible()
+  await expect(
+    section.getByRole('table', { name: 'Execuções' }).getByRole('row'),
+  ).toHaveCount(4)
+
+  await section.getByRole('spinbutton', { name: 'Ajudantes de IA' }).fill('0')
+  await section.getByRole('button', { name: 'Simular' }).click()
+  await expect(section.getByRole('status')).toHaveText(
+    'Simulação do laboratório inválida.',
+  )
+  await expect(section.getByText('Use um valor entre 1 e 6.')).toBeVisible()
+  await expect(section.getByText('Taxa de conclusão: 67%')).toBeVisible()
+})

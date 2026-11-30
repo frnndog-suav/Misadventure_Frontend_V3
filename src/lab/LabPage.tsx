@@ -15,6 +15,7 @@ import { Term } from '../ui/Term'
 import { enemyBehaviorSchema, attributeSchema } from '../api/catalog'
 import { behaviorLabels } from '../ui/labels'
 import { testCategoryCatalog } from '../ui/test-assets/categories'
+import { AiSimulationSection } from './AiSimulationSection'
 import { CatalogSection } from './CatalogSection'
 import { GrantSection } from './GrantSection'
 import './LabPage.css'
@@ -22,14 +23,7 @@ import './LabPage.css'
 /** Rótulos dos campos (REQ-06, glossário §2.6), na ordem da tela. */
 type NumericKey = Exclude<
   keyof LabConfig['values'],
-  | 'reserveDeck'
-  | 'enemyAbilityPriorities'
-  | 'aiPlayerPriorities'
-  // FEAT-24: rótulos e posição na tela entram na T-122 (REQ-125).
-  | 'aiSimulationMaxRuns'
-  | 'aiSimulationMaxRounds'
-  | 'aiTargetMaxKnockoutsPer100Rounds'
-  | 'aiTargetMaxRoundsToComplete'
+  'reserveDeck' | 'enemyAbilityPriorities' | 'aiPlayerPriorities'
 >
 
 const fieldLabels: Record<NumericKey, string> = {
@@ -164,9 +158,20 @@ const fieldLabels: Record<NumericKey, string> = {
   mountFolderCapacity: 'Capacidade da pasta extra da montaria',
   bossPeakGain: 'Pico de derrotar um Chefe',
   dimensionCompletionPeakGain: 'Pico de concluir a dimensão',
+  // FEAT-24 (REQ-125): na tela, depois das prioridades dos ajudantes.
+  aiSimulationMaxRuns: 'Simulação da IA: máximo de execuções',
+  aiSimulationMaxRounds: 'Simulação da IA: rodadas por execução',
+  aiTargetMaxKnockoutsPer100Rounds: 'Meta da IA: nocautes por 100 rodadas',
+  aiTargetMaxRoundsToComplete: 'Meta da IA: rodadas até concluir',
 }
 
 const fieldKeys = Object.keys(fieldLabels) as NumericKey[]
+const aiSimulationKeys: readonly NumericKey[] = [
+  'aiSimulationMaxRuns',
+  'aiSimulationMaxRounds',
+  'aiTargetMaxKnockoutsPer100Rounds',
+  'aiTargetMaxRoundsToComplete',
+]
 type AiPriorities = LabConfig['values']['aiPlayerPriorities']
 
 const aiPriorityLabels: Record<AiPriorities[number], string> = {
@@ -453,6 +458,41 @@ function ConfigForm({ config }: { config: LabConfig }) {
     else if (reset.error) status = errorText(reset.error)
   }
 
+  function renderField(key: NumericKey) {
+    const inputId = `lab-${key}`
+    const hintId = `${inputId}-hint`
+    const errorId = `${inputId}-error`
+    const limits = config.limits[key]
+    if (!limits || config.values[key] === undefined) return null
+    const { min, max } = limits
+    const error = fieldErrors[key]
+    return (
+      <div className="lab-field" key={key}>
+        <label htmlFor={inputId}>{fieldLabels[key]}</label>
+        <input
+          id={inputId}
+          type="number"
+          value={shown(key)}
+          min={min}
+          max={max}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${hintId} ${errorId}` : hintId}
+          onChange={(e) =>
+            setEdits((prev) => ({ ...prev, [key]: e.target.value }))
+          }
+        />
+        <span id={hintId} className="lab-hint">
+          {`Padrão: ${config.defaults[key]} · Mín. ${min} · Máx. ${max}`}
+        </span>
+        {error && (
+          <span id={errorId} className="lab-error">
+            {error}
+          </span>
+        )}
+      </div>
+    )
+  }
+
   return (
     <>
       <p role="status">{status}</p>
@@ -466,40 +506,9 @@ function ConfigForm({ config }: { config: LabConfig }) {
           update.mutate(patch, { onSuccess: clearEdits })
         }}
       >
-        {fieldKeys.map((key) => {
-          const inputId = `lab-${key}`
-          const hintId = `${inputId}-hint`
-          const errorId = `${inputId}-error`
-          const limits = config.limits[key]
-          if (!limits || config.values[key] === undefined) return null
-          const { min, max } = limits
-          const error = fieldErrors[key]
-          return (
-            <div className="lab-field" key={key}>
-              <label htmlFor={inputId}>{fieldLabels[key]}</label>
-              <input
-                id={inputId}
-                type="number"
-                value={shown(key)}
-                min={min}
-                max={max}
-                aria-invalid={error ? true : undefined}
-                aria-describedby={error ? `${hintId} ${errorId}` : hintId}
-                onChange={(e) =>
-                  setEdits((prev) => ({ ...prev, [key]: e.target.value }))
-                }
-              />
-              <span id={hintId} className="lab-hint">
-                {`Padrão: ${config.defaults[key]} · Mín. ${min} · Máx. ${max}`}
-              </span>
-              {error && (
-                <span id={errorId} className="lab-error">
-                  {error}
-                </span>
-              )}
-            </div>
-          )
-        })}
+        {fieldKeys
+          .filter((key) => !aiSimulationKeys.includes(key))
+          .map(renderField)}
         {config.limits.reserveDeck && (
           <ReserveFields
             entries={
@@ -600,6 +609,7 @@ function ConfigForm({ config }: { config: LabConfig }) {
             </p>
           )}
         </fieldset>
+        {aiSimulationKeys.map(renderField)}
         <div className="lab-actions">
           <button type="submit" disabled={!canSave || pending}>
             Salvar
@@ -670,6 +680,7 @@ export default function LabPage() {
       <ComponentsSection />
       <CatalogSection />
       <GrantSection />
+      <AiSimulationSection />
     </main>
   )
 }

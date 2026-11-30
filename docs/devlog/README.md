@@ -197,3 +197,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 158 | T-120 | [Validação da FEAT-23 com API real](158-t-120-api-real-feat-23.md) | concluída |
 | 159 | FEAT-24 | [Planejamento aprovado das métricas da IA](159-feat-24-planejamento.md) | concluída |
 | 160 | T-121 | [Cliente HTTP e fixtures MSW da FEAT-24](160-t-121-cliente-msw-feat-24.md) | concluída com MSW |
+| 161 | T-122 | [Seção "Métricas da IA" no laboratório](161-t-122-tela-metricas-ia.md) | concluída com MSW |
