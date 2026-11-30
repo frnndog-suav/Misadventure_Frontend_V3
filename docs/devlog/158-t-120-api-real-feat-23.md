@@ -1,7 +1,7 @@
 # 158 — Validação da FEAT-23 com API real
 
 - **Data** 2026-11-29 · **Horas** `null`
-- **Status** T-120 em validação · REQ-120 a REQ-124
+- **Status** T-120 concluída · FEAT-23 `validado` · REQ-120 a REQ-124
 - **Revisões** FE `78e2cf9` com alterações locais da T-119 · BE `293acae` informado para a instância, com roteiro registrado em `1dd3c41`
 
 Chromium em `http://localhost:5173`, com `VITE_API_URL=http://localhost:3336` e `VITE_USE_MOCKS=false`. Foram usadas as cópias integrais do CONTRATO v1.25 e do ROADMAP v1.15 no backend e os saves reservados do devlog BE 130. `GET /health` retornou HTTP 200 com `contractVersion: "1.13"`.
@@ -112,3 +112,12 @@ Os GETs antes e depois dos itens 7 e 8 tiveram corpo idêntico. Os recibos 3 e 4
 | Cancelamento pelo convidado | `ce1400e0-…` | 409 `choicePending`, oferta pendente preservada, estado igual. **Passou.** |
 
 A recusa no save da pasta extra impede o fechamento. Pelo contrato, a IA decide pela heurística do README II.7. Uma carta sem contrapartida foi recusada, e o roteiro esperava aceite. A diferença parece estar na heurística do backend ou no preparo do save. A oferta foi consumida, então o save precisa ser preparado de novo. T-120 e FEAT-23 seguem em validação.
+
+## Pasta extra refeita e fechamento
+
+- **Data** 2026-11-29 · **Horas** `null`
+- **Ambiente** API real em `http://127.0.0.1:3391`, MSW desligado, CONTRATO v1.26, semente `[0,0,0,10]`. Save `62c2a522-ca18-4bbb-af64-ea95bc15e815`.
+
+O backend confirmou que a recusa no save `9f61d61e-…` estava correta pela REQ-194, porque uma carta dada sem contrapartida não traz ganho à IA. O erro estava no roteiro. No save novo, a sessão retornou 200 e o GET trouxe a r2. A pasta de A1 estava cheia (capacidade 1, uma Força) e a pasta extra da montaria vazia. O `negotiate` de 1 ouro e uma Força para A1 retornou 200 na r3, com `tradeResult.outcome: accepted` e `pendingTrade: null`. A pasta principal de A1 seguiu com uma Força, a pasta extra recebeu `fixture.strength-basic` com 1 cópia e o ouro ficou 9/11/10. **Passou.**
+
+Com isso, todos os cenários aplicáveis da matriz passaram contra a API real. O cancelamento pelo iniciador fica só no domínio do backend, como prevê o contrato. A T-120 foi marcada como concluída. A FEAT-23 passou a `validado` no CONTRATO v1.27 e no ROADMAP v1.17. Esta etapa não alterou código. A verificação foi feita com `git diff --check`.
