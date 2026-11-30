@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.17 · **Data:** 2026-11-30
+> **Versão da spec:** 1.18 · **Data:** 2026-11-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1374,7 +1374,7 @@ A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. 
 
 - [x] **T-121 — Integrar cliente e MSW** (REQ-125 a REQ-127). Tipar e validar as quatro chaves novas de `LabConfig`, `AiSimulationRequest`, `AiSimulationReport` e `AiSimulationInvalidDetails`; mutação `useRunAiSimulation()`; fixtures do MSW copiadas dos cenários do contrato (relatório com conclusões, relatório sem conclusão com `null`, `AI_SIMULATION_INVALID`, `CARD_NOT_FOUND`).
 - [x] **T-122 — Valores e seção "Métricas da IA" no `/lab`** (REQ-125 a REQ-127). Rótulos das chaves, formulário, estados de envio e erro, resumo, metas e tabela de execuções; e2e em `tests/e2e/lab/`.
-- [ ] **T-123 — Validar com API real** (REQ-125 a REQ-127). MSW desligado, conteúdo `fixture` do backend: rodar todos os cenários do CONTRATO FEAT-24, comparar a tela com os corpos HTTP (mesmo pedido → mesmo relatório; `aiSimulationMaxRounds: 1`; erros), conferir que `/parties` não muda, e registrar o tempo de resposta com padrões e limites máximos contra o timeout do cliente. Marcar a FEAT como validada.
+- [x] **T-123 — Validar com API real** (REQ-125 a REQ-127). MSW desligado, conteúdo `fixture` do backend: rodar todos os cenários do CONTRATO FEAT-24, comparar a tela com os corpos HTTP (mesmo pedido → mesmo relatório; `aiSimulationMaxRounds: 1`; erros), conferir que `/parties` não muda, e registrar o tempo de resposta com padrões e limites máximos contra o timeout do cliente. Marcar a FEAT como validada.
 
 ## 8. Histórico
 
@@ -1497,3 +1497,4 @@ A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. 
 | 1.15 | 2026-11-29 | Planejamento da FEAT-24 (proposto). REQ-125 a REQ-127 e T-121 a T-123, com base no CONTRATO v1.29 e no ROADMAP v1.19. |
 | 1.16 | 2026-11-30 | T-121 concluída com MSW: `useRunAiSimulation`, quatro chaves novas de `LabConfig` e fixtures da FEAT-24 (D-69). |
 | 1.17 | 2026-11-30 | T-122 concluída com MSW: chaves da simulação na configuração e seção "Métricas da IA" no `/lab` (D-70). |
+| 1.18 | 2026-11-30 | T-123 concluída: FEAT-24 validada contra a API real (CONTRATO v1.33). |
