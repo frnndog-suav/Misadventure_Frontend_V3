@@ -92,3 +92,23 @@ O controle e as duas retomadas foram conferidos por GET na r5, com 3 PA, saldos 
 Os GETs antes e depois dos itens 7 e 8 tiveram corpo idêntico. Os recibos 3 e 4 têm o mesmo tamanho e diferem só na ordem das chaves. Com as chaves ordenadas, são iguais. O backend decidiu que comparar o recibo integralmente significa comparar o mesmo JSON, não os mesmos bytes. A ordem das chaves não tem significado (RFC 8259), e o contrato já diz que ela não é garantida. O cenário passa, o backend não muda e o contrato segue na v1.26.
 
 **Matriz.** Ficam aprovados com API real Humano → IA com 0 PA, IA → humano e retomada, Concorrência e recuperação, e a parte de `staleTrade` do Cancelamento. IA → IA tem evidência só do aceite. Seguem sem evidência a recusa entre IAs, as projeções em combate, escolha pendente, vez da IA, zona proibitiva e sem alvo, o save legado e o recibo histórico, a capacidade bilateral com `purseFull` e pasta extra, as restrições de corpo inválido, revisão antiga, zona proibida e alvo inelegível, e o cancelamento pelo convidado (`choicePending`). Todos exigem saves preparados no backend. T-120 e FEAT-23 seguem em validação.
+
+## Matriz restante com os saves do backend
+
+- **Data** 2026-11-29 · **Horas** `null`
+- **Ambiente** API real em `http://127.0.0.1:3391`, chamadas HTTP diretas sem MSW, CONTRATO v1.26, semente informada `[0,0,0,10]`. FE `3a12370`. Corpos guardados no scratchpad da sessão (`run4/`).
+
+| Cenário | Save | Resultado |
+| --- | --- | --- |
+| Recusa IA → IA | `422265a8-…` | Sessão 200 na r3 com `turnStarted`, `tradeOpened`, `tradeResolved` (`declined`, convidado A2) e `turnEnded`. A moeda ficou com A1, ouro 10/10/10. O reenvio da chave de sessão devolveu o mesmo JSON. **Passou.** |
+| Projeções | `05d5ca1f-…`, `05739fe3-…`, `b8ac9edc-…`, `e1d7d4f6-…`, `b6003349-…` | GET com `tradeOptions: null` e sem `negotiate` em combate, oferta pendente (`respondToTrade`), vez da IA, zona proibitiva e sem alvo. **Passou.** |
+| Save legado | `6e4d6a0f-…` | `pendingTrade: null`, `tradeOptions` calculado e `negotiate` disponível. **Passou.** |
+| Recibo histórico | `e1836646-…` | Reenvio 200 sem as chaves `tradeOptions` e `pendingTrade`, com `tradeResult.outcome: accepted`. GET igual antes e depois. **Passou.** |
+| Espaço exato | `61804631-…` | Sem o escudo: 409 `tradeOfferUnavailable`, `inventoryFull`, membro A1, estado igual. Com o escudo: 200 `accepted`. A1 recebeu a espada +4 quebrada, com 2 reparos e Fio de Brasa (`active: false`), e a Força entrou na pasta da montaria. Ouro 9/11/10. **Passou.** |
+| Pasta extra | `9f61d61e-…` | 200 com `outcome: declined`. A pasta de A1 (capacidade 1) seguiu com 1 Força e a pasta da montaria vazia. O esperado era aceite. **Falhou.** |
+| Bolsa no limite | `0462d8ec-…` | 200 `accepted`, ouro 9/12/10. **Passou.** |
+| Bolsa acima | `28e490d5-…` | 409 `tradeOfferUnavailable`, `purseFull`, membro A1, estado igual. **Passou.** |
+| Restrições | `75e6449b-…`, `e853a5cc-…`, `7bf8014d-…`, `79061aae-…` | Oferta vazia 400 `ACTION_INVALID` (`field: null`, `invalidBody`). Revisão antiga 409 `staleTradeRevision`. Zona 409 `zoneActionUnavailable`. Alvo 409 `tradeTargetUnavailable`. Estado igual em todas. **Passou.** |
+| Cancelamento pelo convidado | `ce1400e0-…` | 409 `choicePending`, oferta pendente preservada, estado igual. **Passou.** |
+
+A recusa no save da pasta extra impede o fechamento. Pelo contrato, a IA decide pela heurística do README II.7. Uma carta sem contrapartida foi recusada, e o roteiro esperava aceite. A diferença parece estar na heurística do backend ou no preparo do save. A oferta foi consumida, então o save precisa ser preparado de novo. T-120 e FEAT-23 seguem em validação.
