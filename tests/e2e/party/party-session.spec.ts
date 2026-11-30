@@ -1,4 +1,12 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+
+/** O inventário começa recolhido (REQ-130): abre o painel lateral. */
+async function openInventory(page: Page) {
+  const button = page.getByRole('button', { name: 'Inventário', exact: true })
+  if ((await button.getAttribute('aria-expanded')) !== 'true')
+    await button.click()
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
+}
 
 test('REQ-103 a REQ-105: abre com IA em primeiro e recupera o fim da vez sem enviar outra intenção', async ({
   page,
@@ -191,6 +199,7 @@ test('REQ-118: booster revela o resultado sem arte e respeita movimento reduzido
   page,
 }) => {
   await page.goto('/grupo/party-com-booster')
+  await openInventory(page)
   await page.getByRole('button', { name: 'Abrir Booster de Teste' }).click()
   const result = page.getByRole('region', {
     name: 'Cartas do booster Booster de Teste',
@@ -401,7 +410,7 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
       lia.getByText('Classe: Guerreiro (trava cumprida)'),
     ).toBeVisible()
     await expect(lia.getByText('Vida 22/22')).toBeVisible()
-    const hand = lia.getByRole('region', { name: 'Mão (7)' })
+    const hand = page.getByRole('region', { name: 'Mão (7)' })
     await expect(hand.getByRole('article')).toHaveCount(7)
     await expect(
       lia
@@ -459,6 +468,7 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
       'Escudo: vazio',
       'Acessório: vazio',
     ])
+    await openInventory(page)
     await expect(
       lia
         .getByRole('list', { name: 'Inventário (5 de 10 slots)' })
@@ -478,6 +488,7 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
   }) => {
     await page.goto('/grupo/party-os-teimosos')
     const lia = page.getByRole('region', { name: 'Lia' })
+    await openInventory(page)
     await expect(
       lia.getByRole('heading', { name: 'Inventário (0 de 10 slots)' }),
     ).toBeVisible()
@@ -681,6 +692,7 @@ test.describe('REQ-42: Ajustar deck (MSW)', () => {
 test.describe('REQ-45: Preparar (MSW)', () => {
   test('REQ-45: equipar, recusas por motivo e guardar', async ({ page }) => {
     await page.goto('/grupo/party-com-equipamento')
+    await openInventory(page)
     const lia = page.getByRole('region', { name: 'Lia' })
     const status = page.getByRole('status')
     await expect(status).toHaveText('')
@@ -764,6 +776,7 @@ test.describe('REQ-50/REQ-51: cofre e Vasculhar (MSW)', () => {
       'Você achou Peixe Prateado.',
     )
     await expect(turn).toContainText('2 pontos de ação')
+    await openInventory(page)
     await expect(
       page
         .getByRole('region', { name: 'Lia' })
@@ -889,6 +902,7 @@ test.describe('REQ-75: abrir booster (MSW)', () => {
     page,
   }) => {
     await page.goto('/grupo/party-com-booster')
+    await openInventory(page)
     await page.getByRole('button', { name: 'Abrir Booster de Teste' }).click()
     await expect(page.getByRole('status').first()).toHaveText(
       'Abriu Booster de Teste.',
@@ -912,12 +926,14 @@ test.describe('REQ-79: estado do equipamento e venda por cópia (MSW)', () => {
   }) => {
     await page.goto('/grupo/party-ferreiro')
     await page.getByRole('button', { name: 'Guardar Espada Curta' }).click()
+    await openInventory(page)
     await expect(
       page.getByRole('list', { name: /^Inventário/ }).getByRole('listitem'),
     ).toContainText([
       '1× Projeto',
       '1× Espada Curta +3, Reparado ×1, encantamentos: Fio de Brasa',
     ])
+    await page.getByRole('button', { name: 'Fechar inventário' }).click()
     await page
       .getByRole('region', { name: 'A vez' })
       .getByRole('button', { name: 'Ir ao Mercado' })

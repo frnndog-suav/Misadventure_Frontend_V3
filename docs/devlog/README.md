@@ -199,3 +199,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 160 | T-121 | [Cliente HTTP e fixtures MSW da FEAT-24](160-t-121-cliente-msw-feat-24.md) | concluída com MSW |
 | 161 | T-122 | [Seção "Métricas da IA" no laboratório](161-t-122-tela-metricas-ia.md) | concluída com MSW |
 | 162 | T-123 | [Validação da FEAT-24 com API real](162-t-123-api-real-feat-24.md) | concluída |
+| 163 | T-124 | [Mesa, detalhe da carta e inventário recolhido](163-t-124-mesa-e-detalhe-da-carta.md) | aguardando revisão |

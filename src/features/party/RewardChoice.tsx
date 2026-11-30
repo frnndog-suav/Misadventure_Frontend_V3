@@ -3,7 +3,7 @@ import type { Card } from '../../api/catalog'
 import type { Party } from '../../api/parties'
 import type { ResolveRewardAction } from '../../api/randomEvents'
 import type { ReceiveSpace } from '../../api/vocabulary'
-import { FullCard } from '../../ui/cards/FullCard'
+import { DetailCard } from '../../ui/cards/DetailCard'
 import { cardTypeLabels } from '../../ui/labels'
 import { nameOf } from './cardNames'
 import { receiveSpaceText } from './receiveSpace'
@@ -64,7 +64,7 @@ export function RewardChoice({
       {card && (
         <details>
           <summary>Ver carta · {cardTypeLabels[card.type]}</summary>
-          <FullCard card={card} />
+          <DetailCard card={card} />
         </details>
       )}
       {reward.source.type === 'booster' && (

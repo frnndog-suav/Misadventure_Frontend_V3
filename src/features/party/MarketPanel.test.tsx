@@ -924,6 +924,7 @@ describe('FEAT-33: mercado e abertura de boosters', () => {
 
   it('REQ-100: abre o booster reimpresso em Preparar e mostra os destinos', async () => {
     renderParty('party-msw-feat-33-prepare')
+    fireEvent.click(await screen.findByRole('button', { name: 'Inventário' }))
     fireEvent.click(
       await screen.findByRole('button', { name: 'Abrir Booster de Teste' }),
     )

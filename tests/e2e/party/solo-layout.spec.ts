@@ -80,18 +80,18 @@ for (const viewport of [
       await expect(page.getByText('Rodada 1')).toBeVisible()
 
       const character = page.getByRole('region', { name: 'Lia', exact: true })
-      for (const panel of ['Mão', 'Inventário']) {
-        await tabTo(
-          page,
-          character.getByRole('link', { name: panel, exact: true }),
-        )
-        await page.keyboard.press('Enter')
-        const title = character.getByRole('heading', {
-          name: new RegExp(`^${panel} `),
-        })
-        await expect(title).toBeFocused()
-        await expect(title).toHaveCSS('outline-style', 'solid')
-      }
+      const inventory = page.getByRole('button', {
+        name: 'Inventário',
+        exact: true,
+      })
+      await tabTo(page, inventory)
+      await page.keyboard.press('Enter')
+      await expect(
+        character.getByRole('heading', { name: /^Inventário \(/ }),
+      ).toBeVisible()
+      await expectNoOverflow(page)
+      await page.keyboard.press('Enter')
+      await expect(inventory).toHaveAttribute('aria-expanded', 'false')
 
       const map = page.getByRole('region', { name: 'Mapa' })
       const destination = map.getByRole('button', { name: /Curva de Pedra/ })

@@ -1,0 +1,120 @@
+import { expect, test, type Page } from '@playwright/test'
+
+async function expectNoOverflow(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      ),
+    )
+    .toBe(0)
+}
+
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 2560, height: 1440 },
+]) {
+  test.describe(`${viewport.width}×${viewport.height}`, () => {
+    test.use({ viewport })
+
+    test.beforeEach(async ({ page }) => {
+      await page.goto('/')
+      await page.evaluate(() => localStorage.clear())
+    })
+
+    test('REQ-128: mapa em perspectiva, mão em leque na borda inferior e contadores', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-os-teimosos')
+      const map = page.getByRole('region', { name: 'Mapa' })
+      await expect(map).toBeVisible()
+      await expect(map.locator('.campaign-map-grid')).toHaveCSS(
+        'transform',
+        /matrix3d/,
+      )
+      const hand = page.getByRole('region', { name: 'Mão (7)' })
+      await expect(hand.getByRole('group')).toHaveCount(7)
+      await expect(
+        hand.getByRole('img', { name: 'Deck: 53 cartas' }),
+      ).toBeVisible()
+      await expect(
+        hand.getByRole('img', { name: 'Descarte: 0 cartas' }),
+      ).toBeVisible()
+      const box = await hand.boundingBox()
+      expect(box).not.toBeNull()
+      expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height)
+      await expectNoOverflow(page)
+
+      const card = hand.getByRole('group').nth(3)
+      const before = await card.boundingBox()
+      await card.hover()
+      await expect
+        .poll(async () => (await card.boundingBox())?.width ?? 0)
+        .toBeGreaterThan(before!.width)
+      await expect(
+        page.getByRole('button', { name: 'Encerrar a vez' }),
+      ).toBeVisible()
+    })
+
+    test('REQ-129: clique direito abre o detalhe, sem o menu do navegador; Esc devolve o foco', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-os-teimosos')
+      const card = page
+        .getByRole('region', { name: 'Mão (7)' })
+        .getByRole('group')
+        .first()
+      await card.click({ button: 'right' })
+      const dialog = page.getByRole('dialog', { name: /^Detalhe: / })
+      await expect(dialog).toBeVisible()
+      await expect(dialog.getByRole('article')).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(dialog).toHaveCount(0)
+      await expect(card).toBeFocused()
+
+      await card.press('Shift+F10')
+      await expect(dialog).toBeVisible()
+      await dialog.getByRole('button', { name: 'Fechar' }).click()
+      await expect(dialog).toHaveCount(0)
+      await expect(card).toBeFocused()
+    })
+
+    test('REQ-130: inventário recolhido, abre à direita e passa à esquerda pelas Configurações', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-com-equipamento')
+      const toggle = page.getByRole('button', {
+        name: 'Inventário',
+        exact: true,
+      })
+      await expect(
+        page.getByRole('heading', { name: /^Inventário \(/ }),
+      ).toHaveCount(0)
+      await toggle.click()
+      const panel = page.getByRole('complementary', {
+        name: 'Painel do inventário',
+      })
+      await expect(panel).toBeVisible()
+      const right = await panel.boundingBox()
+      expect(right!.x + right!.width).toBeGreaterThan(viewport.width - 4)
+      await expectNoOverflow(page)
+      await page.keyboard.press('Escape')
+      await expect(panel).toHaveCount(0)
+      await expect(toggle).toBeFocused()
+
+      await page.getByRole('button', { name: 'Configurações' }).click()
+      await page.getByRole('radio', { name: 'Inventário à esquerda' }).check()
+      await page.getByRole('button', { name: 'Fechar' }).click()
+      await page.reload()
+      await page
+        .getByRole('button', { name: 'Inventário', exact: true })
+        .click()
+      const left = await page
+        .getByRole('complementary', { name: 'Painel do inventário' })
+        .boundingBox()
+      expect(left!.x).toBeLessThan(4)
+    })
+  })
+}

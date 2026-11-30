@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type ComponentProps, type ReactNode } from 'react'
 import type { Card } from '../../api/catalog'
 import type { Direction, Party } from '../../api/parties'
-import { FullCard } from '../../ui/cards/FullCard'
+import { DetailCard } from '../../ui/cards/DetailCard'
+import { useCardDetail } from '../../ui/cards/cardDetail'
 
 const arrowSymbol: Record<Direction, string> = {
   north: '↑',
@@ -15,6 +16,20 @@ const arrowName: Record<Direction, string> = {
   east: 'leste',
   south: 'sul',
   west: 'oeste',
+}
+
+/** Zona do mapa: botão com detalhe da carta por clique direito ou teclado (REQ-129). */
+function ZoneButton({
+  card,
+  ...props
+}: { card: Card | undefined } & ComponentProps<'button'>) {
+  const { ref, handlers, modal } = useCardDetail<HTMLButtonElement>(card)
+  return (
+    <>
+      <button {...props} ref={ref} {...handlers} />
+      {modal}
+    </>
+  )
 }
 
 /** Mapa da partida (REQ-34): grade pelas posições recebidas, sem regra de travessia. */
@@ -108,8 +123,9 @@ export function PartyMap({
               host?.player.availableActions.includes('move') &&
               host.player.moveTargets.includes(zone.zoneId)
             return (
-              <button
+              <ZoneButton
                 key={zone.zoneId}
+                card={cards.get(zone.zoneId)}
                 type="button"
                 aria-pressed={chosenId === zone.zoneId}
                 aria-current={isCurrent ? 'location' : undefined}
@@ -134,7 +150,7 @@ export function PartyMap({
                   <span key={m.id}> {m.characterName} está aqui</span>
                 ))}
                 {isDestination && <span>Destino disponível</span>}
-              </button>
+              </ZoneButton>
             )
           })}
           {links.map((link) => (
@@ -163,7 +179,7 @@ export function PartyMap({
             <section aria-labelledby="chosen-zone-title">
               <h2 id="chosen-zone-title">Zona escolhida</h2>
               {chosen !== undefined ? (
-                <FullCard card={chosen} />
+                <DetailCard card={chosen} />
               ) : (
                 <p>{titleOf(chosenId)}</p>
               )}

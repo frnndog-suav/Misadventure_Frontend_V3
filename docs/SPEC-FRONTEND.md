@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.19 · **Data:** 2026-11-30
+> **Versão da spec:** 1.20 · **Data:** 2026-11-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1150,6 +1150,7 @@ Base: ROADMAP v1.22 §3 (Momento 2 e pausa obrigatória), README §§II.1, II.4,
 - **D-70 — Tela da FEAT-24 no `/lab` (T-122):** (1) Rótulos: "Simulação da IA: máximo de execuções", "Simulação da IA: rodadas por execução", "Meta da IA: nocautes por 100 rodadas", "Meta da IA: rodadas até concluir"; aparecem depois do grupo "Prioridades dos ajudantes", no mesmo formulário (Salvar/Restaurar padrões). (2) "Dimensão" é uma seleção com a opção vazia "Escolha" e as Cartas de Dimensão de cada coleção com `cardCounts.dimension > 0` (`GET …/cards?type=dimension`); os três números começam vazios e "Simular" fica desabilitado enquanto algum campo estiver vazio (como o REQ-06); a faixa aparece como "De {mín} a {máx}." para "Ajudantes de IA" (1 a `maxPlayers`) e "Execuções" (1 a `aiSimulationMaxRuns`); "Semente" sem dica, e o `outOfRange` dela usa a faixa do contrato (0 a 2147483647). (3) Motivos: `required` "Preencha este campo.", `notString` "Use um texto.", `notInteger`/`outOfRange` como no REQ-06; `unknownKey` "Campo desconhecido: {campo}." e `invalidBody` "Pedido inválido." abaixo dos campos. A `message` e "Simulando…" ficam na área de status da seção. (4) Números do relatório em pt-BR (vírgula decimal, até 2 casas, só formatação); taxa = `completionRate × 100` + "%"; metas como "{rótulo}: até {target} · medido {value} · Atingida/Não atingida"; tabela "Execuções" com Semente, Concluiu, Rodadas, Nocautes, Nocautes por 100 rodadas. *(T-122, 2026-11-30.)*
 - **D-71 — Preferências locais do cliente:** o lado do painel de inventário (REQ-130) é preferência de apresentação, não estado da partida: fica no `localStorage` do navegador e não vai ao backend. "Configurações" é um botão no cabeçalho da tela do grupo e no menu inicial, que abre um diálogo com o grupo "Inventário" e as opções "Inventário à direita" (padrão) e "Inventário à esquerda". Local e textos confirmados com o autor no início da T-124.
 - **D-72 — Executável Tauri adiado (decisão do autor, 2026-11-30; README B.22, ROADMAP v1.23):** a FEAT-29 sai do Momento 2 e da pausa obrigatória. Nenhuma tarefa instala, configura ou prepara o Tauri (dependência, `src-tauri/`, scripts, ajustes de código para a webview) até o autor decidir retomá-la. A entrega da pausa é a versão jogável no navegador. A decisão F28 (servidor remoto obrigatório) continua valendo para quando a FEAT for retomada.
+- **D-73 — Composição da mesa (T-124):** confirmada com o autor em 2026-11-30: palco no centro (mapa em perspectiva ou evento/inimigos), mão do host em leque numa região fixa na borda inferior com os contadores, e os painéis atuais (a vez, mercado, ferreiro, missão, membros) no fluxo da página, sem mudar texto nem comportamento. O painel lateral do inventário vale só para o host em exploração: ao abrir, o foco vai para "Fechar inventário"; esse botão ou Esc fecham e devolvem o foco a "Inventário". O estado aberto/fechado fica na tela da sessão para sobreviver às respostas do backend. A mão e o inventário dos ajudantes continuam na seção de cada membro. O detalhe da carta (REQ-129) vale para as cartas da mão, as zonas do mapa, a zona escolhida, os itens do inventário e a carta da recompensa. Os links "Mão" e "Inventário" da seção do personagem saem; o botão "Inventário" e a região da mão os substituem. Os contadores "Deck: {n} cartas" e "Descarte: {n} cartas" (REQ-128) substituem os textos "Deck de atributos" e "Descarte de atributos" do REQ-30. *(T-124, 2026-11-30.)*
 
 ## 4. Tarefas
 
@@ -1420,7 +1421,7 @@ A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. 
 
 ### Revisão visual com ajudantes de IA (Momento 2)
 
-- [ ] **T-124 — Compor a mesa e o detalhe da carta** (REQ-128 a REQ-130). Revisar com o autor a composição a partir das referências da FEAT-30; mesa em perspectiva, mão em leque com aumento, contadores, modal de detalhe por clique direito e teclado, inventário recolhido e "Configurações" com o lado do painel (D-71). E2E em `party` e `app` nas duas resoluções.
+- [x] **T-124 — Compor a mesa e o detalhe da carta** (REQ-128 a REQ-130). Revisar com o autor a composição a partir das referências da FEAT-30; mesa em perspectiva, mão em leque com aumento, contadores, modal de detalhe por clique direito e teclado, inventário recolhido e "Configurações" com o lado do painel (D-71). E2E em `party` e `app` nas duas resoluções.
 - [ ] **T-125 — Acabamento da criação e das vezes da IA** (REQ-131, REQ-132). E2E em `app` e `party`, com movimento reduzido e pular.
 - [ ] **T-126 — Acabamento do recrutamento, do combate em grupo e da negociação** (REQ-133, REQ-134). E2E em `party`, com recusa preservando o estado.
 - [ ] **T-127 — Acabamento das métricas no laboratório** (REQ-135). E2E em `lab`.
@@ -1549,3 +1550,4 @@ A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. 
 | 1.17 | 2026-11-30 | T-122 concluída com MSW: chaves da simulação na configuração e seção "Métricas da IA" no `/lab` (D-70). |
 | 1.18 | 2026-11-30 | T-123 concluída: FEAT-24 validada contra a API real (CONTRATO v1.33). |
 | 1.19 | 2026-11-30 | Revisão visual com ajudantes de IA planejada (REQ-128 a REQ-136, T-124 a T-128), com a entrega da pausa obrigatória no navegador (T-128). D-71 (preferências locais) e D-72 (Tauri adiado, decisão do autor). Contrato sem mudança (v1.33). |
+| 1.20 | 2026-11-30 | T-124 concluída: mesa, mão em leque, contadores, detalhe da carta e inventário recolhido com "Configurações" (REQ-128 a REQ-130). D-73 (composição confirmada com o autor). Contrato sem mudança (v1.33). |

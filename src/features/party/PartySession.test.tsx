@@ -109,6 +109,12 @@ function renderParty(id: string = partyId) {
   )
 }
 
+/** O inventário começa recolhido (REQ-130): abre o painel lateral. */
+async function openInventory(): Promise<void> {
+  const button = await screen.findByRole('button', { name: 'Inventário' })
+  if (button.getAttribute('aria-expanded') !== 'true') fireEvent.click(button)
+}
+
 const status = () => screen.getAllByRole('status')[0]
 const endButton = () => screen.getByRole('button', { name: 'Encerrar sessão' })
 
@@ -1124,6 +1130,7 @@ describe('REQ-44: inventário, equipamentos e bolsa na tela do grupo', () => {
 
   it('REQ-44: "Equipamentos" com as 8 categorias e "Inventário (0 de 10 slots)" com "Inventário vazio." vêm antes de "Build"', async () => {
     renderParty()
+    await openInventory()
     const section = await screen.findByRole('region', { name: 'Lia' })
     const equipment = within(section).getByRole('list', {
       name: 'Equipamentos',
@@ -1184,6 +1191,7 @@ describe('REQ-44: inventário, equipamentos e bolsa na tela do grupo', () => {
       ),
     )
     renderParty(partyGearInSessionFixture.id)
+    await openInventory()
     const inventory = await screen.findByRole('list', {
       name: 'Inventário (5 de 10 slots)',
     })
@@ -1261,10 +1269,10 @@ describe('REQ-30: partida preparada na tela do grupo', () => {
       within(section).getByText('Ponto de respawn: Porto Cinzento'),
     ).toBeInTheDocument()
     expect(
-      within(section).getByText('Deck de atributos: 53 cartas'),
+      screen.getByRole('img', { name: 'Deck: 53 cartas' }),
     ).toBeInTheDocument()
     expect(
-      within(section).getByText('Descarte de atributos: 0 cartas'),
+      screen.getByRole('img', { name: 'Descarte: 0 cartas' }),
     ).toBeInTheDocument()
   })
 
@@ -2393,6 +2401,7 @@ describe('REQ-45: Preparar (equipar e guardar)', () => {
 
   async function openGear(): Promise<void> {
     renderParty(partyGearInSessionFixture.id)
+    await openInventory()
     await screen.findByRole('button', { name: `Equipar ${bladeName}` })
   }
 
@@ -2441,6 +2450,7 @@ describe('REQ-45: Preparar (equipar e guardar)', () => {
       ],
     })
     renderParty(partyGearInSessionFixture.id)
+    await openInventory()
     await screen.findByText(`Arma: ${bladeName}`)
     await screen.findByText('1× Escudo de Carvalho')
     expect(
@@ -2458,6 +2468,7 @@ describe('REQ-45: Preparar (equipar e guardar)', () => {
       turnOrder: ['member-lia', 'member-bo'],
     })
     renderParty(partyGearInSessionFixture.id)
+    await openInventory()
     const bo = await screen.findByRole('region', { name: 'Bo' })
     await within(await lia()).findByRole('button', {
       name: `Equipar ${bladeName}`,
@@ -2477,6 +2488,7 @@ describe('REQ-45: Preparar (equipar e guardar)', () => {
       ],
     })
     renderParty(partyGearInSessionFixture.id)
+    await openInventory()
     expect(
       await screen.findByRole('button', { name: `Equipar ${bladeName}` }),
     ).toBeEnabled()
@@ -2664,6 +2676,7 @@ describe('REQ-50: cofre na tela do grupo', () => {
 
   it('REQ-50: cofre vazio mostra "Cofre vazio.", o ouro com a capacidade e "Nenhum deck guardado.", depois do inventário e antes da build', async () => {
     renderParty()
+    await openInventory()
     const section = await lia()
     const vaultTitle = await within(section).findByRole('heading', {
       name: 'Cofre (0 de 30 slots)',
@@ -2794,6 +2807,7 @@ describe('REQ-51: Vasculhar', () => {
 
   it('REQ-51: sem scavenge não há o grupo', async () => {
     renderParty()
+    await openInventory()
     await screen.findByRole('button', { name: 'Ajustar deck' })
     expect(
       screen.queryByRole('group', { name: 'Vasculhar' }),
@@ -2823,6 +2837,7 @@ describe('REQ-51: Vasculhar', () => {
     await waitFor(() =>
       expect(status()).toHaveTextContent(`Você achou ${fishName}.`),
     )
+    await openInventory()
     expect(
       within(screen.getByRole('list', { name: /^Inventário/ }))
         .getAllByRole('listitem')
@@ -3965,6 +3980,7 @@ describe('REQ-75: abrir booster (Preparar e Usar cofre)', () => {
   it('REQ-75: com prepare, só o slot de booster do inventário tem "Abrir {nome}"', async () => {
     sessionWith(partyWithBoosterFixture)
     renderParty(partyWithBoosterFixture.id)
+    await openInventory()
     await screen.findByRole('button', { name: `Abrir ${boosterName}` })
     expect(screen.getAllByRole('button', { name: /^Abrir / })).toHaveLength(1)
   })
@@ -3981,6 +3997,7 @@ describe('REQ-75: abrir booster (Preparar e Usar cofre)', () => {
       ],
     })
     renderParty(partyWithBoosterFixture.id)
+    await openInventory()
     await screen.findByText(`1× ${boosterName}`)
     expect(
       screen.queryByRole('button', { name: /^Abrir / }),
@@ -3993,6 +4010,7 @@ describe('REQ-75: abrir booster (Preparar e Usar cofre)', () => {
       HttpResponse.json(partyBoosterOpenedFixture),
     )
     renderParty(partyWithBoosterFixture.id)
+    await openInventory()
     await screen.findByRole('button', { name: `Abrir ${boosterName}` })
     fireEvent.click(openButton())
     await waitFor(() =>
@@ -4033,6 +4051,7 @@ describe('REQ-75: abrir booster (Preparar e Usar cofre)', () => {
       }),
     )
     renderParty(partyWithBoosterFixture.id)
+    await openInventory()
     await screen.findByRole('button', { name: `Abrir ${boosterName}` })
     fireEvent.click(openButton())
     await waitFor(() => expect(openButton()).toBeDisabled())
@@ -4058,6 +4077,7 @@ describe('REQ-75: abrir booster (Preparar e Usar cofre)', () => {
         }),
       )
       renderParty(partyWithBoosterFixture.id)
+      await openInventory()
       await screen.findByRole('button', { name: `Abrir ${boosterName}` })
       fireEvent.click(openButton())
       await waitFor(() =>
@@ -4290,6 +4310,7 @@ describe('REQ-79: estado do equipamento na tela do grupo', () => {
       ),
     )
     renderParty(partyBlacksmithBatchFixture.id)
+    await openInventory()
     const equipment = await screen.findByRole('list', { name: 'Equipamentos' })
     const texts = (list: HTMLElement) =>
       within(list)
@@ -4338,6 +4359,7 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
 
   async function openMounted(): Promise<void> {
     renderParty(mountedId)
+    await openInventory()
     await screen.findByText('Montaria: Pônei de Guerra')
   }
 
@@ -4659,6 +4681,7 @@ describe('REQ-86: Movimentar com montaria', () => {
 
   async function openMounted(): Promise<void> {
     renderParty('party-montaria')
+    await openInventory()
     await screen.findByText('Montaria: Pônei de Guerra')
   }
 
@@ -4830,6 +4853,7 @@ describe('REQ-89: Efeitos e habilidades da montaria', () => {
 
   async function openMounted(): Promise<void> {
     renderParty('party-montaria')
+    await openInventory()
     await screen.findByText('Montaria: Pônei de Guerra')
   }
 
@@ -5119,5 +5143,95 @@ describe('T-111 — combate e recompensas em grupo', () => {
       screen.queryByRole('button', { name: /^Atacar |Pular apresentação/ }),
     ).not.toBeInTheDocument()
     expect(sessionStorage.getItem(storageKey)).toBeNull()
+  })
+})
+
+describe('T-124 — mesa, detalhe da carta e inventário', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('REQ-128: a mão fica numa região própria e os contadores têm nome acessível', async () => {
+    renderParty()
+    const hand = await screen.findByRole('region', { name: 'Mão (7)' })
+    expect(
+      within(hand).getByRole('img', { name: 'Deck: 53 cartas' }),
+    ).toBeVisible()
+    expect(
+      within(hand).getByRole('img', { name: 'Descarte: 0 cartas' }),
+    ).toBeVisible()
+  })
+
+  it('REQ-130: o inventário começa recolhido e "Inventário" abre o painel à direita', async () => {
+    renderParty()
+    const button = await screen.findByRole('button', { name: 'Inventário' })
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('complementary')).toBeNull()
+    expect(screen.queryByRole('heading', { name: /^Inventário \(/ })).toBeNull()
+    fireEvent.click(button)
+    const panel = screen.getByRole('complementary', {
+      name: 'Painel do inventário',
+    })
+    expect(panel).toHaveAttribute('data-side', 'right')
+    expect(
+      within(panel).getByRole('heading', { name: /^Inventário \(/ }),
+    ).toBeVisible()
+    fireEvent.click(button)
+    expect(screen.queryByRole('complementary')).toBeNull()
+  })
+
+  it('REQ-130: "Inventário à esquerda" em Configurações muda o lado e vale depois de recarregar', async () => {
+    const first = renderParty()
+    await screen.findByRole('button', { name: 'Inventário' })
+    fireEvent.click(screen.getByRole('button', { name: 'Configurações' }))
+    fireEvent.click(
+      screen.getByRole('radio', { name: 'Inventário à esquerda' }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
+    first.unmount()
+    renderParty()
+    fireEvent.click(await screen.findByRole('button', { name: 'Inventário' }))
+    expect(
+      screen.getByRole('complementary', { name: 'Painel do inventário' }),
+    ).toHaveAttribute('data-side', 'left')
+  })
+
+  it('REQ-129: clique direito numa carta da mão abre o detalhe e Esc devolve o foco', async () => {
+    renderParty()
+    const hand = await screen.findByRole('region', { name: 'Mão (7)' })
+    const [card] = await within(hand).findAllByRole('group')
+    expect(fireEvent.contextMenu(card)).toBe(false)
+    const dialog = screen.getByRole('dialog', { name: /^Detalhe: / })
+    fireEvent.keyDown(dialog, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(card).toHaveFocus()
+  })
+
+  it('REQ-129: clique direito numa zona do mapa abre o detalhe da carta', async () => {
+    renderParty()
+    const map = await screen.findByRole('region', { name: 'Mapa' })
+    const zone = within(map).getAllByRole('button')[0]
+    await waitFor(() => {
+      fireEvent.contextMenu(zone)
+      expect(screen.getByRole('dialog', { name: /^Detalhe: / })).toBeVisible()
+    })
+  })
+
+  it('REQ-130: em combate não há botão "Inventário" (o fluxo do combate segue)', async () => {
+    renderParty('fixture.group-combat-rotation')
+    await screen.findByRole('button', { name: /^Atacar / })
+    expect(screen.queryByRole('button', { name: 'Inventário' })).toBeNull()
+  })
+})
+
+describe('T-124 — fechar o painel do inventário', () => {
+  it('REQ-130: o painel abre com o foco em "Fechar inventário"; Esc fecha e devolve o foco a "Inventário"', async () => {
+    renderParty()
+    const toggle = await screen.findByRole('button', { name: 'Inventário' })
+    fireEvent.click(toggle)
+    const close = screen.getByRole('button', { name: 'Fechar inventário' })
+    expect(close).toHaveFocus()
+    fireEvent.keyDown(close, { key: 'Escape' })
+    expect(screen.queryByRole('complementary')).toBeNull()
+    expect(toggle).toHaveFocus()
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
   })
 })

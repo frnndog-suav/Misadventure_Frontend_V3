@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -42,11 +43,14 @@ import {
   randomEventActionTypes,
   type RandomEventAction,
 } from '../../api/randomEvents'
-import { FullCard } from '../../ui/cards/FullCard'
+import { DetailCard } from '../../ui/cards/DetailCard'
+import { useCardDetail } from '../../ui/cards/cardDetail'
 import { categoryCatalog } from '../../ui/categories'
 import { formatSavedAt } from '../../ui/formatSavedAt'
 import { Term } from '../../ui/Term'
 import { PartyMap } from './PartyMap'
+import { SettingsButton } from '../settings/SettingsDialog'
+import { useInventorySide, type InventorySide } from '../settings/preferences'
 import { TradeDecision, TradeOffer, type NegotiateAction } from './TradeOffer'
 import { HelperPresentation } from './HelperPresentation'
 import { EffectsPanel, type ActivateEffect } from './EffectsPanel'
@@ -299,6 +303,8 @@ function MemberState({
   prepare,
   rewardPending,
   quests,
+  inventory,
+  hand,
 }: {
   member: PartyMember
   classes: ClassDefinition[]
@@ -306,11 +312,14 @@ function MemberState({
   prepare: PrepareControls | null
   rewardPending: boolean
   quests: ReactNode
+  /** Painel lateral recolhível do inventário (REQ-130); `null` mantém a lista no lugar. */
+  inventory: { side: InventorySide; open: boolean; onClose: () => void } | null
+  /** Mostra a mão aqui; a do host fica na borda inferior da mesa (REQ-128). */
+  hand: boolean
 }) {
   const { player } = member
   const knockout = player.lastKnockout
   const titleId = `member-${member.id}`
-  const handId = `hand-${member.id}`
   const buildId = `build-${member.id}`
   const folderId = `folder-${member.id}`
   const equipmentId = `equipment-${member.id}`
@@ -321,18 +330,67 @@ function MemberState({
   const mountFolderId = `mount-folder-${member.id}`
   const decksId = `vault-decks-${member.id}`
   const completionItemsId = `completion-items-${member.id}`
+  const inventoryBlock = (
+    <>
+      <h3 id={inventoryId} tabIndex={-1}>
+        Inventário ({player.inventory.length} de {player.inventoryCapacity}{' '}
+        slots)
+      </h3>
+      {player.inventory.length === 0 ? (
+        <p>Inventário vazio.</p>
+      ) : (
+        <ul aria-labelledby={inventoryId}>
+          {player.inventory.map(({ cardId, quantity, equipmentState }, i) => (
+            <InventoryRow key={i} card={cards.get(cardId)}>
+              {quantity}× {nameOf(cards, cardId)}
+              {equipmentStateSuffix(equipmentState)}
+              {/* Tipo da carta do catálogo: dado de exibição, não regra (D-58). */}
+              {prepare?.onEquip && cards.get(cardId)?.type === 'equipment' && (
+                <button
+                  type="button"
+                  onClick={() => prepare.onEquip?.(cardId)}
+                  disabled={prepare.pending}
+                >
+                  Equipar {nameOf(cards, cardId)}
+                </button>
+              )}
+              {/* Categoria do item do catálogo: dado de exibição, não regra (D-58, D-62 item 4). */}
+              {prepare?.onOpenBooster && isBooster(cards.get(cardId)) && (
+                <button
+                  type="button"
+                  onClick={() => prepare.onOpenBooster?.(cardId)}
+                  disabled={prepare.pending}
+                >
+                  Abrir {nameOf(cards, cardId)}
+                </button>
+              )}
+              {prepare && player.mount !== null && (
+                <TransferControl
+                  key={`${cardId}-${quantity}`}
+                  name={nameOf(cards, cardId)}
+                  total={quantity}
+                  equipment={equipmentState !== undefined}
+                  request={{
+                    direction: 'toMount',
+                    space: 'inventory',
+                    cardId,
+                    ...(equipmentState !== undefined && {
+                      inventorySlotIndex: i,
+                    }),
+                  }}
+                  onTransfer={prepare.onTransfer}
+                  pending={prepare.pending}
+                />
+              )}
+            </InventoryRow>
+          ))}
+        </ul>
+      )}
+    </>
+  )
   return (
     <section aria-labelledby={titleId}>
       <h2 id={titleId}>{member.characterName}</h2>
-      {member.isHost && (
-        <nav
-          className="campaign-character-links"
-          aria-label="Painéis do personagem"
-        >
-          <a href={`#${handId}`}>Mão</a>
-          <a href={`#${inventoryId}`}>Inventário</a>
-        </nav>
-      )}
       {quests}
       <h3 id={completionItemsId}>Itens de conclusão</h3>
       {player.completionItems.length === 0 ? (
@@ -422,8 +480,7 @@ function MemberState({
       />
       <p>Zona atual: {nameOf(cards, player.zoneId)}</p>
       <p>Ponto de respawn: {nameOf(cards, player.respawnZoneId)}</p>
-      <p>Deck de atributos: {player.attributeDeckCount} cartas</p>
-      <p>Descarte de atributos: {player.attributeDiscardPileCount} cartas</p>
+      {hand && <PileCounters player={player} />}
       <h3 id={equipmentId}>Equipamentos</h3>
       <ul aria-labelledby={equipmentId}>
         {equipmentSlotSchema.options.map((slot) => {
@@ -448,60 +505,23 @@ function MemberState({
           )
         })}
       </ul>
-      <h3 id={inventoryId} tabIndex={-1}>
-        Inventário ({player.inventory.length} de {player.inventoryCapacity}{' '}
-        slots)
-      </h3>
-      {player.inventory.length === 0 ? (
-        <p>Inventário vazio.</p>
-      ) : (
-        <ul aria-labelledby={inventoryId}>
-          {player.inventory.map(({ cardId, quantity, equipmentState }, i) => (
-            <li key={i}>
-              {quantity}× {nameOf(cards, cardId)}
-              {equipmentStateSuffix(equipmentState)}
-              {/* Tipo da carta do catálogo: dado de exibição, não regra (D-58). */}
-              {prepare?.onEquip && cards.get(cardId)?.type === 'equipment' && (
-                <button
-                  type="button"
-                  onClick={() => prepare.onEquip?.(cardId)}
-                  disabled={prepare.pending}
-                >
-                  Equipar {nameOf(cards, cardId)}
-                </button>
-              )}
-              {/* Categoria do item do catálogo: dado de exibição, não regra (D-58, D-62 item 4). */}
-              {prepare?.onOpenBooster && isBooster(cards.get(cardId)) && (
-                <button
-                  type="button"
-                  onClick={() => prepare.onOpenBooster?.(cardId)}
-                  disabled={prepare.pending}
-                >
-                  Abrir {nameOf(cards, cardId)}
-                </button>
-              )}
-              {prepare && player.mount !== null && (
-                <TransferControl
-                  key={`${cardId}-${quantity}`}
-                  name={nameOf(cards, cardId)}
-                  total={quantity}
-                  equipment={equipmentState !== undefined}
-                  request={{
-                    direction: 'toMount',
-                    space: 'inventory',
-                    cardId,
-                    ...(equipmentState !== undefined && {
-                      inventorySlotIndex: i,
-                    }),
-                  }}
-                  onTransfer={prepare.onTransfer}
-                  pending={prepare.pending}
-                />
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+      {inventory === null ? (
+        inventoryBlock
+      ) : inventory.open ? (
+        <aside
+          className="inventory-drawer"
+          data-side={inventory.side}
+          aria-label="Painel do inventário"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') inventory.onClose()
+          }}
+        >
+          <button type="button" autoFocus onClick={inventory.onClose}>
+            Fechar inventário
+          </button>
+          {inventoryBlock}
+        </aside>
+      ) : null}
       {player.mount === null ? (
         <p>Sem montaria.</p>
       ) : (
@@ -656,16 +676,72 @@ function MemberState({
           ))}
         </ul>
       )}
-      <section aria-labelledby={handId}>
-        <h3 id={handId} tabIndex={-1}>
-          Mão ({player.hand.length})
-        </h3>
+      {hand && <MemberHand member={member} cards={cards} />}
+    </section>
+  )
+}
+
+/** Contadores discretos do deck e do descarte de atributos (REQ-128). */
+function PileCounters({ player }: { player: PartyMember['player'] }) {
+  return (
+    <div className="pile-counters">
+      <span role="img" aria-label={`Deck: ${player.attributeDeckCount} cartas`}>
+        ▤ {player.attributeDeckCount}
+      </span>
+      <span
+        role="img"
+        aria-label={`Descarte: ${player.attributeDiscardPileCount} cartas`}
+      >
+        ▥ {player.attributeDiscardPileCount}
+      </span>
+    </div>
+  )
+}
+
+/** Mão em leque na borda inferior; a carta sob o ponteiro ou o foco aumenta (REQ-128). */
+function MemberHand({ member, cards }: { member: PartyMember; cards: Cards }) {
+  const { player } = member
+  return (
+    <section
+      className="table-hand"
+      aria-labelledby={`hand-${member.id}`}
+      style={{ '--hand-size': player.hand.length } as CSSProperties}
+    >
+      <h3 id={`hand-${member.id}`} tabIndex={-1}>
+        Mão ({player.hand.length})
+      </h3>
+      <PileCounters player={player} />
+      <div className="table-hand__fan">
         {player.hand.map((cardId, i) => {
           const card = cards.get(cardId)
-          return card === undefined ? null : <FullCard key={i} card={card} />
+          return card === undefined ? null : (
+            <div
+              key={i}
+              className="table-hand__card"
+              style={{ '--hand-index': i } as CSSProperties}
+            >
+              <DetailCard card={card} />
+            </div>
+          )
         })}
-      </section>
+      </div>
     </section>
+  )
+}
+
+function InventoryRow({
+  card,
+  children,
+}: {
+  card: Card | undefined
+  children: ReactNode
+}) {
+  const { ref, handlers, modal } = useCardDetail<HTMLLIElement>(card)
+  return (
+    <li ref={ref} {...handlers} tabIndex={card === undefined ? undefined : 0}>
+      {children}
+      {modal}
+    </li>
   )
 }
 
@@ -1946,7 +2022,12 @@ function PreparedMatch({
   quests,
   tradeControl,
   tradeEditor,
+  inventoryOpen,
+  setInventoryOpen,
 }: {
+  /** Fica na tela da sessão para não fechar quando a mesa remonta (REQ-130). */
+  inventoryOpen: boolean
+  setInventoryOpen: (open: boolean) => void
   party: Party
   classes: ClassDefinition[]
   cards: Cards
@@ -1995,6 +2076,17 @@ function PreparedMatch({
   const names = new Map(party.members.map((m) => [m.id, m.characterName]))
   const host = party.members.find((m) => m.isHost)
   const hasHelpers = party.members.some((member) => member.kind === 'aiHelper')
+  const inventorySide = useInventorySide()
+  const drawer = party.combat
+    ? null
+    : {
+        side: inventorySide,
+        open: inventoryOpen,
+        onClose: () => {
+          setInventoryOpen(false)
+          document.getElementById('inventory-toggle')?.focus()
+        },
+      }
   return (
     <>
       {party.combat && (
@@ -2030,6 +2122,18 @@ function PreparedMatch({
         />
       )}
       {tradeEditor}
+      {drawer && host && (
+        <div className="table-toolbar">
+          <button
+            type="button"
+            id="inventory-toggle"
+            aria-expanded={inventoryOpen}
+            onClick={() => setInventoryOpen(!inventoryOpen)}
+          >
+            Inventário
+          </button>
+        </div>
+      )}
       <div className={party.combat ? undefined : 'campaign-exploration'}>
         {!party.combat && (
           <PartyMap
@@ -2131,6 +2235,8 @@ function PreparedMatch({
               classes={classes}
               cards={cards}
               quests={member.isHost ? quests : null}
+              inventory={member.isHost ? drawer : null}
+              hand={!member.isHost}
               rewardPending={party.pendingRewards.some(
                 ({ memberId }) => memberId === member.id,
               )}
@@ -2154,6 +2260,7 @@ function PreparedMatch({
           ))}
         </div>
       </div>
+      {host && <MemberHand member={host} cards={cards} />}
     </>
   )
 }
@@ -2221,6 +2328,7 @@ export function PartySession() {
 
 function PartySessionView({ partyId }: { partyId: string }) {
   const navigate = useNavigate()
+  const [inventoryOpen, setInventoryOpen] = useState(false)
   const storageScope = `${import.meta.env.VITE_API_URL ?? ''}:${partyId}`
   const storageKey = `party-action:${storageScope}`
   const openingKey = `party-session:${storageScope}`
@@ -2885,6 +2993,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
             </ul>
             <p>{statusLabel[party.status]}</p>
             <p>Salvo em {formatSavedAt(party.savedAt)}</p>
+            <SettingsButton />
             <button
               type="button"
               onClick={endSession}
@@ -2979,6 +3088,8 @@ function PartySessionView({ partyId }: { partyId: string }) {
             />
           )}
           <PreparedMatch
+            inventoryOpen={inventoryOpen}
+            setInventoryOpen={setInventoryOpen}
             party={party}
             classes={classes.data ?? []}
             cards={cards.cards}
