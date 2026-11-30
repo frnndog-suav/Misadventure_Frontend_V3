@@ -21,6 +21,15 @@ function eventText(event: DomainEvent, name: (id: string) => string) {
       return event.payload.phase === 'success' ? 'Êxito' : 'Revés'
     case 'randomEventEnded':
       return 'Evento aleatório encerrado'
+    case 'tradeOpened':
+      return `${name(event.payload.initiatorMemberId)} abriu uma oferta para ${name(event.payload.inviteeMemberId)}.`
+    case 'tradeResolved': {
+      const { initiatorMemberId, inviteeMemberId, outcome } = event.payload
+      if (outcome === 'cancelled')
+        return `${name(initiatorMemberId)} cancelou a oferta para ${name(inviteeMemberId)}.`
+      const decision = outcome === 'accepted' ? 'aceitou' : 'recusou'
+      return `${name(inviteeMemberId)} ${decision} a oferta de ${name(initiatorMemberId)}.`
+    }
     case 'combatUpdated':
       return combatUpdateText(event.payload.update, name)
   }

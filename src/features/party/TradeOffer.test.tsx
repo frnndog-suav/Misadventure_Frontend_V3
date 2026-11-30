@@ -1,5 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { MemoryRouter } from 'react-router-dom'
@@ -14,7 +20,11 @@ import {
 } from 'vitest'
 import App from '../../App'
 import { handlers } from '../../mocks/handlers'
-import { resetTradeScenarios, tradeParty } from '../../mocks/tradeFixtures'
+import {
+  resetTradeScenarios,
+  tradeParty,
+  tradeSession,
+} from '../../mocks/tradeFixtures'
 
 const server = setupServer(...handlers)
 beforeAll(() => {
@@ -205,4 +215,166 @@ it('REQ-122: explica a recusa de capacidade e identifica o membro', async () => 
   expect(
     await screen.findByText(/Ajudante 1: a bolsa não comporta o ouro/i),
   ).toBeVisible()
+})
+
+it('REQ-123/124: apresenta as ofertas consecutivas e retoma após cada resposta', async () => {
+  const id = open('pauses')
+  fireEvent.click(await screen.findByRole('button', { name: 'Encerrar a vez' }))
+  expect(
+    await screen.findByText('Ajudante 1 abriu uma oferta para Lia.'),
+  ).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'Pular apresentação' }))
+  const first = screen.getByRole('region', { name: 'Oferta de negociação' })
+  expect(first).toHaveTextContent('Ajudante 1 oferece a Lia')
+  expect(first).toHaveTextContent('2 × Ouro')
+  expect(first).toHaveTextContent('1 × Ouro')
+  expect(
+    within(first)
+      .getAllByRole('button')
+      .map(({ textContent }) => textContent),
+  ).toEqual(['Aceitar', 'Recusar'])
+  expect(screen.queryByRole('button', { name: 'Retomar sessão' })).toBeNull()
+  expect(
+    screen
+      .queryByRole('button', { name: 'Encerrar a vez' })
+      ?.hasAttribute('disabled') ?? true,
+  ).toBe(true)
+  const round = tradeParty(id)!.turn.round
+  fireEvent.click(within(first).getByRole('button', { name: 'Aceitar' }))
+  expect(
+    await screen.findByText('Lia aceitou a oferta de Ajudante 1.'),
+  ).toBeVisible()
+  expect(
+    screen.getByRole('heading', { name: 'Ajudante 1 · Rodada ' + round }),
+  ).toBeVisible()
+  expect(
+    await screen.findByText(
+      'Ajudante 2 abriu uma oferta para Lia.',
+      {},
+      { timeout: 3000 },
+    ),
+  ).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'Pular apresentação' }))
+  const second = screen.getByRole('region', { name: 'Oferta de negociação' })
+  expect(second).toHaveTextContent('Ajudante 2 oferece a Lia')
+  expect(screen.getByRole('status')).toHaveTextContent(
+    'Oferta de Ajudante 1 aceita por Lia.',
+  )
+  fireEvent.click(within(second).getByRole('button', { name: 'Recusar' }))
+  expect(
+    await screen.findByText('Lia recusou a oferta de Ajudante 2.'),
+  ).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'Pular apresentação' }))
+  expect(
+    screen.queryByRole('region', { name: 'Oferta de negociação' }),
+  ).toBeNull()
+  expect(screen.getByRole('button', { name: 'Encerrar a vez' })).toBeEnabled()
+})
+
+it('REQ-123: recupera a decisão na abertura e preserva a oferta após aceite recusado', async () => {
+  open('revalidation')
+  const first = await screen.findByRole('region', {
+    name: 'Oferta de negociação',
+  })
+  fireEvent.click(within(first).getByRole('button', { name: 'Aceitar' }))
+  expect(
+    await screen.findByText(/Lia: a bolsa não comporta o ouro/),
+  ).toBeVisible()
+  fireEvent.click(within(first).getByRole('button', { name: 'Recusar' }))
+  expect(
+    await screen.findByText('Lia recusou a oferta de Ajudante 1.'),
+  ).toBeVisible()
+})
+
+it('REQ-124: reenvia o recibo recuperado sem reapresentar os acontecimentos ou trocar a decisão atual', async () => {
+  const submissions: unknown[] = []
+  server.use(
+    http.post('*/parties/:id/actions', async ({ request }) => {
+      submissions.push([
+        request.headers.get('Idempotency-Key'),
+        await request.clone().json(),
+      ])
+      return undefined
+    }),
+  )
+  open('recovery')
+  fireEvent.click(await screen.findByRole('button', { name: 'Aceitar' }))
+  await screen.findByRole('button', { name: 'Reenviar ação' })
+  fireEvent.click(screen.getByRole('button', { name: 'Retomar sessão' }))
+  expect(
+    await screen.findByText('Lia aceitou a oferta de Ajudante 1.'),
+  ).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'Pular apresentação' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Reenviar ação' }))
+  const decline = await screen.findByRole('button', { name: 'Recusar' })
+  await waitFor(() => expect(decline).toBeEnabled())
+  expect(submissions).toHaveLength(2)
+  expect(submissions[0]).toEqual(submissions[1])
+  expect(
+    screen.queryByRole('heading', { name: 'Vezes dos ajudantes' }),
+  ).toBeNull()
+  expect(
+    screen.getByRole('region', { name: 'Oferta de negociação' }),
+  ).toHaveTextContent('Ajudante 2 oferece a Lia')
+  expect(
+    screen.queryAllByText('Oferta de Ajudante 1 aceita por Lia.'),
+  ).toHaveLength(1)
+})
+
+it.each([
+  ['ai-accept', 'aceitou'],
+  ['ai-decline', 'recusou'],
+])(
+  'REQ-124: apresenta abertura e resolução entre IAs em ordem em %s',
+  async (scenario, outcome) => {
+    open(scenario)
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Encerrar a vez' }),
+    )
+    expect(
+      await screen.findByText('Ajudante 1 abriu uma oferta para Ajudante 2.'),
+    ).toBeVisible()
+    expect(
+      await screen.findByText(
+        `Ajudante 2 ${outcome} a oferta de Ajudante 1.`,
+        {},
+        { timeout: 3000 },
+      ),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('heading', { name: 'Ajudante 1 · Rodada 1' }),
+    ).toBeVisible()
+  },
+)
+
+it('REQ-124: recupera o recibo legado e mantém as opções da projeção atual', async () => {
+  sessionStorage.setItem(
+    'party-action:http://localhost:3000:fixture.trade-historical',
+    JSON.stringify({
+      type: 'endTurn',
+      idempotencyKey: '00000000-0000-4000-8000-000000000001',
+    }),
+  )
+  open('historical')
+  fireEvent.click(await screen.findByRole('button', { name: 'Reenviar ação' }))
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Negociar' })).toBeEnabled(),
+  )
+  expect(screen.queryByRole('button', { name: 'Reenviar ação' })).toBeNull()
+  expect(
+    screen.queryByRole('region', { name: 'Oferta de negociação' }),
+  ).toBeNull()
+})
+it('REQ-120: habilita Negociar a 0 PA com ações projetadas no jogador', async () => {
+  server.use(
+    http.post(
+      'http://localhost:3000/parties/:id/session',
+      async ({ params }) => {
+        const party = await tradeSession(params.id, null)?.json()
+        return HttpResponse.json({ ...party, availableActions: undefined })
+      },
+    ),
+  )
+  open('accept')
+  expect(await screen.findByRole('button', { name: 'Negociar' })).toBeEnabled()
 })

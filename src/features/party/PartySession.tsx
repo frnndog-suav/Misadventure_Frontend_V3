@@ -47,7 +47,7 @@ import { categoryCatalog } from '../../ui/categories'
 import { formatSavedAt } from '../../ui/formatSavedAt'
 import { Term } from '../../ui/Term'
 import { PartyMap } from './PartyMap'
-import { TradeOffer, type NegotiateAction } from './TradeOffer'
+import { TradeDecision, TradeOffer, type NegotiateAction } from './TradeOffer'
 import { HelperPresentation } from './HelperPresentation'
 import { EffectsPanel, type ActivateEffect } from './EffectsPanel'
 import { nameOf } from './cardNames'
@@ -167,6 +167,8 @@ function cardIdsOf(party: Party): string[] {
     party.dimension.startingCityZoneId,
     ...party.dimension.map.zones.map(({ zoneId }) => zoneId),
     ...[
+      party.pendingTrade?.offered,
+      party.pendingTrade?.requested,
       party.tradeOptions?.initiator,
       ...(party.tradeOptions?.targets ?? []),
     ].flatMap((side) => side?.items.map(({ cardId }) => cardId) ?? []),
@@ -2350,6 +2352,12 @@ function PartySessionView({ partyId }: { partyId: string }) {
       : undefined)
   const hasHelpers = party?.members.some((member) => member.kind === 'aiHelper')
   const host = party?.members.find((m) => m.isHost)
+  const pendingTrade = party?.pendingTrade
+  const ownedTrade =
+    pendingTrade?.inviteeMemberId === host?.id &&
+    pendingTrade?.availableActions.includes('respondToTrade')
+      ? pendingTrade
+      : undefined
   const combatDecision = party?.pendingCombatDecision
   const ownedDecision =
     combatDecision?.memberId === host?.id ? combatDecision : undefined
@@ -2357,7 +2365,8 @@ function PartySessionView({ partyId }: { partyId: string }) {
     hasHelpers &&
     party?.status === 'inSession' &&
     party.turn.memberId !== host?.id &&
-    !combatDecision
+    !combatDecision &&
+    !pendingTrade
   const [pendingRequest, setPendingRequest] = useState(() =>
     readPendingAction(storageKey),
   )
@@ -2397,7 +2406,8 @@ function PartySessionView({ partyId }: { partyId: string }) {
   >()
   const [tradeDraftVersion, setTradeDraftVersion] = useState(0)
   const tradeOptions =
-    party?.availableActions?.includes('negotiate') &&
+    party &&
+    host?.player.availableActions.includes('negotiate') &&
     !party.combat &&
     !party.pendingTrade &&
     party.turn.memberId === host?.id &&
@@ -2415,7 +2425,8 @@ function PartySessionView({ partyId }: { partyId: string }) {
     advancePending ||
     (party !== undefined && party.status !== 'inSession')
 
-  const actionsBlocked = sessionBlocked || waitingForHuman || !!combatDecision
+  const actionsBlocked =
+    sessionBlocked || waitingForHuman || !!combatDecision || !!pendingTrade
   const combatTurn = party?.combat?.turn
   const canPlayCombatTurn =
     ownedDecision?.type === 'turn' &&
@@ -2456,11 +2467,11 @@ function PartySessionView({ partyId }: { partyId: string }) {
   function sendAction(
     intent: PartyAction,
     handlers?: ActionCallbacks,
-    combatDecisionAllowed = false,
+    decisionAllowed = false,
   ): void {
     if (
       sessionBlocked ||
-      (!combatDecisionAllowed && actionsBlocked) ||
+      (!decisionAllowed && actionsBlocked) ||
       inFlight.current
     )
       return
@@ -2492,7 +2503,9 @@ function PartySessionView({ partyId }: { partyId: string }) {
       setConfirmed({ party: snapshot })
       if (
         !snapshot.tradeOptions?.targets.length ||
-        !snapshot.availableActions?.includes('negotiate')
+        !snapshot.members
+          .find((member) => member.isHost)
+          ?.player.availableActions.includes('negotiate')
       )
         setTradeOpen(false)
       setTradeDraftVersion((version) => version + 1)
@@ -2628,10 +2641,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
   )
   const rewardAction = action.variables?.type === 'resolveReward'
 
-  const tradeResult =
-    action.variables?.type === 'negotiate'
-      ? action.data?.tradeResult
-      : undefined
+  const tradeResult = action.data?.tradeResult
   const tradeRecipient = party?.members.find(
     ({ id }) => id === tradeResult?.inviteeMemberId,
   )
@@ -2657,7 +2667,8 @@ function PartySessionView({ partyId }: { partyId: string }) {
   else if (tradeRefresh === 'updated')
     status = 'Confira as opções atualizadas antes de confirmar uma nova oferta.'
   else if (
-    action.variables?.type === 'negotiate' &&
+    (action.variables?.type === 'negotiate' ||
+      action.variables?.type === 'respondToTrade') &&
     action.error instanceof ActionNotAllowedError &&
     action.error.reason === 'tradeOfferUnavailable' &&
     action.error.cause &&
@@ -2678,7 +2689,14 @@ function PartySessionView({ partyId }: { partyId: string }) {
   ) {
     const result =
       tradeResult.outcome === 'accepted' ? 'Oferta aceita' : 'Oferta recusada'
-    status = `${result} por ${tradeRecipient?.characterName ?? tradeResult.inviteeMemberId}.`
+    const initiator = party?.members.find(
+      ({ id }) => id === tradeResult.initiatorMemberId,
+    )
+    const offer =
+      action.variables?.type === 'respondToTrade'
+        ? `Oferta de ${initiator?.characterName ?? tradeResult.initiatorMemberId} ${tradeResult.outcome === 'accepted' ? 'aceita' : 'recusada'}`
+        : result
+    status = `${offer} por ${tradeRecipient?.characterName ?? tradeResult.inviteeMemberId}.`
   } else if (
     action.isError &&
     !adjustFailed &&
@@ -2875,6 +2893,22 @@ function PartySessionView({ partyId }: { partyId: string }) {
               Encerrar sessão
             </button>
           </header>
+          {ownedTrade && (
+            <TradeDecision
+              key={ownedTrade.id}
+              trade={ownedTrade}
+              members={party.members}
+              cards={cards.cards}
+              pending={sessionBlocked}
+              onRespond={(accept) =>
+                sendAction(
+                  { type: 'respondToTrade', tradeId: ownedTrade.id, accept },
+                  undefined,
+                  true,
+                )
+              }
+            />
+          )}
           {ownedDecision &&
             ownedDecision.type !== 'turn' &&
             ownedDecision.type !== 'reward' && (

@@ -3,6 +3,7 @@ import type { Card } from '../../api/catalog'
 import type { PartyMember } from '../../api/parties'
 import {
   tradeActionSchema,
+  type PendingTrade,
   type TradeAction,
   type TradeItemView,
   type TradeOptions,
@@ -41,6 +42,68 @@ function itemLabel(item: TradeItemView, cards: ReadonlyMap<string, Card>) {
 }
 
 type Amounts = Record<string, string>
+
+export function TradeDecision({
+  trade,
+  members,
+  cards,
+  pending,
+  onRespond,
+}: {
+  trade: PendingTrade
+  members: PartyMember[]
+  cards: ReadonlyMap<string, Card>
+  pending: boolean
+  onRespond: (accept: boolean) => void
+}) {
+  const titleId = useId()
+  const name = (id: string) =>
+    members.find((member) => member.id === id)?.characterName ?? id
+  const sender = name(trade.initiatorMemberId)
+  const recipient = name(trade.inviteeMemberId)
+
+  return (
+    <section className="campaign-panel" aria-labelledby={titleId}>
+      <h2 id={titleId}>Oferta de negociação</h2>
+      {[
+        { label: `${sender} oferece a ${recipient}`, side: trade.offered },
+        { label: `Em troca, ${recipient} oferece`, side: trade.requested },
+      ].map(({ label, side }) => (
+        <fieldset key={label}>
+          <legend>{label}</legend>
+          {side.gold === 0 && side.items.length === 0 ? (
+            <p>Nenhuma transferência.</p>
+          ) : (
+            <ul>
+              {side.gold > 0 && <li>{side.gold} × Ouro</li>}
+              {side.items.map((item) => (
+                <li key={origin(item)}>
+                  {item.copies} × {itemLabel(item, cards)}
+                </li>
+              ))}
+            </ul>
+          )}
+        </fieldset>
+      ))}
+      <div className="campaign-controls">
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => onRespond(true)}
+        >
+          Aceitar
+        </button>
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => onRespond(false)}
+        >
+          Recusar
+        </button>
+      </div>
+    </section>
+  )
+}
 
 function toSide(side: TradeSideView, amounts: Amounts) {
   const gold = Number(amounts.gold ?? 0)
