@@ -195,3 +195,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 156 | T-118 | [Oferta do humano na FEAT-23](156-t-118-oferta-humana-feat-23.md) | concluída com MSW |
 | 157 | T-119 | [Decisão de negociação e retomada na FEAT-23](157-t-119-decisao-e-retomada-feat-23.md) | concluída com MSW |
 | 158 | T-120 | [Validação da FEAT-23 com API real](158-t-120-api-real-feat-23.md) | concluída |
+| 159 | FEAT-24 | [Planejamento aprovado das métricas da IA](159-feat-24-planejamento.md) | concluída |
+| 160 | T-121 | [Cliente HTTP e fixtures MSW da FEAT-24](160-t-121-cliente-msw-feat-24.md) | concluída com MSW |

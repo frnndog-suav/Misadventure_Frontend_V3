@@ -1,3 +1,9 @@
+import {
+  aiSimulationInvalidFixture,
+  aiSimulationNoCompletionReportFixture,
+  aiSimulationReportFixture,
+  aiSimulationRequiredFixture,
+} from './aiSimulationFixtures'
 import { tradeAction, tradeParty, tradeSession } from './tradeFixtures'
 import {
   helperPresentation,
@@ -147,6 +153,7 @@ import {
   labConfigEventSettingsFixture,
   labConfigMarketFactorFixture,
   labConfigSumMismatchFixture,
+  labConfigAiSimulationRunsFixture,
   labConfigReserveWeightFixture,
   labConfigUpdatedFixture,
 } from './fixtures'
@@ -984,6 +991,23 @@ async function labGrantScenario(
   }
 }
 
+/**
+ * POST /lab/ai-simulations (CONTRATO FEAT-24): escolhe a fixture do cenário
+ * pelo pedido, sem simular nem validar. `seed: 1` representa o cenário com
+ * `aiSimulationMaxRounds: 1` (nenhuma execução conclui).
+ */
+function aiSimulationScenario(body: unknown): Response {
+  if (field(body, 'dimensionCardId') === undefined)
+    return HttpResponse.json(aiSimulationRequiredFixture, { status: 400 })
+  if (field(body, 'aiCount') === 0)
+    return HttpResponse.json(aiSimulationInvalidFixture, { status: 400 })
+  if (field(body, 'dimensionCardId') === 'fixture.nope')
+    return HttpResponse.json(catalogCardNotFoundFixture, { status: 404 })
+  if (field(body, 'seed') === 1)
+    return HttpResponse.json(aiSimulationNoCompletionReportFixture)
+  return HttpResponse.json(aiSimulationReportFixture)
+}
+
 /** Opções do `recover` no contrato (o 400 vem antes do `noActionPoints`). */
 const recoverOptions: unknown[] = [
   'drawToHand',
@@ -1573,6 +1597,10 @@ export const handlers: RequestHandler[] = [
     // FEAT-16: os dois cenários do contrato, por tabela (sem conferir regra).
     if (field(body, 'boosterChanceCommon') === 700)
       return HttpResponse.json(labConfigSumMismatchFixture, { status: 400 })
+    if (field(body, 'aiSimulationMaxRuns') === 0)
+      return HttpResponse.json(labConfigAiSimulationRunsFixture, {
+        status: 400,
+      })
     if (field(body, 'marketFactorMinPercent') === 130)
       return HttpResponse.json(labConfigMarketFactorFixture, { status: 400 })
     const progression = patchProgressionLabConfig(body)
@@ -1605,6 +1633,9 @@ export const handlers: RequestHandler[] = [
     }
     return HttpResponse.json(labConfigUpdatedFixture)
   }),
+  http.post('*/lab/ai-simulations', async ({ request }) =>
+    aiSimulationScenario(await jsonBody(request)),
+  ),
   http.post('*/lab/config/reset', () => {
     progressionLabValues = {}
     return HttpResponse.json(labConfigDefaultsFixture)

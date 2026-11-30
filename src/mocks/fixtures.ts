@@ -34,6 +34,8 @@ import {
   blacksmithConfigDefaults,
   blacksmithConfigLimits,
   mountConfigDefaults,
+  aiSimulationConfigDefaults,
+  aiSimulationConfigLimits,
   mountConfigLimits,
   marketConfigLimits,
   questConfigDefaults,
@@ -81,6 +83,7 @@ const defaultValues: LabConfig['values'] = {
   ...marketConfigDefaults,
   ...blacksmithConfigDefaults,
   ...mountConfigDefaults,
+  ...aiSimulationConfigDefaults,
   dimensionCompletionPeakGain: 25,
   bossPeakGain: 15,
   maxCombatCycles: 20,
@@ -143,6 +146,7 @@ export const labConfigDefaultsFixture: LabConfig = {
     ...marketConfigLimits,
     ...blacksmithConfigLimits,
     ...mountConfigLimits,
+    ...aiSimulationConfigLimits,
     dimensionCompletionPeakGain: { min: 0, max: 1000 },
     bossPeakGain: { min: 0, max: 1000 },
     maxCombatCycles: { min: 1, max: 100 },
@@ -185,6 +189,11 @@ function labConfigInvalid(
     },
   }
 }
+
+/** PATCH com { aiSimulationMaxRuns: 0 } (CONTRATO FEAT-24). */
+export const labConfigAiSimulationRunsFixture = labConfigInvalid([
+  { field: 'aiSimulationMaxRuns', reason: 'outOfRange' },
+])
 
 /** PATCH com { actionPointsPerTurn: 0, foo: 1 }. */
 export const labConfigInvalidFixture = labConfigInvalid([

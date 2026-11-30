@@ -22,7 +22,14 @@ import './LabPage.css'
 /** Rótulos dos campos (REQ-06, glossário §2.6), na ordem da tela. */
 type NumericKey = Exclude<
   keyof LabConfig['values'],
-  'reserveDeck' | 'enemyAbilityPriorities' | 'aiPlayerPriorities'
+  | 'reserveDeck'
+  | 'enemyAbilityPriorities'
+  | 'aiPlayerPriorities'
+  // FEAT-24: rótulos e posição na tela entram na T-122 (REQ-125).
+  | 'aiSimulationMaxRuns'
+  | 'aiSimulationMaxRounds'
+  | 'aiTargetMaxKnockoutsPer100Rounds'
+  | 'aiTargetMaxRoundsToComplete'
 >
 
 const fieldLabels: Record<NumericKey, string> = {

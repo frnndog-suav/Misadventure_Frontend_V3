@@ -247,6 +247,21 @@ export const mountConfigLimits = {
   mountFolderCapacity: { min: 0, max: 1000 },
 }
 
+/** FEAT-24 (CONTRATO v1.29): simulação e metas da IA; só valem no laboratório. */
+export const aiSimulationConfigDefaults = {
+  aiSimulationMaxRuns: 20,
+  aiSimulationMaxRounds: 200,
+  aiTargetMaxKnockoutsPer100Rounds: 10,
+  aiTargetMaxRoundsToComplete: 60,
+}
+
+export const aiSimulationConfigLimits = {
+  aiSimulationMaxRuns: { min: 1, max: 100 },
+  aiSimulationMaxRounds: { min: 1, max: 1000 },
+  aiTargetMaxKnockoutsPer100Rounds: { min: 0, max: 100 },
+  aiTargetMaxRoundsToComplete: { min: 1, max: 1000 },
+}
+
 export type KnockoutConfigKey = keyof typeof knockoutConfigDefaults
 
 const positiveInt = gameConfigInt.min(1)
@@ -490,6 +505,18 @@ export const gameConfigValuesSchema = numericGameConfigValuesSchema.extend({
   ),
   mountFolderCapacity: gameConfigInt.default(
     mountConfigDefaults.mountFolderCapacity,
+  ),
+  aiSimulationMaxRuns: gameConfigInt.default(
+    aiSimulationConfigDefaults.aiSimulationMaxRuns,
+  ),
+  aiSimulationMaxRounds: gameConfigInt.default(
+    aiSimulationConfigDefaults.aiSimulationMaxRounds,
+  ),
+  aiTargetMaxKnockoutsPer100Rounds: gameConfigInt.default(
+    aiSimulationConfigDefaults.aiTargetMaxKnockoutsPer100Rounds,
+  ),
+  aiTargetMaxRoundsToComplete: gameConfigInt.default(
+    aiSimulationConfigDefaults.aiTargetMaxRoundsToComplete,
   ),
   // A configuração das versões anteriores à FEAT-13 omite os campos de combate.
   maxCombatCycles: gameConfigInt.optional(),
@@ -767,6 +794,18 @@ export const labConfigSchema = z.object({
     ),
     mountFolderCapacity: limitSchema.default(
       mountConfigLimits.mountFolderCapacity,
+    ),
+    aiSimulationMaxRuns: limitSchema.default(
+      aiSimulationConfigLimits.aiSimulationMaxRuns,
+    ),
+    aiSimulationMaxRounds: limitSchema.default(
+      aiSimulationConfigLimits.aiSimulationMaxRounds,
+    ),
+    aiTargetMaxKnockoutsPer100Rounds: limitSchema.default(
+      aiSimulationConfigLimits.aiTargetMaxKnockoutsPer100Rounds,
+    ),
+    aiTargetMaxRoundsToComplete: limitSchema.default(
+      aiSimulationConfigLimits.aiTargetMaxRoundsToComplete,
     ),
     maxCombatCycles: limitSchema.optional(),
     combatEscapeThreshold: limitSchema.optional(),
