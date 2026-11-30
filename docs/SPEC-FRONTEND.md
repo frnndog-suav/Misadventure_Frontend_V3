@@ -1359,11 +1359,11 @@ A T-53 fecha o lado FE da FEAT-32 com MSW; depois, `/retorno-backend` contra o b
 - [x] **T-101 — Quantidade de ajudantes em Novo jogo** (REQ-102). Usar limites vigentes e erros de campo. E2E em `app` e `party`.
 - [x] **T-102 — Composição e avanço automático** (REQ-103 a REQ-105). Mostrar ordem e aplicar respostas de avanço, retomada e transição. E2E em `party`, com virada de rodada e recuperação após falha.
 - [x] **T-103 — Prioridades no laboratório** (REQ-106). Integrar à tela existente. E2E em `lab`.
-- [ ] **T-104 — Validação integrada** (REQ-102 a REQ-106). Repetir os cenários do contrato com MSW desligado e registrar as evidências no devlog.
+- [x] **T-104 — Validação integrada** (REQ-102 a REQ-106). Repetir os cenários do contrato com MSW desligado e registrar as evidências no devlog.
 
 ### FEAT-21 — Acompanhar as vezes dos ajudantes
 
-- [ ] **T-105 — Cliente e fixtures MSW** (REQ-107 a REQ-109). Após o acordo, validar respostas de ação e sessão, revisão e lotes vazios, mistos e recuperados.
+- [x] **T-105 — Cliente e fixtures MSW** (REQ-107 a REQ-109). Após o acordo, validar respostas de ação e sessão, revisão e lotes vazios, mistos e recuperados.
 - [x] **T-106 — Apresentação sequencial** (REQ-107 e REQ-108). Integrar mapa, evento aleatório e combate na tela do grupo, oferecer a opção de pular e testar o bloqueio de ações em E2E de `party`.
 - [x] **T-107 — Recuperação e reenvio** (REQ-109). Testar retomada, deduplicação e descarte de recibo antigo com MSW.
 - [x] **T-108 — Validação integrada** (REQ-107 a REQ-109). Executar os cenários do contrato com MSW desligado e registrar a evidência.
@@ -1428,7 +1428,7 @@ A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. 
 - [x] **T-125 — Acabamento da criação e das vezes da IA** (REQ-131, REQ-132). E2E em `app` e `party`, com movimento reduzido e pular.
 - [x] **T-126 — Acabamento do recrutamento, do combate em grupo e da negociação** (REQ-133, REQ-134). E2E em `party`, com recusa preservando o estado.
 - [x] **T-127 — Acabamento das métricas no laboratório** (REQ-135). E2E em `lab`.
-- [ ] **T-128 — Validar a campanha com IA e entregar a pausa** (REQ-128 a REQ-136). Chrome, `VITE_USE_MOCKS=false`, API real e dimensão concluível com ajudantes: percurso completo e os dois desfechos (sucessora e congelado; o segundo pode usar dados preparados). Registrar revisões dos dois lados, save, evidências HTTP e de tela; conferir as evidências já registradas e fechar as caixas pendentes da T-104 e da T-105. Entregar ao autor a versão jogável no navegador (revisão identificada dos dois lados, CONTRATO v1.33) e o roteiro reproduzível de uma campanha com IA, da criação do save à conclusão da dimensão; registrar no devlog e interromper o desenvolvimento nos dois repositórios (ROADMAP §3, pausa obrigatória).
+- [x] **T-128 — Validar a campanha com IA e entregar a pausa** (REQ-128 a REQ-136). Chrome, `VITE_USE_MOCKS=false`, API real e dimensão concluível com ajudantes: percurso completo e os dois desfechos (sucessora e congelado; o segundo pode usar dados preparados). Registrar revisões dos dois lados, save, evidências HTTP e de tela; conferir as evidências já registradas e fechar as caixas pendentes da T-104 e da T-105. Entregar ao autor a versão jogável no navegador (revisão identificada dos dois lados, CONTRATO v1.33) e o roteiro reproduzível de uma campanha com IA, da criação do save à conclusão da dimensão; registrar no devlog e interromper o desenvolvimento nos dois repositórios (ROADMAP §3, pausa obrigatória).
 
 ## 8. Histórico
 
@@ -1557,3 +1557,4 @@ A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. 
 | 1.21 | 2026-11-30 | T-125 concluída: limites de ajudantes na criação, membro da vez em destaque e passos numerados nas vezes da IA (REQ-131, REQ-132). D-74. Contrato sem mudança (v1.33). |
 | 1.22 | 2026-11-30 | T-126 concluída: inimigos e combatente da vez em destaque, moldura do convite, lados da oferta lado a lado com detalhe por carta e marcadores de aceite, recusa e cancelamento (REQ-133, REQ-134). D-75. Contrato sem mudança (v1.33). |
 | 1.23 | 2026-11-30 | T-127 concluída: métricas da IA no laboratório com tabela rolando no próprio bloco, metas com ícone e status e erros sem deslocar o relatório (REQ-135). D-76. Contrato sem mudança (v1.33). |
+| 1.24 | 2026-11-30 | T-128 concluída: campanha com IA validada no Chrome contra a API real (backend `8329cab`, contrato v1.33), desfechos congelado e sucessora e descongelamento. T-104 e T-105 fechadas com as evidências já registradas (devlogs 136, 142 e 145). Pausa obrigatória (ROADMAP §3). Contrato sem mudança (v1.33). |
