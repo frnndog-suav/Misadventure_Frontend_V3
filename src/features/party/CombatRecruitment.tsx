@@ -21,7 +21,7 @@ export function CombatRecruitment({
 
   if (decision.type === 'invite') {
     return (
-      <fieldset disabled={pending}>
+      <fieldset disabled={pending} className="campaign-invite">
         <legend>Convite para combate</legend>
         <p>
           {name(decision.initiatorMemberId)} convidou você para{' '}
@@ -54,7 +54,7 @@ export function CombatRecruitment({
       ...decision.alternativeMemberOrders,
     ]
     return (
-      <fieldset disabled={pending}>
+      <fieldset disabled={pending} className="campaign-invite">
         <legend>Desempate entre combatentes</legend>
         {orders.map((memberIds, index) => (
           <button
@@ -73,7 +73,7 @@ export function CombatRecruitment({
   }
 
   return (
-    <fieldset disabled={pending}>
+    <fieldset disabled={pending} className="campaign-invite">
       <legend>Recrutar ajudantes</legend>
       <p>
         O custo do encontro cabe a {name(decision.memberId)}. Confirme sem

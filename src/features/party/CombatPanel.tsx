@@ -396,20 +396,35 @@ export function CombatPanel({
         {combat.participants ? (
           combat.participants.map(
             ({ memberId, health, maxHealth, condition }) => (
-              <li key={memberId}>
+              <li
+                key={memberId}
+                data-side="ally"
+                aria-current={
+                  memberId === combat.turn.actorId ? 'true' : undefined
+                }
+              >
                 {`${name(memberId)} · PV ${health}/${maxHealth} · ${conditionLabel[condition]}`}
               </li>
             ),
           )
         ) : (
-          <li>
+          <li
+            data-side="ally"
+            aria-current={
+              combat.memberId === combat.turn.actorId ? 'true' : undefined
+            }
+          >
             {name(combat.memberId)}
             {host?.id === combat.memberId &&
               ` · PV ${host.player.health}/${host.player.maxHealth} · Vigor ${host.player.vigor}`}
           </li>
         )}
         {combat.enemies.map((enemy) => (
-          <li key={enemy.id}>
+          <li
+            key={enemy.id}
+            data-side="enemy"
+            aria-current={enemy.id === combat.turn.actorId ? 'true' : undefined}
+          >
             {name(enemy.id)} · PV {enemy.health}/{enemy.maxHealth}
             {enemy.vigor !== null && ` · Vigor ${enemy.vigor}`}
             {enemy.element && ` · ${enemy.element}`}

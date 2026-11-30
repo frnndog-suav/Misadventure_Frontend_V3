@@ -2754,6 +2754,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
     ({ id }) => id === tradeResult?.inviteeMemberId,
   )
   let status = ''
+  let tradeOutcome: 'accepted' | 'declined' | undefined
   if (hasHelpers && start.isPending)
     status = 'Retomando o avanço dos ajudantes…'
   else if (hasHelpers && action.isPending)
@@ -2804,6 +2805,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
       action.variables?.type === 'respondToTrade'
         ? `Oferta de ${initiator?.characterName ?? tradeResult.initiatorMemberId} ${tradeResult.outcome === 'accepted' ? 'aceita' : 'recusada'}`
         : result
+    tradeOutcome = tradeResult.outcome
     status = `${offer} por ${tradeRecipient?.characterName ?? tradeResult.inviteeMemberId}.`
   } else if (
     action.isError &&
@@ -2939,6 +2941,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
     <p
       role="status"
       className="campaign-feedback"
+      data-trade-outcome={tradeOutcome}
       data-state={
         action.isError
           ? actionWasRefused(action.error)

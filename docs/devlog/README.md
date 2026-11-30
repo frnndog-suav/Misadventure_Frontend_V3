@@ -201,3 +201,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 162 | T-123 | [Validação da FEAT-24 com API real](162-t-123-api-real-feat-24.md) | concluída |
 | 163 | T-124 | [Mesa, detalhe da carta e inventário recolhido](163-t-124-mesa-e-detalhe-da-carta.md) | aguardando revisão |
 | 164 | T-125 | [Acabamento da criação e das vezes da IA](164-t-125-acabamento-criacao-e-vezes-ia.md) | aguardando revisão |
+| 165 | T-126 | [Acabamento do recrutamento, do combate em grupo e da negociação](165-t-126-acabamento-combate-grupo-e-negociacao.md) | aguardando revisão |

@@ -378,3 +378,62 @@ it('REQ-120: habilita Negociar a 0 PA com ações projetadas no jogador', async 
   open('accept')
   expect(await screen.findByRole('button', { name: 'Negociar' })).toBeEnabled()
 })
+
+it.each([
+  ['accept', 'accepted'],
+  ['decline', 'declined'],
+] as const)(
+  'REQ-134: apresenta o resultado %s com marcação própria',
+  async (scenario, outcome) => {
+    open(scenario)
+    const { offered } = await compose()
+    gold(offered, '1')
+    review()
+    confirm()
+    await screen.findByText(/Oferta (aceita|recusada) por/)
+    expect(screen.getByText(/Oferta (aceita|recusada) por/)).toHaveAttribute(
+      'data-trade-outcome',
+      outcome,
+    )
+  },
+)
+
+it('REQ-134: abre o detalhe da carta de um bem na composição e na revisão', async () => {
+  open('accept')
+  const { requested } = await compose()
+  const item = requested.getByText(/^Espada Curta · Inventário da montaria/, {
+    selector: '[tabindex]',
+  })
+  fireEvent.contextMenu(item)
+  const dialog = screen.getByRole('dialog', { name: 'Detalhe: Espada Curta' })
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }))
+  expect(item).toHaveFocus()
+  fireEvent.change(
+    requested.getByRole('spinbutton', { name: /Inventário da montaria/ }),
+    { target: { value: '1' } },
+  )
+  review()
+  const reviewed = within(
+    screen.getByRole('group', { name: 'Você pede' }),
+  ).getByText(/Espada Curta/, { selector: '[tabindex]' })
+  fireEvent.keyDown(reviewed, { key: 'ContextMenu' })
+  expect(
+    screen.getByRole('dialog', { name: 'Detalhe: Espada Curta' }),
+  ).toBeVisible()
+})
+
+it('REQ-134: a recusa mantém a oferta revisada visível', async () => {
+  open('capacity')
+  const { offered } = await compose()
+  gold(offered, '5')
+  review()
+  confirm()
+  await screen.findByText(/Ajudante 1: a bolsa não comporta o ouro/i)
+  expect(
+    screen.getByRole('heading', { name: 'Revisão da oferta' }),
+  ).toBeVisible()
+  expect(screen.getByRole('group', { name: 'Você oferece' })).toHaveTextContent(
+    '5 × Ouro',
+  )
+  expect(screen.getByRole('button', { name: 'Confirmar oferta' })).toBeEnabled()
+})

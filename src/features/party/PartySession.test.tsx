@@ -5058,6 +5058,32 @@ describe('T-111 — combate e recompensas em grupo', () => {
     expect(screen.getByText(/Lia · De pé.*Cartas recebidas: 0/)).toBeVisible()
   })
 
+  it('REQ-133: destaca inimigos e o combatente da vez entre os participantes', async () => {
+    renderParty('fixture.group-combat-invite')
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Aceitar convite' }),
+    )
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Pular apresentação' }),
+    )
+    const participants = await screen.findByRole('list', {
+      name: 'Participantes',
+    })
+    const items = within(participants).getAllByRole('listitem')
+    expect(
+      items.filter((item) => item.dataset.side === 'enemy').length,
+    ).toBeGreaterThan(0)
+    expect(
+      items.filter((item) => item.dataset.side === 'ally').length,
+    ).toBeGreaterThan(1)
+    const current = items.filter((item) => item.hasAttribute('aria-current'))
+    expect(current).toHaveLength(1)
+    const actor = within(screen.getByRole('list', { name: 'Ordem de combate' }))
+      .getAllByRole('listitem')
+      .find((item) => item.getAttribute('aria-current') === 'step')
+    expect(current[0].textContent).toContain(actor?.textContent)
+  })
+
   it('REQ-112 e REQ-113: apresenta combatentes, missão do iniciador caído e recompensa pendente', async () => {
     renderParty('fixture.group-combat-invite')
     fireEvent.click(

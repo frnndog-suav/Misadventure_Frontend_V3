@@ -375,6 +375,63 @@ h1 {
   content: '▶ ';
 }
 
+/* T-126 (D-75): combate em grupo, convite e negociação. */
+.campaign-participants > li[aria-current='true'] {
+  border-color: var(--color-accent);
+}
+
+.campaign-participants > li[data-side='enemy'] {
+  border-width: 2px;
+  border-color: var(--color-danger);
+  font-weight: bold;
+}
+
+.campaign-participants > li[data-side='enemy']:not([aria-current])::before {
+  content: '⚔ ';
+  color: var(--color-danger);
+}
+
+.campaign-invite {
+  padding: var(--space-3);
+  border: 1px solid var(--color-accent);
+  background: var(--color-surface);
+}
+
+.trade-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.trade-item {
+  text-decoration: underline dotted;
+  cursor: context-menu;
+}
+
+[data-trade-outcome]::before {
+  font-weight: bold;
+}
+
+[data-trade-outcome='accepted']::before {
+  content: '✓ ';
+  color: var(--color-accent);
+}
+
+[data-trade-outcome='declined']::before {
+  content: '✕ ';
+  color: var(--color-danger);
+}
+
+[data-trade-outcome='cancelled']::before {
+  content: '⊘ ';
+  color: var(--color-text-muted);
+}
+
+.campaign-feedback[data-trade-outcome='declined']:not(:empty) {
+  border-color: var(--color-danger);
+}
+
 #ai-helper-count-hint {
   margin: 0;
   color: var(--color-text-muted);

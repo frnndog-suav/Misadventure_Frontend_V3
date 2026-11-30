@@ -1,4 +1,5 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import type { Card } from '../../api/catalog'
 import type { PartyMember } from '../../api/parties'
 import {
@@ -9,6 +10,7 @@ import {
   type TradeOptions,
   type TradeSideView,
 } from '../../api/trade'
+import { useCardDetail } from '../../ui/cards/cardDetail'
 import { nameOf } from './cardNames'
 import { equipmentStateSuffix } from './equipmentState'
 
@@ -43,6 +45,29 @@ function itemLabel(item: TradeItemView, cards: ReadonlyMap<string, Card>) {
 
 type Amounts = Record<string, string>
 
+/** Bem identificável por carta, com o detalhe do REQ-129 (D-75). */
+function TradeItem({
+  cardId,
+  cards,
+  children,
+}: {
+  cardId: string | undefined
+  cards: ReadonlyMap<string, Card>
+  children: ReactNode
+}) {
+  const card = cardId === undefined ? undefined : cards.get(cardId)
+  const { ref, handlers, modal } = useCardDetail<HTMLSpanElement>(card)
+  if (!card) return <span>{children}</span>
+  return (
+    <>
+      <span ref={ref} {...handlers} tabIndex={0} className="trade-item">
+        {children}
+      </span>
+      {modal && createPortal(modal, document.body)}
+    </>
+  )
+}
+
 export function TradeDecision({
   trade,
   members,
@@ -65,26 +90,31 @@ export function TradeDecision({
   return (
     <section className="campaign-panel" aria-labelledby={titleId}>
       <h2 id={titleId}>Oferta de negociação</h2>
-      {[
-        { label: `${sender} oferece a ${recipient}`, side: trade.offered },
-        { label: `Em troca, ${recipient} oferece`, side: trade.requested },
-      ].map(({ label, side }) => (
-        <fieldset key={label}>
-          <legend>{label}</legend>
-          {side.gold === 0 && side.items.length === 0 ? (
-            <p>Nenhuma transferência.</p>
-          ) : (
-            <ul>
-              {side.gold > 0 && <li>{side.gold} × Ouro</li>}
-              {side.items.map((item) => (
-                <li key={origin(item)}>
-                  {item.copies} × {itemLabel(item, cards)}
-                </li>
-              ))}
-            </ul>
-          )}
-        </fieldset>
-      ))}
+      <div className="trade-sides">
+        {[
+          { label: `${sender} oferece a ${recipient}`, side: trade.offered },
+          { label: `Em troca, ${recipient} oferece`, side: trade.requested },
+        ].map(({ label, side }) => (
+          <fieldset key={label}>
+            <legend>{label}</legend>
+            {side.gold === 0 && side.items.length === 0 ? (
+              <p>Nenhuma transferência.</p>
+            ) : (
+              <ul>
+                {side.gold > 0 && <li>{side.gold} × Ouro</li>}
+                {side.items.map((item) => (
+                  <li key={origin(item)}>
+                    {item.copies} ×{' '}
+                    <TradeItem cardId={item.cardId} cards={cards}>
+                      {itemLabel(item, cards)}
+                    </TradeItem>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </fieldset>
+        ))}
+      </div>
       <div className="campaign-controls">
         <button
           type="button"
@@ -139,9 +169,10 @@ function TradeSideFields({
   reviewing: boolean
 }) {
   const fields = [
-    { key: 'gold', label: 'Ouro', max: side.gold },
+    { key: 'gold', label: 'Ouro', max: side.gold, cardId: undefined },
     ...side.items.map((item) => ({
       key: origin(item),
+      cardId: item.cardId,
       label: itemLabel(item, cards),
       max: item.copies,
     })),
@@ -153,9 +184,12 @@ function TradeSideFields({
       {reviewing ? (
         selected.length > 0 ? (
           <ul>
-            {selected.map(({ key, label }) => (
+            {selected.map(({ key, label, cardId }) => (
               <li key={key}>
-                {amounts[key]} × {label}
+                {amounts[key]} ×{' '}
+                <TradeItem cardId={cardId} cards={cards}>
+                  {label}
+                </TradeItem>
               </li>
             ))}
           </ul>
@@ -163,12 +197,13 @@ function TradeSideFields({
           <p>Nenhuma transferência.</p>
         )
       ) : (
-        fields.map(({ key, label, max }) => (
+        fields.map(({ key, label, max, cardId }) => (
           <p key={key}>
             <label>
-              <span>
-                {label} (máximo {max})
-              </span>{' '}
+              <TradeItem cardId={cardId} cards={cards}>
+                {label}
+              </TradeItem>{' '}
+              <span>(máximo {max})</span>{' '}
               <input
                 type="number"
                 min={0}
@@ -221,22 +256,24 @@ function TradeDraft({
   return (
     <fieldset disabled={pending}>
       {reviewing && <h3>Revisão da oferta</h3>}
-      <TradeSideFields
-        label="Você oferece"
-        side={initiator}
-        amounts={offered}
-        onChange={setOffered}
-        cards={cards}
-        reviewing={reviewing}
-      />
-      <TradeSideFields
-        label="Você pede"
-        side={target}
-        amounts={requested}
-        onChange={setRequested}
-        cards={cards}
-        reviewing={reviewing}
-      />
+      <div className="trade-sides">
+        <TradeSideFields
+          label="Você oferece"
+          side={initiator}
+          amounts={offered}
+          onChange={setOffered}
+          cards={cards}
+          reviewing={reviewing}
+        />
+        <TradeSideFields
+          label="Você pede"
+          side={target}
+          amounts={requested}
+          onChange={setRequested}
+          cards={cards}
+          reviewing={reviewing}
+        />
+      </div>
       <div className="campaign-controls">
         {reviewing ? (
           <>

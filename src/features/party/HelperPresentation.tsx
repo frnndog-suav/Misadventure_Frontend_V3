@@ -88,7 +88,13 @@ export function HelperPresentation({
         <h3>
           {titleOf(event.memberId)} · Rodada {event.round}
         </h3>
-        <p>{eventText(event, titleOf)}</p>
+        <p
+          data-trade-outcome={
+            event.type === 'tradeResolved' ? event.payload.outcome : undefined
+          }
+        >
+          {eventText(event, titleOf)}
+        </p>
       </div>
       {path && event.dimensionId === party.dimension.dimensionCardId && (
         <PartyMap
