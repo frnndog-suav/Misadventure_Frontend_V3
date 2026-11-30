@@ -40,3 +40,21 @@ Alterados `src/features/party/PartySession.tsx` e `src/features/party/TradeOffer
 - **Acordo** A seção FEAT-23 documenta `{ "kind": "forbidTrade" }` em `effects[].activation[]` das cartas de zona e `negotiate` em `members[].player.availableActions` do membro elegível. `tradeOptions` e `pendingTrade` ficam na raiz de `Party`.
 - **Verificação** `git diff --check`. Etapa documental, sem execução de testes.
 - **Pendências** A T-120 segue em validação até os saves abrirem sem erro de catálogo e os cenários restantes da matriz passarem com a API real.
+
+## Correção do schema do catálogo
+
+- **Data** 2026-11-29 · **Horas** `null`
+- **Revisões** FE `7193f8b` com a correção local · BE `9070187` informado na retomada anterior. A instância consultada retornou HTTP 200 em `/health` com `contractVersion: "1.13"`.
+- **Alterações** `src/api/effects.ts` aceita `{ kind: 'forbidTrade' }` na ativação de um efeito de zona conforme o CONTRATO v1.26. A regressão REQ-120 em `src/api/catalog.test.tsx` reproduz a resposta de `fixture.old-mine` e verifica que a consulta preserva o efeito.
+- **Verificações** A regressão falhou antes da correção porque a consulta ficou sem dados. Após o ajuste, passaram os 144 testes das seis suítes de catálogo, efeitos, negociação e edição, além do typecheck, do Prettier nos dois arquivos TypeScript e do `git diff --check`.
+
+No Chromium, com o Vite em `http://localhost:5173`, a API real em `http://localhost:3336` e MSW desligado, reabri os quatro saves da retomada anterior. Em cada abertura, o POST de sessão e o GET de `fixture.old-mine` retornaram HTTP 200. A tela mostrou Mina Velha sem a mensagem de indisponibilidade.
+
+| Save | Evidência em tela |
+| --- | --- |
+| `28aac63d-0f37-4f19-bbb8-3b2981248ae3` | Seção da vez e ação Negociar renderizadas. |
+| `33e2c39d-c1b0-4c50-a611-2180e15bcdd8` | Seção da vez e ação Negociar renderizadas. |
+| `438dfea7-55c1-41e3-a7f8-a43eee212000` | Zona atual Mina Velha e oferta pendente exibida com Aceitar e Recusar. Nenhuma resposta à oferta foi enviada. |
+| `15023f4b-de36-4415-85b7-67db8ab85c3e` | Seção da vez e ação Negociar renderizadas. |
+
+A abertura dos quatro saves está confirmada. T-120 e FEAT-23 seguem em validação pelos cenários restantes da matriz da spec, incluindo recibos reenviados, revalidação do aceite e recuperação após interrupção controlada.

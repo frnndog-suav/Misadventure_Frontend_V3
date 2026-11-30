@@ -849,6 +849,12 @@ export type Effect = z.infer<typeof effectSchema>
 export const zoneEffectSchema = effectSchema.omit({ mark: true }).extend(
   z.object({
     polarity: z.enum(['positive', 'negative']),
+    activation: z.array(
+      z.discriminatedUnion('kind', [
+        activationSchema,
+        z.object({ kind: z.literal('forbidTrade') }),
+      ]),
+    ),
   }).shape,
 )
 export type ZoneEffect = z.infer<typeof zoneEffectSchema>

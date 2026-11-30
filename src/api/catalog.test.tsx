@@ -28,6 +28,7 @@ import {
   fixtureCardsFixture,
   bladeOfDuskFixture,
   howlingWolvesFixture,
+  oldMineFixture,
   strengthBasicFixture,
   whisperingGroveFixture,
   woundedTravelerFixture,
@@ -61,6 +62,29 @@ function wrapper({ children }: { children: ReactNode }) {
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   )
 }
+
+it('REQ-120: preserves forbidTrade in a zone card returned by the catalog', async () => {
+  const effects = [
+    {
+      text: 'Negociação proibida nesta zona.',
+      trigger: null,
+      cost: [],
+      activation: [{ kind: 'forbidTrade' }],
+      duration: { kind: 'whileInThisZone' },
+      polarity: 'negative',
+    },
+  ]
+  server.use(
+    http.get('http://localhost:3000/catalog/cards/fixture.old-mine', () =>
+      HttpResponse.json({ ...oldMineFixture, effects }),
+    ),
+  )
+
+  const { result } = renderHook(() => useCatalogCard('fixture.old-mine'), {
+    wrapper,
+  })
+  await waitFor(() => expect(result.current.data).toMatchObject({ effects }))
+})
 
 it('REQ-60: GET retains an executable combat card alongside legacy content', async () => {
   const { result } = renderHook(
