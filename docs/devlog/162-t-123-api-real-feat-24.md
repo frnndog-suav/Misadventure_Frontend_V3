@@ -22,7 +22,7 @@ A configuração encontrada não estava no padrão (`aiSimulationMaxRuns: 100`, 
 | `{}` | 400 com `required` para `dimensionCardId`, `aiCount`, `runs`, `seed`, nessa ordem. |
 | `fixture.nope` | 404 `CARD_NOT_FOUND`, "Carta não encontrada." |
 | `GET /parties` antes e depois | Mesmo hash MD5: nada gravado. |
-| Laboratório desligado → 404 | **Não executado**: exige reiniciar o backend com `LAB_ENABLED=false`. |
+| Laboratório desligado → 404 | Rodado depois, com o backend reiniciado com `LAB_ENABLED=false` (`/health` 200, `contractVersion: "1.33"`): `POST /lab/ai-simulations` e `GET /lab/config` → 404 `NOT_FOUND`, "Recurso não encontrado." |
 
 ## Tela (Chromium, roteiro descartável)
 
