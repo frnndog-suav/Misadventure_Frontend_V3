@@ -79,7 +79,7 @@ function TargetLine({
   target: AiSimulationTarget
 }) {
   return (
-    <li>
+    <li className={target.met ? 'lab-target-met' : 'lab-target-unmet'}>
       {`${label}: até ${num(target.target)} · medido ${orNone(target.value)} · ${target.met ? 'Atingida' : 'Não atingida'}`}
     </li>
   )
@@ -116,31 +116,33 @@ function Report({ report }: { report: AiSimulationReport }) {
           target={targets.roundsToComplete}
         />
       </ul>
-      <table>
-        <caption>Execuções</caption>
-        <thead>
-          <tr>
-            <th scope="col">Semente</th>
-            <th scope="col">Concluiu</th>
-            <th scope="col">Rodadas</th>
-            <th scope="col">Nocautes</th>
-            <th scope="col">Nocautes por 100 rodadas</th>
-          </tr>
-        </thead>
-        <tbody>
-          {[...report.runs]
-            .sort((a, b) => a.index - b.index)
-            .map((run) => (
-              <tr key={run.index}>
-                <td>{run.seed}</td>
-                <td>{run.completed ? 'Sim' : 'Não'}</td>
-                <td>{run.rounds}</td>
-                <td>{run.knockouts}</td>
-                <td>{num(run.knockoutsPer100Rounds)}</td>
-              </tr>
-            ))}
-        </tbody>
-      </table>
+      <div className="lab-ai-runs">
+        <table>
+          <caption>Execuções</caption>
+          <thead>
+            <tr>
+              <th scope="col">Semente</th>
+              <th scope="col">Concluiu</th>
+              <th scope="col">Rodadas</th>
+              <th scope="col">Nocautes</th>
+              <th scope="col">Nocautes por 100 rodadas</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...report.runs]
+              .sort((a, b) => a.index - b.index)
+              .map((run) => (
+                <tr key={run.index}>
+                  <td>{run.seed}</td>
+                  <td>{run.completed ? 'Sim' : 'Não'}</td>
+                  <td>{run.rounds}</td>
+                  <td>{run.knockouts}</td>
+                  <td>{num(run.knockoutsPer100Rounds)}</td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }
@@ -204,9 +206,11 @@ export function AiSimulationSection() {
   return (
     <section aria-labelledby="lab-ai-title">
       <h2 id="lab-ai-title">Métricas da IA</h2>
-      <p role="status">{status}</p>
+      <p role="status" className="lab-ai-status">
+        {status}
+      </p>
       <form
-        className="lab-config"
+        className="lab-config lab-ai-form"
         noValidate
         onSubmit={(e) => {
           e.preventDefault()

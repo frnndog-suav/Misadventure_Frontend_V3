@@ -496,3 +496,64 @@ test('REQ-125 a REQ-127: chaves da simulação, simulação e erro na seção "M
   await expect(section.getByText('Use um valor entre 1 e 6.')).toBeVisible()
   await expect(section.getByText('Taxa de conclusão: 67%')).toBeVisible()
 })
+
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 2560, height: 1440 },
+]) {
+  test(`REQ-135: métricas legíveis em ${viewport.width}×${viewport.height}, metas com ícone e status sem deslocar o relatório (MSW)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await page.goto('/lab')
+    const section = page.getByRole('region', { name: 'Métricas da IA' })
+    await expect(
+      section.locator('option', { hasText: 'Dimensão de Teste' }),
+    ).toBeAttached()
+    await section
+      .getByRole('combobox', { name: 'Dimensão' })
+      .selectOption({ label: 'Dimensão de Teste' })
+    await section.getByRole('spinbutton', { name: 'Ajudantes de IA' }).fill('2')
+    await section.getByRole('spinbutton', { name: 'Execuções' }).fill('3')
+    await section.getByRole('spinbutton', { name: 'Semente' }).fill('1')
+    await section.getByRole('button', { name: 'Simular' }).click()
+    const report = section.getByRole('heading', { name: 'Relatório' })
+    await expect(report).toBeVisible()
+
+    // Sem rolagem horizontal da página; a tabela rola no próprio bloco.
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    )
+    expect(overflow).toBeLessThanOrEqual(0)
+    const table = section.getByRole('table', { name: 'Execuções' })
+    const scroller = await table.evaluate(
+      (el) => getComputedStyle(el.parentElement as Element).overflowX,
+    )
+    expect(scroller).toBe('auto')
+
+    // Atingida e Não atingida: ícone além da cor e do texto.
+    const icon = (text: string) =>
+      section
+        .getByText(text, { exact: false })
+        .first()
+        .evaluate((el) => getComputedStyle(el, '::before').content)
+    const met = await icon('· Atingida')
+    const unmet = await icon('· Não atingida')
+    expect(met).not.toBe('none')
+    expect(unmet).not.toBe('none')
+    expect(met).not.toBe(unmet)
+
+    // O erro aparece no status sem deslocar o relatório anterior.
+    const before = await report.boundingBox()
+    await section.getByRole('spinbutton', { name: 'Ajudantes de IA' }).fill('0')
+    await section.getByRole('button', { name: 'Simular' }).click()
+    await expect(section.getByRole('status')).toHaveText(
+      'Simulação do laboratório inválida.',
+    )
+    await expect(section.getByText('Use um valor entre 1 e 6.')).toBeVisible()
+    const after = await report.boundingBox()
+    expect(after?.y).toBeCloseTo(before?.y ?? -1, 0)
+  })
+}
