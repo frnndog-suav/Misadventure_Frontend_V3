@@ -247,7 +247,7 @@ export const mountConfigLimits = {
   mountFolderCapacity: { min: 0, max: 1000 },
 }
 
-/** FEAT-24 (CONTRATO v1.29): simulação e metas da IA; só valem no laboratório. */
+/** FEAT-24 (CONTRATO v1.31): simulação e metas da IA; só valem no laboratório. */
 export const aiSimulationConfigDefaults = {
   aiSimulationMaxRuns: 20,
   aiSimulationMaxRounds: 200,
@@ -257,7 +257,7 @@ export const aiSimulationConfigDefaults = {
 
 export const aiSimulationConfigLimits = {
   aiSimulationMaxRuns: { min: 1, max: 100 },
-  aiSimulationMaxRounds: { min: 1, max: 1000 },
+  aiSimulationMaxRounds: { min: 1, max: 300 },
   aiTargetMaxKnockoutsPer100Rounds: { min: 0, max: 100 },
   aiTargetMaxRoundsToComplete: { min: 1, max: 1000 },
 }

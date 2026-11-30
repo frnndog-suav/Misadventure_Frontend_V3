@@ -93,7 +93,7 @@ describe('REQ-125: chaves da simulação em LabConfig (CONTRATO FEAT-24)', () =>
     }
     expect(config?.limits).toMatchObject({
       aiSimulationMaxRuns: { min: 1, max: 100 },
-      aiSimulationMaxRounds: { min: 1, max: 1000 },
+      aiSimulationMaxRounds: { min: 1, max: 300 },
       aiTargetMaxKnockoutsPer100Rounds: { min: 0, max: 100 },
       aiTargetMaxRoundsToComplete: { min: 1, max: 1000 },
     })

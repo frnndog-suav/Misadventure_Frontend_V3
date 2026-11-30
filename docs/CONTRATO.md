@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.29 · **Data:** 2026-11-29
+> **Versão do contrato:** 1.31 · **Data:** 2026-11-30
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -4216,7 +4216,7 @@ Base: README II.6, II.7 e Apêndice B (L4), ROADMAP v1.18 e SPEC-BACKEND v1.21 (
 | Chave | Padrão | Mínimo–máximo | Uso |
 |---|---|---|---|
 | `aiSimulationMaxRuns` | 20 | 1–100 | Teto de `runs` por pedido. |
-| `aiSimulationMaxRounds` | 200 | 1–1000 | Rodadas por execução antes de parar sem conclusão. |
+| `aiSimulationMaxRounds` | 200 | 1–300 | Rodadas por execução antes de parar sem conclusão. |
 | `aiTargetMaxKnockoutsPer100Rounds` | 10 | 0–100 | Meta: nocautes por 100 rodadas-membro, no máximo. |
 | `aiTargetMaxRoundsToComplete` | 60 | 1–1000 | Meta: média de rodadas até concluir, no máximo. |
 
@@ -4473,3 +4473,5 @@ Conteúdo de teste do backend (`fixture`), laboratório ligado e configuração 
 | 1.27 | 2026-11-29 | FE | FEAT-23 `validado` após a matriz da T-120 contra a API real, com MSW desligado (devlog FE 158). Recibo reenviado comparado como mesmo JSON, sem ordem de chaves. Sem mudança de formato. |
 | 1.28 | 2026-11-29 | BE | FEAT-24 `proposto (BE)`: quatro chaves de `LabConfig`, `POST /lab/ai-simulations` (síncrono, nada gravado), `AiSimulationReport` com nocautes por 100 rodadas-membro e metas, código `AI_SIMULATION_INVALID`. |
 | 1.29 | 2026-11-29 | BE | FEAT-24 `acordado` após aceite do frontend, sem mudança de formato. A validação integrada (T-125) mede o tempo da resposta com os padrões e com os limites máximos (100 execuções × 1000 rodadas, 6 IAs) contra o timeout do cliente e da infraestrutura. |
+| 1.30 | 2026-11-30 | BE | FEAT-24 `proposto (BE)`: teto de `aiSimulationMaxRounds` cai de 1000 para 300 (medição T-125/T-126: 6 IAs × 100 × 1000 levaria ~134 s; com 300, ~40 s). Formato, padrões e demais faixas inalterados; PATCH com 301+ → `400 LAB_CONFIG_INVALID`. |
+| 1.31 | 2026-11-30 | FE | FEAT-24 `acordado`: frontend aceita o teto 300 de `aiSimulationMaxRounds`, sem outra mudança. O formulário já usa `limits` vindos do backend; fixtures do MSW alinhadas. |
