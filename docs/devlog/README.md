@@ -200,3 +200,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 161 | T-122 | [Seção "Métricas da IA" no laboratório](161-t-122-tela-metricas-ia.md) | concluída com MSW |
 | 162 | T-123 | [Validação da FEAT-24 com API real](162-t-123-api-real-feat-24.md) | concluída |
 | 163 | T-124 | [Mesa, detalhe da carta e inventário recolhido](163-t-124-mesa-e-detalhe-da-carta.md) | aguardando revisão |
+| 164 | T-125 | [Acabamento da criação e das vezes da IA](164-t-125-acabamento-criacao-e-vezes-ia.md) | aguardando revisão |

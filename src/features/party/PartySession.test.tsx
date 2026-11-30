@@ -5235,3 +5235,32 @@ describe('T-124 — fechar o painel do inventário', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
   })
 })
+
+describe('T-125 — criação e vezes dos ajudantes', () => {
+  it('REQ-131: o membro da vez fica marcado em "Membros", além da lista de ordem', async () => {
+    renderParty('fixture.party-helper-presentation')
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Pular apresentação' }),
+    )
+    const members = await screen.findByRole('list', { name: 'Membros' })
+    const current = within(members)
+      .getAllByRole('listitem')
+      .filter((item) => item.getAttribute('aria-current') === 'true')
+    expect(current).toHaveLength(1)
+    expect(current[0]).toHaveTextContent('Lia (host)')
+  })
+
+  it('REQ-132: cada passo mostra a posição na sequência e avisa que as ações estão indisponíveis', async () => {
+    renderParty('fixture.party-helper-presentation')
+    const sequence = await screen.findByRole('region', {
+      name: 'Vezes dos ajudantes',
+    })
+    expect(sequence).toHaveTextContent(/Passo 1 de \d+/)
+    expect(sequence).toHaveTextContent(
+      'Ações indisponíveis durante a apresentação.',
+    )
+    expect(
+      within(sequence).getByRole('button', { name: 'Pular apresentação' }),
+    ).toBeEnabled()
+  })
+})

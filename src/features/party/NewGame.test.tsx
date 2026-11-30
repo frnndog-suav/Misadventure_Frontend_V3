@@ -545,3 +545,12 @@ describe('REQ-15: novo jogo', () => {
     )
   })
 })
+
+it('REQ-131: os limites de ajudantes ficam na descrição do campo', async () => {
+  renderNewGame()
+  const helpers = await screen.findByRole('combobox', {
+    name: 'Ajudantes de IA',
+  })
+  await waitFor(() => expect(helpers).toBeEnabled())
+  expect(helpers).toHaveAccessibleDescription('De 0 a 5 ajudantes de IA.')
+})

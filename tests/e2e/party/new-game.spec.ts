@@ -109,3 +109,42 @@ test.describe('REQ-15: novo jogo (MSW)', () => {
     await expect(page).toHaveURL(/\/$/)
   })
 })
+
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 2560, height: 1440 },
+]) {
+  test.describe(`REQ-131: ${viewport.width}×${viewport.height}`, () => {
+    test.use({ viewport })
+
+    test('cria o grupo só pelo teclado, com os limites legíveis e sem rolagem horizontal', async ({
+      page,
+    }) => {
+      await page.goto('/novo')
+      const helpers = page.getByRole('combobox', { name: 'Ajudantes de IA' })
+      await expect(helpers).toHaveAccessibleDescription(
+        'De 0 a 5 ajudantes de IA.',
+      )
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <=
+            document.documentElement.clientWidth,
+        ),
+      ).toBe(true)
+      await page.getByRole('textbox', { name: 'Nome do grupo' }).focus()
+      await page.keyboard.type('Os Teimosos')
+      await page.keyboard.press('Tab')
+      await page.keyboard.type('Lia')
+      await page.keyboard.press('Tab')
+      await page.keyboard.press('Space')
+      await expect(page.getByRole('radio', { checked: true })).toHaveCount(1)
+      await helpers.focus()
+      await page.keyboard.press('ArrowDown')
+      await expect(helpers).toHaveValue('1')
+      await page.getByRole('button', { name: 'Criar grupo' }).focus()
+      await page.keyboard.press('Enter')
+      await expect(page).toHaveURL(/\/grupo\//)
+    })
+  })
+}

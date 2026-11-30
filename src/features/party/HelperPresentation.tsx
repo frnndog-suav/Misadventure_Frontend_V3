@@ -80,7 +80,11 @@ export function HelperPresentation({
       <button type="button" onClick={onFinish}>
         Pular apresentação
       </button>
-      <div aria-live="polite">
+      <p>Ações indisponíveis durante a apresentação.</p>
+      <div key={index} className="campaign-reveal" aria-live="polite">
+        <p>
+          Passo {index + 1} de {events.length}
+        </p>
         <h3>
           {titleOf(event.memberId)} · Rodada {event.round}
         </h3>

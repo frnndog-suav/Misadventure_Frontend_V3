@@ -2983,7 +2983,10 @@ function PartySessionView({ partyId }: { partyId: string }) {
             <h2 id="members-title">Membros</h2>
             <ul aria-labelledby="members-title">
               {party.members.map((member) => (
-                <li key={member.id}>
+                <li
+                  key={member.id}
+                  aria-current={member.id === party.turn.memberId || undefined}
+                >
                   {member.characterName}
                   {member.isHost
                     ? ' (host)'

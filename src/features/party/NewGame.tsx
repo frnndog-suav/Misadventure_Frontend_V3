@@ -270,7 +270,13 @@ export function NewGame() {
             value={options.data ? aiHelperCount : ''}
             disabled={!options.data || options.isFetching || create.isPending}
             aria-invalid={countError ? true : undefined}
-            aria-describedby={countError ? 'ai-helper-count-error' : undefined}
+            aria-describedby={
+              countError
+                ? 'ai-helper-count-error'
+                : options.data
+                  ? 'ai-helper-count-hint'
+                  : undefined
+            }
             onChange={(event) => setSelectedHelpers(Number(event.target.value))}
           >
             {!options.data && <option value="">—</option>}
@@ -285,6 +291,11 @@ export function NewGame() {
               </option>
             ))}
           </select>
+          {options.data && (
+            <p id="ai-helper-count-hint">
+              De {minHelpers} a {maxHelpers} ajudantes de IA.
+            </p>
+          )}
           {countError && (
             <p id="ai-helper-count-error" role="alert">
               {countError}
