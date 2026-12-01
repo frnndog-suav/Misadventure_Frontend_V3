@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.33 · **Data:** 2026-12-01
+> **Versão da spec:** 1.34 · **Data:** 2026-12-01
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1137,6 +1137,10 @@ Alinha o REQ-147. **Dado** a composição de cada modificador recebida do backen
 
 Alinha o REQ-15 e o REQ-145. **Dado** "Novo jogo", **então** há o grupo "Avatar" com as imagens da galeria recebida (cada uma um botão de opção com nome acessível); a escolha vai no pedido de criação. **Dado** um membro com avatar, **então** a ficha e o cabeçalho mostram a imagem; sem imagem, o ícone da classe (REQ-145).
 
+#### REQ-153 — Editor de conteúdo no laboratório
+
+Só aparência e composição do `/lab/editor` (FEAT-31): textos, controles e comportamentos dos REQs do editor se mantêm. **Dado** o editor em 1280×720 ou 2560×1440, **então**: a página usa os tokens e superfícies do guia visual (sem controles nativos sem estilo); "Coleções", "Cartas" e "Classes" são regiões distintas, com a lista à esquerda e o formulário ou o detalhe do item escolhido à direita; as ações de cada região ficam numa barra própria, com espaço entre os botões e as destrutivas ("Excluir…") separadas e marcadas por cor e texto; cada rótulo fica acima ou ao lado do seu campo, alinhado em grade, com espaço entre campos; os filtros ("Tipo de carta", "Situação", "Buscar por nome") ficam numa barra compacta acima da lista; as contagens da coleção aparecem como resumo compacto (grade ou etiquetas), não listas longas; mensagens de erro e de servidor indisponível aparecem numa área de status com destaque, sem deslocar o formulário. Não há rolagem horizontal da página, o foco é visível e o teclado alcança tudo na ordem visual.
+
 ## Decisões
 
 - **D-68 — Recrutamento e combate em grupo (FEAT-22, aprovada em 2026-11-27):** inclui evento, missão e chefe final no momento 2. Seleção e confirmação antes do primeiro ciclo, com convite e resposta de IA decididos no backend. Ordem da campanha como desempate padrão, com acordo prévio permitido. Decisões do humano persistem mesmo na vez de uma IA. O servidor resolve a distribuição por Celeridade efetiva no desfecho e entrega uma carta por vez, preservando a ordem gravada. Os detalhes da interface HTTP e da conclusão do chefe final seguem para acordo no contrato.
@@ -1517,6 +1521,10 @@ A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. 
 - [ ] **T-142 — Composição e avatar com MSW** (REQ-151, REQ-152). Cliente, fixtures e telas; e2e em `party`.
 - [ ] **T-143 — Validar o HUD com API real** (REQ-137 a REQ-152). MSW desligado; percurso de exploração, evento, combate, mercado e cofre.
 
+### Editor de conteúdo no laboratório (visual)
+
+- [ ] **T-144 — Visual do editor de conteúdo** (REQ-153). Via `/visual`: layout em regiões (lista e formulário lado a lado), barras de ação, filtros, formulários em grade, resumo das contagens e área de status. Sem mudar textos nem comportamento; e2e em `tests/e2e/lab/` nas duas resoluções. Independe do backend: pode ser feita enquanto a T-141 aguarda o retorno do backend; senão, logo depois da T-143.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -1654,3 +1662,4 @@ A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. 
 | 1.31 | 2026-12-01 | T-134 concluída: botões "Objetivo" e "Menu" no cabeçalho abrem modais do REQ-137 (REQ-143). "Menu": dimensão, cidade inicial, situação, "Salvo em", "Configurações" e "Encerrar sessão"; "Objetivo": conclusão da dimensão. Saem da gaveta provisória. D-77 item 15. Contrato sem mudança (v1.33). |
 | 1.32 | 2026-12-01 | T-135 concluída: relógio da vez no cabeçalho (REQ-144) com "Rodada", "Vez de", pontos de ação, "Encerrar a vez" e a esteira circular anterior/atual/próximo, que sobe uma linha por troca (sem animação com movimento reduzido). A lista completa "Ordem dos jogadores" sai da gaveta. D-77 item 16 (clique no nome fica para a T-136). Contrato sem mudança (v1.33). |
 | 1.33 | 2026-12-01 | T-136 concluída: ficha do jogador (REQ-145). O avatar "Ficha de {nome}" no canto superior esquerdo e os nomes da esteira (REQ-144) abrem o modal "{nome}" com a seção do membro; as seções saem da gaveta e o painel lateral do inventário (REQ-130) sai. D-77 item 17. Contrato sem mudança (v1.33). |
+| 1.34 | 2026-12-01 | Visual do editor de conteúdo do laboratório planejado a pedido do autor (prints do estado atual): REQ-153 e T-144, sem mudar comportamento nem contrato (v1.33). Encaixe: durante a espera do backend na T-141, ou depois da T-143. |
