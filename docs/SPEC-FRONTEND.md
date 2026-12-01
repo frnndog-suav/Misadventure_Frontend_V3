@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.26 · **Data:** 2026-11-30
+> **Versão da spec:** 1.27 · **Data:** 2026-11-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1502,7 +1502,7 @@ A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. 
 ### HUD da partida (ajustes do teste do autor na pausa)
 
 - [x] **T-129 — Camadas sobrepostas** (REQ-137). `Modal`, `Popover` e `Tooltip` em `src/ui/`, na vitrine do laboratório; testes de componente.
-- [ ] **T-130 — Detalhe da carta em tela inteira** (REQ-138). E2E em `party`.
+- [x] **T-130 — Detalhe da carta em tela inteira** (REQ-138). E2E em `party`.
 - [ ] **T-131 — Popover da zona com as ações** (REQ-139). Sai "Zona escolhida". E2E em `party`.
 - [ ] **T-132 — Câmera do mapa** (REQ-140). E2E em `party` (roda, arrasto sem clique, botões, teclado).
 - [ ] **T-133 — Estrutura do HUD e faixa de status** (REQ-141, REQ-142). Cabeçalho colado, palco, mão e deck fixos; e2e em `party` nas duas resoluções.
@@ -1647,3 +1647,4 @@ A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. 
 | 1.24 | 2026-11-30 | T-128 concluída: campanha com IA validada no Chrome contra a API real (backend `8329cab`, contrato v1.33), desfechos congelado e sucessora e descongelamento. T-104 e T-105 fechadas com as evidências já registradas (devlogs 136, 142 e 145). Pausa obrigatória (ROADMAP §3). Contrato sem mudança (v1.33). |
 | 1.25 | 2026-11-30 | HUD da partida planejado a partir do teste do autor na pausa e aprovado pelo autor: REQ-137 a REQ-152, D-77 e T-129 a T-143 (sem log, inventário em modal, ações no popover da zona). REQ-151 e REQ-152 dependem do contrato (T-141). Cabeçalho da versão corrigido (estava em 1.23). |
 | 1.26 | 2026-11-30 | T-129 concluída: `Modal`, `Popover` e `Tooltip` em `src/ui/overlays/`, com exemplos na vitrine do laboratório (REQ-137). Contrato sem mudança (v1.33). |
+| 1.27 | 2026-11-30 | T-130 concluída: o detalhe da carta (`useCardDetail`) usa o `Modal` do REQ-137, no `body` sobre a tela inteira, título "Detalhe: {nome}" (REQ-138). CSS do modal antigo removido. Contrato sem mudança (v1.33). |

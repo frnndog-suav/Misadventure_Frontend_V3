@@ -81,6 +81,30 @@ for (const viewport of [
       await expect(card).toBeFocused()
     })
 
+    test('REQ-138: o detalhe da carta cobre a tela inteira', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-os-teimosos')
+      const zone = page
+        .getByRole('region', { name: 'Mapa' })
+        .getByRole('button')
+        .first()
+      await zone.click({ button: 'right' })
+      const dialog = page.getByRole('dialog', { name: /^Detalhe: / })
+      await expect(dialog.getByRole('article')).toBeVisible()
+      const box = await page.locator('.overlay-backdrop').boundingBox()
+      const viewport = page.viewportSize()
+      expect(box).toEqual({
+        x: 0,
+        y: 0,
+        width: viewport!.width,
+        height: viewport!.height,
+      })
+      await dialog.getByRole('button', { name: 'Fechar' }).click()
+      await expect(dialog).toHaveCount(0)
+      await expect(zone).toBeFocused()
+    })
+
     test('REQ-130: inventário recolhido, abre à direita e passa à esquerda pelas Configurações', async ({
       page,
     }) => {

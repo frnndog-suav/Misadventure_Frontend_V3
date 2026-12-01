@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from 'react'
 import type { Card } from '../../api/catalog'
+import { Modal } from '../overlays/Modal'
 import { FullCard } from './FullCard'
 
 export function cardTitle(card: Card): string {
@@ -13,8 +14,8 @@ export function cardTitle(card: Card): string {
 }
 
 /**
- * Detalhe da carta (REQ-129): botão direito, tecla de menu de contexto ou
- * Shift+F10 abrem o modal; Esc ou "Fechar" devolvem o foco ao elemento.
+ * Detalhe da carta (REQ-129, REQ-138): botão direito, tecla de menu de contexto ou
+ * Shift+F10 abrem o modal de tela inteira (REQ-137); Esc ou "Fechar" devolvem o foco ao elemento.
  * `ref` e `handlers` vão no elemento da carta e `modal` ao lado dele.
  */
 export function useCardDetail<T extends HTMLElement>(card: Card | undefined) {
@@ -45,23 +46,12 @@ export function useCardDetail<T extends HTMLElement>(card: Card | undefined) {
   }
 
   const modal: ReactNode =
-    open && card !== undefined ? (
-      <div
-        className="detail-card-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Detalhe: ${cardTitle(card)}`}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') close()
-        }}
-      >
-        <div className="detail-card-modal__body">
+    card !== undefined ? (
+      <Modal open={open} title={`Detalhe: ${cardTitle(card)}`} onClose={close}>
+        <div className="detail-card-zoom">
           <FullCard card={card} />
-          <button type="button" autoFocus onClick={close}>
-            Fechar
-          </button>
         </div>
-      </div>
+      </Modal>
     ) : null
 
   return { ref, handlers, modal }

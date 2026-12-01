@@ -566,26 +566,13 @@ h1 {
   inset-inline-start: 0;
 }
 
-.detail-card-modal,
 .settings-dialog {
   position: fixed;
   z-index: 30;
 }
 
-.detail-card-modal {
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: rgb(0 0 0 / 0.7);
-}
-
-.detail-card-modal__body {
-  max-block-size: 90vh;
-  max-inline-size: min(36rem, 90vw);
-  padding: var(--space-4);
-  overflow: auto;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
+/* Carta ampliada no modal de detalhe (REQ-138). */
+.detail-card-zoom {
   font-size: 1.15rem;
 }
 

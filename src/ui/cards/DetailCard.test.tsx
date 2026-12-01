@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { whisperingGroveFixture } from '../../mocks/catalogFixtures'
 import { DetailCard } from './DetailCard'
@@ -36,5 +36,18 @@ describe('DetailCard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(target()).toHaveFocus()
+  })
+
+  it('REQ-138: o detalhe é o modal de tela inteira (no body, fora da mesa), com a carta e "Fechar"', () => {
+    const { container } = render(<DetailCard card={whisperingGroveFixture} />)
+    fireEvent.contextMenu(target())
+    const dialog = screen.getByRole('dialog', {
+      name: 'Detalhe: Bosque Sussurrante',
+    })
+    expect(container.contains(dialog)).toBe(false)
+    expect(dialog.closest('.overlay-backdrop')).not.toBeNull()
+    expect(dialog).toHaveAttribute('aria-modal', 'true')
+    expect(within(dialog).getByRole('article')).toBeVisible()
+    expect(within(dialog).getByRole('button', { name: 'Fechar' })).toHaveFocus()
   })
 })
