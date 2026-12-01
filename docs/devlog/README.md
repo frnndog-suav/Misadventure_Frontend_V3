@@ -221,5 +221,6 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 182 | FEAT-34 | [FEAT-34 acordada](182-feat-34-acordado.md) | concluída |
 | 183 | T-142 | [Composição e avatar com MSW](183-t-142-composicao-avatar-msw.md) | concluída |
 | 184 | T-143 | [FEAT-34 contra a API real](184-t-143-feat-34-api-real.md) | concluída |
-| 185 | UX-01 | [T-144 Visual do editor de conteúdo](185-ux-01-t-144-visual-do-editor.md) | aguardando revisão |
+| 185 | UX-01 | [T-144 Visual do editor de conteúdo](185-ux-01-t-144-visual-do-editor.md) | concluída |
 | 186 | T-67 | [Validação integrada da FEAT-13 (registro)](186-t-67-feat-13-registro.md) | concluída |
+| 187 | FEAT-35 | [Planejamento aprovado das imagens do conteúdo](187-feat-35-planejamento.md) | aguardando revisão |
