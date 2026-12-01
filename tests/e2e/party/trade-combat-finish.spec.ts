@@ -1,5 +1,16 @@
 import { expect, test, type Page } from '@playwright/test'
 
+/** As ações do host ficam no popover da zona onde ele está (REQ-139). */
+async function openHere(page: Page) {
+  await page
+    .getByRole('region', { name: 'Mapa' })
+    .locator('[aria-current="location"]')
+    .click()
+  const here = page.getByRole('dialog').last()
+  await expect(here).toBeVisible()
+  return here
+}
+
 const sizes = [
   { width: 1280, height: 720 },
   { width: 2560, height: 1440 },
@@ -19,6 +30,7 @@ for (const size of sizes) {
   }) => {
     await page.setViewportSize(size)
     await page.goto('/grupo/fixture.trade-capacity')
+    await openHere(page)
     await page.getByRole('button', { name: 'Negociar' }).click()
     await page.getByLabel('Destinatário').selectOption({ index: 1 })
     const offered = page.getByRole('group', { name: 'Você oferece' })
@@ -58,6 +70,7 @@ test('REQ-134: aceite e recusa têm marcadores distintos', async ({ page }) => {
     ['decline', '✕ '],
   ] as const) {
     await page.goto('/grupo/fixture.trade-' + scenario)
+    await openHere(page)
     await page.getByRole('button', { name: 'Negociar' }).click()
     await page.getByLabel('Destinatário').selectOption({ index: 1 })
     await page

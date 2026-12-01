@@ -1,8 +1,9 @@
-import { useState, type ComponentProps, type ReactNode } from 'react'
+import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import type { Card } from '../../api/catalog'
 import type { Direction, Party } from '../../api/parties'
 import { DetailCard } from '../../ui/cards/DetailCard'
 import { useCardDetail } from '../../ui/cards/cardDetail'
+import { Popover } from '../../ui/overlays/Popover'
 
 const arrowSymbol: Record<Direction, string> = {
   north: '↑',
@@ -32,7 +33,7 @@ function ZoneButton({
   )
 }
 
-/** Mapa da partida (REQ-34): grade pelas posições recebidas, sem regra de travessia. */
+/** Mapa da partida (REQ-34): grade pelas posições recebidas, sem regra de travessia; a zona clicada abre um popover com as ações (REQ-139). */
 export function PartyMap({
   party,
   cards,
@@ -40,6 +41,7 @@ export function PartyMap({
   onMove,
   moving,
   movement,
+  hereActions,
   children,
 }: {
   party: Party
@@ -48,10 +50,14 @@ export function PartyMap({
   onMove?: (zoneId: string, viaZoneId?: string) => void
   moving: boolean
   movement?: { memberId: string; path: string[] }
+  /** Ações do host na zona onde ele está (REQ-139); `close` fecha o popover. */
+  hereActions?: (close: () => void) => ReactNode
   children?: ReactNode
 }) {
   const host = party.members.find((m) => m.isHost)
   const [chosenId, setChosenId] = useState<string | null>(null)
+  const [popoverOpen, setPopoverOpen] = useState(false)
+  const anchor = useRef<HTMLElement | null>(null)
   const { zones, crossings } = party.dimension.map
   const minX = Math.min(...zones.map((z) => z.x))
   const minY = Math.min(...zones.map((z) => z.y))
@@ -130,7 +136,11 @@ export function PartyMap({
                 aria-pressed={chosenId === zone.zoneId}
                 aria-current={isCurrent ? 'location' : undefined}
                 data-destination={isDestination || undefined}
-                onClick={() => setChosenId(zone.zoneId)}
+                onClick={(event) => {
+                  anchor.current = event.currentTarget
+                  setChosenId(zone.zoneId)
+                  setPopoverOpen(true)
+                }}
                 disabled={!onMove}
                 data-col={col(zone.x)}
                 data-row={row(zone.y)}
@@ -167,62 +177,56 @@ export function PartyMap({
           ))}
         </div>
       </section>
-      {onMove && (
-        <div className="campaign-panel campaign-zone">
-          {chosenId === null && (
-            <>
-              <h2>Zona</h2>
-              <p>Selecione uma zona no mapa para consultar suas travessias.</p>
-            </>
-          )}
-          {chosenId !== null && (
-            <section aria-labelledby="chosen-zone-title">
-              <h2 id="chosen-zone-title">Zona escolhida</h2>
-              {chosen !== undefined ? (
-                <DetailCard card={chosen} />
+      {onMove && chosenId !== null && (
+        <Popover
+          open={popoverOpen}
+          anchor={anchor}
+          title={titleOf(chosenId)}
+          onClose={() => setPopoverOpen(false)}
+        >
+          <div>
+            {chosen !== undefined && <DetailCard card={chosen} />}
+            {chosenId === host?.player.zoneId &&
+              hereActions?.(() => setPopoverOpen(false))}
+            {host?.player.moveTargets.includes(chosenId) &&
+              (host.player.availableActions.includes('move') ? (
+                <div className="campaign-controls">
+                  {(route === undefined || route.direct) && (
+                    <button
+                      type="button"
+                      onClick={() => onMove(chosenId)}
+                      disabled={moving}
+                    >
+                      Movimentar para {titleOf(chosenId)}
+                    </button>
+                  )}
+                  {route?.via.map((viaZoneId) => (
+                    <button
+                      key={viaZoneId}
+                      type="button"
+                      onClick={() => onMove(chosenId, viaZoneId)}
+                      disabled={moving}
+                    >
+                      Movimentar para {titleOf(chosenId)} passando por{' '}
+                      {titleOf(viaZoneId)}
+                    </button>
+                  ))}
+                </div>
               ) : (
-                <p>{titleOf(chosenId)}</p>
-              )}
-              {host?.player.moveTargets.includes(chosenId) &&
-                (host.player.availableActions.includes('move') ? (
-                  <>
-                    {(route === undefined || route.direct) && (
-                      <button
-                        type="button"
-                        onClick={() => onMove(chosenId)}
-                        disabled={moving}
-                      >
-                        Movimentar para {titleOf(chosenId)}
-                      </button>
-                    )}
-                    {route?.via.map((viaZoneId) => (
-                      <button
-                        key={viaZoneId}
-                        type="button"
-                        onClick={() => onMove(chosenId, viaZoneId)}
-                        disabled={moving}
-                      >
-                        Movimentar para {titleOf(chosenId)} passando por{' '}
-                        {titleOf(viaZoneId)}
-                      </button>
-                    ))}
-                  </>
-                ) : (
-                  party.turn.actionPoints === 0 && (
-                    <p>Sem pontos de ação para Movimentar.</p>
-                  )
-                ))}
-              <p>
-                Travessias com:{' '}
-                {crossingTitles.length === 0
-                  ? 'nenhuma'
-                  : crossingTitles.join(', ')}
-              </p>
-            </section>
-          )}
-          {children}
-        </div>
+                party.turn.actionPoints === 0 && (
+                  <p>Sem pontos de ação para Movimentar.</p>
+                )
+              ))}
+            <p>
+              Travessias com:{' '}
+              {crossingTitles.length === 0
+                ? 'nenhuma'
+                : crossingTitles.join(', ')}
+            </p>
+          </div>
+        </Popover>
       )}
+      {onMove && <div className="campaign-panel campaign-zone">{children}</div>}
     </div>
   )
 }

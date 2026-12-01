@@ -206,3 +206,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 167 | T-128 | [Campanha com IA validada e pausa obrigatória](167-t-128-campanha-ia-e-pausa.md) | concluída |
 | 168 | T-129 | [Camadas sobrepostas](168-t-129-camadas-sobrepostas.md) | aguardando revisão |
 | 169 | T-130 | [Detalhe da carta em tela inteira](169-t-130-detalhe-da-carta-tela-inteira.md) | aguardando revisão |
+| 170 | T-131 | [Popover da zona com as ações](170-t-131-popover-da-zona.md) | aguardando revisão |

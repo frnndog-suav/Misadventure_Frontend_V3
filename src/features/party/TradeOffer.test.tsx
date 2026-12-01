@@ -57,8 +57,18 @@ function open(scenario: string) {
   return id
 }
 
+/** As ações do host ficam no popover da zona onde ele está (REQ-139). */
+async function openHere(): Promise<HTMLElement> {
+  const map = await screen.findByRole('region', { name: 'Mapa' })
+  fireEvent.click(within(map).getByRole('button', { current: 'location' }))
+  const dialogs = await screen.findAllByRole('dialog')
+  return dialogs[dialogs.length - 1]
+}
+
 async function compose() {
+  const here = await openHere()
   fireEvent.click(await screen.findByRole('button', { name: 'Negociar' }))
+  fireEvent.click(within(here).getByRole('button', { name: 'Fechar' }))
   const recipient = screen.getByLabelText<HTMLSelectElement>('Destinatário')
   fireEvent.change(recipient, { target: { value: recipient.options[1].value } })
   return {
@@ -357,6 +367,7 @@ it('REQ-124: recupera o recibo legado e mantém as opções da projeção atual'
   )
   open('historical')
   fireEvent.click(await screen.findByRole('button', { name: 'Reenviar ação' }))
+  await openHere()
   await waitFor(() =>
     expect(screen.getByRole('button', { name: 'Negociar' })).toBeEnabled(),
   )
@@ -376,6 +387,7 @@ it('REQ-120: habilita Negociar a 0 PA com ações projetadas no jogador', async 
     ),
   )
   open('accept')
+  await openHere()
   expect(await screen.findByRole('button', { name: 'Negociar' })).toBeEnabled()
 })
 
@@ -404,6 +416,8 @@ it('REQ-134: abre o detalhe da carta de um bem na composição e na revisão', a
   const item = requested.getByText(/^Espada Curta · Inventário da montaria/, {
     selector: '[tabindex]',
   })
+  // No navegador, o clique direito foca o item; o fireEvent não foca.
+  item.focus()
   fireEvent.contextMenu(item)
   const dialog = screen.getByRole('dialog', { name: 'Detalhe: Espada Curta' })
   fireEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }))

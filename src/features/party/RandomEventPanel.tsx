@@ -474,17 +474,6 @@ export function RandomEventPanel({
   const resultCard = result && cards.get(result.cardId)
   return (
     <>
-      {!encounter &&
-        host?.id === party.turn.memberId &&
-        host.player.availableActions.includes('startEvent') && (
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => onAction({ type: 'startEvent' })}
-          >
-            Iniciar evento
-          </button>
-        )}
       {encounter && owner && (
         <EncounterControls
           key={encounter.id}

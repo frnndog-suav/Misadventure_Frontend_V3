@@ -1,4 +1,15 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
+
+/** As ações do host ficam no popover da zona onde ele está (REQ-139). */
+async function openHere(page: Page) {
+  await page
+    .getByRole('region', { name: 'Mapa' })
+    .locator('[aria-current="location"]')
+    .click()
+  const here = page.getByRole('dialog').last()
+  await expect(here).toBeVisible()
+  return here
+}
 
 test('REQ-84: a seção do membro mostra a montaria com o inventário extra e a pasta extra', async ({
   page,
@@ -108,6 +119,7 @@ test('REQ-87: "Comprar" no Estábulo envia buyMount e mostra o resultado', async
   page,
 }) => {
   await page.goto('/grupo/party-estabulo')
+  await openHere(page)
   await page.getByRole('button', { name: 'Ir ao Mercado' }).click()
   const market = page.getByRole('region', { name: 'Mercado' })
   await expect(market.getByRole('list', { name: 'Estábulo' })).toContainText(

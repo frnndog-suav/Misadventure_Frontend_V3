@@ -1,4 +1,15 @@
-﻿import { expect, test } from '@playwright/test'
+﻿import { expect, test, type Page } from '@playwright/test'
+
+/** As ações do host ficam no popover da zona onde ele está (REQ-139). */
+async function openHere(page: Page) {
+  await page
+    .getByRole('region', { name: 'Mapa' })
+    .locator('[aria-current="location"]')
+    .click()
+  const here = page.getByRole('dialog').last()
+  await expect(here).toBeVisible()
+  return here
+}
 
 test('REQ-59, REQ-117 e REQ-118: consulta a recompensa sem arte e retoma após recusa', async ({
   page,
@@ -37,6 +48,7 @@ test('REQ-57 e REQ-58: revela, paga por cópia e encerra o evento', async ({
   page,
 }) => {
   await page.goto('/grupo/party-evento-aleatorio')
+  await openHere(page)
   await page.getByRole('button', { name: 'Iniciar evento' }).click()
   const event = page.getByRole('region', { name: 'Evento aleatório' })
   await expect(

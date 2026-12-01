@@ -1,5 +1,16 @@
 import { expect, test, type Page } from '@playwright/test'
 
+/** As ações do host ficam no popover da zona onde ele está (REQ-139). */
+async function openHere(page: Page) {
+  await page
+    .getByRole('region', { name: 'Mapa' })
+    .locator('[aria-current="location"]')
+    .click()
+  const here = page.getByRole('dialog').last()
+  await expect(here).toBeVisible()
+  return here
+}
+
 /** O inventário começa recolhido (REQ-130): abre o painel lateral. */
 async function openInventory(page: Page) {
   const button = page.getByRole('button', { name: 'Inventário', exact: true })
@@ -104,6 +115,7 @@ test('REQ-93 e REQ-95: concluir dimensão e continuar na próxima', async ({
     }
   })
   await page.goto('/grupo/party-conclusao')
+  await openHere(page)
   const conclude = page.getByRole('button', {
     name: 'Concluir dimensão (1 PA)',
   })
@@ -138,6 +150,7 @@ test('REQ-93: concluir com chefe abre o combate com o título e as ações receb
   page,
 }) => {
   await page.goto('/grupo/party-chefe-final')
+  await openHere(page)
   await page.getByRole('button', { name: 'Concluir dimensão (1 PA)' }).click()
   const combat = page.getByRole('region', {
     name: 'Chefe final · Guardião da Mina',
@@ -177,6 +190,7 @@ test('REQ-117: recusa preserva o combate confirmado e libera nova tentativa', as
     }
   })
   await page.goto('/grupo/party-chefe-final')
+  await openHere(page)
   await page.getByRole('button', { name: 'Concluir dimensão (1 PA)' }).click()
   const combat = page.getByRole('region', { name: /^Chefe final ·/ })
   const participants = combat.getByRole('list', { name: 'Participantes' })
@@ -216,6 +230,7 @@ test('REQ-94 e REQ-119: lê a vitória antes do resumo da dimensão', async ({
   page,
 }) => {
   await page.goto('/grupo/party-chefe-final')
+  await openHere(page)
   await page.getByRole('button', { name: 'Concluir dimensão (1 PA)' }).click()
   await page.getByRole('button', { name: /^Atacar / }).click()
 
@@ -255,6 +270,7 @@ for (const [scenario, action, result] of [
     page,
   }) => {
     await page.goto(`/grupo/party-chefe-final-${scenario}`)
+    await openHere(page)
     const conclude = page.getByRole('button', {
       name: 'Concluir dimensão (1 PA)',
     })
@@ -270,6 +286,7 @@ for (const [scenario, action, result] of [
     await expect(
       page.getByRole('list', { name: 'Itens de conclusão' }),
     ).toHaveText('3× Fragmento')
+    await openHere(page)
     await conclude.click()
     await expect(
       page.getByRole('region', { name: /^Chefe final ·/ }),
@@ -307,6 +324,7 @@ test('REQ-93: recusa, resposta inválida e falha de rede preservam a partida', a
     }
   })
   await page.goto('/grupo/party-conclusao')
+  await openHere(page)
   const conclude = page.getByRole('button', {
     name: 'Concluir dimensão (1 PA)',
   })
@@ -319,7 +337,8 @@ test('REQ-93: recusa, resposta inválida e falha de rede preservam a partida', a
     await conclude.click()
     await expect(status.filter({ hasText: message })).toBeVisible()
     await expect(conclude).toBeEnabled()
-    await expect(page.getByRole('dialog')).toHaveCount(0)
+    // Nenhum modal: só o popover da zona continua aberto (REQ-139).
+    await expect(page.locator('[aria-modal="true"]')).toHaveCount(0)
     await expect(
       page.getByRole('list', { name: 'Itens de conclusão' }),
     ).toHaveText('3× Fragmento')
@@ -337,6 +356,7 @@ test('REQ-95 e REQ-119: reabre o resumo persistido e volta ao início quando con
   await expect(dialog).toBeVisible()
 
   await page.goto('/grupo/party-ultima-dimensao')
+  await openHere(page)
   await page.getByRole('button', { name: 'Concluir dimensão (1 PA)' }).click()
   await expect(dialog).toContainText(
     'O save ficou congelado até o lançamento da próxima dimensão.',
@@ -520,15 +540,21 @@ test.describe('REQ-34: mapa da partida (MSW)', () => {
 
     await harbor.click()
     await expect(harbor).toHaveAttribute('aria-pressed', 'true')
-    const chosen = page.getByRole('region', { name: 'Zona escolhida' })
+    // REQ-139: a zona escolhida aparece num popover ancorado nela.
+    const chosen = page.getByRole('dialog', { name: 'Porto Cinzento' })
     await expect(chosen.getByRole('article')).toBeVisible()
     await expect(chosen).toContainText(
       'Travessias com: Curva de Pedra, Bosque Sussurrante',
     )
+    await page.keyboard.press('Escape')
+    await expect(chosen).toHaveCount(0)
+    await expect(harbor).toBeFocused()
 
     await map.getByRole('button', { name: /Mina Velha/ }).click()
     await expect(harbor).toHaveAttribute('aria-pressed', 'false')
-    await expect(chosen).toContainText('Travessias com: Curva de Pedra')
+    await expect(
+      page.getByRole('dialog', { name: 'Mina Velha' }),
+    ).toContainText('Travessias com: Curva de Pedra')
   })
 })
 
@@ -580,7 +606,7 @@ test.describe('REQ-37: ações disponíveis (MSW)', () => {
     ).toBeVisible()
 
     await map.getByRole('button', { name: /^Porto Cinzento/ }).click()
-    const chosen = page.getByRole('region', { name: 'Zona escolhida' })
+    const chosen = page.getByRole('dialog', { name: 'Porto Cinzento' })
     await expect(chosen).toContainText('Sem pontos de ação para Movimentar.')
     await expect(
       page.getByRole('button', { name: /^Movimentar para/ }),
@@ -618,11 +644,13 @@ test.describe('REQ-41: Recuperar (MSW)', () => {
       const turn = page.getByRole('region', { name: 'A vez' })
       const status = page.getByRole('status')
       await expect(status).toHaveText('')
+      await openHere(page)
+      await page.getByRole('button', { name: 'Recuperar' }).click()
       await expect(
-        turn.getByRole('group', { name: 'Recuperar' }).getByRole('button'),
+        page.getByRole('group', { name: 'Recuperar' }).getByRole('button'),
       ).toHaveText(['Comprar cartas', 'Mão no deck', 'Descarte no deck'])
 
-      await turn.getByRole('button', { name: label }).click()
+      await page.getByRole('button', { name: label }).click()
       await expect(status).toHaveText('Recuperou: vida 22/22, Vigor 10.')
       await expect(turn).toContainText('2 pontos de ação')
     })
@@ -634,16 +662,18 @@ test.describe('REQ-42: Ajustar deck (MSW)', () => {
     page,
   }) => {
     await page.goto('/grupo/party-os-teimosos')
-    const turn = page.getByRole('region', { name: 'A vez' })
+    await openHere(page)
     const status = page.getByRole('status')
     await expect(status).toHaveText('')
-    const adjust = turn.getByRole('button', { name: 'Ajustar deck' })
+    const adjust = page.getByRole('button', { name: 'Ajustar deck' })
     const section = page.getByRole('region', { name: 'Ajustar deck' })
     const strength = section.getByRole('spinbutton', {
       name: 'Cópias na build de Força',
     })
 
     await adjust.click()
+    // Abrir a seção fecha o popover (D-77 item 12); reabre para ver o botão.
+    await openHere(page)
     await expect(adjust).toBeDisabled()
     await expect(section.getByRole('listitem')).toHaveCount(2)
     await expect(strength).toHaveValue('30')
@@ -675,13 +705,14 @@ test.describe('REQ-42: Ajustar deck (MSW)', () => {
     await section.getByRole('button', { name: 'Salvar build' }).click()
     await expect(status).toHaveText('Build salva: 60 cartas.')
     await expect(section).toHaveCount(0)
+    await openHere(page)
     await expect(adjust).toBeEnabled()
   })
 
   test('REQ-42: Cancelar fecha a seção', async ({ page }) => {
     await page.goto('/grupo/party-os-teimosos')
-    const turn = page.getByRole('region', { name: 'A vez' })
-    await turn.getByRole('button', { name: 'Ajustar deck' }).click()
+    await openHere(page)
+    await page.getByRole('button', { name: 'Ajustar deck' }).click()
     const section = page.getByRole('region', { name: 'Ajustar deck' })
     await section.getByRole('button', { name: 'Cancelar' }).click()
     await expect(section).toHaveCount(0)
@@ -740,6 +771,7 @@ test.describe('REQ-50/REQ-51: cofre e Vasculhar (MSW)', () => {
     page,
   }) => {
     await page.goto('/grupo/party-os-teimosos')
+    await openHere(page)
     const lia = page.getByRole('region', { name: 'Lia' })
     await expect(
       lia.getByRole('heading', { name: 'Cofre (0 de 30 slots)' }),
@@ -764,8 +796,9 @@ test.describe('REQ-50/REQ-51: cofre e Vasculhar (MSW)', () => {
     page,
   }) => {
     await page.goto('/grupo/party-com-vara')
+    await openHere(page)
     const turn = page.getByRole('region', { name: 'A vez' })
-    const group = turn.getByRole('group', { name: 'Vasculhar' })
+    const group = page.getByRole('group', { name: 'Vasculhar' })
     await expect(group.getByRole('button')).toHaveText([
       'Vasculhar Peixe Prateado',
     ])
@@ -791,8 +824,9 @@ test.describe('REQ-52: Usar cofre (MSW)', () => {
     page,
   }) => {
     await page.goto('/grupo/party-os-teimosos')
+    await openHere(page)
     const turn = page.getByRole('region', { name: 'A vez' })
-    await turn.getByRole('button', { name: 'Usar cofre' }).click()
+    await page.getByRole('button', { name: 'Usar cofre' }).click()
     const vault = page.getByRole('region', { name: 'Usar cofre' })
     await expect(vault).toContainText('Nenhuma operação.')
 
@@ -813,7 +847,8 @@ test.describe('REQ-52: Usar cofre (MSW)', () => {
     await expect(vault).toHaveCount(0)
     await expect(turn).toContainText('2 pontos de ação')
 
-    await turn.getByRole('button', { name: 'Usar cofre' }).click()
+    await openHere(page)
+    await page.getByRole('button', { name: 'Usar cofre' }).click()
     await gold
       .getByRole('spinbutton', { name: 'Quantidade de ouro' })
       .fill('10')
@@ -844,8 +879,8 @@ test.describe('REQ-73 e REQ-74: Ir ao Mercado (MSW)', () => {
     page,
   }) => {
     await page.goto('/grupo/party-os-teimosos')
-    const turn = page.getByRole('region', { name: 'A vez' })
-    await turn.getByRole('button', { name: 'Ir ao Mercado' }).click()
+    await openHere(page)
+    await page.getByRole('button', { name: 'Ir ao Mercado' }).click()
     const market = page.getByRole('region', { name: 'Mercado' })
     await expect(market).toContainText('Fator do mercado 115%')
     await expect(market).toContainText('Nenhuma operação.')
@@ -934,10 +969,8 @@ test.describe('REQ-79: estado do equipamento e venda por cópia (MSW)', () => {
       '1× Espada Curta +3, Reparado ×1, encantamentos: Fio de Brasa',
     ])
     await page.getByRole('button', { name: 'Fechar inventário' }).click()
-    await page
-      .getByRole('region', { name: 'A vez' })
-      .getByRole('button', { name: 'Ir ao Mercado' })
-      .click()
+    await openHere(page)
+    await page.getByRole('button', { name: 'Ir ao Mercado' }).click()
     const market = page.getByRole('region', { name: 'Mercado' })
     const offer = market
       .getByRole('list', { name: 'Vender' })
@@ -962,10 +995,8 @@ test.describe('REQ-80, REQ-81: Ir ao Ferreiro e Oficina (MSW)', () => {
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.goto('/grupo/party-ferreiro')
-    await page
-      .getByRole('region', { name: 'A vez' })
-      .getByRole('button', { name: 'Ir ao Ferreiro' })
-      .click()
+    await openHere(page)
+    await page.getByRole('button', { name: 'Ir ao Ferreiro' }).click()
     const smithy = page.getByRole('region', { name: 'Ferreiro', exact: true })
     await expect(smithy).toContainText(
       'Gasta todos os pontos de ação restantes (3).',
@@ -1001,10 +1032,8 @@ test.describe('REQ-80, REQ-81: Ir ao Ferreiro e Oficina (MSW)', () => {
     page,
   }) => {
     await page.goto('/grupo/party-ferreiro')
-    await page
-      .getByRole('region', { name: 'A vez' })
-      .getByRole('button', { name: 'Ir ao Ferreiro' })
-      .click()
+    await openHere(page)
+    await page.getByRole('button', { name: 'Ir ao Ferreiro' }).click()
     const smithy = page.getByRole('region', { name: 'Ferreiro' })
     await smithy.getByRole('button', { name: 'Refinar Espada Curta' }).click()
     await smithy
@@ -1020,10 +1049,8 @@ test.describe('REQ-80, REQ-81: Ir ao Ferreiro e Oficina (MSW)', () => {
     page,
   }) => {
     await page.goto('/grupo/party-ferreiro')
-    await page
-      .getByRole('region', { name: 'A vez' })
-      .getByRole('button', { name: 'Ir ao Ferreiro' })
-      .click()
+    await openHere(page)
+    await page.getByRole('button', { name: 'Ir ao Ferreiro' }).click()
     const smithy = page.getByRole('region', { name: 'Ferreiro' })
     await smithy.getByRole('button', { name: 'Criar Espada Curta' }).click()
     await smithy
@@ -1038,10 +1065,8 @@ test.describe('REQ-80, REQ-81: Ir ao Ferreiro e Oficina (MSW)', () => {
     page,
   }) => {
     await page.goto('/grupo/party-artifice')
-    await page
-      .getByRole('region', { name: 'A vez' })
-      .getByRole('button', { name: 'Oficina do Artífice' })
-      .click()
+    await openHere(page)
+    await page.getByRole('button', { name: 'Oficina do Artífice' }).click()
     const workshop = page.getByRole('region', { name: 'Oficina do Artífice' })
     await expect(workshop).toContainText('Gasta 1 ponto de ação.')
     await workshop.getByRole('button', { name: 'Refinar Espada Curta' }).click()

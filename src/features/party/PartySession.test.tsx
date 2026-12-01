@@ -115,6 +115,20 @@ async function openInventory(): Promise<void> {
   if (button.getAttribute('aria-expanded') !== 'true') fireEvent.click(button)
 }
 
+/** As ações do host ficam no popover da zona onde ele está (REQ-139). */
+async function openHere(): Promise<HTMLElement> {
+  const map = await screen.findByRole('region', { name: 'Mapa' })
+  fireEvent.click(within(map).getByRole('button', { current: 'location' }))
+  const dialogs = await screen.findAllByRole('dialog')
+  return dialogs[dialogs.length - 1]
+}
+
+/** "Recuperar" é um botão que pede a opção (REQ-139). */
+async function openRecover(): Promise<void> {
+  await openHere()
+  fireEvent.click(screen.getByRole('button', { name: 'Recuperar' }))
+}
+
 const status = () => screen.getAllByRole('status')[0]
 const endButton = () => screen.getByRole('button', { name: 'Encerrar sessão' })
 
@@ -170,6 +184,7 @@ it('REQ-103 a REQ-105: reenvia a mesma intenção após falha e aplica a nova or
   const view = renderParty(party.id)
   const endTurn = () => screen.getByRole('button', { name: 'Encerrar a vez' })
   const order = () => screen.getByRole('list', { name: 'Ordem dos jogadores' })
+  await openHere()
   fireEvent.click(
     await screen.findByRole('button', { name: /^Concluir dimensão/ }),
   )
@@ -498,6 +513,7 @@ it.each([
 
 it('REQ-59: abre a recompensa de Vasculhar com 0 PA e mostra a devolução ao deck', async () => {
   renderParty('party-vasculhar-sem-espaco')
+  await openHere()
   fireEvent.click(
     await screen.findByRole('button', { name: 'Vasculhar Peixe Prateado' }),
   )
@@ -525,6 +541,7 @@ it.each([
   'REQ-59: %s apresenta a entrega retornada pelo Vasculhar',
   async (id, result) => {
     renderParty(id)
+    await openHere()
     fireEvent.click(
       await screen.findByRole('button', { name: 'Vasculhar Minério de Ferro' }),
     )
@@ -615,6 +632,7 @@ it('REQ-59: ao vencer o prazo busca a transição no GET sem enviar Deixar', asy
 
 it('REQ-57: inicia em antecipação e revela a carta', async () => {
   renderParty('party-evento-aleatorio')
+  await openHere()
   fireEvent.click(await screen.findByRole('button', { name: 'Iniciar evento' }))
   const reveal = await screen.findByRole('button', { name: 'Revelar carta' })
   expect(screen.queryByText('Carroça na estrada')).not.toBeInTheDocument()
@@ -1561,7 +1579,7 @@ describe('REQ-34: mapa da partida', () => {
     await renderMap()
     fireEvent.click(zoneButton('Porto Cinzento'))
     expect(zoneButton('Porto Cinzento')).toHaveAttribute('aria-pressed', 'true')
-    const chosen = await screen.findByRole('region', { name: 'Zona escolhida' })
+    const chosen = await screen.findByRole('dialog', { name: 'Porto Cinzento' })
     expect(within(chosen).getByRole('article')).toBeInTheDocument()
     expect(chosen).toHaveTextContent(
       'Travessias com: Curva de Pedra, Bosque Sussurrante',
@@ -1579,7 +1597,7 @@ describe('REQ-34: mapa da partida', () => {
       'false',
     )
     expect(zoneButton('Mina Velha')).toHaveAttribute('aria-pressed', 'true')
-    const chosen = await screen.findByRole('region', { name: 'Zona escolhida' })
+    const chosen = await screen.findByRole('dialog', { name: 'Mina Velha' })
     expect(chosen).toHaveTextContent('Travessias com: Curva de Pedra')
   })
 
@@ -1597,7 +1615,7 @@ describe('REQ-34: mapa da partida', () => {
     )
     await renderMap()
     fireEvent.click(zoneButton('Porto Cinzento'))
-    const chosen = await screen.findByRole('region', { name: 'Zona escolhida' })
+    const chosen = await screen.findByRole('dialog', { name: 'Porto Cinzento' })
     expect(chosen).toHaveTextContent('Travessias com: nenhuma')
   })
 
@@ -1615,6 +1633,89 @@ describe('REQ-34: mapa da partida', () => {
     expect(status()).toHaveTextContent('Carregando a partida…')
     expect(within(map).getAllByRole('button')[0]).toHaveTextContent('…')
     release()
+  })
+})
+
+describe('REQ-139: popover da zona', () => {
+  const mapRegion = () => screen.getByRole('region', { name: 'Mapa' })
+  const zoneButton = (title: string) =>
+    within(mapRegion()).getByRole('button', { name: new RegExp(`^${title}`) })
+
+  async function renderMap(): Promise<void> {
+    renderParty()
+    await screen.findByRole('region', { name: 'Mapa' })
+    await waitFor(() => expect(status()).toHaveTextContent(''))
+  }
+
+  it('REQ-139: a zona do host abre um popover "{title}" com a carta, "Travessias com" e as ações do host; "Encerrar a vez" fica fora', async () => {
+    await renderMap()
+    fireEvent.click(zoneButton('Porto Cinzento'))
+    const popover = await screen.findByRole('dialog', {
+      name: 'Porto Cinzento',
+    })
+    expect(popover).not.toHaveAttribute('aria-modal')
+    expect(mapRegion()).not.toContainElement(popover)
+    expect(within(popover).getByRole('article')).toBeInTheDocument()
+    expect(popover).toHaveTextContent(
+      'Travessias com: Curva de Pedra, Bosque Sussurrante',
+    )
+    for (const name of ['Recuperar', 'Ajustar deck', 'Usar cofre'])
+      expect(within(popover).getByRole('button', { name })).toBeEnabled()
+    expect(
+      within(popover).queryByRole('button', { name: 'Encerrar a vez' }),
+    ).toBeNull()
+    expect(
+      screen.getByRole('button', { name: 'Encerrar a vez' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('region', { name: 'Zona escolhida' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('REQ-139: outra zona só tem "Movimentar para {title}"; as ações da zona ficam como lista sem botões', async () => {
+    await renderMap()
+    fireEvent.click(zoneButton('Curva de Pedra'))
+    const popover = await screen.findByRole('dialog', {
+      name: 'Curva de Pedra',
+    })
+    expect(
+      within(popover)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Fechar', 'Movimentar para Curva de Pedra'])
+    expect(within(popover).getAllByRole('listitem').length).toBeGreaterThan(0)
+  })
+
+  it('REQ-139: Esc fecha o popover, devolve o foco à zona e ela continua marcada', async () => {
+    await renderMap()
+    const zone = zoneButton('Porto Cinzento')
+    zone.focus()
+    fireEvent.click(zone)
+    const popover = await screen.findByRole('dialog', {
+      name: 'Porto Cinzento',
+    })
+    fireEvent.keyDown(popover, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(zone).toHaveFocus()
+    expect(zone).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('REQ-139: depois de Movimentar, o popover mostra o Party devolvido e a zona continua marcada', async () => {
+    await renderMap()
+    fireEvent.click(zoneButton('Curva de Pedra'))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Movimentar para Curva de Pedra' }),
+    )
+    await waitFor(() =>
+      expect(status()).toHaveTextContent('Você está em Curva de Pedra.'),
+    )
+    const popover = screen.getByRole('dialog', { name: 'Curva de Pedra' })
+    expect(
+      within(popover).queryByRole('button', {
+        name: 'Movimentar para Curva de Pedra',
+      }),
+    ).toBeNull()
+    expect(zoneButton('Curva de Pedra')).toHaveAttribute('aria-pressed', 'true')
   })
 })
 
@@ -1777,8 +1878,8 @@ describe('REQ-37: Movimentar e as ações disponíveis', () => {
     within(mapRegion()).getByRole('button', { name: new RegExp(`^${title}`) })
   const moveButton = (title: string) =>
     screen.queryByRole('button', { name: `Movimentar para ${title}` })
-  const chosenRegion = () =>
-    screen.getByRole('region', { name: 'Zona escolhida' })
+  // REQ-139: a zona escolhida aparece no popover.
+  const chosenRegion = () => screen.getByRole('dialog')
   const noPoints = 'Sem pontos de ação para Movimentar.'
 
   /** Abre a sessão com o `Party` dado (host com os campos trocados). */
@@ -1940,7 +2041,10 @@ describe('REQ-36/REQ-38: a vez e Encerrar a vez', () => {
     )
     await waitFor(() => expect(endTurnButton()).toBeDisabled())
     expect(moveButton('Curva de Pedra')).toBeDisabled()
-    expect(screen.queryByRole('dialog')).toBeNull()
+    // Sem diálogo de confirmação: o único é o popover da zona (REQ-139).
+    expect(screen.getAllByRole('dialog')).toEqual([
+      screen.getByRole('dialog', { name: 'Curva de Pedra' }),
+    ])
     expect(body).toEqual({ type: 'endTurn' })
     release()
     await waitFor(() =>
@@ -1995,15 +2099,14 @@ describe('REQ-36/REQ-38: a vez e Encerrar a vez', () => {
 
 describe('REQ-41: Recuperar', () => {
   const turnRegion = () => screen.getByRole('region', { name: 'A vez' })
-  const group = () =>
-    within(turnRegion()).queryByRole('group', { name: 'Recuperar' })
-  const option = (name: string) =>
-    within(turnRegion()).getByRole('button', { name })
+  const group = () => screen.queryByRole('group', { name: 'Recuperar' })
+  const option = (name: string) => screen.getByRole('button', { name })
 
   async function renderTurn(): Promise<void> {
     renderParty()
     await screen.findByRole('region', { name: 'A vez' })
     await waitFor(() => expect(status()).toHaveTextContent(''))
+    await openRecover()
   }
 
   function withActions(availableActions: string[]): void {
@@ -2020,25 +2123,27 @@ describe('REQ-41: Recuperar', () => {
     )
   }
 
-  it('REQ-41: com recover, o grupo "Recuperar" tem os 3 botões em ordem, antes de "Encerrar a vez"', async () => {
-    await renderTurn()
+  it('REQ-139: "Recuperar" é um botão do popover que pede a opção: o grupo tem os 3 botões em ordem', async () => {
+    renderParty()
+    const here = await openHere()
+    const recover = within(here).getByRole('button', { name: 'Recuperar' })
+    expect(recover).toHaveAttribute('aria-expanded', 'false')
+    expect(group()).toBeNull()
+    fireEvent.click(recover)
+    expect(recover).toHaveAttribute('aria-expanded', 'true')
     const buttons = within(group()!).getAllByRole('button')
     expect(buttons.map((b) => b.textContent)).toEqual([
       'Comprar cartas',
       'Mão no deck',
       'Descarte no deck',
     ])
-    const end = within(turnRegion()).getByRole('button', {
-      name: 'Encerrar a vez',
-    })
-    expect(
-      group()!.compareDocumentPosition(end) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
   })
 
-  it('REQ-41: sem recover não há o grupo', async () => {
+  it('REQ-41: sem recover não há "Recuperar"', async () => {
     withActions(['move', 'endTurn'])
-    await renderTurn()
+    renderParty()
+    await openHere()
+    expect(screen.queryByRole('button', { name: 'Recuperar' })).toBeNull()
     expect(group()).toBeNull()
   })
 
@@ -2065,7 +2170,8 @@ describe('REQ-41: Recuperar', () => {
       expect(option('Mão no deck')).toBeDisabled()
       expect(option('Descarte no deck')).toBeDisabled()
       expect(option('Encerrar a vez')).toBeDisabled()
-      expect(screen.queryByRole('dialog')).toBeNull()
+      // Sem diálogo de confirmação: o único é o popover da zona (REQ-139).
+      expect(screen.getAllByRole('dialog')).toHaveLength(1)
       expect(body).toEqual({ type: 'recover', option: opt })
       release()
       await waitFor(() => expect(option('Comprar cartas')).toBeEnabled())
@@ -2113,7 +2219,7 @@ describe('REQ-41: Recuperar', () => {
 describe('REQ-42: Ajustar deck', () => {
   const turnRegion = () => screen.getByRole('region', { name: 'A vez' })
   const adjustButton = () =>
-    within(turnRegion()).queryByRole('button', { name: 'Ajustar deck' })
+    screen.queryByRole('button', { name: 'Ajustar deck' })
   const section = () => screen.queryByRole('region', { name: 'Ajustar deck' })
   const inSection = (name: string) =>
     within(section()!).getByRole('button', { name })
@@ -2126,6 +2232,7 @@ describe('REQ-42: Ajustar deck', () => {
     renderParty()
     await screen.findByRole('region', { name: 'A vez' })
     await waitFor(() => expect(status()).toHaveTextContent(''))
+    await openHere()
     fireEvent.click(adjustButton()!)
     await screen.findByRole('region', { name: 'Ajustar deck' })
   }
@@ -2147,12 +2254,12 @@ describe('REQ-42: Ajustar deck', () => {
     )
   }
 
-  it('REQ-42: com adjustDeck, "Ajustar deck" vem depois do grupo "Recuperar"', async () => {
+  it('REQ-42: com adjustDeck, "Ajustar deck" vem depois de "Recuperar"', async () => {
     renderParty()
-    await screen.findByRole('region', { name: 'A vez' })
-    const group = within(turnRegion()).getByRole('group', { name: 'Recuperar' })
+    await openHere()
+    const recover = screen.getByRole('button', { name: 'Recuperar' })
     expect(
-      group.compareDocumentPosition(adjustButton()!) &
+      recover.compareDocumentPosition(adjustButton()!) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
   })
@@ -2206,6 +2313,7 @@ describe('REQ-42: Ajustar deck', () => {
     expect(copiesField('Destreza')).toHaveValue(0)
     expect(copiesField('Resistência')).toHaveValue(30)
     expect(copiesField('Força')).toHaveValue(30)
+    await openHere()
     expect(adjustButton()).toBeDisabled()
     // A seção fica abaixo da região "A vez".
     expect(
@@ -2225,6 +2333,7 @@ describe('REQ-42: Ajustar deck', () => {
     await openSection()
     fireEvent.click(inSection('Cancelar'))
     expect(section()).toBeNull()
+    await openHere()
     expect(adjustButton()).toBeEnabled()
     expect(sent).not.toHaveBeenCalled()
   })
@@ -2274,10 +2383,9 @@ describe('REQ-42: Ajustar deck', () => {
     expect(
       within(turnRegion()).getByRole('button', { name: 'Encerrar a vez' }),
     ).toBeDisabled()
-    expect(
-      within(turnRegion()).getByRole('button', { name: 'Comprar cartas' }),
-    ).toBeDisabled()
-    expect(screen.queryByRole('dialog')).toBeNull()
+    await openHere()
+    expect(screen.getByRole('button', { name: 'Recuperar' })).toBeDisabled()
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
     expect(body).toEqual({
       type: 'adjustDeck',
       build: [{ cardId: 'fixture.strength-basic', copies: 60 }],
@@ -2506,12 +2614,11 @@ describe('REQ-45: Preparar (equipar e guardar)', () => {
       }),
     )
     await openGear()
+    await openHere()
     fireEvent.click(equipButton(bladeName))
     await waitFor(() => expect(equipButton(bladeName)).toBeDisabled())
     expect(equipButton('Escudo de Carvalho')).toBeDisabled()
-    expect(
-      screen.getByRole('button', { name: 'Comprar cartas' }),
-    ).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Recuperar' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Ajustar deck' })).toBeDisabled()
     expect(
       screen.getByRole('button', { name: 'Encerrar a vez' }),
@@ -2780,12 +2887,14 @@ describe('REQ-51: Vasculhar', () => {
 
   async function openRod(): Promise<void> {
     renderParty(partyFishingRodInSessionFixture.id)
+    await openHere()
     await screen.findByRole('button', { name: `Vasculhar ${fishName}` })
   }
 
-  it('REQ-51: com scavenge, o grupo "Vasculhar" fica em "A vez", depois de "Ajustar deck", com um botão por carta de scavengeTargets, na ordem recebida', async () => {
+  it('REQ-51: com scavenge, o grupo "Vasculhar" fica no popover da zona (REQ-139), depois de "Ajustar deck", com um botão por carta de scavengeTargets, na ordem recebida', async () => {
     sessionWithTargets([fish, 'fixture.healing-potion'])
     renderParty(partyFishingRodInSessionFixture.id)
+    const here = await openHere()
     const group = await screen.findByRole('group', { name: 'Vasculhar' })
     await waitFor(() =>
       expect(
@@ -2798,16 +2907,12 @@ describe('REQ-51: Vasculhar', () => {
     expect(
       adjust.compareDocumentPosition(group) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
-    expect(
-      within(screen.getByRole('region', { name: 'A vez' })).getByRole('group', {
-        name: 'Vasculhar',
-      }),
-    ).toBe(group)
+    expect(within(here).getByRole('group', { name: 'Vasculhar' })).toBe(group)
   })
 
   it('REQ-51: sem scavenge não há o grupo', async () => {
     renderParty()
-    await openInventory()
+    await openHere()
     await screen.findByRole('button', { name: 'Ajustar deck' })
     expect(
       screen.queryByRole('group', { name: 'Vasculhar' }),
@@ -2900,6 +3005,7 @@ describe('REQ-51: Vasculhar', () => {
   it('REQ-51: 409 com outro motivo (notScavengeable, pelo MSW) mostra só a message', async () => {
     sessionWithTargets(['fixture.healing-potion'])
     renderParty(partyFishingRodInSessionFixture.id)
+    await openHere()
     fireEvent.click(
       await screen.findByRole('button', { name: 'Vasculhar Poção de Cura' }),
     )
@@ -2937,8 +3043,7 @@ describe('REQ-52: Usar cofre', () => {
   const strength = 'fixture.strength-basic'
   const endurance = 'fixture.endurance-basic'
   const turnRegion = () => screen.getByRole('region', { name: 'A vez' })
-  const vaultButton = () =>
-    within(turnRegion()).queryByRole('button', { name: 'Usar cofre' })
+  const vaultButton = () => screen.queryByRole('button', { name: 'Usar cofre' })
   const section = () => screen.queryByRole('region', { name: 'Usar cofre' })
   const form = (name: string) => within(section()!).getByRole('group', { name })
   const opsList = () =>
@@ -2983,6 +3088,7 @@ describe('REQ-52: Usar cofre', () => {
     renderParty()
     await screen.findByRole('region', { name: 'A vez' })
     await waitFor(() => expect(status()).toHaveTextContent(''))
+    await openHere()
     fireEvent.click(vaultButton()!)
     await screen.findByRole('region', { name: 'Usar cofre' })
   }
@@ -3031,8 +3137,9 @@ describe('REQ-52: Usar cofre', () => {
     )
   }
 
-  it('REQ-52: com useVault, "Usar cofre" fica em "A vez", depois do grupo "Vasculhar"', async () => {
+  it('REQ-52: com useVault, "Usar cofre" fica no popover da zona (REQ-139), depois do grupo "Vasculhar"', async () => {
     renderParty(partyFishingRodInSessionFixture.id)
+    await openHere()
     const group = await screen.findByRole('group', { name: 'Vasculhar' })
     expect(
       group.compareDocumentPosition(vaultButton()!) &
@@ -3053,6 +3160,7 @@ describe('REQ-52: Usar cofre', () => {
 
   it('REQ-52: abre a seção abaixo de "A vez" com "Nenhuma operação.", desabilita o botão e o Confirmar', async () => {
     await openSection()
+    await openHere()
     expect(vaultButton()).toBeDisabled()
     expect(
       turnRegion().compareDocumentPosition(section()!) &
@@ -3236,6 +3344,7 @@ describe('REQ-52: Usar cofre', () => {
     addGold('Guardar ouro', '60')
     fireEvent.click(inSection('Cancelar'))
     expect(section()).toBeNull()
+    await openHere()
     expect(vaultButton()).toBeEnabled()
     fireEvent.click(vaultButton()!)
     expect(section()).toHaveTextContent('Nenhuma operação.')
@@ -4120,6 +4229,7 @@ describe('REQ-75: abrir booster (Preparar e Usar cofre)', () => {
   async function openVault(): Promise<HTMLElement> {
     renderParty()
     await screen.findByRole('region', { name: 'A vez' })
+    await openHere()
     fireEvent.click(screen.getByRole('button', { name: 'Usar cofre' }))
     return screen.findByRole('region', { name: 'Usar cofre' })
   }
@@ -4427,6 +4537,7 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
 
   it('REQ-84: o "Ajustar deck" inclui as cartas da pasta extra e "Na pasta extra: {copies}" depois de "Na pasta"', async () => {
     await openMounted()
+    await openHere()
     fireEvent.click(button('Ajustar deck'))
     const section = await screen.findByRole('region', { name: 'Ajustar deck' })
     const row = (name: string) =>
@@ -4441,6 +4552,7 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
 
   it('REQ-84: sem montaria, o "Ajustar deck" não ganha "Na pasta extra"', async () => {
     renderParty(partyInSessionFixture.id)
+    await openHere()
     fireEvent.click(await screen.findByRole('button', { name: 'Ajustar deck' }))
     const section = await screen.findByRole('region', { name: 'Ajustar deck' })
     expect(section).not.toHaveTextContent('Na pasta extra')
@@ -4599,13 +4711,14 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
       }),
     )
     await openMounted()
+    await openHere()
     fireEvent.click(button('Levar Força para a montaria'))
     await waitFor(() =>
       expect(button('Levar Força para a montaria')).toBeDisabled(),
     )
     expect(button('Trazer Força da montaria')).toBeDisabled()
     expect(button('Levar Espada Curta para a montaria')).toBeDisabled()
-    expect(button('Comprar cartas')).toBeDisabled()
+    expect(button('Recuperar')).toBeDisabled()
     release()
     await waitFor(() => expect(status()).toHaveTextContent('Levou'))
   })

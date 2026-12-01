@@ -100,7 +100,17 @@ function smithyWith(
   })
 }
 
-const turnRegion = () => screen.getByRole('region', { name: 'A vez' })
+/** As ações do host ficam no popover da zona onde ele está (REQ-139). */
+async function openHere(): Promise<HTMLElement> {
+  const map = await screen.findByRole('region', { name: 'Mapa' })
+  fireEvent.click(within(map).getByRole('button', { current: 'location' }))
+  const dialogs = await screen.findAllByRole('dialog')
+  return dialogs[dialogs.length - 1]
+}
+const here = () => {
+  const dialogs = screen.getAllByRole('dialog')
+  return dialogs[dialogs.length - 1]
+}
 const section = (name = 'Ferreiro') => screen.getByRole('region', { name })
 const inSection = (name: string | RegExp, region = 'Ferreiro') =>
   within(section(region)).getByRole('button', { name })
@@ -117,11 +127,8 @@ async function openSection(
   button = 'Ir ao Ferreiro',
   region = 'Ferreiro',
 ): Promise<void> {
-  fireEvent.click(
-    await within(
-      await screen.findByRole('region', { name: 'A vez' }),
-    ).findByRole('button', { name: button }),
-  )
+  await openHere()
+  fireEvent.click(await screen.findByRole('button', { name: button }))
   await screen.findByRole('region', { name: region })
 }
 
@@ -140,7 +147,8 @@ describe('REQ-80: Ir ao Ferreiro e Oficina, o que é oferecido', () => {
   it('REQ-80: "Ir ao Ferreiro" fica logo antes de "Ir ao Mercado"; sem Oficina sem a ação', async () => {
     renderParty()
     await openSection()
-    const names = within(turnRegion())
+    await openHere()
+    const names = within(here())
       .getAllByRole('button')
       .map((b) => b.textContent)
     expect(
@@ -156,28 +164,29 @@ describe('REQ-80: Ir ao Ferreiro e Oficina, o que é oferecido', () => {
       ),
     })
     renderParty()
-    await within(
-      await screen.findByRole('region', { name: 'A vez' }),
-    ).findByRole('button', { name: 'Ir ao Mercado' })
+    await within(await openHere()).findByRole('button', {
+      name: 'Ir ao Mercado',
+    })
     expect(
-      within(turnRegion()).queryByRole('button', { name: 'Ir ao Ferreiro' }),
+      within(here()).queryByRole('button', { name: 'Ir ao Ferreiro' }),
     ).toBeNull()
   })
 
   it('REQ-80: com Artífice os dois botões seguem a ordem de availableActions e ficam desabilitados com a seção aberta', async () => {
     renderParty(partyArtificerFixture.id)
     await openSection()
-    const names = within(turnRegion())
+    await openHere()
+    const names = within(here())
       .getAllByRole('button')
       .map((b) => b.textContent)
     expect(names.indexOf('Oficina do Artífice')).toBeLessThan(
       names.indexOf('Ir ao Ferreiro'),
     )
     expect(
-      within(turnRegion()).getByRole('button', { name: 'Ir ao Ferreiro' }),
+      within(here()).getByRole('button', { name: 'Ir ao Ferreiro' }),
     ).toBeDisabled()
     expect(
-      within(turnRegion()).getByRole('button', {
+      within(here()).getByRole('button', {
         name: 'Oficina do Artífice',
       }),
     ).toBeDisabled()
@@ -535,7 +544,7 @@ describe('REQ-81: lote, confirmação e resultado', () => {
     expect(inSection('Criar Espada Curta')).toBeDisabled()
     expect(inSection('Remover')).toBeDisabled()
     expect(
-      within(turnRegion()).getByRole('button', { name: 'Encerrar a vez' }),
+      screen.getByRole('button', { name: 'Encerrar a vez' }),
     ).toBeDisabled()
     release()
     await waitFor(() =>

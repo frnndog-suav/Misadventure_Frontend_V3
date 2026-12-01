@@ -50,7 +50,11 @@ function PopoverContent({
 }) {
   const titleId = useId()
   const ref = useRef<HTMLDivElement>(null)
-  const [position, setPosition] = useState({ top: 0, left: 0 })
+  const [position, setPosition] = useState<{
+    top: number
+    left: number
+    maxHeight?: number
+  }>({ top: 0, left: 0 })
   const closeRef = useRef(onClose)
   useEffect(() => {
     closeRef.current = onClose
@@ -65,15 +69,23 @@ function PopoverContent({
       setPosition(
         placeBelowOrAbove(
           target.getBoundingClientRect(),
-          { width: own.width, height: own.height },
+          // Altura natural: com `maxHeight` o retângulo fica menor que o conteúdo.
+          { width: own.width, height: Math.max(own.height, self.scrollHeight) },
           { width: window.innerWidth, height: window.innerHeight },
         ),
       )
     }
     place()
+    // O conteúdo pode crescer depois de aberto (ex.: carta recebida): reposiciona.
+    const observer =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place)
+    const self = ref.current
+    if (observer !== null && self !== null)
+      for (const child of Array.from(self.children)) observer.observe(child)
     window.addEventListener('resize', place)
     window.addEventListener('scroll', place, true)
     return () => {
+      observer?.disconnect()
       window.removeEventListener('resize', place)
       window.removeEventListener('scroll', place, true)
     }
@@ -92,7 +104,7 @@ function PopoverContent({
     document.addEventListener('pointerdown', outside)
     return () => {
       document.removeEventListener('pointerdown', outside)
-      target?.focus()
+      target?.focus({ preventScroll: true })
     }
   }, [anchor])
 
@@ -103,7 +115,14 @@ function PopoverContent({
       role="dialog"
       aria-labelledby={titleId}
       tabIndex={-1}
-      style={{ top: `${position.top}px`, left: `${position.left}px` }}
+      style={{
+        top: `${position.top}px`,
+        left: `${position.left}px`,
+        maxBlockSize:
+          position.maxHeight === undefined
+            ? undefined
+            : `${position.maxHeight}px`,
+      }}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.stopPropagation()

@@ -79,9 +79,20 @@ function sessionWith(player: Partial<typeof base.player>): void {
   )
 }
 
+/** As ações do host ficam no popover da zona onde ele está (REQ-139). */
+async function openHere(): Promise<HTMLElement> {
+  const map = await screen.findByRole('region', { name: 'Mapa' })
+  fireEvent.click(within(map).getByRole('button', { current: 'location' }))
+  const dialogs = await screen.findAllByRole('dialog')
+  return dialogs[dialogs.length - 1]
+}
+const here = () => {
+  const dialogs = screen.getAllByRole('dialog')
+  return dialogs[dialogs.length - 1]
+}
 const turnRegion = () => screen.getByRole('region', { name: 'A vez' })
 const marketButton = () =>
-  within(turnRegion()).queryByRole('button', { name: 'Ir ao Mercado' })
+  screen.queryByRole('button', { name: 'Ir ao Mercado' })
 const section = () => screen.getByRole('region', { name: 'Mercado' })
 const group = (name: string) =>
   within(
@@ -102,6 +113,7 @@ async function openSection(partyId?: string): Promise<void> {
   await waitFor(() =>
     expect(screen.getAllByRole('status')[0]).toHaveTextContent(''),
   )
+  await openHere()
   fireEvent.click(marketButton()!)
   await screen.findByRole('region', { name: 'Mercado' })
 }
@@ -116,10 +128,10 @@ function addTo(list: string, text: RegExp | string, quantity?: string): void {
 }
 
 describe('REQ-73: Ir ao Mercado, o que o mercado oferece', () => {
-  it('REQ-73: com visitMarket, "Ir ao Mercado" fica em "A vez", depois de "Usar cofre"', async () => {
+  it('REQ-73: com visitMarket, "Ir ao Mercado" fica no popover da zona (REQ-139), depois de "Usar cofre"', async () => {
     renderParty()
-    await screen.findByRole('region', { name: 'A vez' })
-    const vault = within(turnRegion()).getByRole('button', {
+    await openHere()
+    const vault = within(here()).getByRole('button', {
       name: 'Usar cofre',
     })
     expect(
@@ -135,13 +147,12 @@ describe('REQ-73: Ir ao Mercado, o que o mercado oferece', () => {
       ),
     })
     renderParty()
-    await screen.findByRole('region', { name: 'A vez' })
+    await openHere()
     expect(marketButton()).toBeNull()
   })
 
   it('REQ-73: abre a seção abaixo de "A vez", desabilita o botão e mostra ouro e fator', async () => {
     await openSection()
-    expect(marketButton()).toBeDisabled()
     expect(
       turnRegion().compareDocumentPosition(section()) &
         Node.DOCUMENT_POSITION_FOLLOWING,
@@ -152,6 +163,8 @@ describe('REQ-73: Ir ao Mercado, o que o mercado oferece', () => {
     expect(section()).toHaveTextContent('Fator do mercado 115%')
     expect(section()).toHaveTextContent('Nenhuma operação.')
     expect(inSection('Confirmar (1 ponto de ação)')).toBeDisabled()
+    await openHere()
+    expect(marketButton()).toBeDisabled()
   })
 
   it('REQ-73: os grupos vêm na ordem Estoque, Boosters, Singles, Vender, Serviços', async () => {
@@ -473,6 +486,7 @@ describe('REQ-74: Ir ao Mercado, lote, confirmação e resultado', () => {
     fireEvent.click(inSection('Cancelar'))
     expect(screen.queryByRole('region', { name: 'Mercado' })).toBeNull()
     expect(calls).toBe(0)
+    await openHere()
     expect(marketButton()).toBeEnabled()
   })
 
@@ -935,6 +949,7 @@ describe('FEAT-33: mercado e abertura de boosters', () => {
 
   it('REQ-100: abre um booster fora de oferta pelo cofre e mostra os destinos', async () => {
     renderParty('party-msw-feat-33-vault')
+    await openHere()
     fireEvent.click(await screen.findByRole('button', { name: 'Usar cofre' }))
     const form = await screen.findByRole('group', { name: 'Abrir booster' })
     await within(form).findByRole('option', { name: 'Booster de Teste' })

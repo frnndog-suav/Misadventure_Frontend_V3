@@ -1715,43 +1715,17 @@ function UseVault({
   )
 }
 
-/** Região "A vez" (REQ-36) com "Recuperar" (REQ-41), "Ajustar deck" (REQ-42), "Vasculhar" (REQ-51), "Usar cofre" (REQ-52) e "Encerrar a vez" (REQ-37, REQ-38). */
+/** Região "A vez" (REQ-36) com "Encerrar a vez" (REQ-37, REQ-38); as outras ações ficam no popover da zona (REQ-139). */
 function TurnState({
   party,
   cards,
   onEndTurn,
-  onCompleteDimension,
-  onSaveRespawnPoint,
-  onRecover,
-  onAdjust,
-  onScavenge,
-  onVault,
-  onMarket,
-  onBlacksmith,
-  adjusting,
-  vaulting,
-  marketing,
-  smithing,
   pending,
-  tradeControl,
 }: {
   party: Party
   cards: Cards
   onEndTurn: () => void
-  onCompleteDimension: () => void
-  onSaveRespawnPoint: () => void
-  onRecover: (option: RecoverAction['option']) => void
-  onAdjust: () => void
-  onScavenge: (cardId: string) => void
-  onVault: () => void
-  onMarket: () => void
-  onBlacksmith: (source: BlacksmithSource) => void
-  adjusting: boolean
-  vaulting: boolean
-  marketing: boolean
-  smithing: BlacksmithSource | null
   pending: boolean
-  tradeControl: ReactNode
 }) {
   const { round, memberId, actionPoints } = party.turn
   const current = party.members.find((m) => m.id === memberId)
@@ -1775,104 +1749,8 @@ function TurnState({
           />
         </p>
       </div>
-      <div className="campaign-controls campaign-turn-actions">
-        {host?.player.availableActions.includes('recover') && (
-          <div role="group" aria-label="Recuperar">
-            {recoverOptions.map(({ option, label }) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => onRecover(option)}
-                disabled={pending}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
-        {host?.player.availableActions.includes('adjustDeck') && (
-          <button
-            type="button"
-            onClick={onAdjust}
-            disabled={pending || adjusting}
-          >
-            Ajustar deck
-          </button>
-        )}
-        {host?.player.availableActions.includes('scavenge') && (
-          <div role="group" aria-label="Vasculhar">
-            {host.player.scavengeTargets.map((cardId) => (
-              <button
-                key={cardId}
-                type="button"
-                onClick={() => onScavenge(cardId)}
-                disabled={pending}
-              >
-                Vasculhar {nameOf(cards, cardId)}
-              </button>
-            ))}
-          </div>
-        )}
-        {host?.player.availableActions.includes('useVault') && (
-          <button
-            type="button"
-            onClick={onVault}
-            disabled={pending || vaulting}
-          >
-            Usar cofre
-          </button>
-        )}
-        {/* REQ-80: logo antes de "Ir ao Mercado", na ordem de availableActions. */}
-        {host?.player.availableActions.flatMap((type) =>
-          type === 'visitBlacksmith' || type === 'artificerWorkshop'
-            ? [
-                <button
-                  key={type}
-                  type="button"
-                  onClick={() =>
-                    onBlacksmith(
-                      type === 'visitBlacksmith' ? 'blacksmith' : 'workshop',
-                    )
-                  }
-                  disabled={pending || smithing !== null}
-                >
-                  {type === 'visitBlacksmith'
-                    ? 'Ir ao Ferreiro'
-                    : 'Oficina do Artífice'}
-                </button>,
-              ]
-            : [],
-        )}
-        {host?.player.availableActions.includes('visitMarket') && (
-          <button
-            type="button"
-            onClick={onMarket}
-            disabled={pending || marketing}
-          >
-            Ir ao Mercado
-          </button>
-        )}
-        {host?.id === memberId &&
-          host.player.availableActions.includes('saveRespawnPoint') && (
-            <button
-              type="button"
-              onClick={onSaveRespawnPoint}
-              disabled={pending}
-            >
-              Salvar ponto de respawn
-            </button>
-          )}
-        {host?.player.availableActions.includes('completeDimension') && (
-          <button
-            type="button"
-            onClick={onCompleteDimension}
-            disabled={pending}
-          >
-            Concluir dimensão (1 PA)
-          </button>
-        )}
-        {tradeControl}
-        {host?.player.availableActions.includes('endTurn') && (
+      {host?.player.availableActions.includes('endTurn') && (
+        <div className="campaign-controls campaign-turn-actions">
           <button
             className="campaign-primary"
             type="button"
@@ -1881,9 +1759,166 @@ function TurnState({
           >
             Encerrar a vez
           </button>
-        )}
-      </div>
+        </div>
+      )}
     </section>
+  )
+}
+
+/**
+ * Ações do host na zona onde ele está, no popover da zona (REQ-139): "Iniciar
+ * evento", "Recuperar" (REQ-41, um botão que pede a opção), "Ajustar deck"
+ * (REQ-42), "Vasculhar" (REQ-51), "Usar cofre" (REQ-52), Ferreiro e Oficina
+ * (REQ-80), "Ir ao Mercado", "Salvar ponto de respawn", "Concluir dimensão" e
+ * "Negociar", com os mesmos textos, pedidos e estados de antes.
+ */
+function HereActions({
+  party,
+  cards,
+  onStartEvent,
+  onCompleteDimension,
+  onSaveRespawnPoint,
+  onRecover,
+  onAdjust,
+  onScavenge,
+  onVault,
+  onMarket,
+  onBlacksmith,
+  adjusting,
+  vaulting,
+  marketing,
+  smithing,
+  pending,
+  tradeControl,
+}: {
+  party: Party
+  cards: Cards
+  onStartEvent: () => void
+  onCompleteDimension: () => void
+  onSaveRespawnPoint: () => void
+  onRecover: (option: RecoverAction['option']) => void
+  onAdjust: () => void
+  onScavenge: (cardId: string) => void
+  onVault: () => void
+  onMarket: () => void
+  onBlacksmith: (source: BlacksmithSource) => void
+  adjusting: boolean
+  vaulting: boolean
+  marketing: boolean
+  smithing: BlacksmithSource | null
+  pending: boolean
+  tradeControl: ReactNode
+}) {
+  const [recovering, setRecovering] = useState(false)
+  const host = party.members.find((m) => m.isHost)
+  if (host === undefined) return null
+  const actions = host.player.availableActions
+  return (
+    <div className="campaign-controls">
+      {!party.randomEventEncounter &&
+        host.id === party.turn.memberId &&
+        actions.includes('startEvent') && (
+          <button type="button" disabled={pending} onClick={onStartEvent}>
+            Iniciar evento
+          </button>
+        )}
+      {actions.includes('recover') && (
+        <>
+          <button
+            type="button"
+            aria-expanded={recovering}
+            onClick={() => setRecovering(!recovering)}
+            disabled={pending}
+          >
+            Recuperar
+          </button>
+          {recovering && (
+            <div role="group" aria-label="Recuperar">
+              {recoverOptions.map(({ option, label }) => (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => onRecover(option)}
+                  disabled={pending}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+      {actions.includes('adjustDeck') && (
+        <button
+          type="button"
+          onClick={onAdjust}
+          disabled={pending || adjusting}
+        >
+          Ajustar deck
+        </button>
+      )}
+      {actions.includes('scavenge') && (
+        <div role="group" aria-label="Vasculhar">
+          {host.player.scavengeTargets.map((cardId) => (
+            <button
+              key={cardId}
+              type="button"
+              onClick={() => onScavenge(cardId)}
+              disabled={pending}
+            >
+              Vasculhar {nameOf(cards, cardId)}
+            </button>
+          ))}
+        </div>
+      )}
+      {actions.includes('useVault') && (
+        <button type="button" onClick={onVault} disabled={pending || vaulting}>
+          Usar cofre
+        </button>
+      )}
+      {/* REQ-80: logo antes de "Ir ao Mercado", na ordem de availableActions. */}
+      {actions.flatMap((type) =>
+        type === 'visitBlacksmith' || type === 'artificerWorkshop'
+          ? [
+              <button
+                key={type}
+                type="button"
+                onClick={() =>
+                  onBlacksmith(
+                    type === 'visitBlacksmith' ? 'blacksmith' : 'workshop',
+                  )
+                }
+                disabled={pending || smithing !== null}
+              >
+                {type === 'visitBlacksmith'
+                  ? 'Ir ao Ferreiro'
+                  : 'Oficina do Artífice'}
+              </button>,
+            ]
+          : [],
+      )}
+      {actions.includes('visitMarket') && (
+        <button
+          type="button"
+          onClick={onMarket}
+          disabled={pending || marketing}
+        >
+          Ir ao Mercado
+        </button>
+      )}
+      {host.id === party.turn.memberId &&
+        actions.includes('saveRespawnPoint') && (
+          <button type="button" onClick={onSaveRespawnPoint} disabled={pending}>
+            Salvar ponto de respawn
+          </button>
+        )}
+      {actions.includes('completeDimension') && (
+        <button type="button" onClick={onCompleteDimension} disabled={pending}>
+          Concluir dimensão (1 PA)
+        </button>
+      )}
+      {tradeControl}
+    </div>
   )
 }
 
@@ -2105,20 +2140,7 @@ function PreparedMatch({
           party={party}
           cards={cards}
           onEndTurn={onEndTurn}
-          onCompleteDimension={onCompleteDimension}
-          onSaveRespawnPoint={onSaveRespawnPoint}
-          onRecover={onRecover}
-          onAdjust={() => setAdjusting(true)}
-          onScavenge={onScavenge}
-          onVault={() => setVaulting(true)}
-          onMarket={() => setMarketing(true)}
-          onBlacksmith={setSmithing}
-          adjusting={adjusting}
-          vaulting={vaulting}
-          marketing={marketing}
-          smithing={smithing}
           pending={moving}
-          tradeControl={tradeControl}
         />
       )}
       {tradeEditor}
@@ -2142,6 +2164,39 @@ function PreparedMatch({
             titleOf={(cardId) => nameOf(cards, cardId)}
             onMove={onMove}
             moving={moving}
+            hereActions={(close) => (
+              <HereActions
+                party={party}
+                cards={cards}
+                onStartEvent={() => onEvent({ type: 'startEvent' })}
+                onCompleteDimension={onCompleteDimension}
+                onSaveRespawnPoint={onSaveRespawnPoint}
+                onRecover={onRecover}
+                onAdjust={() => {
+                  close()
+                  setAdjusting(true)
+                }}
+                onScavenge={onScavenge}
+                onVault={() => {
+                  close()
+                  setVaulting(true)
+                }}
+                onMarket={() => {
+                  close()
+                  setMarketing(true)
+                }}
+                onBlacksmith={(source) => {
+                  close()
+                  setSmithing(source)
+                }}
+                adjusting={adjusting}
+                vaulting={vaulting}
+                marketing={marketing}
+                smithing={smithing}
+                pending={moving}
+                tradeControl={tradeControl}
+              />
+            )}
           >
             <RandomEventPanel
               party={party}

@@ -99,7 +99,8 @@ for (const viewport of [
       await tabTo(page, destination)
       await page.keyboard.press('Enter')
       await expect(destination).toHaveAttribute('aria-pressed', 'true')
-      const zone = page.getByRole('region', { name: 'Zona escolhida' })
+      // REQ-139: a zona escolhida aparece num popover ancorado nela.
+      const zone = page.getByRole('dialog', { name: 'Curva de Pedra' })
       await expect(zone).toContainText('Travessias com:')
       await expectNoOverflow(page)
       await tabTo(
@@ -116,6 +117,9 @@ for (const viewport of [
       await tabTo(page, page.getByRole('button', { name: 'Encerrar a vez' }))
       await page.keyboard.press('Enter')
       await expect(page.getByText('Rodada 2', { exact: true })).toBeVisible()
+      // REQ-139: as ações ficam no popover da zona onde o host está.
+      await tabTo(page, map.locator('[aria-current="location"]'))
+      await page.keyboard.press('Enter')
       await tabTo(page, page.getByRole('button', { name: 'Ir ao Mercado' }))
       await page.keyboard.press('Enter')
       const market = page.getByRole('region', { name: 'Mercado' })
