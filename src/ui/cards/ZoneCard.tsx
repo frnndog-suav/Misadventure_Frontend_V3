@@ -12,7 +12,7 @@ const arrowLayoutLabels = {
 /** Carta de zona (REQ-12, README 3.4). Polaridade com texto, não só cor. */
 export function ZoneCard({ card }: { card: ZoneCardData }) {
   return (
-    <CardFrame name={card.title}>
+    <CardFrame cardId={card.id} name={card.title}>
       <p className="game-card-kind">{zoneTypeLabels[card.zoneType]}</p>
       <p>{card.location}</p>
       <p>Setas de conexão: {card.connectionArrows}</p>

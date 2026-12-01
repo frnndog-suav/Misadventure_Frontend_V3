@@ -7,6 +7,7 @@ import { CardFrame, Effects, LabeledList, PriceAdjust } from './parts'
 export function AttributeCard({ card }: { card: AttributeCardData }) {
   return (
     <CardFrame
+      cardId={card.id}
       name={card.name}
       rarity={card.rarity}
       flavorText={card.flavorText}

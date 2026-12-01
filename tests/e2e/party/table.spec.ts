@@ -81,6 +81,21 @@ for (const viewport of [
       await expect(card).toBeFocused()
     })
 
+    test('REQ-154: sem arte entregue, mão e detalhe mostram a moldura pendente', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-os-teimosos')
+      const hand = page.getByRole('region', { name: 'Mão (7)' })
+      await expect(
+        hand.locator('.game-card-art--pending').first(),
+      ).toBeAttached()
+      await hand.getByRole('group').first().click({ button: 'right' })
+      const dialog = page.getByRole('dialog', { name: /^Detalhe: / })
+      await expect(
+        dialog.getByRole('article').locator('.game-card-art--pending'),
+      ).toBeVisible()
+    })
+
     test('REQ-138: o detalhe da carta cobre a tela inteira', async ({
       page,
     }) => {

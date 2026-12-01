@@ -18,6 +18,7 @@ import {
 export function ItemCard({ card }: { card: ItemCardData }) {
   return (
     <CardFrame
+      cardId={card.id}
       name={card.name}
       rarity={card.rarity}
       flavorText={card.flavorText}

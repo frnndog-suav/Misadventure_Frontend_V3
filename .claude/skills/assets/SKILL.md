@@ -30,10 +30,12 @@ description: Convenção de imagens e ícones do Misadventures (referência) - a
 | Categoria de carta (`src/ui/categories.ts`) | _(nenhum; catálogo vazio)_   | reais na FEAT-04 |
 | Teste (`src/ui/test-assets/categories.ts`)  | `test-relic`, `test-pending` | —                |
 
+**Arte de carta (D-78):** não há catálogo de ids. O nome do arquivo é o id da carta: `{coleção}.{slug}` → `src/assets/cards/{coleção}/{slug}.webp` (ex.: `base.crown-city` → `src/assets/cards/base/crown-city.webp`). Formato: WebP 512×768 (2:3), qualidade ~85, até ~150 KB; para o visual PSX, pinte em baixa resolução (ex.: 256×384) e amplie 2× por vizinho mais próximo.
+
 ## 4. Ligar imagem a dado
 
 - **Recursos fixos da interface** (categoria de carta, atributo, modificador, ação de zona): a UI escolhe o ícone pelo id do contrato.
-- **Arte de uma carta específica:** o backend envia o identificador da arte; o frontend resolve pelo catálogo. _Formato do campo: definido no contrato da FEAT-04._
+- **Arte de uma carta específica (REQ-154, D-78):** o frontend resolve pelo id da carta que já vem do backend (`src/ui/cards/cardArt.ts`, `import.meta.glob` em tempo de build). Sem arquivo → moldura de arte pendente no `CardFrame`. A arte é decorativa (`alt=""`): o nome da carta já é o texto.
 - Categoria de carta sempre com **ícone, imagem e label** juntos (README II.4).
 
 ## 5. Acessibilidade
@@ -47,4 +49,5 @@ description: Convenção de imagens e ícones do Misadventures (referência) - a
 1. Guardar o original do autor em `assets-src/`.
 2. O autor exporta a versão do produto para `src/assets/<categoria>/<id>.<ext>` (ícone e imagem).
 3. Importar os arquivos no catálogo (ex.: `src/ui/categories.ts`), trocando `art: 'pending'` por `{ icon, image }`, e atualizar a tabela do §3.
-4. Rodar `npx vitest related --run src/ui/CardCategory.test.tsx` (confere que todo id tem ícone e imagem ou está pendente, e que não há `test-` no catálogo de produção).
+4. **Arte de carta:** só os passos 1 e 2, com o arquivo em `src/assets/cards/{coleção}/{slug}.webp` (originais em `assets-src/cards/`); reinicie o `npm run dev` se a carta não mudar. Não há catálogo a editar.
+5. Rodar `npx vitest related --run src/ui/CardCategory.test.tsx` (confere que todo id tem ícone e imagem ou está pendente, e que não há `test-` no catálogo de produção).

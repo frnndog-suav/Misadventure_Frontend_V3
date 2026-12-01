@@ -49,3 +49,18 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Arte da carta (REQ-154, D-78): 2:3 abaixo do nome; pendente = moldura neutra (D-22). */
+.game-card-art {
+  display: block;
+  inline-size: min(100%, 12rem);
+  margin-inline: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.game-card-art--pending {
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+}

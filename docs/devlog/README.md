@@ -212,3 +212,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 173 | T-134 | [Menu e Objetivo](173-t-134-menu-e-objetivo.md) | aguardando revisão |
 | 174 | T-135 | [Relógio da vez](174-t-135-relogio-da-vez.md) | aguardando revisão |
 | 175 | T-136 | [Ficha do jogador](175-t-136-ficha-do-jogador.md) | aguardando revisão |
+| 176 | T-145 | [Arte da carta pelo id](176-t-145-arte-da-carta.md) | aguardando revisão |
