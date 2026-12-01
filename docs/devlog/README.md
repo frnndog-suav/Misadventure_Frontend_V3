@@ -217,3 +217,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 178 | T-138 | [Modificadores e equipamentos](178-t-138-modificadores-e-equipamentos.md) | aguardando revisão |
 | 179 | T-139 | [Cofre em modal](179-t-139-cofre-em-modal.md) | aguardando revisão |
 | 180 | T-140 | [Tooltip das ações](180-t-140-tooltip-das-acoes.md) | aguardando revisão |
+| 181 | T-141 | [Contrato da composição e do avatar](181-t-141-contrato-composicao-avatar.md) | aguardando backend |

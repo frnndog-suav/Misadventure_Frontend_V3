@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.33 · **Data:** 2026-11-30
+> **Versão do contrato:** 1.34 · **Data:** 2026-12-01
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -320,6 +320,13 @@ Base dos nomes no código dos dois lados e dos termos com destaque e tooltip (RE
 | Área de itens de conclusão | `PlayerState.completionItems` | sem slot |
 | Resumo da conclusão | `lastDimensionCompletion` | |
 | Save congelado | `status: 'frozen'` | |
+
+### 2.19 HUD: composição e avatar (README 7.1, 7.4, 28.1) — FEAT-34
+
+| Termo | Identificador | Observação |
+|---|---|---|
+| Composição do modificador | `PlayerState.modifierBreakdown` | parcelas `ModifierComponent` (`label`, `operation`, `amount`) |
+| Avatar | `avatarId` / `AvatarOption` | imagem do autor no frontend, pelo id |
 
 ## 3. Features
 
@@ -4310,6 +4317,79 @@ Conteúdo de teste do backend (`fixture`), laboratório ligado e configuração 
 - Quando o corpo tem `"dimensionCardId": "fixture.nope"` (demais campos válidos), então `404` com `{ "error": { "code": "CARD_NOT_FOUND", "message": "Carta não encontrada." } }`.
 - Dado o laboratório desligado, quando `POST /lab/ai-simulations`, então `404 NOT_FOUND`.
 
+### FEAT-34 — HUD: composição dos modificadores e avatar — `proposto (FE)`
+
+Origem: HUD da partida (spec FE REQ-151 e REQ-152, D-77 itens 7 e 8; T-141). README 7.1, 7.4 (composição) e 28.1 (criação do grupo). Decisões do autor em 2026-12-01: parcela tipada com rótulo, operação e número; galeria de avatares listada pelo backend.
+
+**Altera:** FEAT-05/06 (`CreatePartyRequest`, `PartyMember`, `PartyInvalidDetails`), FEAT-10/11 (`PlayerState`). Saves de antes desta versão são lidos com `avatarId: null`.
+
+#### Endpoints
+
+| Método | Rota | Pedido | Resposta | Erros |
+|---|---|---|---|---|
+| GET | `/catalog/avatars` | — | `200` `AvatarOption[]` | — |
+| POST | `/parties` | `CreatePartyRequest` (com `avatarId?`) | `201` `Party` | `400` `PARTY_INVALID` (motivo novo `unknownAvatar`) |
+
+#### Tipos
+
+```ts
+/** GET /catalog/avatars. Ordem de exibição da galeria. As imagens ficam no frontend, pelo id (como a arte das cartas). */
+interface AvatarOption {
+  id: string
+  /** Nome acessível em pt-BR. */
+  name: string
+}
+
+interface CreatePartyRequest {
+  // … campos atuais
+  /** FEAT-34. Opcional; ausente = sem avatar. Precisa existir em GET /catalog/avatars. */
+  avatarId?: string
+}
+
+interface PartyMember {
+  // … campos atuais
+  /** FEAT-34. `null` sem avatar (ajudantes de IA e saves antigos). */
+  avatarId: string | null
+}
+
+/** FEAT-34. Uma parcela da composição de um modificador, na ordem em que o backend a aplica. */
+interface ModifierComponent {
+  /** Origem em pt-BR, pronta para exibir: ex. "Base da classe", "Espada curta", "Pico", "Fúria". */
+  label: string
+  /** `add`: soma `amount` (pode ser negativo). `multiply`: multiplica por `amount`. */
+  operation: 'add' | 'multiply'
+  amount: number
+}
+
+interface PlayerState {
+  // … campos atuais
+  /** FEAT-34. Para cada modificador, as parcelas que levam a `effectiveModifiers[m]`. Nunca vazio. */
+  modifierBreakdown: Record<Modifier, ModifierComponent[]>
+}
+
+// PartyInvalidDetails: `field` ganha 'avatarId'; `reason` ganha 'unknownAvatar'. Ordem de `fields`: name, characterName, playerClass, avatarId, members.
+```
+
+Regras do formato (o frontend não calcula):
+- O backend garante que aplicar as parcelas na ordem, com o arredondamento e o piso 0 do README 7.4, dá `effectiveModifiers[m]`. O frontend mostra as parcelas como vêm e "Valor final" com `effectiveModifiers[m]`; não soma nem confere.
+- `amount` de `multiply` vem com até 2 casas (ex.: `1.1`). O frontend só formata o sinal: `add` → "+3" / "−2"; `multiply` → "×1,10".
+- Parcelas iguais a zero ou a ×1 podem ser omitidas pelo backend, exceto a base, que sempre vem primeiro.
+- `GET /catalog/avatars` não depende do laboratório nem do conteúdo publicado; lista vazia é válida (a tela mostra "Novo jogo" sem o grupo "Avatar").
+
+#### Cenários de validação
+
+Conteúdo `fixture` e configuração padrão. Os rótulos e números exatos das parcelas abaixo são a proposta do frontend; o backend confirma ou corrige na resposta, a partir da fórmula do README 7.4.
+
+- Quando `GET /catalog/avatars`, então `200` com pelo menos 2 itens, em ordem, cada um `{ "id": string, "name": string }`, ids distintos. Proposta para o MSW e o conteúdo de teste: `[{ "id": "test-avatar-a", "name": "Avatar A" }, { "id": "test-avatar-b", "name": "Avatar B" }]`.
+- Quando `POST /parties` com `{ "name": "Os Teimosos", "characterName": "Lia", "playerClass": "warrior", "avatarId": "test-avatar-b" }`, então `201` com `members[0].avatarId: "test-avatar-b"`; um `GET /parties/:id` seguinte devolve o mesmo.
+- Quando `POST /parties` sem `avatarId`, então `201` com `members[0].avatarId: null`. Ajudantes de IA (`aiHelperCount: 2`) vêm com `avatarId: null`.
+- Quando `POST /parties` com `"avatarId": "nope"`, então `400` `PARTY_INVALID` com `details.fields = [{ "field": "avatarId", "reason": "unknownAvatar" }]`; com `"avatarId": 7`, `reason: "notString"`; um `GET /parties` seguinte não muda.
+- Dado o grupo recém-criado (Guerreiro, sem equipamento), então `modifierBreakdown.attack` começa por `{ "label": "Base da classe", "operation": "add", "amount": 6 }` e `effectiveModifiers.attack: 6`; os 7 modificadores têm lista não vazia.
+- Com a arma `B` da FEAT-10 equipada (`effectiveModifiers.attack: 9`), então `modifierBreakdown.attack` tem, depois da base, uma parcela com `label` igual ao nome da carta `B`.
+- Com o status de `T` da FEAT-11 ativo (+3 de Ataque), então `modifierBreakdown.attack` tem uma parcela `{ "operation": "add", "amount": 3 }` com o nome do status ou da carta de origem como `label`; ao expirar, ela some.
+- Save gravado antes desta versão → aberto com `avatarId: null` e `modifierBreakdown` preenchido.
+
+
 ## 4. Códigos de erro
 
 | Código | Quando acontece | FEAT |
@@ -4477,3 +4557,4 @@ Conteúdo de teste do backend (`fixture`), laboratório ligado e configuração 
 | 1.31 | 2026-11-30 | FE | FEAT-24 `acordado`: frontend aceita o teto 300 de `aiSimulationMaxRounds`, sem outra mudança. O formulário já usa `limits` vindos do backend; fixtures do MSW alinhadas. |
 | 1.32 | 2026-11-30 | BE | FEAT-24 `implementado (BE)` (SPEC-BACKEND T-122 a T-127): `POST /lab/ai-simulations` e as quatro chaves de `LabConfig` cobertos por e2e. Sem mudança de formato. Números esperados e medição de tempo entregues na validação integrada (T-125). |
 | 1.33 | 2026-11-30 | FE | FEAT-24 `validado` após a T-123 contra a API real (conteúdo `fixture`, MSW desligado; devlog FE 162). Sem mudança de formato. Tempo: 6 IAs × 100 × 300 em 34,1 s; o cliente não impõe timeout. |
+| 1.34 | 2026-12-01 | FE | FEAT-34 `proposto (FE)` (spec FE T-141): `GET /catalog/avatars` (`AvatarOption`), `avatarId` em `CreatePartyRequest` e `PartyMember`, motivo `unknownAvatar` em `PARTY_INVALID`, `PlayerState.modifierBreakdown` (`ModifierComponent`: rótulo, `add`/`multiply`, número); glossário §2.19. Sem código de erro novo. |

@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.40 · **Data:** 2026-12-01
+> **Versão da spec:** 1.41 · **Data:** 2026-12-01
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1521,7 +1521,7 @@ A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. 
 - [x] **T-138 — Modificadores e equipamentos** (REQ-147, REQ-148). E2E em `party`.
 - [x] **T-139 — Cofre em modal** (REQ-149). E2E em `party`.
 - [x] **T-140 — Tooltip das ações** (REQ-150). Textos aprovados pelo autor no catálogo de termos. E2E em `party`.
-- [ ] **T-141 — Contrato da composição e do avatar** (REQ-151, REQ-152). `/contrato`; Aviso de backend.
+- [x] **T-141 — Contrato da composição e do avatar** (REQ-151, REQ-152). `/contrato`; Aviso de backend.
 - [ ] **T-142 — Composição e avatar com MSW** (REQ-151, REQ-152). Cliente, fixtures e telas; e2e em `party`.
 - [ ] **T-143 — Validar o HUD com API real** (REQ-137 a REQ-152). MSW desligado; percurso de exploração, evento, combate, mercado e cofre.
 
@@ -1674,6 +1674,7 @@ A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. 
 | 1.35 | 2026-12-01 | Arte das cartas pelo id (opção 1 do autor): REQ-154, D-78 e T-145. Sem mudança de contrato (v1.33). |
 | 1.39 | 2026-12-01 | T-139 concluída: o conteúdo do cofre sai da ficha e, com a seção "Usar cofre", vai para o modal "Cofre" (REQ-149). D-77 item 20. Contrato sem mudança (v1.33). |
 | 1.40 | 2026-12-01 | T-140 concluída: tooltip com a descrição do catálogo nas ações do popover da zona e em "Encerrar a vez" (REQ-150); Esc com tooltip aberto fecha só ele. D-77 item 21. Contrato sem mudança (v1.33). |
+| 1.41 | 2026-12-01 | T-141 concluída: FEAT-34 proposta no contrato (v1.34, `proposto (FE)`): `modifierBreakdown` com parcelas rótulo + `add`/`multiply` + número (REQ-151) e `GET /catalog/avatars` + `avatarId` (REQ-152), escolhas do autor. ROADMAP v1.25. T-142 aguarda "acordado". |
 | 1.38 | 2026-12-01 | T-138 concluída: modificadores à esquerda e equipamentos à direita do HUD, com popover de hover/foco e detalhe por clique direito (REQ-147, REQ-148). D-77 item 19. Tooltip aceita conteúdo. Contrato sem mudança (v1.33). |
 | 1.37 | 2026-12-01 | T-137 concluída: botões "Inventário" e "Pasta TCG" abaixo do cabeçalho abrem modais (REQ-146); os blocos saem da ficha do host; a pasta extra da montaria passa para depois da pasta de TCG (REQ-84). "Configurações" sai do menu inicial e do "Menu" (REQ-143, D-71 revogada). D-77 item 18. Contrato sem mudança (v1.33). |
 | 1.36 | 2026-12-01 | T-145 concluída (antes da T-137, a pedido do autor): arte da carta pelo id no `CardFrame`, moldura pendente sem arquivo (REQ-154). D-78 completada. Contrato sem mudança (v1.33). |
