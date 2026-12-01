@@ -29,7 +29,7 @@ export function Tooltip({
   text,
   children,
 }: {
-  text: string
+  text: ReactNode
   children: (props: TooltipTriggerProps) => ReactNode
 }) {
   const [open, setOpen] = useState(false)
@@ -63,9 +63,9 @@ function TooltipBubble({
 }: {
   id: string
   anchor: HTMLElement
-  text: string
+  text: ReactNode
 }) {
-  const ref = useRef<HTMLSpanElement>(null)
+  const ref = useRef<HTMLDivElement>(null)
   const [position, setPosition] = useState({ top: 0, left: 0 })
 
   useLayoutEffect(() => {
@@ -82,7 +82,7 @@ function TooltipBubble({
   }, [anchor])
 
   return createPortal(
-    <span
+    <div
       ref={ref}
       id={id}
       role="tooltip"
@@ -90,7 +90,7 @@ function TooltipBubble({
       style={{ top: `${position.top}px`, left: `${position.left}px` }}
     >
       {text}
-    </span>,
+    </div>,
     document.body,
   )
 }

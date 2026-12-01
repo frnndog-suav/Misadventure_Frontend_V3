@@ -23,6 +23,7 @@ import type { Party } from '../../api/parties'
 import { partySchema } from '../../api/parties'
 import { getJson, requestJson } from '../../api/http'
 import App from '../../App'
+import { termCatalog } from '../../ui/terms'
 import { partyEffectsReadyFixture } from '../../mocks/effectFixtures'
 import { partyBlacksmithBatchFixture } from '../../mocks/blacksmithFixtures'
 import { internalErrorFixture } from '../../mocks/fixtures'
@@ -5786,5 +5787,90 @@ describe('T-133 — estrutura do HUD e faixa de status', () => {
     expect(health).toHaveAccessibleDescription('Vida')
     fireEvent.keyDown(health, { key: 'Escape' })
     expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+
+  it('REQ-147: à esquerda, os 7 modificadores efetivos do host, na ordem do glossário, com nome acessível "{nome}: {valor}"', async () => {
+    renderParty()
+    const rail = await screen.findByRole('complementary', {
+      name: 'Modificadores do host',
+    })
+    expect(
+      within(rail)
+        .getAllByRole('img')
+        .map((item) => item.getAttribute('aria-label')),
+    ).toEqual([
+      'Ataque: 6',
+      'Defesa: 5',
+      'Precisão: 49',
+      'Esquiva: 16',
+      'Celeridade: 8',
+      'Perfuração: 0',
+      'Reflexão: 0',
+    ])
+  })
+
+  it('REQ-147: o foco num modificador mostra o nome, a descrição do catálogo e "Valor final: {n}"; Esc fecha', async () => {
+    renderParty()
+    const rail = await screen.findByRole('complementary', {
+      name: 'Modificadores do host',
+    })
+    const attack = within(rail).getByRole('img', { name: 'Ataque: 6' })
+    fireEvent.focus(attack)
+    const tip = screen.getByRole('tooltip')
+    expect(tip).toHaveTextContent('Ataque')
+    expect(tip).toHaveTextContent(termCatalog.attack.description)
+    expect(tip).toHaveTextContent('Valor final: 6')
+    fireEvent.keyDown(attack, { key: 'Escape' })
+    expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+
+  it('REQ-148: sem equipamento em uso, à direita aparece "Nada equipado"', async () => {
+    renderParty()
+    const rail = await screen.findByRole('complementary', {
+      name: 'Equipamentos em uso',
+    })
+    expect(within(rail).getByText('Nada equipado')).toBeInTheDocument()
+    expect(within(rail).queryAllByRole('button')).toHaveLength(0)
+  })
+
+  it('REQ-148: os equipamentos em uso vêm na ordem das categorias; o foco mostra a carta completa e o clique direito abre o detalhe', async () => {
+    const [gear] = partyGearInSessionFixture.members
+    server.use(
+      http.post('*/parties/:partyId/session', () =>
+        HttpResponse.json({
+          ...partyGearInSessionFixture,
+          members: [
+            {
+              ...gear,
+              player: {
+                ...gear.player,
+                equipment: {
+                  ...gear.player.equipment,
+                  weapon: 'fixture.short-sword',
+                  shield: 'fixture.oak-shield',
+                },
+              },
+            },
+          ],
+        } satisfies Party),
+      ),
+    )
+    renderParty(partyGearInSessionFixture.id)
+    const rail = await screen.findByRole('complementary', {
+      name: 'Equipamentos em uso',
+    })
+    const buttons = await within(rail).findAllByRole('button')
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Arma: Espada Curta',
+      'Escudo: Escudo de Carvalho',
+    ])
+    expect(within(rail).queryByText('Nada equipado')).toBeNull()
+    fireEvent.focus(buttons[0]!)
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Espada Curta')
+    fireEvent.blur(buttons[0]!)
+    fireEvent.contextMenu(buttons[1]!)
+    expect(
+      screen.getByRole('dialog', { name: 'Detalhe: Escudo de Carvalho' }),
+    ).toBeInTheDocument()
   })
 })

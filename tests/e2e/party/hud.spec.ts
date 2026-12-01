@@ -223,3 +223,44 @@ test('REQ-145 — avatar e nome na esteira abrem a ficha do membro', async ({
     }),
   ).toBeVisible()
 })
+
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 2560, height: 1440 },
+]) {
+  test(`REQ-147 e REQ-148 — modificadores à esquerda, equipamentos à direita (${viewport.width}×${viewport.height})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await page.goto('/grupo/party-os-teimosos')
+    const left = page.getByRole('complementary', {
+      name: 'Modificadores do host',
+    })
+    const right = page.getByRole('complementary', {
+      name: 'Equipamentos em uso',
+    })
+    await expect(left.getByRole('img')).toHaveCount(7)
+    await expect(right).toBeVisible()
+
+    // Colunas fixas nas laterais do palco, sem rolagem horizontal da página.
+    const l = await left.boundingBox()
+    const r = await right.boundingBox()
+    const stage = await page
+      .getByRole('region', { name: 'Palco' })
+      .boundingBox()
+    expect(l!.x + l!.width).toBeLessThanOrEqual(stage!.x)
+    expect(r!.x).toBeGreaterThanOrEqual(stage!.x + stage!.width)
+    const overflowX = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    )
+    expect(overflowX).toBe(0)
+
+    // O teclado alcança o modificador e o popover mostra "Valor final".
+    await left.getByRole('img').first().focus()
+    await expect(page.getByRole('tooltip')).toContainText('Valor final:')
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('tooltip')).toHaveCount(0)
+  })
+}

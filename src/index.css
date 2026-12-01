@@ -606,10 +606,39 @@ h1 {
 
 .hud-body {
   display: grid;
-  grid-template-columns: minmax(16rem, 1fr) minmax(0, 3fr);
+  grid-template-columns: auto minmax(16rem, 1fr) minmax(0, 3fr) auto;
   gap: var(--space-4);
   min-block-size: 0;
   padding-inline: var(--space-4);
+}
+
+/* REQ-147 e REQ-148: colunas fixas, fora da rolagem da gaveta e do palco. */
+.hud-rail {
+  min-inline-size: 3.5rem;
+  overflow: auto;
+}
+
+.hud-rail ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hud-rail p {
+  margin: 0;
+}
+
+.hud-rail__item {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.hud-rail__text {
+  display: block;
+  margin-block-start: var(--space-1);
 }
 
 .hud-stage,

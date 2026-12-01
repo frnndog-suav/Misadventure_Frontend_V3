@@ -46,6 +46,8 @@ import {
 import { DetailCard } from '../../ui/cards/DetailCard'
 import { useCardDetail } from '../../ui/cards/cardDetail'
 import { categoryCatalog } from '../../ui/categories'
+import { FullCard } from '../../ui/cards/FullCard'
+import { termCatalog } from '../../ui/terms'
 import { formatSavedAt } from '../../ui/formatSavedAt'
 import { Term } from '../../ui/Term'
 import { Modal } from '../../ui/overlays/Modal'
@@ -2234,6 +2236,7 @@ function PreparedMatch({
   return (
     <>
       <div className="hud-body">
+        {host && <ModifiersRail player={host.player} />}
         <section className="hud-drawer" aria-label="Painéis provisórios">
           {drawerContent}
         </section>
@@ -2350,11 +2353,149 @@ function PreparedMatch({
             </PartyMap>
           )}
         </section>
+        {host && <EquipmentRail player={host.player} cards={cards} />}
       </div>
       {host && <MemberHand member={host} cards={cards} />}
       {sheet}
       {panelModal}
     </>
+  )
+}
+
+/** Modificadores efetivos do host, fixos à esquerda (REQ-147). */
+function ModifiersRail({ player }: { player: PartyMember['player'] }) {
+  return (
+    <aside
+      className="hud-rail hud-rail--left"
+      aria-label="Modificadores do host"
+    >
+      <ul>
+        {modifierSchema.options.map((m) => {
+          const { name, description } = termCatalog[m]
+          const value = player.effectiveModifiers[m]
+          return (
+            <li key={m}>
+              <Tooltip
+                text={
+                  <>
+                    <strong>{name}</strong>
+                    <span className="hud-rail__text">{description}</span>
+                    <span className="hud-rail__text">Valor final: {value}</span>
+                  </>
+                }
+              >
+                {(trigger) => (
+                  <span
+                    {...trigger}
+                    role="img"
+                    tabIndex={0}
+                    aria-label={`${name}: ${value}`}
+                    className="hud-rail__item"
+                  >
+                    <span aria-hidden="true">{modifierGlyph[m]}</span> {value}
+                  </span>
+                )}
+              </Tooltip>
+            </li>
+          )
+        })}
+      </ul>
+    </aside>
+  )
+}
+
+const modifierGlyph = {
+  attack: '⚔',
+  defense: '▣',
+  accuracy: '◎',
+  evasion: '≈',
+  celerity: '»',
+  piercing: '↟',
+  reflection: '↺',
+} as const satisfies Record<(typeof modifierSchema.options)[number], string>
+
+function EquippedItem({
+  slot,
+  card,
+  title,
+}: {
+  slot: EquipmentSlot
+  card: Card | undefined
+  title: string
+}) {
+  const { ref, handlers, modal } = useCardDetail<HTMLButtonElement>(card)
+  return (
+    <>
+      <Tooltip text={card ? <FullCard card={card} /> : title}>
+        {(trigger) => (
+          <button
+            {...trigger}
+            {...handlers}
+            ref={(node) => {
+              ref.current = node
+              trigger.ref(node)
+            }}
+            type="button"
+            aria-label={`${categoryCatalog[slot].label}: ${title}`}
+            className="hud-rail__item"
+            onKeyDown={(event) => {
+              trigger.onKeyDown(event)
+              handlers.onKeyDown(event)
+            }}
+          >
+            <span aria-hidden="true">{equipmentGlyph[slot]}</span>
+          </button>
+        )}
+      </Tooltip>
+      {modal}
+    </>
+  )
+}
+
+const equipmentGlyph: Record<EquipmentSlot, string> = {
+  head: '♔',
+  torso: '▤',
+  legs: '▥',
+  feet: '▂',
+  cape: '≋',
+  weapon: '†',
+  shield: '◈',
+  accessory: '◇',
+}
+
+/** Equipamentos em uso do host, fixos à direita (REQ-148). */
+function EquipmentRail({
+  player,
+  cards,
+}: {
+  player: PartyMember['player']
+  cards: Cards
+}) {
+  const worn = equipmentSlotSchema.options.flatMap((slot) => {
+    const cardId = player.equipment[slot]
+    return cardId === null ? [] : [{ slot, cardId }]
+  })
+  return (
+    <aside
+      className="hud-rail hud-rail--right"
+      aria-label="Equipamentos em uso"
+    >
+      {worn.length === 0 ? (
+        <p>Nada equipado</p>
+      ) : (
+        <ul>
+          {worn.map(({ slot, cardId }) => (
+            <li key={slot}>
+              <EquippedItem
+                slot={slot}
+                card={cards.get(cardId)}
+                title={nameOf(cards, cardId)}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </aside>
   )
 }
 
