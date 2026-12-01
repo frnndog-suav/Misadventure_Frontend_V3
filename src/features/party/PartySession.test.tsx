@@ -552,7 +552,6 @@ it.each([
     expect(screen.getByText('Rodada 8')).toBeVisible()
     expect(screen.getByText('Vida 2/21')).toBeVisible()
     expect(screen.getByText('Vigor 4')).toBeVisible()
-    expect(screen.getByText(/Ouro no cofre 80/)).toBeVisible()
     if (scenario === 'fatal-payment') {
       expect(screen.getByText('Pico 8')).toBeVisible()
       expect(screen.getByText(/Ouro 29 \(bolsa/)).toBeVisible()
@@ -2880,7 +2879,13 @@ describe('REQ-45: Preparar (equipar e guardar)', () => {
 
 describe('REQ-50: cofre na tela do grupo', () => {
   const [base] = partyInSessionFixture.members
-  const lia = () => openSheet('Lia')
+  /** REQ-149: o conteúdo do cofre fica no modal "Cofre", aberto por "Usar cofre". */
+  const lia = async () => {
+    await screen.findByRole('region', { name: 'A vez' })
+    await openHere()
+    fireEvent.click(await screen.findByRole('button', { name: 'Usar cofre' }))
+    return screen.findByRole('dialog', { name: 'Cofre' })
+  }
   const follows = (a: Node, b: Node) =>
     a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
   const texts = (list: HTMLElement) =>
@@ -2978,6 +2983,35 @@ describe('REQ-50: cofre na tela do grupo', () => {
       name: 'Cofre (1 de 30 slots)',
     })
     expect(within(slots).getByRole('listitem')).toHaveTextContent('1× …')
+  })
+})
+
+describe('REQ-149: cofre só dentro do cofre', () => {
+  it('REQ-149: a ficha do host não mostra o conteúdo do cofre', async () => {
+    renderParty()
+    const sheet = await openSheet('Lia')
+    expect(
+      within(sheet).queryByRole('heading', { name: /^Cofre/ }),
+    ).not.toBeInTheDocument()
+    expect(within(sheet).queryByText(/Ouro no cofre/)).not.toBeInTheDocument()
+    expect(within(sheet).queryByText(/Decks guardados/)).not.toBeInTheDocument()
+  })
+
+  it('REQ-149: "Usar cofre" abre o modal "Cofre" com o conteúdo e a seção "Usar cofre"; "Fechar" fecha', async () => {
+    renderParty()
+    await screen.findByRole('region', { name: 'A vez' })
+    await waitFor(() => expect(status()).toHaveTextContent(''))
+    await openHere()
+    fireEvent.click(screen.getByRole('button', { name: 'Usar cofre' }))
+    const modal = await screen.findByRole('dialog', { name: 'Cofre' })
+    expect(
+      within(modal).getByRole('heading', { name: 'Cofre (0 de 30 slots)' }),
+    ).toBeInTheDocument()
+    expect(
+      within(modal).getByRole('region', { name: 'Usar cofre' }),
+    ).toBeInTheDocument()
+    fireEvent.click(within(modal).getByRole('button', { name: 'Fechar' }))
+    expect(screen.queryByRole('dialog', { name: 'Cofre' })).toBeNull()
   })
 })
 
@@ -3276,8 +3310,8 @@ describe('REQ-52: Usar cofre', () => {
     await openSection()
     await openHere()
     expect(vaultButton()).toBeDisabled()
-    // REQ-141: a seção abre no palco, ao lado do mapa.
-    expect(screen.getByRole('region', { name: 'Palco' })).toContainElement(
+    // REQ-149: a seção abre no modal "Cofre".
+    expect(screen.getByRole('dialog', { name: 'Cofre' })).toContainElement(
       section()!,
     )
 
@@ -3493,7 +3527,7 @@ describe('REQ-52: Usar cofre', () => {
     expect(
       within(turnRegion()).getByRole('button', { name: 'Encerrar a vez' }),
     ).toBeDisabled()
-    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
     expect(body).toEqual({
       type: 'useVault',
       operations: [
@@ -3507,9 +3541,10 @@ describe('REQ-52: Usar cofre', () => {
       expect(status()).toHaveTextContent('Cofre: 3 operações feitas.'),
     )
     expect(section()).toBeNull()
-    await openHostSheet()
+    await openHere()
+    fireEvent.click(vaultButton()!)
     expect(
-      screen.getByText('Ouro no cofre 60 (capacidade 2000)'),
+      await screen.findByText('Ouro no cofre 60 (capacidade 2000)'),
     ).toBeInTheDocument()
   })
 
@@ -4508,7 +4543,7 @@ describe('REQ-79: estado do equipamento na tela do grupo', () => {
               ...smith,
               player: {
                 ...smith.player,
-                availableActions: ['endTurn'],
+                availableActions: ['endTurn', 'useVault'],
                 inventory: [
                   {
                     cardId: 'fixture.short-sword',
@@ -4558,11 +4593,12 @@ describe('REQ-79: estado do equipamento na tela do grupo', () => {
       '1× Espada Curta +3, Reparado ×1, encantamentos: Fio de Brasa',
       '1× Espada Curta',
     ])
-    // O cofre continua na ficha do host (REQ-145; REQ-149 é da T-139).
+    // O cofre fica no modal "Cofre" (REQ-149).
     fireEvent.keyDown(screen.getByRole('dialog', { name: 'Inventário' }), {
       key: 'Escape',
     })
-    await openHostSheet()
+    await openHere()
+    fireEvent.click(screen.getByRole('button', { name: 'Usar cofre' }))
     expect(texts(await screen.findByRole('list', { name: /^Cofre/ }))).toEqual([
       '1× Espada Curta, Reparado ×1, encantamentos: Fio de Brasa',
     ])

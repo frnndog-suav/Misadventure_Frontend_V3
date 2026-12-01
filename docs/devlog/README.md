@@ -215,3 +215,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 176 | T-145 | [Arte da carta pelo id](176-t-145-arte-da-carta.md) | aguardando revisão |
 | 177 | T-137 | [Botões de painel](177-t-137-botoes-de-painel.md) | aguardando revisão |
 | 178 | T-138 | [Modificadores e equipamentos](178-t-138-modificadores-e-equipamentos.md) | aguardando revisão |
+| 179 | T-139 | [Cofre em modal](179-t-139-cofre-em-modal.md) | aguardando revisão |

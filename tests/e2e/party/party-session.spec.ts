@@ -822,30 +822,39 @@ test.describe('REQ-45: Preparar (MSW)', () => {
 })
 
 test.describe('REQ-50/REQ-51: cofre e Vasculhar (MSW)', () => {
-  test('REQ-50: cofre vazio na seção do membro; REQ-51: sem scavenge não há "Vasculhar"', async ({
+  test('REQ-149: a ficha não mostra o cofre; REQ-50: cofre vazio no modal "Cofre"; REQ-51: sem scavenge não há "Vasculhar"', async ({
     page,
   }) => {
     await page.goto('/grupo/party-os-teimosos')
     const lia = await openSheet(page, 'Lia')
-    await expect(
-      lia.getByRole('heading', { name: 'Cofre (0 de 30 slots)' }),
-    ).toBeVisible()
-    await expect(lia.getByText('Cofre vazio.')).toBeVisible()
-    await expect(
-      lia.getByText('Ouro no cofre 0 (capacidade 2000)'),
-    ).toBeVisible()
-    await expect(
-      lia.getByRole('heading', {
-        name: 'Decks guardados (até 10 slots de deck, contando a build em uso)',
-      }),
-    ).toBeVisible()
-    await expect(lia.getByText('Nenhum deck guardado.')).toBeVisible()
+    await expect(lia.getByRole('heading', { name: /^Cofre/ })).toHaveCount(0)
+    await expect(lia.getByText(/Ouro no cofre/)).toHaveCount(0)
     await page.keyboard.press('Escape')
     await openHere(page)
     await expect(
       page.getByRole('button', { name: 'Ajustar deck' }),
     ).toBeVisible()
     await expect(page.getByRole('group', { name: 'Vasculhar' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Usar cofre' }).click()
+    const modal = page.getByRole('dialog', { name: 'Cofre' })
+    await expect(
+      modal.getByRole('heading', { name: 'Cofre (0 de 30 slots)' }),
+    ).toBeVisible()
+    await expect(modal.getByText('Cofre vazio.')).toBeVisible()
+    await expect(
+      modal.getByText('Ouro no cofre 0 (capacidade 2000)'),
+    ).toBeVisible()
+    await expect(
+      modal.getByRole('heading', {
+        name: 'Decks guardados (até 10 slots de deck, contando a build em uso)',
+      }),
+    ).toBeVisible()
+    await expect(modal.getByText('Nenhum deck guardado.')).toBeVisible()
+    await expect(
+      modal.getByRole('region', { name: 'Usar cofre' }),
+    ).toBeVisible()
+    await modal.getByRole('button', { name: 'Fechar' }).click()
+    await expect(modal).toHaveCount(0)
   })
 
   test('REQ-51: vasculhar o Peixe Prateado com a vara de pesca', async ({

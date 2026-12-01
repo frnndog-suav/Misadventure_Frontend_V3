@@ -322,8 +322,6 @@ function MemberState({
   const { player } = member
   const knockout = player.lastKnockout
   const titleId = `member-${member.id}`
-  const vaultId = `vault-${member.id}`
-  const decksId = `vault-decks-${member.id}`
   const completionItemsId = `completion-items-${member.id}`
   return (
     <section aria-labelledby={titleId}>
@@ -421,46 +419,8 @@ function MemberState({
       {!panels && (
         <MemberInventory member={member} cards={cards} prepare={prepare} />
       )}
-      <h3 id={vaultId}>
-        Cofre ({player.vault.slots.length} de {player.vaultCapacity} slots)
-      </h3>
-      {player.vault.slots.length === 0 ? (
-        <p>Cofre vazio.</p>
-      ) : (
-        <ul aria-labelledby={vaultId}>
-          {player.vault.slots.map(({ cardId, quantity, equipmentState }, i) => (
-            <li key={i}>
-              {quantity}× {nameOf(cards, cardId)}
-              {equipmentStateSuffix(equipmentState)}
-            </li>
-          ))}
-        </ul>
-      )}
-      <p>{`Ouro no cofre ${player.vault.gold} (capacidade ${player.vaultGoldCapacity})`}</p>
       {Object.values(player.expansions).some((count) => count > 0) && (
         <p>{`Expansões: cofre ${player.expansions.vaultSlots}, slots de deck ${player.expansions.deckSlots}, pasta de TCG ${player.expansions.tcgFolder}, bolsa ${player.expansions.purse}, ouro do cofre ${player.expansions.vaultGold}`}</p>
-      )}
-      <h3 id={decksId}>
-        Decks guardados (até {player.vaultDeckSlots} slots de deck, contando a
-        build em uso)
-      </h3>
-      {player.vault.decks.length === 0 ? (
-        <p>Nenhum deck guardado.</p>
-      ) : (
-        <ul aria-labelledby={decksId}>
-          {player.vault.decks.map((deck, i) => (
-            <li key={i}>
-              Deck {i + 1}
-              <ul aria-label={`Deck ${i + 1}`}>
-                {deck.map(({ cardId, copies }) => (
-                  <li key={cardId}>
-                    {copies}× {nameOf(cards, cardId)}
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
       )}
       {!panels && (
         <MemberFolder member={member} cards={cards} prepare={prepare} />
@@ -1529,6 +1489,61 @@ function CopiesForm({
 /** Recusa ou erro do último "Confirmar", mostrado na seção (REQ-52). */
 type VaultFailure = { error: Error; operations: VaultOperation[] }
 
+/** Conteúdo do cofre (REQ-50), só dentro do modal "Cofre" (REQ-149). */
+function VaultContents({
+  member,
+  cards,
+}: {
+  member: PartyMember
+  cards: Cards
+}) {
+  const { player } = member
+  const vaultId = `vault-${member.id}`
+  const decksId = `vault-decks-${member.id}`
+  return (
+    <>
+      <h3 id={vaultId}>
+        Cofre ({player.vault.slots.length} de {player.vaultCapacity} slots)
+      </h3>
+      {player.vault.slots.length === 0 ? (
+        <p>Cofre vazio.</p>
+      ) : (
+        <ul aria-labelledby={vaultId}>
+          {player.vault.slots.map(({ cardId, quantity, equipmentState }, i) => (
+            <li key={i}>
+              {quantity}× {nameOf(cards, cardId)}
+              {equipmentStateSuffix(equipmentState)}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p>{`Ouro no cofre ${player.vault.gold} (capacidade ${player.vaultGoldCapacity})`}</p>
+      <h3 id={decksId}>
+        Decks guardados (até {player.vaultDeckSlots} slots de deck, contando a
+        build em uso)
+      </h3>
+      {player.vault.decks.length === 0 ? (
+        <p>Nenhum deck guardado.</p>
+      ) : (
+        <ul aria-labelledby={decksId}>
+          {player.vault.decks.map((deck, i) => (
+            <li key={i}>
+              Deck {i + 1}
+              <ul aria-label={`Deck ${i + 1}`}>
+                {deck.map(({ cardId, copies }) => (
+                  <li key={cardId}>
+                    {copies}× {nameOf(cards, cardId)}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
+
 /** Seção "Usar cofre" (REQ-52): monta a lista de operações e envia o lote. */
 function UseVault({
   player,
@@ -2227,6 +2242,26 @@ function PreparedMatch({
       )}
     </Modal>
   )
+  const vaultModal = !party.triggeredEffectChoice &&
+    vaulting &&
+    host !== undefined && (
+      <Modal
+        open
+        title="Cofre"
+        onClose={() => {
+          if (!moving) setVaulting(false)
+        }}
+      >
+        <VaultContents member={host} cards={cards} />
+        <UseVault
+          player={host.player}
+          cards={cards}
+          onConfirm={onUseVault}
+          onCancel={() => setVaulting(false)}
+          pending={moving}
+        />
+      </Modal>
+    )
   const drawerContent = (
     <>
       {drawerStart}
@@ -2307,17 +2342,6 @@ function PreparedMatch({
                   />
                 )}
               {!party.triggeredEffectChoice &&
-                vaulting &&
-                host !== undefined && (
-                  <UseVault
-                    player={host.player}
-                    cards={cards}
-                    onConfirm={onUseVault}
-                    onCancel={() => setVaulting(false)}
-                    pending={moving}
-                  />
-                )}
-              {!party.triggeredEffectChoice &&
                 marketing &&
                 host !== undefined && (
                   <MarketPanel
@@ -2358,6 +2382,7 @@ function PreparedMatch({
       {host && <MemberHand member={host} cards={cards} />}
       {sheet}
       {panelModal}
+      {vaultModal}
     </>
   )
 }
