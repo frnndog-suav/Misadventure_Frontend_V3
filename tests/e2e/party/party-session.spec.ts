@@ -50,15 +50,15 @@ test('REQ-103 a REQ-105: abre com IA em primeiro e recupera o fim da vez sem env
   await expect(retry).toHaveCount(0)
 })
 
-test('REQ-92: conclusão abaixo da cidade e itens na seção do membro', async ({
+test('REQ-92 e REQ-143: conclusão no modal "Objetivo" e itens na seção do membro', async ({
   page,
 }) => {
   await page.goto('/grupo/party-conclusao')
-  const completion = page.getByRole('region', { name: 'Conclusão da dimensão' })
+  await page.getByRole('button', { name: 'Objetivo' }).click()
+  const completion = page
+    .getByRole('dialog', { name: 'Objetivo' })
+    .getByRole('region', { name: 'Conclusão da dimensão' })
   await expect(completion).toBeVisible()
-  await expect(completion.locator('xpath=preceding-sibling::*[1]')).toHaveText(
-    'Cidade inicial: Porto Cinzento',
-  )
   await expect(completion).toContainText('Zona de conclusão: Mina Velha')
   await expect(completion.getByRole('list', { name: 'Requisito' })).toHaveText(
     '3× Fragmento',
@@ -76,6 +76,7 @@ test('REQ-92: chefe sem fuga, membro sem itens e dimensão legada', async ({
   page,
 }) => {
   await page.goto('/grupo/party-chefe-final')
+  await page.getByRole('button', { name: 'Objetivo' }).click()
   await expect(
     page.getByText('Chefe final: Guardião da Mina · Sem fuga'),
   ).toBeVisible()
@@ -86,9 +87,12 @@ test('REQ-92: chefe sem fuga, membro sem itens e dimensão legada', async ({
     .getByRole('button', { name: 'Continuar' })
     .click()
   await expect(page.getByText('Dimensão: Segunda Dimensão')).toBeVisible()
+  await page.getByRole('button', { name: 'Objetivo' }).click()
+  await expect(page.getByRole('dialog', { name: 'Objetivo' })).toBeVisible()
   await expect(
     page.getByRole('region', { name: 'Conclusão da dimensão' }),
   ).toHaveCount(0)
+  await page.keyboard.press('Escape')
   await expect(
     page
       .getByRole('region', { name: 'Lia' })
@@ -408,10 +412,12 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
     await expect(page.getByRole('list', { name: 'Membros' })).toHaveText(
       'Lia (host)',
     )
-    await expect(page.getByText('Em sessão')).toBeVisible()
-    await expect(page.getByText('Salvo em 14/11/2026 18:30')).toBeVisible()
+    await page.getByRole('button', { name: 'Menu' }).click()
+    const menu = page.getByRole('dialog', { name: 'Menu' })
+    await expect(menu.getByText('Em sessão')).toBeVisible()
+    await expect(menu.getByText('Salvo em 14/11/2026 18:30')).toBeVisible()
 
-    await page.getByRole('button', { name: 'Encerrar sessão' }).click()
+    await menu.getByRole('button', { name: 'Encerrar sessão' }).click()
     await expect(page).toHaveURL(/\/$/)
     await expect(games.getByRole('status')).toHaveText('Sessão encerrada.')
   })
@@ -421,7 +427,13 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
   }) => {
     await page.goto('/grupo/party-os-teimosos')
     await expect(page.getByText('Dimensão: Dimensão de Teste')).toBeVisible()
-    await expect(page.getByText('Cidade inicial: Porto Cinzento')).toBeVisible()
+    await page.getByRole('button', { name: 'Menu' }).click()
+    await expect(
+      page
+        .getByRole('dialog', { name: 'Menu' })
+        .getByText('Cidade inicial: Porto Cinzento'),
+    ).toBeVisible()
+    await page.keyboard.press('Escape')
     await expect(
       page.getByRole('list', { name: 'Ordem dos jogadores' }),
     ).toHaveText('Lia')

@@ -128,9 +128,13 @@ for (const viewport of [
       await expect(panel).toHaveCount(0)
       await expect(toggle).toBeFocused()
 
+      await page.getByRole('button', { name: 'Menu' }).click()
       await page.getByRole('button', { name: 'Configurações' }).click()
       await page.getByRole('radio', { name: 'Inventário à esquerda' }).check()
-      await page.getByRole('button', { name: 'Fechar' }).click()
+      await page
+        .getByRole('dialog', { name: 'Configurações' })
+        .getByRole('button', { name: 'Fechar' })
+        .click()
       await page.reload()
       await page
         .getByRole('button', { name: 'Inventário', exact: true })

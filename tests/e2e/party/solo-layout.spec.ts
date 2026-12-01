@@ -64,6 +64,8 @@ for (const viewport of [
       await tabTo(page, page.getByRole('button', { name: 'Criar grupo' }))
       await page.keyboard.press('Enter')
 
+      await tabTo(page, page.getByRole('button', { name: 'Menu' }))
+      await page.keyboard.press('Enter')
       const endSession = page.getByRole('button', { name: 'Encerrar sessão' })
       await expect(endSession).toBeEnabled()
       await tabTo(page, endSession)

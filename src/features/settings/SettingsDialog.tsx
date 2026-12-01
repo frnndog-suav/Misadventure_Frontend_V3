@@ -24,7 +24,11 @@ export function SettingsButton() {
           aria-modal="true"
           aria-labelledby="settings-title"
           onKeyDown={(event) => {
-            if (event.key === 'Escape') close()
+            if (event.key === 'Escape') {
+              // Dentro do modal "Menu" (REQ-143), Esc fecha só este diálogo.
+              event.stopPropagation()
+              close()
+            }
           }}
         >
           <h2 id="settings-title">Configurações</h2>

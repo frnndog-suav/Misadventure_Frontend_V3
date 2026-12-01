@@ -179,7 +179,8 @@ h1 {
   font-weight: 650;
 }
 
-.campaign :focus-visible {
+.campaign :focus-visible,
+.hud-header :focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
@@ -707,4 +708,20 @@ h1 {
 .hud .table-hand {
   position: static;
   margin-block-start: 0;
+}
+
+.hud-header__actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.hud-menu {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.hud-menu p {
+  margin: 0;
 }

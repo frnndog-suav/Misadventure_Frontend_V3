@@ -48,6 +48,7 @@ import { useCardDetail } from '../../ui/cards/cardDetail'
 import { categoryCatalog } from '../../ui/categories'
 import { formatSavedAt } from '../../ui/formatSavedAt'
 import { Term } from '../../ui/Term'
+import { Modal } from '../../ui/overlays/Modal'
 import { Tooltip } from '../../ui/overlays/Tooltip'
 import { PartyMap } from './PartyMap'
 import { SettingsButton } from '../settings/SettingsDialog'
@@ -2131,14 +2132,6 @@ function PreparedMatch({
   const drawerContent = (
     <>
       {drawerStart}
-      <div className="campaign-dimension">
-        <p>
-          Cidade inicial: {nameOf(cards, party.dimension.startingCityZoneId)}
-        </p>
-        <DimensionCompletion
-          card={cards.get(party.dimension.dimensionCardId)}
-        />
-      </div>
       {!party.combat && (
         <TurnState party={party} onEndTurn={onEndTurn} pending={moving} />
       )}
@@ -2421,6 +2414,7 @@ export function PartySession() {
 function PartySessionView({ partyId }: { partyId: string }) {
   const navigate = useNavigate()
   const [inventoryOpen, setInventoryOpen] = useState(false)
+  const [hudModal, setHudModal] = useState<'menu' | 'objective' | null>(null)
   const storageScope = `${import.meta.env.VITE_API_URL ?? ''}:${partyId}`
   const storageKey = `party-action:${storageScope}`
   const openingKey = `party-session:${storageScope}`
@@ -3145,7 +3139,49 @@ function PartySessionView({ partyId }: { partyId: string }) {
       <header className="hud-header">
         <h1>{party.name}</h1>
         <p>Dimensão: {nameOf(cards.cards, party.dimension.dimensionCardId)}</p>
+        <div className="hud-header__actions">
+          <button type="button" onClick={() => setHudModal('objective')}>
+            Objetivo
+          </button>
+          <button type="button" onClick={() => setHudModal('menu')}>
+            Menu
+          </button>
+        </div>
       </header>
+      <Modal
+        open={hudModal === 'objective'}
+        title="Objetivo"
+        onClose={() => setHudModal(null)}
+      >
+        <DimensionCompletion
+          card={cards.cards.get(party.dimension.dimensionCardId)}
+        />
+      </Modal>
+      <Modal
+        open={hudModal === 'menu'}
+        title="Menu"
+        onClose={() => setHudModal(null)}
+      >
+        <div className="hud-menu">
+          <p>
+            Dimensão: {nameOf(cards.cards, party.dimension.dimensionCardId)}
+          </p>
+          <p>
+            Cidade inicial:{' '}
+            {nameOf(cards.cards, party.dimension.startingCityZoneId)}
+          </p>
+          <p>{statusLabel[party.status]}</p>
+          <p>Salvo em {formatSavedAt(party.savedAt)}</p>
+          <SettingsButton />
+          <button
+            type="button"
+            onClick={endSession}
+            disabled={actionsBlocked || !!party.combat}
+          >
+            Encerrar sessão
+          </button>
+        </div>
+      </Modal>
       <main className="campaign hud-main">
         {host && <StatusStrip player={host.player} />}
         <PreparedMatch
@@ -3184,16 +3220,6 @@ function PartySessionView({ partyId }: { partyId: string }) {
                     </li>
                   ))}
                 </ul>
-                <p>{statusLabel[party.status]}</p>
-                <p>Salvo em {formatSavedAt(party.savedAt)}</p>
-                <SettingsButton />
-                <button
-                  type="button"
-                  onClick={endSession}
-                  disabled={actionsBlocked || !!party.combat}
-                >
-                  Encerrar sessão
-                </button>
               </div>
               {ownedTrade && (
                 <TradeDecision

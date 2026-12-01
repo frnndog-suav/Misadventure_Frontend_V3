@@ -130,7 +130,22 @@ async function openRecover(): Promise<void> {
 }
 
 const status = () => screen.getAllByRole('status')[0]
-const endButton = () => screen.getByRole('button', { name: 'Encerrar sessão' })
+/** Abre o modal "Menu" do cabeçalho (REQ-143), se ainda não estiver aberto. */
+function openMenu(): HTMLElement {
+  const open = screen.queryByRole('dialog', { name: 'Menu' })
+  if (open) return open
+  fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+  return screen.getByRole('dialog', { name: 'Menu' })
+}
+
+/** Abre o modal "Objetivo" do cabeçalho (REQ-143). */
+function openObjective(): HTMLElement {
+  fireEvent.click(screen.getByRole('button', { name: 'Objetivo' }))
+  return screen.getByRole('dialog', { name: 'Objetivo' })
+}
+
+const endButton = () =>
+  within(openMenu()).getByRole('button', { name: 'Encerrar sessão' })
 
 it('REQ-103 a REQ-105: reenvia a mesma intenção após falha e aplica a nova ordem', async () => {
   const party = partyWithHelpersFixture(3)
@@ -256,7 +271,10 @@ it('REQ-104: retoma um avanço pendente pela sessão e aplica o congelamento rec
     screen.queryByRole('button', { name: 'Reenviar ação' }),
   ).not.toBeInTheDocument()
   fireEvent.click(resume)
-  await screen.findByText('Congelado')
+  await waitFor(() =>
+    expect(within(openMenu()).getByText('Congelado')).toBeInTheDocument(),
+  )
+  fireEvent.click(within(openMenu()).getByRole('button', { name: 'Fechar' }))
   expect(screen.getByText('Rodada 2', { exact: true })).toBeVisible()
   expect(endTurn).toBeDisabled()
 })
@@ -365,9 +383,6 @@ it('REQ-63: salva a Urbana atual, mantém o estado em uma recusa e recupera o po
   const view = renderParty(id)
   const save = () =>
     screen.getByRole('button', { name: 'Salvar ponto de respawn' })
-  expect(
-    await screen.findByText('Cidade inicial: Porto Cinzento'),
-  ).toBeVisible()
   expect(
     await screen.findByText('Ponto de respawn: Porto Cinzento'),
   ).toBeVisible()
@@ -959,6 +974,7 @@ describe('REQ-16: grupo em sessão', () => {
     expect(within(members).getByRole('listitem')).toHaveTextContent(
       'Lia (host)',
     )
+    openMenu()
     expect(screen.getByText('Em sessão')).toBeInTheDocument()
     expect(screen.getByText('Salvo em 14/11/2026 18:30')).toBeInTheDocument()
     expect(endButton()).toBeEnabled()
@@ -976,7 +992,7 @@ describe('REQ-16: grupo em sessão', () => {
     )
     renderParty()
     await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' })
-    expect(screen.getByText('Pausado')).toBeInTheDocument()
+    expect(within(openMenu()).getByText('Pausado')).toBeInTheDocument()
   })
 
   it('REQ-16: "Encerrar sessão" envia o pedido com o botão desabilitado e, com 200, volta a / com "Sessão encerrada."', async () => {
@@ -1253,8 +1269,9 @@ describe('REQ-30: partida preparada na tela do grupo', () => {
       await screen.findByText('Dimensão: Dimensão de Teste'),
     ).toBeInTheDocument()
     expect(
-      screen.getByText('Cidade inicial: Porto Cinzento'),
+      within(openMenu()).getByText('Cidade inicial: Porto Cinzento'),
     ).toBeInTheDocument()
+    fireEvent.click(within(openMenu()).getByRole('button', { name: 'Fechar' }))
     const order = screen.getByRole('list', { name: 'Ordem dos jogadores' })
     expect(
       within(order)
@@ -1316,7 +1333,7 @@ describe('REQ-30: partida preparada na tela do grupo', () => {
       await screen.findByText('Classe: Guerreiro (trava não cumprida)'),
     ).toBeInTheDocument()
     // O requisito é consultado depois que a Carta de Dimensão chega.
-    const completion = await screen.findByRole('region', {
+    const completion = await within(openObjective()).findByRole('region', {
       name: 'Conclusão da dimensão',
     })
     await within(completion).findByText('3× Fragmento')
@@ -1483,15 +1500,13 @@ describe('REQ-34: mapa da partida', () => {
     await waitFor(() => expect(status()).toHaveTextContent(''))
   }
 
-  it('REQ-34 e REQ-141: a região "Mapa" fica no palco; "Cidade inicial" e a ordem dos jogadores, na gaveta provisória', async () => {
+  it('REQ-34 e REQ-141: a região "Mapa" fica no palco; a ordem dos jogadores, na gaveta provisória', async () => {
     await renderMap()
-    const city = screen.getByText('Cidade inicial: Porto Cinzento')
     const order = screen.getByRole('heading', { name: 'Ordem dos jogadores' })
     const drawer = screen.getByRole('region', { name: 'Painéis provisórios' })
     expect(screen.getByRole('region', { name: 'Palco' })).toContainElement(
       mapRegion(),
     )
-    expect(drawer).toContainElement(city)
     expect(drawer).toContainElement(order)
   })
 
@@ -1771,7 +1786,10 @@ describe('REQ-35: Movimentar', () => {
       expect(status()).toHaveTextContent('Você está em Curva de Pedra.'),
     )
     expect(lia()).toHaveTextContent('Zona atual: Curva de Pedra')
-    expect(screen.getByText('Salvo em 14/11/2026 18:40')).toBeInTheDocument()
+    expect(
+      within(openMenu()).getByText('Salvo em 14/11/2026 18:40'),
+    ).toBeInTheDocument()
+    fireEvent.click(within(openMenu()).getByRole('button', { name: 'Fechar' }))
     expect(zoneButton('Curva de Pedra')).toHaveTextContent('Lia está aqui')
     expect(zoneButton('Porto Cinzento')).not.toHaveTextContent('Lia está aqui')
     expect(zoneButton('Curva de Pedra')).toHaveAttribute('aria-pressed', 'true')
@@ -2060,7 +2078,10 @@ describe('REQ-36/REQ-38: a vez e Encerrar a vez', () => {
     )
     expect(turnRegion()).toHaveTextContent('Rodada 2')
     expect(turnRegion()).toHaveTextContent('3 pontos de ação')
-    expect(screen.getByText('Salvo em 14/11/2026 18:45')).toBeInTheDocument()
+    expect(
+      within(openMenu()).getByText('Salvo em 14/11/2026 18:45'),
+    ).toBeInTheDocument()
+    fireEvent.click(within(openMenu()).getByRole('button', { name: 'Fechar' }))
     expect(zoneButton('Curva de Pedra')).toHaveAttribute('aria-pressed', 'true')
     expect(endTurnButton()).toBeEnabled()
   })
@@ -2184,7 +2205,10 @@ describe('REQ-41: Recuperar', () => {
       expect(status()).toHaveTextContent('Recuperou: vida 22/22, Vigor 10.'),
     )
     expect(turnRegion()).toHaveTextContent('2 pontos de ação')
-    expect(screen.getByText('Salvo em 14/11/2026 18:41')).toBeInTheDocument()
+    expect(
+      within(openMenu()).getByText('Salvo em 14/11/2026 18:41'),
+    ).toBeInTheDocument()
+    fireEvent.click(within(openMenu()).getByRole('button', { name: 'Fechar' }))
   })
 
   it('REQ-41: erro §1.4 mostra a message e nada muda na tela', async () => {
@@ -2401,7 +2425,10 @@ describe('REQ-42: Ajustar deck', () => {
       expect(status()).toHaveTextContent('Build salva: 60 cartas.'),
     )
     expect(section()).toBeNull()
-    expect(screen.getByText('Salvo em 14/11/2026 18:44')).toBeInTheDocument()
+    expect(
+      within(openMenu()).getByText('Salvo em 14/11/2026 18:44'),
+    ).toBeInTheDocument()
+    fireEvent.click(within(openMenu()).getByRole('button', { name: 'Fechar' }))
   })
 
   it.each([
@@ -5320,11 +5347,18 @@ describe('T-124 — mesa, detalhe da carta e inventário', () => {
   it('REQ-130: "Inventário à esquerda" em Configurações muda o lado e vale depois de recarregar', async () => {
     const first = renderParty()
     await screen.findByRole('button', { name: 'Inventário' })
-    fireEvent.click(screen.getByRole('button', { name: 'Configurações' }))
+    fireEvent.click(
+      within(openMenu()).getByRole('button', { name: 'Configurações' }),
+    )
     fireEvent.click(
       screen.getByRole('radio', { name: 'Inventário à esquerda' }),
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
+    fireEvent.click(
+      within(screen.getByRole('dialog', { name: 'Configurações' })).getByRole(
+        'button',
+        { name: 'Fechar' },
+      ),
+    )
     first.unmount()
     renderParty()
     fireEvent.click(await screen.findByRole('button', { name: 'Inventário' }))
@@ -5424,18 +5458,64 @@ describe('T-133 — estrutura do HUD e faixa de status', () => {
     expect(within(hand).getByRole('img', { name: /^Deck: / })).toBeVisible()
   })
 
-  it('REQ-141: até as próximas tarefas, Membros, Cidade inicial, conclusão e Ordem dos jogadores seguem acessíveis', async () => {
+  it('REQ-141: até as próximas tarefas, Membros e Ordem dos jogadores seguem acessíveis', async () => {
     renderParty()
     expect(await screen.findByRole('list', { name: 'Membros' })).toBeVisible()
-    expect(screen.getByText(/^Cidade inicial: /)).toBeVisible()
-    expect(
-      screen.getByRole('heading', { name: 'Conclusão da dimensão' }),
-    ).toBeVisible()
     expect(
       screen.getByRole('list', { name: 'Ordem dos jogadores' }),
     ).toBeVisible()
+  })
+
+  it('REQ-143: "Menu" abre o modal com dimensão, cidade inicial, situação, "Salvo em", "Configurações" e "Encerrar sessão"', async () => {
+    renderParty()
+    await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' })
+    expect(screen.queryByText(/^Cidade inicial: /)).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Encerrar sessão' })).toBeNull()
+    const menu = openMenu()
     expect(
-      screen.getByRole('button', { name: 'Encerrar sessão' }),
+      await within(menu).findByText('Dimensão: Dimensão de Teste'),
+    ).toBeVisible()
+    expect(within(menu).getByText(/^Cidade inicial: /)).toBeVisible()
+    expect(within(menu).getByText('Em sessão')).toBeVisible()
+    expect(within(menu).getByText(/^Salvo em /)).toBeVisible()
+    expect(
+      within(menu).getByRole('button', { name: 'Configurações' }),
+    ).toBeVisible()
+    expect(
+      within(menu).getByRole('button', { name: 'Encerrar sessão' }),
+    ).toBeVisible()
+  })
+
+  it('REQ-143: Esc em "Configurações" fecha só esse diálogo; "Fechar" fecha o "Menu" e devolve o foco', async () => {
+    renderParty()
+    await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' })
+    const opener = screen.getByRole('button', { name: 'Menu' })
+    opener.focus()
+    const menu = openMenu()
+    fireEvent.click(within(menu).getByRole('button', { name: 'Configurações' }))
+    fireEvent.keyDown(
+      screen.getByRole('radio', { name: 'Inventário à direita' }),
+      { key: 'Escape' },
+    )
+    expect(screen.queryByRole('dialog', { name: 'Configurações' })).toBeNull()
+    expect(screen.getByRole('dialog', { name: 'Menu' })).toBeInTheDocument()
+    fireEvent.click(within(menu).getByRole('button', { name: 'Fechar' }))
+    expect(screen.queryByRole('dialog', { name: 'Menu' })).toBeNull()
+    expect(opener).toHaveFocus()
+  })
+
+  it('REQ-143: "Objetivo" abre o modal com a conclusão da dimensão', async () => {
+    renderParty()
+    await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' })
+    expect(
+      screen.queryByRole('heading', { name: 'Conclusão da dimensão' }),
+    ).toBeNull()
+    const completion = await within(openObjective()).findByRole('region', {
+      name: 'Conclusão da dimensão',
+    })
+    expect(completion).toHaveTextContent(/Zona de conclusão: /)
+    expect(
+      await within(completion).findByRole('list', { name: 'Requisito' }),
     ).toBeVisible()
   })
 

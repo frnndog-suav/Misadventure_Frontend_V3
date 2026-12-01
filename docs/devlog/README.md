@@ -209,3 +209,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 170 | T-131 | [Popover da zona com as ações](170-t-131-popover-da-zona.md) | aguardando revisão |
 | 171 | T-132 | [Câmera do mapa](171-t-132-camera-do-mapa.md) | aguardando revisão |
 | 172 | T-133 | [Estrutura do HUD e faixa de status](172-t-133-estrutura-do-hud.md) | aguardando revisão |
+| 173 | T-134 | [Menu e Objetivo](173-t-134-menu-e-objetivo.md) | aguardando revisão |

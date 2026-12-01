@@ -66,5 +66,44 @@ for (const viewport of [
       await page.keyboard.press('Escape')
       await expect(page.getByRole('tooltip')).toHaveCount(0)
     })
+
+    test('REQ-143 — "Menu" e "Objetivo" abrem modais no cabeçalho', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-conclusao')
+      const header = page.getByRole('banner')
+
+      const menuButton = header.getByRole('button', { name: 'Menu' })
+      await menuButton.focus()
+      await page.keyboard.press('Enter')
+      const menu = page.getByRole('dialog', { name: 'Menu' })
+      await expect(menu).toBeVisible()
+      await expect(menu.getByText(/^Dimensão: /)).toBeVisible()
+      await expect(
+        menu.getByText('Cidade inicial: Porto Cinzento'),
+      ).toBeVisible()
+      await expect(menu.getByText(/^Salvo em /)).toBeVisible()
+      await expect(
+        menu.getByRole('button', { name: 'Configurações' }),
+      ).toBeVisible()
+      await expect(
+        menu.getByRole('button', { name: 'Encerrar sessão' }),
+      ).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(menu).toHaveCount(0)
+      await expect(menuButton).toBeFocused()
+
+      await header.getByRole('button', { name: 'Objetivo' }).click()
+      const objective = page.getByRole('dialog', { name: 'Objetivo' })
+      const completion = objective.getByRole('region', {
+        name: 'Conclusão da dimensão',
+      })
+      await expect(completion).toContainText('Zona de conclusão: Mina Velha')
+      await expect(
+        completion.getByRole('list', { name: 'Requisito' }),
+      ).toHaveText('3× Fragmento')
+      await objective.getByRole('button', { name: 'Fechar' }).click()
+      await expect(objective).toHaveCount(0)
+    })
   })
 }
