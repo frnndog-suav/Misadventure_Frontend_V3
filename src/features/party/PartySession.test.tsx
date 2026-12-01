@@ -23,7 +23,7 @@ import type { Party } from '../../api/parties'
 import { partySchema } from '../../api/parties'
 import { getJson, requestJson } from '../../api/http'
 import App from '../../App'
-import { termCatalog } from '../../ui/terms'
+import { actionCatalog, termCatalog } from '../../ui/terms'
 import { partyEffectsReadyFixture } from '../../mocks/effectFixtures'
 import { partyBlacksmithBatchFixture } from '../../mocks/blacksmithFixtures'
 import { internalErrorFixture } from '../../mocks/fixtures'
@@ -2256,6 +2256,72 @@ describe('REQ-41: Recuperar', () => {
     await openHere()
     expect(screen.queryByRole('button', { name: 'Recuperar' })).toBeNull()
     expect(group()).toBeNull()
+  })
+
+  it('REQ-150: o foco em cada ação do popover e em "Encerrar a vez" mostra a descrição do catálogo; Esc fecha', async () => {
+    server.use(
+      http.post('*/parties/:partyId/session', () =>
+        HttpResponse.json({
+          ...partyInSessionFixture,
+          members: partyInSessionFixture.members.map((m) => ({
+            ...m,
+            player: {
+              ...m.player,
+              scavengeTargets: ['fixture.silver-fish'],
+              availableActions: [
+                'startEvent',
+                'recover',
+                'adjustDeck',
+                'scavenge',
+                'useVault',
+                'visitBlacksmith',
+                'artificerWorkshop',
+                'visitMarket',
+                'saveRespawnPoint',
+                'completeDimension',
+                'endTurn',
+              ],
+            },
+          })),
+        }),
+      ),
+    )
+    renderParty()
+    await screen.findByRole('region', { name: 'A vez' })
+    const here = await openHere()
+    const expectTip = (button: HTMLElement, text: string) => {
+      fireEvent.focus(button)
+      expect(screen.getByRole('tooltip')).toHaveTextContent(text)
+      expect(button).toHaveAttribute(
+        'aria-describedby',
+        screen.getByRole('tooltip').id,
+      )
+      fireEvent.keyDown(button, { key: 'Escape' })
+      expect(screen.queryByRole('tooltip')).toBeNull()
+    }
+    const cases: [string | RegExp, string][] = [
+      ['Iniciar evento', actionCatalog.startEvent],
+      ['Recuperar', actionCatalog.recover],
+      ['Ajustar deck', actionCatalog.adjustDeck],
+      [/^Vasculhar/, actionCatalog.scavenge],
+      ['Usar cofre', actionCatalog.useVault],
+      ['Ir ao Ferreiro', actionCatalog.visitBlacksmith],
+      ['Oficina do Artífice', actionCatalog.artificerWorkshop],
+      ['Ir ao Mercado', actionCatalog.visitMarket],
+      ['Salvar ponto de respawn', actionCatalog.saveRespawnPoint],
+      ['Concluir dimensão (1 PA)', actionCatalog.completeDimension],
+    ]
+    for (const [name, text] of cases) {
+      expectTip(within(here).getByRole('button', { name }), text)
+    }
+    fireEvent.click(within(here).getByRole('button', { name: 'Recuperar' }))
+    expectTip(option('Comprar cartas'), actionCatalog.drawToHand)
+    expectTip(option('Mão no deck'), actionCatalog.shuffleHand)
+    expectTip(option('Descarte no deck'), actionCatalog.shuffleDiscard)
+    expectTip(
+      screen.getByRole('button', { name: 'Encerrar a vez' }),
+      actionCatalog.endTurn,
+    )
   })
 
   it.each([

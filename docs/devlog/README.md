@@ -216,3 +216,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 177 | T-137 | [Botões de painel](177-t-137-botoes-de-painel.md) | aguardando revisão |
 | 178 | T-138 | [Modificadores e equipamentos](178-t-138-modificadores-e-equipamentos.md) | aguardando revisão |
 | 179 | T-139 | [Cofre em modal](179-t-139-cofre-em-modal.md) | aguardando revisão |
+| 180 | T-140 | [Tooltip das ações](180-t-140-tooltip-das-acoes.md) | aguardando revisão |

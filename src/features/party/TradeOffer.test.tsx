@@ -20,6 +20,7 @@ import {
 } from 'vitest'
 import App from '../../App'
 import { handlers } from '../../mocks/handlers'
+import { actionCatalog } from '../../ui/terms'
 import {
   resetTradeScenarios,
   tradeParty,
@@ -90,6 +91,14 @@ function review() {
 function confirm() {
   fireEvent.click(screen.getByRole('button', { name: 'Confirmar oferta' }))
 }
+
+it('REQ-150: o foco em "Negociar" mostra a descrição do catálogo', async () => {
+  open('accept')
+  await openHere()
+  const button = await screen.findByRole('button', { name: 'Negociar' })
+  fireEvent.focus(button)
+  expect(screen.getByRole('tooltip')).toHaveTextContent(actionCatalog.negotiate)
+})
 
 it.each(['combat', 'choice', 'ai-turn', 'blocked-zone', 'no-target'])(
   'REQ-120: esconde Negociar em %s',

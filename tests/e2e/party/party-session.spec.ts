@@ -687,6 +687,33 @@ test.describe('REQ-36/REQ-38: a vez e Encerrar a vez (MSW)', () => {
   })
 })
 
+test('REQ-150: passar o mouse ou focar uma ação mostra a descrição; Esc fecha só o tooltip', async ({
+  page,
+}) => {
+  await page.goto('/grupo/party-os-teimosos')
+  await expect(page.getByRole('status')).toHaveText('')
+  const here = await openHere(page)
+  const recover = here.getByRole('button', { name: 'Recuperar' })
+  await recover.hover()
+  await expect(page.getByRole('tooltip')).toHaveText(
+    'Recupera vida e Vigor e deixa escolher entre comprar cartas, devolver a mão ou o descarte ao deck.',
+  )
+  await page.mouse.move(0, 0)
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+  await recover.focus()
+  await expect(recover).toHaveAccessibleDescription(
+    'Recupera vida e Vigor e deixa escolher entre comprar cartas, devolver a mão ou o descarte ao deck.',
+  )
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+  await expect(here).toBeVisible()
+  const endTurn = page.getByRole('button', { name: 'Encerrar a vez' })
+  await endTurn.hover()
+  await expect(page.getByRole('tooltip')).toHaveText(
+    'Passa a vez para o próximo jogador.',
+  )
+})
+
 test.describe('REQ-41: Recuperar (MSW)', () => {
   for (const [label, option] of [
     ['Comprar cartas', 'drawToHand'],

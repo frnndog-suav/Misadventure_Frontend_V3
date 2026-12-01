@@ -90,3 +90,28 @@ export const termCatalog = {
 } as const satisfies Record<Attribute | Modifier | 'actionPoints', TermEntry>
 
 export type TermId = keyof typeof termCatalog
+
+// Descrição das ações da partida (REQ-150, D-77 item 8), por tipo de ação do
+// contrato e opção do Recuperar. Textos aprovados pelo autor em 2026-12-01;
+// sem números, porque custos e valores são do backend.
+export const actionCatalog = {
+  startEvent:
+    'Revela um evento na zona; resolvê-lo dá recompensas, falhar traz penalidades.',
+  recover:
+    'Recupera vida e Vigor e deixa escolher entre comprar cartas, devolver a mão ou o descarte ao deck.',
+  drawToHand: 'Compra cartas até completar a mão.',
+  shuffleHand: 'Reembaralha a mão no deck de atributos.',
+  shuffleDiscard: 'Reembaralha a pilha de descarte no deck de atributos.',
+  adjustDeck: 'Troca, coloca ou tira cartas da build usando a pasta de TCG.',
+  scavenge: 'Procura recursos na zona com uma ferramenta.',
+  useVault: 'Guarda ou retira itens e ouro do cofre.',
+  visitBlacksmith: 'Refina, encanta, cria e conserta equipamentos.',
+  artificerWorkshop: 'Conserta, refina e cria equipamentos fora do ferreiro.',
+  visitMarket:
+    'Compra e vende itens, cartas e boosters e usa os serviços do mercado.',
+  saveRespawnPoint: 'Define esta zona como o ponto de respawn.',
+  completeDimension:
+    'Conclui a dimensão ou inicia o combate contra o chefe final.',
+  negotiate: 'Troca itens com jogadores na mesma zona.',
+  endTurn: 'Passa a vez para o próximo jogador.',
+} as const

@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type ComponentProps,
   type CSSProperties,
   type ReactNode,
 } from 'react'
@@ -47,7 +48,7 @@ import { DetailCard } from '../../ui/cards/DetailCard'
 import { useCardDetail } from '../../ui/cards/cardDetail'
 import { categoryCatalog } from '../../ui/categories'
 import { FullCard } from '../../ui/cards/FullCard'
-import { termCatalog } from '../../ui/terms'
+import { actionCatalog, termCatalog } from '../../ui/terms'
 import { formatSavedAt } from '../../ui/formatSavedAt'
 import { Term } from '../../ui/Term'
 import { Modal } from '../../ui/overlays/Modal'
@@ -736,6 +737,18 @@ const recoverOptions: { option: RecoverAction['option']; label: string }[] = [
   { option: 'shuffleHand', label: 'Mão no deck' },
   { option: 'shuffleDiscard', label: 'Descarte no deck' },
 ]
+
+/** Botão de ação da partida com a descrição do catálogo em tooltip (REQ-150). */
+function ActionButton({
+  action,
+  ...props
+}: { action: keyof typeof actionCatalog } & ComponentProps<'button'>) {
+  return (
+    <Tooltip text={actionCatalog[action]}>
+      {(trigger) => <button type="button" {...props} {...trigger} />}
+    </Tooltip>
+  )
+}
 
 /**
  * Texto de cada motivo de recusa do "Ajustar deck" (REQ-42) e do Preparar
@@ -1828,14 +1841,14 @@ function TurnClock({
         </ul>
       </div>
       {!party.combat && host?.player.availableActions.includes('endTurn') && (
-        <button
+        <ActionButton
           className="campaign-primary"
-          type="button"
+          action="endTurn"
           onClick={onEndTurn}
           disabled={pending}
         >
           Encerrar a vez
-        </button>
+        </ActionButton>
       )}
     </section>
   )
@@ -1894,71 +1907,79 @@ function HereActions({
       {!party.randomEventEncounter &&
         host.id === party.turn.memberId &&
         actions.includes('startEvent') && (
-          <button type="button" disabled={pending} onClick={onStartEvent}>
+          <ActionButton
+            action="startEvent"
+            disabled={pending}
+            onClick={onStartEvent}
+          >
             Iniciar evento
-          </button>
+          </ActionButton>
         )}
       {actions.includes('recover') && (
         <>
-          <button
-            type="button"
+          <ActionButton
+            action="recover"
             aria-expanded={recovering}
             onClick={() => setRecovering(!recovering)}
             disabled={pending}
           >
             Recuperar
-          </button>
+          </ActionButton>
           {recovering && (
             <div role="group" aria-label="Recuperar">
               {recoverOptions.map(({ option, label }) => (
-                <button
+                <ActionButton
                   key={option}
-                  type="button"
+                  action={option}
                   onClick={() => onRecover(option)}
                   disabled={pending}
                 >
                   {label}
-                </button>
+                </ActionButton>
               ))}
             </div>
           )}
         </>
       )}
       {actions.includes('adjustDeck') && (
-        <button
-          type="button"
+        <ActionButton
+          action="adjustDeck"
           onClick={onAdjust}
           disabled={pending || adjusting}
         >
           Ajustar deck
-        </button>
+        </ActionButton>
       )}
       {actions.includes('scavenge') && (
         <div role="group" aria-label="Vasculhar">
           {host.player.scavengeTargets.map((cardId) => (
-            <button
+            <ActionButton
               key={cardId}
-              type="button"
+              action="scavenge"
               onClick={() => onScavenge(cardId)}
               disabled={pending}
             >
               Vasculhar {nameOf(cards, cardId)}
-            </button>
+            </ActionButton>
           ))}
         </div>
       )}
       {actions.includes('useVault') && (
-        <button type="button" onClick={onVault} disabled={pending || vaulting}>
+        <ActionButton
+          action="useVault"
+          onClick={onVault}
+          disabled={pending || vaulting}
+        >
           Usar cofre
-        </button>
+        </ActionButton>
       )}
       {/* REQ-80: logo antes de "Ir ao Mercado", na ordem de availableActions. */}
       {actions.flatMap((type) =>
         type === 'visitBlacksmith' || type === 'artificerWorkshop'
           ? [
-              <button
+              <ActionButton
                 key={type}
-                type="button"
+                action={type}
                 onClick={() =>
                   onBlacksmith(
                     type === 'visitBlacksmith' ? 'blacksmith' : 'workshop',
@@ -1969,29 +1990,37 @@ function HereActions({
                 {type === 'visitBlacksmith'
                   ? 'Ir ao Ferreiro'
                   : 'Oficina do Artífice'}
-              </button>,
+              </ActionButton>,
             ]
           : [],
       )}
       {actions.includes('visitMarket') && (
-        <button
-          type="button"
+        <ActionButton
+          action="visitMarket"
           onClick={onMarket}
           disabled={pending || marketing}
         >
           Ir ao Mercado
-        </button>
+        </ActionButton>
       )}
       {host.id === party.turn.memberId &&
         actions.includes('saveRespawnPoint') && (
-          <button type="button" onClick={onSaveRespawnPoint} disabled={pending}>
+          <ActionButton
+            action="saveRespawnPoint"
+            onClick={onSaveRespawnPoint}
+            disabled={pending}
+          >
             Salvar ponto de respawn
-          </button>
+          </ActionButton>
         )}
       {actions.includes('completeDimension') && (
-        <button type="button" onClick={onCompleteDimension} disabled={pending}>
+        <ActionButton
+          action="completeDimension"
+          onClick={onCompleteDimension}
+          disabled={pending}
+        >
           Concluir dimensão (1 PA)
-        </button>
+        </ActionButton>
       )}
       {tradeControl}
     </div>
@@ -3651,8 +3680,8 @@ function PartySessionView({ partyId }: { partyId: string }) {
           setSmithing={setSmithing}
           tradeControl={
             tradeOptions && (
-              <button
-                type="button"
+              <ActionButton
+                action="negotiate"
                 disabled={actionsBlocked || tradeOpen}
                 onClick={() => {
                   setTradeRefresh(undefined)
@@ -3660,7 +3689,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
                 }}
               >
                 Negociar
-              </button>
+              </ActionButton>
             )
           }
           tradeEditor={

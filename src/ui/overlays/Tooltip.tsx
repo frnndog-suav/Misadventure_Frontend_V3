@@ -46,7 +46,11 @@ export function Tooltip({
         onFocus: () => setOpen(true),
         onBlur: () => setOpen(false),
         onKeyDown: (event) => {
-          if (event.key === 'Escape') setOpen(false)
+          // Aberto, o Esc fecha só o tooltip, não a camada de baixo.
+          if (event.key === 'Escape' && open) {
+            event.stopPropagation()
+            setOpen(false)
+          }
         },
       })}
       {open && anchor !== null && (

@@ -35,6 +35,13 @@ function PopoverHarness() {
         onClose={() => setOpen(false)}
       >
         <button type="button">Ação</button>
+        <Tooltip text="Dica">
+          {(trigger) => (
+            <button type="button" {...trigger}>
+              Com dica
+            </button>
+          )}
+        </Tooltip>
       </Popover>
     </div>
   )
@@ -233,5 +240,17 @@ describe('REQ-137: tooltip', () => {
     fireEvent.focus(trigger)
     fireEvent.blur(trigger)
     expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+
+  it('REQ-137: dentro de um popover, Esc com o tooltip aberto fecha só o tooltip; o próximo Esc fecha o popover', () => {
+    render(<PopoverHarness />)
+    fireEvent.click(screen.getByRole('button', { name: 'Âncora' }))
+    const trigger = screen.getByRole('button', { name: 'Com dica' })
+    fireEvent.focus(trigger)
+    fireEvent.keyDown(trigger, { key: 'Escape' })
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    fireEvent.keyDown(trigger, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 })
