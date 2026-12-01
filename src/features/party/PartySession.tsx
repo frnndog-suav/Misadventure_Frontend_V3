@@ -1717,8 +1717,12 @@ function UseVault({
   )
 }
 
-/** Região "A vez" (REQ-36) com "Encerrar a vez" (REQ-37, REQ-38); as outras ações ficam no popover da zona (REQ-139). */
-function TurnState({
+/**
+ * Relógio da vez no cabeçalho (REQ-144): região "A vez" (REQ-36) com a esteira
+ * anterior/atual/próximo em `turnOrder` (circular) e "Encerrar a vez" (REQ-37,
+ * REQ-38). Fora do combate mostra rodada, vez e pontos de ação, como antes.
+ */
+function TurnClock({
   party,
   onEndTurn,
   pending,
@@ -1730,35 +1734,57 @@ function TurnState({
   const { round, memberId, actionPoints } = party.turn
   const current = party.members.find((m) => m.id === memberId)
   const host = party.members.find((m) => m.isHost)
+  const names = new Map(party.members.map((m) => [m.id, m.characterName]))
+  const hasHelpers = party.members.some((member) => member.kind === 'aiHelper')
+  const order = party.turnOrder
+  const at = Math.max(0, order.indexOf(memberId))
+  const n = order.length
+  const belt = n === 0 ? [] : [-1, 0, 1].map((d) => order[(at + d + n) % n])
   return (
-    <section
-      className="campaign-panel campaign-turn"
-      aria-labelledby="turn-title"
-    >
-      <div className="campaign-turn-bar">
-        <h2 id="turn-title">A vez</h2>
-
-        <p>Rodada {round}</p>
-        <p>Vez de {current?.characterName ?? '…'}</p>
-        <p>
-          {actionPoints}{' '}
-          <Term
-            id="actionPoints"
-            label={actionPoints === 1 ? 'ponto de ação' : 'pontos de ação'}
-          />
-        </p>
-      </div>
-      {host?.player.availableActions.includes('endTurn') && (
-        <div className="campaign-controls campaign-turn-actions">
-          <button
-            className="campaign-primary"
-            type="button"
-            onClick={onEndTurn}
-            disabled={pending}
-          >
-            Encerrar a vez
-          </button>
+    <section className="hud-clock" aria-labelledby="turn-title">
+      <h2 id="turn-title" className="hud-clock__title">
+        A vez
+      </h2>
+      {!party.combat && (
+        <div className="hud-clock__info">
+          <p className="hud-clock__round">Rodada {round}</p>
+          <p>Vez de {current?.characterName ?? '…'}</p>
+          <p>
+            {actionPoints}{' '}
+            <Term
+              id="actionPoints"
+              label={actionPoints === 1 ? 'ponto de ação' : 'pontos de ação'}
+            />
+          </p>
         </div>
+      )}
+      <div className="hud-clock__window">
+        {/* A chave troca a cada vez: a esteira entra subindo uma linha (REQ-144). */}
+        <ul
+          key={memberId}
+          className="hud-clock__belt"
+          aria-label="Ordem dos jogadores"
+        >
+          {belt.map((id, i) => (
+            <li key={i} aria-current={i === 1 || undefined}>
+              {hasHelpers && i === 1 ? (
+                <strong>{names.get(id)}</strong>
+              ) : (
+                names.get(id)
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {!party.combat && host?.player.availableActions.includes('endTurn') && (
+        <button
+          className="campaign-primary"
+          type="button"
+          onClick={onEndTurn}
+          disabled={pending}
+        >
+          Encerrar a vez
+        </button>
       )}
     </section>
   )
@@ -2026,7 +2052,6 @@ function PreparedMatch({
   classes,
   cards,
   onMove,
-  onEndTurn,
   onCompleteDimension,
   onSaveRespawnPoint,
   onRecover,
@@ -2077,7 +2102,6 @@ function PreparedMatch({
   tradeControl: ReactNode
   tradeEditor: ReactNode
   onMove: (zoneId: string, viaZoneId?: string) => void
-  onEndTurn: () => void
   onCompleteDimension: () => void
   onSaveRespawnPoint: () => void
   onRecover: (option: RecoverAction['option']) => void
@@ -2115,9 +2139,7 @@ function PreparedMatch({
   setSmithing: (source: BlacksmithSource | null) => void
   moving: boolean
 }) {
-  const names = new Map(party.members.map((m) => [m.id, m.characterName]))
   const host = party.members.find((m) => m.isHost)
-  const hasHelpers = party.members.some((member) => member.kind === 'aiHelper')
   const inventorySide = useInventorySide()
   const drawer = party.combat
     ? null
@@ -2132,9 +2154,6 @@ function PreparedMatch({
   const drawerContent = (
     <>
       {drawerStart}
-      {!party.combat && (
-        <TurnState party={party} onEndTurn={onEndTurn} pending={moving} />
-      )}
       {drawer && host && (
         <div className="table-toolbar">
           <button
@@ -2148,18 +2167,6 @@ function PreparedMatch({
         </div>
       )}
       <div className="campaign-panel campaign-character">
-        <h2 id="turn-order-title">Ordem dos jogadores</h2>
-        <ul aria-labelledby="turn-order-title">
-          {party.turnOrder.map((id) => (
-            <li key={id} aria-current={id === party.turn.memberId || undefined}>
-              {hasHelpers && id === party.turn.memberId ? (
-                <strong>{names.get(id)}</strong>
-              ) : (
-                names.get(id)
-              )}
-            </li>
-          ))}
-        </ul>
         {party.members.map((member) => (
           <MemberState
             key={member.id}
@@ -3138,6 +3145,11 @@ function PartySessionView({ partyId }: { partyId: string }) {
     <div className="hud">
       <header className="hud-header">
         <h1>{party.name}</h1>
+        <TurnClock
+          party={party}
+          onEndTurn={() => sendAction({ type: 'endTurn' })}
+          pending={actionsBlocked}
+        />
         <p>Dimensão: {nameOf(cards.cards, party.dimension.dimensionCardId)}</p>
         <div className="hud-header__actions">
           <button type="button" onClick={() => setHudModal('objective')}>
@@ -3324,7 +3336,6 @@ function PartySessionView({ partyId }: { partyId: string }) {
                 : { type: 'move', zoneId, viaZoneId },
             )
           }
-          onEndTurn={() => sendAction({ type: 'endTurn' })}
           onCompleteDimension={() => sendAction({ type: 'completeDimension' })}
           onSaveRespawnPoint={() => sendAction({ type: 'saveRespawnPoint' })}
           onRecover={(option) => sendAction({ type: 'recover', option })}

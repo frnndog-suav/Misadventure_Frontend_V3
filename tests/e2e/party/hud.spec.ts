@@ -107,3 +107,39 @@ for (const viewport of [
     })
   })
 }
+
+test('REQ-144 — relógio da vez no cabeçalho, com e sem movimento reduzido', async ({
+  page,
+}) => {
+  await page.goto('/grupo/fixture.party-with-3-helpers-recovery')
+  const header = page.getByRole('banner')
+  const clock = header.getByRole('region', { name: 'A vez' })
+  const belt = clock.getByRole('list', { name: 'Ordem dos jogadores' })
+  const endTurn = clock.getByRole('button', { name: 'Encerrar a vez' })
+
+  await expect(clock).toContainText('Rodada 1')
+  await expect(clock).toContainText('Vez de Lia')
+  await expect(clock).toContainText('pontos de ação')
+  await expect(belt.getByRole('listitem')).toHaveCount(3)
+  await expect(belt.locator('[aria-current="true"]')).toHaveText('Lia')
+  // A esteira só mostra três linhas: a janela não deixa passar mais.
+  const windowBox = await belt.locator('..').boundingBox()
+  const rowBox = await belt.getByRole('listitem').first().boundingBox()
+  expect(windowBox!.height).toBeLessThanOrEqual(rowBox!.height * 3 + 1)
+
+  // Movimento normal: a esteira entra subindo; reduzido: sem animação.
+  await expect(belt).toHaveCSS('animation-name', 'hud-clock-rise')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(belt).toHaveCSS('animation-name', 'none')
+
+  // A vez passa (ajudantes jogam) e volta: a esteira segue correta.
+  await endTurn.click()
+  await page.getByRole('button', { name: 'Reenviar ação' }).click()
+  await expect(clock).toContainText('Rodada 2')
+  await expect(belt.getByRole('listitem')).toHaveText([
+    'Ajudante 1',
+    'Lia',
+    'Ajudante 2',
+  ])
+  await expect(belt).toHaveCSS('animation-name', 'none')
+})

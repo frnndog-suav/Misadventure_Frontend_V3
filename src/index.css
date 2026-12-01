@@ -54,19 +54,16 @@ h1 {
 }
 
 .campaign-panel > :first-child,
-.campaign-menu h1,
-.campaign-turn-bar > * {
+.campaign-menu h1 {
   margin-block-start: 0;
 }
 
-.campaign-panel > :last-child,
-.campaign-turn-bar > * {
+.campaign-panel > :last-child {
   margin-block-end: 0;
 }
 
 .campaign-menu,
 .campaign-session-header,
-.campaign-turn-bar,
 .campaign-controls {
   display: flex;
   flex-wrap: wrap;
@@ -185,14 +182,6 @@ h1 {
   outline-offset: 2px;
 }
 
-.campaign-turn {
-  margin-block: var(--space-4);
-}
-
-.campaign-turn-actions .campaign-primary {
-  margin-inline-start: auto;
-}
-
 .campaign-dimension,
 .campaign-dimension > section {
   display: flex;
@@ -203,18 +192,6 @@ h1 {
 
 .campaign-dimension :is(p, h2, h3, ul) {
   margin-block: 0;
-}
-
-.campaign-turn-actions:not(:empty) {
-  margin-block-start: var(--space-3);
-  padding-block-start: var(--space-3);
-  border-block-start: 1px solid var(--color-border);
-}
-
-.campaign-turn-actions [role='group'] {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
 }
 
 .campaign-exploration {
@@ -708,6 +685,76 @@ h1 {
 .hud .table-hand {
   position: static;
   margin-block-start: 0;
+}
+
+/* REQ-144: relógio da vez; a esteira mostra três linhas e sobe uma por troca. */
+.hud-clock {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.hud-clock__title {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hud-clock__info {
+  display: grid;
+  justify-items: center;
+  font-size: var(--text-sm);
+}
+
+.hud-clock__info p {
+  margin: 0;
+}
+
+.hud-clock__round {
+  color: var(--color-text);
+  font-weight: bold;
+}
+
+.hud-clock__window {
+  overflow: hidden;
+  block-size: 4.5em;
+  line-height: 1.5;
+  font-size: var(--text-sm);
+}
+
+.hud-clock__belt {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hud-clock__belt li {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.hud-clock__belt li[aria-current='true'] {
+  color: var(--color-accent);
+  font-weight: bold;
+}
+
+.hud-clock__belt li[aria-current='true']::before {
+  content: '▶ ';
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hud-clock__belt {
+    animation: hud-clock-rise 200ms steps(4, end);
+  }
+}
+
+@keyframes hud-clock-rise {
+  from {
+    transform: translateY(1.5em);
+  }
 }
 
 .hud-header__actions {

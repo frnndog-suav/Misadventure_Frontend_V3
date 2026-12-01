@@ -228,7 +228,7 @@ it('REQ-103 a REQ-105: reenvia a mesma intenção após falha e aplica a nova or
     within(order())
       .getAllByRole('listitem')
       .map((item) => item.textContent),
-  ).toEqual(['Ajudante 3', 'Ajudante 2', 'Lia', 'Ajudante 1'])
+  ).toEqual(['Ajudante 2', 'Lia', 'Ajudante 1']) // REQ-144: esteira da nova ordem
   expect(endTurn()).toBeEnabled()
   fireEvent.click(endTurn())
   await waitFor(() => expect(requests).toHaveLength(3))
@@ -1272,12 +1272,13 @@ describe('REQ-30: partida preparada na tela do grupo', () => {
       within(openMenu()).getByText('Cidade inicial: Porto Cinzento'),
     ).toBeInTheDocument()
     fireEvent.click(within(openMenu()).getByRole('button', { name: 'Fechar' }))
+    // REQ-144: a ordem vira a esteira circular do relógio.
     const order = screen.getByRole('list', { name: 'Ordem dos jogadores' })
     expect(
       within(order)
         .getAllByRole('listitem')
         .map((li) => li.textContent),
-    ).toEqual(['Bo', 'Lia'])
+    ).toEqual(['Bo', 'Lia', 'Bo'])
     expect(
       within(screen.getByRole('list', { name: 'Membros' })).getAllByRole(
         'listitem',
@@ -1500,14 +1501,13 @@ describe('REQ-34: mapa da partida', () => {
     await waitFor(() => expect(status()).toHaveTextContent(''))
   }
 
-  it('REQ-34 e REQ-141: a região "Mapa" fica no palco; a ordem dos jogadores, na gaveta provisória', async () => {
+  it('REQ-34 e REQ-144: a região "Mapa" fica no palco; a ordem dos jogadores, no relógio do cabeçalho', async () => {
     await renderMap()
-    const order = screen.getByRole('heading', { name: 'Ordem dos jogadores' })
-    const drawer = screen.getByRole('region', { name: 'Painéis provisórios' })
+    const order = screen.getByRole('list', { name: 'Ordem dos jogadores' })
     expect(screen.getByRole('region', { name: 'Palco' })).toContainElement(
       mapRegion(),
     )
-    expect(drawer).toContainElement(order)
+    expect(screen.getByRole('banner')).toContainElement(order)
   })
 
   it('REQ-34: cada zona ocupa a posição (x, y) recebida: x para a direita, y para baixo', async () => {
@@ -1971,6 +1971,66 @@ describe('REQ-37: Movimentar e as ações disponíveis', () => {
   })
 })
 
+describe('REQ-144: relógio da vez', () => {
+  const lia = partyInSessionFixture.members[0]
+  const bo = { ...lia, id: 'member-bo', characterName: 'Bo', isHost: false }
+  const rui = { ...lia, id: 'member-rui', characterName: 'Rui', isHost: false }
+  const clock = () => screen.getByRole('region', { name: 'A vez' })
+  const rows = () =>
+    within(
+      screen.getByRole('list', { name: 'Ordem dos jogadores' }),
+    ).getAllByRole('listitem')
+
+  function serve(members: (typeof lia)[], current: string): void {
+    server.use(
+      http.post('*/parties/:partyId/session', () =>
+        HttpResponse.json({
+          ...partyInSessionFixture,
+          members,
+          turnOrder: members.map((m) => m.id),
+          turn: { ...partyInSessionFixture.turn, memberId: current },
+        }),
+      ),
+    )
+  }
+
+  it('REQ-144: no cabeçalho, "Rodada", vez, pontos, "Encerrar a vez" e a esteira anterior/atual/próximo', async () => {
+    serve([bo, lia, rui], lia.id)
+    renderParty()
+    await screen.findByRole('region', { name: 'A vez' })
+    expect(screen.getByRole('banner')).toContainElement(clock())
+    expect(clock()).toHaveTextContent('Rodada 1')
+    expect(clock()).toHaveTextContent('Vez de Lia')
+    expect(clock()).toHaveTextContent('3 pontos de ação')
+    expect(
+      within(clock()).getByRole('button', { name: 'Encerrar a vez' }),
+    ).toBeInTheDocument()
+    expect(
+      within(clock()).getByRole('list', { name: 'Ordem dos jogadores' }),
+    ).toBeInTheDocument()
+    expect(rows().map((li) => li.textContent)).toEqual(['Bo', 'Lia', 'Rui'])
+    expect(rows()[1]).toHaveAttribute('aria-current', 'true')
+    expect(rows()[0]).not.toHaveAttribute('aria-current')
+    expect(rows()[2]).not.toHaveAttribute('aria-current')
+  })
+
+  it('REQ-144: a esteira é circular (depois do último vem o primeiro)', async () => {
+    serve([bo, lia, rui], rui.id)
+    renderParty()
+    await screen.findByRole('region', { name: 'A vez' })
+    expect(rows().map((li) => li.textContent)).toEqual(['Lia', 'Rui', 'Bo'])
+    expect(rows()[1]).toHaveAttribute('aria-current', 'true')
+  })
+
+  it('REQ-144: com um só membro, as três linhas são ele', async () => {
+    serve([lia], lia.id)
+    renderParty()
+    await screen.findByRole('region', { name: 'A vez' })
+    expect(rows().map((li) => li.textContent)).toEqual(['Lia', 'Lia', 'Lia'])
+    expect(rows()[1]).toHaveAttribute('aria-current', 'true')
+  })
+})
+
 describe('REQ-36/REQ-38: a vez e Encerrar a vez', () => {
   const turnRegion = () => screen.getByRole('region', { name: 'A vez' })
   const endTurnButton = () =>
@@ -1989,10 +2049,8 @@ describe('REQ-36/REQ-38: a vez e Encerrar a vez', () => {
 
   it('REQ-36: a região "A vez" vem antes do "Mapa" com rodada, vez e pontos recebidos', async () => {
     await renderTurn()
-    // REQ-141: até o relógio (T-135), `A vez` fica na gaveta provisória.
-    expect(
-      screen.getByRole('region', { name: 'Painéis provisórios' }),
-    ).toContainElement(turnRegion())
+    // REQ-144: `A vez` é o relógio, no cabeçalho.
+    expect(screen.getByRole('banner')).toContainElement(turnRegion())
 
     expect(turnRegion()).toHaveTextContent('Rodada 1')
     expect(turnRegion()).toHaveTextContent('Vez de Lia')
@@ -5458,7 +5516,7 @@ describe('T-133 — estrutura do HUD e faixa de status', () => {
     expect(within(hand).getByRole('img', { name: /^Deck: / })).toBeVisible()
   })
 
-  it('REQ-141: até as próximas tarefas, Membros e Ordem dos jogadores seguem acessíveis', async () => {
+  it('REQ-141: até a ficha (T-136), Membros segue acessível; a ordem está no relógio', async () => {
     renderParty()
     expect(await screen.findByRole('list', { name: 'Membros' })).toBeVisible()
     expect(

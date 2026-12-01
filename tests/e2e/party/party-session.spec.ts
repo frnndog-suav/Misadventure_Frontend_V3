@@ -26,11 +26,11 @@ test('REQ-103 a REQ-105: abre com IA em primeiro e recupera o fim da vez sem env
   const order = page.getByRole('list', { name: 'Ordem dos jogadores' })
   const turn = page.getByRole('region', { name: 'A vez' })
   const endTurn = turn.getByRole('button', { name: 'Encerrar a vez' })
+  // REQ-144: esteira anterior/atual/próximo.
   await expect(order.getByRole('listitem')).toHaveText([
     'Ajudante 1',
     'Lia',
     'Ajudante 2',
-    'Ajudante 3',
   ])
   await expect(order.locator('[aria-current="true"]')).toHaveText('Lia')
   await expect(page.getByRole('list', { name: 'Membros' })).toContainText(
@@ -434,9 +434,12 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
         .getByText('Cidade inicial: Porto Cinzento'),
     ).toBeVisible()
     await page.keyboard.press('Escape')
+    // REQ-144: com um só membro, as três linhas da esteira são ele.
     await expect(
-      page.getByRole('list', { name: 'Ordem dos jogadores' }),
-    ).toHaveText('Lia')
+      page
+        .getByRole('list', { name: 'Ordem dos jogadores' })
+        .getByRole('listitem'),
+    ).toHaveText(['Lia', 'Lia', 'Lia'])
     const lia = page.getByRole('region', { name: 'Lia' })
     await expect(
       lia.getByText('Classe: Guerreiro (trava cumprida)'),
