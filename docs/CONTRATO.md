@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.34 · **Data:** 2026-12-01
+> **Versão do contrato:** 1.36 · **Data:** 2026-12-01
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -4317,7 +4317,7 @@ Conteúdo de teste do backend (`fixture`), laboratório ligado e configuração 
 - Quando o corpo tem `"dimensionCardId": "fixture.nope"` (demais campos válidos), então `404` com `{ "error": { "code": "CARD_NOT_FOUND", "message": "Carta não encontrada." } }`.
 - Dado o laboratório desligado, quando `POST /lab/ai-simulations`, então `404 NOT_FOUND`.
 
-### FEAT-34 — HUD: composição dos modificadores e avatar — `proposto (FE)`
+### FEAT-34 — HUD: composição dos modificadores e avatar — `acordado`
 
 Origem: HUD da partida (spec FE REQ-151 e REQ-152, D-77 itens 7 e 8; T-141). README 7.1, 7.4 (composição) e 28.1 (criação do grupo). Decisões do autor em 2026-12-01: parcela tipada com rótulo, operação e número; galeria de avatares listada pelo backend.
 
@@ -4371,22 +4371,31 @@ interface PlayerState {
 ```
 
 Regras do formato (o frontend não calcula):
-- O backend garante que aplicar as parcelas na ordem, com o arredondamento e o piso 0 do README 7.4, dá `effectiveModifiers[m]`. O frontend mostra as parcelas como vêm e "Valor final" com `effectiveModifiers[m]`; não soma nem confere.
-- `amount` de `multiply` vem com até 2 casas (ex.: `1.1`). O frontend só formata o sinal: `add` → "+3" / "−2"; `multiply` → "×1,10".
-- Parcelas iguais a zero ou a ×1 podem ser omitidas pelo backend, exceto a base, que sempre vem primeiro.
-- `GET /catalog/avatars` não depende do laboratório nem do conteúdo publicado; lista vazia é válida (a tela mostra "Novo jogo" sem o grupo "Avatar").
+- O backend garante que aplicar as parcelas na ordem, com o arredondamento para baixo e o piso 0 do README 7.4 só no fim, dá `effectiveModifiers[m]`. O frontend mostra as parcelas como vêm e "Valor final" com `effectiveModifiers[m]`; não soma nem confere.
+- `amount` vem com até 2 casas, nas duas operações (v1.35: `add` pode ter decimais por causa do refino, ex.: `3.15`). O frontend só formata: `add` → "+3" / "+3,15" / "−2"; `multiply` → "×1,10".
+- Parcelas iguais a zero ou a ×1 são omitidas pelo backend, exceto a base, que sempre vem primeiro (mesmo 0).
+- **Parcelas e rótulos (v1.35, BE)**, nesta ordem (a do README 7.4):
+  1. Base: `"Base da classe"` (modificadores da classe ativa) ou `"Valor padrão"` (sem classe ativa); `add`.
+  2. Uma por equipamento em uso que funciona, na ordem de `EquipmentSlot`, e depois a montaria: `label` = nome da carta; `add` = modificadores da carta + refino + efeitos passivos de valor fixo dela.
+  3. Uma por habilidade passiva que funciona: `label` = nome da habilidade; `add`.
+  4. Uma por status com bônus fixo, na ordem de `statuses`: `label` = nome da carta de origem; `add`.
+  5. `"Pico"`: `multiply` = (100 + Pico) ÷ 100.
+  6. `"Percentuais"`: `multiply` = max(0, 100 + soma de todos os percentuais) ÷ 100. Uma parcela só: o README 7.4 soma os percentuais num único fator, e parcelas separadas multiplicadas não dariam o mesmo valor.
+- Galeria de avatares (v1.35, BE): o backend lê a lista de `CONTENT_DIR/avatars.json` (`AvatarOption[]`, na ordem do arquivo); sem o arquivo, `[]`. Não depende do laboratório nem das cartas publicadas; lista vazia é válida (a tela mostra "Novo jogo" sem o grupo "Avatar"). A mesma lista valida o `avatarId` do `POST /parties`.
+- `avatarId` só aceita string ou ausência; `null` → `notString`.
 
 #### Cenários de validação
 
-Conteúdo `fixture` e configuração padrão. Os rótulos e números exatos das parcelas abaixo são a proposta do frontend; o backend confirma ou corrige na resposta, a partir da fórmula do README 7.4.
+Conteúdo `fixture` (com `avatars.json` de teste) e configuração padrão.
 
-- Quando `GET /catalog/avatars`, então `200` com pelo menos 2 itens, em ordem, cada um `{ "id": string, "name": string }`, ids distintos. Proposta para o MSW e o conteúdo de teste: `[{ "id": "test-avatar-a", "name": "Avatar A" }, { "id": "test-avatar-b", "name": "Avatar B" }]`.
+- Quando `GET /catalog/avatars`, então `200` com pelo menos 2 itens, em ordem, cada um `{ "id": string, "name": string }`, ids distintos. Conteúdo de teste e MSW: `[{ "id": "test-avatar-a", "name": "Avatar A" }, { "id": "test-avatar-b", "name": "Avatar B" }]`.
 - Quando `POST /parties` com `{ "name": "Os Teimosos", "characterName": "Lia", "playerClass": "warrior", "avatarId": "test-avatar-b" }`, então `201` com `members[0].avatarId: "test-avatar-b"`; um `GET /parties/:id` seguinte devolve o mesmo.
 - Quando `POST /parties` sem `avatarId`, então `201` com `members[0].avatarId: null`. Ajudantes de IA (`aiHelperCount: 2`) vêm com `avatarId: null`.
-- Quando `POST /parties` com `"avatarId": "nope"`, então `400` `PARTY_INVALID` com `details.fields = [{ "field": "avatarId", "reason": "unknownAvatar" }]`; com `"avatarId": 7`, `reason: "notString"`; um `GET /parties` seguinte não muda.
-- Dado o grupo recém-criado (Guerreiro, sem equipamento), então `modifierBreakdown.attack` começa por `{ "label": "Base da classe", "operation": "add", "amount": 6 }` e `effectiveModifiers.attack: 6`; os 7 modificadores têm lista não vazia.
-- Com a arma `B` da FEAT-10 equipada (`effectiveModifiers.attack: 9`), então `modifierBreakdown.attack` tem, depois da base, uma parcela com `label` igual ao nome da carta `B`.
-- Com o status de `T` da FEAT-11 ativo (+3 de Ataque), então `modifierBreakdown.attack` tem uma parcela `{ "operation": "add", "amount": 3 }` com o nome do status ou da carta de origem como `label`; ao expirar, ela some.
+- Quando `POST /parties` com `"avatarId": "nope"`, então `400` `PARTY_INVALID` com `details.fields = [{ "field": "avatarId", "reason": "unknownAvatar" }]`; com `"avatarId": 7` ou `null`, `reason: "notString"`; um `GET /parties` seguinte não muda.
+- Dado o grupo recém-criado (Guerreiro, sem equipamento), então `modifierBreakdown.attack = [{ "label": "Base da classe", "operation": "add", "amount": 6 }, { "label": "Pico", "operation": "multiply", "amount": 1.1 }]` e `effectiveModifiers.attack: 6`; `modifierBreakdown.piercing = [{ "label": "Base da classe", "operation": "add", "amount": 0 }, { "label": "Pico", "operation": "multiply", "amount": 1.1 }]`; os 7 modificadores têm lista não vazia.
+- Com a arma `B` da FEAT-10 equipada (`effectiveModifiers.attack: 9`), então `modifierBreakdown.attack = [{ "label": "Base da classe", "operation": "add", "amount": 6 }, { "label": "Lâmina do Crepúsculo", "operation": "add", "amount": 3 }, { "label": "Pico", "operation": "multiply", "amount": 1.1 }]`.
+- Com o status de `T` da FEAT-11 ativo (+3 de Ataque), então `modifierBreakdown.attack` tem, antes do Pico, a parcela `{ "label": "Tônico de Força", "operation": "add", "amount": 3 }`; ao expirar, ela some.
+- Com a Armadura do Guardião (`fixture.guardian-armor`, +10 de Defesa, passivo +20%) equipada, então `modifierBreakdown.defense = [{ "label": "Base da classe", "operation": "add", "amount": 5 }, { "label": "Armadura do Guardião", "operation": "add", "amount": 10 }, { "label": "Pico", "operation": "multiply", "amount": 1.1 }, { "label": "Percentuais", "operation": "multiply", "amount": 1.2 }]` e `effectiveModifiers.defense: 19`.
 - Save gravado antes desta versão → aberto com `avatarId: null` e `modifierBreakdown` preenchido.
 
 
@@ -4558,3 +4567,5 @@ Conteúdo `fixture` e configuração padrão. Os rótulos e números exatos das 
 | 1.32 | 2026-11-30 | BE | FEAT-24 `implementado (BE)` (SPEC-BACKEND T-122 a T-127): `POST /lab/ai-simulations` e as quatro chaves de `LabConfig` cobertos por e2e. Sem mudança de formato. Números esperados e medição de tempo entregues na validação integrada (T-125). |
 | 1.33 | 2026-11-30 | FE | FEAT-24 `validado` após a T-123 contra a API real (conteúdo `fixture`, MSW desligado; devlog FE 162). Sem mudança de formato. Tempo: 6 IAs × 100 × 300 em 34,1 s; o cliente não impõe timeout. |
 | 1.34 | 2026-12-01 | FE | FEAT-34 `proposto (FE)` (spec FE T-141): `GET /catalog/avatars` (`AvatarOption`), `avatarId` em `CreatePartyRequest` e `PartyMember`, motivo `unknownAvatar` em `PARTY_INVALID`, `PlayerState.modifierBreakdown` (`ModifierComponent`: rótulo, `add`/`multiply`, número); glossário §2.19. Sem código de erro novo. |
+| 1.35 | 2026-12-01 | BE | FEAT-34 `proposto (BE)`: rótulos e ordem das parcelas definidos (base, equipamentos, habilidades passivas, status, `Pico`, `Percentuais` numa parcela só); `add` com até 2 casas; galeria lida de `CONTENT_DIR/avatars.json`; `avatarId: null` → `notString`; cenários com valores exatos. |
+| 1.36 | 2026-12-01 | FE | FEAT-34 `acordado`: frontend aceita a v1.35 sem mudanças (rótulos, ordem e valores prontos do backend; o frontend só formata o sinal, inclusive `add` com decimais). T-142 liberada com MSW. |
