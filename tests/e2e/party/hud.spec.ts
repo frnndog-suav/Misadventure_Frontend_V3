@@ -143,3 +143,32 @@ test('REQ-144 — relógio da vez no cabeçalho, com e sem movimento reduzido', 
   ])
   await expect(belt).toHaveCSS('animation-name', 'none')
 })
+
+test('REQ-145 — avatar e nome na esteira abrem a ficha do membro', async ({
+  page,
+}) => {
+  await page.goto('/grupo/fixture.party-with-3-helpers-recovery')
+  const header = page.getByRole('banner')
+  const avatar = header.getByRole('button', { name: 'Ficha de Lia' })
+  await expect(avatar).toBeVisible()
+  // O avatar fica no canto superior esquerdo.
+  const box = await avatar.boundingBox()
+  expect(box!.x).toBeLessThan(40)
+  expect(box!.y).toBeLessThan(40)
+
+  await avatar.click()
+  const sheet = page.getByRole('dialog', { name: 'Lia' })
+  await expect(sheet.getByText(/^Classe: /).first()).toBeVisible()
+  await expect(sheet.getByText(/^Zona atual: /)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(sheet).toHaveCount(0)
+  await expect(avatar).toBeFocused()
+
+  const belt = header.getByRole('list', { name: 'Ordem dos jogadores' })
+  await belt.getByRole('button', { name: 'Ajudante 1' }).click()
+  await expect(
+    page.getByRole('dialog', { name: 'Ajudante 1' }).getByRole('region', {
+      name: 'Ajudante 1',
+    }),
+  ).toBeVisible()
+})

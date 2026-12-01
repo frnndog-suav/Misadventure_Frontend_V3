@@ -104,45 +104,5 @@ for (const viewport of [
       await expect(dialog).toHaveCount(0)
       await expect(zone).toBeFocused()
     })
-
-    test('REQ-130: inventário recolhido, abre à direita e passa à esquerda pelas Configurações', async ({
-      page,
-    }) => {
-      await page.goto('/grupo/party-com-equipamento')
-      const toggle = page.getByRole('button', {
-        name: 'Inventário',
-        exact: true,
-      })
-      await expect(
-        page.getByRole('heading', { name: /^Inventário \(/ }),
-      ).toHaveCount(0)
-      await toggle.click()
-      const panel = page.getByRole('complementary', {
-        name: 'Painel do inventário',
-      })
-      await expect(panel).toBeVisible()
-      const right = await panel.boundingBox()
-      expect(right!.x + right!.width).toBeGreaterThan(viewport.width - 4)
-      await expectNoOverflow(page)
-      await page.keyboard.press('Escape')
-      await expect(panel).toHaveCount(0)
-      await expect(toggle).toBeFocused()
-
-      await page.getByRole('button', { name: 'Menu' }).click()
-      await page.getByRole('button', { name: 'Configurações' }).click()
-      await page.getByRole('radio', { name: 'Inventário à esquerda' }).check()
-      await page
-        .getByRole('dialog', { name: 'Configurações' })
-        .getByRole('button', { name: 'Fechar' })
-        .click()
-      await page.reload()
-      await page
-        .getByRole('button', { name: 'Inventário', exact: true })
-        .click()
-      const left = await page
-        .getByRole('complementary', { name: 'Painel do inventário' })
-        .boundingBox()
-      expect(left!.x).toBeLessThan(4)
-    })
   })
 }

@@ -11,12 +11,29 @@ async function openHere(page: Page) {
   return here
 }
 
-/** O inventário começa recolhido (REQ-130): abre o painel lateral. */
+/** As seções dos membros ficam na ficha (REQ-145): abre a do jogador da vez pelo avatar. */
 async function openInventory(page: Page) {
-  const button = page.getByRole('button', { name: 'Inventário', exact: true })
-  if ((await button.getAttribute('aria-expanded')) !== 'true')
-    await button.click()
-  await expect(button).toHaveAttribute('aria-expanded', 'true')
+  const avatar = page.getByRole('button', { name: /^Ficha de / })
+  const name = (await avatar.getAttribute('aria-label'))!.slice(9)
+  await openSheet(page, name)
+}
+
+/** Abre a ficha do membro pelo avatar ou pelo nome na esteira (REQ-144, REQ-145). */
+async function openSheet(page: Page, name: string) {
+  const sheet = page.getByRole('dialog', { name, exact: true })
+  if (!(await sheet.isVisible())) {
+    const avatar = page.getByRole('button', { name: `Ficha de ${name}` })
+    if (await avatar.isVisible()) await avatar.click()
+    else
+      await page
+        .getByRole('list', { name: 'Ordem dos jogadores' })
+        .getByRole('button', { name, exact: true })
+        .first()
+        .click()
+  }
+  const section = sheet.getByRole('region', { name, exact: true })
+  await expect(section).toBeVisible()
+  return section
 }
 
 test('REQ-103 a REQ-105: abre com IA em primeiro e recupera o fim da vez sem enviar outra intenção', async ({
@@ -65,7 +82,8 @@ test('REQ-92 e REQ-143: conclusão no modal "Objetivo" e itens na seção do mem
   )
   await expect(completion.getByText('Chefe final:')).toHaveCount(0)
 
-  const lia = page.getByRole('region', { name: 'Lia' })
+  await page.keyboard.press('Escape')
+  const lia = await openSheet(page, 'Lia')
   await expect(
     lia.getByRole('list', { name: 'Itens de conclusão' }),
   ).toHaveText('3× Fragmento')
@@ -94,9 +112,7 @@ test('REQ-92: chefe sem fuga, membro sem itens e dimensão legada', async ({
   ).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(
-    page
-      .getByRole('region', { name: 'Lia' })
-      .getByText('Nenhum item de conclusão.'),
+    (await openSheet(page, 'Lia')).getByText('Nenhum item de conclusão.'),
   ).toBeVisible()
 })
 
@@ -288,8 +304,11 @@ for (const [scenario, action, result] of [
     )
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(
-      page.getByRole('list', { name: 'Itens de conclusão' }),
+      (await openSheet(page, 'Lia')).getByRole('list', {
+        name: 'Itens de conclusão',
+      }),
     ).toHaveText('3× Fragmento')
+    await page.keyboard.press('Escape')
     await openHere(page)
     await conclude.click()
     await expect(
@@ -343,10 +362,14 @@ test('REQ-93: recusa, resposta inválida e falha de rede preservam a partida', a
     await expect(conclude).toBeEnabled()
     // Nenhum modal: só o popover da zona continua aberto (REQ-139).
     await expect(page.locator('[aria-modal="true"]')).toHaveCount(0)
-    await expect(
-      page.getByRole('list', { name: 'Itens de conclusão' }),
-    ).toHaveText('3× Fragmento')
   }
+  // Os itens ficam na ficha (REQ-145), aberta depois de fechar o popover.
+  await page.keyboard.press('Escape')
+  await expect(
+    (await openSheet(page, 'Lia')).getByRole('list', {
+      name: 'Itens de conclusão',
+    }),
+  ).toHaveText('3× Fragmento')
 })
 
 test('REQ-95 e REQ-119: reabre o resumo persistido e volta ao início quando congela', async ({
@@ -440,7 +463,7 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
         .getByRole('list', { name: 'Ordem dos jogadores' })
         .getByRole('listitem'),
     ).toHaveText(['Lia', 'Lia', 'Lia'])
-    const lia = page.getByRole('region', { name: 'Lia' })
+    const lia = await openSheet(page, 'Lia')
     await expect(
       lia.getByText('Classe: Guerreiro (trava cumprida)'),
     ).toBeVisible()
@@ -463,7 +486,7 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
     page,
   }) => {
     await page.goto('/grupo/party-com-equipamento')
-    const lia = page.getByRole('region', { name: 'Lia' })
+    const lia = await openSheet(page, 'Lia')
     await expect(lia.getByText('Ouro 10 (bolsa para 300)')).toBeVisible()
     await expect(
       lia
@@ -522,7 +545,7 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
     page,
   }) => {
     await page.goto('/grupo/party-os-teimosos')
-    const lia = page.getByRole('region', { name: 'Lia' })
+    const lia = await openSheet(page, 'Lia')
     await openInventory(page)
     await expect(
       lia.getByRole('heading', { name: 'Inventário (0 de 10 slots)' }),
@@ -580,7 +603,12 @@ test.describe('REQ-35: Movimentar (MSW)', () => {
     await page.goto('/grupo/party-os-teimosos')
     const map = page.getByRole('region', { name: 'Mapa' })
     const status = page.getByRole('status')
-    const lia = page.getByRole('region', { name: 'Lia' })
+    /** A ficha (REQ-145) é modal: abre, confere a zona atual e fecha. */
+    const expectZone = async (title: string) => {
+      const lia = await openSheet(page, 'Lia')
+      await expect(lia.getByText(`Zona atual: ${title}`)).toBeVisible()
+      await page.keyboard.press('Escape')
+    }
     const zone = (title: string) =>
       map.getByRole('button', { name: new RegExp(`^${title}`) })
     await expect(status).toHaveText('')
@@ -595,7 +623,7 @@ test.describe('REQ-35: Movimentar (MSW)', () => {
       .getByRole('button', { name: 'Movimentar para Curva de Pedra' })
       .click()
     await expect(status).toHaveText('Você está em Curva de Pedra.')
-    await expect(lia.getByText('Zona atual: Curva de Pedra')).toBeVisible()
+    await expectZone('Curva de Pedra')
     await expect(zone('Curva de Pedra')).toContainText('Lia está aqui')
 
     await zone('Porto Cinzento').click()
@@ -603,7 +631,7 @@ test.describe('REQ-35: Movimentar (MSW)', () => {
       .getByRole('button', { name: 'Movimentar para Porto Cinzento' })
       .click()
     await expect(status).toHaveText('Você está em Porto Cinzento.')
-    await expect(lia.getByText('Zona atual: Porto Cinzento')).toBeVisible()
+    await expectZone('Porto Cinzento')
   })
 })
 
@@ -739,7 +767,7 @@ test.describe('REQ-45: Preparar (MSW)', () => {
   test('REQ-45: equipar, recusas por motivo e guardar', async ({ page }) => {
     await page.goto('/grupo/party-com-equipamento')
     await openInventory(page)
-    const lia = page.getByRole('region', { name: 'Lia' })
+    const lia = await openSheet(page, 'Lia')
     const status = page.getByRole('status')
     await expect(status).toHaveText('')
     await expect(lia.getByRole('button', { name: /^Equipar / })).toHaveText([
@@ -786,8 +814,7 @@ test.describe('REQ-50/REQ-51: cofre e Vasculhar (MSW)', () => {
     page,
   }) => {
     await page.goto('/grupo/party-os-teimosos')
-    await openHere(page)
-    const lia = page.getByRole('region', { name: 'Lia' })
+    const lia = await openSheet(page, 'Lia')
     await expect(
       lia.getByRole('heading', { name: 'Cofre (0 de 30 slots)' }),
     ).toBeVisible()
@@ -801,6 +828,8 @@ test.describe('REQ-50/REQ-51: cofre e Vasculhar (MSW)', () => {
       }),
     ).toBeVisible()
     await expect(lia.getByText('Nenhum deck guardado.')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await openHere(page)
     await expect(
       page.getByRole('button', { name: 'Ajustar deck' }),
     ).toBeVisible()
@@ -975,15 +1004,18 @@ test.describe('REQ-79: estado do equipamento e venda por cópia (MSW)', () => {
     page,
   }) => {
     await page.goto('/grupo/party-ferreiro')
-    await page.getByRole('button', { name: 'Guardar Espada Curta' }).click()
     await openInventory(page)
+    await page.getByRole('button', { name: 'Guardar Espada Curta' }).click()
     await expect(
       page.getByRole('list', { name: /^Inventário/ }).getByRole('listitem'),
     ).toContainText([
       '1× Projeto',
       '1× Espada Curta +3, Reparado ×1, encantamentos: Fio de Brasa',
     ])
-    await page.getByRole('button', { name: 'Fechar inventário' }).click()
+    await page
+      .getByRole('dialog', { name: 'Lia' })
+      .getByRole('button', { name: 'Fechar' })
+      .click()
     await openHere(page)
     await page.getByRole('button', { name: 'Ir ao Mercado' }).click()
     const market = page.getByRole('region', { name: 'Mercado' })

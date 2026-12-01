@@ -473,12 +473,6 @@ h1 {
   transform-origin: 50% 100%;
 }
 
-.table-toolbar {
-  display: flex;
-  justify-content: flex-end;
-  margin-block-start: var(--space-2);
-}
-
 .table-hand {
   position: sticky;
   inset-block-end: 0;
@@ -541,25 +535,6 @@ h1 {
   overflow: visible;
   transform: translateY(-1rem) scale(1.35);
   transform-origin: 50% 100%;
-}
-
-.inventory-drawer {
-  position: fixed;
-  inset-block: 0;
-  z-index: 20;
-  inline-size: min(26rem, 90vw);
-  padding: var(--space-4);
-  overflow: auto;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
-
-.inventory-drawer[data-side='right'] {
-  inset-inline-end: 0;
-}
-
-.inventory-drawer[data-side='left'] {
-  inset-inline-start: 0;
 }
 
 .settings-dialog {
@@ -734,6 +709,29 @@ h1 {
 .hud-clock__belt li {
   color: var(--color-text-muted);
   white-space: nowrap;
+}
+
+/* Nome na esteira abre a ficha (REQ-144, REQ-145): parece texto, não botão. */
+.hud-clock__belt button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Avatar do jogador da vez (REQ-145): glifo da classe até chegarem os ícones. */
+.hud-avatar {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-raised, var(--color-surface));
+  color: var(--color-accent);
+  font-weight: bold;
 }
 
 .hud-clock__belt li[aria-current='true'] {

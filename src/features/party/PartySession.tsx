@@ -52,7 +52,6 @@ import { Modal } from '../../ui/overlays/Modal'
 import { Tooltip } from '../../ui/overlays/Tooltip'
 import { PartyMap } from './PartyMap'
 import { SettingsButton } from '../settings/SettingsDialog'
-import { useInventorySide, type InventorySide } from '../settings/preferences'
 import { TradeDecision, TradeOffer, type NegotiateAction } from './TradeOffer'
 import { HelperPresentation } from './HelperPresentation'
 import { EffectsPanel, type ActivateEffect } from './EffectsPanel'
@@ -305,7 +304,6 @@ function MemberState({
   prepare,
   rewardPending,
   quests,
-  inventory,
   hand,
 }: {
   member: PartyMember
@@ -314,8 +312,6 @@ function MemberState({
   prepare: PrepareControls | null
   rewardPending: boolean
   quests: ReactNode
-  /** Painel lateral recolhível do inventário (REQ-130); `null` mantém a lista no lugar. */
-  inventory: { side: InventorySide; open: boolean; onClose: () => void } | null
   /** Mostra a mão aqui; a do host fica na borda inferior da mesa (REQ-128). */
   hand: boolean
 }) {
@@ -507,23 +503,7 @@ function MemberState({
           )
         })}
       </ul>
-      {inventory === null ? (
-        inventoryBlock
-      ) : inventory.open ? (
-        <aside
-          className="inventory-drawer"
-          data-side={inventory.side}
-          aria-label="Painel do inventário"
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') inventory.onClose()
-          }}
-        >
-          <button type="button" autoFocus onClick={inventory.onClose}>
-            Fechar inventário
-          </button>
-          {inventoryBlock}
-        </aside>
-      ) : null}
+      {inventoryBlock}
       {player.mount === null ? (
         <p>Sem montaria.</p>
       ) : (
@@ -1717,6 +1697,13 @@ function UseVault({
   )
 }
 
+/** Inicial do nome da classe primária, no lugar do ícone (REQ-145). */
+function classGlyph(member: PartyMember, classes: ClassDefinition[]): string {
+  const primary = member.player.playerClasses[0]?.playerClass
+  const name = classes.find((c) => c.playerClass === primary)?.name
+  return name?.charAt(0).toUpperCase() ?? '?'
+}
+
 /**
  * Relógio da vez no cabeçalho (REQ-144): região "A vez" (REQ-36) com a esteira
  * anterior/atual/próximo em `turnOrder` (circular) e "Encerrar a vez" (REQ-37,
@@ -1725,9 +1712,12 @@ function UseVault({
 function TurnClock({
   party,
   onEndTurn,
+  onOpenSheet,
   pending,
 }: {
   party: Party
+  /** Abre a ficha do membro clicado na esteira (REQ-144, REQ-145). */
+  onOpenSheet: (memberId: string) => void
   onEndTurn: () => void
   pending: boolean
 }) {
@@ -1767,11 +1757,13 @@ function TurnClock({
         >
           {belt.map((id, i) => (
             <li key={i} aria-current={i === 1 || undefined}>
-              {hasHelpers && i === 1 ? (
-                <strong>{names.get(id)}</strong>
-              ) : (
-                names.get(id)
-              )}
+              <button type="button" onClick={() => onOpenSheet(id)}>
+                {hasHelpers && i === 1 ? (
+                  <strong>{names.get(id)}</strong>
+                ) : (
+                  names.get(id)
+                )}
+              </button>
             </li>
           ))}
         </ul>
@@ -2081,8 +2073,8 @@ function PreparedMatch({
   quests,
   tradeControl,
   tradeEditor,
-  inventoryOpen,
-  setInventoryOpen,
+  sheetMemberId,
+  onCloseSheet,
   combatStage,
   drawerStart,
   drawerEnd,
@@ -2092,9 +2084,9 @@ function PreparedMatch({
   /** Conteúdo da gaveta provisória antes e depois do da mesa (D-77 item 14). */
   drawerStart: ReactNode
   drawerEnd: ReactNode
-  /** Fica na tela da sessão para não fechar quando a mesa remonta (REQ-130). */
-  inventoryOpen: boolean
-  setInventoryOpen: (open: boolean) => void
+  /** Membro com a ficha aberta (REQ-145); fica na tela da sessão para não fechar quando a mesa remonta. */
+  sheetMemberId: string | null
+  onCloseSheet: () => void
   party: Party
   classes: ClassDefinition[]
   cards: Cards
@@ -2140,64 +2132,41 @@ function PreparedMatch({
   moving: boolean
 }) {
   const host = party.members.find((m) => m.isHost)
-  const inventorySide = useInventorySide()
-  const drawer = party.combat
-    ? null
-    : {
-        side: inventorySide,
-        open: inventoryOpen,
-        onClose: () => {
-          setInventoryOpen(false)
-          document.getElementById('inventory-toggle')?.focus()
-        },
-      }
+  const sheetMember = party.members.find(({ id }) => id === sheetMemberId)
+  const sheet = sheetMember && (
+    <Modal open title={sheetMember.characterName} onClose={onCloseSheet}>
+      <MemberState
+        key={sheetMember.id}
+        member={sheetMember}
+        classes={classes}
+        cards={cards}
+        quests={sheetMember.isHost ? quests : null}
+        hand={!sheetMember.isHost}
+        rewardPending={party.pendingRewards.some(
+          ({ memberId }) => memberId === sheetMember.id,
+        )}
+        prepare={
+          !party.combat &&
+          sheetMember.isHost &&
+          sheetMember.player.availableActions.includes('prepare')
+            ? {
+                ...(party.randomEventEncounter === null && {
+                  onEquip,
+                  onUnequip,
+                  onOpenBooster,
+                }),
+                onTransfer,
+                onActivate,
+                pending: moving,
+              }
+            : null
+        }
+      />
+    </Modal>
+  )
   const drawerContent = (
     <>
       {drawerStart}
-      {drawer && host && (
-        <div className="table-toolbar">
-          <button
-            type="button"
-            id="inventory-toggle"
-            aria-expanded={inventoryOpen}
-            onClick={() => setInventoryOpen(!inventoryOpen)}
-          >
-            Inventário
-          </button>
-        </div>
-      )}
-      <div className="campaign-panel campaign-character">
-        {party.members.map((member) => (
-          <MemberState
-            key={member.id}
-            member={member}
-            classes={classes}
-            cards={cards}
-            quests={member.isHost ? quests : null}
-            inventory={member.isHost ? drawer : null}
-            hand={!member.isHost}
-            rewardPending={party.pendingRewards.some(
-              ({ memberId }) => memberId === member.id,
-            )}
-            prepare={
-              !party.combat &&
-              member.isHost &&
-              member.player.availableActions.includes('prepare')
-                ? {
-                    ...(party.randomEventEncounter === null && {
-                      onEquip,
-                      onUnequip,
-                      onOpenBooster,
-                    }),
-                    onTransfer,
-                    onActivate,
-                    pending: moving,
-                  }
-                : null
-            }
-          />
-        ))}
-      </div>
       {drawerEnd}
     </>
   )
@@ -2322,6 +2291,7 @@ function PreparedMatch({
         </section>
       </div>
       {host && <MemberHand member={host} cards={cards} />}
+      {sheet}
     </>
   )
 }
@@ -2420,7 +2390,7 @@ export function PartySession() {
 
 function PartySessionView({ partyId }: { partyId: string }) {
   const navigate = useNavigate()
-  const [inventoryOpen, setInventoryOpen] = useState(false)
+  const [sheetMemberId, setSheetMemberId] = useState<string | null>(null)
   const [hudModal, setHudModal] = useState<'menu' | 'objective' | null>(null)
   const storageScope = `${import.meta.env.VITE_API_URL ?? ''}:${partyId}`
   const storageKey = `party-action:${storageScope}`
@@ -3140,13 +3110,28 @@ function PartySessionView({ partyId }: { partyId: string }) {
   )
 
   if (!party) return <main className="campaign campaign--session">{tail}</main>
+  const current = party.members.find(({ id }) => id === party.turn.memberId)
 
   return (
     <div className="hud">
       <header className="hud-header">
+        {current && (
+          <button
+            type="button"
+            className="hud-avatar"
+            aria-label={`Ficha de ${current.characterName}`}
+            onClick={() => setSheetMemberId(current.id)}
+          >
+            {/* Glifo da classe primária até o autor entregar os ícones (REQ-145, D-77 item 17). */}
+            <span aria-hidden="true">
+              {classGlyph(current, classes.data ?? [])}
+            </span>
+          </button>
+        )}
         <h1>{party.name}</h1>
         <TurnClock
           party={party}
+          onOpenSheet={setSheetMemberId}
           onEndTurn={() => sendAction({ type: 'endTurn' })}
           pending={actionsBlocked}
         />
@@ -3314,8 +3299,8 @@ function PartySessionView({ partyId }: { partyId: string }) {
               )}
             </>
           }
-          inventoryOpen={inventoryOpen}
-          setInventoryOpen={setInventoryOpen}
+          sheetMemberId={sheetMemberId}
+          onCloseSheet={() => setSheetMemberId(null)}
           party={party}
           classes={classes.data ?? []}
           cards={cards.cards}

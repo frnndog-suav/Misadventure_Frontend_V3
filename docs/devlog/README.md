@@ -211,3 +211,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 172 | T-133 | [Estrutura do HUD e faixa de status](172-t-133-estrutura-do-hud.md) | aguardando revisão |
 | 173 | T-134 | [Menu e Objetivo](173-t-134-menu-e-objetivo.md) | aguardando revisão |
 | 174 | T-135 | [Relógio da vez](174-t-135-relogio-da-vez.md) | aguardando revisão |
+| 175 | T-136 | [Ficha do jogador](175-t-136-ficha-do-jogador.md) | aguardando revisão |

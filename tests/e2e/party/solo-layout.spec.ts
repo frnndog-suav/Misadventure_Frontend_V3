@@ -81,19 +81,18 @@ for (const viewport of [
       await page.keyboard.press('Enter')
       await expect(page.getByText('Rodada 1')).toBeVisible()
 
+      // REQ-145: a seção do membro fica na ficha, aberta pelo avatar.
       const character = page.getByRole('region', { name: 'Lia', exact: true })
-      const inventory = page.getByRole('button', {
-        name: 'Inventário',
-        exact: true,
-      })
-      await tabTo(page, inventory)
+      const avatar = page.getByRole('button', { name: 'Ficha de Lia' })
+      await tabTo(page, avatar)
       await page.keyboard.press('Enter')
       await expect(
         character.getByRole('heading', { name: /^Inventário \(/ }),
       ).toBeVisible()
       await expectNoOverflow(page)
-      await page.keyboard.press('Enter')
-      await expect(inventory).toHaveAttribute('aria-expanded', 'false')
+      await page.keyboard.press('Escape')
+      await expect(character).toHaveCount(0)
+      await expect(avatar).toBeFocused()
 
       const map = page.getByRole('region', { name: 'Mapa' })
       const destination = map.getByRole('button', { name: /Curva de Pedra/ })

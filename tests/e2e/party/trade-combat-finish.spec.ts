@@ -30,8 +30,10 @@ for (const size of sizes) {
   }) => {
     await page.setViewportSize(size)
     await page.goto('/grupo/fixture.trade-capacity')
-    await openHere(page)
+    const here = await openHere(page)
     await page.getByRole('button', { name: 'Negociar' }).click()
+    // O popover da zona continua aberto e pode cobrir o editor (REQ-139).
+    await here.getByRole('button', { name: 'Fechar' }).click()
     await page.getByLabel('Destinatário').selectOption({ index: 1 })
     const offered = page.getByRole('group', { name: 'Você oferece' })
     const requested = page.getByRole('group', { name: 'Você pede' })

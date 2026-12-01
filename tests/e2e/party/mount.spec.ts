@@ -15,6 +15,8 @@ test('REQ-84: a seção do membro mostra a montaria com o inventário extra e a 
   page,
 }) => {
   await page.goto('/grupo/party-montaria')
+  // REQ-145: a seção do membro fica na ficha.
+  await page.getByRole('button', { name: /^Ficha de / }).click()
   await expect(
     page.getByRole('heading', { name: 'Montaria: Pônei de Guerra' }),
   ).toBeVisible()
@@ -30,6 +32,8 @@ test('REQ-85: "Levar" da pasta envia transferMount e mostra o status devolvido',
   page,
 }) => {
   await page.goto('/grupo/party-montaria')
+  // REQ-145: a seção do membro fica na ficha.
+  await page.getByRole('button', { name: /^Ficha de / }).click()
   const folder = page.getByRole('list', {
     name: 'Pasta de TCG (capacidade 30)',
   })
@@ -60,6 +64,8 @@ test('REQ-85: quantidade inválida não envia nada; recusa do backend mostra a m
   page,
 }) => {
   await page.goto('/grupo/party-montaria')
+  // REQ-145: a seção do membro fica na ficha.
+  await page.getByRole('button', { name: /^Ficha de / }).click()
   const folder = page.getByRole('list', {
     name: 'Pasta de TCG (capacidade 30)',
   })
@@ -166,6 +172,8 @@ test('REQ-89: efeito e habilidade da montaria no Preparar', async ({
   page,
 }) => {
   await page.goto('/grupo/party-montaria')
+  // REQ-145: a seção do membro fica na ficha.
+  await page.getByRole('button', { name: /^Ficha de / }).click()
   const effects = page.getByRole('region', { name: 'Ativar efeitos' })
   await expect(effects).toContainText('Montaria · Pônei de Guerra')
   await expect(
@@ -173,6 +181,7 @@ test('REQ-89: efeito e habilidade da montaria no Preparar', async ({
       name: 'Ativar Pônei de Guerra — efeito 1',
     }),
   ).toBeVisible()
+  await page.keyboard.press('Escape')
   const request = page.waitForRequest((request) =>
     request.url().endsWith('/actions'),
   )

@@ -166,6 +166,7 @@ it.each([
         ],
       },
     })
+    fireEvent.click(screen.getByRole('button', { name: 'Ficha de Lia' }))
     expect(
       within(screen.getByRole('region', { name: 'Lia' })).getByText(
         `Ouro ${balance} (bolsa para 10)`,

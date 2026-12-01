@@ -4,6 +4,8 @@ test('REQ-54: ativa efeito com zero pontos e exibe o status devolvido', async ({
   page,
 }) => {
   await page.goto('/grupo/party-com-efeitos')
+  // REQ-145: a seção do membro fica na ficha.
+  await page.getByRole('button', { name: /^Ficha de / }).click()
   await expect(page.getByRole('region', { name: 'A vez' })).toContainText(
     '0 pontos de ação',
   )
