@@ -35,6 +35,11 @@ import {
 import { helperPresentation } from '../../mocks/helperPresentationFixtures'
 import { resetGroupCombatScenarios } from '../../mocks/groupCombatFixtures'
 import { handlers } from '../../mocks/handlers'
+
+// Só o avatar A tem imagem (as artes vêm do autor; T-142).
+vi.mock('../../ui/avatarArt', () => ({
+  avatarArt: (id: string) => (id === 'test-avatar-a' ? '/avatar-a.webp' : null),
+}))
 import { nextDimensionFixture } from '../../mocks/dimensionCompletionFixtures'
 import {
   marketRefusalFixture,
@@ -5974,5 +5979,98 @@ describe('T-133 — estrutura do HUD e faixa de status', () => {
     expect(
       screen.getByRole('dialog', { name: 'Detalhe: Escudo de Carvalho' }),
     ).toBeInTheDocument()
+  })
+})
+
+describe('T-142 — composição e avatar', () => {
+  it('REQ-151: o popover do modificador mostra cada parcela recebida, na ordem, e "Valor final: {n}"', async () => {
+    const [lia] = partyCreatedFixture.members
+    server.use(
+      http.post('*/parties/:partyId/session', () =>
+        HttpResponse.json({
+          ...partyCreatedFixture,
+          status: 'inSession',
+          members: [
+            {
+              ...lia,
+              player: {
+                ...lia!.player,
+                effectiveModifiers: {
+                  ...lia!.player.effectiveModifiers,
+                  attack: 9,
+                },
+                modifierBreakdown: {
+                  ...lia!.player.modifierBreakdown,
+                  attack: [
+                    { label: 'Base da classe', operation: 'add', amount: 6 },
+                    {
+                      label: 'Lâmina do Crepúsculo',
+                      operation: 'add',
+                      amount: 3.15,
+                    },
+                    { label: 'Maldição', operation: 'add', amount: -2 },
+                    { label: 'Pico', operation: 'multiply', amount: 1.1 },
+                  ],
+                },
+              },
+            },
+          ],
+        }),
+      ),
+    )
+    renderParty()
+    const rail = await screen.findByRole('complementary', {
+      name: 'Modificadores do host',
+    })
+    fireEvent.focus(within(rail).getByRole('img', { name: 'Ataque: 9' }))
+    const tip = screen.getByRole('tooltip')
+    expect(
+      within(tip)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual([
+      'Base da classe +6',
+      'Lâmina do Crepúsculo +3,15',
+      'Maldição −2',
+      'Pico ×1,10',
+    ])
+    expect(tip).toHaveTextContent('Valor final: 9')
+  })
+
+  function sessionWithAvatar(avatarId: string | null) {
+    const [lia] = partyCreatedFixture.members
+    server.use(
+      http.post('*/parties/:partyId/session', () =>
+        HttpResponse.json({
+          ...partyCreatedFixture,
+          status: 'inSession',
+          members: [{ ...lia, avatarId }],
+        }),
+      ),
+    )
+  }
+
+  it('REQ-152: membro com avatar → o cabeçalho e a ficha mostram a imagem', async () => {
+    sessionWithAvatar('test-avatar-a')
+    renderParty()
+    const avatar = await screen.findByRole('button', { name: 'Ficha de Lia' })
+    await waitFor(() =>
+      expect(avatar.querySelector('img')).toHaveAttribute(
+        'src',
+        '/avatar-a.webp',
+      ),
+    )
+    expect(avatar).not.toHaveTextContent('G')
+    fireEvent.click(avatar)
+    const dialog = screen.getByRole('dialog', { name: 'Lia' })
+    expect(dialog.querySelector('img[src="/avatar-a.webp"]')).not.toBeNull()
+  })
+
+  it('REQ-152: avatar sem imagem entregue → o glifo da classe (REQ-145)', async () => {
+    sessionWithAvatar('test-avatar-b')
+    renderParty()
+    const avatar = await screen.findByRole('button', { name: 'Ficha de Lia' })
+    await waitFor(() => expect(avatar).toHaveTextContent('G'))
+    expect(avatar.querySelector('img')).toBeNull()
   })
 })

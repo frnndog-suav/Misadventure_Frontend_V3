@@ -39,11 +39,19 @@ export function directRoutes(moveTargets: string[]) {
   return moveTargets.map((zoneId) => ({ zoneId, direct: true, via: [] }))
 }
 
+const base = (amount: number) => ({
+  label: 'Base da classe',
+  operation: 'add' as const,
+  amount,
+})
+const peak = { label: 'Pico', operation: 'multiply' as const, amount: 1.1 }
+
 const member: Party['members'][number] = {
   id: 'member-lia',
   characterName: 'Lia',
   kind: 'human',
   isHost: true,
+  avatarId: null,
   player: {
     completionItems: [],
     questBoard: [],
@@ -130,6 +138,16 @@ const member: Party['members'][number] = {
       celerity: 8,
       piercing: 0,
       reflection: 0,
+    },
+    // FEAT-34 (CONTRATO v1.36, cenário do grupo recém-criado): parcelas prontas do backend.
+    modifierBreakdown: {
+      attack: [base(6), peak],
+      defense: [base(5), peak],
+      accuracy: [base(45), peak],
+      evasion: [base(15), peak],
+      celerity: [base(8), peak],
+      piercing: [base(0), peak],
+      reflection: [base(0), peak],
     },
     // FEAT-32 (CONTRATO v0.46): cofre vazio e capacidades do laboratório.
     vault: { slots: [], decks: [], gold: 0 },
@@ -691,6 +709,21 @@ export const partyClassRequiredFixture: PartyInvalidEnvelope = {
 }
 
 /** 400 de POST /parties com `playerClass: "mage"` (sem classe publicada). */
+/** FEAT-34: 400 de POST /parties com avatarId fora da galeria. */
+export const partyUnknownAvatarFixture: PartyInvalidEnvelope = {
+  error: {
+    code: 'PARTY_INVALID',
+    message: 'Dados do grupo inválidos.',
+    details: { fields: [{ field: 'avatarId', reason: 'unknownAvatar' }] },
+  },
+}
+
+/** FEAT-34: GET /catalog/avatars (conteúdo de teste e MSW). */
+export const avatarsFixture = [
+  { id: 'test-avatar-a', name: 'Avatar A' },
+  { id: 'test-avatar-b', name: 'Avatar B' },
+]
+
 export const partyUnknownClassFixture: PartyInvalidEnvelope = {
   error: {
     code: 'PARTY_INVALID',

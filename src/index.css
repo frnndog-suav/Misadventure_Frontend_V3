@@ -116,7 +116,8 @@ h1 {
 }
 
 .campaign-fields,
-.campaign-class-options {
+.campaign-class-options,
+.campaign-avatar-options {
   display: grid;
   gap: var(--space-3);
 }
@@ -126,14 +127,16 @@ h1 {
   margin: 0;
 }
 
-.campaign-class-options label {
+.campaign-class-options label,
+.campaign-avatar-options label {
   display: block;
   padding: var(--space-2);
   border: 1px solid var(--color-border);
   cursor: pointer;
 }
 
-.campaign-class-options label:has(input:checked) {
+.campaign-class-options label:has(input:checked),
+.campaign-avatar-options label:has(input:checked) {
   border-color: var(--color-accent);
 }
 
@@ -758,6 +761,20 @@ h1 {
   background: var(--color-surface-raised, var(--color-surface));
   color: var(--color-accent);
   font-weight: bold;
+}
+
+/* Imagem do avatar escolhido (REQ-152). */
+.hud-avatar img,
+.hud-sheet__avatar {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.hud-sheet__avatar {
+  inline-size: 4rem;
+  block-size: 4rem;
 }
 
 .hud-clock__belt li[aria-current='true'] {

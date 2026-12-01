@@ -568,6 +568,16 @@ describe('REQ-30: Party preparado (dimension, turnOrder, player)', () => {
         piercing: 0,
         reflection: 0,
       },
+      // FEAT-34 (CONTRATO v1.36): base dos modificadores e Pico, prontos do backend.
+      modifierBreakdown: Object.fromEntries(
+        Object.entries(player.modifiers).map(([m, amount]) => [
+          m,
+          [
+            { label: 'Base da classe', operation: 'add', amount },
+            { label: 'Pico', operation: 'multiply', amount: 1.1 },
+          ],
+        ]),
+      ),
       // FEAT-32 (CONTRATO v0.46, cenário de criação)
       vault: { slots: [], decks: [], gold: 0 },
       vaultCapacity: 30,

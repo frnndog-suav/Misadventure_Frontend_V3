@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.41 · **Data:** 2026-12-01
+> **Versão da spec:** 1.42 · **Data:** 2026-12-01
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1135,7 +1135,7 @@ Alinha o REQ-147. **Dado** a composição de cada modificador recebida do backen
 
 #### REQ-152 — Avatar escolhido numa galeria *(depende do contrato)*
 
-Alinha o REQ-15 e o REQ-145. **Dado** "Novo jogo", **então** há o grupo "Avatar" com as imagens da galeria recebida (cada uma um botão de opção com nome acessível); a escolha vai no pedido de criação. **Dado** um membro com avatar, **então** a ficha e o cabeçalho mostram a imagem; sem imagem, o ícone da classe (REQ-145).
+Alinha o REQ-15 e o REQ-145. **Dado** "Novo jogo", **então** há o grupo "Avatar" com as imagens da galeria recebida (cada uma um botão de opção com nome acessível); a escolha vai no pedido de criação; sem escolha, o pedido vai sem `avatarId`; galeria vazia, sem o grupo. **Quando** o backend recusa com `unknownAvatar`, **então** o grupo mostra "Este avatar não está mais disponível.". **Dado** um membro com avatar, **então** a ficha e o cabeçalho mostram a imagem; sem imagem, o ícone da classe (REQ-145).
 
 #### REQ-153 — Editor de conteúdo no laboratório
 
@@ -1522,7 +1522,7 @@ A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. 
 - [x] **T-139 — Cofre em modal** (REQ-149). E2E em `party`.
 - [x] **T-140 — Tooltip das ações** (REQ-150). Textos aprovados pelo autor no catálogo de termos. E2E em `party`.
 - [x] **T-141 — Contrato da composição e do avatar** (REQ-151, REQ-152). `/contrato`; Aviso de backend.
-- [ ] **T-142 — Composição e avatar com MSW** (REQ-151, REQ-152). Cliente, fixtures e telas; e2e em `party`.
+- [x] **T-142 — Composição e avatar com MSW** (REQ-151, REQ-152). Cliente, fixtures e telas; e2e em `party`.
 - [ ] **T-143 — Validar o HUD com API real** (REQ-137 a REQ-152). MSW desligado; percurso de exploração, evento, combate, mercado e cofre.
 
 ### Editor de conteúdo no laboratório (visual)
@@ -1675,6 +1675,7 @@ A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. 
 | 1.39 | 2026-12-01 | T-139 concluída: o conteúdo do cofre sai da ficha e, com a seção "Usar cofre", vai para o modal "Cofre" (REQ-149). D-77 item 20. Contrato sem mudança (v1.33). |
 | 1.40 | 2026-12-01 | T-140 concluída: tooltip com a descrição do catálogo nas ações do popover da zona e em "Encerrar a vez" (REQ-150); Esc com tooltip aberto fecha só ele. D-77 item 21. Contrato sem mudança (v1.33). |
 | 1.41 | 2026-12-01 | T-141 concluída: FEAT-34 proposta no contrato (v1.34, `proposto (FE)`): `modifierBreakdown` com parcelas rótulo + `add`/`multiply` + número (REQ-151) e `GET /catalog/avatars` + `avatarId` (REQ-152), escolhas do autor. ROADMAP v1.25. T-142 aguarda "acordado". |
+| 1.42 | 2026-12-01 | T-142 concluída com MSW: popover dos modificadores com as parcelas recebidas (REQ-151) e galeria "Avatar" em "Novo jogo", imagem no cabeçalho e na ficha (REQ-152). REQ-152 ganha o texto de `unknownAvatar` e as bordas (sem escolha, galeria vazia). Imagens em `src/assets/avatars/{id}.webp` (do autor); sem arquivo, glifo da classe. FEAT-34 FE aguardando o backend. |
 | 1.38 | 2026-12-01 | T-138 concluída: modificadores à esquerda e equipamentos à direita do HUD, com popover de hover/foco e detalhe por clique direito (REQ-147, REQ-148). D-77 item 19. Tooltip aceita conteúdo. Contrato sem mudança (v1.33). |
 | 1.37 | 2026-12-01 | T-137 concluída: botões "Inventário" e "Pasta TCG" abaixo do cabeçalho abrem modais (REQ-146); os blocos saem da ficha do host; a pasta extra da montaria passa para depois da pasta de TCG (REQ-84). "Configurações" sai do menu inicial e do "Menu" (REQ-143, D-71 revogada). D-77 item 18. Contrato sem mudança (v1.33). |
 | 1.36 | 2026-12-01 | T-145 concluída (antes da T-137, a pedido do autor): arte da carta pelo id no `CardFrame`, moldura pendente sem arquivo (REQ-154). D-78 completada. Contrato sem mudança (v1.33). |

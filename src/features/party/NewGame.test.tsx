@@ -170,7 +170,7 @@ describe('REQ-29: escolha da classe', () => {
     const warrior = screen.getByRole('radio', {
       name: 'Guerreiro (Força, Resistência)',
     })
-    const radios = screen.getAllByRole('radio')
+    const radios = within(classGroup()).getAllByRole('radio')
     expect(radios).toEqual([rogue, warrior])
     expect(rogue).not.toBeChecked()
     expect(warrior).not.toBeChecked()
@@ -191,7 +191,7 @@ describe('REQ-29: escolha da classe', () => {
     expect(
       await screen.findByText('Nenhuma classe publicada.'),
     ).toBeInTheDocument()
-    expect(screen.queryAllByRole('radio')).toHaveLength(0)
+    expect(within(classGroup()).queryAllByRole('radio')).toHaveLength(0)
   })
 
   it('REQ-29: classe escolhida mostra "Modificadores base" e "Deck pré-pronto"', async () => {
@@ -553,4 +553,74 @@ it('REQ-131: os limites de ajudantes ficam na descrição do campo', async () =>
   })
   await waitFor(() => expect(helpers).toBeEnabled())
   expect(helpers).toHaveAccessibleDescription('De 0 a 5 ajudantes de IA.')
+})
+
+describe('T-142 — avatar na criação', () => {
+  const avatarGroup = () => screen.getByRole('radiogroup', { name: 'Avatar' })
+
+  it('REQ-152: o grupo "Avatar" lista a galeria recebida, cada uma um botão de opção', async () => {
+    renderNewGame()
+    await waitFor(() =>
+      expect(
+        within(avatarGroup())
+          .getAllByRole('radio')
+          .map(
+            (r) =>
+              r.getAttribute('aria-label') ?? r.closest('label')?.textContent,
+          ),
+      ).toEqual(['Avatar A', 'Avatar B']),
+    )
+  })
+
+  it('REQ-152: a escolha vai no pedido de criação; sem escolha, o pedido não leva avatarId', async () => {
+    const bodies: unknown[] = []
+    server.use(
+      http.post('*/parties', async ({ request }) => {
+        bodies.push(await request.json())
+        // Recusa para a tela continuar aberta entre os dois envios.
+        return invalid([{ field: 'name', reason: 'blank' }])
+      }),
+    )
+    renderNewGame()
+    fill('Os Teimosos', 'Lia')
+    fireEvent.click(
+      await within(classGroup()).findByRole('radio', { name: /Guerreiro/ }),
+    )
+    await submitParty()
+    await waitFor(() => expect(bodies).toHaveLength(1))
+    expect(bodies[0]).not.toHaveProperty('avatarId')
+    fireEvent.click(
+      await within(
+        await screen.findByRole('radiogroup', { name: 'Avatar' }),
+      ).findByRole('radio', { name: 'Avatar B' }),
+    )
+    await submitParty()
+    await waitFor(() => expect(bodies).toHaveLength(2))
+    expect(bodies[1]).toMatchObject({ avatarId: 'test-avatar-b' })
+  })
+
+  it('REQ-152: unknownAvatar mostra "Este avatar não está mais disponível."', async () => {
+    server.use(
+      http.post('*/parties', () =>
+        invalid([{ field: 'avatarId', reason: 'unknownAvatar' }]),
+      ),
+    )
+    renderNewGame()
+    fill('Os Teimosos', 'Lia')
+    await screen.findByRole('radiogroup', { name: 'Avatar' })
+    fireEvent.click(
+      within(avatarGroup()).getByRole('radio', { name: 'Avatar A' }),
+    )
+    await submitParty()
+    expect(
+      await screen.findByText('Este avatar não está mais disponível.'),
+    ).toBeVisible()
+  })
+
+  it('REQ-152: galeria vazia → "Novo jogo" sem o grupo "Avatar"', async () => {
+    server.use(http.get('*/catalog/avatars', () => HttpResponse.json([])))
+    renderNewGame()
+    await within(classGroup()).findByRole('radio', { name: /Guerreiro/ })
+    expect(screen.queryByRole('radiogroup', { name: 'Avatar' })).toBeNull()
+  })
 })

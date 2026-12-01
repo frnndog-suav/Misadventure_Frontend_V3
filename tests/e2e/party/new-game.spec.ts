@@ -148,3 +148,23 @@ for (const viewport of [
     })
   })
 }
+
+test('REQ-152 — o avatar escolhido na galeria vai no pedido de criação', async ({
+  page,
+}) => {
+  await page.goto('/novo')
+  const gallery = page.getByRole('radiogroup', { name: 'Avatar' })
+  await expect(gallery.getByRole('radio')).toHaveCount(2)
+  await page.getByRole('textbox', { name: 'Nome do grupo' }).fill('Os Teimosos')
+  await page.getByRole('textbox', { name: 'Nome do personagem' }).fill('Lia')
+  await page.getByRole('radio', { name: /^Guerreiro/ }).check()
+  await gallery.getByRole('radio', { name: 'Avatar B' }).check()
+  const request = page.waitForRequest(
+    (r) => r.method() === 'POST' && /\/parties$/.test(r.url()),
+  )
+  await page.getByRole('button', { name: 'Criar grupo' }).click()
+  expect((await request).postDataJSON()).toMatchObject({
+    avatarId: 'test-avatar-b',
+  })
+  await expect(page).toHaveURL(/\/grupo\/party-os-teimosos$/)
+})

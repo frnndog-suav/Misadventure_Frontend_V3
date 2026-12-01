@@ -548,6 +548,20 @@ export function useCards(
   })
 }
 
+/** GET /catalog/avatars (FEAT-34): a imagem fica no frontend, pelo id. */
+export const avatarOptionSchema = z.object({ id: z.string(), name: z.string() })
+export type AvatarOption = z.infer<typeof avatarOptionSchema>
+
+/** Galeria de avatares, na ordem recebida (REQ-152). */
+export function useAvatars(): UseQueryResult<AvatarOption[], Error> {
+  return useQuery({
+    queryKey: ['catalog', 'avatars'],
+    queryFn: async () =>
+      z.array(avatarOptionSchema).parse(await getJson('/catalog/avatars')),
+    retry: false,
+  })
+}
+
 /** Classes publicadas, na ordem recebida (REQ-29). */
 export function useClasses(): UseQueryResult<ClassDefinition[], Error> {
   return useQuery({

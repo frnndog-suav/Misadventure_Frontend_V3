@@ -45,7 +45,7 @@ import {
   type CombatDecisionAction,
   type ResolveTriggeredEffectAction,
 } from './combat'
-import type { EquipmentSlot, PlayerClass } from './catalog'
+import type { EquipmentSlot, Modifier, PlayerClass } from './catalog'
 import { ApiError, requestJson } from './http'
 import { receiveSpaceSchema } from './vocabulary'
 import { activatableEffectSchema, playerStatusSchema } from './effects'
@@ -80,6 +80,8 @@ export interface CreatePartyRequest {
   characterName: string
   playerClass?: PlayerClass
   aiHelperCount?: number
+  /** FEAT-34: ausente = sem avatar (REQ-152). */
+  avatarId?: string
 }
 
 const nonNegativeInt = z.number().int().min(0)
@@ -210,6 +212,16 @@ export const knockoutResultSchema = z.object({
 })
 export type KnockoutResult = z.infer<typeof knockoutResultSchema>
 
+/** FEAT-34: uma parcela da composição de um modificador, pronta do backend (REQ-151). */
+export const modifierComponentSchema = z.object({
+  label: z.string(),
+  operation: z.enum(['add', 'multiply']),
+  amount: z.number(),
+})
+export type ModifierComponent = z.infer<typeof modifierComponentSchema>
+
+const modifierComponents = z.array(modifierComponentSchema).min(1)
+
 /** Estado do jogador na partida; tudo calculado pelo backend (§1.3). */
 export const playerStateSchema = z.object({
   completionItems: z
@@ -255,6 +267,16 @@ export const playerStateSchema = z.object({
   equipment: equipmentInUseSchema,
   purseCapacity: nonNegativeInt,
   effectiveModifiers: modifierValuesSchema,
+  /** FEAT-34: parcelas de cada modificador, na ordem do backend (REQ-151). */
+  modifierBreakdown: z.object({
+    attack: modifierComponents,
+    defense: modifierComponents,
+    accuracy: modifierComponents,
+    evasion: modifierComponents,
+    celerity: modifierComponents,
+    piercing: modifierComponents,
+    reflection: modifierComponents,
+  }) satisfies z.ZodType<Record<Modifier, ModifierComponent[]>>,
   statuses: z.array(playerStatusSchema),
   activatableEffects: z.array(activatableEffectSchema),
   /** Cofre, capacidades, alvos e resultado do Vasculhar, prontos (FEAT-32, D-59). */
@@ -289,6 +311,8 @@ export const partyMemberSchema = z.object({
   characterName: z.string(),
   kind: z.enum(['human', 'aiHelper']),
   isHost: z.boolean(),
+  /** FEAT-34: `null` sem avatar (REQ-152). */
+  avatarId: z.string().nullable(),
   player: playerStateSchema,
 })
 export type PartyMember = z.infer<typeof partyMemberSchema>
@@ -499,6 +523,7 @@ export const partyInvalidDetailsSchema = z.object({
           'name',
           'characterName',
           'playerClass',
+          'avatarId',
           'members',
           'aiHelperCount',
         ])
@@ -510,6 +535,7 @@ export const partyInvalidDetailsSchema = z.object({
         'blank',
         'tooLong',
         'unknownClass',
+        'unknownAvatar',
         'belowMinPlayers',
         'aboveMaxPlayers',
         'notInteger',

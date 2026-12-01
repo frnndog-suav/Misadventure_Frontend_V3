@@ -198,6 +198,8 @@ import {
   partyNoPointsFixture,
   partyNotFoundFixture,
   partyUnknownClassFixture,
+  partyUnknownAvatarFixture,
+  avatarsFixture,
   partyWithHelpersFixture,
 } from './partyFixtures'
 
@@ -259,6 +261,18 @@ async function createPartyScenario(request: Request): Promise<Response> {
         return HttpResponse.json(partyUnknownClassFixture, { status: 400 })
       }
     }
+  }
+  // FEAT-34: avatar fora da galeria → unknownAvatar; da galeria → volta no membro.
+  const avatarId = field(body, 'avatarId')
+  if (avatarId !== undefined) {
+    if (!avatarsFixture.some(({ id }) => id === avatarId)) {
+      return HttpResponse.json(partyUnknownAvatarFixture, { status: 400 })
+    }
+    const [human, ...rest] = partyCreatedFixture.members
+    return HttpResponse.json(
+      { ...partyCreatedFixture, members: [{ ...human, avatarId }, ...rest] },
+      { status: 201 },
+    )
   }
   const count = field(body, 'aiHelperCount')
   const { minPlayers, maxPlayers } = partyCreationOptions()
@@ -1664,6 +1678,7 @@ export const handlers: RequestHandler[] = [
     catalogCardScenario(String(params.cardId)),
   ),
   http.get('*/catalog/classes', () => HttpResponse.json(classesFixture)),
+  http.get('*/catalog/avatars', () => HttpResponse.json(avatarsFixture)),
   http.get('*/parties', () =>
     HttpResponse.json([...partiesFixture, ...completionPartySummaries]),
   ),

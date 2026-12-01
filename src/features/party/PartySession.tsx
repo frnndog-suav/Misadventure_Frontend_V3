@@ -79,6 +79,8 @@ import {
   TriggeredEffectPanel,
 } from './CombatPanel'
 import { CombatRecruitment } from './CombatRecruitment'
+import { formatComponent } from './modifierBreakdown'
+import { avatarArt } from '../../ui/avatarArt'
 
 type Cards = ReadonlyMap<string, Card>
 
@@ -1769,6 +1771,11 @@ function UseVault({
   )
 }
 
+/** Imagem do avatar do membro, ou `null` sem avatar ou sem arquivo do autor (REQ-152). */
+function memberAvatarArt(member: PartyMember): string | null {
+  return member.avatarId === null ? null : avatarArt(member.avatarId)
+}
+
 /** Inicial do nome da classe primária, no lugar do ícone (REQ-145). */
 function classGlyph(member: PartyMember, classes: ClassDefinition[]): string {
   const primary = member.player.playerClasses[0]?.playerClass
@@ -2243,6 +2250,13 @@ function PreparedMatch({
   const sheetMember = party.members.find(({ id }) => id === sheetMemberId)
   const sheet = sheetMember && (
     <Modal open title={sheetMember.characterName} onClose={onCloseSheet}>
+      {memberAvatarArt(sheetMember) !== null && (
+        <img
+          className="hud-sheet__avatar"
+          src={memberAvatarArt(sheetMember) ?? undefined}
+          alt=""
+        />
+      )}
       <MemberState
         key={sheetMember.id}
         member={sheetMember}
@@ -2416,7 +2430,7 @@ function PreparedMatch({
   )
 }
 
-/** Modificadores efetivos do host, fixos à esquerda (REQ-147). */
+/** Modificadores efetivos do host, fixos à esquerda (REQ-147, REQ-151). */
 function ModifiersRail({ player }: { player: PartyMember['player'] }) {
   return (
     <aside
@@ -2434,6 +2448,14 @@ function ModifiersRail({ player }: { player: PartyMember['player'] }) {
                   <>
                     <strong>{name}</strong>
                     <span className="hud-rail__text">{description}</span>
+                    {/* Parcelas como vieram do backend; o frontend não soma (REQ-151). */}
+                    <ul className="hud-rail__text">
+                      {player.modifierBreakdown[m].map((c, i) => (
+                        <li key={i}>
+                          {c.label} {formatComponent(c)}
+                        </li>
+                      ))}
+                    </ul>
                     <span className="hud-rail__text">Valor final: {value}</span>
                   </>
                 }
@@ -3380,10 +3402,14 @@ function PartySessionView({ partyId }: { partyId: string }) {
             aria-label={`Ficha de ${current.characterName}`}
             onClick={() => setSheetMemberId(current.id)}
           >
-            {/* Glifo da classe primária até o autor entregar os ícones (REQ-145, D-77 item 17). */}
-            <span aria-hidden="true">
-              {classGlyph(current, classes.data ?? [])}
-            </span>
+            {/* Avatar escolhido (REQ-152); sem imagem, o glifo da classe primária (REQ-145, D-77 item 17). */}
+            {memberAvatarArt(current) === null ? (
+              <span aria-hidden="true">
+                {classGlyph(current, classes.data ?? [])}
+              </span>
+            ) : (
+              <img src={memberAvatarArt(current) ?? undefined} alt="" />
+            )}
           </button>
         )}
         <h1>{party.name}</h1>

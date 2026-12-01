@@ -264,3 +264,19 @@ for (const viewport of [
     await expect(page.getByRole('tooltip')).toHaveCount(0)
   })
 }
+
+test('REQ-151 — o popover do modificador mostra as parcelas recebidas e o valor final', async ({
+  page,
+}) => {
+  await page.goto('/grupo/party-os-teimosos')
+  const left = page.getByRole('complementary', {
+    name: 'Modificadores do host',
+  })
+  await left.getByRole('img', { name: 'Ataque: 6' }).focus()
+  const tip = page.getByRole('tooltip')
+  await expect(tip.getByRole('listitem')).toHaveText([
+    'Base da classe +6',
+    'Pico ×1,10',
+  ])
+  await expect(tip).toContainText('Valor final: 6')
+})

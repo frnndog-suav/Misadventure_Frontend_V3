@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '../../api/http'
 import {
   modifierSchema,
+  useAvatars,
   useCatalogCard,
   useClasses,
   type Card,
@@ -17,6 +18,7 @@ import {
   type PartyInvalidDetails,
 } from '../../api/parties'
 import { Term } from '../../ui/Term'
+import { avatarArt } from '../../ui/avatarArt'
 
 type FieldError = PartyInvalidDetails['fields'][number]
 type Reason = FieldError['reason']
@@ -56,6 +58,11 @@ const classText: Partial<Record<Reason, string>> = {
   unknownClass: 'Esta classe não está mais disponível.',
 }
 
+/** Texto do grupo "Avatar" por `reason` (REQ-152). */
+const avatarText: Partial<Record<Reason, string>> = {
+  unknownAvatar: 'Este avatar não está mais disponível.',
+}
+
 const unavailableText = 'Servidor indisponível. Tente novamente.'
 
 interface Feedback {
@@ -63,6 +70,7 @@ interface Feedback {
   name?: string
   characterName?: string
   playerClass?: string
+  avatarId?: string
   aiHelperCount?: string
   problems?: string[]
 }
@@ -86,6 +94,8 @@ function feedbackFor(error: Error): Feedback {
       feedback[field] = fieldText[field][reason]
     } else if (field === 'playerClass' && reason in classText) {
       feedback.playerClass = classText[reason]
+    } else if (field === 'avatarId' && reason in avatarText) {
+      feedback.avatarId = avatarText[reason]
     } else if (field === 'aiHelperCount') {
       feedback.aiHelperCount = helperCountText[reason] ?? error.message
     } else if (reason === 'belowMinPlayers') {
@@ -138,15 +148,17 @@ function ClassDetails({ definition }: { definition: ClassDefinition }) {
   )
 }
 
-/** Tela "Novo jogo" (REQ-15, REQ-29, REQ-102). */
+/** Tela "Novo jogo" (REQ-15, REQ-29, REQ-102, REQ-152). */
 export function NewGame() {
   const create = useCreateParty()
   const classes = useClasses()
+  const avatars = useAvatars()
   const options = usePartyCreationOptions()
   const navigate = useNavigate()
   const [name, setName] = useState('')
   const [characterName, setCharacterName] = useState('')
   const [playerClass, setPlayerClass] = useState<PlayerClass | null>(null)
+  const [avatarId, setAvatarId] = useState<string | null>(null)
   const [selectedHelpers, setSelectedHelpers] = useState<number | null>(null)
   const minHelpers = (options.data?.minPlayers ?? 1) - 1
   const maxHelpers = (options.data?.maxPlayers ?? 1) - 1
@@ -164,9 +176,13 @@ export function NewGame() {
     if (!canSubmit) return
     setSelectedHelpers(aiHelperCount)
     create.mutate(
-      playerClass === null
-        ? { name, characterName, aiHelperCount }
-        : { name, characterName, playerClass, aiHelperCount },
+      {
+        name,
+        characterName,
+        ...(playerClass === null ? {} : { playerClass }),
+        aiHelperCount,
+        ...(avatarId === null ? {} : { avatarId }),
+      },
       {
         onSuccess: (party) =>
           navigate(`/grupo/${encodeURIComponent(party.id)}`),
@@ -263,6 +279,35 @@ export function NewGame() {
           {feedback.playerClass && (
             <p id="player-class-error">{feedback.playerClass}</p>
           )}
+
+          {avatars.data !== undefined && avatars.data.length > 0 && (
+            <div
+              role="radiogroup"
+              className="campaign-avatar-options"
+              aria-labelledby="avatar-label"
+              aria-describedby={feedback.avatarId ? 'avatar-error' : undefined}
+            >
+              <p id="avatar-label">Avatar</p>
+              {avatars.data.map((a) => {
+                const art = avatarArt(a.id)
+                return (
+                  <label key={a.id}>
+                    <input
+                      type="radio"
+                      name="avatar"
+                      value={a.id}
+                      checked={avatarId === a.id}
+                      onChange={() => setAvatarId(a.id)}
+                    />
+                    {/* Sem a imagem do autor, só o nome (REQ-152). */}
+                    {art !== null && <img src={art} alt="" />}
+                    {a.name}
+                  </label>
+                )
+              })}
+            </div>
+          )}
+          {feedback.avatarId && <p id="avatar-error">{feedback.avatarId}</p>}
 
           <label htmlFor="ai-helper-count">Ajudantes de IA</label>
           <select

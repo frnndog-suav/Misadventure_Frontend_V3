@@ -15,6 +15,7 @@ import {
   vi,
 } from 'vitest'
 import { ApiError } from './http'
+import { useAvatars } from './catalog'
 import {
   PartyInvalidError,
   partiesKey,
@@ -232,6 +233,89 @@ describe('REQ-14: useParties (GET /parties)', () => {
     const network = renderHook(() => useParties(), { wrapper })
     await waitFor(() => expect(network.result.current.isError).toBe(true))
     expect(network.result.current.error).not.toBeInstanceOf(ApiError)
+  })
+})
+
+describe('T-142 — FEAT-34 (CONTRATO v1.36)', () => {
+  it('REQ-151: PlayerState exige modifierBreakdown com parcelas tipadas', () => {
+    const player = partyCreatedFixture.members[0]!.player
+    expect(player.modifierBreakdown.attack).toEqual([
+      { label: 'Base da classe', operation: 'add', amount: 6 },
+      { label: 'Pico', operation: 'multiply', amount: 1.1 },
+    ])
+    const legacy: Partial<typeof player> = { ...player }
+    delete legacy.modifierBreakdown
+    expect(
+      partySchema.safeParse({
+        ...partyCreatedFixture,
+        members: [{ ...partyCreatedFixture.members[0], player: legacy }],
+      }).success,
+    ).toBe(false)
+    expect(
+      partySchema.safeParse({
+        ...partyCreatedFixture,
+        members: [
+          {
+            ...partyCreatedFixture.members[0],
+            player: {
+              ...player,
+              modifierBreakdown: {
+                ...player.modifierBreakdown,
+                attack: [{ label: 'x', operation: 'divide', amount: 1 }],
+              },
+            },
+          },
+        ],
+      }).success,
+    ).toBe(false)
+  })
+
+  it('REQ-152: PartyMember traz avatarId (string ou null)', () => {
+    expect(partyCreatedFixture.members[0]!.avatarId).toBeNull()
+    const legacy: Partial<(typeof partyCreatedFixture.members)[number]> = {
+      ...partyCreatedFixture.members[0]!,
+    }
+    delete legacy.avatarId
+    expect(
+      partySchema.safeParse({ ...partyCreatedFixture, members: [legacy] })
+        .success,
+    ).toBe(false)
+  })
+
+  it('REQ-152: useAvatars lê GET /catalog/avatars na ordem recebida', async () => {
+    const { result } = renderHook(() => useAvatars(), { wrapper })
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(result.current.data).toEqual([
+      { id: 'test-avatar-a', name: 'Avatar A' },
+      { id: 'test-avatar-b', name: 'Avatar B' },
+    ])
+  })
+
+  it('REQ-152: avatarId escolhido vai no pedido e volta no membro; desconhecido → unknownAvatar', async () => {
+    const { result } = renderHook(() => useCreateParty(), { wrapper })
+    act(() => {
+      result.current.mutate({
+        name: 'Os Teimosos',
+        characterName: 'Lia',
+        playerClass: 'warrior',
+        avatarId: 'test-avatar-b',
+      })
+    })
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(result.current.data?.members[0]?.avatarId).toBe('test-avatar-b')
+    act(() => {
+      result.current.mutate({
+        name: 'Os Teimosos',
+        characterName: 'Lia',
+        playerClass: 'warrior',
+        avatarId: 'nope',
+      })
+    })
+    await waitFor(() => expect(result.current.isError).toBe(true))
+    expect(result.current.error).toBeInstanceOf(PartyInvalidError)
+    expect((result.current.error as PartyInvalidError).fields).toEqual([
+      { field: 'avatarId', reason: 'unknownAvatar' },
+    ])
   })
 })
 
