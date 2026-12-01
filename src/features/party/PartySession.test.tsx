@@ -1483,18 +1483,16 @@ describe('REQ-34: mapa da partida', () => {
     await waitFor(() => expect(status()).toHaveTextContent(''))
   }
 
-  it('REQ-34: a região "Mapa" vem depois de "Cidade inicial" e antes da ordem dos jogadores', async () => {
+  it('REQ-34 e REQ-141: a região "Mapa" fica no palco; "Cidade inicial" e a ordem dos jogadores, na gaveta provisória', async () => {
     await renderMap()
     const city = screen.getByText('Cidade inicial: Porto Cinzento')
     const order = screen.getByRole('heading', { name: 'Ordem dos jogadores' })
-    expect(
-      city.compareDocumentPosition(mapRegion()) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
-    expect(
-      mapRegion().compareDocumentPosition(order) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
+    const drawer = screen.getByRole('region', { name: 'Painéis provisórios' })
+    expect(screen.getByRole('region', { name: 'Palco' })).toContainElement(
+      mapRegion(),
+    )
+    expect(drawer).toContainElement(city)
+    expect(drawer).toContainElement(order)
   })
 
   it('REQ-34: cada zona ocupa a posição (x, y) recebida: x para a direita, y para baixo', async () => {
@@ -1973,10 +1971,11 @@ describe('REQ-36/REQ-38: a vez e Encerrar a vez', () => {
 
   it('REQ-36: a região "A vez" vem antes do "Mapa" com rodada, vez e pontos recebidos', async () => {
     await renderTurn()
+    // REQ-141: até o relógio (T-135), `A vez` fica na gaveta provisória.
     expect(
-      turnRegion().compareDocumentPosition(mapRegion()) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
+      screen.getByRole('region', { name: 'Painéis provisórios' }),
+    ).toContainElement(turnRegion())
+
     expect(turnRegion()).toHaveTextContent('Rodada 1')
     expect(turnRegion()).toHaveTextContent('Vez de Lia')
     expect(turnRegion()).toHaveTextContent('3 pontos de ação')
@@ -2316,10 +2315,10 @@ describe('REQ-42: Ajustar deck', () => {
     await openHere()
     expect(adjustButton()).toBeDisabled()
     // A seção fica abaixo da região "A vez".
-    expect(
-      turnRegion().compareDocumentPosition(section()!) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
+    // REQ-141: a seção abre no palco, ao lado do mapa.
+    expect(screen.getByRole('region', { name: 'Palco' })).toContainElement(
+      section()!,
+    )
   })
 
   it('REQ-42: "Cancelar" fecha a seção sem enviar nada', async () => {
@@ -3162,10 +3161,11 @@ describe('REQ-52: Usar cofre', () => {
     await openSection()
     await openHere()
     expect(vaultButton()).toBeDisabled()
-    expect(
-      turnRegion().compareDocumentPosition(section()!) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
+    // REQ-141: a seção abre no palco, ao lado do mapa.
+    expect(screen.getByRole('region', { name: 'Palco' })).toContainElement(
+      section()!,
+    )
+
     expect(section()).toHaveTextContent('Nenhuma operação.')
     expect(inSection('Confirmar (1 ponto de ação)')).toBeDisabled()
     for (const name of [
@@ -5401,5 +5401,68 @@ describe('T-125 — criação e vezes dos ajudantes', () => {
     expect(
       within(sequence).getByRole('button', { name: 'Pular apresentação' }),
     ).toBeEnabled()
+  })
+})
+
+describe('T-133 — estrutura do HUD e faixa de status', () => {
+  const hostPlayer = partyCreatedFixture.members.find((m) => m.isHost)!.player
+
+  it('REQ-141: cabeçalho com o nome do grupo e da dimensão; palco, mão e deck à parte', async () => {
+    renderParty()
+    const header = await screen.findByRole('banner')
+    expect(
+      within(header).getByRole('heading', {
+        level: 1,
+        name: partyCreatedFixture.name,
+      }),
+    ).toBeVisible()
+    expect(within(header).getByText(/^Dimensão: /)).toBeVisible()
+    const stage = screen.getByRole('region', { name: 'Palco' })
+    expect(within(stage).getByRole('region', { name: 'Mapa' })).toBeVisible()
+    const hand = screen.getByRole('region', { name: /^Mão \(/ })
+    expect(stage).not.toContainElement(hand)
+    expect(within(hand).getByRole('img', { name: /^Deck: / })).toBeVisible()
+  })
+
+  it('REQ-141: até as próximas tarefas, Membros, Cidade inicial, conclusão e Ordem dos jogadores seguem acessíveis', async () => {
+    renderParty()
+    expect(await screen.findByRole('list', { name: 'Membros' })).toBeVisible()
+    expect(screen.getByText(/^Cidade inicial: /)).toBeVisible()
+    expect(
+      screen.getByRole('heading', { name: 'Conclusão da dimensão' }),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('list', { name: 'Ordem dos jogadores' }),
+    ).toBeVisible()
+    expect(
+      screen.getByRole('button', { name: 'Encerrar sessão' }),
+    ).toBeVisible()
+  })
+
+  it('REQ-142: ouro, vida, pico e vigor do host, nesta ordem, com nome acessível "{nome}: {valor}"', async () => {
+    renderParty()
+    const strip = await screen.findByRole('list', { name: 'Status' })
+    const items = within(strip).getAllByRole('listitem')
+    expect(
+      items.map((item) =>
+        within(item).getByRole('img').getAttribute('aria-label'),
+      ),
+    ).toEqual([
+      `Ouro: ${hostPlayer.gold}`,
+      `Vida: ${hostPlayer.health}/${hostPlayer.maxHealth}`,
+      `Pico: ${hostPlayer.peak}`,
+      `Vigor: ${hostPlayer.vigor}`,
+    ])
+  })
+
+  it('REQ-142: o foco num item mostra o tooltip com o nome; Esc fecha', async () => {
+    renderParty()
+    const strip = await screen.findByRole('list', { name: 'Status' })
+    const health = within(strip).getByRole('img', { name: /^Vida: / })
+    fireEvent.focus(health)
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Vida')
+    expect(health).toHaveAccessibleDescription('Vida')
+    fireEvent.keyDown(health, { key: 'Escape' })
+    expect(screen.queryByRole('tooltip')).toBeNull()
   })
 })

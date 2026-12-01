@@ -153,10 +153,11 @@ describe('REQ-73: Ir ao Mercado, o que o mercado oferece', () => {
 
   it('REQ-73: abre a seção abaixo de "A vez", desabilita o botão e mostra ouro e fator', async () => {
     await openSection()
-    expect(
-      turnRegion().compareDocumentPosition(section()) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
+    // REQ-141: a seção abre no palco, ao lado do mapa.
+    expect(screen.getByRole('region', { name: 'Palco' })).toContainElement(
+      section(),
+    )
+
     expect(section()).toHaveTextContent(
       `Ouro na bolsa ${base.player.gold} (capacidade ${base.player.purseCapacity})`,
     )
