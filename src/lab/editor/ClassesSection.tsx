@@ -102,16 +102,18 @@ export function ClassesSection({
   }
 
   return (
-    <>
+    <div className="lab-region">
       <section aria-labelledby="editor-classes-title">
         <h2 id="editor-classes-title">Classes</h2>
         <p role="status">{statusText}</p>
-        <button
-          type="button"
-          onClick={() => guard(() => open({ kind: 'new' }))}
-        >
-          Nova classe
-        </button>
+        <div className="lab-actions">
+          <button
+            type="button"
+            onClick={() => guard(() => open({ kind: 'new' }))}
+          >
+            Nova classe
+          </button>
+        </div>
         {classes.isSuccess &&
           (classes.data.length === 0 ? (
             <p>Nenhuma classe nesta coleção.</p>
@@ -144,24 +146,26 @@ export function ClassesSection({
             </ul>
           ))}
       </section>
-      {opened?.kind === 'class' && (
-        <SavedClassForm
-          key={formKey}
-          {...formProps}
-          playerClass={opened.playerClass}
-        />
-      )}
-      {opened?.kind === 'new' && (
-        <ClassForm
-          key={formKey}
-          {...formProps}
-          opened={{
-            playerClass: null,
-            status: 'draft',
-            values: emptyClassForm(),
-          }}
-        />
-      )}
-    </>
+      <div className="lab-region__detail">
+        {opened?.kind === 'class' && (
+          <SavedClassForm
+            key={formKey}
+            {...formProps}
+            playerClass={opened.playerClass}
+          />
+        )}
+        {opened?.kind === 'new' && (
+          <ClassForm
+            key={formKey}
+            {...formProps}
+            opened={{
+              playerClass: null,
+              status: 'draft',
+              values: emptyClassForm(),
+            }}
+          />
+        )}
+      </div>
+    </div>
   )
 }

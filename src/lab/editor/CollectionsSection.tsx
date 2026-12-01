@@ -57,35 +57,37 @@ function CollectionPanel({
   onExport: () => void
 }) {
   return (
-    <div>
+    <div className="lab-panel">
       <h3>{collection.name}</h3>
       {collection.description && <p>{collection.description}</p>}
-      <ul aria-label="Por tipo">
+      <ul className="lab-summary" aria-label="Por tipo">
         {(Object.keys(cardTypeLabels) as CardType[]).map((type) => (
           <li key={type}>
             {cardTypeLabels[type]}: {collection.cardCounts[type]}
           </li>
         ))}
       </ul>
-      <ul aria-label="Por raridade">
+      <ul className="lab-summary" aria-label="Por raridade">
         {(Object.keys(rarityLabels) as Rarity[]).map((rarity) => (
           <li key={rarity}>
             {rarityLabels[rarity]}: {collection.rarityCounts[rarity]}
           </li>
         ))}
       </ul>
-      <button type="button" onClick={onEdit}>
-        Editar coleção
-      </button>
-      <button type="button" onClick={onDelete}>
-        Excluir coleção
-      </button>
-      <button type="button" onClick={onValidate}>
-        Validar como dimensão
-      </button>
-      <button type="button" onClick={onExport}>
-        Exportar
-      </button>
+      <div className="lab-actions">
+        <button type="button" onClick={onEdit}>
+          Editar coleção
+        </button>
+        <button type="button" onClick={onValidate}>
+          Validar como dimensão
+        </button>
+        <button type="button" onClick={onExport}>
+          Exportar
+        </button>
+        <button type="button" className="lab-danger" onClick={onDelete}>
+          Excluir coleção
+        </button>
+      </div>
     </div>
   )
 }
@@ -279,139 +281,149 @@ export function CollectionsSection() {
 
   return (
     <>
-      <section aria-labelledby="editor-collections-title">
-        <h2 id="editor-collections-title">Coleções</h2>
-        <p role="status">{status}</p>
-        <button
-          type="button"
-          onClick={() => guard(() => openForm('new', emptyValues))}
-        >
-          Nova coleção
-        </button>
-        <label>
-          Importar coleção
-          <input
-            type="file"
-            accept=".json,application/json"
-            onChange={onFileChosen}
-          />
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={replace}
-            onChange={(event) => setReplace(event.target.checked)}
-          />
-          Substituir se já existir
-        </label>
-        {problems.length > 0 && (
-          <div>
-            <h3 id="editor-problems-title">Problemas</h3>
-            <ul aria-labelledby="editor-problems-title">
-              {problems.map((problem, index) => (
-                <li key={index}>{problem}</li>
-              ))}
-            </ul>
+      <div className="lab-region">
+        <section aria-labelledby="editor-collections-title">
+          <h2 id="editor-collections-title">Coleções</h2>
+          <p role="status">{status}</p>
+          <div className="lab-actions">
+            <button
+              type="button"
+              onClick={() => guard(() => openForm('new', emptyValues))}
+            >
+              Nova coleção
+            </button>
+            <label>
+              Importar coleção
+              <input
+                type="file"
+                accept=".json,application/json"
+                onChange={onFileChosen}
+              />
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={replace}
+                onChange={(event) => setReplace(event.target.checked)}
+              />
+              Substituir se já existir
+            </label>
           </div>
-        )}
-        {collections.isSuccess &&
-          (collections.data.length === 0 ? (
-            <p>Nenhuma coleção ainda.</p>
-          ) : (
-            <ul aria-label="Coleções">
-              {collections.data.map((collection) => (
-                <li key={collection.id}>
-                  <button
-                    type="button"
-                    aria-pressed={collection.id === selectedId}
-                    onClick={() => choose(collection.id)}
-                  >
-                    <strong>{collection.name}</strong>{' '}
-                    <code>{collection.id}</code>{' '}
-                    <span>
-                      {collection.publishedCount} publicadas ·{' '}
-                      {collection.draftCount} rascunhos
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ))}
-        {selected.isSuccess && selectedId !== null && (
-          <CollectionPanel
-            collection={selected.data}
-            onEdit={() =>
-              guard(() =>
-                openForm('edit', {
-                  id: selected.data.id,
-                  name: selected.data.name,
-                  description: selected.data.description,
-                }),
-              )
-            }
-            onDelete={() =>
-              guard(() => {
-                setMode(null)
-                setMessage('')
-                setConfirmingDelete(true)
-              })
-            }
-            onValidate={validateSelected}
-            onExport={exportSelected}
-          />
-        )}
-        {mode !== null && (
-          <form
-            noValidate
-            aria-label={mode === 'new' ? 'Nova coleção' : 'Editar coleção'}
-            onSubmit={onSubmit}
-          >
-            {fieldKeys.map((key) => {
-              const errors = fieldErrors.filter((f) => f.path === key)
-              const inputId = `collection-${key}`
-              const errorId = `${inputId}-error`
-              const props = {
-                id: inputId,
-                value: values[key],
-                readOnly: key === 'id' && mode === 'edit',
-                'aria-describedby': errors.length > 0 ? errorId : undefined,
-                onChange: (event: { target: { value: string } }) =>
-                  setValues({ ...values, [key]: event.target.value }),
+          {problems.length > 0 && (
+            <div>
+              <h3 id="editor-problems-title">Problemas</h3>
+              <ul aria-labelledby="editor-problems-title">
+                {problems.map((problem, index) => (
+                  <li key={index}>{problem}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {collections.isSuccess &&
+            (collections.data.length === 0 ? (
+              <p>Nenhuma coleção ainda.</p>
+            ) : (
+              <ul aria-label="Coleções">
+                {collections.data.map((collection) => (
+                  <li key={collection.id}>
+                    <button
+                      type="button"
+                      aria-pressed={collection.id === selectedId}
+                      onClick={() => choose(collection.id)}
+                    >
+                      <strong>{collection.name}</strong>{' '}
+                      <code>{collection.id}</code>{' '}
+                      <span>
+                        {collection.publishedCount} publicadas ·{' '}
+                        {collection.draftCount} rascunhos
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ))}
+        </section>
+        <div className="lab-region__detail">
+          {selected.isSuccess && selectedId !== null && (
+            <CollectionPanel
+              collection={selected.data}
+              onEdit={() =>
+                guard(() =>
+                  openForm('edit', {
+                    id: selected.data.id,
+                    name: selected.data.name,
+                    description: selected.data.description,
+                  }),
+                )
               }
-              return (
-                <div key={key}>
-                  <label htmlFor={inputId}>{fieldLabels[key]}</label>
-                  {key === 'description' ? (
-                    <textarea {...props} />
-                  ) : (
-                    <input type="text" {...props} />
-                  )}
-                  {errors.length > 0 && (
-                    <p id={errorId}>{errors.map((f) => f.message).join(' ')}</p>
-                  )}
-                </div>
-              )
-            })}
-            <button type="submit" disabled={submit.isPending}>
-              {mode === 'new' ? 'Criar coleção' : 'Salvar coleção'}
-            </button>
-            <button type="button" onClick={() => setMode(null)}>
-              Cancelar
-            </button>
-          </form>
-        )}
-        {confirmingDelete && selected.isSuccess && (
-          <ConfirmDialog
-            title={`Excluir “${selected.data.name}”?`}
-            text="A coleção e todas as cartas dela serão apagadas. Não dá para desfazer."
-            confirmLabel="Excluir"
-            cancelLabel="Cancelar"
-            onConfirm={confirmDelete}
-            onCancel={() => setConfirmingDelete(false)}
-          />
-        )}
-        {dialog}
-      </section>
+              onDelete={() =>
+                guard(() => {
+                  setMode(null)
+                  setMessage('')
+                  setConfirmingDelete(true)
+                })
+              }
+              onValidate={validateSelected}
+              onExport={exportSelected}
+            />
+          )}
+          {mode !== null && (
+            <form
+              noValidate
+              aria-label={mode === 'new' ? 'Nova coleção' : 'Editar coleção'}
+              onSubmit={onSubmit}
+            >
+              {fieldKeys.map((key) => {
+                const errors = fieldErrors.filter((f) => f.path === key)
+                const inputId = `collection-${key}`
+                const errorId = `${inputId}-error`
+                const props = {
+                  id: inputId,
+                  value: values[key],
+                  readOnly: key === 'id' && mode === 'edit',
+                  'aria-describedby': errors.length > 0 ? errorId : undefined,
+                  onChange: (event: { target: { value: string } }) =>
+                    setValues({ ...values, [key]: event.target.value }),
+                }
+                return (
+                  <div key={key}>
+                    <label htmlFor={inputId}>{fieldLabels[key]}</label>
+                    {key === 'description' ? (
+                      <textarea {...props} />
+                    ) : (
+                      <input type="text" {...props} />
+                    )}
+                    {errors.length > 0 && (
+                      <p id={errorId}>
+                        {errors.map((f) => f.message).join(' ')}
+                      </p>
+                    )}
+                  </div>
+                )
+              })}
+              <div className="lab-actions">
+                <button type="submit" disabled={submit.isPending}>
+                  {mode === 'new' ? 'Criar coleção' : 'Salvar coleção'}
+                </button>
+                <button type="button" onClick={() => setMode(null)}>
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          )}
+          {confirmingDelete && selected.isSuccess && (
+            <ConfirmDialog
+              title={`Excluir “${selected.data.name}”?`}
+              text="A coleção e todas as cartas dela serão apagadas. Não dá para desfazer."
+              confirmLabel="Excluir"
+              cancelLabel="Cancelar"
+              onConfirm={confirmDelete}
+              onCancel={() => setConfirmingDelete(false)}
+            />
+          )}
+          {dialog}
+        </div>
+      </div>
       {selectedId !== null && selected.isSuccess && (
         <CardsSection
           key={selectedId}

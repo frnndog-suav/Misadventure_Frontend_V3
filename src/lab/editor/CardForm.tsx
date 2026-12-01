@@ -2463,7 +2463,7 @@ export function CardForm({
   }
 
   return (
-    <div>
+    <div className="lab-card-detail">
       <section aria-labelledby="editor-card-title">
         <h2 id="editor-card-title">Carta</h2>
         <p role="status">{message}</p>
@@ -2484,30 +2484,33 @@ export function CardForm({
             errors={errors}
             tags={tags}
           />
-          <button type="submit" disabled={input === null || busy}>
-            Salvar rascunho
-          </button>
-          <button
-            type="button"
-            disabled={cardId === null || status !== 'draft' || dirty || busy}
-            onClick={() => setConfirming('publish')}
-          >
-            Publicar
-          </button>
-          <button
-            type="button"
-            disabled={cardId === null || busy}
-            onClick={onDuplicate}
-          >
-            Duplicar
-          </button>
-          <button
-            type="button"
-            disabled={cardId === null || busy}
-            onClick={() => setConfirming('delete')}
-          >
-            Excluir carta
-          </button>
+          <div className="lab-actions">
+            <button type="submit" disabled={input === null || busy}>
+              Salvar rascunho
+            </button>
+            <button
+              type="button"
+              disabled={cardId === null || status !== 'draft' || dirty || busy}
+              onClick={() => setConfirming('publish')}
+            >
+              Publicar
+            </button>
+            <button
+              type="button"
+              disabled={cardId === null || busy}
+              onClick={onDuplicate}
+            >
+              Duplicar
+            </button>
+            <button
+              type="button"
+              className="lab-danger"
+              disabled={cardId === null || busy}
+              onClick={() => setConfirming('delete')}
+            >
+              Excluir carta
+            </button>
+          </div>
         </form>
         {confirming === 'publish' && (
           <ConfirmDialog

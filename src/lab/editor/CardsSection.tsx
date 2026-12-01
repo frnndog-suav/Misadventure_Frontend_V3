@@ -169,129 +169,137 @@ export function CardsSection({
       cards.error instanceof ApiError ? cards.error.message : unavailable
 
   return (
-    <section aria-labelledby="editor-cards-title">
-      <h2 id="editor-cards-title">Cartas</h2>
-      <p role="status">{statusText}</p>
-      <fieldset role="radiogroup" aria-label="Tipo de carta">
-        <legend>Tipo de carta</legend>
-        <label>
-          <input
-            type="radio"
-            name="editor-card-type"
-            checked={type === undefined}
-            onChange={() => setType(undefined)}
-          />
-          Todos
-        </label>
-        {cardTypes.map((value) => (
-          <label key={value}>
+    <div className="lab-region">
+      <section aria-labelledby="editor-cards-title">
+        <h2 id="editor-cards-title">Cartas</h2>
+        <p role="status">{statusText}</p>
+        <div className="lab-filters">
+          <fieldset role="radiogroup" aria-label="Tipo de carta">
+            <legend>Tipo de carta</legend>
+            <label>
+              <input
+                type="radio"
+                name="editor-card-type"
+                checked={type === undefined}
+                onChange={() => setType(undefined)}
+              />
+              Todos
+            </label>
+            {cardTypes.map((value) => (
+              <label key={value}>
+                <input
+                  type="radio"
+                  name="editor-card-type"
+                  checked={type === value}
+                  onChange={() => setType(value)}
+                />
+                {cardTypeLabels[value]}
+              </label>
+            ))}
+          </fieldset>
+          <fieldset role="radiogroup" aria-label="Situação">
+            <legend>Situação</legend>
+            <label>
+              <input
+                type="radio"
+                name="editor-card-status"
+                checked={status === undefined}
+                onChange={() => setStatus(undefined)}
+              />
+              Todas
+            </label>
+            {statuses.map((value) => (
+              <label key={value}>
+                <input
+                  type="radio"
+                  name="editor-card-status"
+                  checked={status === value}
+                  onChange={() => setStatus(value)}
+                />
+                {statusLabels[value]}
+              </label>
+            ))}
+          </fieldset>
+          <form role="search" onSubmit={onSearch}>
+            <label htmlFor="editor-card-search">Buscar por nome</label>
             <input
-              type="radio"
-              name="editor-card-type"
-              checked={type === value}
-              onChange={() => setType(value)}
+              id="editor-card-search"
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
             />
-            {cardTypeLabels[value]}
-          </label>
-        ))}
-      </fieldset>
-      <fieldset role="radiogroup" aria-label="Situação">
-        <legend>Situação</legend>
-        <label>
-          <input
-            type="radio"
-            name="editor-card-status"
-            checked={status === undefined}
-            onChange={() => setStatus(undefined)}
-          />
-          Todas
-        </label>
-        {statuses.map((value) => (
-          <label key={value}>
-            <input
-              type="radio"
-              name="editor-card-status"
-              checked={status === value}
-              onChange={() => setStatus(value)}
-            />
-            {statusLabels[value]}
-          </label>
-        ))}
-      </fieldset>
-      <form role="search" onSubmit={onSearch}>
-        <label htmlFor="editor-card-search">Buscar por nome</label>
-        <input
-          id="editor-card-search"
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-      </form>
-      <button
-        type="button"
-        onClick={() =>
-          guard(() => {
-            setOpened(null)
-            setPicking(true)
-          })
-        }
-      >
-        Nova carta
-      </button>
-      {picking && (
-        <div role="group" aria-label="Tipo da nova carta">
-          {cardTypes.map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => {
-                open({ kind: 'new', type: value })
-                setPicking(false)
-              }}
-            >
-              {cardTypeLabels[value]}
-            </button>
-          ))}
+          </form>
         </div>
-      )}
-      {cards.isSuccess &&
-        (cards.data.length === 0 ? (
-          <p>Nenhuma carta neste filtro.</p>
-        ) : (
-          <ul aria-label="Cartas">
-            {cards.data.map((card) => (
-              <li key={card.id}>
+        <div className="lab-actions">
+          <button
+            type="button"
+            onClick={() =>
+              guard(() => {
+                setOpened(null)
+                setPicking(true)
+              })
+            }
+          >
+            Nova carta
+          </button>
+          {picking && (
+            <div role="group" aria-label="Tipo da nova carta">
+              {cardTypes.map((value) => (
                 <button
+                  key={value}
                   type="button"
-                  aria-pressed={
-                    selection?.kind === 'card' && selection.cardId === card.id
-                  }
                   onClick={() => {
-                    if (
-                      selection?.kind === 'card' &&
-                      selection.cardId === card.id
-                    )
-                      return
-                    guard(() => open({ kind: 'card', cardId: card.id }))
+                    open({ kind: 'new', type: value })
+                    setPicking(false)
                   }}
                 >
-                  {`${card.name} · ${cardTypeLabels[card.type]} · ${statusLabels[card.status]}`}
+                  {cardTypeLabels[value]}
                 </button>
-              </li>
-            ))}
-          </ul>
-        ))}
-      {opened !== null && (
-        <OpenedForm
-          key={formKey}
-          opened={opened}
-          collectionId={collectionId}
-          onDirtyChange={onDirtyChange}
-          onSaved={(cardId) => setSelection({ kind: 'card', cardId })}
-          onDuplicated={openCopy}
-          onDeleted={closeDeleted}
-        />
-      )}
-    </section>
+              ))}
+            </div>
+          )}
+        </div>
+        {cards.isSuccess &&
+          (cards.data.length === 0 ? (
+            <p>Nenhuma carta neste filtro.</p>
+          ) : (
+            <ul aria-label="Cartas">
+              {cards.data.map((card) => (
+                <li key={card.id}>
+                  <button
+                    type="button"
+                    aria-pressed={
+                      selection?.kind === 'card' && selection.cardId === card.id
+                    }
+                    onClick={() => {
+                      if (
+                        selection?.kind === 'card' &&
+                        selection.cardId === card.id
+                      )
+                        return
+                      guard(() => open({ kind: 'card', cardId: card.id }))
+                    }}
+                  >
+                    {`${card.name} · ${cardTypeLabels[card.type]} · ${statusLabels[card.status]}`}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ))}
+      </section>
+      <div className="lab-region__detail">
+        {opened !== null && (
+          <OpenedForm
+            key={formKey}
+            opened={opened}
+            collectionId={collectionId}
+            onDirtyChange={onDirtyChange}
+            onSaved={(cardId) => setSelection({ kind: 'card', cardId })}
+            onDuplicated={openCopy}
+            onDeleted={closeDeleted}
+          />
+        )}
+      </div>
+    </div>
   )
 }

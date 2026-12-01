@@ -297,23 +297,28 @@ export function ClassForm({
             )
           }}
         />
-        <button type="submit" disabled={input === null || busy}>
-          Salvar classe
-        </button>
-        <button
-          type="button"
-          disabled={playerClass === null || status !== 'draft' || dirty || busy}
-          onClick={() => setConfirming('publish')}
-        >
-          Publicar classe
-        </button>
-        <button
-          type="button"
-          disabled={playerClass === null || busy}
-          onClick={() => setConfirming('delete')}
-        >
-          Excluir classe
-        </button>
+        <div className="lab-actions">
+          <button type="submit" disabled={input === null || busy}>
+            Salvar classe
+          </button>
+          <button
+            type="button"
+            disabled={
+              playerClass === null || status !== 'draft' || dirty || busy
+            }
+            onClick={() => setConfirming('publish')}
+          >
+            Publicar classe
+          </button>
+          <button
+            type="button"
+            className="lab-danger"
+            disabled={playerClass === null || busy}
+            onClick={() => setConfirming('delete')}
+          >
+            Excluir classe
+          </button>
+        </div>
       </form>
       {confirming === 'publish' && (
         <ConfirmDialog

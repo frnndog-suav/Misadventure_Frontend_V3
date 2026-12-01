@@ -27,6 +27,7 @@ export function ConfirmDialog({
 
   return (
     <div
+      className="lab-dialog"
       role="dialog"
       aria-modal="true"
       aria-labelledby={`${id}-title`}
@@ -37,12 +38,14 @@ export function ConfirmDialog({
     >
       <h3 id={`${id}-title`}>{title}</h3>
       <p id={`${id}-text`}>{text}</p>
-      <button type="button" onClick={onConfirm}>
-        {confirmLabel}
-      </button>
-      <button type="button" ref={cancelRef} onClick={onCancel}>
-        {cancelLabel}
-      </button>
+      <div className="lab-actions">
+        <button type="button" onClick={onConfirm}>
+          {confirmLabel}
+        </button>
+        <button type="button" ref={cancelRef} onClick={onCancel}>
+          {cancelLabel}
+        </button>
+      </div>
     </div>
   )
 }
