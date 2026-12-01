@@ -7,15 +7,17 @@ import {
 } from '@tanstack/react-query'
 import { z } from 'zod'
 import {
+  avatarOptionSchema,
   cardSchema,
   cardTypeSchema,
   classDefinitionSchema,
   playerClassSchema,
+  type AvatarOption,
   type CardType,
   type PlayerClass,
   type Rarity,
 } from './catalog'
-import { ApiError, requestJson } from './http'
+import { ApiError, postForm, requestJson } from './http'
 
 /**
  * Editor de conteúdo (CONTRATO §3 FEAT-31, só dev). O backend grava, valida e
@@ -77,12 +79,16 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
   ? Omit<T, K>
   : never
 
-/** O `Card` sem `id` e `collectionId` (o backend monta), mais o `slug`. */
+/**
+ * O `Card` sem `id`, `collectionId` e `imageUrl` (o backend monta), mais o
+ * `slug`; `artAssetId` ausente = sem arte (FEAT-35).
+ */
 export type CardInput = DistributiveOmit<
   z.input<typeof cardSchema>,
-  'id' | 'collectionId'
+  'id' | 'collectionId' | 'artAssetId' | 'imageUrl'
 > & {
   slug: string
+  artAssetId?: string | null
 }
 
 export const editorCardSchema = z.object({
@@ -124,8 +130,36 @@ export const editorClassSummarySchema = z.object({
 })
 export type EditorClassSummary = z.infer<typeof editorClassSummarySchema>
 
+const imageContentTypeSchema = z.enum(['image/png', 'image/jpeg', 'image/webp'])
+
+/** FEAT-35: uma imagem guardada pelo backend (`url` pronta, D-79). */
+export const assetSchema = z.object({
+  id: z.string(),
+  url: z.string(),
+  contentType: imageContentTypeSchema,
+  bytes: count,
+  width: count,
+  height: count,
+})
+export type Asset = z.infer<typeof assetSchema>
+
+/** FEAT-35: imagem dentro do arquivo de exportação (conteúdo em base64). */
+export const assetFileSchema = z.object({
+  id: z.string(),
+  contentType: imageContentTypeSchema,
+  base64: z.string(),
+})
+export type AssetFile = z.infer<typeof assetFileSchema>
+
+/** FEAT-35: corpo de POST e PUT /lab/content/avatars. */
+export interface AvatarInput {
+  id: string
+  name: string
+  assetId: string
+}
+
 export const collectionExportSchema = z.object({
-  formatVersion: z.literal(1),
+  formatVersion: z.union([z.literal(1), z.literal(2)]),
   collection: z.object({
     id: z.string(),
     name: z.string(),
@@ -134,6 +168,8 @@ export const collectionExportSchema = z.object({
   cards: z.array(editorCardSchema),
   /** Um arquivo sem `classes` é lido como `[]` (D-40). */
   classes: z.array(editorClassSchema).default([]),
+  /** Versão 2 (FEAT-35); ausente na versão 1, e vai como veio (D-40). */
+  assets: z.array(assetFileSchema).optional(),
 })
 export type CollectionExport = z.infer<typeof collectionExportSchema>
 
@@ -176,14 +212,21 @@ export interface EditorCardFilters {
 export const editorKey = ['editor'] as const
 
 /** Pedido do editor: erros de campo viram `ContentInvalidError`. */
-async function contentRequest<T>(
+function contentRequest<T>(
   schema: z.ZodType<T>,
   method: Parameters<typeof requestJson>[0],
   path: string,
   body?: unknown,
 ): Promise<T> {
+  return readContent(schema, () => requestJson(method, path, body))
+}
+
+async function readContent<T>(
+  schema: z.ZodType<T>,
+  call: () => Promise<unknown>,
+): Promise<T> {
   try {
-    return schema.parse(await requestJson(method, path, body))
+    return schema.parse(await call())
   } catch (error) {
     if (
       error instanceof ApiError &&
@@ -543,6 +586,117 @@ export function useDeleteClass(): UseMutationResult<void, Error, PlayerClass> {
   return useMutation({
     mutationFn: (playerClass: PlayerClass) =>
       contentRequest(noContent, 'DELETE', classPath(playerClass)),
+    retry: false,
+    onSuccess: invalidate,
+  })
+}
+
+// Imagens (CONTRATO §3 FEAT-35). `ASSET_*`, `CONTENT_REFERENCED`,
+// `CONTENT_IN_USE` e `IMPORT_TOO_LARGE` chegam como `ApiError` com a
+// `message` pronta.
+
+export function useEditorAssets(): UseQueryResult<Asset[], Error> {
+  return useQuery({
+    queryKey: [...editorKey, 'assets'],
+    queryFn: () =>
+      contentRequest(z.array(assetSchema), 'GET', '/lab/content/assets'),
+    retry: false,
+  })
+}
+
+/** Envia o arquivo como `multipart/form-data`, campo `file` (D-79). */
+export function useUploadAsset(): UseMutationResult<Asset, Error, File> {
+  const invalidate = useInvalidateEditor()
+  return useMutation({
+    mutationFn: (file: File) => {
+      const form = new FormData()
+      form.append('file', file)
+      return readContent(assetSchema, () =>
+        postForm('/lab/content/assets', form),
+      )
+    },
+    retry: false,
+    onSuccess: invalidate,
+  })
+}
+
+export function useDeleteAsset(): UseMutationResult<void, Error, string> {
+  const invalidate = useInvalidateEditor()
+  return useMutation({
+    mutationFn: (assetId: string) =>
+      contentRequest(
+        noContent,
+        'DELETE',
+        `/lab/content/assets/${encodeURIComponent(assetId)}`,
+      ),
+    retry: false,
+    onSuccess: invalidate,
+  })
+}
+
+// Avatares (CONTRATO §3 FEAT-35): a galeria do editor é a mesma de
+// `GET /catalog/avatars`, então as mutações invalidam as duas consultas.
+
+function avatarPath(avatarId: string): string {
+  return `/lab/content/avatars/${encodeURIComponent(avatarId)}`
+}
+
+function useInvalidateAvatars(): () => Promise<unknown> {
+  const queryClient = useQueryClient()
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: editorKey }),
+      queryClient.invalidateQueries({ queryKey: ['catalog', 'avatars'] }),
+    ])
+}
+
+export function useEditorAvatars(): UseQueryResult<AvatarOption[], Error> {
+  return useQuery({
+    queryKey: [...editorKey, 'avatars'],
+    queryFn: () =>
+      contentRequest(
+        z.array(avatarOptionSchema),
+        'GET',
+        '/lab/content/avatars',
+      ),
+    retry: false,
+  })
+}
+
+export function useCreateAvatar(): UseMutationResult<
+  AvatarOption,
+  Error,
+  AvatarInput
+> {
+  const invalidate = useInvalidateAvatars()
+  return useMutation({
+    mutationFn: (input: AvatarInput) =>
+      contentRequest(avatarOptionSchema, 'POST', '/lab/content/avatars', input),
+    retry: false,
+    onSuccess: invalidate,
+  })
+}
+
+/** Um `id` diferente do da rota renomeia o avatar (o backend decide). */
+export function useSaveAvatar(): UseMutationResult<
+  AvatarOption,
+  Error,
+  { avatarId: string; input: AvatarInput }
+> {
+  const invalidate = useInvalidateAvatars()
+  return useMutation({
+    mutationFn: ({ avatarId, input }) =>
+      contentRequest(avatarOptionSchema, 'PUT', avatarPath(avatarId), input),
+    retry: false,
+    onSuccess: invalidate,
+  })
+}
+
+export function useDeleteAvatar(): UseMutationResult<void, Error, string> {
+  const invalidate = useInvalidateAvatars()
+  return useMutation({
+    mutationFn: (avatarId: string) =>
+      contentRequest(noContent, 'DELETE', avatarPath(avatarId)),
     retry: false,
     onSuccess: invalidate,
   })

@@ -179,7 +179,7 @@ describe('REQ-19: schemas do editor (CONTRATO §3 FEAT-31)', () => {
     ).toBe(false)
   })
 
-  it('REQ-26: export sem `classes` é lido como []; formatVersion diferente de 1 é recusado', () => {
+  it('REQ-26: export sem `classes` é lido como []; formatVersion fora de 1 e 2 é recusado (FEAT-35)', () => {
     const withoutClasses: Record<string, unknown> = { ...bosqueExportFixture }
     delete withoutClasses.classes
     const parsed = collectionExportSchema.safeParse(withoutClasses)
@@ -187,7 +187,7 @@ describe('REQ-19: schemas do editor (CONTRATO §3 FEAT-31)', () => {
     expect(
       collectionExportSchema.safeParse({
         ...bosqueExportFixture,
-        formatVersion: 2,
+        formatVersion: 3,
       }).success,
     ).toBe(false)
   })

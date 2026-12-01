@@ -65,6 +65,22 @@ export async function requestJson(
           body: JSON.stringify(body),
         },
   )
+  return readResponse(response)
+}
+
+/**
+ * POST `multipart/form-data` (FEAT-35, D-79): o `Content-Type` com o
+ * `boundary` é do navegador, por isso não se define aqui. Resposta e erros
+ * como em `requestJson`.
+ */
+export async function postForm(path: string, form: FormData): Promise<unknown> {
+  const base = import.meta.env.VITE_API_URL ?? ''
+  return readResponse(
+    await fetch(`${base}${path}`, { method: 'POST', body: form }),
+  )
+}
+
+async function readResponse(response: Response): Promise<unknown> {
   if (!response.ok) {
     const errorBody: unknown = await response.json().catch(() => undefined)
     const envelope = errorEnvelopeSchema.safeParse(errorBody)

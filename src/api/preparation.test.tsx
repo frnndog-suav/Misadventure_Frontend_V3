@@ -128,6 +128,8 @@ describe('REQ-28: Carta de Dimensão e forma das setas', () => {
       reprintCollectionIds: [],
       id: 'fixture.test-dimension',
       collectionId: 'fixture',
+      artAssetId: null,
+      imageUrl: null,
       name: 'Dimensão de Teste',
       flavorText: null,
       releaseOrder: 1,

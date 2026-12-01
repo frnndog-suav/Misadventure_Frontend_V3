@@ -151,7 +151,13 @@ export const collectionSummarySchema = z.object({
 })
 export type CollectionSummary = z.infer<typeof collectionSummarySchema>
 
-const cardBase = { id: z.string(), collectionId: z.string() }
+/** FEAT-35: arte da carta; conteúdo de antes da FEAT chega sem os campos (null). */
+const cardArt = {
+  artAssetId: z.string().nullable().default(null),
+  /** URL pronta do backend; o frontend nunca a monta (CONTRATO §1.3). */
+  imageUrl: z.string().nullable().default(null),
+}
+const cardBase = { id: z.string(), collectionId: z.string(), ...cardArt }
 const flavorText = z.string().nullable()
 const nonNegativeInt = z.number().int().min(0)
 
@@ -413,6 +419,7 @@ export const zoneQuestCardSchema = z.object({
   type: z.literal('zoneQuest'),
   id: z.string(),
   collectionId: z.string(),
+  ...cardArt,
   title: z.string(),
   summary: z.string(),
   stages: z
@@ -548,8 +555,13 @@ export function useCards(
   })
 }
 
-/** GET /catalog/avatars (FEAT-34): a imagem fica no frontend, pelo id. */
-export const avatarOptionSchema = z.object({ id: z.string(), name: z.string() })
+/** GET /catalog/avatars (FEAT-34, FEAT-35): a imagem vem pela `imageUrl` (D-79). */
+export const avatarOptionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  assetId: z.string().nullable().default(null),
+  imageUrl: z.string().nullable().default(null),
+})
 export type AvatarOption = z.infer<typeof avatarOptionSchema>
 
 /** Galeria de avatares, na ordem recebida (REQ-152). */

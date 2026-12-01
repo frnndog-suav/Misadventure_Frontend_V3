@@ -141,6 +141,22 @@ import {
   forcaBrutaPublishedFixture,
   forcaBrutaRenamedFixture,
   forcaDraftFixture,
+  assetInvalidFixture,
+  assetNotFoundFixture,
+  assetReferencedFixture,
+  assetsFixture,
+  assetTooLargeFixture,
+  avatarIdTakenFixture,
+  contentInUseFixture,
+  avatarInvalidFixture,
+  avatarNotFoundFixture,
+  editorAvatarsFixture,
+  liaAvatarFixture,
+  artAssetMissingFixture,
+  bladeOfDuskArtFixture,
+  corruptedAssetBase64,
+  importAssetInvalidFixture,
+  redAssetFixture,
   forcaSorteInvalidFixture,
   importIdTakenFixture,
   importInvalidFixture,
@@ -1385,6 +1401,15 @@ async function saveCardScenario(
   const current = editorCards[cardId]
   if (current === undefined) return notFound.card()
   const body = await jsonBody(request)
+  // FEAT-35: cenários de arte por tabela (id da imagem no pedido).
+  const artAssetId = field(body, 'artAssetId')
+  if (artAssetId === 'nope.png')
+    return HttpResponse.json(artAssetMissingFixture, { status: 400 })
+  if (
+    cardId === bladeOfDuskArtFixture.card.id &&
+    artAssetId === bladeOfDuskArtFixture.card.artAssetId
+  )
+    return HttpResponse.json(bladeOfDuskArtFixture)
   const completion = field(body, 'completion')
   if (
     current.card.type === 'dimension' &&
@@ -1444,6 +1469,13 @@ async function importScenario(request: Request): Promise<Response> {
   ) {
     return HttpResponse.json(importInvalidFixture, { status: 400 })
   }
+  // FEAT-35: `assets.0.base64` alterado (marcador do cenário).
+  const assets = field(body, 'assets')
+  if (
+    Array.isArray(assets) &&
+    field(assets[0], 'base64') === corruptedAssetBase64
+  )
+    return HttpResponse.json(importAssetInvalidFixture, { status: 400 })
   const replace = new URL(request.url).searchParams.get('replace') === 'true'
   const collectionId = field(field(body, 'collection'), 'id')
   if (
@@ -1593,6 +1625,58 @@ const editorHandlers: RequestHandler[] = [
       () => new HttpResponse(null, { status: 204 }),
     ),
   ),
+]
+
+/**
+ * Imagens e avatares do editor (FEAT-35): tabela de cenários do contrato,
+ * escolhida pelo nome do arquivo ou pelo id do pedido, sem estado nem regra.
+ */
+const assetHandlers: RequestHandler[] = [
+  http.get('*/lab/content/assets', () => HttpResponse.json(assetsFixture)),
+  http.post('*/lab/content/assets', async ({ request }) => {
+    const file = (await request.formData()).get('file')
+    if (!(file instanceof File) || file.name === 'fake.png')
+      return HttpResponse.json(assetInvalidFixture, { status: 400 })
+    if (file.name === 'big.png')
+      return HttpResponse.json(assetTooLargeFixture, { status: 413 })
+    return HttpResponse.json(redAssetFixture, { status: 201 })
+  }),
+  http.delete('*/lab/content/assets/:assetId', ({ params }) => {
+    if (params.assetId === 'nope.png')
+      return HttpResponse.json(assetNotFoundFixture, { status: 404 })
+    if (params.assetId === redAssetFixture.id)
+      return HttpResponse.json(assetReferencedFixture, { status: 409 })
+    return new HttpResponse(null, { status: 204 })
+  }),
+  http.get('*/lab/content/avatars', () =>
+    HttpResponse.json(editorAvatarsFixture),
+  ),
+  http.post('*/lab/content/avatars', async ({ request }) => {
+    const id = field(await jsonBody(request), 'id')
+    if (id === 'test-avatar-a')
+      return HttpResponse.json(avatarIdTakenFixture, { status: 409 })
+    if (id === 'lia-2')
+      return HttpResponse.json(avatarInvalidFixture, { status: 400 })
+    return HttpResponse.json(liaAvatarFixture, { status: 201 })
+  }),
+  http.put('*/lab/content/avatars/:avatarId', async ({ params, request }) => {
+    if (params.avatarId === 'nope')
+      return HttpResponse.json(avatarNotFoundFixture, { status: 404 })
+    // Cenário do contrato: `test-avatar-a` é o avatar usado por um save.
+    if (
+      params.avatarId === 'test-avatar-a' &&
+      field(await jsonBody(request), 'id') !== 'test-avatar-a'
+    )
+      return HttpResponse.json(contentInUseFixture, { status: 409 })
+    return HttpResponse.json(liaAvatarFixture)
+  }),
+  http.delete('*/lab/content/avatars/:avatarId', ({ params }) => {
+    if (params.avatarId === 'nope')
+      return HttpResponse.json(avatarNotFoundFixture, { status: 404 })
+    if (params.avatarId === 'test-avatar-a')
+      return HttpResponse.json(contentInUseFixture, { status: 409 })
+    return new HttpResponse(null, { status: 204 })
+  }),
 ]
 
 /**
@@ -1840,4 +1924,5 @@ export const handlers: RequestHandler[] = [
     knownParty(params.partyId, () => new HttpResponse(null, { status: 204 })),
   ),
   ...editorHandlers,
+  ...assetHandlers,
 ]

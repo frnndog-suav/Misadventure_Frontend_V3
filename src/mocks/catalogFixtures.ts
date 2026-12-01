@@ -65,6 +65,8 @@ export const bladeOfDuskFixture: Card = {
   scavengeTool: null,
   type: 'equipment',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
 }
 
 /** Cópia exata do backend (coleção `fixture`, CONTRATO v0.12). */
@@ -96,6 +98,8 @@ export const healingPotionFixture: Extract<Card, { type: 'item' }> = {
   recipe: null,
   type: 'item',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
 }
 
 /** Cópia exata do backend (coleção `fixture`, CONTRATO v0.12). */
@@ -136,6 +140,8 @@ export const howlingWolvesFixture: CombatEventCard = {
   noEscape: false,
   type: 'combatEvent',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
 }
 
 /** Cópia exata do 3º cenário do contrato. */
@@ -144,6 +150,8 @@ export const strengthBasicFixture: Card = {
   type: 'attribute',
   id: 'fixture.strength-basic',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
   name: 'Força',
   flavorText: null,
   rarity: 'common',
@@ -167,6 +175,8 @@ export const whisperingGroveFixture: Card = {
   effects: [],
   type: 'zone',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
 }
 
 /** Cópia exata do backend (coleção `fixture`, CONTRATO v0.25). */
@@ -174,6 +184,8 @@ export const grayHarborFixture: Card = {
   type: 'zone',
   id: 'fixture.gray-harbor',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
   title: 'Porto Cinzento',
   zoneType: 'urban',
   location: 'Costa Cinzenta',
@@ -229,6 +241,8 @@ export const stoneBendFixture: Card = {
   type: 'zone',
   id: 'fixture.stone-bend',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
   title: 'Curva de Pedra',
   zoneType: 'forest',
   location: 'Terras Selvagens',
@@ -246,6 +260,8 @@ export const oldMineFixture: Card = {
   type: 'zone',
   id: 'fixture.old-mine',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
   title: 'Mina Velha',
   zoneType: 'rural',
   location: 'Terras Selvagens',
@@ -262,6 +278,8 @@ export const enduranceBasicFixture: Card = {
   type: 'attribute',
   id: 'fixture.endurance-basic',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
   name: 'Resistência',
   flavorText: null,
   rarity: 'common',
@@ -276,6 +294,8 @@ export const dexterityBasicFixture: Card = {
   type: 'attribute',
   id: 'fixture.dexterity-basic',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
   name: 'Destreza',
   flavorText: null,
   rarity: 'common',
@@ -291,6 +311,8 @@ export const testDimensionFixture: Extract<Card, { type: 'dimension' }> = {
   reprintCollectionIds: [],
   id: 'fixture.test-dimension',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
   name: 'Dimensão de Teste',
   flavorText: null,
   releaseOrder: 1,
@@ -346,6 +368,8 @@ export const woundedTravelerFixture: Card = {
   noEscape: false,
   type: 'randomEvent',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
 }
 
 /**
@@ -378,6 +402,8 @@ export const shortSwordFixture: Card = {
   scavengeTool: null,
   type: 'equipment',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
 }
 
 export const oakShieldFixture: Card = {
@@ -399,6 +425,8 @@ export const oakShieldFixture: Card = {
   scavengeTool: null,
   type: 'equipment',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
 }
 
 export const ironHelmFixture: Card = {
@@ -420,6 +448,8 @@ export const ironHelmFixture: Card = {
   scavengeTool: null,
   type: 'equipment',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
 }
 
 export const arcaneWandFixture: Card = {
@@ -441,6 +471,8 @@ export const arcaneWandFixture: Card = {
   scavengeTool: null,
   type: 'equipment',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
 }
 
 export const pickaxeFixture: Card = {
@@ -463,6 +495,8 @@ export const pickaxeFixture: Card = {
   scavengeTool: null,
   type: 'item',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
 }
 
 /**
@@ -489,6 +523,8 @@ export const fishingRodFixture: Card = {
   recipe: null,
   type: 'item',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
 }
 
 /**
@@ -514,6 +550,8 @@ export const arrowsFixture: Card = {
   recipe: null,
   type: 'item',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
 }
 
 export const boosterFixture: Card = {
@@ -535,6 +573,8 @@ export const boosterFixture: Card = {
   recipe: null,
   type: 'item',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
 }
 
 export const silverFishFixture: Card = {
@@ -556,6 +596,8 @@ export const silverFishFixture: Card = {
   scavengeTool: 'fishing-rod',
   type: 'item',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
 }
 
 export const ironOreFixture: Card = {
@@ -577,6 +619,8 @@ export const ironOreFixture: Card = {
   scavengeTool: 'pickaxe',
   type: 'item',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
 }
 
 /**
@@ -597,6 +641,8 @@ const feat17Item = {
   boosterCollectionId: null,
   type: 'item',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
 } satisfies Partial<ItemCard>
 
 export const emberShardFixture: Card = {
@@ -733,6 +779,8 @@ export const executableEventFixture = {
   type: 'randomEvent',
   id: 'fixture.event-cart-test',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
   title: 'Carroça na estrada',
   flavorText: null,
   noEscape: false,
@@ -755,6 +803,8 @@ export const plowHorseFixture: Card = {
   type: 'mount',
   id: 'fixture.plow-horse',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
   name: 'Cavalo de Arado',
   flavorText: null,
   rarity: 'rare',
@@ -773,6 +823,8 @@ export const warPonyFixture: Card = {
   type: 'mount',
   id: 'fixture.war-pony',
   collectionId: 'fixture',
+  artAssetId: null,
+  imageUrl: null,
   name: 'Pônei de Guerra',
   flavorText: null,
   rarity: 'common',

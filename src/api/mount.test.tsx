@@ -157,6 +157,8 @@ describe('REQ-83: carta de montaria e Estábulo da zona', () => {
       type: 'mount',
       id: H,
       collectionId: 'fixture',
+      artAssetId: null,
+      imageUrl: null,
       name: 'Cavalo de Arado',
       flavorText: null,
       rarity: 'rare',

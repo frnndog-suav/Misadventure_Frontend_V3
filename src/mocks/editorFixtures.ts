@@ -1,5 +1,7 @@
-import type { Card } from '../api/catalog'
+import type { AvatarOption, Card } from '../api/catalog'
 import type {
+  Asset,
+  AvatarInput,
   ClassInput,
   CollectionExport,
   ContentInvalidDetails,
@@ -14,6 +16,7 @@ import type {
 } from '../api/editor'
 import type { ErrorEnvelope } from '../api/http'
 import { fixtureCardsFixture } from './catalogFixtures'
+import { avatarsFixture } from './partyFixtures'
 import { rogueClassFixture, warriorClassFixture } from './classFixtures'
 
 /**
@@ -178,6 +181,8 @@ function forca(slug: string, name: string): Card {
     type: 'attribute',
     id: `bosque.${slug}`,
     collectionId: 'bosque',
+    artAssetId: null,
+    imageUrl: null,
     name,
     flavorText: null,
     rarity: 'common',
@@ -239,6 +244,8 @@ export const legacyEventDeckDraftFixture = {
     extendedCollectionIds: [],
     reprintCollectionIds: [],
     collectionId: 'fixture',
+    artAssetId: null,
+    imageUrl: null,
     name: 'Dimensão com evento legado',
     flavorText: null,
     releaseOrder: 2,
@@ -318,17 +325,6 @@ export const bosqueExportFixture: CollectionExport = {
   classes: [],
 }
 
-/** GET /lab/content/collections/fixture/export (cartas e classes publicadas). */
-export const fixtureExportFixture: CollectionExport = {
-  formatVersion: 1,
-  collection: { id: 'fixture', name: 'Coleção de Teste', description: '' },
-  cards: fixtureEditorCardsFixture,
-  classes: [
-    { status: 'published', classDefinition: rogueClassFixture },
-    { status: 'published', classDefinition: warriorClassFixture },
-  ],
-}
-
 /** 201 de POST /lab/content/import com o export do `bosque`. */
 export const importResultFixture: ImportResult = {
   collectionId: 'bosque',
@@ -368,8 +364,10 @@ export const mageDraftFixture: EditorClass = {
 }
 
 /** As classes da `fixture`, publicadas. */
-export const fixtureEditorClassesFixture: EditorClass[] =
-  fixtureExportFixture.classes
+export const fixtureEditorClassesFixture: EditorClass[] = [
+  { status: 'published', classDefinition: rogueClassFixture },
+  { status: 'published', classDefinition: warriorClassFixture },
+]
 
 function classSummary(entry: EditorClass): EditorClassSummary {
   return {
@@ -414,3 +412,159 @@ export const contentReferencedFixture: ErrorEnvelope = {
       'Esta carta está no deck pré-pronto de uma classe e não pode ser apagada nem renomeada.',
   },
 }
+
+// Imagens e avatares (CONTRATO §3 FEAT-35, v1.41). Os `id` são marcadores (o
+// SHA-256 real é do backend); as URLs apontam para SVGs de teste (D-22, D-79).
+
+/** `<red>`: PNG 4×2 do cenário de upload. */
+export const redAssetFixture: Asset = {
+  id: `${'1'.repeat(64)}.png`,
+  url: `/test-assets/${'1'.repeat(64)}.png`,
+  contentType: 'image/png',
+  bytes: 70,
+  width: 4,
+  height: 2,
+}
+
+/** `<blue>`: WebP 1×1 do cenário de exclusão. */
+export const blueAssetFixture: Asset = {
+  id: `${'2'.repeat(64)}.webp`,
+  url: `/test-assets/${'2'.repeat(64)}.webp`,
+  contentType: 'image/webp',
+  bytes: 1024,
+  width: 1,
+  height: 1,
+}
+
+/** GET /lab/content/assets (ordem de `id`). */
+export const assetsFixture: Asset[] = [redAssetFixture, blueAssetFixture]
+
+function plain(code: string, message: string): ErrorEnvelope {
+  return { error: { code, message } }
+}
+
+/** 400 de POST /lab/content/assets com `fake.png` ou sem `file`. */
+export const assetInvalidFixture = plain(
+  'ASSET_INVALID',
+  'Envie uma imagem PNG, JPEG ou WebP.',
+)
+
+/** 413 de POST /lab/content/assets com `big.png`. */
+export const assetTooLargeFixture = plain(
+  'ASSET_TOO_LARGE',
+  'A imagem passa de 2 MB.',
+)
+
+/** 404 de DELETE /lab/content/assets/nope.png. */
+export const assetNotFoundFixture = plain(
+  'ASSET_NOT_FOUND',
+  'Imagem não encontrada.',
+)
+
+/** 409 de DELETE /lab/content/assets/<red> (citada por carta ou avatar). */
+export const assetReferencedFixture = plain(
+  'CONTENT_REFERENCED',
+  'Esta imagem é usada por uma carta ou avatar e não pode ser apagada.',
+)
+
+/** 409 de exclusão ou renomeação de conteúdo usado por um save (texto da FEAT-31). */
+export const contentInUseFixture = plain(
+  'CONTENT_IN_USE',
+  'Este conteúdo é usado por algum save e não pode ser apagado.',
+)
+
+/** 404 de PUT/DELETE de avatar inexistente. */
+export const avatarNotFoundFixture = plain(
+  'AVATAR_NOT_FOUND',
+  'Avatar não encontrado.',
+)
+
+/** 413 de POST /lab/content/import acima de 50 MB. */
+export const importTooLargeFixture = plain(
+  'IMPORT_TOO_LARGE',
+  'O arquivo de importação passa de 50 MB.',
+)
+
+/** Avatar do cenário de criação (com imagem). */
+export const liaAvatarFixture: AvatarOption = {
+  id: 'lia',
+  name: 'Lia',
+  assetId: redAssetFixture.id,
+  imageUrl: redAssetFixture.url,
+}
+
+/** GET /lab/content/avatars: a mesma galeria de GET /catalog/avatars (contrato). */
+export const editorAvatarsFixture: AvatarOption[] = avatarsFixture
+
+/** Corpo do cenário `POST /lab/content/avatars` com `lia`. */
+export const liaAvatarInput: AvatarInput = {
+  id: 'lia',
+  name: 'Lia',
+  assetId: redAssetFixture.id,
+}
+
+/** 409 de POST de avatar com id repetido. */
+export const avatarIdTakenFixture = idTaken(
+  'id',
+  'Já existe um avatar com este identificador.',
+)
+
+/** 400 de POST de avatar com nome vazio e imagem inexistente. */
+export const avatarInvalidFixture = contentInvalid([
+  { path: 'name', message: 'Informe o nome.' },
+  { path: 'assetId', message: 'Imagem não encontrada.' },
+])
+
+/** 200 de PUT /lab/content/cards/fixture.blade-of-dusk com `artAssetId: <red>`. */
+export const bladeOfDuskArtFixture: EditorCard = (() => {
+  const entry = fixtureEditorCardsFixture.find(
+    ({ card }) => card.id === 'fixture.blade-of-dusk',
+  )
+  if (entry === undefined) throw new Error('fixture.blade-of-dusk ausente')
+  return {
+    ...entry,
+    card: {
+      ...entry.card,
+      artAssetId: redAssetFixture.id,
+      imageUrl: redAssetFixture.url,
+    },
+  }
+})()
+
+/** 400 de PUT de carta com `artAssetId: "nope.png"`. */
+export const artAssetMissingFixture = contentInvalid([
+  { path: 'artAssetId', message: 'Imagem não encontrada.' },
+])
+
+/**
+ * GET /lab/content/collections/fixture/export: versão 2, com a
+ * `blade-of-dusk` na arte `<red>` e o asset em base64 (marcador).
+ */
+export const fixtureExportFixture: CollectionExport = {
+  formatVersion: 2,
+  collection: { id: 'fixture', name: 'Coleção de Teste', description: '' },
+  cards: fixtureEditorCardsFixture.map((entry) =>
+    entry.card.id === bladeOfDuskArtFixture.card.id
+      ? bladeOfDuskArtFixture
+      : entry,
+  ),
+  classes: [
+    { status: 'published', classDefinition: rogueClassFixture },
+    { status: 'published', classDefinition: warriorClassFixture },
+  ],
+  assets: [
+    {
+      id: redAssetFixture.id,
+      contentType: 'image/png',
+      base64: 'iVBORw0KGgo=',
+    },
+  ],
+}
+
+/** Base64 que o cenário usa como "conteúdo alterado" no import v2. */
+export const corruptedAssetBase64 = 'corrompido'
+
+/** 400 de POST /lab/content/import com `assets.0.base64` alterado. */
+export const importAssetInvalidFixture = contentInvalid([
+  { path: 'assets.0', message: 'Imagem inválida ou corrompida.' },
+])
