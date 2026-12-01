@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.23 · **Data:** 2026-11-30
+> **Versão da spec:** 1.26 · **Data:** 2026-11-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1069,6 +1069,74 @@ Base: ROADMAP v1.22 §3 (Momento 2 e pausa obrigatória), README §§II.1, II.4,
 
 **Dado** um save novo com um humano e ao menos um ajudante, criado no navegador com API real e MSW desligado, **quando** o jogador percorre a campanha (vezes dos ajudantes, recrutamento, combate em grupo, negociação) até a conclusão da dimensão, **então** a interface mostra o resultado e o prêmio reportados pela API, com passagem à sucessora ou save congelado, e após recarga a tela, a lista de saves e a API refletem o mesmo desfecho (como no REQ-119).
 
+### HUD da partida (ajustes do teste do autor na pausa)
+
+Base: o teste do autor na pausa obrigatória (ROADMAP §3, item 3: "resolução de eventuais ajustes da versão com IA"), o protótipo de HUD de 2026-11-30 (só arranjo e estrutura; estilo, formas e cores seguem o guia visual) e a D-77. Valem o padrão da revisão visual (1280×720 e 2560×1440 sem rolagem horizontal, teclado com foco visível, movimento reduzido) e o REQ-117. "Jogador local" é o host (único humano até o Momento 3). O frontend continua sem regra: valores, ações disponíveis e composições vêm do backend.
+
+#### REQ-137 — Camadas sobrepostas (modal, popover, tooltip)
+
+**Dado** um modal, popover ou tooltip aberto, **então** ele é renderizado no `body` (por cima de toda a tela, não só da região que o abriu). **Modal:** papel `dialog`, `aria-modal`, título como nome acessível, fundo escurecido cobrindo a tela inteira, foco preso dentro, botão "Fechar"; Esc ou "Fechar" fecham e devolvem o foco a quem abriu. **Popover:** papel `dialog` sem `aria-modal`, ancorado ao elemento que o abriu sem cobri-lo e sem sair da janela; Esc, "Fechar" ou clique fora fecham e devolvem o foco. **Tooltip:** abre ao passar o mouse ou focar, ligado por `aria-describedby`, some ao sair ou com Esc (como o REQ-03). Com movimento reduzido, abrem e fecham sem animação.
+
+#### REQ-138 — Detalhe da carta em tela inteira
+
+Alinha o REQ-129. **Quando** o detalhe da carta abre, **então** é um modal do REQ-137: cobre a tela inteira (não só o mapa ou a mesa), mostra a carta ampliada com as mesmas informações e tem o botão "Fechar". O resto do REQ-129 não muda.
+
+#### REQ-139 — Popover da zona
+
+Alinha o REQ-34, o REQ-35 e o REQ-37. **Quando** o jogador clica com o botão esquerdo (ou Enter/Espaço) numa zona do mapa, **então** ela fica marcada e abre um popover do REQ-137 ancorado nela, com o título "{title}", a carta completa da zona (REQ-12) e "Travessias com: {títulos}" (como no REQ-34). A seção "Zona escolhida" sai da tela. **Dado** a zona onde o host está, **então** o popover mostra como botões todas as ações de `availableActions` do host (universais, locais e contextuais, README 12.1), com o mesmo texto, pedido e estados de hoje; "Recuperar" é um só botão que pede a opção ("Comprar cartas", "Mão no deck", "Descarte no deck", README 12.5) antes de enviar. **Dado** outra zona, **então** o único botão possível é "Movimentar para {title}" (com a zona em `moveTargets` e `move` liberado), e as ações de `zoneActions` aparecem como lista sem botões. "Encerrar a vez" não é ação de zona: fica no relógio (REQ-144). "Sem pontos de ação para Movimentar." (REQ-37) passa para o popover. Depois de uma ação, o popover mostra o `Party` devolvido; a zona continua marcada.
+
+#### REQ-140 — Câmera do mapa
+
+Alinha o REQ-34. **Dado** o mapa, **então** ele fica numa região que ocupa o palco e tem câmera própria, com zoom de 50% a 200% (começa em 100%, passos de 10%) e o indicador "{n}%". **Quando** o jogador gira a roda do mouse sobre o mapa, **então** o zoom muda em torno do ponteiro, sem rolar a página. **Quando** arrasta com o botão esquerdo, **então** a câmera se move; um arrasto de mais de 5 px não conta como clique na zona. Há os botões "Aproximar", "Afastar" e "Centralizar em mim" (centraliza na zona do host); com o foco no mapa, "+" e "−" mudam o zoom e as setas movem a câmera. A câmera não muda com as respostas do backend; o zoom não passa dos limites.
+
+#### REQ-141 — Estrutura do HUD
+
+Alinha o REQ-16, o REQ-30, o REQ-36, o REQ-128 e o REQ-130. **Dado** a tela do grupo, **então**: o cabeçalho fica colado no topo e nas laterais da janela, sem margem, com, da esquerda para a direita, o avatar do jogador da vez (REQ-145), o nome do grupo, o relógio da vez (REQ-144), o nome da dimensão e os botões "Objetivo" e "Menu" (REQ-143); logo abaixo, a faixa de status (REQ-142) e os botões de painel (REQ-146); o palco (mapa ou evento/combate) ocupa o resto da janela; os modificadores ficam fixos à esquerda (REQ-147) e os equipamentos fixos à direita (REQ-148); a mão do host fica fixa na borda inferior e o deck com os contadores (REQ-128) fica fixo no canto inferior esquerdo. Saem da tela: o cartão com o título e a lista "Membros", "Cidade inicial" e a conclusão da dimensão (vão para os modais do REQ-143), a lista "Ordem dos jogadores" (vai para o relógio) e as seções de cada membro (vão para a ficha do REQ-145). Os textos e controles dos REQ anteriores continuam disponíveis no novo lugar. A página não rola: só o palco (pela câmera) e os modais.
+
+#### REQ-142 — Faixa de status
+
+**Dado** o HUD, **então** a faixa mostra, do host, ouro, vida, pico e vigor, nesta ordem, cada um com ícone e o valor recebido (vida como "{health}/{maxHealth}"). **Quando** o ponteiro ou o foco chega a um item, **então** um tooltip (REQ-137) mostra o nome ("Ouro", "Vida", "Pico", "Vigor", como termo do jogo). O nome acessível é "{nome}: {valor}".
+
+#### REQ-143 — Menu e Objetivo
+
+**Quando** o jogador clica "Menu", **então** abre o modal "Menu" com "Dimensão: {name}", "Cidade inicial: {title}", a situação, "Salvo em {data e hora}", "Configurações" (D-71) e "Encerrar sessão" (REQ-16, mesmos pedidos e textos). **Quando** clica "Objetivo", **então** abre o modal "Objetivo" com a conclusão da dimensão (zona de conclusão e requisitos, como no painel de conclusão do REQ-92 a REQ-95).
+
+#### REQ-144 — Relógio da vez
+
+Alinha o REQ-36 e a D-74. **Dado** `turnOrder` e `turn`, **então** o relógio mostra "Rodada {round}" no centro e uma esteira de três linhas: o membro anterior, o membro da vez (com `aria-current` e o destaque da D-74) e o próximo, contados em `turnOrder` de forma circular (depois do último vem o primeiro, como uma lista sem fim); com um só membro, as três linhas são ele. O texto "Vez de {characterName}" e "{actionPoints} pontos de ação" (REQ-36) continuam no relógio. **Quando** a vez passa, **então** a esteira sobe uma linha por troca (o próximo vem de baixo); com movimento reduzido, troca sem animação. O botão "Encerrar a vez" (REQ-37, REQ-38) fica junto do relógio. **Quando** o jogador clica no nome de um membro na esteira, **então** abre a ficha desse membro (REQ-145).
+
+#### REQ-145 — Ficha do jogador
+
+**Dado** o avatar do jogador da vez no canto superior esquerdo, **então** é um botão com o nome acessível "Ficha de {characterName}". **Quando** clicado, **então** abre o modal "{characterName}" com tudo o que a seção do membro mostra hoje (REQ-30 e seguintes: classes e trava, vida, vida base, pico, vigor, ouro, modificadores, status, especializações e missões, zona atual, ponto de respawn, mão e inventário dos ajudantes), com os valores recebidos. Até o REQ-152, o avatar é o ícone da classe primária.
+
+#### REQ-146 — Botões de painel
+
+Alinha o REQ-40 e o REQ-130. **Dado** o HUD, **então** abaixo do cabeçalho há, nesta ordem fixa, os botões "Inventário" e "Pasta TCG". **Quando** clicados, **então** abrem modais do REQ-137: "Inventário" com os controles do REQ-44 e do REQ-45 (substitui o painel lateral do REQ-130); "Pasta TCG" com a build e a pasta de TCG (REQ-40 a REQ-42). A opção de lado do inventário sai de "Configurações" (D-71, D-77).
+
+#### REQ-147 — Modificadores
+
+**Dado** o HUD, **então** à esquerda aparecem os 7 `effectiveModifiers` do host, na ordem do glossário, cada um com ícone e valor recebido. **Quando** o ponteiro ou o foco chega a um modificador, **então** um popover (REQ-137) mostra o nome e a descrição do catálogo de termos (D-20) e "Valor final: {n}"; a composição do valor entra com o REQ-151.
+
+#### REQ-148 — Equipamentos
+
+**Dado** o HUD, **então** à direita aparecem os equipamentos em uso do host (`equipment` não nulos), na ordem das categorias do glossário; sem nenhum, "Nada equipado". **Quando** o ponteiro ou o foco chega a um equipamento, **então** um popover (REQ-137) mostra a carta completa (REQ-10); clique direito abre o detalhe (REQ-138).
+
+#### REQ-149 — Cofre só dentro do cofre
+
+**Dado** o HUD, **então** nenhum conteúdo do cofre aparece na tela. **Dado** que o host usou "Usar cofre" e o backend devolveu o cofre aberto, **então** o conteúdo e os controles do cofre (REQ-50 a REQ-52) aparecem num modal do REQ-137, com os mesmos textos e pedidos.
+
+#### REQ-150 — Tooltip das ações
+
+**Dado** qualquer botão de ação da partida (no popover da zona, na barra da vez ou num painel), **quando** o ponteiro ou o foco chega a ele, **então** um tooltip (REQ-137) descreve a ação em uma frase, com o texto do catálogo de termos (D-20, D-77).
+
+#### REQ-151 — Composição dos modificadores *(depende do contrato)*
+
+Alinha o REQ-147. **Dado** a composição de cada modificador recebida do backend, **então** o popover mostra cada parcela com o rótulo e o valor recebidos, na ordem recebida, e "Valor final: {n}". O frontend não soma nem recalcula.
+
+#### REQ-152 — Avatar escolhido numa galeria *(depende do contrato)*
+
+Alinha o REQ-15 e o REQ-145. **Dado** "Novo jogo", **então** há o grupo "Avatar" com as imagens da galeria recebida (cada uma um botão de opção com nome acessível); a escolha vai no pedido de criação. **Dado** um membro com avatar, **então** a ficha e o cabeçalho mostram a imagem; sem imagem, o ícone da classe (REQ-145).
+
 ## Decisões
 
 - **D-68 — Recrutamento e combate em grupo (FEAT-22, aprovada em 2026-11-27):** inclui evento, missão e chefe final no momento 2. Seleção e confirmação antes do primeiro ciclo, com convite e resposta de IA decididos no backend. Ordem da campanha como desempate padrão, com acordo prévio permitido. Decisões do humano persistem mesmo na vez de uma IA. O servidor resolve a distribuição por Celeridade efetiva no desfecho e entrega uma carta por vez, preservando a ordem gravada. Os detalhes da interface HTTP e da conclusão do chefe final seguem para acordo no contrato.
@@ -1154,6 +1222,7 @@ Base: ROADMAP v1.22 §3 (Momento 2 e pausa obrigatória), README §§II.1, II.4,
 - **D-74 — Acabamento da criação e das vezes da IA (T-125, 2026-11-30):** (1) Em "Novo jogo", os limites vindos de `creationOptions` aparecem como "De {mín} a {máx} ajudantes de IA." e são a descrição do campo "Ajudantes de IA" enquanto não houver erro de campo; com erro, a descrição é o erro. (2) O membro da vez recebe `aria-current` também em "Membros"; o destaque visual (negrito, cor de destaque e marcador ▶) vale para esse item e para o da lista "Ordem dos jogadores", sem mudar o texto dos itens. Humano e ajudante seguem distinguidos pelos rótulos "(host)" e "(IA)". (3) A apresentação mostra "Passo {i} de {n}" e a frase "Ações indisponíveis durante a apresentação."; os botões de ação continuam ocultos (REQ-108). Cada passo entra com a animação `campaign-reveal` só quando o movimento não está reduzido; com movimento reduzido o passo troca sem animação, na mesma ordem e no mesmo ritmo. *(T-125, 2026-11-30.)*
 - **D-75 — Acabamento do recrutamento, do combate em grupo e da negociação (T-126, 2026-11-30):** (1) Na lista "Participantes", aliados e inimigos ficam marcados (`data-side`); os inimigos têm borda de perigo, negrito e o marcador ⚔, e o combatente da vez recebe `aria-current` com o destaque da D-74 (▶), sem mudar o texto dos itens. Os inimigos seguem na mesma lista, para não mudar os textos e os testes do REQ-112. (2) Convite, recrutamento e desempate ganham moldura própria (`campaign-invite`). (3) Na negociação, "Você oferece"/"Você pede" (composição e revisão) e os dois lados da oferta da IA ficam lado a lado (grade que empilha só quando não cabem). Cada bem com carta conhecida é focável e abre o detalhe do REQ-129; o ouro não tem carta. O modal é renderizado no `body` para não entrar no nome acessível do campo. (4) Aceite, recusa e cancelamento se distinguem pelo texto já existente e por marcador e cor (✓, ✕, ⊘) no status e no passo da apresentação (`data-trade-outcome`). A confirmação explícita continua sendo "Revisar oferta" → "Confirmar oferta". Uma recusa HTTP mantém a revisão e a oferta visíveis, com "Confirmar oferta" disponível. *(T-126, 2026-11-30.)*
 - **D-76 — Acabamento das métricas no laboratório (REQ-135):** a tabela de execuções fica num bloco com rolagem horizontal própria; as metas ganham ✓ (Atingida) ou ✗ (Não atingida) por `::before`, fora do texto testado; o status tem altura reservada e cada campo do formulário reserva a linha do erro junto do campo (REQ-126), para que nenhum erro desloque o relatório anterior. Erros gerais do pedido (campo desconhecido, pedido inválido) continuam abaixo dos campos. *(2026-11-30.)*
+- **D-77 — HUD da partida (decisões do autor, 2026-11-30):** (1) As classes do "Novo jogo" vêm de `GET /catalog/classes`; listar as 15 classes depende do conteúdo publicado no backend, não do frontend. (2) Mão, deck, status, modificadores e equipamentos são do jogador local (host); o relógio e o avatar mostram o jogador da vez. (3) A ordem dos botões de painel é fixa por ora (sem arrastar). (4) As ações de zona ficam no popover da zona. (5) Câmera do mapa sem biblioteca nova (eventos de ponteiro e `transform`). (6) A esteira do relógio é circular e sobe. (7) Avatar escolhido numa galeria de imagens do autor; o backend guarda só o id (contrato). (8) Descrições de modificadores e ações vêm do catálogo de termos do frontend (D-20), com textos aprovados pelo autor, porque descrevem sem calcular; a composição numérica dos modificadores vem do backend (contrato). (9) Sem log de acontecimentos para os jogadores por ora. (10) O painel lateral do inventário vira modal; a opção de lado em "Configurações" (D-71) sai. (11) Todas as ações da vez são ações de zona (README 12.1): ficam no popover da zona do host; "Recuperar" vira um botão com as três opções; "Encerrar a vez" fica junto do relógio. *(Confirmadas com o autor em 2026-11-30.)*
 
 ## 4. Tarefas
 
@@ -1430,6 +1499,24 @@ A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. 
 - [x] **T-127 — Acabamento das métricas no laboratório** (REQ-135). E2E em `lab`.
 - [x] **T-128 — Validar a campanha com IA e entregar a pausa** (REQ-128 a REQ-136). Chrome, `VITE_USE_MOCKS=false`, API real e dimensão concluível com ajudantes: percurso completo e os dois desfechos (sucessora e congelado; o segundo pode usar dados preparados). Registrar revisões dos dois lados, save, evidências HTTP e de tela; conferir as evidências já registradas e fechar as caixas pendentes da T-104 e da T-105. Entregar ao autor a versão jogável no navegador (revisão identificada dos dois lados, CONTRATO v1.33) e o roteiro reproduzível de uma campanha com IA, da criação do save à conclusão da dimensão; registrar no devlog e interromper o desenvolvimento nos dois repositórios (ROADMAP §3, pausa obrigatória).
 
+### HUD da partida (ajustes do teste do autor na pausa)
+
+- [x] **T-129 — Camadas sobrepostas** (REQ-137). `Modal`, `Popover` e `Tooltip` em `src/ui/`, na vitrine do laboratório; testes de componente.
+- [ ] **T-130 — Detalhe da carta em tela inteira** (REQ-138). E2E em `party`.
+- [ ] **T-131 — Popover da zona com as ações** (REQ-139). Sai "Zona escolhida". E2E em `party`.
+- [ ] **T-132 — Câmera do mapa** (REQ-140). E2E em `party` (roda, arrasto sem clique, botões, teclado).
+- [ ] **T-133 — Estrutura do HUD e faixa de status** (REQ-141, REQ-142). Cabeçalho colado, palco, mão e deck fixos; e2e em `party` nas duas resoluções.
+- [ ] **T-134 — Menu e Objetivo** (REQ-143). E2E em `party`.
+- [ ] **T-135 — Relógio da vez** (REQ-144). E2E em `party`, com movimento reduzido.
+- [ ] **T-136 — Ficha do jogador** (REQ-145). E2E em `party`.
+- [ ] **T-137 — Botões de painel** (REQ-146). Inventário em modal e Pasta TCG; tirar a opção de lado de "Configurações". E2E em `party` e `app`.
+- [ ] **T-138 — Modificadores e equipamentos** (REQ-147, REQ-148). E2E em `party`.
+- [ ] **T-139 — Cofre em modal** (REQ-149). E2E em `party`.
+- [ ] **T-140 — Tooltip das ações** (REQ-150). Textos aprovados pelo autor no catálogo de termos. E2E em `party`.
+- [ ] **T-141 — Contrato da composição e do avatar** (REQ-151, REQ-152). `/contrato`; Aviso de backend.
+- [ ] **T-142 — Composição e avatar com MSW** (REQ-151, REQ-152). Cliente, fixtures e telas; e2e em `party`.
+- [ ] **T-143 — Validar o HUD com API real** (REQ-137 a REQ-152). MSW desligado; percurso de exploração, evento, combate, mercado e cofre.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -1558,3 +1645,5 @@ A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. 
 | 1.22 | 2026-11-30 | T-126 concluída: inimigos e combatente da vez em destaque, moldura do convite, lados da oferta lado a lado com detalhe por carta e marcadores de aceite, recusa e cancelamento (REQ-133, REQ-134). D-75. Contrato sem mudança (v1.33). |
 | 1.23 | 2026-11-30 | T-127 concluída: métricas da IA no laboratório com tabela rolando no próprio bloco, metas com ícone e status e erros sem deslocar o relatório (REQ-135). D-76. Contrato sem mudança (v1.33). |
 | 1.24 | 2026-11-30 | T-128 concluída: campanha com IA validada no Chrome contra a API real (backend `8329cab`, contrato v1.33), desfechos congelado e sucessora e descongelamento. T-104 e T-105 fechadas com as evidências já registradas (devlogs 136, 142 e 145). Pausa obrigatória (ROADMAP §3). Contrato sem mudança (v1.33). |
+| 1.25 | 2026-11-30 | HUD da partida planejado a partir do teste do autor na pausa e aprovado pelo autor: REQ-137 a REQ-152, D-77 e T-129 a T-143 (sem log, inventário em modal, ações no popover da zona). REQ-151 e REQ-152 dependem do contrato (T-141). Cabeçalho da versão corrigido (estava em 1.23). |
+| 1.26 | 2026-11-30 | T-129 concluída: `Modal`, `Popover` e `Tooltip` em `src/ui/overlays/`, com exemplos na vitrine do laboratório (REQ-137). Contrato sem mudança (v1.33). |

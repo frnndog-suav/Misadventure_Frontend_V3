@@ -864,6 +864,31 @@ describe('REQ-07: vitrine de componentes', () => {
     expect(within(section).getByText('Categoria pendente')).toBeVisible()
     await loaded()
   })
+
+  it('REQ-137: a vitrine abre o modal, o popover e o tooltip de exemplo', async () => {
+    renderLab()
+    const section = screen.getByRole('region', { name: 'Componentes' })
+    fireEvent.click(
+      within(section).getByRole('button', { name: 'Abrir modal de exemplo' }),
+    )
+    expect(
+      screen.getByRole('dialog', { name: 'Modal de exemplo' }),
+    ).toHaveAttribute('aria-modal', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
+    fireEvent.click(
+      within(section).getByRole('button', { name: 'Abrir popover de exemplo' }),
+    )
+    expect(
+      screen.getByRole('dialog', { name: 'Popover de exemplo' }),
+    ).not.toHaveAttribute('aria-modal')
+    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
+    const tip = within(section).getByRole('button', {
+      name: 'Tooltip de exemplo',
+    })
+    fireEvent.mouseEnter(tip)
+    expect(tip).toHaveAccessibleDescription('Texto curto do tooltip.')
+    await loaded()
+  })
 })
 
 it('REQ-56: shows escape configuration and links the indexed MSW error to the reserve weight', async () => {

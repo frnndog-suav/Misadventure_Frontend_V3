@@ -204,3 +204,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 165 | T-126 | [Acabamento do recrutamento, do combate em grupo e da negociação](165-t-126-acabamento-combate-grupo-e-negociacao.md) | aguardando revisão |
 | 166 | T-127 | [Acabamento das métricas no laboratório](166-t-127-acabamento-metricas-lab.md) | aguardando revisão |
 | 167 | T-128 | [Campanha com IA validada e pausa obrigatória](167-t-128-campanha-ia-e-pausa.md) | concluída |
+| 168 | T-129 | [Camadas sobrepostas](168-t-129-camadas-sobrepostas.md) | aguardando revisão |

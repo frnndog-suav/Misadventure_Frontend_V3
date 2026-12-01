@@ -557,3 +557,47 @@ for (const viewport of [
     expect(after?.y).toBeCloseTo(before?.y ?? -1, 0)
   })
 }
+
+test('REQ-137: modal cobre a tela inteira, popover fica junto da âncora e tooltip aparece ao focar', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/lab')
+  const section = page.getByRole('region', { name: 'Componentes' })
+
+  const openModal = section.getByRole('button', {
+    name: 'Abrir modal de exemplo',
+  })
+  await openModal.click()
+  const modal = page.getByRole('dialog', { name: 'Modal de exemplo' })
+  await expect(modal).toBeVisible()
+  const backdrop = await page.locator('.overlay-backdrop').boundingBox()
+  expect(backdrop).toEqual({ x: 0, y: 0, width: 1280, height: 720 })
+  await page.keyboard.press('Escape')
+  await expect(modal).toBeHidden()
+  await expect(openModal).toBeFocused()
+
+  const openPopover = section.getByRole('button', {
+    name: 'Abrir popover de exemplo',
+  })
+  await openPopover.click()
+  const popover = page.getByRole('dialog', { name: 'Popover de exemplo' })
+  await expect(popover).toBeVisible()
+  const anchorBox = await openPopover.boundingBox()
+  const popoverBox = await popover.boundingBox()
+  expect(anchorBox).not.toBeNull()
+  expect(popoverBox).not.toBeNull()
+  if (anchorBox !== null && popoverBox !== null) {
+    const overlaps =
+      popoverBox.y < anchorBox.y + anchorBox.height &&
+      popoverBox.y + popoverBox.height > anchorBox.y
+    expect(overlaps).toBe(false)
+  }
+  await page.getByRole('heading', { level: 1, name: 'Laboratório' }).click()
+  await expect(popover).toBeHidden()
+
+  const tip = section.getByRole('button', { name: 'Tooltip de exemplo' })
+  await tip.focus()
+  await expect(page.getByRole('tooltip')).toHaveText('Texto curto do tooltip.')
+  await expect(tip).toHaveAccessibleDescription('Texto curto do tooltip.')
+})

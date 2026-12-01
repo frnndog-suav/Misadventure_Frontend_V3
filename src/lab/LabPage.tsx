@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../api/http'
 import {
@@ -12,6 +12,9 @@ import {
 } from '../api/labConfig'
 import { CardCategory } from '../ui/CardCategory'
 import { Term } from '../ui/Term'
+import { Modal } from '../ui/overlays/Modal'
+import { Popover } from '../ui/overlays/Popover'
+import { Tooltip } from '../ui/overlays/Tooltip'
 import { enemyBehaviorSchema, attributeSchema } from '../api/catalog'
 import { behaviorLabels } from '../ui/labels'
 import { testCategoryCatalog } from '../ui/test-assets/categories'
@@ -664,7 +667,47 @@ function ComponentsSection() {
           <CardCategory key={entry.label} entry={entry} />
         ))}
       </div>
+      <OverlaysShowcase />
     </section>
+  )
+}
+
+/** Exemplos das camadas sobrepostas (REQ-137). */
+function OverlaysShowcase() {
+  const [modal, setModal] = useState(false)
+  const [popover, setPopover] = useState(false)
+  const anchor = useRef<HTMLButtonElement>(null)
+  return (
+    <div className="lab-overlays">
+      <button type="button" onClick={() => setModal(true)}>
+        Abrir modal de exemplo
+      </button>
+      <Modal
+        open={modal}
+        title="Modal de exemplo"
+        onClose={() => setModal(false)}
+      >
+        <p>Conteúdo do modal sobre a tela inteira.</p>
+      </Modal>
+      <button ref={anchor} type="button" onClick={() => setPopover(true)}>
+        Abrir popover de exemplo
+      </button>
+      <Popover
+        open={popover}
+        anchor={anchor}
+        title="Popover de exemplo"
+        onClose={() => setPopover(false)}
+      >
+        <p>Conteúdo ancorado ao botão.</p>
+      </Popover>
+      <Tooltip text="Texto curto do tooltip.">
+        {(props) => (
+          <button type="button" {...props}>
+            Tooltip de exemplo
+          </button>
+        )}
+      </Tooltip>
+    </div>
   )
 }
 

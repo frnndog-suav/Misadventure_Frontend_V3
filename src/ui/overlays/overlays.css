@@ -1,0 +1,83 @@
+/* Camadas sobrepostas (REQ-137). Só tokens (D-21). Sem animação: abrem e
+   fecham iguais com e sem movimento reduzido. */
+
+.overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.7);
+}
+
+.overlay-modal {
+  display: flex;
+  flex-direction: column;
+  max-block-size: 90vh;
+  max-inline-size: min(64rem, 92vw);
+  min-inline-size: min(24rem, 92vw);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.overlay-modal__header,
+.overlay-popover__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.overlay-modal__header {
+  padding: var(--space-3) var(--space-4);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.overlay-modal__header h2,
+.overlay-popover__header h2 {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: var(--text-lg);
+}
+
+.overlay-modal__body {
+  padding: var(--space-4);
+  overflow: auto;
+}
+
+.overlay-popover {
+  position: fixed;
+  z-index: 90;
+  max-inline-size: min(24rem, 92vw);
+  max-block-size: 80vh;
+  overflow: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.overlay-popover__header {
+  margin-block-end: var(--space-2);
+}
+
+.overlay-tooltip {
+  position: fixed;
+  z-index: 110;
+  max-inline-size: 20rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.overlay-modal:focus-visible,
+.overlay-popover:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
