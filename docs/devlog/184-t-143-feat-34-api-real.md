@@ -1,8 +1,8 @@
 # 184 — T-143 FEAT-34 contra a API real
 
 - **Data** 2026-12-01
-- **Status** FEAT-34 validada · T-143 com o percurso de tela do autor pendente · REQ-151, REQ-152
-- **Documentos** CONTRATO v1.38 (FEAT-34 `validado`; v1.37 do BE registrada). ROADMAP v1.29. Spec sem mudança.
+- **Status** T-143 concluída · FEAT-34 validada · REQ-151, REQ-152
+- **Documentos** CONTRATO v1.38 (FEAT-34 `validado`; v1.37 do BE registrada). ROADMAP v1.29. Spec v1.43 (T-143 `[x]`).
 
 ## Objetivo
 
@@ -19,9 +19,9 @@ Rodar os cenários de validação da FEAT-34 contra o backend real, com o MSW de
 - Na primeira carga o Vite ainda otimizava as dependências e a tela ficou em "Carregando…"; a segunda rodada passou.
 - Sem `src/assets/avatars/test-avatar-b.webp`, o cabeçalho mostra o glifo da classe (esperado pelo REQ-152).
 
-## Pendente
+## Percurso do autor
 
-Percurso do HUD da T-143 (exploração, evento, combate, mercado e cofre) com o MSW desligado, conferido pelo autor.
+Percurso do HUD da T-143 (exploração, evento, combate, mercado e cofre) com o MSW desligado: aprovado pelo autor em 2026-12-01.
 
 ## Commit sugerido
 

@@ -220,4 +220,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 181 | T-141 | [Contrato da composição e do avatar](181-t-141-contrato-composicao-avatar.md) | aguardando backend |
 | 182 | FEAT-34 | [FEAT-34 acordada](182-feat-34-acordado.md) | concluída |
 | 183 | T-142 | [Composição e avatar com MSW](183-t-142-composicao-avatar-msw.md) | concluída |
-| 184 | T-143 | [FEAT-34 contra a API real](184-t-143-feat-34-api-real.md) | FEAT-34 validada |
+| 184 | T-143 | [FEAT-34 contra a API real](184-t-143-feat-34-api-real.md) | concluída |
