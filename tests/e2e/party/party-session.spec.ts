@@ -11,11 +11,18 @@ async function openHere(page: Page) {
   return here
 }
 
-/** As seções dos membros ficam na ficha (REQ-145): abre a do jogador da vez pelo avatar. */
+/** Abre o modal de um botão de painel do HUD (REQ-146), se ainda não estiver aberto. */
+async function openPanel(page: Page, name: 'Inventário' | 'Pasta TCG') {
+  const dialog = page.getByRole('dialog', { name, exact: true })
+  if (!(await dialog.isVisible()))
+    await page.getByRole('button', { name, exact: true }).click()
+  await expect(dialog).toBeVisible()
+  return dialog
+}
+
+/** Equipamentos, inventário e montaria do host (REQ-146). */
 async function openInventory(page: Page) {
-  const avatar = page.getByRole('button', { name: /^Ficha de / })
-  const name = (await avatar.getAttribute('aria-label'))!.slice(9)
-  await openSheet(page, name)
+  return openPanel(page, 'Inventário')
 }
 
 /** Abre a ficha do membro pelo avatar ou pelo nome na esteira (REQ-144, REQ-145). */
@@ -470,15 +477,18 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
     await expect(lia.getByText('Vida 22/22')).toBeVisible()
     const hand = page.getByRole('region', { name: 'Mão (7)' })
     await expect(hand.getByRole('article')).toHaveCount(7)
+    await page.keyboard.press('Escape')
+    // REQ-146: build e pasta do host ficam no modal "Pasta TCG".
+    const folder = await openPanel(page, 'Pasta TCG')
     await expect(
-      lia
+      folder
         .getByRole('list', { name: 'Build (60 cartas)' })
         .getByRole('listitem'),
     ).toHaveText(['30× Resistência', '30× Força'])
     await expect(
-      lia.getByRole('heading', { name: 'Pasta de TCG (capacidade 30)' }),
+      folder.getByRole('heading', { name: 'Pasta de TCG (capacidade 30)' }),
     ).toBeVisible()
-    await expect(lia.getByText('Pasta vazia.')).toBeVisible()
+    await expect(folder.getByText('Pasta vazia.')).toBeVisible()
     await expect(page.getByRole('status')).toHaveText('')
   })
 
@@ -514,8 +524,13 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
       '0 Perfuração',
       '0 Reflexão',
     ])
+    await page.keyboard.press('Escape')
+    // REQ-146: equipamentos e inventário do host ficam no modal "Inventário".
+    const inventory = await openInventory(page)
     await expect(
-      lia.getByRole('list', { name: 'Equipamentos' }).getByRole('listitem'),
+      inventory
+        .getByRole('list', { name: 'Equipamentos' })
+        .getByRole('listitem'),
     ).toHaveText([
       'Cabeça: vazio',
       'Tronco: vazio',
@@ -526,9 +541,8 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
       'Escudo: vazio',
       'Acessório: vazio',
     ])
-    await openInventory(page)
     await expect(
-      lia
+      inventory
         .getByRole('list', { name: 'Inventário (5 de 10 slots)' })
         .getByRole('listitem'),
       // `toContainText`: os itens também têm os botões do REQ-45.
@@ -545,12 +559,11 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
     page,
   }) => {
     await page.goto('/grupo/party-os-teimosos')
-    const lia = await openSheet(page, 'Lia')
-    await openInventory(page)
+    const inventory = await openInventory(page)
     await expect(
-      lia.getByRole('heading', { name: 'Inventário (0 de 10 slots)' }),
+      inventory.getByRole('heading', { name: 'Inventário (0 de 10 slots)' }),
     ).toBeVisible()
-    await expect(lia.getByText('Inventário vazio.')).toBeVisible()
+    await expect(inventory.getByText('Inventário vazio.')).toBeVisible()
   })
 
   test('REQ-16: grupo inexistente mostra a message e "Voltar ao início"', async ({
@@ -766,8 +779,7 @@ test.describe('REQ-42: Ajustar deck (MSW)', () => {
 test.describe('REQ-45: Preparar (MSW)', () => {
   test('REQ-45: equipar, recusas por motivo e guardar', async ({ page }) => {
     await page.goto('/grupo/party-com-equipamento')
-    await openInventory(page)
-    const lia = await openSheet(page, 'Lia')
+    const lia = await openInventory(page)
     const status = page.getByRole('status')
     await expect(status).toHaveText('')
     await expect(lia.getByRole('button', { name: /^Equipar / })).toHaveText([
@@ -856,7 +868,7 @@ test.describe('REQ-50/REQ-51: cofre e Vasculhar (MSW)', () => {
     await openInventory(page)
     await expect(
       page
-        .getByRole('region', { name: 'Lia' })
+        .getByRole('dialog', { name: 'Inventário' })
         .getByRole('list', { name: /^Inventário/ })
         .getByRole('listitem'),
     ).toHaveText(['1× Vara de Pesca', '1× Peixe Prateado'])
@@ -1013,7 +1025,7 @@ test.describe('REQ-79: estado do equipamento e venda por cópia (MSW)', () => {
       '1× Espada Curta +3, Reparado ×1, encantamentos: Fio de Brasa',
     ])
     await page
-      .getByRole('dialog', { name: 'Lia' })
+      .getByRole('dialog', { name: 'Inventário' })
       .getByRole('button', { name: 'Fechar' })
       .click()
     await openHere(page)

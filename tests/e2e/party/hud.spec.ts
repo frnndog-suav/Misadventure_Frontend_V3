@@ -67,6 +67,57 @@ for (const viewport of [
       await expect(page.getByRole('tooltip')).toHaveCount(0)
     })
 
+    test('REQ-146 — "Inventário" e "Pasta TCG" abaixo do cabeçalho abrem modais', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/fixture.party-with-3-helpers-recovery')
+      const header = page.getByRole('banner')
+      const inventory = page.getByRole('button', { name: 'Inventário' })
+      const folder = page.getByRole('button', { name: 'Pasta TCG' })
+      await expect(
+        header.getByRole('button', { name: 'Inventário' }),
+      ).toHaveCount(0)
+      const headerBox = (await header.boundingBox())!
+      const inventoryBox = (await inventory.boundingBox())!
+      const folderBox = (await folder.boundingBox())!
+      expect(inventoryBox.y).toBeGreaterThanOrEqual(
+        headerBox.y + headerBox.height,
+      )
+      expect(folderBox.x).toBeGreaterThan(inventoryBox.x)
+
+      await inventory.focus()
+      await page.keyboard.press('Enter')
+      const inventoryModal = page.getByRole('dialog', { name: 'Inventário' })
+      await expect(
+        inventoryModal.getByRole('list', { name: 'Equipamentos' }),
+      ).toBeVisible()
+      await expect(
+        inventoryModal.getByRole('heading', { name: /^Inventário \(/ }),
+      ).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(inventoryModal).toHaveCount(0)
+      await expect(inventory).toBeFocused()
+
+      await folder.click()
+      const folderModal = page.getByRole('dialog', { name: 'Pasta TCG' })
+      await expect(
+        folderModal.getByRole('heading', { name: /^Build \(/ }),
+      ).toBeVisible()
+      await expect(
+        folderModal.getByRole('heading', { name: /^Pasta de TCG/ }),
+      ).toBeVisible()
+      await folderModal.getByRole('button', { name: 'Fechar' }).click()
+      await expect(folderModal).toHaveCount(0)
+
+      // A ficha do host não repete o que está nos modais.
+      await header.getByRole('button', { name: 'Ficha de Lia' }).click()
+      const sheet = page.getByRole('dialog', { name: 'Lia' })
+      await expect(sheet.getByText(/^Zona atual: /)).toBeVisible()
+      await expect(
+        sheet.getByRole('heading', { name: /^Build \(/ }),
+      ).toHaveCount(0)
+    })
+
     test('REQ-143 — "Menu" e "Objetivo" abrem modais no cabeçalho', async ({
       page,
     }) => {
@@ -85,7 +136,7 @@ for (const viewport of [
       await expect(menu.getByText(/^Salvo em /)).toBeVisible()
       await expect(
         menu.getByRole('button', { name: 'Configurações' }),
-      ).toBeVisible()
+      ).toHaveCount(0)
       await expect(
         menu.getByRole('button', { name: 'Encerrar sessão' }),
       ).toBeVisible()

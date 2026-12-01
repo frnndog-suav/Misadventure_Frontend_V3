@@ -110,3 +110,15 @@ test.describe('REQ-14 e REQ-17: menu inicial e abandono (MSW)', () => {
     await expect(games.getByRole('status')).toHaveText('Grupo abandonado.')
   })
 })
+
+test('REQ-146: o menu inicial não tem mais "Configurações"', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Misadventures' }),
+  ).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Configurações' })).toHaveCount(
+    0,
+  )
+})

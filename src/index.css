@@ -537,25 +537,9 @@ h1 {
   transform-origin: 50% 100%;
 }
 
-.settings-dialog {
-  position: fixed;
-  z-index: 30;
-}
-
 /* Carta ampliada no modal de detalhe (REQ-138). */
 .detail-card-zoom {
   font-size: 1.15rem;
-}
-
-.settings-dialog {
-  inset-block-start: 20%;
-  inset-inline: 0;
-  inline-size: min(24rem, 90vw);
-  margin-inline: auto;
-}
-
-.settings-dialog label {
-  display: block;
 }
 
 /* HUD da partida (REQ-141): cabeçalho colado, faixa de status, palco que
@@ -593,6 +577,19 @@ h1 {
   grid-template-rows: auto minmax(0, 1fr) auto;
   min-block-size: 0;
   padding: 0;
+}
+
+.hud-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding-inline-end: var(--space-4);
+}
+
+.hud-panels {
+  display: flex;
+  gap: var(--space-2);
 }
 
 .hud-status {

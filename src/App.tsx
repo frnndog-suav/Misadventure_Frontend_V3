@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { Link, Route, Routes } from 'react-router-dom'
 import { useHealth } from './api/health'
 import { ApiError } from './api/http'
-import { SettingsButton } from './features/settings/SettingsDialog'
 import { SavedGames } from './features/home/SavedGames'
 import { NewGame } from './features/party/NewGame'
 import { PartySession } from './features/party/PartySession'
@@ -37,7 +36,6 @@ function Home() {
             </Link>
           </nav>
         </div>
-        <SettingsButton />
         <HealthStatus />
       </header>
       <SavedGames />

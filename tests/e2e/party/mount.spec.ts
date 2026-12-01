@@ -15,14 +15,16 @@ test('REQ-84: a seção do membro mostra a montaria com o inventário extra e a 
   page,
 }) => {
   await page.goto('/grupo/party-montaria')
-  // REQ-145: a seção do membro fica na ficha.
-  await page.getByRole('button', { name: /^Ficha de / }).click()
+  // REQ-146: montaria e inventário extra no "Inventário"; pasta extra na "Pasta TCG".
+  await page.getByRole('button', { name: 'Inventário', exact: true }).click()
   await expect(
     page.getByRole('heading', { name: 'Montaria: Pônei de Guerra' }),
   ).toBeVisible()
   await expect(
     page.getByRole('list', { name: 'Inventário extra (1 de 4 slots)' }),
   ).toContainText('2× Poção de Cura')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Pasta TCG' }).click()
   await expect(
     page.getByRole('list', { name: 'Pasta extra (capacidade 10)' }),
   ).toContainText('1× Força')
@@ -32,8 +34,8 @@ test('REQ-85: "Levar" da pasta envia transferMount e mostra o status devolvido',
   page,
 }) => {
   await page.goto('/grupo/party-montaria')
-  // REQ-145: a seção do membro fica na ficha.
-  await page.getByRole('button', { name: /^Ficha de / }).click()
+  // REQ-146: a pasta do host fica no modal "Pasta TCG".
+  await page.getByRole('button', { name: 'Pasta TCG' }).click()
   const folder = page.getByRole('list', {
     name: 'Pasta de TCG (capacidade 30)',
   })
@@ -64,8 +66,8 @@ test('REQ-85: quantidade inválida não envia nada; recusa do backend mostra a m
   page,
 }) => {
   await page.goto('/grupo/party-montaria')
-  // REQ-145: a seção do membro fica na ficha.
-  await page.getByRole('button', { name: /^Ficha de / }).click()
+  // REQ-146: a pasta do host fica no modal "Pasta TCG".
+  await page.getByRole('button', { name: 'Pasta TCG' }).click()
   const folder = page.getByRole('list', {
     name: 'Pasta de TCG (capacidade 30)',
   })
@@ -83,6 +85,9 @@ test('REQ-85: quantidade inválida não envia nada; recusa do backend mostra a m
   ).toBeVisible()
   expect(sent).toBe(0)
   // O MSW recusa `fromMount` no inventário com `inventoryFull`.
+  // REQ-146: o inventário extra fica no modal "Inventário".
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Inventário', exact: true }).click()
   await page
     .getByRole('button', { name: 'Trazer Poção de Cura da montaria' })
     .click()

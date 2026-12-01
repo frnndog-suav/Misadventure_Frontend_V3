@@ -86,9 +86,7 @@ for (const viewport of [
       const avatar = page.getByRole('button', { name: 'Ficha de Lia' })
       await tabTo(page, avatar)
       await page.keyboard.press('Enter')
-      await expect(
-        character.getByRole('heading', { name: /^Inventário \(/ }),
-      ).toBeVisible()
+      await expect(character.getByText(/^Zona atual: /)).toBeVisible()
       await expectNoOverflow(page)
       await page.keyboard.press('Escape')
       await expect(character).toHaveCount(0)

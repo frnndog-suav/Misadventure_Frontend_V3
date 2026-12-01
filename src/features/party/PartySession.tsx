@@ -51,7 +51,6 @@ import { Term } from '../../ui/Term'
 import { Modal } from '../../ui/overlays/Modal'
 import { Tooltip } from '../../ui/overlays/Tooltip'
 import { PartyMap } from './PartyMap'
-import { SettingsButton } from '../settings/SettingsDialog'
 import { TradeDecision, TradeOffer, type NegotiateAction } from './TradeOffer'
 import { HelperPresentation } from './HelperPresentation'
 import { EffectsPanel, type ActivateEffect } from './EffectsPanel'
@@ -305,6 +304,7 @@ function MemberState({
   rewardPending,
   quests,
   hand,
+  panels,
 }: {
   member: PartyMember
   classes: ClassDefinition[]
@@ -314,78 +314,15 @@ function MemberState({
   quests: ReactNode
   /** Mostra a mão aqui; a do host fica na borda inferior da mesa (REQ-128). */
   hand: boolean
+  /** Equipamentos, inventário, montaria, build e pastas ficam nos modais do HUD (REQ-146). */
+  panels: boolean
 }) {
   const { player } = member
   const knockout = player.lastKnockout
   const titleId = `member-${member.id}`
-  const buildId = `build-${member.id}`
-  const folderId = `folder-${member.id}`
-  const equipmentId = `equipment-${member.id}`
-  const inventoryId = `inventory-${member.id}`
   const vaultId = `vault-${member.id}`
-  const mountId = `mount-${member.id}`
-  const mountInventoryId = `mount-inventory-${member.id}`
-  const mountFolderId = `mount-folder-${member.id}`
   const decksId = `vault-decks-${member.id}`
   const completionItemsId = `completion-items-${member.id}`
-  const inventoryBlock = (
-    <>
-      <h3 id={inventoryId} tabIndex={-1}>
-        Inventário ({player.inventory.length} de {player.inventoryCapacity}{' '}
-        slots)
-      </h3>
-      {player.inventory.length === 0 ? (
-        <p>Inventário vazio.</p>
-      ) : (
-        <ul aria-labelledby={inventoryId}>
-          {player.inventory.map(({ cardId, quantity, equipmentState }, i) => (
-            <InventoryRow key={i} card={cards.get(cardId)}>
-              {quantity}× {nameOf(cards, cardId)}
-              {equipmentStateSuffix(equipmentState)}
-              {/* Tipo da carta do catálogo: dado de exibição, não regra (D-58). */}
-              {prepare?.onEquip && cards.get(cardId)?.type === 'equipment' && (
-                <button
-                  type="button"
-                  onClick={() => prepare.onEquip?.(cardId)}
-                  disabled={prepare.pending}
-                >
-                  Equipar {nameOf(cards, cardId)}
-                </button>
-              )}
-              {/* Categoria do item do catálogo: dado de exibição, não regra (D-58, D-62 item 4). */}
-              {prepare?.onOpenBooster && isBooster(cards.get(cardId)) && (
-                <button
-                  type="button"
-                  onClick={() => prepare.onOpenBooster?.(cardId)}
-                  disabled={prepare.pending}
-                >
-                  Abrir {nameOf(cards, cardId)}
-                </button>
-              )}
-              {prepare && player.mount !== null && (
-                <TransferControl
-                  key={`${cardId}-${quantity}`}
-                  name={nameOf(cards, cardId)}
-                  total={quantity}
-                  equipment={equipmentState !== undefined}
-                  request={{
-                    direction: 'toMount',
-                    space: 'inventory',
-                    cardId,
-                    ...(equipmentState !== undefined && {
-                      inventorySlotIndex: i,
-                    }),
-                  }}
-                  onTransfer={prepare.onTransfer}
-                  pending={prepare.pending}
-                />
-              )}
-            </InventoryRow>
-          ))}
-        </ul>
-      )}
-    </>
-  )
   return (
     <section aria-labelledby={titleId}>
       <h2 id={titleId}>{member.characterName}</h2>
@@ -479,6 +416,75 @@ function MemberState({
       <p>Zona atual: {nameOf(cards, player.zoneId)}</p>
       <p>Ponto de respawn: {nameOf(cards, player.respawnZoneId)}</p>
       {hand && <PileCounters player={player} />}
+      {!panels && (
+        <MemberInventory member={member} cards={cards} prepare={prepare} />
+      )}
+      <h3 id={vaultId}>
+        Cofre ({player.vault.slots.length} de {player.vaultCapacity} slots)
+      </h3>
+      {player.vault.slots.length === 0 ? (
+        <p>Cofre vazio.</p>
+      ) : (
+        <ul aria-labelledby={vaultId}>
+          {player.vault.slots.map(({ cardId, quantity, equipmentState }, i) => (
+            <li key={i}>
+              {quantity}× {nameOf(cards, cardId)}
+              {equipmentStateSuffix(equipmentState)}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p>{`Ouro no cofre ${player.vault.gold} (capacidade ${player.vaultGoldCapacity})`}</p>
+      {Object.values(player.expansions).some((count) => count > 0) && (
+        <p>{`Expansões: cofre ${player.expansions.vaultSlots}, slots de deck ${player.expansions.deckSlots}, pasta de TCG ${player.expansions.tcgFolder}, bolsa ${player.expansions.purse}, ouro do cofre ${player.expansions.vaultGold}`}</p>
+      )}
+      <h3 id={decksId}>
+        Decks guardados (até {player.vaultDeckSlots} slots de deck, contando a
+        build em uso)
+      </h3>
+      {player.vault.decks.length === 0 ? (
+        <p>Nenhum deck guardado.</p>
+      ) : (
+        <ul aria-labelledby={decksId}>
+          {player.vault.decks.map((deck, i) => (
+            <li key={i}>
+              Deck {i + 1}
+              <ul aria-label={`Deck ${i + 1}`}>
+                {deck.map(({ cardId, copies }) => (
+                  <li key={cardId}>
+                    {copies}× {nameOf(cards, cardId)}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      )}
+      {!panels && (
+        <MemberFolder member={member} cards={cards} prepare={prepare} />
+      )}
+      {hand && <MemberHand member={member} cards={cards} />}
+    </section>
+  )
+}
+
+/** Equipamentos, inventário e montaria (REQ-44, REQ-45, REQ-84, REQ-85); os do host ficam no modal "Inventário" (REQ-146). */
+function MemberInventory({
+  member,
+  cards,
+  prepare,
+}: {
+  member: PartyMember
+  cards: Cards
+  prepare: PrepareControls | null
+}) {
+  const { player } = member
+  const equipmentId = `equipment-${member.id}`
+  const inventoryId = `inventory-${member.id}`
+  const mountId = `mount-${member.id}`
+  const mountInventoryId = `mount-inventory-${member.id}`
+  return (
+    <>
       <h3 id={equipmentId}>Equipamentos</h3>
       <ul aria-labelledby={equipmentId}>
         {equipmentSlotSchema.options.map((slot) => {
@@ -503,7 +509,60 @@ function MemberState({
           )
         })}
       </ul>
-      {inventoryBlock}
+      <h3 id={inventoryId} tabIndex={-1}>
+        Inventário ({player.inventory.length} de {player.inventoryCapacity}{' '}
+        slots)
+      </h3>
+      {player.inventory.length === 0 ? (
+        <p>Inventário vazio.</p>
+      ) : (
+        <ul aria-labelledby={inventoryId}>
+          {player.inventory.map(({ cardId, quantity, equipmentState }, i) => (
+            <InventoryRow key={i} card={cards.get(cardId)}>
+              {quantity}× {nameOf(cards, cardId)}
+              {equipmentStateSuffix(equipmentState)}
+              {/* Tipo da carta do catálogo: dado de exibição, não regra (D-58). */}
+              {prepare?.onEquip && cards.get(cardId)?.type === 'equipment' && (
+                <button
+                  type="button"
+                  onClick={() => prepare.onEquip?.(cardId)}
+                  disabled={prepare.pending}
+                >
+                  Equipar {nameOf(cards, cardId)}
+                </button>
+              )}
+              {/* Categoria do item do catálogo: dado de exibição, não regra (D-58, D-62 item 4). */}
+              {prepare?.onOpenBooster && isBooster(cards.get(cardId)) && (
+                <button
+                  type="button"
+                  onClick={() => prepare.onOpenBooster?.(cardId)}
+                  disabled={prepare.pending}
+                >
+                  Abrir {nameOf(cards, cardId)}
+                </button>
+              )}
+              {prepare && player.mount !== null && (
+                <TransferControl
+                  key={`${cardId}-${quantity}`}
+                  name={nameOf(cards, cardId)}
+                  total={quantity}
+                  equipment={equipmentState !== undefined}
+                  request={{
+                    direction: 'toMount',
+                    space: 'inventory',
+                    cardId,
+                    ...(equipmentState !== undefined && {
+                      inventorySlotIndex: i,
+                    }),
+                  }}
+                  onTransfer={prepare.onTransfer}
+                  pending={prepare.pending}
+                />
+              )}
+            </InventoryRow>
+          ))}
+        </ul>
+      )}
       {player.mount === null ? (
         <p>Sem montaria.</p>
       ) : (
@@ -547,80 +606,29 @@ function MemberState({
               )}
             </ul>
           )}
-          <h4 id={mountFolderId}>
-            Pasta extra (capacidade {player.mount.tcgFolderCapacity})
-          </h4>
-          {player.mount.tcgFolder.length === 0 ? (
-            <p>Pasta extra vazia.</p>
-          ) : (
-            <ul aria-labelledby={mountFolderId}>
-              {player.mount.tcgFolder.map(({ cardId, copies }) => (
-                <li key={cardId}>
-                  <span>
-                    {copies}× {nameOf(cards, cardId)}
-                  </span>
-                  {prepare && (
-                    <TransferControl
-                      key={`${cardId}-${copies}`}
-                      name={nameOf(cards, cardId)}
-                      total={copies}
-                      equipment={false}
-                      request={{
-                        direction: 'fromMount',
-                        space: 'tcgFolder',
-                        cardId,
-                      }}
-                      onTransfer={prepare.onTransfer}
-                      pending={prepare.pending}
-                    />
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
         </>
       )}
-      <h3 id={vaultId}>
-        Cofre ({player.vault.slots.length} de {player.vaultCapacity} slots)
-      </h3>
-      {player.vault.slots.length === 0 ? (
-        <p>Cofre vazio.</p>
-      ) : (
-        <ul aria-labelledby={vaultId}>
-          {player.vault.slots.map(({ cardId, quantity, equipmentState }, i) => (
-            <li key={i}>
-              {quantity}× {nameOf(cards, cardId)}
-              {equipmentStateSuffix(equipmentState)}
-            </li>
-          ))}
-        </ul>
-      )}
-      <p>{`Ouro no cofre ${player.vault.gold} (capacidade ${player.vaultGoldCapacity})`}</p>
-      {Object.values(player.expansions).some((count) => count > 0) && (
-        <p>{`Expansões: cofre ${player.expansions.vaultSlots}, slots de deck ${player.expansions.deckSlots}, pasta de TCG ${player.expansions.tcgFolder}, bolsa ${player.expansions.purse}, ouro do cofre ${player.expansions.vaultGold}`}</p>
-      )}
-      <h3 id={decksId}>
-        Decks guardados (até {player.vaultDeckSlots} slots de deck, contando a
-        build em uso)
-      </h3>
-      {player.vault.decks.length === 0 ? (
-        <p>Nenhum deck guardado.</p>
-      ) : (
-        <ul aria-labelledby={decksId}>
-          {player.vault.decks.map((deck, i) => (
-            <li key={i}>
-              Deck {i + 1}
-              <ul aria-label={`Deck ${i + 1}`}>
-                {deck.map(({ cardId, copies }) => (
-                  <li key={cardId}>
-                    {copies}× {nameOf(cards, cardId)}
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
-      )}
+    </>
+  )
+}
+
+/** Build, pasta de TCG e pasta extra (REQ-40, REQ-84, REQ-85); as do host ficam no modal "Pasta TCG" (REQ-146). */
+function MemberFolder({
+  member,
+  cards,
+  prepare,
+}: {
+  member: PartyMember
+  cards: Cards
+  prepare: PrepareControls | null
+}) {
+  const { player } = member
+  const buildId = `build-${member.id}`
+  const folderId = `folder-${member.id}`
+  const mountFolderId = `mount-folder-${member.id}`
+  const { mount } = player
+  return (
+    <>
       <h3 id={buildId}>Build ({player.buildSize} cartas)</h3>
       <ul aria-labelledby={buildId}>
         {player.build.map(({ cardId, copies }) => (
@@ -658,8 +666,42 @@ function MemberState({
           ))}
         </ul>
       )}
-      {hand && <MemberHand member={member} cards={cards} />}
-    </section>
+      {mount !== null && (
+        <>
+          <h4 id={mountFolderId}>
+            Pasta extra (capacidade {mount.tcgFolderCapacity})
+          </h4>
+          {mount.tcgFolder.length === 0 ? (
+            <p>Pasta extra vazia.</p>
+          ) : (
+            <ul aria-labelledby={mountFolderId}>
+              {mount.tcgFolder.map(({ cardId, copies }) => (
+                <li key={cardId}>
+                  <span>
+                    {copies}× {nameOf(cards, cardId)}
+                  </span>
+                  {prepare && (
+                    <TransferControl
+                      key={`${cardId}-${copies}`}
+                      name={nameOf(cards, cardId)}
+                      total={copies}
+                      equipment={false}
+                      request={{
+                        direction: 'fromMount',
+                        space: 'tcgFolder',
+                        cardId,
+                      }}
+                      onTransfer={prepare.onTransfer}
+                      pending={prepare.pending}
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </>
   )
 }
 
@@ -2039,6 +2081,8 @@ function DimensionCompletionDialog({
   )
 }
 
+type HudPanel = 'inventory' | 'folder'
+
 function PreparedMatch({
   party,
   classes,
@@ -2075,6 +2119,8 @@ function PreparedMatch({
   tradeEditor,
   sheetMemberId,
   onCloseSheet,
+  hudPanel,
+  onClosePanel,
   combatStage,
   drawerStart,
   drawerEnd,
@@ -2087,6 +2133,9 @@ function PreparedMatch({
   /** Membro com a ficha aberta (REQ-145); fica na tela da sessão para não fechar quando a mesa remonta. */
   sheetMemberId: string | null
   onCloseSheet: () => void
+  /** Modal aberto por um botão de painel (REQ-146). */
+  hudPanel: HudPanel | null
+  onClosePanel: () => void
   party: Party
   classes: ClassDefinition[]
   cards: Cards
@@ -2132,6 +2181,19 @@ function PreparedMatch({
   moving: boolean
 }) {
   const host = party.members.find((m) => m.isHost)
+  const hostPrepare: PrepareControls | null =
+    !party.combat && host?.player.availableActions.includes('prepare')
+      ? {
+          ...(party.randomEventEncounter === null && {
+            onEquip,
+            onUnequip,
+            onOpenBooster,
+          }),
+          onTransfer,
+          onActivate,
+          pending: moving,
+        }
+      : null
   const sheetMember = party.members.find(({ id }) => id === sheetMemberId)
   const sheet = sheetMember && (
     <Modal open title={sheetMember.characterName} onClose={onCloseSheet}>
@@ -2142,26 +2204,25 @@ function PreparedMatch({
         cards={cards}
         quests={sheetMember.isHost ? quests : null}
         hand={!sheetMember.isHost}
+        panels={sheetMember.isHost}
         rewardPending={party.pendingRewards.some(
           ({ memberId }) => memberId === sheetMember.id,
         )}
-        prepare={
-          !party.combat &&
-          sheetMember.isHost &&
-          sheetMember.player.availableActions.includes('prepare')
-            ? {
-                ...(party.randomEventEncounter === null && {
-                  onEquip,
-                  onUnequip,
-                  onOpenBooster,
-                }),
-                onTransfer,
-                onActivate,
-                pending: moving,
-              }
-            : null
-        }
+        prepare={sheetMember.isHost ? hostPrepare : null}
       />
+    </Modal>
+  )
+  const panelModal = host && hudPanel !== null && (
+    <Modal
+      open
+      title={hudPanel === 'inventory' ? 'Inventário' : 'Pasta TCG'}
+      onClose={onClosePanel}
+    >
+      {hudPanel === 'inventory' ? (
+        <MemberInventory member={host} cards={cards} prepare={hostPrepare} />
+      ) : (
+        <MemberFolder member={host} cards={cards} prepare={hostPrepare} />
+      )}
     </Modal>
   )
   const drawerContent = (
@@ -2292,6 +2353,7 @@ function PreparedMatch({
       </div>
       {host && <MemberHand member={host} cards={cards} />}
       {sheet}
+      {panelModal}
     </>
   )
 }
@@ -2392,6 +2454,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
   const navigate = useNavigate()
   const [sheetMemberId, setSheetMemberId] = useState<string | null>(null)
   const [hudModal, setHudModal] = useState<'menu' | 'objective' | null>(null)
+  const [hudPanel, setHudPanel] = useState<HudPanel | null>(null)
   const storageScope = `${import.meta.env.VITE_API_URL ?? ''}:${partyId}`
   const storageKey = `party-action:${storageScope}`
   const openingKey = `party-session:${storageScope}`
@@ -3169,7 +3232,6 @@ function PartySessionView({ partyId }: { partyId: string }) {
           </p>
           <p>{statusLabel[party.status]}</p>
           <p>Salvo em {formatSavedAt(party.savedAt)}</p>
-          <SettingsButton />
           <button
             type="button"
             onClick={endSession}
@@ -3180,7 +3242,20 @@ function PartySessionView({ partyId }: { partyId: string }) {
         </div>
       </Modal>
       <main className="campaign hud-main">
-        {host && <StatusStrip player={host.player} />}
+        <div className="hud-bar">
+          {host && <StatusStrip player={host.player} />}
+          {host && (
+            <div className="hud-panels">
+              {/* Ordem fixa por ora (REQ-146, D-77 item 3). */}
+              <button type="button" onClick={() => setHudPanel('inventory')}>
+                Inventário
+              </button>
+              <button type="button" onClick={() => setHudPanel('folder')}>
+                Pasta TCG
+              </button>
+            </div>
+          )}
+        </div>
         <PreparedMatch
           combatStage={
             party.combat && (
@@ -3301,6 +3376,8 @@ function PartySessionView({ partyId }: { partyId: string }) {
           }
           sheetMemberId={sheetMemberId}
           onCloseSheet={() => setSheetMemberId(null)}
+          hudPanel={hudPanel}
+          onClosePanel={() => setHudPanel(null)}
           party={party}
           classes={classes.data ?? []}
           cards={cards.cards}
