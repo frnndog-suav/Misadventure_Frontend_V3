@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.44 · **Data:** 2026-12-01
+> **Versão da spec:** 1.45 · **Data:** 2026-12-01
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1375,7 +1375,7 @@ A T-53 fecha o lado FE da FEAT-32 com MSW; depois, `/retorno-backend` contra o b
 - [x] **T-64 — Catálogo, editor e laboratório** (REQ-60).
 - [x] **T-65 — Tela, ações, pagamentos e desfechos de combate** (REQ-61).
 - [x] **T-66 — Escolha de efeitos disparados** (REQ-62). Exercitar os quatro cenários acordados com MSW.
-- [ ] **T-67 — Validação integrada.** Repetir os cenários da FEAT-13 com MSW desligado após a entrega do backend, com URL e dados de teste.
+- [x] **T-67 — Validação integrada.** Repetir os cenários da FEAT-13 com MSW desligado após a entrega do backend, com URL e dados de teste.
 
 ### FEAT-14 — Nocaute, spawn e respawn
 
@@ -1678,6 +1678,7 @@ A T-120 depende da API e de dados determinísticos disponibilizados pelo autor. 
 | 1.42 | 2026-12-01 | T-142 concluída com MSW: popover dos modificadores com as parcelas recebidas (REQ-151) e galeria "Avatar" em "Novo jogo", imagem no cabeçalho e na ficha (REQ-152). REQ-152 ganha o texto de `unknownAvatar` e as bordas (sem escolha, galeria vazia). Imagens em `src/assets/avatars/{id}.webp` (do autor); sem arquivo, glifo da classe. FEAT-34 FE aguardando o backend. |
 | 1.43 | 2026-12-01 | T-143 concluída: cenários da FEAT-34 por HTTP e percurso do HUD (exploração, evento, combate, mercado, cofre) conferido pelo autor contra a API real, MSW desligado. FEAT-34 `validado` (CONTRATO v1.38, ROADMAP v1.29). |
 | 1.44 | 2026-12-01 | T-144 concluída: visual do editor de conteúdo (REQ-153) em `src/lab/editor/EditorPage.css`: regiões com lista à esquerda e detalhe à direita, barras de ação com "Excluir…" separado, filtros em barra, formulários em grade, contagens em etiquetas, status com altura reservada e diálogo centralizado. "Excluir coleção" passa a ser o último botão do painel (ordem do teclado = ordem visual). Sem mudança de texto, papel ou contrato. |
+| 1.45 | 2026-12-01 | T-67 marcada `[x]`: a validação integrada da FEAT-13 já tinha sido feita em 2026-11-21 (CONTRATO v0.66, ROADMAP v0.64); faltava só o registro. Contrato sem mudança. |
 | 1.38 | 2026-12-01 | T-138 concluída: modificadores à esquerda e equipamentos à direita do HUD, com popover de hover/foco e detalhe por clique direito (REQ-147, REQ-148). D-77 item 19. Tooltip aceita conteúdo. Contrato sem mudança (v1.33). |
 | 1.37 | 2026-12-01 | T-137 concluída: botões "Inventário" e "Pasta TCG" abaixo do cabeçalho abrem modais (REQ-146); os blocos saem da ficha do host; a pasta extra da montaria passa para depois da pasta de TCG (REQ-84). "Configurações" sai do menu inicial e do "Menu" (REQ-143, D-71 revogada). D-77 item 18. Contrato sem mudança (v1.33). |
 | 1.36 | 2026-12-01 | T-145 concluída (antes da T-137, a pedido do autor): arte da carta pelo id no `CardFrame`, moldura pendente sem arquivo (REQ-154). D-78 completada. Contrato sem mudança (v1.33). |
