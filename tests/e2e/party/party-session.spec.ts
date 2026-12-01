@@ -1078,3 +1078,69 @@ test.describe('REQ-80, REQ-81: Ir ao Ferreiro e Oficina (MSW)', () => {
     )
   })
 })
+
+test.describe('REQ-140: câmera do mapa (MSW)', () => {
+  test('REQ-140: roda, arrasto sem clique, botões e teclado', async ({
+    page,
+  }) => {
+    await page.goto('/grupo/party-os-teimosos')
+    const map = page.getByRole('region', { name: 'Mapa' })
+    const camera = map.getByRole('group', { name: 'Câmera do mapa' })
+    const harbor = map.getByRole('button', { name: /^Porto Cinzento/ })
+    await expect(map.getByText('100%', { exact: true })).toBeVisible()
+
+    // Arrasto de mais de 5 px a partir de uma zona não a escolhe.
+    const before = await harbor.boundingBox()
+    if (before === null) throw new Error('zona sem caixa')
+    await page.mouse.move(before.x + 10, before.y + 10)
+    await page.mouse.down()
+    await page.mouse.move(before.x + 40, before.y + 30, { steps: 4 })
+    await page.mouse.up()
+    await expect(harbor).toHaveAttribute('aria-pressed', 'false')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    const after = await harbor.boundingBox()
+    expect(after?.x).toBeCloseTo(before.x + 30, 0)
+
+    // Roda: zoom em torno do ponteiro, sem rolar a página.
+    const scrollBefore = await page.evaluate(() => window.scrollY)
+    const box = await camera.boundingBox()
+    if (box === null) throw new Error('câmera sem caixa')
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.wheel(0, -100)
+    await expect(map.getByText('110%', { exact: true })).toBeVisible()
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore)
+
+    // Botões e limites.
+    const zoomIn = map.getByRole('button', { name: 'Aproximar' })
+    for (let i = 0; i < 9; i++) await zoomIn.click()
+    await expect(map.getByText('200%', { exact: true })).toBeVisible()
+    await expect(zoomIn).toBeDisabled()
+    await map.getByRole('button', { name: 'Afastar' }).click()
+    await expect(map.getByText('190%', { exact: true })).toBeVisible()
+
+    // "Centralizar em mim" leva a zona do host ao centro da câmera.
+    await map.getByRole('button', { name: 'Centralizar em mim' }).click()
+    const view = await camera.boundingBox()
+    const here = await map.locator('[aria-current="location"]').boundingBox()
+    if (view === null || here === null) throw new Error('sem caixa')
+    expect(here.x + here.width / 2).toBeCloseTo(view.x + view.width / 2, -1)
+
+    // Teclado com o foco no mapa.
+    await camera.focus()
+    await page.keyboard.press('-')
+    await expect(map.getByText('180%', { exact: true })).toBeVisible()
+    await page.keyboard.press('+')
+    await expect(map.getByText('190%', { exact: true })).toBeVisible()
+    const beforeKey = here.x
+    await page.keyboard.press('ArrowRight')
+    const moved = await map.locator('[aria-current="location"]').boundingBox()
+    expect(moved?.x).toBeLessThan(beforeKey)
+
+    // Clique simples ainda abre o popover.
+    await page.getByRole('button', { name: 'Centralizar em mim' }).click()
+    await map.locator('[aria-current="location"]').click()
+    await expect(
+      page.getByRole('dialog', { name: 'Porto Cinzento' }),
+    ).toBeVisible()
+  })
+})

@@ -1,0 +1,195 @@
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react'
+
+/** Zoom em pontos percentuais inteiros, para não acumular erro de arredondamento. */
+const MIN_ZOOM = 50
+const MAX_ZOOM = 200
+const ZOOM_STEP = 10
+/** Arrasto acima disto não conta como clique (REQ-140). */
+const DRAG_THRESHOLD = 5
+/** Deslocamento de uma seta do teclado, em px. */
+const PAN_STEP = 40
+
+type View = { zoom: number; x: number; y: number }
+
+/** Muda o zoom mantendo parado o ponto (px, py) do viewport. */
+function zoomAt(view: View, delta: number, px: number, py: number): View {
+  const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, view.zoom + delta))
+  const ratio = zoom / view.zoom
+  return {
+    zoom,
+    x: Math.round(px - (px - view.x) * ratio),
+    y: Math.round(py - (py - view.y) * ratio),
+  }
+}
+
+/** Câmera do mapa (REQ-140): zoom, arrasto, botões e teclado, só no cliente. */
+export function MapCamera({ children }: { children: ReactNode }) {
+  const [view, setView] = useState<View>({ zoom: 100, x: 0, y: 0 })
+  const viewport = useRef<HTMLDivElement>(null)
+  const content = useRef<HTMLDivElement>(null)
+  const drag = useRef<{
+    id: number
+    x: number
+    y: number
+    from: View
+    moving: boolean
+  } | null>(null)
+  const swallowClick = useRef(false)
+
+  // A roda precisa de um ouvinte não passivo para não rolar a página.
+  useEffect(() => {
+    const element = viewport.current
+    if (element === null) return
+    function onWheel(event: WheelEvent) {
+      if (event.deltaY === 0 || element === null) return
+      event.preventDefault()
+      const box = element.getBoundingClientRect()
+      const delta = event.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP
+      setView((v) =>
+        zoomAt(v, delta, event.clientX - box.left, event.clientY - box.top),
+      )
+    }
+    element.addEventListener('wheel', onWheel, { passive: false })
+    return () => element.removeEventListener('wheel', onWheel)
+  }, [])
+
+  function zoomCenter(delta: number) {
+    const element = viewport.current
+    const w = element?.clientWidth ?? 0
+    const h = element?.clientHeight ?? 0
+    setView((v) => zoomAt(v, delta, w / 2, h / 2))
+  }
+
+  function centerOnHost() {
+    const element = viewport.current
+    const here = content.current?.querySelector<HTMLElement>(
+      '[aria-current="location"]',
+    )
+    if (element === null || here === null || here === undefined) return
+    // Desloca a câmera pela distância, na tela, entre a zona e o centro.
+    const box = element.getBoundingClientRect()
+    const zone = here.getBoundingClientRect()
+    const dx =
+      box.left +
+      element.clientLeft +
+      element.clientWidth / 2 -
+      (zone.left + zone.width / 2)
+    const dy =
+      box.top +
+      element.clientTop +
+      element.clientHeight / 2 -
+      (zone.top + zone.height / 2)
+    setView({
+      zoom: view.zoom,
+      x: Math.round(view.x + dx),
+      y: Math.round(view.y + dy),
+    })
+  }
+
+  function onPointerDown(event: PointerEvent<HTMLDivElement>) {
+    swallowClick.current = false
+    if (event.button !== 0) return
+    drag.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      from: view,
+      moving: false,
+    }
+  }
+
+  function onPointerMove(event: PointerEvent<HTMLDivElement>) {
+    const d = drag.current
+    if (d === null) return
+    const dx = event.clientX - d.x
+    const dy = event.clientY - d.y
+    if (!d.moving && Math.hypot(dx, dy) <= DRAG_THRESHOLD) return
+    if (!d.moving) {
+      d.moving = true
+      viewport.current?.setPointerCapture?.(d.id)
+    }
+    setView({ ...d.from, x: d.from.x + dx, y: d.from.y + dy })
+  }
+
+  function onPointerUp() {
+    swallowClick.current = drag.current?.moving ?? false
+    drag.current = null
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const pan: Record<string, [number, number]> = {
+      ArrowLeft: [PAN_STEP, 0],
+      ArrowRight: [-PAN_STEP, 0],
+      ArrowUp: [0, PAN_STEP],
+      ArrowDown: [0, -PAN_STEP],
+    }
+    if (event.key === '+' || event.key === '=') zoomCenter(ZOOM_STEP)
+    else if (event.key === '-' || event.key === '−') zoomCenter(-ZOOM_STEP)
+    else if (event.key in pan) {
+      const [dx, dy] = pan[event.key]
+      setView((v) => ({ ...v, x: v.x + dx, y: v.y + dy }))
+    } else return
+    event.preventDefault()
+  }
+
+  return (
+    <div className="map-camera">
+      <div
+        ref={viewport}
+        role="group"
+        aria-label="Câmera do mapa"
+        tabIndex={0}
+        className="map-camera-viewport"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => (drag.current = null)}
+        onClickCapture={(event) => {
+          if (!swallowClick.current) return
+          swallowClick.current = false
+          event.preventDefault()
+          event.stopPropagation()
+        }}
+        onKeyDown={onKeyDown}
+      >
+        <div
+          ref={content}
+          data-camera-content=""
+          className="map-camera-content"
+          style={{
+            transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom / 100})`,
+          }}
+        >
+          {children}
+        </div>
+      </div>
+      <div className="map-camera-controls">
+        <button
+          type="button"
+          onClick={() => zoomCenter(ZOOM_STEP)}
+          disabled={view.zoom >= MAX_ZOOM}
+        >
+          Aproximar
+        </button>
+        <button
+          type="button"
+          onClick={() => zoomCenter(-ZOOM_STEP)}
+          disabled={view.zoom <= MIN_ZOOM}
+        >
+          Afastar
+        </button>
+        <button type="button" onClick={centerOnHost}>
+          Centralizar em mim
+        </button>
+        <span>{view.zoom}%</span>
+      </div>
+    </div>
+  )
+}

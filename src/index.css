@@ -267,6 +267,24 @@ h1 {
   font-size: var(--text-sm);
 }
 
+/* Câmera do mapa (REQ-140): o conteúdo se move por transform, sem rolar. */
+.map-camera-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+.map-camera-viewport {
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+
+.map-camera-content {
+  transform-origin: 0 0;
+}
+
 .campaign-map-grid [data-link] {
   align-self: center;
   justify-self: center;
@@ -480,7 +498,7 @@ h1 {
 .table-toolbar {
   display: flex;
   justify-content: flex-end;
-  margin-block-end: var(--space-2);
+  margin-block-start: var(--space-2);
 }
 
 .table-hand {
