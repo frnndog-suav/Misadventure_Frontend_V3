@@ -1573,7 +1573,7 @@ Contrato `acordado` (CONTRATO v1.41). Valores do Apêndice A: nenhum (os limites
 - [x] **T-149 — Arte no formulário de carta** (REQ-157). e2e em `editor`.
 - [x] **T-150 — Seção "Avatares" no editor** (REQ-158). e2e em `editor`.
 - [x] **T-151 — Exportar e importar com imagens** (REQ-159). Unitários e e2e em `editor`.
-- [ ] **T-152 — Validar a FEAT-35 com API real** (REQ-155 a REQ-159). `/retorno-backend` com o backend e o servidor de imagens no ar, MSW desligado: cenários do contrato e o percurso enviar imagem → ligar à carta → ver na mão; criar avatar → usar no novo jogo; exportar → importar.
+- [x] **T-152 — Validar a FEAT-35 com API real** (REQ-155 a REQ-159). `/retorno-backend` com o backend e o servidor de imagens no ar, MSW desligado: cenários do contrato e o percurso enviar imagem → ligar à carta → ver na mão; criar avatar → usar no novo jogo; exportar → importar.
 
 ## 8. Histórico
 

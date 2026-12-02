@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.41 · **Data:** 2026-12-01
+> **Versão do contrato:** 1.44 · **Data:** 2026-12-02
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -4407,7 +4407,7 @@ Conteúdo `fixture` (com `avatars.json` de teste) e configuração padrão.
 - Save gravado antes desta versão → aberto com `avatarId: null` e `modifierBreakdown` preenchido.
 
 
-### FEAT-35 — Imagens do conteúdo — `acordado`
+### FEAT-35 — Imagens do conteúdo — `validado`
 
 Origem: SPEC-BACKEND v1.37 (REQ-206 a REQ-211, D-167 a D-172; T-144). README 27, II.4, II.6. Decisão do autor em 2026-12-01: servidor de imagens local (`nginx`) no compose do backend; o backend grava, o `nginx` serve. Nada muda nas regras do jogo.
 
@@ -4515,20 +4515,29 @@ Mensagens (`message` do §1.4): `ASSET_INVALID` "Envie uma imagem PNG, JPEG ou W
 
 #### Cenários de validação
 
-Conteúdo `fixture` num `CONTENT_DIR` temporário (cópia de `test/fixtures/content`), laboratório ligado, `PUBLIC_ASSETS_URL=http://localhost:8080/assets`. Arquivos de teste em `test/fixtures/assets/`: `red-4x2.png` (PNG 4×2), `blue-1x1.webp` (WebP 1×1), `fake.png` (texto com extensão .png), `big.png` (PNG de 2 MB + 1 byte). O `id` exato de cada um (SHA-256) é publicado com o `implementado (BE)`; abaixo, `<red>` e `<blue>`.
+Conteúdo `fixture` num `CONTENT_DIR` temporário (cópia de `test/fixtures/content`), laboratório ligado, `PUBLIC_ASSETS_URL=http://localhost:8080/assets`. Arquivos de teste em `test/fixtures/assets/`: `red-4x2.png` (PNG 4×2), `blue-1x1.webp` (WebP 1×1), `fake.png` (texto com extensão .png), `big.png` (PNG de 2 MB + 1 byte). Valores publicados com o `implementado (BE)` (v1.42), usados abaixo como `<red>` e `<blue>`:
+
+| Arquivo | Tamanho | `id` (SHA-256 + extensão) |
+|---|---|---|
+| `red-4x2.png` (`<red>`) | 73 bytes | `b78a28269a30bb868511ae366143b5b3e44ca9cdcdf49567b1e2702681f806c1.png` |
+| `blue-1x1.webp` (`<blue>`) | 34 bytes | `86be52bdb7547413cafb3ed175a806a798c65de98b40849e0b974c47d187de65.webp` |
+| `fake.png` | 22 bytes | recusado (`ASSET_INVALID`) |
+| `big.png` | 2.097.153 bytes | recusado (`ASSET_TOO_LARGE`) |
+
+URLs: API em `http://localhost:3333`; imagens em `http://localhost:8080/assets/<id>` (compose: serviço `assets`, nginx). Os arquivos estão em `test/fixtures/assets/` do backend. O `base64` de `red-4x2.png` no export é `iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAEElEQVR4nGP4z8AARwzIHABvqgf5gNwAKAAAAABJRU5ErkJggg==`.
 
 - Quando `POST /lab/content/assets` com `file` = `red-4x2.png`, então `201` com `{ "id": "<red>", "url": "http://localhost:8080/assets/<red>", "contentType": "image/png", "bytes": <tamanho do arquivo>, "width": 4, "height": 2 }`, `<red>` terminando em `.png`; repetir → `201` com o mesmo corpo; `GET /lab/content/assets` → `200` com 1 item.
 - Quando `POST /lab/content/assets` com `fake.png`, ou sem o campo `file`, então `400` com `{ "error": { "code": "ASSET_INVALID", "message": "Envie uma imagem PNG, JPEG ou WebP." } }`; com `big.png` → `413` com `{ "error": { "code": "ASSET_TOO_LARGE", "message": "A imagem passa de 2 MB." } }`; `GET /lab/content/assets` não muda.
 - Com o servidor de imagens no ar (compose), `curl -I http://localhost:8080/assets/<red>` → `200`, `Content-Type: image/png`, `Cache-Control: public, max-age=31536000, immutable`.
 - Dado `<red>`, quando `PUT /lab/content/cards/fixture.blade-of-dusk` com o `CardInput` atual dela mais `"artAssetId": "<red>"`, então `200` com `card.artAssetId: "<red>"` e `card.imageUrl: "http://localhost:8080/assets/<red>"`; `GET /catalog/cards/fixture.blade-of-dusk` → os mesmos dois campos. Carta sem arte → `"artAssetId": null, "imageUrl": null`.
 - Quando o mesmo `PUT` com `"artAssetId": "nope.png"`, então `400` `CONTENT_INVALID` com `details.fields = [{ "path": "artAssetId", "message": "Imagem não encontrada." }]`.
-- Dado `fixture.blade-of-dusk` com `<red>`, quando `DELETE /lab/content/assets/<red>`, então `409` com `{ "error": { "code": "CONTENT_REFERENCED", "message": "Esta imagem é usada por uma carta ou avatar e não pode ser apagada." } }`; `DELETE /lab/content/assets/nope.png` → `404` com `{ "error": { "code": "ASSET_NOT_FOUND", "message": "Imagem não encontrada." } }`.
+- Dado `fixture.blade-of-dusk` com `<red>` e nenhum save usando essa carta (com save, vale `CONTENT_IN_USE`, que vem antes; v1.43), quando `DELETE /lab/content/assets/<red>`, então `409` com `{ "error": { "code": "CONTENT_REFERENCED", "message": "Esta imagem é usada por uma carta ou avatar e não pode ser apagada." } }`; `DELETE /lab/content/assets/nope.png` → `404` com `{ "error": { "code": "ASSET_NOT_FOUND", "message": "Imagem não encontrada." } }`.
 - Dado `<blue>` enviado e sem uso, quando `DELETE /lab/content/assets/<blue>`, então `204`; `GET /lab/content/assets` seguinte não o traz e a URL dele passa a dar `404` no servidor de imagens.
 - Quando `GET /catalog/avatars` com o `avatars.json` de teste (legado, sem `assetId`), então `[{ "id": "test-avatar-a", "name": "Avatar A", "assetId": null, "imageUrl": null }, { "id": "test-avatar-b", "name": "Avatar B", "assetId": null, "imageUrl": null }]`.
 - Quando `POST /lab/content/avatars` com `{ "id": "lia", "name": "Lia", "assetId": "<red>" }`, então `201` com `{ "id": "lia", "name": "Lia", "assetId": "<red>", "imageUrl": "http://localhost:8080/assets/<red>" }`; `GET /catalog/avatars` traz `lia` em terceiro; repetir → `409` `CONTENT_ID_TAKEN` com `fields = [{ "path": "id", "message": "Já existe um avatar com este identificador." }]`; com `{ "id": "lia-2", "name": " ", "assetId": "nope.png" }` → `400` `CONTENT_INVALID` com `fields = [{ "path": "name", "message": "Informe o nome." }, { "path": "assetId", "message": "Imagem não encontrada." }]`.
 - Dado um grupo criado com `"avatarId": "lia"`, então `DELETE /lab/content/avatars/lia` → `409` `CONTENT_IN_USE`; `PUT /lab/content/avatars/lia` com `"id": "lia-nova"` → `409` `CONTENT_IN_USE`; com o mesmo `id` e `"name": "Lia Nova"` → `200`; `DELETE /lab/content/assets/<red>` → `409` `CONTENT_IN_USE`; `DELETE /lab/content/avatars/nope` → `404` com `{ "error": { "code": "AVATAR_NOT_FOUND", "message": "Avatar não encontrado." } }`.
 - Dado `fixture.blade-of-dusk` com `<red>`, quando `GET /lab/content/collections/fixture/export`, então `200` com `formatVersion: 2` e `assets = [{ "id": "<red>", "contentType": "image/png", "base64": "<conteúdo de red-4x2.png em base64>" }]`.
-- Dado esse export, num `CONTENT_DIR` sem `<red>`, quando `POST /lab/content/import?replace=true`, então `201`, `<red>` aparece em `GET /lab/content/assets` e a carta volta com `imageUrl`; com `assets.0.base64` alterado → `400` `CONTENT_INVALID` com `fields` contendo `{ "path": "assets.0", "message": "Imagem inválida ou corrompida." }` e nada gravado (nem a coleção nem a imagem). Um export `formatVersion: 1` antigo continua sendo importado (`201`).
+- (v1.43) Ida e volta com uma coleção criada no editor (não a `fixture`: a `fixture.test-dimension` cita a `fixture.howling-wolves`, com desfechos só em texto, e a regra de publicação da FEAT-32 recusa reimportá-la; pendência do conteúdo de teste, fora da FEAT-35). Dada uma coleção nova com uma carta com `<red>`, quando `GET .../export`, então `formatVersion: 2` com `<red>` em `assets`; dado esse export, num `CONTENT_DIR` sem `<red>`, quando `POST /lab/content/import?replace=true`, então `201`, `<red>` aparece em `GET /lab/content/assets` e a carta volta com `imageUrl`; com `assets.0.base64` alterado → `400` `CONTENT_INVALID` com `fields` contendo `{ "path": "assets.0", "message": "Imagem inválida ou corrompida." }` e nada gravado (nem a coleção nem a imagem). Um export `formatVersion: 1` antigo continua sendo importado (`201`).
 - (v1.40) Quando `POST /lab/content/import` com um corpo acima de 50 MB, então `413` com `{ "error": { "code": "IMPORT_TOO_LARGE", "message": "O arquivo de importação passa de 50 MB." } }`; `GET /lab/content/collections` e `GET /lab/content/assets` não mudam.
 - Dado o laboratório desligado, quando `GET /lab/content/assets` ou `GET /lab/content/avatars`, então `404` `NOT_FOUND`.
 
@@ -4712,3 +4721,6 @@ Conteúdo `fixture` num `CONTENT_DIR` temporário (cópia de `test/fixtures/cont
 | 1.39 | 2026-12-01 | BE | FEAT-35 `proposto (BE)` (SPEC-BACKEND T-144): `Asset` e rotas `/lab/content/assets` (upload multipart, lista, exclusão), `artAssetId`/`imageUrl` em todas as cartas, `CardInput` sem `imageUrl`, `AvatarOption` com `assetId`/`imageUrl`, editor de avatares `/lab/content/avatars`, `CollectionExport` v2 com `assets` em base64 (import aceita 1 e 2); códigos `ASSET_INVALID`, `ASSET_TOO_LARGE`, `ASSET_NOT_FOUND`, `AVATAR_NOT_FOUND`; glossário §2.20. |
 | 1.40 | 2026-12-01 | FE | FEAT-35 → `proposto (FE)`, dois pedidos: (1) limite do corpo do `POST /lab/content/import` definido pelo backend, com `413` `IMPORT_TOO_LARGE` e mensagem pt-BR pronta (o import v2 traz imagens em base64); cenário novo; (2) glossário §2.19 alinhado à §2.20 (avatar pela `imageUrl` do backend). O resto da proposta aceito sem mudanças. |
 | 1.41 | 2026-12-01 | BE | FEAT-35 `acordado`: pedidos da v1.40 aceitos. Limite do corpo do import: 50 MB; mensagem de `IMPORT_TOO_LARGE`: "O arquivo de importação passa de 50 MB.". Cenário com o valor exato. |
+| 1.42 | 2026-12-02 | BE | FEAT-35 `implementado (BE)` (SPEC-BACKEND T-144 a T-150): rotas de assets e avatares, arte das cartas, servidor de imagens (nginx), export/import v2 e limite de 50 MB entregues e cobertos por e2e. Sem mudança de formato; `id` de cada arquivo de teste publicado nos cenários. `/health` passa a informar `contractVersion` 1.42. |
+| 1.43 | 2026-12-02 | BE | FEAT-35, retorno da validação do FE (20 de 22 cenários passaram): (1) o cenário de ida e volta do export/import passa a usar uma coleção criada no editor, porque a `fixture` não pode ser reimportada (`fixture.howling-wolves` sem desfechos executáveis; pendência do conteúdo de teste, anterior à FEAT-35); (2) o cenário `CONTENT_REFERENCED` de asset explicita "nenhum save usando a carta"; com saves no banco vale `CONTENT_IN_USE`. Coberto no backend pelo e2e com banco limpo (`replace-card/index.art`). Sem mudança de formato. |
+| 1.44 | 2026-12-02 | FE | FEAT-35 `validado` (T-152): 20 de 22 conferências contra o backend real (`http://localhost:3334`, `fixture`, health 1.42/1.43; imagens pelo nginx em `:8080`) passaram; o `CONTENT_REFERENCED` de asset fica coberto pelo e2e do backend com banco limpo, e a ida e volta do export/import foi validada com uma coleção criada no editor (decisões do autor, v1.43). Sem mudança de formato. |

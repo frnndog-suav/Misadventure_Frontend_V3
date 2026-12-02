@@ -230,3 +230,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 191 | T-149 | [Arte no formulário de carta (FEAT-35)](191-t-149-arte-formulario-carta.md) | concluída |
 | 192 | T-150 | [Seção "Avatares" no editor (FEAT-35)](192-t-150-secao-avatares-editor.md) | concluída |
 | 193 | T-151 | [Exportar e importar com imagens (FEAT-35)](193-t-151-exportar-importar-imagens.md) | concluída |
+| 194 | T-152 | [Validar a FEAT-35 com API real](194-t-152-validar-feat-35.md) | concluída |
