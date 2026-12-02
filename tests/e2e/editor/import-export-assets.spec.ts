@@ -4,9 +4,8 @@ import { expect, test } from '@playwright/test'
 test('REQ-159: exporta com imagens e mostra assets.0 em "Problemas" (MSW)', async ({
   page,
 }) => {
-  await page.goto('/lab/editor')
+  await page.goto('/lab/editor/colecoes/fixture')
   const section = page.getByRole('region', { name: 'Coleções' })
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Exportar' }).click()
   const path = await (await download).path()
@@ -18,6 +17,8 @@ test('REQ-159: exporta com imagens e mostra assets.0 em "Problemas" (MSW)', asyn
   expect(file.assets).toHaveLength(1)
 
   file.assets[0].base64 = 'corrompido'
+  // A importação fica na aba "Coleções" (REQ-164).
+  await page.getByRole('link', { name: 'Voltar à coleção' }).click()
   await page.getByLabel('Importar coleção').setInputFiles({
     name: 'fixture.json',
     mimeType: 'application/json',

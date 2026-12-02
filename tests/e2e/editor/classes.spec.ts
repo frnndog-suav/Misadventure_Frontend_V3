@@ -3,8 +3,7 @@ import { expect, test } from '@playwright/test'
 test('REQ-32: lista as classes e abre uma publicada com "Classe" travada (MSW)', async ({
   page,
 }) => {
-  await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await page.goto('/lab/editor/colecoes/fixture')
   const classes = page.getByRole('region', { name: 'Classes' })
   const list = classes.getByRole('list', { name: 'Classes' })
   await expect(list.getByRole('button')).toHaveText([
@@ -23,8 +22,7 @@ test('REQ-32: lista as classes e abre uma publicada com "Classe" travada (MSW)',
 test('REQ-32: cria, publica (erro do deck) e exclui uma classe (MSW)', async ({
   page,
 }) => {
-  await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await page.goto('/lab/editor/colecoes/fixture')
   const classes = page.getByRole('region', { name: 'Classes' })
   await classes.getByRole('button', { name: 'Nova classe' }).click()
   const form = page.getByRole('region', { name: 'Classe', exact: true })
@@ -79,8 +77,7 @@ test('REQ-32: cria, publica (erro do deck) e exclui uma classe (MSW)', async ({
 test('REQ-32: alteração não salva da classe pergunta antes de trocar (MSW)', async ({
   page,
 }) => {
-  await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await page.goto('/lab/editor/colecoes/fixture')
   await page.getByRole('button', { name: 'Ladino · Publicada' }).click()
   const form = page.getByRole('region', { name: 'Classe', exact: true })
   await form.getByLabel('Nome', { exact: true }).fill('Ladrão')

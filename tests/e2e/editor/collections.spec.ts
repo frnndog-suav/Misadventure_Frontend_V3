@@ -27,9 +27,12 @@ test('REQ-19: escolhe, cria e exclui coleção (MSW)', async ({ page }) => {
   ).toBeVisible()
 
   await page.getByRole('button', { name: 'Nova coleção' }).click()
+  await expect(page).toHaveURL(/\/lab\/editor\/colecoes\/nova$/)
   await page.getByLabel('Identificador').fill('Bosque X')
   await page.getByRole('button', { name: 'Criar coleção' }).click()
-  await expect(status).toHaveText('Conteúdo inválido.')
+  await expect(
+    page.getByRole('region', { name: 'Nova coleção' }).getByRole('status'),
+  ).toHaveText('Conteúdo inválido.')
   await expect(page.getByLabel('Identificador')).toHaveAccessibleDescription(
     'Use só letras minúsculas, números e hífens.',
   )
@@ -38,14 +41,51 @@ test('REQ-19: escolhe, cria e exclui coleção (MSW)', async ({ page }) => {
   await page.getByLabel('Nome', { exact: true }).fill('Bosque Sombrio')
   await page.getByRole('button', { name: 'Criar coleção' }).click()
   await expect(status).toHaveText('Coleção criada.')
+  await expect(page).toHaveURL(/\/lab\/editor\?colecao=bosque$/)
   await expect(
     page.getByRole('heading', { name: 'Bosque Antigo' }),
   ).toBeVisible()
 
+  await page.getByRole('link', { name: 'Editar coleção' }).click()
+  await expect(page).toHaveURL(/\/lab\/editor\/colecoes\/bosque$/)
   await page.getByRole('button', { name: 'Excluir coleção' }).click()
   const dialog = page.getByRole('dialog', { name: 'Excluir “Bosque Antigo”?' })
   await dialog.getByRole('button', { name: 'Excluir' }).click()
   await expect(status).toHaveText('Coleção excluída.')
+  await expect(page).toHaveURL(/\/lab\/editor$/)
+})
+
+test('REQ-164: abas do editor e coleção escolhida na URL', async ({ page }) => {
+  await page.goto('/lab/editor')
+  const tabs = page.getByRole('tablist', { name: 'Seções do editor' })
+  await expect(tabs.getByRole('tab')).toHaveText([
+    'Coleções',
+    'Imagens',
+    'Avatares',
+  ])
+  await expect(tabs.getByRole('tab', { name: 'Coleções' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  await tabs.getByRole('tab', { name: 'Coleções' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page).toHaveURL(/\?aba=imagens$/)
+  await expect(page.getByRole('region', { name: 'Imagens' })).toBeVisible()
+  await expect(tabs.getByRole('tab', { name: 'Imagens' })).toBeFocused()
+
+  await page.goto('/lab/editor?aba=xyz')
+  await expect(tabs.getByRole('tab', { name: 'Coleções' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+
+  await page.goto('/lab/editor?colecao=fixture')
+  await expect(
+    page.getByRole('button', { name: /Coleção de Teste/ }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await expect(
+    page.getByRole('list', { name: 'Por tipo' }).getByText('Zona: 4'),
+  ).toBeVisible()
 })
 
 test('REQ-24: alterações não salvas na coleção pedem confirmação ao sair', async ({
@@ -54,7 +94,7 @@ test('REQ-24: alterações não salvas na coleção pedem confirmação ao sair'
   await page.goto('/lab')
   await page.getByRole('link', { name: 'Editor de conteúdo' }).click()
   await page.getByRole('button', { name: /Coleção de Teste/ }).click()
-  await page.getByRole('button', { name: 'Editar coleção' }).click()
+  await page.getByRole('link', { name: 'Editar coleção' }).click()
   await page.getByLabel('Nome', { exact: true }).fill('Mudou')
 
   await page.goBack()
@@ -65,7 +105,7 @@ test('REQ-24: alterações não salvas na coleção pedem confirmação ao sair'
   ).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
-  await expect(page).toHaveURL(/\/lab\/editor$/)
+  await expect(page).toHaveURL(/\/lab\/editor\/colecoes\/fixture$/)
 
   await page.getByRole('link', { name: 'Voltar ao laboratório' }).click()
   await dialog.getByRole('button', { name: 'Descartar' }).click()
@@ -77,9 +117,8 @@ test('REQ-24: alterações não salvas na coleção pedem confirmação ao sair'
 test('REQ-25 / REQ-31: valida a coleção `fixture` como dimensão válida (MSW)', async ({
   page,
 }) => {
-  await page.goto('/lab/editor')
-  const section = page.getByRole('region', { name: 'Coleções' })
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await page.goto('/lab/editor/colecoes/fixture')
+  const section = page.getByRole('region', { name: 'Coleção de Teste' })
   await page.getByRole('button', { name: 'Validar como dimensão' }).click()
   await expect(section.getByRole('status')).toHaveText(
     'A coleção forma uma dimensão válida.',
@@ -88,13 +127,12 @@ test('REQ-25 / REQ-31: valida a coleção `fixture` como dimensão válida (MSW)
 })
 
 test('REQ-26: exporta a coleção para {id}.json (MSW)', async ({ page }) => {
-  await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await page.goto('/lab/editor/colecoes/fixture')
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Exportar' }).click()
   expect((await download).suggestedFilename()).toBe('fixture.json')
   await expect(
-    page.getByRole('region', { name: 'Coleções' }).getByRole('status'),
+    page.getByRole('region', { name: 'Coleção de Teste' }).getByRole('status'),
   ).toHaveText('Coleção exportada.')
 })
 

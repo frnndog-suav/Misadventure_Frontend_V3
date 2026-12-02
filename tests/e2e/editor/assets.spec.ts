@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('REQ-156: lista, envia (com erro) e exclui (com erro) imagens (MSW)', async ({
   page,
 }) => {
-  await page.goto('/lab/editor')
+  await page.goto('/lab/editor?aba=imagens')
   const section = page.getByRole('region', { name: 'Imagens' })
   const items = section
     .getByRole('list', { name: 'Imagens' })

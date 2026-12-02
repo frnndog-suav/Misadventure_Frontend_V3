@@ -1,16 +1,12 @@
 import { expect, test } from '@playwright/test'
+import { newCard, openCard } from './helpers'
 
 test('REQ-21, REQ-22: cria uma carta de atributo com pré-visualização (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
   await page.getByRole('button', { name: /Coleção de Teste/ }).click()
-  const cards = page.getByRole('region', { name: 'Cartas' })
-  await cards.getByRole('button', { name: 'Nova carta' }).click()
-  await cards
-    .getByRole('group', { name: 'Tipo da nova carta' })
-    .getByRole('button', { name: 'Atributo' })
-    .click()
+  await newCard(page, 'Atributo')
 
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   const preview = page.getByRole('region', { name: 'Pré-visualização' })
@@ -42,12 +38,7 @@ test('REQ-21: CONTENT_INVALID liga o texto ao campo (MSW)', async ({
 }) => {
   await page.goto('/lab/editor')
   await page.getByRole('button', { name: /Coleção de Teste/ }).click()
-  const cards = page.getByRole('region', { name: 'Cartas' })
-  await cards.getByRole('button', { name: 'Nova carta' }).click()
-  await cards
-    .getByRole('group', { name: 'Tipo da nova carta' })
-    .getByRole('button', { name: 'Atributo' })
-    .click()
+  await newCard(page, 'Atributo')
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   await form.getByLabel('Identificador').fill('forca-sorte')
   await form.getByLabel('Nome', { exact: true }).fill('Força')
@@ -66,28 +57,26 @@ test('REQ-21: CONTENT_INVALID liga o texto ao campo (MSW)', async ({
   )
 })
 
-test('REQ-24: carta com alterações pergunta antes de trocar (MSW)', async ({
+test('REQ-24 e REQ-164: carta com alterações pergunta antes de voltar à coleção (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
   await page.getByRole('button', { name: /Coleção de Teste/ }).click()
-  const cards = page.getByRole('region', { name: 'Cartas' })
-  await cards
-    .getByRole('button', { name: 'Força · Atributo · Publicada' })
-    .click()
+  await openCard(page, 'Força · Atributo · Publicada')
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   await expect(form.getByLabel('Identificador')).toHaveAttribute('readonly', '')
   await form.getByLabel('Nome', { exact: true }).fill('Mudou')
 
-  await cards
-    .getByRole('button', { name: 'Bosque Sussurrante · Zona · Publicada' })
-    .click()
+  await page.getByRole('link', { name: 'Voltar à coleção' }).click()
   const dialog = page.getByRole('dialog', { name: 'Descartar alterações?' })
   await expect(dialog).toContainText(
     'As alterações desta carta ainda não foram salvas.',
   )
   await dialog.getByRole('button', { name: 'Descartar' }).click()
-  await expect(form.getByLabel('Título')).toHaveValue('Bosque Sussurrante')
+  await expect(page).toHaveURL(/\/lab\/editor\?colecao=fixture$/)
+  await expect(
+    page.getByRole('region', { name: 'Cartas' }).getByRole('list'),
+  ).toBeVisible()
 })
 
 test('REQ-21: cria um equipamento com refino e pré-visualização (MSW)', async ({
@@ -95,12 +84,7 @@ test('REQ-21: cria um equipamento com refino e pré-visualização (MSW)', async
 }) => {
   await page.goto('/lab/editor')
   await page.getByRole('button', { name: /Coleção de Teste/ }).click()
-  const cards = page.getByRole('region', { name: 'Cartas' })
-  await cards.getByRole('button', { name: 'Nova carta' }).click()
-  await cards
-    .getByRole('group', { name: 'Tipo da nova carta' })
-    .getByRole('button', { name: 'Equipamento' })
-    .click()
+  await newCard(page, 'Equipamento')
 
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   const preview = page.getByRole('region', { name: 'Pré-visualização' })
@@ -145,12 +129,7 @@ test('REQ-21: cria um evento de combate com um inimigo (MSW)', async ({
 }) => {
   await page.goto('/lab/editor')
   await page.getByRole('button', { name: /Coleção de Teste/ }).click()
-  const cards = page.getByRole('region', { name: 'Cartas' })
-  await cards.getByRole('button', { name: 'Nova carta' }).click()
-  await cards
-    .getByRole('group', { name: 'Tipo da nova carta' })
-    .getByRole('button', { name: 'Evento de combate' })
-    .click()
+  await newCard(page, 'Evento de combate')
 
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   const preview = page.getByRole('region', { name: 'Pré-visualização' })
@@ -209,11 +188,7 @@ test('REQ-23: publica, duplica e exclui uma carta (MSW)', async ({ page }) => {
   await page.goto('/lab/editor')
   await page.getByRole('button', { name: /Coleção de Teste/ }).click()
   const cards = page.getByRole('region', { name: 'Cartas' })
-  await cards.getByRole('button', { name: 'Nova carta' }).click()
-  await cards
-    .getByRole('group', { name: 'Tipo da nova carta' })
-    .getByRole('button', { name: 'Atributo' })
-    .click()
+  await newCard(page, 'Atributo')
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   const publish = form.getByRole('button', { name: 'Publicar' })
   await expect(publish).toBeDisabled()
@@ -263,22 +238,17 @@ test('REQ-31: abre a Carta de Dimensão e escolhe a forma das setas da zona (MSW
 }) => {
   await page.goto('/lab/editor')
   await page.getByRole('button', { name: /Coleção de Teste/ }).click()
-  const cards = page.getByRole('region', { name: 'Cartas' })
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   const preview = page.getByRole('region', { name: 'Pré-visualização' })
 
-  await cards
-    .getByRole('button', { name: 'Dimensão de Teste · Dimensão · Publicada' })
-    .click()
+  await openCard(page, 'Dimensão de Teste · Dimensão · Publicada')
   await expect(form.getByLabel('Ordem de lançamento')).toHaveValue('1')
   await expect(form.getByLabel('Zona de chegada')).toHaveValue('Porto Cinzento')
   await expect(
     preview.getByRole('article', { name: 'Dimensão de Teste' }),
   ).toBeVisible()
 
-  await cards
-    .getByRole('button', { name: 'Bosque Sussurrante · Zona · Publicada' })
-    .click()
+  await openCard(page, 'Bosque Sussurrante · Zona · Publicada')
   const layout = form.getByLabel('Forma das setas')
   await expect(layout).toHaveValue('straight')
   await layout.selectOption({ label: 'Vizinhas' })
@@ -356,13 +326,10 @@ test('REQ-49: ferramenta do item e decks de recompensas da dimensão (MSW)', asy
 }) => {
   await page.goto('/lab/editor')
   await page.getByRole('button', { name: /Coleção de Teste/ }).click()
-  const cards = page.getByRole('region', { name: 'Cartas' })
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   const preview = page.getByRole('region', { name: 'Pré-visualização' })
 
-  await cards
-    .getByRole('button', { name: 'Vara de Pesca · Item · Publicada' })
-    .click()
+  await openCard(page, 'Vara de Pesca · Item · Publicada')
   await expect(form.getByLabel('Tipo de ferramenta')).toHaveValue('fishing-rod')
   const zones = form.getByRole('group', { name: 'Vasculha em' })
   await expect(zones.getByLabel('Costeira')).toBeChecked()
@@ -370,9 +337,7 @@ test('REQ-49: ferramenta do item e decks de recompensas da dimensão (MSW)', asy
   await expect(form.getByLabel('Coletada com')).toHaveValue('')
   await expect(preview.getByText('Ferramenta: fishing-rod')).toBeVisible()
 
-  await cards
-    .getByRole('button', { name: 'Dimensão de Teste · Dimensão · Publicada' })
-    .click()
+  await openCard(page, 'Dimensão de Teste · Dimensão · Publicada')
   const decks = form.getByRole('group', { name: 'Decks de recompensas' })
   await expect(decks.getByLabel('Tipo de zona do deck 1')).toHaveValue('urban')
   const deckCards = decks.getByRole('group', { name: 'Cartas do deck 1' })
@@ -387,18 +352,13 @@ test('REQ-49: ferramenta do item e decks de recompensas da dimensão (MSW)', asy
 test('REQ-72: item e zona têm os campos do mercado (MSW)', async ({ page }) => {
   await page.goto('/lab/editor')
   await page.getByRole('button', { name: /Coleção de Teste/ }).click()
-  const cards = page.getByRole('region', { name: 'Cartas' })
-  await cards
-    .getByRole('button', { name: 'Flechas · Item · Publicada' })
-    .click()
+  await openCard(page, 'Flechas · Item · Publicada')
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   await expect(form.getByLabel('Preço de estoque')).toHaveValue('3')
   await expect(form.getByLabel('Lote')).toHaveValue('10')
   await expect(form.getByLabel('Coleção do booster')).toBeVisible()
 
-  await cards
-    .getByRole('button', { name: 'Porto Cinzento · Zona · Publicada' })
-    .click()
+  await openCard(page, 'Porto Cinzento · Zona · Publicada')
   await expect(form.getByLabel('Tem mercado')).toBeChecked()
   await expect(form.getByLabel('Vende singles')).toBeChecked()
   await expect(form.getByLabel('Carta 1')).toHaveValue('fixture.healing-potion')
@@ -411,12 +371,9 @@ test('REQ-78: equipamento, item e zona têm os campos do ferreiro (MSW)', async 
 }) => {
   await page.goto('/lab/editor')
   await page.getByRole('button', { name: /Coleção de Teste/ }).click()
-  const cards = page.getByRole('region', { name: 'Cartas' })
   const form = page.getByRole('region', { name: 'Carta', exact: true })
 
-  await cards
-    .getByRole('button', { name: 'Espada Curta · Equipamento · Publicada' })
-    .click()
+  await openCard(page, 'Espada Curta · Equipamento · Publicada')
   const materials = form.getByRole('group', { name: 'Materiais' })
   await expect(materials.getByLabel('Material 1')).toHaveValue(
     'fixture.iron-ore',
@@ -426,18 +383,14 @@ test('REQ-78: equipamento, item e zona têm os campos do ferreiro (MSW)', async 
   await expect(slots.getByLabel('Tipo 1')).toHaveValue('element')
   await expect(slots.getByLabel('Refino mínimo 1')).toHaveValue('2')
 
-  await cards
-    .getByRole('button', { name: 'Projeto: Espada Curta · Item · Publicada' })
-    .click()
+  await openCard(page, 'Projeto: Espada Curta · Item · Publicada')
   await expect(form.getByLabel('Receita')).toBeChecked()
   await expect(form.getByLabel('Equipamento criado')).toHaveValue(
     'fixture.short-sword',
   )
   await expect(form.getByLabel('Ouro')).toHaveValue('15')
 
-  await cards
-    .getByRole('button', { name: 'Porto Cinzento · Zona · Publicada' })
-    .click()
+  await openCard(page, 'Porto Cinzento · Zona · Publicada')
   await expect(form.getByLabel('Tem ferreiro')).toBeChecked()
   const first = form.getByRole('group', { name: 'Encantamento 1' })
   await expect(first.getByLabel('Identificador do encantamento 1')).toHaveValue(
@@ -456,13 +409,10 @@ test('REQ-83: cria uma montaria e edita o Estábulo da zona (MSW)', async ({
 }) => {
   await page.goto('/lab/editor')
   await page.getByRole('button', { name: /Coleção de Teste/ }).click()
-  const cards = page.getByRole('region', { name: 'Cartas' })
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   const preview = page.getByRole('region', { name: 'Pré-visualização' })
 
-  await cards
-    .getByRole('button', { name: 'Mina Velha · Zona · Publicada' })
-    .click()
+  await openCard(page, 'Mina Velha · Zona · Publicada')
   const stable = form
     .getByRole('group', { name: 'Mercado' })
     .getByRole('group', { name: 'Estábulo' })
@@ -470,11 +420,7 @@ test('REQ-83: cria uma montaria e edita o Estábulo da zona (MSW)', async ({
     'fixture.plow-horse',
   )
 
-  await cards.getByRole('button', { name: 'Nova carta' }).click()
-  await cards
-    .getByRole('group', { name: 'Tipo da nova carta' })
-    .getByRole('button', { name: 'Montaria' })
-    .click()
+  await newCard(page, 'Montaria')
   await form.getByLabel('Identificador').fill('ponei')
   await form.getByLabel('Nome', { exact: true }).fill('Pônei')
   await form.getByLabel('Raridade').selectOption({ label: 'Comum' })
@@ -522,9 +468,7 @@ test('REQ-91: edita a conclusão e o chefe final', async ({ page }) => {
   await form.getByRole('button', { name: 'Salvar rascunho' }).click()
   expect((await request).postDataJSON().completion.grandPrize.gold).toBe(125)
   await expect(form.getByRole('status')).toHaveText('Carta salva.')
-  await page
-    .getByRole('button', { name: 'Fragmento · Item · Publicada' })
-    .click()
+  await openCard(page, 'Fragmento · Item · Publicada')
   await expect(
     form.getByLabel('Item de conclusão', { exact: true }),
   ).toBeChecked()

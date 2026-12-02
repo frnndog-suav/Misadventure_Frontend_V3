@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.58 · **Data:** 2026-12-02
+> **Versão da spec:** 1.59 · **Data:** 2026-12-02
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1213,6 +1213,7 @@ Alinha o REQ-18 a REQ-26, REQ-31 a REQ-33 e REQ-156 a REQ-158: os textos, campos
   - `/lab/editor/colecoes/:collectionId/cartas/:cardId`: formulário da carta (REQ-21 a REQ-23, REQ-31, REQ-157). Salvar, publicar e duplicar ficam na página (duplicar abre a página da cópia); excluir com sucesso volta à mesa com "Carta excluída.".
 - **Dado** uma página de edição com id que o backend não encontra, **então** a área de status mostra a `message` recebida e o link de volta.
 - **Dado** alterações não salvas numa página de edição, **quando** o autor sai por qualquer link ou rota, **então** vale o REQ-24.
+- Detalhes fixados na T-156: "Nova carta" usa o id de rota `nova` na mesma rota da carta salva (ids de carta são `{coleção}.{slug}`, sem colisão), então salvar troca só a URL e o formulário fica com o status; "Cancelar" nos formulários de coleção volta à aba "Coleções" (com a guarda do REQ-24); os avisos "Coleção criada.", "Coleção excluída." e "Carta excluída." chegam pelo estado da navegação; trocar de aba descarta `colecao`; na página da coleção o formulário "Editar coleção" já vem aberto. Até a T-157, a aba "Coleções" mantém a lista, o painel de contagens (com o link "Editar coleção") e a lista de cartas com filtros; as classes ficam na página da coleção. Os e2e do REQ-153 que mediam o formulário de carta ao lado da lista passam a medir a página da carta.
 
 #### REQ-165 — Barra e divisão da tela de coleções
 
@@ -1666,7 +1667,7 @@ Contrato `acordado` (CONTRATO v1.41). Valores do Apêndice A: nenhum (os limites
 
 Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: cada tarefa usa a anterior.
 
-- [ ] **T-156 — Abas e páginas de edição do editor** (REQ-164). Mover os formulários de hoje para as rotas novas, sem mudar textos nem comportamento; abas do editor; `?colecao=`. Alinha os testes do REQ-19 a REQ-26, REQ-31 a REQ-33 e REQ-156 a REQ-158 que dependem do layout. Independe do backend. Unitários e e2e em `editor`.
+- [x] **T-156 — Abas e páginas de edição do editor** (REQ-164). Mover os formulários de hoje para as rotas novas, sem mudar textos nem comportamento; abas do editor; `?colecao=`. Alinha os testes do REQ-19 a REQ-26, REQ-31 a REQ-33 e REQ-156 a REQ-158 que dependem do layout. Independe do backend. Unitários e e2e em `editor`.
 - [ ] **T-157 — Barra e divisão da tela de coleções** (REQ-165; D-81). Combobox com busca, botões da barra, ajuda, duas regiões e divisor com limites e `localStorage`. As regiões ainda mostram os conteúdos simples de hoje (lista de cartas e contagens). Independe do backend. Unitários e e2e em `editor`.
 - [ ] **T-158 — Cliente e MSW da FEAT-36** (REQ-166, REQ-169). Depois do contrato `acordado`: a lista do editor passa a `EditorCard[]` e aceita os filtros novos; fixtures com cartas de todos os tipos, com e sem arte. Unitários de `src/api/`.
 - [ ] **T-159 — Mesa de cartas** (REQ-166; D-81). Cartas renderizadas, grade inicial, arrasto, pan, zoom, teclado e preferências por coleção. Unitários e e2e em `editor`.
@@ -1838,3 +1839,4 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 | 1.56 | 2026-12-02 | T-154 concluída: abas do laboratório com `?aba=` e barra fixa (REQ-161, REQ-163). D-80 detalhada: o único `<form>` fica na barra e os campos dos painéis se ligam a ele pelo atributo `form` (a aba "IA" tem a seção "Métricas da IA", que tem formulário próprio e não pode ficar aninhada); só os painéis de configuração ficam montados, os de "Catálogo", "Doação" e "Componentes" montam ao abrir. Contrato sem mudança (v1.44). |
 | 1.57 | 2026-12-02 | T-155 implementada (fecha após a revisão dos textos pelo autor): grupos, busca "Buscar valor" e botões "?" com tooltip nos valores (REQ-162). Tabela em `src/lab/configHelp.ts` (`Record<NumericKey, string>` de ajuda e lista de grupos conferida no tipo). Os textos de ajuda seguem **para revisão do autor**; o prazo de teste do `LabPage.test.tsx` sobe de 15 s para 40 s (os "?" dobram os nós da página, só o prazo muda). Contrato sem mudança (v1.44). |
 | 1.58 | 2026-12-02 | Mesa de coleções no editor (FEAT-36, decisão do autor): abas e páginas de edição (REQ-164), barra e divisão (REQ-165), mesa de cartas (REQ-166), visualizador (REQ-167), ampliar a carta (REQ-168), filtros customizáveis (REQ-169); D-81; T-156 a T-164; tela `editor` em 3.5. Contrato a mudar (`/contrato FEAT-36`: lista com carta completa e filtros novos). |
+| 1.59 | 2026-12-02 | T-156 concluída: editor em abas (`?aba=`) e páginas de edição em `/lab/editor/colecoes/…` (REQ-164), com os detalhes fixados no próprio REQ (rota única para carta nova e salva, "Cancelar" volta à aba, avisos pelo estado da navegação). Testes do REQ-19 a REQ-26, REQ-31 a REQ-33, REQ-153 e REQ-156 a REQ-158 alinhados ao layout. Contrato sem mudança. |

@@ -54,7 +54,7 @@ beforeEach(() => {
 function renderEditor() {
   const router = createMemoryRouter(
     [
-      { path: '/lab/editor', element: <EditorPage /> },
+      { path: '/lab/editor/*', element: <EditorPage /> },
       { path: '/lab', element: <h1>Laboratório</h1> },
     ],
     { initialEntries: ['/lab', '/lab/editor'], initialIndex: 1 },
@@ -101,9 +101,10 @@ async function newCard(typeLabel: string): Promise<void> {
   await chooseFixture()
   fireEvent.click(within(cards()).getByRole('button', { name: 'Nova carta' }))
   fireEvent.click(
-    within(
-      within(cards()).getByRole('group', { name: 'Tipo da nova carta' }),
-    ).getByRole('button', { name: typeLabel }),
+    within(screen.getByRole('group', { name: 'Tipo da nova carta' })).getByRole(
+      'button',
+      { name: typeLabel },
+    ),
   )
   await screen.findByRole('region', { name: 'Carta' })
 }
@@ -330,18 +331,13 @@ describe('REQ-21: listas', () => {
 })
 
 describe('REQ-21: salvar', () => {
-  it('REQ-21: carta nova é criada com os valores; status "Rascunho salvo." e a lista é consultada de novo', async () => {
+  it('REQ-21 e REQ-164: carta nova é criada com os valores; status "Rascunho salvo." e a URL troca para a da carta sem nova entrada', async () => {
     const bodies = recordBodies()
-    let listCalls = 0
-    server.use(
-      http.get(cardsUrl, () => {
-        listCalls += 1
-        return HttpResponse.json(fixtureCardSummariesFixture)
-      }),
-    )
-    renderEditor()
+    const router = renderEditor()
     await newCard('Atributo')
-    await waitFor(() => expect(listCalls).toBe(1))
+    expect(router.state.location.pathname).toBe(
+      '/lab/editor/colecoes/fixture/cartas/nova',
+    )
     fillForca('forca')
     fireEvent.click(saveButton())
     await waitFor(() =>
@@ -365,9 +361,15 @@ describe('REQ-21: salvar', () => {
         },
       },
     ])
-    await waitFor(() => expect(listCalls).toBe(2))
-    // o formulário mostra a carta devolvida, agora salva
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(
+        '/lab/editor/colecoes/fixture/cartas/bosque.forca',
+      ),
+    )
+    expect(router.state.historyAction).toBe('REPLACE')
+    // o formulário continua, com a carta devolvida e o status
     expect(field('Identificador')).toHaveValue('forca')
+    expect(formStatus()).toHaveTextContent('Rascunho salvo.')
   })
 
   it('REQ-21: zona nova vai com as ações na ordem do glossário, número e efeitos com polaridade', async () => {
@@ -563,13 +565,9 @@ describe('REQ-24: alterações não salvas na carta', () => {
     return router
   }
 
-  it('REQ-24: escolher outra carta pergunta; "Continuar editando" fica, "Descartar" troca', async () => {
-    await dirtyCard()
-    fireEvent.click(
-      within(cards()).getByRole('button', {
-        name: 'Bosque Sussurrante · Zona · Publicada',
-      }),
-    )
+  it('REQ-24 e REQ-164: "Voltar à coleção" pergunta; "Continuar editando" fica, "Descartar" volta à lista', async () => {
+    const router = await dirtyCard()
+    fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
     expect(discardDialog()).toHaveTextContent(
       'As alterações desta carta ainda não foram salvas.',
     )
@@ -585,32 +583,15 @@ describe('REQ-24: alterações não salvas na carta', () => {
     )
     expect(field('Nome')).toHaveValue('Mudou')
 
-    fireEvent.click(
-      within(cards()).getByRole('button', {
-        name: 'Bosque Sussurrante · Zona · Publicada',
-      }),
-    )
+    fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
     fireEvent.click(
       within(discardDialog()).getByRole('button', { name: 'Descartar' }),
     )
-    expect(await screen.findByLabelText('Título')).toHaveValue(
-      'Bosque Sussurrante',
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/lab/editor'),
     )
-  })
-
-  it('REQ-24: "Nova carta" pergunta', async () => {
-    await dirtyCard()
-    fireEvent.click(within(cards()).getByRole('button', { name: 'Nova carta' }))
-    expect(discardDialog()).toBeInTheDocument()
-    fireEvent.click(
-      within(discardDialog()).getByRole('button', { name: 'Descartar' }),
-    )
-    expect(
-      within(cards()).getByRole('group', { name: 'Tipo da nova carta' }),
-    ).toBeInTheDocument()
-    expect(
-      screen.queryByRole('region', { name: 'Carta' }),
-    ).not.toBeInTheDocument()
+    expect(router.state.location.search).toBe('?colecao=fixture')
+    expect(await screen.findByRole('region', { name: 'Cartas' })).toBeVisible()
   })
 
   it('REQ-24: "Voltar ao laboratório" pergunta; "Descartar" sai', async () => {
@@ -1578,12 +1559,7 @@ describe('REQ-31: Carta de Dimensão e forma das setas', () => {
       ],
       reprintCollectionIds: ['another'],
     })
-    fireEvent.click(
-      within(cards()).getByRole('button', {
-        name: 'Força · Atributo · Publicada',
-      }),
-    )
-    await waitFor(() => expect(field('Nome')).toHaveValue('Força'))
+    fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
     await openCard(dimensionName)
     expect(
       within(within(form()).getByRole('group', { name: 'Coleções estendidas' }))

@@ -1,0 +1,28 @@
+import { expect, type Page } from '@playwright/test'
+
+/** Lista de cartas da coleção `fixture` na aba "Coleções" (REQ-164). */
+async function cardList(page: Page) {
+  const cards = page.getByRole('region', { name: 'Cartas' })
+  if (!(await cards.isVisible())) {
+    await page.goto('/lab/editor?colecao=fixture')
+  }
+  await expect(cards.getByRole('list', { name: 'Cartas' })).toBeVisible()
+  return cards
+}
+
+/** Abre a página de uma carta pela lista (REQ-164). */
+export async function openCard(page: Page, name: string | RegExp) {
+  const cards = await cardList(page)
+  await cards.getByRole('button', { name }).click()
+  await expect(page).toHaveURL(/\/lab\/editor\/colecoes\/fixture\/cartas\//)
+}
+
+/** Abre a página da carta nova e escolhe o tipo (REQ-164). */
+export async function newCard(page: Page, typeLabel: string) {
+  const cards = await cardList(page)
+  await cards.getByRole('button', { name: 'Nova carta' }).click()
+  await page
+    .getByRole('group', { name: 'Tipo da nova carta' })
+    .getByRole('button', { name: typeLabel, exact: true })
+    .click()
+}

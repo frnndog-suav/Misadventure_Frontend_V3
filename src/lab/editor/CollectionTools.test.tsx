@@ -55,7 +55,7 @@ beforeEach(() => {
   })
   const router = createMemoryRouter(
     [
-      { path: '/lab/editor', element: <EditorPage /> },
+      { path: '/lab/editor/*', element: <EditorPage /> },
       { path: '/lab', element: <h1>Laboratório</h1> },
     ],
     { initialEntries: ['/lab', '/lab/editor'], initialIndex: 1 },
@@ -71,14 +71,16 @@ const validateUrl = '*/lab/content/collections/:collectionId/validate-dimension'
 const exportUrl = '*/lab/content/collections/:collectionId/export'
 const importUrl = '*/lab/content/import'
 
-const section = () => screen.getByRole('region', { name: 'Coleções' })
+/** Aba "Coleções" ou página da coleção escolhida (REQ-164). */
+const section = () => screen.getByRole('region', { name: /^Coleç/ })
 const status = () => within(section()).getByRole('status')
 
 async function chooseFixture(): Promise<void> {
   fireEvent.click(
     await screen.findByRole('button', { name: /Coleção de Teste/ }),
   )
-  await screen.findByRole('button', { name: 'Editar coleção' })
+  fireEvent.click(await screen.findByRole('link', { name: 'Editar coleção' }))
+  await screen.findByRole('button', { name: 'Validar como dimensão' })
 }
 
 function jsonFile(text: string, name = 'bosque.json'): File {
@@ -404,7 +406,7 @@ describe('REQ-26: importar coleção', () => {
       expect(status()).toHaveTextContent(importIdTakenFixture.error.message),
     )
     expect(
-      screen.queryByRole('button', { name: 'Editar coleção' }),
+      screen.queryByRole('link', { name: 'Editar coleção' }),
     ).not.toBeInTheDocument()
   })
 
@@ -437,24 +439,8 @@ describe('REQ-26: importar coleção', () => {
         .map((li) => li.textContent),
     ).toEqual(['formatVersion: Versão do arquivo não suportada.'])
     expect(
-      screen.queryByRole('button', { name: 'Editar coleção' }),
+      screen.queryByRole('link', { name: 'Editar coleção' }),
     ).not.toBeInTheDocument()
-  })
-
-  it('REQ-26: com alterações não salvas, importar pergunta antes de trocar a coleção escolhida', async () => {
-    await chooseFixture()
-    fireEvent.click(screen.getByRole('button', { name: 'Editar coleção' }))
-    fireEvent.change(screen.getByLabelText('Nome', { exact: true }), {
-      target: { value: 'Mudou' },
-    })
-    chooseFile(jsonFile(JSON.stringify(bosqueExportFixture)))
-    const dialog = await screen.findByRole('dialog', {
-      name: 'Descartar alterações?',
-    })
-    fireEvent.click(
-      within(dialog).getByRole('button', { name: 'Continuar editando' }),
-    )
-    expect(status()).not.toHaveTextContent('Coleção importada')
   })
 })
 
@@ -496,12 +482,15 @@ describe('REQ-159: exportar e importar com imagens', () => {
         assetCalls += 1
     })
     await screen.findByRole('button', { name: /Coleção de Teste/ })
+    fireEvent.click(screen.getByRole('tab', { name: 'Imagens' }))
     await waitFor(() => expect(assetCalls).toBeGreaterThan(0))
+    fireEvent.click(screen.getByRole('tab', { name: 'Coleções' }))
     const before = assetCalls
     chooseFile(
       jsonFile(JSON.stringify({ collection: { id: 'novo' }, cards: [] })),
     )
     await waitFor(() => expect(status()).toHaveTextContent('Coleção importada'))
+    fireEvent.click(screen.getByRole('tab', { name: 'Imagens' }))
     await waitFor(() => expect(assetCalls).toBeGreaterThan(before))
     server.events.removeAllListeners()
   })
@@ -521,7 +510,7 @@ describe('REQ-159: exportar e importar com imagens', () => {
       within(section()).queryByRole('list', { name: 'Problemas' }),
     ).not.toBeInTheDocument()
     expect(
-      screen.queryByRole('button', { name: 'Editar coleção' }),
+      screen.queryByRole('link', { name: 'Editar coleção' }),
     ).not.toBeInTheDocument()
   })
 

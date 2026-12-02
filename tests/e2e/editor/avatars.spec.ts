@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('REQ-158: cria (com erro), salva e exclui (com erro) avatares (MSW)', async ({
   page,
 }) => {
-  await page.goto('/lab/editor')
+  await page.goto('/lab/editor?aba=avatares')
   const section = page.getByRole('region', { name: 'Avatares' })
   const items = section
     .getByRole('list', { name: 'Avatares' })

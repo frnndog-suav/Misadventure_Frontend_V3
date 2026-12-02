@@ -12,14 +12,31 @@ async function openEditor(page: Page): Promise<void> {
     .getByRole('button')
     .first()
     .click()
-  await expect(
-    page.getByRole('button', { name: 'Editar coleção' }),
-  ).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Editar coleção' })).toBeVisible()
   await expect(page.getByRole('list', { name: 'Cartas' })).toBeVisible()
+}
+
+/** Página da coleção, com as ações e as classes (REQ-164). */
+async function openCollectionPage(page: Page): Promise<void> {
+  await openEditor(page)
+  await page.getByRole('link', { name: 'Editar coleção' }).click()
   await expect(
     page
       .getByRole('region', { name: 'Classes', exact: true })
       .getByRole('list'),
+  ).toBeVisible()
+}
+
+/** Página da primeira carta da lista (REQ-164). */
+async function openFirstCard(page: Page): Promise<void> {
+  await openEditor(page)
+  await page
+    .getByRole('list', { name: 'Cartas' })
+    .getByRole('button')
+    .first()
+    .click()
+  await expect(
+    page.getByRole('textbox', { name: 'Identificador' }),
   ).toBeVisible()
 }
 
@@ -36,12 +53,7 @@ for (const viewport of viewports) {
     test('REQ-153: sem rolagem horizontal e com a carta aberta', async ({
       page,
     }) => {
-      await openEditor(page)
-      await page
-        .getByRole('list', { name: 'Cartas' })
-        .getByRole('button')
-        .first()
-        .click()
+      await openFirstCard(page)
       await expect(
         page.getByRole('heading', { name: 'Carta', exact: true }),
       ).toBeVisible()
@@ -60,27 +72,16 @@ for (const viewport of viewports) {
       const list = await box(page, page.getByRole('list', { name: 'Coleções' }))
       const edit = await box(
         page,
-        page.getByRole('button', { name: 'Editar coleção' }),
+        page.getByRole('link', { name: 'Editar coleção' }),
       )
       expect(edit.x).toBeGreaterThanOrEqual(list.x + list.width)
     })
 
-    test('REQ-153: cartas e classes também têm lista à esquerda e formulário à direita', async ({
+    // REQ-164: a carta abre na própria página; as classes seguem lado a lado.
+    test('REQ-153: classes têm lista à esquerda e formulário à direita', async ({
       page,
     }) => {
-      await openEditor(page)
-      await page
-        .getByRole('list', { name: 'Cartas' })
-        .getByRole('button')
-        .first()
-        .click()
-      const cards = await box(page, page.getByRole('list', { name: 'Cartas' }))
-      const cardForm = await box(
-        page,
-        page.getByRole('textbox', { name: 'Identificador' }),
-      )
-      expect(cardForm.x).toBeGreaterThanOrEqual(cards.x + cards.width)
-
+      await openCollectionPage(page)
       await page
         .getByRole('list', { name: 'Classes' })
         .getByRole('button')
@@ -118,9 +119,9 @@ for (const viewport of viewports) {
     test('REQ-153: "Excluir coleção" fica separado e em cor de perigo', async ({
       page,
     }) => {
-      await openEditor(page)
+      await openCollectionPage(page)
       const remove = page.getByRole('button', { name: 'Excluir coleção' })
-      const others = ['Editar coleção', 'Validar como dimensão', 'Exportar']
+      const others = ['Validar como dimensão', 'Exportar']
       const removeBox = await box(page, remove)
       for (const name of others) {
         const other = await box(page, page.getByRole('button', { name }))
@@ -156,12 +157,7 @@ for (const viewport of viewports) {
     test('REQ-153: controles usam os tokens (sem visual nativo)', async ({
       page,
     }) => {
-      await openEditor(page)
-      await page
-        .getByRole('list', { name: 'Cartas' })
-        .getByRole('button')
-        .first()
-        .click()
+      await openFirstCard(page)
       const style = (locator: ReturnType<Page['locator']>) =>
         locator.evaluate((el) => {
           const s = getComputedStyle(el)
@@ -188,29 +184,22 @@ for (const viewport of viewports) {
       expect(field.border).toBe(tokens.border)
       const select = await style(page.locator('form select').first())
       expect(select.bg).toBe(tokens.bg)
-      const button = await style(
-        page.getByRole('button', { name: 'Editar coleção' }),
-      )
+      const button = await style(page.getByRole('button', { name: 'Duplicar' }))
       expect(button.bg).toBe(tokens.bg)
     })
 
     test('REQ-153: o foco é visível e a ordem do teclado segue a visual', async ({
       page,
     }) => {
-      await openEditor(page)
-      const buttons = [
-        'Editar coleção',
-        'Validar como dimensão',
-        'Exportar',
-        'Excluir coleção',
-      ]
+      await openCollectionPage(page)
+      const buttons = ['Validar como dimensão', 'Exportar', 'Excluir coleção']
       await page.getByRole('button', { name: buttons[0] }).focus()
       for (const name of buttons.slice(1)) {
         await page.keyboard.press('Tab')
         await expect(page.getByRole('button', { name })).toBeFocused()
       }
       const outline = await page
-        .getByRole('button', { name: buttons[3] })
+        .getByRole('button', { name: buttons[2] })
         .evaluate((el) => getComputedStyle(el).outlineStyle)
       expect(outline).not.toBe('none')
     })
@@ -218,12 +207,7 @@ for (const viewport of viewports) {
     test('REQ-153: a área de status não desloca o formulário', async ({
       page,
     }) => {
-      await openEditor(page)
-      await page
-        .getByRole('list', { name: 'Cartas' })
-        .getByRole('button')
-        .first()
-        .click()
+      await openFirstCard(page)
       const field = page.getByRole('textbox', { name: 'Identificador' })
       const pageY = () =>
         field.evaluate((el) => el.getBoundingClientRect().top + window.scrollY)

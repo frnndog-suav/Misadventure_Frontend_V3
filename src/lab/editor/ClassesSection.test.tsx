@@ -54,7 +54,7 @@ beforeEach(() => {
     defaultOptions: { queries: { retry: false } },
   })
   const router = createMemoryRouter(
-    [{ path: '/lab/editor', element: <EditorPage /> }],
+    [{ path: '/lab/editor/*', element: <EditorPage /> }],
     { initialEntries: ['/lab/editor'] },
   )
   render(
@@ -75,7 +75,9 @@ const saveButton = () => screen.getByRole('button', { name: 'Salvar classe' })
 
 async function chooseCollection(name: RegExp): Promise<void> {
   fireEvent.click(await screen.findByRole('button', { name }))
-  await screen.findByRole('button', { name: 'Editar coleção' })
+  // As classes ficam na página da coleção (REQ-164).
+  fireEvent.click(await screen.findByRole('link', { name: 'Editar coleção' }))
+  await screen.findByRole('button', { name: 'Validar como dimensão' })
 }
 
 async function openClass(name: string): Promise<void> {
@@ -84,7 +86,7 @@ async function openClass(name: string): Promise<void> {
 }
 
 function type(label: string, value: string): void {
-  fireEvent.change(screen.getByLabelText(label), { target: { value } })
+  fireEvent.change(within(form()).getByLabelText(label), { target: { value } })
 }
 
 /** Preenche uma classe nova completa e válida no formato. */
@@ -98,7 +100,7 @@ function fillNewClass(playerClass: string): void {
       screen.getByRole('group', { name: 'Atributos essenciais' }),
     ).getByRole('button', { name: 'Adicionar' }),
   )
-  fireEvent.change(screen.getByLabelText('Atributo essencial 1'), {
+  fireEvent.change(within(form()).getByLabelText('Atributo essencial 1'), {
     target: { value: 'intelligence' },
   })
   for (const label of [
@@ -182,17 +184,17 @@ describe('REQ-32: formulário de classe', () => {
     const select = screen.getByRole('combobox', { name: 'Classe' })
     expect(select).toHaveValue('rogue')
     expect(select).toBeDisabled()
-    expect(screen.getByLabelText('Nome')).toHaveValue('Ladino')
-    expect(screen.getByLabelText('Atributo essencial 1')).toHaveValue(
+    expect(within(form()).getByLabelText('Nome')).toHaveValue('Ladino')
+    expect(within(form()).getByLabelText('Atributo essencial 1')).toHaveValue(
       'dexterity',
     )
-    expect(screen.getByLabelText('Ataque')).toHaveValue('5')
-    expect(screen.getByLabelText('Precisão')).toHaveValue('46')
-    expect(screen.getByLabelText('Carta 1')).toHaveValue(
+    expect(within(form()).getByLabelText('Ataque')).toHaveValue('5')
+    expect(within(form()).getByLabelText('Precisão')).toHaveValue('46')
+    expect(within(form()).getByLabelText('Carta 1')).toHaveValue(
       'fixture.dexterity-basic',
     )
-    expect(screen.getByLabelText('Cópias 1')).toHaveValue('40')
-    expect(screen.getByLabelText('Carta 2')).toHaveValue(
+    expect(within(form()).getByLabelText('Cópias 1')).toHaveValue('40')
+    expect(within(form()).getByLabelText('Carta 2')).toHaveValue(
       'fixture.strength-basic',
     )
     expect(
@@ -227,7 +229,7 @@ describe('REQ-32: formulário de classe', () => {
     )
     await chooseCollection(/Coleção de Teste/)
     await openClass('Ladino · Publicada')
-    const input = screen.getByLabelText('Carta 1')
+    const input = within(form()).getByLabelText('Carta 1')
     const listId = input.getAttribute('list')
     expect(listId).not.toBeNull()
     await waitFor(() => {
@@ -247,7 +249,7 @@ describe('REQ-32: formulário de classe', () => {
       await within(classes()).findByRole('button', { name: 'Nova classe' }),
     )
     expect(screen.getByRole('combobox', { name: 'Classe' })).toHaveValue('')
-    expect(screen.getByLabelText('Nome')).toHaveValue('')
+    expect(within(form()).getByLabelText('Nome')).toHaveValue('')
     expect(saveButton()).toBeDisabled()
     expect(
       screen.getByRole('button', { name: 'Publicar classe' }),
@@ -267,11 +269,11 @@ describe('REQ-32: formulário de classe', () => {
     type('Cópias 1', 'muitas')
     expect(saveButton()).toBeDisabled()
     type('Cópias 1', '60')
-    fireEvent.change(screen.getByLabelText('Atributo essencial 1'), {
+    fireEvent.change(within(form()).getByLabelText('Atributo essencial 1'), {
       target: { value: '' },
     })
     expect(saveButton()).toBeDisabled()
-    fireEvent.change(screen.getByLabelText('Atributo essencial 1'), {
+    fireEvent.change(within(form()).getByLabelText('Atributo essencial 1'), {
       target: { value: 'intelligence' },
     })
     type('Nome', '  ')
@@ -283,16 +285,16 @@ describe('REQ-32: formulário de classe', () => {
     await openClass('Ladino · Publicada')
     const deck = screen.getByRole('group', { name: 'Deck pré-pronto' })
     fireEvent.click(within(deck).getAllByRole('button', { name: 'Subir' })[1])
-    expect(screen.getByLabelText('Carta 1')).toHaveValue(
+    expect(within(form()).getByLabelText('Carta 1')).toHaveValue(
       'fixture.strength-basic',
     )
-    expect(screen.getByLabelText('Cópias 1')).toHaveValue('20')
+    expect(within(form()).getByLabelText('Cópias 1')).toHaveValue('20')
     fireEvent.click(within(deck).getAllByRole('button', { name: 'Descer' })[0])
-    expect(screen.getByLabelText('Carta 1')).toHaveValue(
+    expect(within(form()).getByLabelText('Carta 1')).toHaveValue(
       'fixture.dexterity-basic',
     )
     fireEvent.click(within(deck).getAllByRole('button', { name: 'Remover' })[1])
-    expect(screen.queryByLabelText('Carta 2')).toBeNull()
+    expect(within(form()).queryByLabelText('Carta 2')).toBeNull()
   })
 })
 
@@ -334,8 +336,10 @@ describe('REQ-32: salvar classe', () => {
       starterDeck: [{ cardId: 'fixture.strength-basic', copies: 60 }],
     })
     // o formulário mostra a classe devolvida
-    expect(screen.getByLabelText('Atributo essencial 2')).toHaveValue('spirit')
-    expect(screen.getByLabelText('Ataque')).toHaveValue('3')
+    expect(within(form()).getByLabelText('Atributo essencial 2')).toHaveValue(
+      'spirit',
+    )
+    expect(within(form()).getByLabelText('Ataque')).toHaveValue('3')
     await waitFor(() => expect(listRequests).toBe(2))
     expect(
       screen.getByRole('button', { name: 'Publicar classe' }),
@@ -490,7 +494,7 @@ describe('REQ-32: publicar e excluir classe', () => {
     await waitFor(() =>
       expect(formStatus()).toHaveTextContent('A classe está em uso num save.'),
     )
-    expect(screen.getByLabelText('Nome')).toHaveValue('Mago')
+    expect(within(form()).getByLabelText('Nome')).toHaveValue('Mago')
   })
 })
 
@@ -509,7 +513,7 @@ describe('REQ-32: alterações não salvas da classe (REQ-24)', () => {
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Continuar editando' }),
     )
-    expect(screen.getByLabelText('Nome')).toHaveValue('Ladrão')
+    expect(within(form()).getByLabelText('Nome')).toHaveValue('Ladrão')
     fireEvent.click(
       screen.getByRole('button', { name: 'Guerreiro · Publicada' }),
     )
@@ -519,7 +523,7 @@ describe('REQ-32: alterações não salvas da classe (REQ-24)', () => {
       }),
     )
     await waitFor(() =>
-      expect(screen.getByLabelText('Nome')).toHaveValue('Guerreiro'),
+      expect(within(form()).getByLabelText('Nome')).toHaveValue('Guerreiro'),
     )
   })
 
@@ -535,11 +539,11 @@ describe('REQ-32: alterações não salvas da classe (REQ-24)', () => {
     ).toHaveTextContent('As alterações desta classe ainda não foram salvas.')
   })
 
-  it('REQ-32: trocar de coleção com a classe alterada também pergunta', async () => {
+  it('REQ-32 e REQ-164: sair da página da coleção com a classe alterada também pergunta', async () => {
     await chooseCollection(/Coleção de Teste/)
     await openClass('Ladino · Publicada')
     type('Nome', 'Ladrão')
-    fireEvent.click(screen.getByRole('button', { name: /Bosque Antigo/ }))
+    fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
     expect(
       screen.getByRole('dialog', { name: 'Descartar alterações?' }),
     ).toHaveTextContent('As alterações desta classe ainda não foram salvas.')
@@ -548,7 +552,10 @@ describe('REQ-32: alterações não salvas da classe (REQ-24)', () => {
 
 describe('REQ-32: CONTENT_REFERENCED no formulário de carta', () => {
   async function openDexterity(): Promise<void> {
-    await chooseCollection(/Coleção de Teste/)
+    // As cartas ficam na aba "Coleções"; cada uma abre a própria página (REQ-164).
+    fireEvent.click(
+      await screen.findByRole('button', { name: /Coleção de Teste/ }),
+    )
     fireEvent.click(await screen.findByRole('button', { name: /^Destreza · / }))
     await screen.findByRole('button', { name: 'Salvar rascunho' })
   }

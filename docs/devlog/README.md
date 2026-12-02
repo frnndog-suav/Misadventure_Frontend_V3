@@ -236,3 +236,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 197 | T-154 | [Abas e barra fixa do laboratório](197-t-154-abas-barra-laboratorio.md) | concluída |
 | 198 | T-155 | [Grupos, busca e ajuda dos valores](198-t-155-grupos-busca-ajuda.md) | aguardando revisão dos textos |
 | 199 | UX-02 | [Acabamento dos grupos e do "?" no laboratório](199-ux-02-grupos-ajuda-laboratorio.md) | concluída |
+| 200 | T-156 | [Abas e páginas de edição do editor](200-t-156-abas-paginas-editor.md) | concluída |

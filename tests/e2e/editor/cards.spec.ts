@@ -19,14 +19,22 @@ test('REQ-20: lista, filtra, busca e escolhe cartas (MSW)', async ({
   await cards.getByRole('searchbox', { name: 'Buscar por nome' }).press('Enter')
   await expect(forca).toBeVisible()
 
+  // REQ-164: a carta abre na própria página
   await forca.click()
-  await expect(forca).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).toHaveURL(
+    /\/lab\/editor\/colecoes\/fixture\/cartas\/fixture\.strength-basic$/,
+  )
+  await page.getByRole('link', { name: 'Voltar à coleção' }).click()
+  await expect(page).toHaveURL(/\/lab\/editor\?colecao=fixture$/)
 
   await cards.getByRole('button', { name: 'Nova carta' }).click()
-  const picker = cards.getByRole('group', { name: 'Tipo da nova carta' })
+  await expect(page).toHaveURL(/\/colecoes\/fixture\/cartas\/nova$/)
+  const picker = page.getByRole('group', { name: 'Tipo da nova carta' })
   await expect(picker.getByRole('button')).toHaveCount(9)
   await expect(picker.getByRole('button').last()).toHaveText('Montaria')
   await picker.getByRole('button', { name: 'Zona', exact: true }).click()
   await expect(picker).toBeHidden()
-  await expect(forca).toHaveAttribute('aria-pressed', 'false')
+  await expect(
+    page.getByRole('region', { name: 'Carta', exact: true }),
+  ).toBeVisible()
 })

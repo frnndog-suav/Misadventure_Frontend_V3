@@ -6,6 +6,6 @@ import LabPage from './LabPage'
 export const labRoute = (
   <>
     <Route path="lab" element={<LabPage />} />
-    <Route path="lab/editor" element={<EditorPage />} />
+    <Route path="lab/editor/*" element={<EditorPage />} />
   </>
 )

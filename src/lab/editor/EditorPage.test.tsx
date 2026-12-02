@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -45,13 +46,13 @@ beforeEach(() => {
   })
 })
 
-function renderEditor() {
+function renderEditor(path = '/lab/editor') {
   const router = createMemoryRouter(
     [
-      { path: '/lab/editor', element: <EditorPage /> },
+      { path: '/lab/editor/*', element: <EditorPage /> },
       { path: '/lab', element: <h1>Laboratório</h1> },
     ],
-    { initialEntries: ['/lab', '/lab/editor'], initialIndex: 1 },
+    { initialEntries: ['/lab', path], initialIndex: 1 },
   )
   render(
     <QueryClientProvider client={queryClient}>
@@ -65,14 +66,23 @@ const collectionsUrl = '*/lab/content/collections'
 const collectionUrl = '*/lab/content/collections/:collectionId'
 const unavailable = 'Servidor indisponível. Tente novamente.'
 
-const section = () => screen.getByRole('region', { name: 'Coleções' })
+/** Aba "Coleções" ou a página de edição aberta (REQ-164). */
+const section = () =>
+  screen.getByRole('region', { name: /^(Coleç|Nova coleção)/ })
 const status = () => within(section()).getByRole('status')
 const fixtureButton = () =>
   screen.findByRole('button', { name: /Coleção de Teste/ })
 
 async function chooseFixture(): Promise<void> {
   fireEvent.click(await fixtureButton())
-  await screen.findByRole('button', { name: 'Editar coleção' })
+  await screen.findByRole('link', { name: 'Editar coleção' })
+}
+
+/** Abre a página da coleção "fixture" pelo link do painel (REQ-164). */
+async function openFixturePage(): Promise<void> {
+  await chooseFixture()
+  fireEvent.click(screen.getByRole('link', { name: 'Editar coleção' }))
+  await screen.findByRole('button', { name: 'Salvar coleção' })
 }
 
 describe('REQ-18: tela do editor', () => {
@@ -128,7 +138,7 @@ describe('REQ-19: lista de coleções', () => {
     renderEditor()
     const button = await fixtureButton()
     expect(
-      screen.queryByRole('button', { name: 'Editar coleção' }),
+      screen.queryByRole('link', { name: 'Editar coleção' }),
     ).not.toBeInTheDocument()
     fireEvent.click(button)
     expect(button).toHaveAttribute('aria-pressed', 'true')
@@ -159,8 +169,8 @@ describe('REQ-19: criar coleção', () => {
     })
   }
 
-  it('REQ-19: o formulário tem os campos e botões; "Cancelar" fecha', async () => {
-    renderEditor()
+  it('REQ-19 e REQ-164: "Nova coleção" abre a página com os campos e botões; "Cancelar" volta às coleções', async () => {
+    const router = renderEditor()
     await fixtureButton()
     openNew()
     expect(screen.getByLabelText('Identificador')).not.toHaveAttribute(
@@ -171,11 +181,18 @@ describe('REQ-19: criar coleção', () => {
     expect(
       screen.getByRole('button', { name: 'Criar coleção' }),
     ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/lab/editor/colecoes/nova')
+    expect(
+      screen.getByRole('link', { name: 'Voltar às coleções' }),
+    ).toHaveAttribute('href', '/lab/editor')
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
-    expect(screen.queryByLabelText('Identificador')).not.toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.queryByLabelText('Identificador')).not.toBeInTheDocument(),
+    )
+    expect(router.state.location.pathname).toBe('/lab/editor')
   })
 
-  it('REQ-19: com sucesso, a coleção nova fica escolhida e o status mostra "Coleção criada."', async () => {
+  it('REQ-19 e REQ-164: com sucesso, volta às coleções com a nova escolhida e "Coleção criada."', async () => {
     let body: unknown
     server.use(
       http.post(collectionsUrl, async ({ request }) => {
@@ -209,7 +226,7 @@ describe('REQ-19: criar coleção', () => {
         )
       }),
     )
-    renderEditor()
+    const router = renderEditor()
     await fixtureButton()
     openNew()
     fill('bosque', 'Bosque Sombrio', 'Um bosque.')
@@ -221,6 +238,7 @@ describe('REQ-19: criar coleção', () => {
       description: 'Um bosque.',
     })
     expect(screen.queryByLabelText('Identificador')).not.toBeInTheDocument()
+    expect(router.state.location.search).toBe('?colecao=bosque')
     // O painel é o da coleção nova (o MSW devolve o "bosque" já renomeado).
     expect(
       await screen.findByRole('heading', { name: 'Bosque Antigo' }),
@@ -306,9 +324,9 @@ describe('REQ-19: editar coleção', () => {
         })
       }),
     )
-    renderEditor()
-    await chooseFixture()
-    fireEvent.click(screen.getByRole('button', { name: 'Editar coleção' }))
+    const router = renderEditor()
+    await openFixturePage()
+    expect(router.state.location.pathname).toBe('/lab/editor/colecoes/fixture')
     const id = screen.getByLabelText('Identificador')
     expect(id).toHaveValue('fixture')
     expect(id).toHaveAttribute('readonly')
@@ -319,14 +337,17 @@ describe('REQ-19: editar coleção', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Salvar coleção' }))
     await waitFor(() => expect(status()).toHaveTextContent('Coleção salva.'))
     expect(body).toEqual({ name: 'Coleção Nova', description: '' })
-    expect(screen.queryByLabelText('Identificador')).not.toBeInTheDocument()
+    // REQ-164: salvar fica na própria página
+    expect(router.state.location.pathname).toBe('/lab/editor/colecoes/fixture')
   })
 })
 
 describe('REQ-19: excluir coleção', () => {
+  let lastRouter: ReturnType<typeof renderEditor>
+
   async function openDelete(): Promise<HTMLElement> {
-    renderEditor()
-    await chooseFixture()
+    lastRouter = renderEditor()
+    await openFixturePage()
     fireEvent.click(screen.getByRole('button', { name: 'Excluir coleção' }))
     return screen.getByRole('dialog', { name: 'Excluir “Coleção de Teste”?' })
   }
@@ -343,7 +364,7 @@ describe('REQ-19: excluir coleção', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('REQ-19: confirmado com sucesso, consulta a lista de novo e mostra "Coleção excluída."', async () => {
+  it('REQ-19 e REQ-164: confirmado com sucesso, volta às coleções sem coleção, consulta a lista de novo e mostra "Coleção excluída."', async () => {
     let listCalls = 0
     server.use(
       http.get(collectionsUrl, () => {
@@ -364,8 +385,10 @@ describe('REQ-19: excluir coleção', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Excluir' }))
     await waitFor(() => expect(status()).toHaveTextContent('Coleção excluída.'))
     await waitFor(() => expect(listCalls).toBeGreaterThan(before))
+    expect(lastRouter.state.location.pathname).toBe('/lab/editor')
+    expect(lastRouter.state.location.search).toBe('')
     expect(
-      screen.queryByRole('button', { name: 'Editar coleção' }),
+      screen.queryByRole('link', { name: 'Editar coleção' }),
     ).not.toBeInTheDocument()
   })
 
@@ -389,7 +412,7 @@ describe('REQ-19: excluir coleção', () => {
       expect(status()).toHaveTextContent('A coleção é usada por um save.'),
     )
     expect(
-      screen.getByRole('button', { name: 'Editar coleção' }),
+      screen.getByRole('button', { name: 'Excluir coleção' }),
     ).toBeInTheDocument()
   })
 })
@@ -397,8 +420,7 @@ describe('REQ-19: excluir coleção', () => {
 describe('REQ-24: alterações não salvas na coleção', () => {
   async function dirtyEdit() {
     const router = renderEditor()
-    await chooseFixture()
-    fireEvent.click(screen.getByRole('button', { name: 'Editar coleção' }))
+    await openFixturePage()
     fireEvent.change(screen.getByLabelText('Nome'), {
       target: { value: 'Mudou' },
     })
@@ -410,8 +432,7 @@ describe('REQ-24: alterações não salvas na coleção', () => {
 
   it('REQ-24: sem alterações, sair não pergunta', async () => {
     const router = renderEditor()
-    await chooseFixture()
-    fireEvent.click(screen.getByRole('button', { name: 'Editar coleção' }))
+    await openFixturePage()
     fireEvent.click(screen.getByRole('link', { name: 'Voltar ao laboratório' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/lab'))
   })
@@ -431,7 +452,7 @@ describe('REQ-24: alterações não salvas na coleção', () => {
     expect(keep).toHaveFocus()
     fireEvent.click(keep)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/lab/editor')
+    expect(router.state.location.pathname).toBe('/lab/editor/colecoes/fixture')
     expect(screen.getByLabelText('Nome')).toHaveValue('Mudou')
   })
 
@@ -454,62 +475,30 @@ describe('REQ-24: alterações não salvas na coleção', () => {
     })
     fireEvent.keyDown(dialog, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/lab/editor')
+    expect(router.state.location.pathname).toBe('/lab/editor/colecoes/fixture')
   })
 
-  it('REQ-24: escolher outra coleção pergunta; "Descartar" troca e fecha o formulário', async () => {
-    server.use(
-      http.get(collectionsUrl, () =>
-        HttpResponse.json([
-          {
-            id: 'fixture',
-            name: 'Coleção de Teste',
-            description: '',
-            publishedCount: 6,
-            draftCount: 0,
-          },
-          {
-            id: 'bosque',
-            name: 'Bosque Antigo',
-            description: '',
-            publishedCount: 0,
-            draftCount: 0,
-          },
-        ]),
-      ),
-    )
-    await dirtyEdit()
-    const bosque = screen.getByRole('button', { name: /Bosque Antigo/ })
-    fireEvent.click(bosque)
-    expect(bosque).toHaveAttribute('aria-pressed', 'false')
-    fireEvent.click(
-      within(discardDialog()).getByRole('button', { name: 'Descartar' }),
-    )
-    expect(bosque).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.queryByLabelText('Nome')).not.toBeInTheDocument()
-  })
-
-  it('REQ-24: "Nova coleção" com alterações pergunta; "Descartar" abre o formulário vazio', async () => {
-    await dirtyEdit()
-    fireEvent.click(screen.getByRole('button', { name: 'Nova coleção' }))
-    fireEvent.click(
-      within(discardDialog()).getByRole('button', { name: 'Descartar' }),
-    )
-    expect(screen.getByLabelText('Nome')).toHaveValue('')
-    expect(
-      screen.getByRole('button', { name: 'Criar coleção' }),
-    ).toBeInTheDocument()
-  })
-
-  it('REQ-24: "Editar coleção" e "Excluir coleção" com alterações perguntam', async () => {
-    await dirtyEdit()
-    fireEvent.click(screen.getByRole('button', { name: 'Editar coleção' }))
+  it('REQ-24 e REQ-164: "Cancelar" e "Voltar à coleção" com alterações perguntam; "Descartar" volta com a coleção escolhida', async () => {
+    const router = await dirtyEdit()
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
     fireEvent.click(
       within(discardDialog()).getByRole('button', {
         name: 'Continuar editando',
       }),
     )
     expect(screen.getByLabelText('Nome')).toHaveValue('Mudou')
+    fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+    fireEvent.click(
+      within(discardDialog()).getByRole('button', { name: 'Descartar' }),
+    )
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/lab/editor'),
+    )
+    expect(router.state.location.search).toBe('?colecao=fixture')
+  })
+
+  it('REQ-24: "Excluir coleção" com alterações pergunta', async () => {
+    await dirtyEdit()
     fireEvent.click(screen.getByRole('button', { name: 'Excluir coleção' }))
     expect(discardDialog()).toBeInTheDocument()
   })
@@ -673,25 +662,27 @@ describe('REQ-20: cartas da coleção', () => {
     )
   })
 
-  it('REQ-20: escolher uma carta a marca como escolhida', async () => {
-    renderEditor()
+  it('REQ-20 e REQ-164: escolher uma carta abre a página dela', async () => {
+    const router = renderEditor()
     await chooseFixture()
     const list = await within(cards()).findByRole('list', { name: 'Cartas' })
-    const [first, second] = within(list).getAllByRole('button')
-    expect(first).toHaveAttribute('aria-pressed', 'false')
-    fireEvent.click(first)
-    expect(first).toHaveAttribute('aria-pressed', 'true')
-    expect(second).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(within(list).getAllByRole('button')[0])
+    expect(router.state.location.pathname).toBe(
+      `/lab/editor/colecoes/fixture/cartas/${fixtureCardSummariesFixture[0].id}`,
+    )
+    expect(
+      screen.getByRole('link', { name: 'Voltar à coleção' }),
+    ).toHaveAttribute('href', '/lab/editor?colecao=fixture')
   })
 
-  it('REQ-20, REQ-31, REQ-70 e REQ-83: "Nova carta" oferece os 9 tipos, "Montaria" por último; escolher um fecha a escolha e desmarca a carta', async () => {
-    renderEditor()
+  it('REQ-20, REQ-31, REQ-70, REQ-83 e REQ-164: "Nova carta" abre a página com os 9 tipos, "Montaria" por último; escolher um fecha a escolha', async () => {
+    const router = renderEditor()
     await chooseFixture()
-    const list = await within(cards()).findByRole('list', { name: 'Cartas' })
-    const first = within(list).getAllByRole('button')[0]
-    fireEvent.click(first)
     fireEvent.click(within(cards()).getByRole('button', { name: 'Nova carta' }))
-    const picker = within(cards()).getByRole('group', {
+    expect(router.state.location.pathname).toBe(
+      '/lab/editor/colecoes/fixture/cartas/nova',
+    )
+    const picker = screen.getByRole('group', {
       name: 'Tipo da nova carta',
     })
     expect(
@@ -711,8 +702,141 @@ describe('REQ-20: cartas da coleção', () => {
     ])
     fireEvent.click(within(picker).getByRole('button', { name: 'Zona' }))
     expect(
-      within(cards()).queryByRole('group', { name: 'Tipo da nova carta' }),
+      screen.queryByRole('group', { name: 'Tipo da nova carta' }),
     ).not.toBeInTheDocument()
-    expect(first).toHaveAttribute('aria-pressed', 'false')
+    expect(
+      await screen.findByRole('region', { name: 'Carta' }),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('REQ-164: abas e páginas de edição', () => {
+  const tabs = () => screen.getByRole('tablist', { name: 'Seções do editor' })
+  const tab = (name: string) => within(tabs()).getByRole('tab', { name })
+
+  it('REQ-164: abas "Coleções", "Imagens" e "Avatares"; sem "aba" abre "Coleções"', async () => {
+    renderEditor()
+    expect(
+      within(tabs())
+        .getAllByRole('tab')
+        .map((t) => t.textContent),
+    ).toEqual(['Coleções', 'Imagens', 'Avatares'])
+    expect(tab('Coleções')).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tabpanel')).toContainElement(section())
+  })
+
+  it('REQ-164: clicar numa aba troca a URL e o painel', async () => {
+    const router = renderEditor()
+    fireEvent.click(tab('Imagens'))
+    expect(router.state.location.search).toBe('?aba=imagens')
+    expect(tab('Imagens')).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('region', { name: 'Imagens' })).toBeVisible()
+    expect(screen.queryByRole('region', { name: 'Coleções' })).toBeNull()
+    fireEvent.click(tab('Avatares'))
+    expect(router.state.location.search).toBe('?aba=avatares')
+    expect(screen.getByRole('region', { name: 'Avatares' })).toBeVisible()
+  })
+
+  it('REQ-164: abrir com ?aba=avatares mostra a aba; valor desconhecido abre "Coleções"', async () => {
+    renderEditor('/lab/editor?aba=avatares')
+    expect(tab('Avatares')).toHaveAttribute('aria-selected', 'true')
+    cleanup()
+    renderEditor('/lab/editor?aba=xyz')
+    expect(tab('Coleções')).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('REQ-164: setas, Home e End trocam de aba e levam o foco (REQ-161)', async () => {
+    renderEditor()
+    tab('Coleções').focus()
+    fireEvent.keyDown(tab('Coleções'), { key: 'ArrowRight' })
+    expect(tab('Imagens')).toHaveFocus()
+    expect(tab('Imagens')).toHaveAttribute('aria-selected', 'true')
+    fireEvent.keyDown(tab('Imagens'), { key: 'End' })
+    expect(tab('Avatares')).toHaveFocus()
+    fireEvent.keyDown(tab('Avatares'), { key: 'ArrowRight' })
+    expect(tab('Coleções')).toHaveFocus()
+    fireEvent.keyDown(tab('Coleções'), { key: 'ArrowLeft' })
+    expect(tab('Avatares')).toHaveFocus()
+    fireEvent.keyDown(tab('Avatares'), { key: 'Home' })
+    expect(tab('Coleções')).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('REQ-164: escolher uma coleção põe ?colecao= na URL', async () => {
+    const router = renderEditor()
+    await chooseFixture()
+    expect(router.state.location.search).toBe('?colecao=fixture')
+  })
+
+  it('REQ-164: abrir a URL com ?colecao= escolhe a coleção', async () => {
+    renderEditor('/lab/editor?colecao=fixture')
+    expect(await fixtureButton()).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      await screen.findByRole('link', { name: 'Editar coleção' }),
+    ).toHaveAttribute('href', '/lab/editor/colecoes/fixture')
+  })
+
+  it('REQ-164: página de coleção com id que o backend não encontra mostra a message e o link de volta', async () => {
+    server.use(
+      http.get(collectionUrl, () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'COLLECTION_NOT_FOUND',
+              message: 'Coleção não encontrada.',
+            },
+          },
+          { status: 404 },
+        ),
+      ),
+    )
+    renderEditor('/lab/editor/colecoes/sumiu')
+    await waitFor(() =>
+      expect(status()).toHaveTextContent('Coleção não encontrada.'),
+    )
+    expect(
+      screen.getByRole('link', { name: 'Voltar à coleção' }),
+    ).toHaveAttribute('href', '/lab/editor?colecao=sumiu')
+  })
+
+  it('REQ-164: página de carta com id que o backend não encontra mostra a message e o link de volta', async () => {
+    server.use(
+      http.get('*/lab/content/cards/:cardId', () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'CARD_NOT_FOUND',
+              message: 'Carta não encontrada.',
+            },
+          },
+          { status: 404 },
+        ),
+      ),
+    )
+    renderEditor('/lab/editor/colecoes/fixture/cartas/fixture.sumiu')
+    const card = await screen.findByRole('region', { name: 'Carta' })
+    await waitFor(() =>
+      expect(within(card).getByRole('status')).toHaveTextContent(
+        'Carta não encontrada.',
+      ),
+    )
+    expect(
+      screen.getByRole('link', { name: 'Voltar à coleção' }),
+    ).toHaveAttribute('href', '/lab/editor?colecao=fixture')
+  })
+
+  it('REQ-164: "Duplicar" abre a página da cópia', async () => {
+    const router = renderEditor(
+      `/lab/editor/colecoes/fixture/cartas/${fixtureCardSummariesFixture[0].id}`,
+    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Duplicar' }))
+    await waitFor(() =>
+      expect(router.state.location.pathname).not.toBe(
+        `/lab/editor/colecoes/fixture/cartas/${fixtureCardSummariesFixture[0].id}`,
+      ),
+    )
+    expect(router.state.historyAction).toBe('PUSH')
+    expect(
+      within(screen.getByRole('region', { name: 'Carta' })).getByRole('status'),
+    ).toHaveTextContent('Cópia criada.')
   })
 })
