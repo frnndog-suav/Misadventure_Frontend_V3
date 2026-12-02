@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { testImageUrl, withImages } from '../images'
 
 test.describe('REQ-155: arte e avatar pela URL do backend (MSW)', () => {
-  test('REQ-155: carta com imageUrl mostra a imagem na mão e no detalhe; sem, a moldura pendente', async ({
+  test('REQ-155: carta com imageUrl mostra a imagem na mão e no detalhe; sem, a arte padrão', async ({
     page,
   }) => {
     await withImages(page, { ids: { 'fixture.strength-basic': testImageUrl } })
@@ -29,9 +29,7 @@ test.describe('REQ-155: arte e avatar pela URL do backend (MSW)', () => {
     ).toHaveAttribute('src', testImageUrl)
   })
 
-  test('REQ-155: imagem que não carrega → moldura pendente', async ({
-    page,
-  }) => {
+  test('REQ-155: imagem que não carrega → arte padrão', async ({ page }) => {
     await withImages(page, {
       ids: { 'fixture.strength-basic': '/nao-existe/forca.webp' },
     })
@@ -40,8 +38,10 @@ test.describe('REQ-155: arte e avatar pela URL do backend (MSW)', () => {
       .getByRole('region', { name: 'Mão (7)' })
       .getByRole('article', { name: 'Força' })
       .first()
-    await expect(strength.locator('.game-card-art--pending')).toBeAttached()
-    await expect(strength.locator('img')).toHaveCount(0)
+    await expect(
+      strength.locator('img.game-card-art--pending'),
+    ).toHaveAttribute('src', /default-card-art/)
+    await expect(strength.locator('img')).toHaveCount(1)
   })
 
   test('REQ-155: a galeria do "Novo jogo" mostra a imagem do avatar; sem imageUrl, só o nome', async ({

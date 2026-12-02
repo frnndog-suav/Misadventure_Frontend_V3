@@ -11,6 +11,7 @@ import {
 } from '../../api/catalog'
 import { rarityLabels } from '../labels'
 import { RemoteImage } from '../RemoteImage'
+import defaultCardArt from './default-card-art.webp'
 import { formatNumber } from './format'
 import './cards.css'
 
@@ -43,13 +44,15 @@ export function CardFrame({
       <h3 id={titleId} className="game-card-name">
         {name}
       </h3>
-      {/* Arte decorativa pela URL do backend; o nome já é o texto da carta (REQ-155, D-79). */}
+      {/* Arte decorativa pela URL do backend; `null` ou falha → arte padrão "?" (REQ-155, D-79). */}
       <RemoteImage
         src={imageUrl}
         className="game-card-art"
         fallback={
-          <div
+          <img
             className="game-card-art game-card-art--pending"
+            src={defaultCardArt}
+            alt=""
             aria-hidden="true"
           />
         }
