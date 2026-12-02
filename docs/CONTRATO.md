@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.45 · **Data:** 2026-12-02
+> **Versão do contrato:** 1.46 · **Data:** 2026-12-02
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -4551,7 +4551,7 @@ URLs: API em `http://localhost:3333`; imagens em `http://localhost:8080/assets/<
 - (v1.40) Quando `POST /lab/content/import` com um corpo acima de 50 MB, então `413` com `{ "error": { "code": "IMPORT_TOO_LARGE", "message": "O arquivo de importação passa de 50 MB." } }`; `GET /lab/content/collections` e `GET /lab/content/assets` não mudam.
 - Dado o laboratório desligado, quando `GET /lab/content/assets` ou `GET /lab/content/avatars`, então `404` `NOT_FOUND`.
 
-### FEAT-36 — Mesa de coleções no editor — `proposto (FE)`
+### FEAT-36 — Mesa de coleções no editor — `acordado`
 
 Origem: SPEC-FRONTEND v1.58 (REQ-166, REQ-169, D-81). README 27, II.6. Decisão do autor em 2026-12-02: a tela de coleções do editor vira uma mesa com as cartas renderizadas, e o arranjo fica só no navegador (não trafega). Nada muda nas regras do jogo.
 
@@ -4575,7 +4575,7 @@ Origem: SPEC-FRONTEND v1.58 (REQ-166, REQ-169, D-81). README 27, II.6. Decisão 
 - `enemyCategory`: evento de combate com pelo menos um inimigo com essa `enemyCategory`.
 - `classRestriction`: carta cujo `classRestriction` contém a classe. A lista vazia, que quer dizer "sem restrição", **não** casa.
 
-Os filtros de subtipo não exigem `type` (`?zoneType=forest` sozinho devolve só zonas). O frontend só os envia com o `type` correspondente (REQ-169). Valor fora da enumeração → `400` `CONTENT_INVALID` com `details.fields = [{ "path": "<nome do filtro>", "message": "Valor de filtro desconhecido." }]`, um item por filtro inválido, na ordem da tabela. A mensagem do `type` (FEAT-31, "Tipo de carta desconhecido.") não muda.
+Os filtros de subtipo não exigem `type` (`?zoneType=forest` sozinho devolve só zonas). O frontend só os envia com o `type` correspondente (REQ-169). Valor fora da enumeração → `400` `CONTENT_INVALID` com `details.fields = [{ "path": "<nome do filtro>", "message": "Valor de filtro desconhecido." }]`, um item por filtro inválido, nesta ordem: `type`, `status`, `q`, `rarity`, `hasArt`, `zoneType`, `slot`, `itemCategory`, `enemyType`, `enemyCategory`, `classRestriction`. A mensagem do `type` (FEAT-31, "Tipo de carta desconhecido.") não muda. Filtro novo repetido (ex.: `?rarity=common&rarity=rare`) ou vazio (`?rarity=`) também recebe "Valor de filtro desconhecido."; "Informe a busca uma vez só." (FEAT-31) continua só para `q`. `enemyType` e `enemyCategory` olham só cartas `combatEvent`: os inimigos das etapas de missão (`zoneQuest`) e o chefe final da Carta de Dimensão não entram (v1.46, BE).
 
 #### Tipos
 
@@ -4801,3 +4801,4 @@ Coleção criada no editor (não a `fixture`, v1.43): `mesa`, com quatro cartas 
 | 1.43 | 2026-12-02 | BE | FEAT-35, retorno da validação do FE (20 de 22 cenários passaram): (1) o cenário de ida e volta do export/import passa a usar uma coleção criada no editor, porque a `fixture` não pode ser reimportada (`fixture.howling-wolves` sem desfechos executáveis; pendência do conteúdo de teste, anterior à FEAT-35); (2) o cenário `CONTENT_REFERENCED` de asset explicita "nenhum save usando a carta"; com saves no banco vale `CONTENT_IN_USE`. Coberto no backend pelo e2e com banco limpo (`replace-card/index.art`). Sem mudança de formato. |
 | 1.44 | 2026-12-02 | FE | FEAT-35 `validado` (T-152): 20 de 22 conferências contra o backend real (`http://localhost:3334`, `fixture`, health 1.42/1.43; imagens pelo nginx em `:8080`) passaram; o `CONTENT_REFERENCED` de asset fica coberto pelo e2e do backend com banco limpo, e a ida e volta do export/import foi validada com uma coleção criada no editor (decisões do autor, v1.43). Sem mudança de formato. |
 | 1.45 | 2026-12-02 | FE | FEAT-36 `proposto (FE)` (SPEC-FRONTEND v1.58): `GET /lab/content/collections/:collectionId/cards` (FEAT-31, `validado`) passa a devolver `EditorCard[]` e ganha os filtros `rarity`, `hasArt`, `zoneType`, `slot`, `itemCategory`, `enemyType`, `enemyCategory`, `classRestriction`; glossário §2.21; cenários com a coleção `mesa`. |
+| 1.46 | 2026-12-02 | BE | FEAT-36 `acordado`, sem mudança de formato. Esclarecimentos: ordem de `details.fields` (type, status, q e os 8 filtros novos, na ordem da query); filtro novo repetido ou vazio → "Valor de filtro desconhecido." ("Informe a busca uma vez só." só em `q`); `enemyType`/`enemyCategory` só em cartas `combatEvent`. |
