@@ -10,6 +10,19 @@ test('REQ-05: no build de dev, /lab abre a tela com o título "Laboratório"', a
   ).toBeVisible()
 })
 
+test('REQ-05: no build de dev, a tela inicial leva ao laboratório', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page
+    .getByRole('navigation', { name: 'Campanha' })
+    .getByRole('link', { name: 'Laboratório' })
+    .click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Laboratório' }),
+  ).toBeVisible()
+})
+
 test('REQ-06: carrega, salva e restaura a configuração (MSW)', async ({
   page,
 }) => {

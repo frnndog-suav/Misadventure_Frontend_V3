@@ -24,19 +24,22 @@ async function enableMocks(): Promise<void> {
 }
 
 /** Rotas só de dev: o laboratório (REQ-05, D-07) fica fora do build de release. */
-async function loadDevRoutes(): Promise<ReactNode> {
+async function loadDevRoutes(): Promise<{ routes: ReactNode; nav: ReactNode }> {
   if (import.meta.env.DEV) {
-    const { labRoute } = await import('./lab/labRoute')
-    return labRoute
+    const [{ labRoute }, { labLink }] = await Promise.all([
+      import('./lab/labRoute'),
+      import('./lab/labLink'),
+    ])
+    return { routes: labRoute, nav: labLink }
   }
-  return null
+  return { routes: null, nav: null }
 }
 
-Promise.all([enableMocks(), loadDevRoutes()]).then(([, devRoutes]) => {
+Promise.all([enableMocks(), loadDevRoutes()]).then(([, dev]) => {
   // Roteador de dados (D-41): permite o `useBlocker` do editor (REQ-24).
   // Uma rota '*' monta o App, que segue com as próprias `<Routes>`.
   const router = createBrowserRouter([
-    { path: '*', element: <App devRoutes={devRoutes} /> },
+    { path: '*', element: <App devRoutes={dev.routes} devNav={dev.nav} /> },
   ])
   createRoot(document.getElementById('root')!).render(
     <StrictMode>

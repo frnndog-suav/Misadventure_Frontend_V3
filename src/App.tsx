@@ -24,7 +24,7 @@ function HealthStatus() {
   return <p role="status">{statusText}</p>
 }
 
-function Home() {
+function Home({ devNav }: { devNav?: ReactNode }) {
   return (
     <main className="campaign campaign--entry">
       <header className="campaign-menu campaign-panel">
@@ -34,6 +34,7 @@ function Home() {
             <Link className="campaign-primary" to="/novo">
               Novo jogo
             </Link>
+            {devNav}
           </nav>
         </div>
         <HealthStatus />
@@ -44,13 +45,20 @@ function Home() {
 }
 
 /**
- * `devRoutes`: rotas só de dev (laboratório), entregues por `src/main.tsx`
- * atrás de `import.meta.env.DEV` — o App não importa `src/lab/` (D-07, D-08).
+ * `devRoutes` e `devNav` (atalho na tela inicial): só de dev (laboratório),
+ * entregues por `src/main.tsx` atrás de `import.meta.env.DEV` — o App não
+ * importa `src/lab/` (D-07, D-08).
  */
-export default function App({ devRoutes }: { devRoutes?: ReactNode }) {
+export default function App({
+  devRoutes,
+  devNav,
+}: {
+  devRoutes?: ReactNode
+  devNav?: ReactNode
+}) {
   return (
     <Routes>
-      <Route index element={<Home />} />
+      <Route index element={<Home devNav={devNav} />} />
       <Route path="novo" element={<NewGame />} />
       <Route path="grupo/:partyId" element={<PartySession />} />
       {devRoutes}
