@@ -138,9 +138,16 @@
   margin: 0;
 }
 
-/* Grupos, busca e ajuda "?" dos valores (REQ-162). */
+/* Grupos, busca e ajuda "?" dos valores (REQ-162, T-155). */
 .lab-group {
-  margin-bottom: var(--space-4);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--color-border);
+}
+
+.lab-group > legend {
+  padding: 0 var(--space-2);
+  font-weight: bold;
 }
 
 .lab-search {
@@ -154,9 +161,32 @@
   gap: var(--space-2);
 }
 
+/* Área de clique mínima de 24x24 px (WCAG 2.5.8). */
 .lab-help {
   min-width: 1.5rem;
+  min-height: 1.5rem;
   padding: 0 var(--space-1);
   line-height: 1.25;
   cursor: help;
+}
+
+.lab-help:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* "?" logo depois da <legend>: a legenda flutua e o botão fica na mesma linha
+   do título, sem entrar na <legend> (o textContent dela é usado nos testes). */
+fieldset > legend:has(+ .lab-help) {
+  float: left;
+  margin-right: var(--space-2);
+  padding: 0;
+}
+
+fieldset > legend + .lab-help {
+  margin-bottom: var(--space-2);
+}
+
+fieldset > legend + .lab-help + * {
+  clear: both;
 }

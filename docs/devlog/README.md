@@ -235,3 +235,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 196 | T-153 | [Atalho para o laboratório na tela inicial](196-t-153-atalho-laboratorio.md) | concluída |
 | 197 | T-154 | [Abas e barra fixa do laboratório](197-t-154-abas-barra-laboratorio.md) | concluída |
 | 198 | T-155 | [Grupos, busca e ajuda dos valores](198-t-155-grupos-busca-ajuda.md) | aguardando revisão dos textos |
+| 199 | UX-02 | [Acabamento dos grupos e do "?" no laboratório](199-ux-02-grupos-ajuda-laboratorio.md) | concluída |
