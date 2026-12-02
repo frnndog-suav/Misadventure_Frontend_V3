@@ -88,7 +88,7 @@ Escreva o prompt em inglês, nesta ordem, em frases curtas:
 <bloco de estilo da seção 3.2, inteiro>
 ```
 
-Planos por tipo de carta: Zona = `Wide establishing shot`; Evento = `Mid shot of a scene`; Combate = `Low-angle shot of enemies`; Equipamento/Item = `Close-up of a single object`; Montaria = `Full-body side view`; Missão = `Mid shot`; Dimensão = `Epic wide vista`; Atributo = `Symbolic close-up`.
+Planos por tipo de carta: Zona = `Breathtaking wide establishing shot of an empty landscape, no people, no characters` (e incluir no prompt o primeiro plano, o marco, a luz, o céu e o clima da ficha de Zona, 5.3); Evento = `Mid shot of a scene`; Combate = `Low-angle shot of enemies`; Equipamento/Item = `Close-up of a single object`; Montaria = `Full-body side view`; Missão = `Mid shot`; Dimensão = `Epic wide vista`; Atributo = `Symbolic close-up`.
 
 ---
 
@@ -150,7 +150,15 @@ Regras: Área atinge todos com metade do dano e precisa de uma desvantagem ou se
 
 #### Zona
 
-- **Ilustrar:** o lugar em plano aberto, com o tema da dimensão.
+- **Ilustrar:** **só a paisagem** do lugar, em plano aberto, com o tema da dimensão. **Sem jogadores, aventureiros, personagens ou inimigos** em destaque. No máximo silhuetas minúsculas e distantes de moradores ou animais, quando o lugar pedir (ex.: fumaça de chaminés numa vila), nunca como assunto.
+- **Capricho visual:** a zona é a carta mais bonita do jogo; trate cada uma como um cartão-postal da dimensão, **dentro do estilo PSX** (o capricho está na composição e na atmosfera, nunca em mais polígonos ou resolução):
+  - **Composição em camadas:** primeiro plano com um elemento que enquadra (rocha, galho, cerca, pilar), plano médio com o marco do local, fundo com horizonte e névoa.
+  - **Marco memorável:** um elemento único que identifique a zona à primeira vista (árvore gigante torta, farol solitário, ponte de pedra arqueada, torre em ruínas).
+  - **Luz e hora do dia** escolhidas a dedo: pôr do sol alaranjado, aurora fria, lua cheia, céu tempestuoso, raios de luz entre nuvens, brilho de lava.
+  - **Céu expressivo:** gradiente de cores, nuvens baixas, estrelas, auroras, sol ou lua visíveis.
+  - **Clima e partículas:** neblina, chuva, neve, vaga-lumes, cinzas, folhas ao vento, quando combinar com o lugar.
+  - **Paleta harmoniosa** de 3 a 4 cores dominantes, coerente com o tema e com as outras zonas da dimensão.
+  - **Sensação de escala e profundidade:** caminho ou rio que leva o olhar ao fundo, horizonte amplo.
 - **Campos:** Título (nome próprio, **único na dimensão**) · Tipo de zona · Local · Setas de conexão (1 a 4) · Ações locais · Efeitos (com marca positivo/negativo) · Ofertas dos serviços (se houver) · Tem missões? (sim/não)
 - **Regras:**
   - Toda zona tem **Iniciar evento** (universal, não precisa listar). Ações locais só as da seção 4.
