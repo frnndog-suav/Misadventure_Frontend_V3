@@ -137,3 +137,26 @@
 .lab-bar [role='status'] {
   margin: 0;
 }
+
+/* Grupos, busca e ajuda "?" dos valores (REQ-162). */
+.lab-group {
+  margin-bottom: var(--space-4);
+}
+
+.lab-search {
+  max-width: 24rem;
+  margin-bottom: var(--space-4);
+}
+
+.lab-label-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lab-help {
+  min-width: 1.5rem;
+  padding: 0 var(--space-1);
+  line-height: 1.25;
+  cursor: help;
+}

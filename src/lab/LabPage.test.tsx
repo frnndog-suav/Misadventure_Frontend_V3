@@ -31,6 +31,7 @@ import {
   notFoundFixture,
 } from '../mocks/fixtures'
 import { handlers } from '../mocks/handlers'
+import { behaviorHelp, fieldHelp } from './configHelp'
 import LabPage from './LabPage'
 
 const server = setupServer(...handlers)
@@ -73,7 +74,8 @@ function renderLab(url = '/lab'): void {
 // 100 campos e cada consulta por papel fica lenta no jsdom; na suíte inteira
 // um teste passava dos 5 s. Só o prazo muda, nenhuma asserção. T-75: com as 19
 // chaves da FEAT-17, o prazo passa a valer desde o primeiro teste do arquivo.
-vi.setConfig({ testTimeout: 15_000 })
+// T-155: os botões "?" (REQ-162) dobram os nós da página; só o prazo muda.
+vi.setConfig({ testTimeout: 40_000 })
 
 it('REQ-65: exibe os ajustes de nocaute, salva, associa erros e restaura os padrões', async () => {
   renderLab()
@@ -241,6 +243,13 @@ const mountLabels = [
   ['mountFolderCapacity', 'Capacidade da pasta extra da montaria'],
 ] as const
 
+/** REQ-162: rótulos dos campos de um grupo, na ordem da tela. */
+function groupNames(title: string): (string | undefined)[] {
+  return within(screen.getByRole('group', { name: title }))
+    .getAllByRole('spinbutton')
+    .map((input) => (input as HTMLInputElement).labels?.[0]?.textContent)
+}
+
 /** T-154: procura pelo rótulo, que acha o campo mesmo com o painel oculto. */
 async function loaded(): Promise<void> {
   await screen.findByLabelText('Pontos de ação por vez')
@@ -286,25 +295,23 @@ describe('REQ-06: configuração ajustável do jogo', () => {
   it('REQ-27: os 11 campos da FEAT-06 vêm depois dos 8 do REQ-06, nesta ordem, com padrão e limites', async () => {
     renderLab()
     await loaded()
-    const region = screen.getByRole('tabpanel', { name: 'Valores do jogo' })
-    const names = within(region)
-      .getAllByRole('spinbutton')
-      .slice(0, labels.length)
-      .map((input) => (input as HTMLInputElement).labels?.[0]?.textContent)
-    expect(names).toEqual(labels.map(([, label]) => label))
+    // REQ-162: a ordem é a dos grupos (D-80), não a de chegada das FEATs.
+    expect(groupNames('Build e deck')).toEqual([
+      'Tamanho mínimo da build',
+      'Trava (classe com 1 essencial)',
+      'Trava (classe com 2 essenciais)',
+      'Cópias máximas por carta no deck',
+      'Trava de especialização (atributo adicional)',
+      'Trava de especialização (reforço de essencial)',
+    ])
+    expect(groupNames('Atributos padrão')).toHaveLength(7)
+    expect(groupNames('Mapa')).toEqual(['Tentativas do gerador de mapa'])
   })
 
   it('REQ-39: os 5 campos da FEAT-09 vêm depois dos do REQ-27, nesta ordem, com padrão e limites', async () => {
     renderLab()
     await loaded()
-    const region = screen.getByRole('tabpanel', { name: 'Valores do jogo' })
-    const names = within(region)
-      .getAllByRole('spinbutton')
-      .slice(0, labels.length)
-      .map((input) => (input as HTMLInputElement).labels?.[0]?.textContent)
-    expect(names.slice(-10, -5)).toEqual([
-      'Cópias máximas por carta no deck',
-      'Capacidade da pasta de TCG',
+    expect(groupNames('Recuperação, nocaute e fuga').slice(0, 3)).toEqual([
       'Recuperar: % da vida máxima',
       'Recuperar: % do Pico em Vigor',
       'Recuperar: comprar até (cartas na mão)',
@@ -317,13 +324,8 @@ describe('REQ-06: configuração ajustável do jogo', () => {
   it('REQ-43: os 2 campos da FEAT-10 vêm depois dos do REQ-39, nesta ordem, com padrão e limites', async () => {
     renderLab()
     await loaded()
-    const region = screen.getByRole('tabpanel', { name: 'Valores do jogo' })
-    const names = within(region)
-      .getAllByRole('spinbutton')
-      .slice(0, labels.length)
-      .map((input) => (input as HTMLInputElement).labels?.[0]?.textContent)
-    expect(names.slice(-6, -3)).toEqual([
-      'Recuperar: comprar até (cartas na mão)',
+    expect(groupNames('Armazenamento e cofre').slice(0, 3)).toEqual([
+      'Capacidade da pasta de TCG',
       'Capacidade do inventário',
       'Capacidade da bolsa',
     ])
@@ -335,12 +337,7 @@ describe('REQ-06: configuração ajustável do jogo', () => {
   it('REQ-47: os 3 campos da FEAT-32 vêm depois dos do REQ-43, nesta ordem, com padrão e limites', async () => {
     renderLab()
     await loaded()
-    const region = screen.getByRole('tabpanel', { name: 'Valores do jogo' })
-    const names = within(region)
-      .getAllByRole('spinbutton')
-      .slice(0, labels.length)
-      .map((input) => (input as HTMLInputElement).labels?.[0]?.textContent)
-    expect(names.slice(-4)).toEqual([
+    expect(groupNames('Armazenamento e cofre').slice(2, 6)).toEqual([
       'Capacidade da bolsa',
       'Capacidade do cofre',
       'Slots de decks do cofre (a build em uso ocupa um)',
@@ -481,7 +478,8 @@ describe('REQ-06: configuração ajustável do jogo', () => {
   it('REQ-71: as 37 chaves do mercado têm rótulo pt-BR, na ordem da tela', async () => {
     renderLab()
     await loaded()
-    const wanted = marketLabels.map(([, label]) => label as string)
+    // REQ-162: as 8 chaves de expansão (as últimas) ficam em "Armazenamento e cofre".
+    const wanted = marketLabels.slice(0, -8).map(([, label]) => label as string)
     const names = screen
       .getAllByRole('spinbutton')
       .map(
@@ -1223,5 +1221,151 @@ describe('REQ-163: barra fixa de Salvar e Restaurar', () => {
       aiSimulationMaxRuns: 30,
       reserveDeck: [expect.objectContaining({ weight: 2 })],
     })
+  })
+})
+
+describe('REQ-162: grupos, busca e ajuda dos valores', () => {
+  const titles = [
+    'Partida e personagem',
+    'Atributos padrão',
+    'Build e deck',
+    'Combate',
+    'Recuperação, nocaute e fuga',
+    'Missões e progressão',
+    'Armazenamento e cofre',
+    'Mercado e boosters',
+    'Ferreiro',
+    'Montarias',
+    'Mapa',
+  ]
+  const search = () => screen.getByRole('searchbox', { name: 'Buscar valor' })
+  const type = (value: string) =>
+    fireEvent.change(search(), { target: { value } })
+
+  it('REQ-162: "Valores do jogo" mostra os 11 grupos com título, na ordem da D-80', async () => {
+    renderLab()
+    await loaded()
+    const panel = screen.getByRole('tabpanel', { name: 'Valores do jogo' })
+    const groups = within(panel)
+      .getAllByRole('group')
+      .map((group) => group.querySelector('legend')?.textContent)
+    expect(groups).toEqual(titles)
+    expect(groupNames('Partida e personagem')).toEqual(
+      labels.slice(0, 8).map(([, label]) => label),
+    )
+    expect(groupNames('Armazenamento e cofre')).toHaveLength(14)
+    expect(groupNames('Mercado e boosters')).toHaveLength(29)
+  })
+
+  it('REQ-162: campo cujo valor não veio do backend não aparece, e grupo sem campos some', async () => {
+    const values: Record<string, unknown> = {
+      ...labConfigDefaultsFixture.values,
+    }
+    // As chaves de combate são opcionais no contrato (REQ-39): sem elas, o grupo some.
+    for (const key of [
+      'maxCombatCycles',
+      'combatEscapeThreshold',
+      'combatEscapePeakLoss',
+      'exhaustionPenaltyPercent',
+      'projectileAccuracyBonusPercent',
+      'areaDamagePercent',
+      'shieldProjectileDamagePercent',
+      'channelInterruptDamagePercent',
+      'elementAdvantageBonusPercent',
+      'elementDisadvantagePenaltyPercent',
+    ])
+      delete values[key]
+    server.use(
+      http.get('http://localhost:3000/lab/config', () =>
+        HttpResponse.json({ ...labConfigDefaultsFixture, values }),
+      ),
+    )
+    renderLab()
+    await loaded()
+    expect(screen.queryByLabelText('Máximo de ciclos de combate')).toBeNull()
+    expect(screen.queryByRole('group', { name: 'Combate' })).toBeNull()
+    expect(screen.getByRole('group', { name: 'Mapa' })).toBeVisible()
+    expect(screen.getByRole('group', { name: 'Ferreiro' })).toBeVisible()
+  })
+
+  it('REQ-162: "Buscar valor" filtra pelo rótulo sem diferenciar maiúsculas nem acentos', async () => {
+    renderLab()
+    await loaded()
+    type('CAPACIDADE DO COFRE')
+    expect(screen.getByLabelText('Capacidade do cofre')).toBeVisible()
+    expect(screen.queryByLabelText('Capacidade da bolsa')).toBeNull()
+    expect(screen.queryByRole('group', { name: 'Ferreiro' })).toBeNull()
+    type('preco')
+    expect(screen.getByLabelText('Preço do booster')).toBeVisible()
+    expect(screen.queryByLabelText('Capacidade do cofre')).toBeNull()
+  })
+
+  it('REQ-162: busca sem resultado mostra "Nenhum valor encontrado."', async () => {
+    renderLab()
+    await loaded()
+    type('zzz')
+    expect(screen.getByText('Nenhum valor encontrado.')).toBeVisible()
+    expect(screen.queryAllByRole('group')).toHaveLength(0)
+  })
+
+  it('REQ-162: campo oculto pela busca guarda o que foi digitado e entra no "Salvar"', async () => {
+    renderLab()
+    await loaded()
+    setField('Pontos de ação por vez', '4')
+    type('booster')
+    expect(screen.queryByLabelText('Pontos de ação por vez')).toBeNull()
+    expect(saveButton()).toBeEnabled()
+    type('')
+    expect(field('Pontos de ação por vez')).toHaveValue(4)
+    type('booster')
+    fireEvent.click(saveButton())
+    expect(await screen.findByText('Configuração salva.')).toBeVisible()
+    type('')
+    expect(field('Pontos de ação por vez')).toHaveValue(4)
+  })
+
+  it('REQ-162: cada campo tem "Sobre {rótulo}"; focar abre o tooltip com o texto de ajuda', async () => {
+    renderLab()
+    await loaded()
+    const help = screen.getByRole('button', { name: 'Sobre Vida base' })
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    fireEvent.focus(help)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      fieldHelp.baseHealth,
+    )
+    fireEvent.blur(help)
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    expect(field('Vida base')).toBeVisible()
+  })
+
+  it('REQ-162: a aba "IA" tem "Sobre …" nos 4 valores', async () => {
+    renderLab('/lab?aba=ia')
+    await loaded()
+    for (const name of [
+      'Sobre Simulação da IA: máximo de execuções',
+      'Sobre Simulação da IA: rodadas por execução',
+      'Sobre Meta da IA: nocautes por 100 rodadas',
+      'Sobre Meta da IA: rodadas até concluir',
+    ])
+      expect(screen.getByRole('button', { name })).toBeVisible()
+  })
+
+  it('REQ-162: "Comportamento" tem "Sobre" nos 3 quadros e em cada prioridade de inimigo', async () => {
+    renderLab('/lab?aba=comportamento')
+    await loaded()
+    for (const name of [
+      'Sobre Deck de reserva',
+      'Sobre Prioridades de habilidades dos inimigos',
+      'Sobre Prioridades dos ajudantes',
+      'Sobre Agressivo',
+      'Sobre Defensivo',
+      'Sobre Suporte',
+      'Sobre Caçador',
+    ])
+      expect(screen.getByRole('button', { name })).toBeVisible()
+    fireEvent.focus(screen.getByRole('button', { name: 'Sobre Agressivo' }))
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      behaviorHelp.aggressive,
+    )
   })
 })

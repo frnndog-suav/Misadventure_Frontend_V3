@@ -19,16 +19,18 @@ import { enemyBehaviorSchema, attributeSchema } from '../api/catalog'
 import { behaviorLabels } from '../ui/labels'
 import { testCategoryCatalog } from '../ui/test-assets/categories'
 import { AiSimulationSection } from './AiSimulationSection'
+import {
+  aiSimulationKeys,
+  behaviorHelp,
+  fieldHelp,
+  valueGroups,
+  type NumericKey,
+} from './configHelp'
 import { CatalogSection } from './CatalogSection'
 import { GrantSection } from './GrantSection'
 import './LabPage.css'
 
-/** Rótulos dos campos (REQ-06, glossário §2.6), na ordem da tela. */
-type NumericKey = Exclude<
-  keyof LabConfig['values'],
-  'reserveDeck' | 'enemyAbilityPriorities' | 'aiPlayerPriorities'
->
-
+/** Rótulos dos campos (REQ-06, glossário §2.6). A ordem na tela é a dos grupos (D-80). */
 const fieldLabels: Record<NumericKey, string> = {
   minPlayers: 'Jogadores (mínimo)',
   maxPlayers: 'Jogadores (máximo)',
@@ -169,12 +171,28 @@ const fieldLabels: Record<NumericKey, string> = {
 }
 
 const fieldKeys = Object.keys(fieldLabels) as NumericKey[]
-const aiSimulationKeys: readonly NumericKey[] = [
-  'aiSimulationMaxRuns',
-  'aiSimulationMaxRounds',
-  'aiTargetMaxKnockoutsPer100Rounds',
-  'aiTargetMaxRoundsToComplete',
-]
+
+/** Sem acento nem maiúsculas, para a busca (REQ-162). */
+const normalize = (text: string) =>
+  text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+
+/** Botão "?" com o texto de ajuda num tooltip (REQ-162, REQ-137). */
+function HelpButton({ label, text }: { label: string; text: string }) {
+  return (
+    <Tooltip text={text}>
+      {(props) => (
+        <button
+          type="button"
+          className="lab-help"
+          aria-label={`Sobre ${label}`}
+          {...props}
+        >
+          ?
+        </button>
+      )}
+    </Tooltip>
+  )
+}
 type AiPriorities = LabConfig['values']['aiPlayerPriorities']
 
 const aiPriorityLabels: Record<AiPriorities[number], string> = {
@@ -227,6 +245,7 @@ function ReserveFields({
   return (
     <fieldset aria-describedby="lab-reserveDeck-hint">
       <legend>Deck de reserva</legend>
+      <HelpButton label="Deck de reserva" text={behaviorHelp.reserveDeck} />
       <p id="lab-reserveDeck-hint" className="lab-hint">
         Mínimo de entradas: {limits.minEntries}. Peso mínimo: {limits.minWeight}
         .
@@ -385,6 +404,7 @@ function ConfigForm({
   const priorities = config.values.enemyAbilityPriorities
   const priorityDefaults = config.defaults.enemyAbilityPriorities
   const [lastAction, setLastAction] = useState<'save' | 'reset' | null>(null)
+  const [query, setQuery] = useState('')
 
   const shown = (key: NumericKey) => edits[key] ?? String(config.values[key])
 
@@ -480,7 +500,10 @@ function ConfigForm({
     const error = fieldErrors[key]
     return (
       <div className="lab-field" key={key}>
-        <label htmlFor={inputId}>{fieldLabels[key]}</label>
+        <div className="lab-label-row">
+          <label htmlFor={inputId}>{fieldLabels[key]}</label>
+          <HelpButton label={fieldLabels[key]} text={fieldHelp[key]} />
+        </div>
         <input
           id={inputId}
           form={configFormId}
@@ -506,7 +529,20 @@ function ConfigForm({
     )
   }
 
-  const valueKeys = fieldKeys.filter((key) => !aiSimulationKeys.includes(key))
+  const valueKeys = fieldKeys.filter(
+    (key) => !(aiSimulationKeys as readonly NumericKey[]).includes(key),
+  )
+  const needle = normalize(query.trim())
+  const shownKeys = (keys: readonly NumericKey[]) =>
+    keys.filter(
+      (key) =>
+        config.limits[key] &&
+        config.values[key] !== undefined &&
+        normalize(fieldLabels[key]).includes(needle),
+    )
+  const groups = valueGroups
+    .map(({ title, keys }) => ({ title, keys: shownKeys(keys) }))
+    .filter(({ keys }) => keys.length > 0)
   const isEdited = (key: NumericKey) =>
     edits[key] !== undefined && edits[key] !== String(config.values[key])
   const behaviorPaths = [
@@ -538,7 +574,26 @@ function ConfigForm({
       tab={tab}
       onSelect={onSelect}
       marks={marks}
-      valores={<div className="lab-config">{valueKeys.map(renderField)}</div>}
+      valores={
+        <>
+          <div className="lab-field lab-search">
+            <label htmlFor="lab-search">Buscar valor</label>
+            <input
+              id="lab-search"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+          {groups.length === 0 && <p>Nenhum valor encontrado.</p>}
+          {groups.map(({ title, keys }) => (
+            <fieldset key={title} className="lab-group">
+              <legend>{title}</legend>
+              <div className="lab-config">{keys.map(renderField)}</div>
+            </fieldset>
+          ))}
+        </>
+      }
       ia={<div className="lab-config">{aiSimulationKeys.map(renderField)}</div>}
       bar={
         <>
@@ -585,6 +640,10 @@ function ConfigForm({
           {priorities && priorityDefaults && (
             <fieldset>
               <legend>Prioridades de habilidades dos inimigos</legend>
+              <HelpButton
+                label="Prioridades de habilidades dos inimigos"
+                text={behaviorHelp.enemyAbilityPriorities}
+              />
               <p id="lab-priority-options">
                 Separe por vírgula, em ordem: selfBuff, continuous,
                 selfBuffOrContinuous, supportWoundedAlly, highestPower.
@@ -600,7 +659,13 @@ function ConfigForm({
                 )
                 return (
                   <div className="lab-field" key={behavior}>
-                    <label htmlFor={id}>{behaviorLabels[behavior]}</label>
+                    <div className="lab-label-row">
+                      <label htmlFor={id}>{behaviorLabels[behavior]}</label>
+                      <HelpButton
+                        label={behaviorLabels[behavior]}
+                        text={behaviorHelp[behavior]}
+                      />
+                    </div>
                     <input
                       id={id}
                       form={configFormId}
@@ -639,6 +704,10 @@ function ConfigForm({
             }
           >
             <legend>Prioridades dos ajudantes</legend>
+            <HelpButton
+              label="Prioridades dos ajudantes"
+              text={behaviorHelp.aiPlayerPriorities}
+            />
             <p id="lab-ai-priorities-hint" className="lab-hint">
               A primeira prioridade tem precedência. A ordem salva vale para
               campanhas novas.

@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.56 · **Data:** 2026-12-02
+> **Versão da spec:** 1.57 · **Data:** 2026-12-02
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1763,3 +1763,4 @@ Contrato `acordado` (CONTRATO v1.41). Valores do Apêndice A: nenhum (os limites
 | 1.54 | 2026-12-02 | Laboratório reorganizado: atalho na tela inicial só no dev (REQ-160), abas com `?aba=` (REQ-161), valores em grupos com busca e ajuda "?" (REQ-162), barra fixa de Salvar/Restaurar (REQ-163); D-80; T-153 a T-155. Contrato sem mudança (v1.44). |
 | 1.55 | 2026-12-02 | T-153 concluída: atalho "Laboratório" na tela inicial só no dev (REQ-160), entregue por `src/main.tsx` como `devNav`; o `App` continua sem importar `src/lab/` (D-24). Contrato sem mudança (v1.44). |
 | 1.56 | 2026-12-02 | T-154 concluída: abas do laboratório com `?aba=` e barra fixa (REQ-161, REQ-163). D-80 detalhada: o único `<form>` fica na barra e os campos dos painéis se ligam a ele pelo atributo `form` (a aba "IA" tem a seção "Métricas da IA", que tem formulário próprio e não pode ficar aninhada); só os painéis de configuração ficam montados, os de "Catálogo", "Doação" e "Componentes" montam ao abrir. Contrato sem mudança (v1.44). |
+| 1.57 | 2026-12-02 | T-155 implementada (fecha após a revisão dos textos pelo autor): grupos, busca "Buscar valor" e botões "?" com tooltip nos valores (REQ-162). Tabela em `src/lab/configHelp.ts` (`Record<NumericKey, string>` de ajuda e lista de grupos conferida no tipo). Os textos de ajuda seguem **para revisão do autor**; o prazo de teste do `LabPage.test.tsx` sobe de 15 s para 40 s (os "?" dobram os nós da página, só o prazo muda). Contrato sem mudança (v1.44). |

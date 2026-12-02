@@ -682,3 +682,22 @@ test('REQ-161 e REQ-163: marcador de alteração e barra fixa no rodapé', async
     page.getByRole('spinbutton', { name: 'Pontos de ação por vez' }),
   ).toHaveValue('4')
 })
+
+test('REQ-162: grupos, busca por rótulo e ajuda "?" com tooltip (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab')
+  await expect(page.getByRole('group', { name: 'Combate' })).toBeVisible()
+  await page.getByRole('searchbox', { name: 'Buscar valor' }).fill('PRECO')
+  await expect(
+    page.getByRole('spinbutton', { name: 'Preço do booster' }),
+  ).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Combate' })).toHaveCount(0)
+  await page.getByRole('searchbox', { name: 'Buscar valor' }).fill('zzz')
+  await expect(page.getByText('Nenhum valor encontrado.')).toBeVisible()
+  await page.getByRole('searchbox', { name: 'Buscar valor' }).fill('vida base')
+  await page.getByRole('button', { name: 'Sobre Vida base' }).focus()
+  await expect(page.getByRole('tooltip')).toContainText('vida máxima')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+})
