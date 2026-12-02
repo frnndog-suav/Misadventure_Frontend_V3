@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.49 · **Data:** 2026-12-01
+> **Versão da spec:** 1.50 · **Data:** 2026-12-01
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1570,7 +1570,7 @@ Contrato `acordado` (CONTRATO v1.41). Valores do Apêndice A: nenhum (os limites
 - [x] **T-146 — Cliente e MSW das imagens** (REQ-155 a REQ-159, D-79). Schemas de `Asset`, `artAssetId`/`imageUrl` em todas as variantes de `Card`, `CardInput` com `artAssetId`, `AvatarOption` com `assetId`/`imageUrl`, `AvatarInput`, `CollectionExport` v2 com `assets`; helper multipart; hooks `useEditorAssets`, `useUploadAsset`, `useDeleteAsset`, `useEditorAvatars`, `useCreateAvatar`, `useSaveAvatar`, `useDeleteAvatar`; erros `ASSET_*`, `AVATAR_NOT_FOUND`, `IMPORT_TOO_LARGE`; fixtures e handlers dos cenários do contrato. Unitários de `src/api/`.
 - [x] **T-147 — Arte e avatar pela URL** (REQ-155). `CardFrame` e avatar pela `imageUrl` com substituto; remover os resolvedores da D-78 e do REQ-152; atualizar a skill `/assets`. e2e em `party` (mão, detalhe, galeria, cabeçalho) e `lab` (catálogo).
 - [x] **T-148 — Seção "Imagens" no editor** (REQ-156). e2e em `editor`.
-- [ ] **T-149 — Arte no formulário de carta** (REQ-157). e2e em `editor`.
+- [x] **T-149 — Arte no formulário de carta** (REQ-157). e2e em `editor`.
 - [ ] **T-150 — Seção "Avatares" no editor** (REQ-158). e2e em `editor`.
 - [ ] **T-151 — Exportar e importar com imagens** (REQ-159). Unitários e e2e em `editor`.
 - [ ] **T-152 — Validar a FEAT-35 com API real** (REQ-155 a REQ-159). `/retorno-backend` com o backend e o servidor de imagens no ar, MSW desligado: cenários do contrato e o percurso enviar imagem → ligar à carta → ver na mão; criar avatar → usar no novo jogo; exportar → importar.
@@ -1725,6 +1725,7 @@ Contrato `acordado` (CONTRATO v1.41). Valores do Apêndice A: nenhum (os limites
 | 1.47 | 2026-12-01 | T-146 concluída: cliente e MSW das imagens (REQ-155 a REQ-159): `artAssetId`/`imageUrl` em todas as cartas e `assetId`/`imageUrl` no avatar (`null` no conteúdo legado), `CardInput` sem `imageUrl`, export v1/v2 com `assets`, upload multipart, hooks de imagens e avatares do editor e cenários no MSW. Contrato sem mudança (v1.41). |
 | 1.48 | 2026-12-01 | T-147 concluída: carta e avatar pela `imageUrl` recebida (REQ-155, D-79), com substituto em `null` ou falha ao carregar (`src/ui/RemoteImage.tsx`); o avatar do membro vem da galeria `GET /catalog/avatars`. Saem `cardArt.ts` e `avatarArt.ts`; skill `/assets` atualizada. Contrato sem mudança (v1.41). |
 | 1.49 | 2026-12-01 | T-148 concluída: seção "Imagens" no editor (REQ-156, `src/lab/editor/AssetsSection.tsx`), global, abaixo das coleções. Contrato sem mudança (v1.41). |
+| 1.50 | 2026-12-01 | T-149 concluída: campo "Arte" no formulário de carta (REQ-157), logo abaixo de "Situação", com a miniatura `alt="Miniatura de {id}"`; a pré-visualização mostra "Sem arte" acima da moldura pendente. Contrato sem mudança (v1.41). |
 | 1.38 | 2026-12-01 | T-138 concluída: modificadores à esquerda e equipamentos à direita do HUD, com popover de hover/foco e detalhe por clique direito (REQ-147, REQ-148). D-77 item 19. Tooltip aceita conteúdo. Contrato sem mudança (v1.33). |
 | 1.37 | 2026-12-01 | T-137 concluída: botões "Inventário" e "Pasta TCG" abaixo do cabeçalho abrem modais (REQ-146); os blocos saem da ficha do host; a pasta extra da montaria passa para depois da pasta de TCG (REQ-84). "Configurações" sai do menu inicial e do "Menu" (REQ-143, D-71 revogada). D-77 item 18. Contrato sem mudança (v1.33). |
 | 1.36 | 2026-12-01 | T-145 concluída (antes da T-137, a pedido do autor): arte da carta pelo id no `CardFrame`, moldura pendente sem arquivo (REQ-154). D-78 completada. Contrato sem mudança (v1.33). |

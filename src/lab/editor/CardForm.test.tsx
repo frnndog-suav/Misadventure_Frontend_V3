@@ -21,7 +21,10 @@ import {
   vi,
 } from 'vitest'
 import {
+  artAssetMissingFixture,
+  blueAssetFixture,
   fixtureCardSummariesFixture,
+  redAssetFixture,
   forcaSorteInvalidFixture,
 } from '../../mocks/editorFixtures'
 import { handlers } from '../../mocks/handlers'
@@ -349,6 +352,7 @@ describe('REQ-21: salvar', () => {
         method: 'POST',
         url: 'http://localhost:3000/lab/content/collections/fixture/cards',
         body: {
+          artAssetId: null,
           slug: 'forca',
           type: 'attribute',
           name: 'Força',
@@ -393,6 +397,7 @@ describe('REQ-21: salvar', () => {
     fireEvent.click(saveButton())
     await waitFor(() => expect(bodies).toHaveLength(1))
     expect(bodies[0].body).toEqual({
+      artAssetId: null,
       slug: 'praca',
       type: 'zone',
       title: 'Praça',
@@ -794,6 +799,7 @@ describe('REQ-21: equipamento', () => {
     expect(bodies).toHaveLength(1)
     expect(bodies[0].method).toBe('POST')
     expect(bodies[0].body).toEqual({
+      artAssetId: null,
       slug: 'espada',
       type: 'equipment',
       name: 'Espada',
@@ -936,6 +942,7 @@ describe('REQ-21: item', () => {
       expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
     )
     expect(bodies[0].body).toEqual({
+      artAssetId: null,
       slug: 'pocao',
       type: 'item',
       completionItem: false,
@@ -1037,6 +1044,7 @@ describe('REQ-21: evento aleatório', () => {
       expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
     )
     expect(bodies[0].body).toEqual({
+      artAssetId: null,
       slug: 'ponte',
       type: 'randomEvent',
       title: 'Ponte Quebrada',
@@ -1205,6 +1213,7 @@ describe('REQ-21: evento de combate', () => {
       expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
     )
     expect(bodies[0].body).toEqual({
+      artAssetId: null,
       slug: 'emboscada',
       type: 'combatEvent',
       title: 'Emboscada',
@@ -1622,6 +1631,7 @@ describe('REQ-31: Carta de Dimensão e forma das setas', () => {
     fireEvent.click(saveButton())
     await waitFor(() => expect(bodies).toHaveLength(1))
     expect(bodies[0].body).toEqual({
+      artAssetId: null,
       slug: 'nova',
       type: 'dimension',
       completion: null,
@@ -2820,6 +2830,7 @@ describe('REQ-83: montaria no editor', () => {
       expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
     )
     expect(bodies[0].body).toEqual({
+      artAssetId: null,
       slug: 'ponei',
       type: 'mount',
       name: 'Pônei',
@@ -2975,5 +2986,73 @@ describe('REQ-83: montaria no editor', () => {
     expect(
       within(stable).getByLabelText('Montaria 1'),
     ).toHaveAccessibleDescription('Não é uma montaria.')
+  })
+})
+
+describe('REQ-157: arte no formulário de carta', () => {
+  const art = () => field('Arte')
+
+  it('REQ-157: carta nova começa em "Sem arte", com uma opção por imagem; a pré-visualização diz "Sem arte"', async () => {
+    renderEditor()
+    await newCard('Atributo')
+    await waitFor(() =>
+      expect(within(art()).getAllByRole('option')).toHaveLength(3),
+    )
+    expect(art()).toHaveValue('')
+    expect(
+      within(art())
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Sem arte', redAssetFixture.id, blueAssetFixture.id])
+    fillForca('forca')
+    expect(within(preview()).getByText('Sem arte')).toBeInTheDocument()
+    expect(preview().querySelector('.game-card-art--pending')).not.toBeNull()
+  })
+
+  it('REQ-157: a arte escolhida mostra a miniatura, vai na pré-visualização e no pedido como artAssetId', async () => {
+    const bodies = recordBodies()
+    renderEditor()
+    await openCard('Lâmina do Crepúsculo · Equipamento · Publicada')
+    await waitFor(() =>
+      expect(within(art()).getAllByRole('option')).toHaveLength(3),
+    )
+    expect(art()).toHaveValue('')
+    fireEvent.change(art(), { target: { value: redAssetFixture.id } })
+    const thumb = within(form()).getByRole('img', {
+      name: `Miniatura de ${redAssetFixture.id}`,
+    })
+    expect(thumb).toHaveAttribute('src', redAssetFixture.url)
+    expect(preview().querySelector('img')).toHaveAttribute(
+      'src',
+      redAssetFixture.url,
+    )
+    expect(within(preview()).queryByText('Sem arte')).toBeNull()
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+    expect(bodies).toHaveLength(1)
+    const body = bodies[0]?.body as Record<string, unknown>
+    expect(body.artAssetId).toBe(redAssetFixture.id)
+    expect('imageUrl' in body).toBe(false)
+    // a carta devolvida mantém a arte escolhida
+    expect(art()).toHaveValue(redAssetFixture.id)
+  })
+
+  it('REQ-157: CONTENT_INVALID em artAssetId mostra o texto no campo "Arte"', async () => {
+    server.use(
+      http.put(cardUrl, () =>
+        HttpResponse.json(artAssetMissingFixture, { status: 400 }),
+      ),
+    )
+    renderEditor()
+    await openCard('Lâmina do Crepúsculo · Equipamento · Publicada')
+    await waitFor(() =>
+      expect(within(art()).getAllByRole('option')).toHaveLength(3),
+    )
+    fireEvent.change(art(), { target: { value: redAssetFixture.id } })
+    fireEvent.click(saveButton())
+    await waitFor(() =>
+      expect(art()).toHaveAccessibleDescription('Imagem não encontrada.'),
+    )
+    expect(art()).toHaveValue(redAssetFixture.id)
   })
 })

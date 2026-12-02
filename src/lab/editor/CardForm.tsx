@@ -23,6 +23,7 @@ import {
   useCreateCard,
   useDeleteCard,
   useDuplicateCard,
+  useEditorAssets,
   useEditorCollection,
   useEditorCollections,
   usePublishCard,
@@ -85,6 +86,7 @@ import {
   type RandomEventForm,
   type ItemForm,
   type SlotForm,
+  type TypeForm,
   type ZoneForm,
   type QuestForm,
   emptyQuestStage,
@@ -2270,34 +2272,36 @@ function TypeFields({
   errors: Errors
   tags: readonly string[]
 }) {
+  const setType = (next: TypeForm): void =>
+    set({ ...next, artAssetId: values.artAssetId })
   switch (values.type) {
     case 'zoneQuest':
-      return <QuestFields values={values} set={set} errors={errors} />
+      return <QuestFields values={values} set={setType} errors={errors} />
     case 'zone':
-      return <ZoneFields values={values} set={set} errors={errors} />
+      return <ZoneFields values={values} set={setType} errors={errors} />
     case 'attribute':
-      return <AttributeFields values={values} set={set} errors={errors} />
+      return <AttributeFields values={values} set={setType} errors={errors} />
     case 'equipment':
       return (
         <EquipmentFields
           values={values}
-          set={set}
+          set={setType}
           errors={errors}
           tags={tags}
         />
       )
     case 'item':
       return (
-        <ItemFields values={values} set={set} errors={errors} tags={tags} />
+        <ItemFields values={values} set={setType} errors={errors} tags={tags} />
       )
     case 'randomEvent':
-      return <RandomEventFields values={values} set={set} errors={errors} />
+      return <RandomEventFields values={values} set={setType} errors={errors} />
     case 'combatEvent':
-      return <CombatEventFields values={values} set={set} errors={errors} />
+      return <CombatEventFields values={values} set={setType} errors={errors} />
     case 'dimension':
-      return <DimensionFields values={values} set={set} errors={errors} />
+      return <DimensionFields values={values} set={setType} errors={errors} />
     case 'mount':
-      return <MountFields values={values} set={set} errors={errors} />
+      return <MountFields values={values} set={setType} errors={errors} />
     default: {
       const _exhaustive: never = values
       return _exhaustive
@@ -2380,11 +2384,18 @@ export function CardForm({
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange])
   useEffect(() => () => onDirtyChange(false), [onDirtyChange])
 
+  const assets = useEditorAssets().data ?? []
+  const art = assets.find((asset) => asset.id === values.artAssetId)
+
   const input = toInput(values)
+  // a pré-visualização mostra a imagem escolhida pela `url` dela (REQ-157)
   const previewCard =
     input === null
       ? undefined
-      : cardSchema.safeParse(inputToCard(input, collectionId)).data
+      : cardSchema.safeParse({
+          ...(inputToCard(input, collectionId) as object),
+          imageUrl: art?.url ?? null,
+        }).data
 
   function show(result: EditorCard, text: string): void {
     const next = formFromCard(result.card)
@@ -2478,6 +2489,25 @@ export function CardForm({
           />
           <p>{`Id: ${collectionId}.${values.slug}`}</p>
           <p>{`Situação: ${statusLabels[status]}`}</p>
+          <div className="lab-art-field">
+            <SelectField
+              label="Arte"
+              path="artAssetId"
+              value={values.artAssetId}
+              options={assets.map(({ id }) => ({ value: id, label: id }))}
+              onChange={(artAssetId) => setValues({ ...values, artAssetId })}
+              errors={errors}
+              emptyLabel="Sem arte"
+            />
+            {art !== undefined && (
+              <img
+                src={art.url}
+                alt={`Miniatura de ${art.id}`}
+                width={64}
+                height={64}
+              />
+            )}
+          </div>
           <TypeFields
             values={values}
             set={setValues}
@@ -2540,7 +2570,10 @@ export function CardForm({
         ) : previewCard === undefined ? (
           <p>Preencha os campos obrigatórios para ver a carta.</p>
         ) : (
-          <FullCard card={previewCard} />
+          <>
+            {art === undefined && <p>Sem arte</p>}
+            <FullCard card={previewCard} />
+          </>
         )}
       </section>
     </div>

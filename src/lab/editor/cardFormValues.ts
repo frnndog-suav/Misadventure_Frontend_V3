@@ -573,7 +573,7 @@ export interface MountForm {
   abilities: AbilityForm[]
 }
 
-export type CardForm =
+export type TypeForm =
   | QuestForm
   | ZoneForm
   | AttributeForm
@@ -584,7 +584,10 @@ export type CardForm =
   | DimensionForm
   | MountForm
 
-export type FormCardType = CardForm['type']
+/** Campos de cada tipo mais a "Arte" (REQ-157): `''` = "Sem arte". */
+export type CardForm = TypeForm & { artAssetId: string }
+
+export type FormCardType = TypeForm['type']
 
 /** Modificadores na ordem do glossário (CONTRATO §2.3). */
 export const modifierOrder = modifierSchema.options
@@ -614,6 +617,10 @@ export function emptyEnemy(): EnemyForm {
 }
 
 export function emptyForm(type: FormCardType): CardForm {
+  return { ...emptyTypeForm(type), artAssetId: '' }
+}
+
+function emptyTypeForm(type: FormCardType): TypeForm {
   switch (type) {
     case 'zoneQuest':
       return {
@@ -770,6 +777,10 @@ const numberText = (value: number | null): string =>
 
 /** Valores de uma carta recebida. */
 export function formFromCard(card: Card): CardForm {
+  return { ...typeFormFromCard(card), artAssetId: card.artAssetId ?? '' }
+}
+
+function typeFormFromCard(card: Card): TypeForm {
   switch (card.type) {
     case 'zoneQuest':
       return {
@@ -1067,8 +1078,21 @@ function toEnemy(form: EnemyForm): Enemy | null {
   }
 }
 
-/** O corpo do envio, ou `null` se falta formato (Salvar desabilitado). */
+/**
+ * O corpo do envio, ou `null` se falta formato (Salvar desabilitado): os
+ * campos do tipo mais `artAssetId` (o escolhido ou `null`), nunca
+ * `imageUrl` (REQ-157).
+ */
 export function toInput(form: CardForm): CardInput | null {
+  const input = typeInput(form)
+  if (input === null) return null
+  return {
+    ...input,
+    artAssetId: form.artAssetId === '' ? null : form.artAssetId,
+  }
+}
+
+function typeInput(form: CardForm): CardInput | null {
   switch (form.type) {
     case 'zoneQuest': {
       if (!filled(form.slug) || !filled(form.title)) return null

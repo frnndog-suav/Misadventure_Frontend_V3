@@ -227,3 +227,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 188 | T-146 | [Cliente e MSW das imagens (FEAT-35)](188-t-146-cliente-msw-imagens.md) | concluída |
 | 189 | T-147 | [Arte e avatar pela URL (FEAT-35)](189-t-147-arte-avatar-pela-url.md) | concluída |
 | 190 | T-148 | [Seção "Imagens" no editor](190-t-148-secao-imagens-editor.md) | concluída |
+| 191 | T-149 | [Arte no formulário de carta (FEAT-35)](191-t-149-arte-formulario-carta.md) | concluída |

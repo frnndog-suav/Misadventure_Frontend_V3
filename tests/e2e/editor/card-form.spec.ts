@@ -529,3 +529,32 @@ test('REQ-91: edita a conclusão e o chefe final', async ({ page }) => {
     form.getByLabel('Item de conclusão', { exact: true }),
   ).toBeChecked()
 })
+
+test('REQ-157: escolhe a arte da carta, vê na pré-visualização e salva (MSW)', async ({
+  page,
+}) => {
+  const red = `${'1'.repeat(64)}.png`
+  await page.goto('/lab/editor')
+  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await page
+    .getByRole('region', { name: 'Cartas' })
+    .getByRole('button', {
+      name: 'Lâmina do Crepúsculo · Equipamento · Publicada',
+    })
+    .click()
+  const form = page.getByRole('region', { name: 'Carta', exact: true })
+  const preview = page.getByRole('region', { name: 'Pré-visualização' })
+  const art = form.getByLabel('Arte')
+  await expect(art).toHaveValue('')
+  await expect(preview.getByText('Sem arte')).toBeVisible()
+
+  await art.selectOption({ label: red })
+  await expect(
+    form.getByRole('img', { name: `Miniatura de ${red}` }),
+  ).toHaveAttribute('src', `/test-assets/${red}`)
+  await expect(preview.getByText('Sem arte')).toHaveCount(0)
+
+  await form.getByRole('button', { name: 'Salvar rascunho' }).click()
+  await expect(form.getByRole('status')).toHaveText('Carta salva.')
+  await expect(art).toHaveValue(red)
+})
