@@ -6,7 +6,11 @@ import { CardFrame, CardName, Effects, LabeledList } from './parts'
 /** Carta de Dimensão (REQ-28, README 3.2). A zona `null` é sorteada pelo backend. */
 export function DimensionCard({ card }: { card: DimensionCardData }) {
   return (
-    <CardFrame cardId={card.id} name={card.name} flavorText={card.flavorText}>
+    <CardFrame
+      imageUrl={card.imageUrl}
+      name={card.name}
+      flavorText={card.flavorText}
+    >
       <p>Ordem de lançamento {card.releaseOrder}</p>
       <CirculationList
         label="Coleções estendidas"

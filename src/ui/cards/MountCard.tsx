@@ -8,7 +8,11 @@ import { Abilities, CardFrame, Effects } from './parts'
  */
 export function MountCard({ card }: { card: MountCardData }) {
   return (
-    <CardFrame cardId={card.id} name={card.name} flavorText={card.flavorText}>
+    <CardFrame
+      imageUrl={card.imageUrl}
+      name={card.name}
+      flavorText={card.flavorText}
+    >
       <p className="game-card-kind">{cardTypeLabels.mount}</p>
       <p className="game-card-rarity">{rarityLabels[card.rarity]}</p>
       <p>Tipos: {card.mountTypes.map((t) => enemyTypeLabels[t]).join(', ')}</p>

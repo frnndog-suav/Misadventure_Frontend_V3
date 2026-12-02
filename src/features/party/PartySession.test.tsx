@@ -35,11 +35,6 @@ import {
 import { helperPresentation } from '../../mocks/helperPresentationFixtures'
 import { resetGroupCombatScenarios } from '../../mocks/groupCombatFixtures'
 import { handlers } from '../../mocks/handlers'
-
-// Só o avatar A tem imagem (as artes vêm do autor; T-142).
-vi.mock('../../ui/avatarArt', () => ({
-  avatarArt: (id: string) => (id === 'test-avatar-a' ? '/avatar-a.webp' : null),
-}))
 import { nextDimensionFixture } from '../../mocks/dimensionCompletionFixtures'
 import {
   marketRefusalFixture,
@@ -6047,10 +6042,27 @@ describe('T-142 — composição e avatar', () => {
           members: [{ ...lia, avatarId }],
         }),
       ),
+      // Só o avatar A chega com imagem (REQ-155).
+      http.get('*/catalog/avatars', () =>
+        HttpResponse.json([
+          {
+            id: 'test-avatar-a',
+            name: 'Avatar A',
+            assetId: 'a.webp',
+            imageUrl: '/avatar-a.webp',
+          },
+          {
+            id: 'test-avatar-b',
+            name: 'Avatar B',
+            assetId: null,
+            imageUrl: null,
+          },
+        ]),
+      ),
     )
   }
 
-  it('REQ-152: membro com avatar → o cabeçalho e a ficha mostram a imagem', async () => {
+  it('REQ-155: membro com avatar → o cabeçalho e a ficha mostram a imageUrl', async () => {
     sessionWithAvatar('test-avatar-a')
     renderParty()
     const avatar = await screen.findByRole('button', { name: 'Ficha de Lia' })
@@ -6066,11 +6078,21 @@ describe('T-142 — composição e avatar', () => {
     expect(dialog.querySelector('img[src="/avatar-a.webp"]')).not.toBeNull()
   })
 
-  it('REQ-152: avatar sem imagem entregue → o glifo da classe (REQ-145)', async () => {
+  it('REQ-155: avatar com imageUrl null → o glifo da classe (REQ-145)', async () => {
     sessionWithAvatar('test-avatar-b')
     renderParty()
     const avatar = await screen.findByRole('button', { name: 'Ficha de Lia' })
     await waitFor(() => expect(avatar).toHaveTextContent('G'))
+    expect(avatar.querySelector('img')).toBeNull()
+  })
+
+  it('REQ-155: imagem do avatar que não carrega → o glifo da classe', async () => {
+    sessionWithAvatar('test-avatar-a')
+    renderParty()
+    const avatar = await screen.findByRole('button', { name: 'Ficha de Lia' })
+    await waitFor(() => expect(avatar.querySelector('img')).not.toBeNull())
+    fireEvent.error(avatar.querySelector('img')!)
+    expect(avatar).toHaveTextContent('G')
     expect(avatar.querySelector('img')).toBeNull()
   })
 })

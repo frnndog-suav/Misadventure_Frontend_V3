@@ -10,7 +10,7 @@ import {
   type RuleText,
 } from '../../api/catalog'
 import { rarityLabels } from '../labels'
-import { cardArt } from './cardArt'
+import { RemoteImage } from '../RemoteImage'
 import { formatNumber } from './format'
 import './cards.css'
 
@@ -25,34 +25,35 @@ import './cards.css'
  * Zona e eventos não têm raridade; zona não tem flavor (CONTRATO §3 FEAT-04).
  */
 export function CardFrame({
-  cardId,
+  imageUrl,
   name,
   rarity,
   flavorText = null,
   children,
 }: {
-  cardId: string
+  imageUrl: string | null
   name: string
   rarity?: Rarity
   flavorText?: string | null
   children: ReactNode
 }) {
   const titleId = useId()
-  const art = cardArt(cardId)
   return (
     <article className="game-card" aria-labelledby={titleId}>
       <h3 id={titleId} className="game-card-name">
         {name}
       </h3>
-      {/* Arte decorativa: o nome já é o texto da carta (REQ-154, D-78). */}
-      {art === null ? (
-        <div
-          className="game-card-art game-card-art--pending"
-          aria-hidden="true"
-        />
-      ) : (
-        <img className="game-card-art" src={art} alt="" />
-      )}
+      {/* Arte decorativa pela URL do backend; o nome já é o texto da carta (REQ-155, D-79). */}
+      <RemoteImage
+        src={imageUrl}
+        className="game-card-art"
+        fallback={
+          <div
+            className="game-card-art game-card-art--pending"
+            aria-hidden="true"
+          />
+        }
+      />
       {rarity !== undefined && (
         <p className="game-card-rarity">{rarityLabels[rarity]}</p>
       )}

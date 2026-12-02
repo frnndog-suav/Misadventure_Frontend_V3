@@ -18,7 +18,7 @@ import {
   type PartyInvalidDetails,
 } from '../../api/parties'
 import { Term } from '../../ui/Term'
-import { avatarArt } from '../../ui/avatarArt'
+import { RemoteImage } from '../../ui/RemoteImage'
 
 type FieldError = PartyInvalidDetails['fields'][number]
 type Reason = FieldError['reason']
@@ -288,23 +288,20 @@ export function NewGame() {
               aria-describedby={feedback.avatarId ? 'avatar-error' : undefined}
             >
               <p id="avatar-label">Avatar</p>
-              {avatars.data.map((a) => {
-                const art = avatarArt(a.id)
-                return (
-                  <label key={a.id}>
-                    <input
-                      type="radio"
-                      name="avatar"
-                      value={a.id}
-                      checked={avatarId === a.id}
-                      onChange={() => setAvatarId(a.id)}
-                    />
-                    {/* Sem a imagem do autor, só o nome (REQ-152). */}
-                    {art !== null && <img src={art} alt="" />}
-                    {a.name}
-                  </label>
-                )
-              })}
+              {avatars.data.map((a) => (
+                <label key={a.id}>
+                  <input
+                    type="radio"
+                    name="avatar"
+                    value={a.id}
+                    checked={avatarId === a.id}
+                    onChange={() => setAvatarId(a.id)}
+                  />
+                  {/* Sem imagem (ou sem carregar), só o nome (REQ-155). */}
+                  <RemoteImage src={a.imageUrl} fallback={null} />
+                  {a.name}
+                </label>
+              ))}
             </div>
           )}
           {feedback.avatarId && <p id="avatar-error">{feedback.avatarId}</p>}

@@ -1,16 +1,12 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
 import relicImage from '../test-assets/test-relic-image.svg'
 import { CardFrame } from './parts'
 
-vi.mock('./cardArt', () => ({
-  cardArt: (cardId: string) => (cardId === 'test.with-art' ? relicImage : null),
-}))
-
 describe('CardFrame — arte da carta', () => {
-  it('REQ-154: com arquivo, mostra a imagem decorativa logo abaixo do nome', () => {
+  it('REQ-155: com imageUrl, mostra a imagem decorativa logo abaixo do nome', () => {
     render(
-      <CardFrame cardId="test.with-art" name="Carta com arte">
+      <CardFrame imageUrl={relicImage} name="Carta com arte">
         <p>Texto da carta</p>
       </CardFrame>,
     )
@@ -23,9 +19,9 @@ describe('CardFrame — arte da carta', () => {
     expect(card.querySelector('.game-card-art--pending')).toBeNull()
   })
 
-  it('REQ-154: sem arquivo, moldura de arte pendente e o resto da carta igual', () => {
+  it('REQ-155: imageUrl null → moldura de arte pendente e o resto da carta igual', () => {
     render(
-      <CardFrame cardId="test.no-art" name="Carta sem arte">
+      <CardFrame imageUrl={null} name="Carta sem arte">
         <p>Texto da carta</p>
       </CardFrame>,
     )
@@ -35,5 +31,17 @@ describe('CardFrame — arte da carta', () => {
     expect(frame).toHaveAttribute('aria-hidden', 'true')
     expect(card.querySelector('img')).toBeNull()
     expect(screen.getByText('Texto da carta')).toBeVisible()
+  })
+
+  it('REQ-155: imagem que não carrega → moldura de arte pendente', () => {
+    render(
+      <CardFrame imageUrl="/quebrada.webp" name="Carta quebrada">
+        <p>Texto da carta</p>
+      </CardFrame>,
+    )
+    const card = screen.getByRole('article', { name: 'Carta quebrada' })
+    fireEvent.error(card.querySelector('img')!)
+    expect(card.querySelector('img')).toBeNull()
+    expect(card.querySelector('.game-card-art--pending')).not.toBeNull()
   })
 })

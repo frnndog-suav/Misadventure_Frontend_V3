@@ -28,7 +28,11 @@ const modifierOrder = [
 /** Carta de evento de combate (REQ-13, README 14.1, 18.1). */
 export function CombatEventCard({ card }: { card: CombatEventCardData }) {
   return (
-    <CardFrame cardId={card.id} name={card.title} flavorText={card.flavorText}>
+    <CardFrame
+      imageUrl={card.imageUrl}
+      name={card.title}
+      flavorText={card.flavorText}
+    >
       <EventOutcomes
         goodOutcome={card.goodOutcome}
         badOutcome={card.badOutcome}

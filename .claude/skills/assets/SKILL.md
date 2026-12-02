@@ -30,12 +30,12 @@ description: Convenção de imagens e ícones do Misadventures (referência) - a
 | Categoria de carta (`src/ui/categories.ts`) | _(nenhum; catálogo vazio)_   | reais na FEAT-04 |
 | Teste (`src/ui/test-assets/categories.ts`)  | `test-relic`, `test-pending` | —                |
 
-**Arte de carta (D-78):** não há catálogo de ids. O nome do arquivo é o id da carta: `{coleção}.{slug}` → `src/assets/cards/{coleção}/{slug}.webp` (ex.: `base.crown-city` → `src/assets/cards/base/crown-city.webp`). Formato: WebP 512×768 (2:3), qualidade ~85, até ~150 KB; para o visual PSX, pinte em baixa resolução (ex.: 256×384) e amplie 2× por vizinho mais próximo.
+**Arte de carta e avatar (D-79, FEAT-35):** não ficam no frontend. O autor envia a imagem pelo editor (`/lab/editor`, seção "Imagens") e liga à carta ou ao avatar; o backend devolve a `imageUrl` pronta. Formato sugerido da arte: WebP 512×768 (2:3), qualidade ~85; para o visual PSX, pinte em baixa resolução (ex.: 256×384) e amplie 2× por vizinho mais próximo. Tipo e tamanho quem confere é o backend.
 
 ## 4. Ligar imagem a dado
 
 - **Recursos fixos da interface** (categoria de carta, atributo, modificador, ação de zona): a UI escolhe o ícone pelo id do contrato.
-- **Arte de uma carta específica (REQ-154, D-78):** o frontend resolve pelo id da carta que já vem do backend (`src/ui/cards/cardArt.ts`, `import.meta.glob` em tempo de build). Sem arquivo → moldura de arte pendente no `CardFrame`. A arte é decorativa (`alt=""`): o nome da carta já é o texto.
+- **Arte de carta e avatar (REQ-155, D-79):** a UI usa a `imageUrl` recebida como vem (`src/ui/RemoteImage.tsx`), nunca monta a URL. `null` ou falha ao carregar → moldura de arte pendente no `CardFrame`, ou o glifo da classe no avatar (na galeria do "Novo jogo", só o nome). A imagem é decorativa (`alt=""`): o nome já é o texto.
 - Categoria de carta sempre com **ícone, imagem e label** juntos (README II.4).
 
 ## 5. Acessibilidade
@@ -49,5 +49,5 @@ description: Convenção de imagens e ícones do Misadventures (referência) - a
 1. Guardar o original do autor em `assets-src/`.
 2. O autor exporta a versão do produto para `src/assets/<categoria>/<id>.<ext>` (ícone e imagem).
 3. Importar os arquivos no catálogo (ex.: `src/ui/categories.ts`), trocando `art: 'pending'` por `{ icon, image }`, e atualizar a tabela do §3.
-4. **Arte de carta:** só os passos 1 e 2, com o arquivo em `src/assets/cards/{coleção}/{slug}.webp` (originais em `assets-src/cards/`); reinicie o `npm run dev` se a carta não mudar. Não há catálogo a editar.
+4. **Arte de carta ou avatar:** não segue estes passos; guarde o original em `assets-src/` e envie pelo editor (§3). Nada muda no código.
 5. Rodar `npx vitest related --run src/ui/CardCategory.test.tsx` (confere que todo id tem ícone e imagem ou está pendente, e que não há `test-` no catálogo de produção).

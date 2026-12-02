@@ -13,6 +13,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   equipmentSlotSchema,
   modifierSchema,
+  useAvatars,
   useCatalogCards,
   useClasses,
   type Card,
@@ -80,7 +81,7 @@ import {
 } from './CombatPanel'
 import { CombatRecruitment } from './CombatRecruitment'
 import { formatComponent } from './modifierBreakdown'
-import { avatarArt } from '../../ui/avatarArt'
+import { RemoteImage } from '../../ui/RemoteImage'
 
 type Cards = ReadonlyMap<string, Card>
 
@@ -1771,9 +1772,25 @@ function UseVault({
   )
 }
 
-/** Imagem do avatar do membro, ou `null` sem avatar ou sem arquivo do autor (REQ-152). */
-function memberAvatarArt(member: PartyMember): string | null {
-  return member.avatarId === null ? null : avatarArt(member.avatarId)
+/**
+ * Imagem do avatar do membro pela `imageUrl` da galeria recebida (REQ-155,
+ * D-79); sem avatar, sem imagem ou sem carregar, o `fallback`.
+ */
+function MemberAvatar({
+  member,
+  className,
+  fallback,
+}: {
+  member: PartyMember
+  className?: string
+  fallback: ReactNode
+}) {
+  const avatars = useAvatars()
+  const imageUrl =
+    avatars.data?.find(({ id }) => id === member.avatarId)?.imageUrl ?? null
+  return (
+    <RemoteImage src={imageUrl} className={className} fallback={fallback} />
+  )
 }
 
 /** Inicial do nome da classe primária, no lugar do ícone (REQ-145). */
@@ -2250,13 +2267,11 @@ function PreparedMatch({
   const sheetMember = party.members.find(({ id }) => id === sheetMemberId)
   const sheet = sheetMember && (
     <Modal open title={sheetMember.characterName} onClose={onCloseSheet}>
-      {memberAvatarArt(sheetMember) !== null && (
-        <img
-          className="hud-sheet__avatar"
-          src={memberAvatarArt(sheetMember) ?? undefined}
-          alt=""
-        />
-      )}
+      <MemberAvatar
+        member={sheetMember}
+        className="hud-sheet__avatar"
+        fallback={null}
+      />
       <MemberState
         key={sheetMember.id}
         member={sheetMember}
@@ -3402,14 +3417,15 @@ function PartySessionView({ partyId }: { partyId: string }) {
             aria-label={`Ficha de ${current.characterName}`}
             onClick={() => setSheetMemberId(current.id)}
           >
-            {/* Avatar escolhido (REQ-152); sem imagem, o glifo da classe primária (REQ-145, D-77 item 17). */}
-            {memberAvatarArt(current) === null ? (
-              <span aria-hidden="true">
-                {classGlyph(current, classes.data ?? [])}
-              </span>
-            ) : (
-              <img src={memberAvatarArt(current) ?? undefined} alt="" />
-            )}
+            {/* Avatar escolhido (REQ-155); sem imagem, o glifo da classe primária (REQ-145, D-77 item 17). */}
+            <MemberAvatar
+              member={current}
+              fallback={
+                <span aria-hidden="true">
+                  {classGlyph(current, classes.data ?? [])}
+                </span>
+              }
+            />
           </button>
         )}
         <h1>{party.name}</h1>

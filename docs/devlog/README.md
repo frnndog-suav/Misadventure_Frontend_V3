@@ -225,3 +225,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 186 | T-67 | [Validação integrada da FEAT-13 (registro)](186-t-67-feat-13-registro.md) | concluída |
 | 187 | FEAT-35 | [Planejamento aprovado das imagens do conteúdo](187-feat-35-planejamento.md) | aguardando revisão |
 | 188 | T-146 | [Cliente e MSW das imagens (FEAT-35)](188-t-146-cliente-msw-imagens.md) | concluída |
+| 189 | T-147 | [Arte e avatar pela URL (FEAT-35)](189-t-147-arte-avatar-pela-url.md) | concluída |

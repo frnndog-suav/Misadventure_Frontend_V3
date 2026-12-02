@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { testImageUrl, withImages } from '../images'
 
 test('REQ-05: no build de dev, /lab abre a tela com o título "Laboratório"', async ({
   page,
@@ -134,6 +135,26 @@ test('REQ-08: o Catálogo filtra por tipo e mostra a carta escolhida (MSW)', asy
   await expect(
     section.getByRole('article', { name: 'Bosque Sussurrante' }),
   ).toBeVisible()
+})
+
+test('REQ-155: o Catálogo mostra a arte da carta pela imageUrl (MSW)', async ({
+  page,
+}) => {
+  await withImages(page, {
+    ids: { 'fixture.whispering-grove': testImageUrl },
+  })
+  await page.goto('/lab')
+  const section = page.getByRole('region', { name: 'Catálogo' })
+  await section.getByRole('radio', { name: 'Zona (4)' }).check()
+  await section
+    .getByRole('list', { name: 'Cartas' })
+    .getByRole('button', { name: 'Bosque Sussurrante · Zona' })
+    .click()
+  await expect(
+    section
+      .getByRole('article', { name: 'Bosque Sussurrante' })
+      .locator('img.game-card-art'),
+  ).toHaveAttribute('src', testImageUrl)
 })
 
 test('REQ-27: a configuração mostra os campos da FEAT-06 (MSW)', async ({

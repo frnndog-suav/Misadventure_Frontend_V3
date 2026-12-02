@@ -4,7 +4,11 @@ import { CardFrame, EventOutcomes, LabeledList } from './parts'
 /** Carta de evento aleatório (REQ-13, README 14.1). */
 export function RandomEventCard({ card }: { card: RandomEventCardData }) {
   return (
-    <CardFrame cardId={card.id} name={card.title} flavorText={card.flavorText}>
+    <CardFrame
+      imageUrl={card.imageUrl}
+      name={card.title}
+      flavorText={card.flavorText}
+    >
       <LabeledList
         label="Requisitos"
         items={card.requirements}
