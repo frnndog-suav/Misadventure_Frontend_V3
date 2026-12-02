@@ -1572,7 +1572,7 @@ Contrato `acordado` (CONTRATO v1.41). Valores do Apêndice A: nenhum (os limites
 - [x] **T-148 — Seção "Imagens" no editor** (REQ-156). e2e em `editor`.
 - [x] **T-149 — Arte no formulário de carta** (REQ-157). e2e em `editor`.
 - [x] **T-150 — Seção "Avatares" no editor** (REQ-158). e2e em `editor`.
-- [ ] **T-151 — Exportar e importar com imagens** (REQ-159). Unitários e e2e em `editor`.
+- [x] **T-151 — Exportar e importar com imagens** (REQ-159). Unitários e e2e em `editor`.
 - [ ] **T-152 — Validar a FEAT-35 com API real** (REQ-155 a REQ-159). `/retorno-backend` com o backend e o servidor de imagens no ar, MSW desligado: cenários do contrato e o percurso enviar imagem → ligar à carta → ver na mão; criar avatar → usar no novo jogo; exportar → importar.
 
 ## 8. Histórico
@@ -1727,6 +1727,7 @@ Contrato `acordado` (CONTRATO v1.41). Valores do Apêndice A: nenhum (os limites
 | 1.49 | 2026-12-01 | T-148 concluída: seção "Imagens" no editor (REQ-156, `src/lab/editor/AssetsSection.tsx`), global, abaixo das coleções. Contrato sem mudança (v1.41). |
 | 1.50 | 2026-12-01 | T-149 concluída: campo "Arte" no formulário de carta (REQ-157), logo abaixo de "Situação", com a miniatura `alt="Miniatura de {id}"`; a pré-visualização mostra "Sem arte" acima da moldura pendente. Contrato sem mudança (v1.41). |
 | 1.51 | 2026-12-01 | T-150 concluída: seção "Avatares" no editor (REQ-158), com a galeria e o formulário na mesma região; "Sem imagem" fica fora do botão (o nome acessível é "{name} · {id}"); erros de campo (`CONTENT_INVALID`/`CONTENT_ID_TAKEN`) aparecem só nos campos. Contrato sem mudança (v1.41). |
+| 1.52 | 2026-12-02 | T-151 concluída: exportar e importar com imagens (REQ-159) coberto por testes de componente e e2e; o comportamento já vinha da T-146 (schema mantém `formatVersion`/`assets`, import invalida todo o editor, erros pela área de status e "Problemas"). O `413` `IMPORT_TOO_LARGE` fica só no teste de componente: o MSW do navegador não tem cenário acima de 50 MB. Contrato sem mudança (v1.41). |
 | 1.38 | 2026-12-01 | T-138 concluída: modificadores à esquerda e equipamentos à direita do HUD, com popover de hover/foco e detalhe por clique direito (REQ-147, REQ-148). D-77 item 19. Tooltip aceita conteúdo. Contrato sem mudança (v1.33). |
 | 1.37 | 2026-12-01 | T-137 concluída: botões "Inventário" e "Pasta TCG" abaixo do cabeçalho abrem modais (REQ-146); os blocos saem da ficha do host; a pasta extra da montaria passa para depois da pasta de TCG (REQ-84). "Configurações" sai do menu inicial e do "Menu" (REQ-143, D-71 revogada). D-77 item 18. Contrato sem mudança (v1.33). |
 | 1.36 | 2026-12-01 | T-145 concluída (antes da T-137, a pedido do autor): arte da carta pelo id no `CardFrame`, moldura pendente sem arquivo (REQ-154). D-78 completada. Contrato sem mudança (v1.33). |

@@ -21,6 +21,9 @@ import {
 } from 'vitest'
 import {
   bosqueExportFixture,
+  corruptedAssetBase64,
+  importAssetInvalidFixture,
+  importTooLargeFixture,
   fixtureExportFixture,
   importIdTakenFixture,
   importInvalidFixture,
@@ -452,5 +455,97 @@ describe('REQ-26: importar coleção', () => {
       within(dialog).getByRole('button', { name: 'Continuar editando' }),
     )
     expect(status()).not.toHaveTextContent('Coleção importada')
+  })
+})
+
+describe('REQ-159: exportar e importar com imagens', () => {
+  it('REQ-159: o arquivo exportado traz formatVersion e assets como recebidos', async () => {
+    const created: Blob[] = []
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: (blob: Blob) => {
+        created.push(blob)
+        return 'blob:test'
+      },
+    })
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      configurable: true,
+      value: () => undefined,
+    })
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+      () => undefined,
+    )
+    await chooseFixture()
+    fireEvent.click(screen.getByRole('button', { name: 'Exportar' }))
+    await waitFor(() =>
+      expect(status()).toHaveTextContent('Coleção exportada.'),
+    )
+    expect(JSON.parse(await created[0].text())).toMatchObject({
+      formatVersion: 2,
+      assets: fixtureExportFixture.assets,
+    })
+  })
+
+  it('REQ-159: importar com sucesso consulta de novo a lista "Imagens"', async () => {
+    let assetCalls = 0
+    server.events.on('request:start', ({ request }) => {
+      if (
+        request.method === 'GET' &&
+        new URL(request.url).pathname === '/lab/content/assets'
+      )
+        assetCalls += 1
+    })
+    await screen.findByRole('button', { name: /Coleção de Teste/ })
+    await waitFor(() => expect(assetCalls).toBeGreaterThan(0))
+    const before = assetCalls
+    chooseFile(
+      jsonFile(JSON.stringify({ collection: { id: 'novo' }, cards: [] })),
+    )
+    await waitFor(() => expect(status()).toHaveTextContent('Coleção importada'))
+    await waitFor(() => expect(assetCalls).toBeGreaterThan(before))
+    server.events.removeAllListeners()
+  })
+
+  it('REQ-159: 413 IMPORT_TOO_LARGE mostra a message e nada muda', async () => {
+    server.use(
+      http.post(importUrl, () =>
+        HttpResponse.json(importTooLargeFixture, { status: 413 }),
+      ),
+    )
+    await screen.findByRole('button', { name: /Coleção de Teste/ })
+    chooseFile(jsonFile(JSON.stringify(bosqueExportFixture)))
+    await waitFor(() =>
+      expect(status()).toHaveTextContent(importTooLargeFixture.error.message),
+    )
+    expect(
+      within(section()).queryByRole('list', { name: 'Problemas' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Editar coleção' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('REQ-159: CONTENT_INVALID com path assets.0 aparece na lista "Problemas"', async () => {
+    await screen.findByRole('button', { name: /Coleção de Teste/ })
+    const asset = fixtureExportFixture.assets?.[0]
+    chooseFile(
+      jsonFile(
+        JSON.stringify({
+          ...fixtureExportFixture,
+          assets: [{ ...asset, base64: corruptedAssetBase64 }],
+        }),
+      ),
+    )
+    const list = await within(section()).findByRole('list', {
+      name: 'Problemas',
+    })
+    expect(
+      within(list)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual([
+      `assets.0: ${importAssetInvalidFixture.error.details.fields[0].message}`,
+    ])
+    expect(status()).toHaveTextContent(importAssetInvalidFixture.error.message)
   })
 })

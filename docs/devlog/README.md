@@ -229,3 +229,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 190 | T-148 | [Seção "Imagens" no editor](190-t-148-secao-imagens-editor.md) | concluída |
 | 191 | T-149 | [Arte no formulário de carta (FEAT-35)](191-t-149-arte-formulario-carta.md) | concluída |
 | 192 | T-150 | [Seção "Avatares" no editor (FEAT-35)](192-t-150-secao-avatares-editor.md) | concluída |
+| 193 | T-151 | [Exportar e importar com imagens (FEAT-35)](193-t-151-exportar-importar-imagens.md) | concluída |
