@@ -149,3 +149,29 @@ describe('REQ-01: estado da ponte com o servidor na rota inicial', () => {
     ).toBeVisible()
   })
 })
+
+describe('REQ-160: atalho para o laboratório', () => {
+  it('REQ-160: sem as rotas de dev (release), a navegação "Campanha" não tem o link "Laboratório"', () => {
+    renderApp()
+    const nav = screen.getByRole('navigation', { name: 'Campanha' })
+    expect(nav).toHaveTextContent('Novo jogo')
+    expect(screen.queryByRole('link', { name: 'Laboratório' })).toBeNull()
+  })
+
+  it('REQ-160: com o atalho de dev, o link aparece depois de "Novo jogo"', () => {
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/']}>
+          <App devNav={<a href="/lab">Laboratório</a>} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    const links = screen
+      .getByRole('navigation', { name: 'Campanha' })
+      .querySelectorAll('a')
+    expect([...links].map((a) => a.textContent)).toEqual([
+      'Novo jogo',
+      'Laboratório',
+    ])
+  })
+})

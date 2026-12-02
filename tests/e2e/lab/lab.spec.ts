@@ -10,7 +10,7 @@ test('REQ-05: no build de dev, /lab abre a tela com o título "Laboratório"', a
   ).toBeVisible()
 })
 
-test('REQ-05: no build de dev, a tela inicial leva ao laboratório', async ({
+test('REQ-160: no build de dev, a tela inicial leva ao laboratório', async ({
   page,
 }) => {
   await page.goto('/')

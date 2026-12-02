@@ -232,3 +232,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 193 | T-151 | [Exportar e importar com imagens (FEAT-35)](193-t-151-exportar-importar-imagens.md) | concluída |
 | 194 | T-152 | [Validar a FEAT-35 com API real](194-t-152-validar-feat-35.md) | concluída |
 | 195 | — | [Arte padrão "?" para carta sem imagem (FEAT-35)](195-arte-padrao-carta.md) | concluída |
+| 196 | T-153 | [Atalho para o laboratório na tela inicial](196-t-153-atalho-laboratorio.md) | concluída |
