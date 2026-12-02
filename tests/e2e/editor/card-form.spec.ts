@@ -114,7 +114,7 @@ test('REQ-21: abre um item da lista com os valores recebidos (MSW)', async ({
   await page
     .getByRole('region', { name: 'Cartas' })
     .getByRole('button', { name: 'Poção de Cura · Item · Publicada' })
-    .click()
+    .dblclick()
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   await expect(form.getByLabel('Identificador')).toHaveValue('healing-potion')
   await expect(form.getByLabel('Categoria')).toHaveValue('consumable')
@@ -175,7 +175,7 @@ test('REQ-21: abre um evento aleatório da lista com os valores recebidos (MSW)'
     .getByRole('button', {
       name: 'Viajante Ferido · Evento aleatório · Publicada',
     })
-    .click()
+    .dblclick()
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   await expect(form.getByLabel('Identificador')).toHaveValue('wounded-traveler')
   await expect(form.getByLabel('Requisito 1')).toHaveValue(
@@ -263,7 +263,7 @@ test('REQ-55: corrige o formato e salva o efeito estruturado (MSW)', async ({
   await chooseCollection(page, /Coleção de Teste/)
   await page
     .getByRole('button', { name: 'Tônico de Força · Item · Publicada' })
-    .click()
+    .dblclick()
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   const preview = page.getByRole('region', { name: 'Pré-visualização' })
   const save = form.getByRole('button', { name: 'Salvar rascunho' })
@@ -439,7 +439,7 @@ test('REQ-91: edita a conclusão e o chefe final', async ({ page }) => {
   await chooseCollection(page, /Coleção de Teste/)
   await page
     .getByRole('button', { name: 'Dimensão de Teste · Dimensão · Publicada' })
-    .click()
+    .dblclick()
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   await expect(form.getByLabel('Zona de conclusão')).toHaveValue('Mina Velha')
   await expect(form.getByLabel('Item de conclusão 1')).toHaveValue(
@@ -485,7 +485,7 @@ test('REQ-157: escolhe a arte da carta, vê na pré-visualização e salva (MSW)
     .getByRole('button', {
       name: 'Lâmina do Crepúsculo · Equipamento · Publicada',
     })
-    .click()
+    .dblclick()
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   const preview = page.getByRole('region', { name: 'Pré-visualização' })
   const art = form.getByLabel('Arte')

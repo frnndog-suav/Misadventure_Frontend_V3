@@ -417,3 +417,69 @@
   touch-action: none;
   background: var(--color-border);
 }
+
+/* Mesa de cartas (REQ-166): a vista se move por pan e zoom. */
+.editor-split__table {
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-split__table > section {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.card-table {
+  position: relative;
+  flex: 1;
+  min-block-size: 16rem;
+}
+
+.card-table__viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.card-table__world {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-origin: 0 0;
+}
+
+.card-table__slot {
+  position: absolute;
+}
+
+.card-table__card {
+  overflow: hidden;
+  cursor: move;
+  user-select: none;
+}
+
+.card-table__card:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.card-table__face {
+  inline-size: 22rem;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.card-table__zoom {
+  position: absolute;
+  inset: auto var(--space-2) var(--space-2) auto;
+  display: flex;
+  gap: var(--space-1);
+}

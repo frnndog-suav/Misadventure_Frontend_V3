@@ -208,6 +208,8 @@ export function CollectionsSection() {
         table={
           collections.isSuccess && collections.data.length === 0 ? (
             <p>Nenhuma coleção ainda.</p>
+          ) : selectedId === null ? (
+            <p>Escolha uma coleção para ver as cartas.</p>
           ) : (
             selectedId !== null &&
             selected.isSuccess && (

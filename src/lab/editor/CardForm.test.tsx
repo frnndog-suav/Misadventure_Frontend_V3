@@ -90,7 +90,7 @@ async function chooseFixture(): Promise<void> {
 
 async function openCard(name: string): Promise<void> {
   await chooseFixture()
-  fireEvent.click(await within(cards()).findByRole('button', { name }))
+  fireEvent.doubleClick(await within(cards()).findByRole('button', { name }))
   await screen.findByRole('region', { name: 'Carta' })
   // a seção de carregamento é trocada pelo formulário
   await screen.findByLabelText('Identificador')

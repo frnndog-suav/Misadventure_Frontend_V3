@@ -1,0 +1,164 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fixtureEditorListFixture } from '../../mocks/editorFixtures'
+import { CardTable } from './CardTable'
+import { cardSize, readTableState, tableStorageKey } from './tableLayout'
+
+afterEach(() => localStorage.clear())
+
+// Alguns componentes do catálogo consultam nomes de outras cartas.
+function wrapper({ children }: { children: ReactNode }) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>
+}
+
+// Força (atributo) primeiro, e mais duas da coleção.
+const cards = [
+  ...fixtureEditorListFixture.filter(
+    ({ card }) => card.id === 'fixture.strength-basic',
+  ),
+  ...fixtureEditorListFixture
+    .filter(({ card }) => card.id !== 'fixture.strength-basic')
+    .slice(0, 2),
+]
+const [first, second] = cards.map(({ card }) => card.id)
+
+function renderTable(
+  props: Partial<Parameters<typeof CardTable>[0]> = {},
+): ReturnType<typeof vi.fn> {
+  const onOpen = vi.fn()
+  render(
+    <CardTable
+      collectionId="fixture"
+      cards={cards}
+      complete
+      onOpen={onOpen}
+      {...props}
+    />,
+    { wrapper },
+  )
+  return onOpen
+}
+
+const slotOf = (name: RegExp) =>
+  screen.getByRole('button', { name }).parentElement as HTMLElement
+
+describe('CardTable', () => {
+  it('REQ-166: cada carta é focável, com o nome "{nome} · {tipo} · {situação}" e a carta do catálogo', () => {
+    renderTable()
+    const list = screen.getByRole('list', { name: 'Cartas' })
+    expect(list.querySelectorAll('[data-card-id]')).toHaveLength(3)
+    const card = screen.getByRole('button', {
+      name: 'Força · Atributo · Publicada',
+    })
+    expect(card).toHaveAttribute('tabindex', '0')
+    expect(card.querySelector('article.game-card')).not.toBeNull()
+  })
+
+  it('REQ-166: grade inicial na ordem recebida, e as posições ficam guardadas', () => {
+    renderTable()
+    const stored = readTableState('fixture')
+    expect(stored.positions[first!]).toEqual({ x: 0, y: 0 })
+    expect(stored.positions[second!]).toEqual({
+      x: cardSize.width + cardSize.gap,
+      y: 0,
+    })
+  })
+
+  it('REQ-166: setas movem a carta focada 8 px (Shift, 40 px) e Enter abre', () => {
+    const onOpen = renderTable()
+    const card = screen.getByRole('button', { name: /^Força ·/ })
+    card.focus()
+    const start = readTableState('fixture').positions[card.dataset.cardId!]!
+    fireEvent.keyDown(card, { key: 'ArrowRight' })
+    fireEvent.keyDown(card, { key: 'ArrowDown' })
+    fireEvent.keyDown(card, { key: 'ArrowLeft', shiftKey: true })
+    expect(readTableState('fixture').positions[card.dataset.cardId!]).toEqual({
+      x: start.x + 8 - 40,
+      y: start.y + 8,
+    })
+    expect(slotOf(/^Força ·/).style.left).toBe(`${start.x - 32}px`)
+    fireEvent.keyDown(card, { key: 'Enter' })
+    expect(onOpen).toHaveBeenCalledWith(card.dataset.cardId)
+  })
+
+  it('REQ-166: duplo clique abre a carta', () => {
+    const onOpen = renderTable()
+    fireEvent.doubleClick(screen.getByRole('button', { name: /^Força ·/ }))
+    expect(onOpen).toHaveBeenCalledTimes(1)
+  })
+
+  it('REQ-166: Ctrl + roda muda o zoom em 10%; a roda sem Ctrl não', () => {
+    renderTable()
+    const viewport = screen.getByTestId('card-table-viewport')
+    fireEvent.wheel(viewport, { deltaY: -100 })
+    expect(screen.getByRole('button', { name: '100%' })).toBeVisible()
+    fireEvent.wheel(viewport, { deltaY: -100, ctrlKey: true })
+    expect(screen.getByRole('button', { name: '110%' })).toBeVisible()
+    fireEvent.wheel(viewport, { deltaY: 100, ctrlKey: true })
+    fireEvent.wheel(viewport, { deltaY: 100, ctrlKey: true })
+    expect(screen.getByRole('button', { name: '90%' })).toBeVisible()
+  })
+
+  it('REQ-166: botões de zoom com limites de 25% e 200%, e "{n}%" volta a 100%', () => {
+    renderTable()
+    const less = screen.getByRole('button', { name: 'Diminuir zoom' })
+    for (let i = 0; i < 10; i++) fireEvent.click(less)
+    expect(screen.getByRole('button', { name: '25%' })).toBeVisible()
+    expect(less).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: '25%' }))
+    const more = screen.getByRole('button', { name: 'Aumentar zoom' })
+    for (let i = 0; i < 12; i++) fireEvent.click(more)
+    expect(screen.getByRole('button', { name: '200%' })).toBeVisible()
+    expect(more).toBeDisabled()
+    expect(readTableState('fixture').zoom).toBe(200)
+  })
+
+  it('REQ-166, D-81: o arranjo guardado volta ao reabrir a coleção', () => {
+    localStorage.setItem(
+      tableStorageKey('fixture'),
+      JSON.stringify({
+        positions: { [first!]: { x: 300, y: 40 } },
+        pan: { x: 5, y: 6 },
+        zoom: 70,
+      }),
+    )
+    renderTable()
+    expect(slotOf(/^Força ·/).style.left).toBe('300px')
+    expect(screen.getByRole('button', { name: '70%' })).toBeVisible()
+    expect(screen.getByRole('list', { name: 'Cartas' }).style.transform).toBe(
+      'translate(5px, 6px) scale(0.7)',
+    )
+  })
+
+  it('REQ-166: carta fora do filtro guarda a posição; carta que não existe mais a perde', () => {
+    localStorage.setItem(
+      tableStorageKey('fixture'),
+      JSON.stringify({
+        positions: { 'fixture.gone': { x: 1, y: 1 } },
+        pan: { x: 0, y: 0 },
+        zoom: 100,
+      }),
+    )
+    const { unmount } = render(
+      <CardTable
+        collectionId="fixture"
+        cards={cards.slice(0, 1)}
+        complete={false}
+        onOpen={vi.fn()}
+      />,
+      { wrapper },
+    )
+    expect(readTableState('fixture').positions['fixture.gone']).toEqual({
+      x: 1,
+      y: 1,
+    })
+    unmount()
+    renderTable()
+    expect(readTableState('fixture').positions['fixture.gone']).toBeUndefined()
+  })
+})

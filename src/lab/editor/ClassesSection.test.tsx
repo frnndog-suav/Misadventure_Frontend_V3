@@ -551,7 +551,9 @@ describe('REQ-32: CONTENT_REFERENCED no formulário de carta', () => {
   async function openDexterity(): Promise<void> {
     // As cartas ficam na aba "Coleções"; cada uma abre a própria página (REQ-164).
     await chooseCollection(/Coleção de Teste/)
-    fireEvent.click(await screen.findByRole('button', { name: /^Destreza · / }))
+    fireEvent.doubleClick(
+      await screen.findByRole('button', { name: /^Destreza · / }),
+    )
     await screen.findByRole('button', { name: 'Salvar rascunho' })
   }
   const cardStatus = () =>

@@ -7,6 +7,7 @@ import {
   type EditorCardFilters,
 } from '../../api/editor'
 import { cardTypeLabels } from '../../ui/labels'
+import { CardTable } from './CardTable'
 import { editorPaths, errorText } from './editorPaths'
 
 /** Espera da busca depois da última tecla (D-42). */
@@ -22,7 +23,8 @@ const statuses = Object.keys(statusLabels) as ContentStatus[]
 
 /**
  * Seção "Cartas" da coleção escolhida (REQ-20); o backend filtra (D-39).
- * Cada carta abre a página de edição (REQ-164); "Nova carta" fica na barra
+ * As cartas ficam na mesa (REQ-166) e abrem a página de edição (REQ-164);
+ * "Nova carta" fica na barra
  * (REQ-165).
  */
 export function CardsSection({
@@ -121,20 +123,14 @@ export function CardsSection({
         (cards.data.length === 0 ? (
           <p>Nenhuma carta neste filtro.</p>
         ) : (
-          <ul aria-label="Cartas">
-            {cards.data.map(({ card, status: cardStatus }) => (
-              <li key={card.id}>
-                <button
-                  type="button"
-                  onClick={() =>
-                    navigate(editorPaths.card(collectionId, card.id))
-                  }
-                >
-                  {`${'name' in card ? card.name : card.title} · ${cardTypeLabels[card.type]} · ${statusLabels[cardStatus]}`}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <CardTable
+            collectionId={collectionId}
+            cards={cards.data}
+            complete={type === undefined && status === undefined && q === ''}
+            onOpen={(cardId) =>
+              navigate(editorPaths.card(collectionId, cardId))
+            }
+          />
         ))}
     </section>
   )

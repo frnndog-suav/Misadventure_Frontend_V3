@@ -542,15 +542,20 @@ describe('REQ-20: cartas da coleção', () => {
     return queries
   }
 
-  it('REQ-20: sem coleção escolhida não há seção "Cartas"', async () => {
+  it('REQ-20 e REQ-166: sem coleção escolhida não há seção "Cartas" e a mesa pede uma coleção', async () => {
     renderEditor()
     await waitCollections()
     expect(
       screen.queryByRole('region', { name: 'Cartas' }),
     ).not.toBeInTheDocument()
+    expect(
+      within(screen.getByRole('region', { name: 'Mesa de cartas' })).getByText(
+        'Escolha uma coleção para ver as cartas.',
+      ),
+    ).toBeInTheDocument()
   })
 
-  it('REQ-20: filtros, "Carregando cartas…" e cada carta na ordem recebida', async () => {
+  it('REQ-20 e REQ-166: filtros, "Carregando cartas…" e cada carta na ordem recebida', async () => {
     renderEditor()
     await chooseFixture()
     expect(cardsStatus()).toHaveTextContent('Carregando cartas…')
@@ -589,7 +594,7 @@ describe('REQ-20: cartas da coleção', () => {
     expect(
       within(list)
         .getAllByRole('button')
-        .map((b) => b.textContent),
+        .map((b) => b.getAttribute('aria-label')),
     ).toEqual(
       fixtureEditorListFixture.map(
         ({ card, status }) =>
@@ -667,11 +672,11 @@ describe('REQ-20: cartas da coleção', () => {
     )
   })
 
-  it('REQ-20 e REQ-164: escolher uma carta abre a página dela', async () => {
+  it('REQ-20, REQ-164 e REQ-166: duplo clique numa carta abre a página dela', async () => {
     const router = renderEditor()
     await chooseFixture()
     const list = await within(cards()).findByRole('list', { name: 'Cartas' })
-    fireEvent.click(within(list).getAllByRole('button')[0])
+    fireEvent.doubleClick(within(list).getAllByRole('button')[0])
     expect(router.state.location.pathname).toBe(
       `/lab/editor/colecoes/fixture/cartas/${fixtureEditorListFixture[0].card.id}`,
     )

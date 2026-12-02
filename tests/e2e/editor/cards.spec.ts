@@ -20,8 +20,8 @@ test('REQ-20: lista, filtra, busca e escolhe cartas (MSW)', async ({
   await cards.getByRole('searchbox', { name: 'Buscar por nome' }).press('Enter')
   await expect(forca).toBeVisible()
 
-  // REQ-164: a carta abre na própria página
-  await forca.click()
+  // REQ-164 e REQ-166: duplo clique abre a carta na própria página
+  await forca.dblclick()
   await expect(page).toHaveURL(
     /\/lab\/editor\/colecoes\/fixture\/cartas\/fixture\.strength-basic$/,
   )

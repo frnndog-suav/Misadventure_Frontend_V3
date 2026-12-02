@@ -10,10 +10,10 @@ async function cardList(page: Page) {
   return cards
 }
 
-/** Abre a página de uma carta pela lista (REQ-164). */
+/** Abre a página de uma carta pela mesa, com duplo clique (REQ-164, REQ-166). */
 export async function openCard(page: Page, name: string | RegExp) {
   const cards = await cardList(page)
-  await cards.getByRole('button', { name }).click()
+  await cards.getByRole('button', { name }).dblclick()
   await expect(page).toHaveURL(/\/lab\/editor\/colecoes\/fixture\/cartas\//)
 }
 

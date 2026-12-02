@@ -1,0 +1,279 @@
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type WheelEvent as ReactWheelEvent,
+} from 'react'
+import type { ContentStatus, EditorCard } from '../../api/editor'
+import { FullCard } from '../../ui/cards/FullCard'
+import { cardTypeLabels } from '../../ui/labels'
+import {
+  cardSize,
+  placeCards,
+  readTableState,
+  saveTableState,
+  zoomAround,
+  zoomLimits,
+  zoomStep,
+  type Point,
+  type TableState,
+} from './tableLayout'
+
+const statusLabels = {
+  draft: 'Rascunho',
+  published: 'Publicada',
+} satisfies Record<ContentStatus, string>
+
+/** Colunas da grade inicial quando a mesa ainda não tem largura medida. */
+const fallbackColumns = 6
+
+type Drag =
+  | { kind: 'card'; id: string; start: Point; origin: Point }
+  | { kind: 'pan'; start: Point; origin: Point }
+
+/**
+ * Mesa de cartas (REQ-166): cartas pelos componentes do catálogo, arrasto,
+ * pan, zoom e teclado; o arranjo fica neste navegador, por coleção (D-81).
+ */
+export function CardTable({
+  collectionId,
+  cards,
+  complete,
+  onOpen,
+}: {
+  collectionId: string
+  cards: readonly EditorCard[]
+  /** A lista veio sem filtro: carta ausente não existe mais no backend. */
+  complete: boolean
+  onOpen: (cardId: string) => void
+}) {
+  const viewport = useRef<HTMLDivElement>(null)
+  const drag = useRef<Drag | null>(null)
+  const [state, setState] = useState<TableState>(() =>
+    readTableState(collectionId),
+  )
+  const [columns, setColumns] = useState(fallbackColumns)
+  const [top, setTop] = useState<string | null>(null)
+
+  useLayoutEffect(() => {
+    const width = viewport.current?.clientWidth ?? 0
+    if (width > 0)
+      setColumns(Math.floor(width / (cardSize.width + cardSize.gap)))
+  }, [])
+
+  const ids = cards.map(({ card }) => card.id)
+  // Com a lista completa, posição de carta que sumiu do backend é descartada;
+  // com filtro, a posição das cartas escondidas fica guardada.
+  const kept = complete
+    ? Object.fromEntries(
+        Object.entries(state.positions).filter(([id]) => ids.includes(id)),
+      )
+    : state.positions
+  const positions = { ...kept, ...placeCards(ids, kept, columns) }
+
+  // Guarda o arranjo como está na tela, inclusive as vagas da grade.
+  useEffect(() => saveTableState(collectionId, { ...state, positions }))
+
+  const zoom = state.zoom / 100
+
+  function setZoom(next: number, at?: Point): void {
+    setState((current) => {
+      if (next === current.zoom) return current
+      const node = viewport.current
+      const point = at ?? {
+        x: (node?.clientWidth ?? 0) / 2,
+        y: (node?.clientHeight ?? 0) / 2,
+      }
+      return {
+        ...current,
+        zoom: next,
+        pan: zoomAround(current.pan, current.zoom, next, point),
+      }
+    })
+  }
+
+  // `wheel` com Ctrl precisa de ouvinte não passivo para impedir o zoom da página.
+  useEffect(() => {
+    const node = viewport.current
+    if (node === null) return
+    const block = (event: WheelEvent): void => {
+      if (event.ctrlKey) event.preventDefault()
+    }
+    node.addEventListener('wheel', block, { passive: false })
+    return () => node.removeEventListener('wheel', block)
+  }, [])
+
+  function onWheel(event: ReactWheelEvent<HTMLDivElement>): void {
+    if (!event.ctrlKey || event.deltaY === 0) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    setZoom(zoomStep(state.zoom, event.deltaY < 0 ? 1 : -1), {
+      x: event.clientX - rect.left,
+      y: event.clientY - rect.top,
+    })
+  }
+
+  function onPointerDown(event: PointerEvent<HTMLDivElement>): void {
+    if (event.button !== 0) return
+    const target = event.target as HTMLElement
+    const cardNode = target.closest<HTMLElement>('[data-card-id]')
+    const start = { x: event.clientX, y: event.clientY }
+    if (cardNode !== null) {
+      const id = cardNode.dataset.cardId ?? ''
+      const origin = positions[id]
+      if (origin === undefined) return
+      drag.current = { kind: 'card', id, start, origin }
+      setTop(id)
+      // Captura na própria carta: o duplo clique continua chegando a ela.
+      cardNode.setPointerCapture(event.pointerId)
+      return
+    }
+    drag.current = { kind: 'pan', start, origin: state.pan }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  function onPointerMove(event: PointerEvent<HTMLDivElement>): void {
+    const current = drag.current
+    if (current === null) return
+    const dx = event.clientX - current.start.x
+    const dy = event.clientY - current.start.y
+    if (current.kind === 'pan') {
+      setState((s) => ({
+        ...s,
+        pan: { x: current.origin.x + dx, y: current.origin.y + dy },
+      }))
+      return
+    }
+    moveCard(current.id, {
+      x: current.origin.x + dx / zoom,
+      y: current.origin.y + dy / zoom,
+    })
+  }
+
+  function onPointerUp(event: PointerEvent<HTMLDivElement>): void {
+    drag.current = null
+    const target = event.target as Element
+    if (target.hasPointerCapture(event.pointerId))
+      target.releasePointerCapture(event.pointerId)
+  }
+
+  function moveCard(id: string, point: Point): void {
+    setState((s) => ({
+      ...s,
+      positions: {
+        ...s.positions,
+        [id]: { x: Math.round(point.x), y: Math.round(point.y) },
+      },
+    }))
+  }
+
+  function onCardKeyDown(event: KeyboardEvent<HTMLElement>, id: string): void {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      onOpen(id)
+      return
+    }
+    const step = event.shiftKey ? 40 : 8
+    const delta: Point | null =
+      event.key === 'ArrowLeft'
+        ? { x: -step, y: 0 }
+        : event.key === 'ArrowRight'
+          ? { x: step, y: 0 }
+          : event.key === 'ArrowUp'
+            ? { x: 0, y: -step }
+            : event.key === 'ArrowDown'
+              ? { x: 0, y: step }
+              : null
+    const origin = positions[id]
+    if (delta === null || origin === undefined) return
+    event.preventDefault()
+    setTop(id)
+    moveCard(id, { x: origin.x + delta.x, y: origin.y + delta.y })
+  }
+
+  return (
+    <div className="card-table">
+      <div
+        ref={viewport}
+        className="card-table__viewport"
+        data-testid="card-table-viewport"
+        onWheel={onWheel}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+      >
+        <ul
+          aria-label="Cartas"
+          className="card-table__world"
+          style={{
+            transform: `translate(${state.pan.x}px, ${state.pan.y}px) scale(${zoom})`,
+          }}
+        >
+          {cards.map(({ card, status }) => {
+            const point = positions[card.id] ?? { x: 0, y: 0 }
+            const name = 'name' in card ? card.name : card.title
+            return (
+              <li
+                key={card.id}
+                className="card-table__slot"
+                style={{
+                  left: point.x,
+                  top: point.y,
+                  zIndex: top === card.id ? 1 : undefined,
+                }}
+              >
+                <div
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${name} · ${cardTypeLabels[card.type]} · ${statusLabels[status]}`}
+                  data-card-id={card.id}
+                  className="card-table__card"
+                  style={{
+                    inlineSize: cardSize.width,
+                    blockSize: cardSize.height,
+                  }}
+                  onDoubleClick={() => onOpen(card.id)}
+                  onKeyDown={(event) => onCardKeyDown(event, card.id)}
+                >
+                  {/* Miniatura: o conteúdo não recebe foco nem ponteiro. */}
+                  <div
+                    inert
+                    aria-hidden
+                    className="card-table__face"
+                    style={{ transform: `scale(${cardSize.scale})` }}
+                  >
+                    <FullCard card={card} />
+                  </div>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+      <div className="card-table__zoom">
+        <button
+          type="button"
+          aria-label="Diminuir zoom"
+          disabled={state.zoom <= zoomLimits.min}
+          onClick={() => setZoom(zoomStep(state.zoom, -1))}
+        >
+          −
+        </button>
+        <button type="button" onClick={() => setZoom(100)}>
+          {`${state.zoom}%`}
+        </button>
+        <button
+          type="button"
+          aria-label="Aumentar zoom"
+          disabled={state.zoom >= zoomLimits.max}
+          onClick={() => setZoom(zoomStep(state.zoom, 1))}
+        >
+          +
+        </button>
+      </div>
+    </div>
+  )
+}

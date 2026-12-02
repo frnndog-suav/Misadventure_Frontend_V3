@@ -318,7 +318,7 @@ describe('REQ-26: importar coleção', () => {
     chooseFile(jsonFile(JSON.stringify(content)))
     await waitFor(() => expect(status()).toHaveTextContent('Coleção importada'))
     expect(received).toEqual(content)
-    fireEvent.click(
+    fireEvent.doubleClick(
       await screen.findByRole('button', {
         name: 'Dimensão de Teste · Dimensão · Publicada',
       }),
