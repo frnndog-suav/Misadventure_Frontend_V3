@@ -228,3 +228,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 189 | T-147 | [Arte e avatar pela URL (FEAT-35)](189-t-147-arte-avatar-pela-url.md) | concluída |
 | 190 | T-148 | [Seção "Imagens" no editor](190-t-148-secao-imagens-editor.md) | concluída |
 | 191 | T-149 | [Arte no formulário de carta (FEAT-35)](191-t-149-arte-formulario-carta.md) | concluída |
+| 192 | T-150 | [Seção "Avatares" no editor (FEAT-35)](192-t-150-secao-avatares-editor.md) | concluída |
