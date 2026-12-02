@@ -226,3 +226,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 187 | FEAT-35 | [Planejamento aprovado das imagens do conteúdo](187-feat-35-planejamento.md) | aguardando revisão |
 | 188 | T-146 | [Cliente e MSW das imagens (FEAT-35)](188-t-146-cliente-msw-imagens.md) | concluída |
 | 189 | T-147 | [Arte e avatar pela URL (FEAT-35)](189-t-147-arte-avatar-pela-url.md) | concluída |
+| 190 | T-148 | [Seção "Imagens" no editor](190-t-148-secao-imagens-editor.md) | concluída |

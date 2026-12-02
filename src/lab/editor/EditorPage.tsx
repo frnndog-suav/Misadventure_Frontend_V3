@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { AssetsSection } from './AssetsSection'
 import { CollectionsSection } from './CollectionsSection'
 import './EditorPage.css'
 
@@ -11,6 +12,7 @@ export function EditorPage() {
         <Link to="/lab">Voltar ao laboratório</Link>
       </nav>
       <CollectionsSection />
+      <AssetsSection />
     </main>
   )
 }
