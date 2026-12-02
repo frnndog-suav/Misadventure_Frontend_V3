@@ -18,7 +18,6 @@ import {
   ContentInvalidError,
   collectionExportSchema,
   editorCardSchema,
-  editorCardSummarySchema,
   editorCollectionSchema,
   editorCollectionSummarySchema,
   editorKey,
@@ -52,7 +51,7 @@ import {
   collectionInvalidFixture,
   contentLockedFixture,
   editorCollectionsFixture,
-  fixtureCardSummariesFixture,
+  fixtureEditorListFixture,
   fixtureCollectionFixture,
   fixtureDimensionFixture,
   forcaBrutaCopyFixture,
@@ -65,7 +64,9 @@ import {
   importInvalidFixture,
   importResultFixture,
   unknownCardTypeFixture,
+  unknownFilterValueFixture,
 } from '../mocks/editorFixtures'
+import { cardTypeSchema } from './vocabulary'
 import {
   editorClassSchema,
   editorClassSummarySchema,
@@ -152,8 +153,8 @@ describe('REQ-19: schemas do editor (CONTRATO §3 FEAT-31)', () => {
       editorCollectionSchema.safeParse(bosqueCollectionFixture).success,
     ).toBe(true)
     expect(editorCardSchema.safeParse(forcaDraftFixture).success).toBe(true)
-    for (const summary of fixtureCardSummariesFixture) {
-      expect(editorCardSummarySchema.safeParse(summary).success).toBe(true)
+    for (const entry of fixtureEditorListFixture) {
+      expect(editorCardSchema.safeParse(entry).success).toBe(true)
     }
     expect(collectionExportSchema.safeParse(bosqueExportFixture).success).toBe(
       true,
@@ -172,9 +173,9 @@ describe('REQ-19: schemas do editor (CONTRATO §3 FEAT-31)', () => {
       }).success,
     ).toBe(false)
     expect(
-      editorCardSummarySchema.safeParse({
-        ...fixtureCardSummariesFixture[0],
-        type: 'monster',
+      editorCardSchema.safeParse({
+        ...fixtureEditorListFixture[0],
+        card: { ...fixtureEditorListFixture[0].card, type: 'monster' },
       }).success,
     ).toBe(false)
   })
@@ -379,7 +380,7 @@ describe('REQ-20: cartas da coleção', () => {
         '*/lab/content/collections/:collectionId/cards',
         ({ request }) => {
           url = request.url
-          return HttpResponse.json(fixtureCardSummariesFixture)
+          return HttpResponse.json(fixtureEditorListFixture)
         },
       ),
     )
@@ -388,7 +389,7 @@ describe('REQ-20: cartas da coleção', () => {
     })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(new URL(url).search).toBe('')
-    expect(result.current.data).toEqual(fixtureCardSummariesFixture)
+    expect(result.current.data).toEqual(fixtureEditorListFixture)
   })
 
   it('REQ-20: os filtros vão como type, status e q; busca vazia não vai', async () => {
@@ -436,6 +437,72 @@ describe('REQ-20: cartas da coleção', () => {
     })
     await waitFor(() => expect(search.result.current.isSuccess).toBe(true))
     expect(search.result.current.data).toEqual(bosqueCardsSearchFixture)
+  })
+
+  it('REQ-166: a lista traz EditorCard[] com cartas de todos os tipos, com e sem arte', async () => {
+    const { result } = renderHook(() => useEditorCards('fixture', {}), {
+      wrapper,
+    })
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    const list = result.current.data ?? []
+    // zoneQuest vem das missões criadas no editor, não da lista fixa
+    expect(new Set(list.map(({ card }) => card.type))).toEqual(
+      new Set(cardTypeSchema.options.filter((type) => type !== 'zoneQuest')),
+    )
+    expect(list.some(({ card }) => card.imageUrl !== null)).toBe(true)
+    expect(list.some(({ card }) => card.imageUrl === null)).toBe(true)
+  })
+
+  it('REQ-169: os filtros novos vão na query na ordem do contrato; hasArt como true/false', async () => {
+    let search = ''
+    server.use(
+      http.get(
+        '*/lab/content/collections/:collectionId/cards',
+        ({ request }) => {
+          search = new URL(request.url).search
+          return HttpResponse.json([])
+        },
+      ),
+    )
+    const all = renderHook(
+      () =>
+        useEditorCards('mesa', {
+          classRestriction: 'warrior',
+          enemyCategory: 'elite',
+          enemyType: 'beast',
+          itemCategory: 'tool',
+          slot: 'weapon',
+          zoneType: 'forest',
+          hasArt: true,
+          rarity: 'common',
+          q: 'espa',
+          status: 'published',
+          type: 'equipment',
+        }),
+      { wrapper },
+    )
+    await waitFor(() => expect(all.result.current.isSuccess).toBe(true))
+    expect(search).toBe(
+      '?type=equipment&status=published&q=espa&rarity=common&hasArt=true&zoneType=forest&slot=weapon&itemCategory=tool&enemyType=beast&enemyCategory=elite&classRestriction=warrior',
+    )
+
+    const noArt = renderHook(() => useEditorCards('mesa', { hasArt: false }), {
+      wrapper,
+    })
+    await waitFor(() => expect(noArt.result.current.isSuccess).toBe(true))
+    expect(search).toBe('?hasArt=false')
+  })
+
+  it('REQ-169: valor de filtro desconhecido → ContentInvalidError por filtro (handler padrão)', async () => {
+    const { result } = renderHook(
+      () => useEditorCards('fixture', { rarity: 'mythic' as never }),
+      { wrapper },
+    )
+    await waitFor(() => expect(result.current.isError).toBe(true))
+    expect(result.current.error).toBeInstanceOf(ContentInvalidError)
+    expect((result.current.error as ContentInvalidError).fields).toEqual(
+      unknownFilterValueFixture.error.details.fields,
+    )
   })
 
   it('REQ-20: filtro inválido → ContentInvalidError com o caminho do parâmetro', async () => {

@@ -192,7 +192,7 @@ export function ClassForm({
           ))}
         </fieldset>
         <datalist id={cardListId}>
-          {attributeCards.map((card) => (
+          {attributeCards.map(({ card }) => (
             <option key={card.id} value={card.id} />
           ))}
         </datalist>

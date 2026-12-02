@@ -129,7 +129,7 @@ import {
   collectionInvalidFixture,
   contentLockedFixture,
   editorCollectionsFixture,
-  fixtureCardSummariesFixture,
+  fixtureEditorListFixture,
   fixtureCollectionFixture,
   fixtureDimensionFixture,
   fixtureEditorCardsFixture,
@@ -162,6 +162,7 @@ import {
   importInvalidFixture,
   importResultFixture,
   unknownCardTypeFixture,
+  unknownFilterValueFixture,
 } from './editorFixtures'
 import {
   healthFixture,
@@ -1339,25 +1340,21 @@ function editorCardsScenario(collectionId: string, url: URL): Response {
   if (type !== null && !cardTypeSchema.safeParse(type).success) {
     return HttpResponse.json(unknownCardTypeFixture, { status: 400 })
   }
+  if (url.searchParams.get('rarity') === 'mythic') {
+    return HttpResponse.json(unknownFilterValueFixture, { status: 400 })
+  }
   if (collectionId === 'fixture') {
     const status = url.searchParams.get('status')
-    const quests = questEditorCards()
-      .filter(
-        (entry) =>
-          entry.card.collectionId === collectionId &&
-          (!status || entry.status === status),
-      )
-      .map(({ card, status }) => ({
-        id: card.id,
-        type: card.type,
-        name: 'title' in card ? card.title : '',
-        status,
-      }))
+    const quests = questEditorCards().filter(
+      (entry) =>
+        entry.card.collectionId === collectionId &&
+        (!status || entry.status === status),
+    )
     if (type === 'zoneQuest') return HttpResponse.json(quests)
     return HttpResponse.json(
       type
-        ? fixtureCardSummariesFixture
-        : [...fixtureCardSummariesFixture, ...quests],
+        ? fixtureEditorListFixture
+        : [...fixtureEditorListFixture, ...quests],
     )
   }
   if (collectionId === 'bosque') {

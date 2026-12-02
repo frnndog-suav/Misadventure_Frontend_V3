@@ -238,3 +238,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 199 | UX-02 | [Acabamento dos grupos e do "?" no laboratório](199-ux-02-grupos-ajuda-laboratorio.md) | concluída |
 | 200 | T-156 | [Abas e páginas de edição do editor](200-t-156-abas-paginas-editor.md) | concluída |
 | 201 | T-157 | [Barra e divisão da tela de coleções](201-t-157-barra-divisao-colecoes.md) | concluída |
+| 202 | T-158 | [Cliente e MSW da FEAT-36](202-t-158-cliente-msw-feat-36.md) | concluída |

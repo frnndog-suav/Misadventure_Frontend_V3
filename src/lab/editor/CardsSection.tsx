@@ -122,7 +122,7 @@ export function CardsSection({
           <p>Nenhuma carta neste filtro.</p>
         ) : (
           <ul aria-label="Cartas">
-            {cards.data.map((card) => (
+            {cards.data.map(({ card, status: cardStatus }) => (
               <li key={card.id}>
                 <button
                   type="button"
@@ -130,7 +130,7 @@ export function CardsSection({
                     navigate(editorPaths.card(collectionId, card.id))
                   }
                 >
-                  {`${card.name} · ${cardTypeLabels[card.type]} · ${statusLabels[card.status]}`}
+                  {`${'name' in card ? card.name : card.title} · ${cardTypeLabels[card.type]} · ${statusLabels[cardStatus]}`}
                 </button>
               </li>
             ))}

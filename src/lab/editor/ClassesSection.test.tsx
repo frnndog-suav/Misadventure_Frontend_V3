@@ -25,6 +25,7 @@ import {
   editorCollectionsFixture,
   mageDraftFixture,
 } from '../../mocks/editorFixtures'
+import { strengthBasicFixture } from '../../mocks/catalogFixtures'
 import { handlers } from '../../mocks/handlers'
 import { EditorPage } from './EditorPage'
 import { chooseCollection, waitCollections } from './collectionPickerTesting'
@@ -218,12 +219,7 @@ describe('REQ-32: formulário de classe', () => {
           const url = new URL(request.url)
           seen.push(url.searchParams.get('type') ?? '')
           return HttpResponse.json([
-            {
-              id: 'fixture.strength-basic',
-              type: 'attribute',
-              name: 'Força Básica',
-              status: 'published',
-            },
+            { status: 'published', card: strengthBasicFixture },
           ])
         },
       ),

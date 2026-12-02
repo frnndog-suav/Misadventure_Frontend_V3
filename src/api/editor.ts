@@ -9,7 +9,6 @@ import { z } from 'zod'
 import {
   avatarOptionSchema,
   cardSchema,
-  cardTypeSchema,
   classDefinitionSchema,
   playerClassSchema,
   type AvatarOption,
@@ -18,6 +17,13 @@ import {
   type Rarity,
 } from './catalog'
 import { ApiError, postForm, requestJson } from './http'
+import type {
+  EnemyCategory,
+  EnemyType,
+  EquipmentSlot,
+  ItemCategory,
+  ZoneType,
+} from './vocabulary'
 
 /**
  * Editor de conteúdo (CONTRATO §3 FEAT-31, só dev). O backend grava, valida e
@@ -96,14 +102,6 @@ export const editorCardSchema = z.object({
   card: cardSchema,
 })
 export type EditorCard = z.infer<typeof editorCardSchema>
-
-export const editorCardSummarySchema = z.object({
-  id: z.string(),
-  type: cardTypeSchema,
-  name: z.string(),
-  status: contentStatusSchema,
-})
-export type EditorCardSummary = z.infer<typeof editorCardSummarySchema>
 
 export const dimensionValidationSchema = z.object({
   valid: z.boolean(),
@@ -201,12 +199,35 @@ export class ContentInvalidError extends ApiError {
   }
 }
 
-/** Filtros da lista de cartas; o backend filtra (D-39). */
+/** Filtros da lista de cartas; o backend filtra (D-39, FEAT-36). */
 export interface EditorCardFilters {
   type?: CardType
   status?: ContentStatus
   q?: string
+  rarity?: Rarity
+  hasArt?: boolean
+  zoneType?: ZoneType
+  slot?: EquipmentSlot
+  itemCategory?: ItemCategory
+  enemyType?: EnemyType
+  enemyCategory?: EnemyCategory
+  classRestriction?: PlayerClass
 }
+
+/** Ordem da query (CONTRATO FEAT-36), a mesma de `details.fields`. */
+const filterOrder = [
+  'type',
+  'status',
+  'q',
+  'rarity',
+  'hasArt',
+  'zoneType',
+  'slot',
+  'itemCategory',
+  'enemyType',
+  'enemyCategory',
+  'classRestriction',
+] as const satisfies readonly (keyof EditorCardFilters)[]
 
 /** Todas as consultas do editor ficam sob esta chave (mutações invalidam). */
 export const editorKey = ['editor'] as const
@@ -404,17 +425,18 @@ export function useImportCollection(): UseMutationResult<
 export function useEditorCards(
   collectionId: string,
   filters: EditorCardFilters,
-): UseQueryResult<EditorCardSummary[], Error> {
+): UseQueryResult<EditorCard[], Error> {
   const params = new URLSearchParams()
-  if (filters.type !== undefined) params.set('type', filters.type)
-  if (filters.status !== undefined) params.set('status', filters.status)
-  if (filters.q !== undefined && filters.q !== '') params.set('q', filters.q)
+  for (const key of filterOrder) {
+    const value = filters[key]
+    if (value !== undefined && value !== '') params.set(key, String(value))
+  }
   const query = params.size === 0 ? '' : `?${params.toString()}`
   return useQuery({
     queryKey: [...editorKey, 'cards', collectionId, query],
     queryFn: () =>
       contentRequest(
-        z.array(editorCardSummarySchema),
+        z.array(editorCardSchema),
         'GET',
         `${collectionPath(collectionId)}/cards${query}`,
       ),

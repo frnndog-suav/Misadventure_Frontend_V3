@@ -23,7 +23,7 @@ import {
 import {
   artAssetMissingFixture,
   blueAssetFixture,
-  fixtureCardSummariesFixture,
+  fixtureEditorListFixture,
   redAssetFixture,
   forcaSorteInvalidFixture,
 } from '../../mocks/editorFixtures'
@@ -1406,7 +1406,7 @@ describe('REQ-23: publicar, duplicar e excluir', () => {
     server.use(
       http.get(cardsUrl, () => {
         listCalls += 1
-        return HttpResponse.json(fixtureCardSummariesFixture)
+        return HttpResponse.json(fixtureEditorListFixture)
       }),
     )
     renderEditor()

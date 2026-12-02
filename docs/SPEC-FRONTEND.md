@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.60 · **Data:** 2026-12-02
+> **Versão da spec:** 1.61 · **Data:** 2026-12-02
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1670,7 +1670,7 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 
 - [x] **T-156 — Abas e páginas de edição do editor** (REQ-164). Mover os formulários de hoje para as rotas novas, sem mudar textos nem comportamento; abas do editor; `?colecao=`. Alinha os testes do REQ-19 a REQ-26, REQ-31 a REQ-33 e REQ-156 a REQ-158 que dependem do layout. Independe do backend. Unitários e e2e em `editor`.
 - [x] **T-157 — Barra e divisão da tela de coleções** (REQ-165; D-81). Combobox com busca, botões da barra, ajuda, duas regiões e divisor com limites e `localStorage`. As regiões ainda mostram os conteúdos simples de hoje (lista de cartas e contagens). Independe do backend. Unitários e e2e em `editor`.
-- [ ] **T-158 — Cliente e MSW da FEAT-36** (REQ-166, REQ-169). Depois do contrato `acordado`: a lista do editor passa a `EditorCard[]` e aceita os filtros novos; fixtures com cartas de todos os tipos, com e sem arte. Unitários de `src/api/`.
+- [x] **T-158 — Cliente e MSW da FEAT-36** (REQ-166, REQ-169). Depois do contrato `acordado`: a lista do editor passa a `EditorCard[]` e aceita os filtros novos; fixtures com cartas de todos os tipos, com e sem arte. Unitários de `src/api/`.
 - [ ] **T-159 — Mesa de cartas** (REQ-166; D-81). Cartas renderizadas, grade inicial, arrasto, pan, zoom, teclado e preferências por coleção. Unitários e e2e em `editor`.
 - [ ] **T-160 — Visualizador** (REQ-167). Coleção, carta sob o ponteiro, carta fixada, links de edição, duplo clique e Enter. Unitários e e2e em `editor`.
 - [ ] **T-161 — Ampliar a carta** (REQ-168). Unitários e e2e em `editor`.
@@ -1842,3 +1842,4 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 | 1.58 | 2026-12-02 | Mesa de coleções no editor (FEAT-36, decisão do autor): abas e páginas de edição (REQ-164), barra e divisão (REQ-165), mesa de cartas (REQ-166), visualizador (REQ-167), ampliar a carta (REQ-168), filtros customizáveis (REQ-169); D-81; T-156 a T-164; tela `editor` em 3.5. Contrato a mudar (`/contrato FEAT-36`: lista com carta completa e filtros novos). |
 | 1.60 | 2026-12-02 | T-157 concluída: barra "Ações da coleção" com o combobox "Coleção", divisão mesa/visualizador e divisor com a largura em `localStorage` (REQ-165, D-81); detalhes fixados no próprio REQ. Contrato sem mudança. |
 | 1.59 | 2026-12-02 | T-156 concluída: editor em abas (`?aba=`) e páginas de edição em `/lab/editor/colecoes/…` (REQ-164), com os detalhes fixados no próprio REQ (rota única para carta nova e salva, "Cancelar" volta à aba, avisos pelo estado da navegação). Testes do REQ-19 a REQ-26, REQ-31 a REQ-33, REQ-153 e REQ-156 a REQ-158 alinhados ao layout. Contrato sem mudança. |
+| 1.61 | 2026-12-02 | T-158 concluída: `useEditorCards` devolve `EditorCard[]` e envia os 8 filtros novos da FEAT-36 na ordem do contrato (`hasArt` como `true`/`false`, vazios não vão); `EditorCardSummary` sai do código. MSW: a lista da `fixture` traz `EditorCard[]` de todos os tipos fixos, com a `blade-of-dusk` na arte `<red>` (só na lista; `GET` da carta segue sem arte, para não mudar os cenários da FEAT-35), `zoneQuest` só quando criada no editor; `?rarity=mythic` responde o `400` de filtro desconhecido. Contrato sem mudança. |

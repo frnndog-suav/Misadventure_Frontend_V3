@@ -7,7 +7,6 @@ import type {
   ContentInvalidDetails,
   DimensionValidation,
   EditorCard,
-  EditorCardSummary,
   EditorClass,
   EditorClassSummary,
   EditorCollection,
@@ -227,15 +226,6 @@ export const fixtureEditorCardsFixture: EditorCard[] = fixtureCardsFixture.map(
   (card) => ({ status: 'published', card }),
 )
 
-function summary({ status, card }: EditorCard): EditorCardSummary {
-  return {
-    id: card.id,
-    type: card.type,
-    name: 'name' in card ? card.name : card.title,
-    status,
-  }
-}
-
 export const legacyEventDeckDraftFixture = {
   status: 'draft',
   card: {
@@ -277,22 +267,19 @@ export const legacyEventDeckInvalidFixture = {
   },
 }
 
-/** GET …/fixture/cards sem filtro. */
-export const fixtureCardSummariesFixture: EditorCardSummary[] = [
-  ...fixtureEditorCardsFixture,
-  legacyEventDeckDraftFixture,
-].map(summary)
-
 /** GET …/bosque/cards?status=draft depois de duplicar. */
-export const bosqueCardsDraftFixture: EditorCardSummary[] = [
-  summary(forcaBrutaCopyFixture),
-]
+export const bosqueCardsDraftFixture: EditorCard[] = [forcaBrutaCopyFixture]
 
 /** GET …/bosque/cards?q=bruta (e sem filtro) depois de duplicar. */
-export const bosqueCardsSearchFixture: EditorCardSummary[] = [
-  summary(forcaBrutaRenamedFixture),
-  summary(forcaBrutaCopyFixture),
+export const bosqueCardsSearchFixture: EditorCard[] = [
+  forcaBrutaRenamedFixture,
+  forcaBrutaCopyFixture,
 ]
+
+/** 400 de GET …/cards?rarity=mythic (FEAT-36): um item por filtro inválido. */
+export const unknownFilterValueFixture = contentInvalid([
+  { path: 'rarity', message: 'Valor de filtro desconhecido.' },
+])
 
 /** POST /lab/content/collections/fixture/validate-dimension (FEAT-06). */
 export const fixtureDimensionFixture: DimensionValidation = {
@@ -530,6 +517,19 @@ export const bladeOfDuskArtFixture: EditorCard = (() => {
     },
   }
 })()
+
+/**
+ * GET …/fixture/cards sem filtro (FEAT-36): `EditorCard[]`, com a
+ * `blade-of-dusk` na arte `<red>` e as demais sem arte.
+ */
+export const fixtureEditorListFixture: EditorCard[] = [
+  ...fixtureEditorCardsFixture.map((entry) =>
+    entry.card.id === bladeOfDuskArtFixture.card.id
+      ? bladeOfDuskArtFixture
+      : entry,
+  ),
+  legacyEventDeckDraftFixture,
+]
 
 /** 400 de PUT de carta com `artAssetId: "nope.png"`. */
 export const artAssetMissingFixture = contentInvalid([

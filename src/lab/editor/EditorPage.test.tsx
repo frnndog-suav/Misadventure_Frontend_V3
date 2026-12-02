@@ -20,7 +20,7 @@ import {
   it,
   vi,
 } from 'vitest'
-import { fixtureCardSummariesFixture } from '../../mocks/editorFixtures'
+import { fixtureEditorListFixture } from '../../mocks/editorFixtures'
 import { internalErrorFixture } from '../../mocks/fixtures'
 import { cardTypeLabels } from '../../ui/labels'
 import { handlers } from '../../mocks/handlers'
@@ -536,7 +536,7 @@ describe('REQ-20: cartas da coleção', () => {
     server.use(
       http.get(cardsUrl, ({ request }) => {
         queries.push(new URL(request.url).search)
-        return HttpResponse.json(fixtureCardSummariesFixture)
+        return HttpResponse.json(fixtureEditorListFixture)
       }),
     )
     return queries
@@ -591,9 +591,9 @@ describe('REQ-20: cartas da coleção', () => {
         .getAllByRole('button')
         .map((b) => b.textContent),
     ).toEqual(
-      fixtureCardSummariesFixture.map(
-        (s) =>
-          `${s.name} · ${cardTypeLabels[s.type]} · ${statusLabel[s.status]}`,
+      fixtureEditorListFixture.map(
+        ({ card, status }) =>
+          `${'name' in card ? card.name : card.title} · ${cardTypeLabels[card.type]} · ${statusLabel[status]}`,
       ),
     )
     expect(cardsStatus()).toHaveTextContent('')
@@ -673,7 +673,7 @@ describe('REQ-20: cartas da coleção', () => {
     const list = await within(cards()).findByRole('list', { name: 'Cartas' })
     fireEvent.click(within(list).getAllByRole('button')[0])
     expect(router.state.location.pathname).toBe(
-      `/lab/editor/colecoes/fixture/cartas/${fixtureCardSummariesFixture[0].id}`,
+      `/lab/editor/colecoes/fixture/cartas/${fixtureEditorListFixture[0].card.id}`,
     )
     expect(
       screen.getByRole('link', { name: 'Voltar à coleção' }),
@@ -834,12 +834,12 @@ describe('REQ-164: abas e páginas de edição', () => {
 
   it('REQ-164: "Duplicar" abre a página da cópia', async () => {
     const router = renderEditor(
-      `/lab/editor/colecoes/fixture/cartas/${fixtureCardSummariesFixture[0].id}`,
+      `/lab/editor/colecoes/fixture/cartas/${fixtureEditorListFixture[0].card.id}`,
     )
     fireEvent.click(await screen.findByRole('button', { name: 'Duplicar' }))
     await waitFor(() =>
       expect(router.state.location.pathname).not.toBe(
-        `/lab/editor/colecoes/fixture/cartas/${fixtureCardSummariesFixture[0].id}`,
+        `/lab/editor/colecoes/fixture/cartas/${fixtureEditorListFixture[0].card.id}`,
       ),
     )
     expect(router.state.historyAction).toBe('PUSH')
