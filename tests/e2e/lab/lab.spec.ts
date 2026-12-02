@@ -53,7 +53,7 @@ test('REQ-06: carrega, salva e restaura a configuração (MSW)', async ({
 test('REQ-106: consulta, reordena, salva e restaura prioridades (MSW)', async ({
   page,
 }) => {
-  await page.goto('/lab')
+  await page.goto('/lab?aba=comportamento')
   const group = page.getByRole('group', { name: 'Prioridades dos ajudantes' })
   const items = group.getByRole('listitem')
   const labels = items.getByText(/^(Evitar|Avançar|Fazer|Ganhar)/)
@@ -117,7 +117,7 @@ test('REQ-06: campo vazio desabilita "Salvar"', async ({ page }) => {
 test('REQ-07: a seção "Componentes" mostra o termo e as categorias de teste', async ({
   page,
 }) => {
-  await page.goto('/lab')
+  await page.goto('/lab?aba=componentes')
   const section = page.getByRole('region', { name: 'Componentes' })
   await expect(section.getByText('Força')).toBeVisible()
   await expect(section.getByText('Sorte')).toBeVisible()
@@ -133,7 +133,7 @@ test('REQ-07: a seção "Componentes" mostra o termo e as categorias de teste', 
 test('REQ-08: o Catálogo filtra por tipo e mostra a carta escolhida (MSW)', async ({
   page,
 }) => {
-  await page.goto('/lab')
+  await page.goto('/lab?aba=catalogo')
   const section = page.getByRole('region', { name: 'Catálogo' })
   await expect(
     section.getByRole('radio', { name: 'Coleção de Teste' }),
@@ -156,7 +156,7 @@ test('REQ-155: o Catálogo mostra a arte da carta pela imageUrl (MSW)', async ({
   await withImages(page, {
     ids: { 'fixture.whispering-grove': testImageUrl },
   })
-  await page.goto('/lab')
+  await page.goto('/lab?aba=catalogo')
   const section = page.getByRole('region', { name: 'Catálogo' })
   await section.getByRole('radio', { name: 'Zona (4)' }).check()
   await section
@@ -174,7 +174,7 @@ test('REQ-27: a configuração mostra os campos da FEAT-06 (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab')
-  const region = page.getByRole('region', { name: 'Configuração' })
+  const region = page.getByRole('tabpanel', { name: 'Valores do jogo' })
   await expect(
     region.getByRole('spinbutton', { name: 'Tamanho mínimo da build' }),
   ).toBeVisible()
@@ -186,7 +186,7 @@ test('REQ-27: a configuração mostra os campos da FEAT-06 (MSW)', async ({
 test('REQ-28: o filtro "Dimensão" mostra a Carta de Dimensão (MSW)', async ({
   page,
 }) => {
-  await page.goto('/lab')
+  await page.goto('/lab?aba=catalogo')
   const section = page.getByRole('region', { name: 'Catálogo' })
   await section.getByRole('radio', { name: 'Dimensão (1)' }).check()
   const list = section.getByRole('list', { name: 'Cartas' })
@@ -215,7 +215,7 @@ test('REQ-47: os 3 campos do cofre com padrão e limites (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab')
-  const region = page.getByRole('region', { name: 'Configuração' })
+  const region = page.getByRole('tabpanel', { name: 'Valores do jogo' })
   await expect(
     region.getByRole('spinbutton', { name: 'Capacidade do cofre' }),
   ).toHaveValue('30')
@@ -232,7 +232,7 @@ test('REQ-47: os 3 campos do cofre com padrão e limites (MSW)', async ({
 test('REQ-48: ferramenta, "Coletada com" e "Decks de recompensas" no catálogo (MSW)', async ({
   page,
 }) => {
-  await page.goto('/lab')
+  await page.goto('/lab?aba=catalogo')
   const section = page.getByRole('region', { name: 'Catálogo' })
   const list = section.getByRole('list', { name: 'Cartas' })
 
@@ -268,7 +268,7 @@ test('REQ-48: ferramenta, "Coletada com" e "Decks de recompensas" no catálogo (
 test('REQ-53: mostra a marca e o texto recebido no catálogo (MSW)', async ({
   page,
 }) => {
-  await page.goto('/lab')
+  await page.goto('/lab?aba=catalogo')
   const catalog = page.getByRole('region', { name: 'Catálogo' })
   await catalog.getByRole('radio', { name: 'Item (12)' }).check()
   await catalog.getByRole('button', { name: 'Tônico de Força · Item' }).click()
@@ -281,7 +281,7 @@ test('REQ-53: mostra a marca e o texto recebido no catálogo (MSW)', async ({
 })
 
 test('REQ-46: doa carta e ouro na seção "Doação" (MSW)', async ({ page }) => {
-  await page.goto('/lab')
+  await page.goto('/lab?aba=doacao')
   const section = page.getByRole('region', { name: 'Doação' })
   const status = section.getByRole('status')
   const grant = section.getByRole('button', { name: 'Doar' })
@@ -317,7 +317,7 @@ test('REQ-71: a configuração mostra as chaves do mercado com padrão e limites
   page,
 }) => {
   await page.goto('/lab')
-  const region = page.getByRole('region', { name: 'Configuração' })
+  const region = page.getByRole('tabpanel', { name: 'Valores do jogo' })
   const boosterPrice = region.getByRole('spinbutton', {
     name: 'Preço do booster',
   })
@@ -336,7 +336,7 @@ test('REQ-71: a configuração mostra as chaves do mercado com padrão e limites
 test('REQ-72: o Catálogo mostra o preço da carta e o mercado da zona (MSW)', async ({
   page,
 }) => {
-  await page.goto('/lab')
+  await page.goto('/lab?aba=catalogo')
   const section = page.getByRole('region', { name: 'Catálogo' })
   const list = section.getByRole('list', { name: 'Cartas' })
   await list.getByRole('button', { name: 'Flechas · Item' }).click()
@@ -354,7 +354,7 @@ test('REQ-77: a configuração mostra as chaves do ferreiro com padrão e limite
   page,
 }) => {
   await page.goto('/lab')
-  const region = page.getByRole('region', { name: 'Configuração' })
+  const region = page.getByRole('tabpanel', { name: 'Valores do jogo' })
   const breakFrom = region.getByRole('spinbutton', {
     name: 'Refino quebra a partir do nível',
   })
@@ -375,7 +375,7 @@ test('REQ-77: a configuração mostra as chaves do ferreiro com padrão e limite
 test('REQ-78: o Catálogo mostra Refino, Encantamento, Receita e Ferreiro (MSW)', async ({
   page,
 }) => {
-  await page.goto('/lab')
+  await page.goto('/lab?aba=catalogo')
   const section = page.getByRole('region', { name: 'Catálogo' })
   const list = section.getByRole('list', { name: 'Cartas' })
 
@@ -415,7 +415,7 @@ test('REQ-82: a configuração mostra as chaves da montaria e a doação lista a
   page,
 }) => {
   await page.goto('/lab')
-  const region = page.getByRole('region', { name: 'Configuração' })
+  const region = page.getByRole('tabpanel', { name: 'Valores do jogo' })
   const slots = region.getByRole('spinbutton', {
     name: 'Slots do inventário extra da montaria',
   })
@@ -427,6 +427,7 @@ test('REQ-82: a configuração mostra as chaves da montaria e a doação lista a
     region.getByRole('spinbutton', { name: 'Montaria lendária: preço base' }),
   ).toHaveAccessibleDescription('Padrão: 1100 · Mín. 0 · Máx. 1000000')
 
+  await page.getByRole('tab', { name: 'Doação' }).click()
   const section = page.getByRole('region', { name: 'Doação' })
   await section.getByRole('radio', { name: 'Os Teimosos (Lia)' }).check()
   const card = section.getByRole('combobox', { name: 'Carta' })
@@ -441,7 +442,7 @@ test('REQ-82: a configuração mostra as chaves da montaria e a doação lista a
 test('REQ-83: o Catálogo mostra a carta de montaria e o Estábulo da zona (MSW)', async ({
   page,
 }) => {
-  await page.goto('/lab')
+  await page.goto('/lab?aba=catalogo')
   const section = page.getByRole('region', { name: 'Catálogo' })
   await section.getByRole('radio', { name: 'Montaria (2)' }).check()
   const list = section.getByRole('list', { name: 'Cartas' })
@@ -472,6 +473,7 @@ test('REQ-90 e REQ-91: valores, doação e catálogo da conclusão', async ({
   await expect(
     page.getByLabel('Pico de concluir a dimensão', { exact: true }),
   ).toHaveValue('25')
+  await page.getByRole('tab', { name: 'Catálogo' }).click()
   const catalog = page.getByRole('region', { name: 'Catálogo' })
   await catalog
     .getByRole('button', { name: 'Dimensão de Teste · Dimensão', exact: true })
@@ -487,6 +489,7 @@ test('REQ-90 e REQ-91: valores, doação e catálogo da conclusão', async ({
   await expect(
     catalog.getByText('Item de conclusão', { exact: true }),
   ).toBeVisible()
+  await page.getByRole('tab', { name: 'Doação' }).click()
   const grant = page.getByRole('region', { name: 'Doação' })
   await grant.getByRole('radio', { name: 'Os Teimosos (Lia)' }).check()
   await grant
@@ -503,7 +506,7 @@ test('REQ-90 e REQ-91: valores, doação e catálogo da conclusão', async ({
 test('REQ-125 a REQ-127: chaves da simulação, simulação e erro na seção "Métricas da IA" (MSW)', async ({
   page,
 }) => {
-  await page.goto('/lab')
+  await page.goto('/lab?aba=ia')
   await expect(
     page.getByRole('spinbutton', {
       name: 'Simulação da IA: máximo de execuções',
@@ -539,7 +542,7 @@ for (const viewport of [
     page,
   }) => {
     await page.setViewportSize(viewport)
-    await page.goto('/lab')
+    await page.goto('/lab?aba=ia')
     const section = page.getByRole('region', { name: 'Métricas da IA' })
     await expect(
       section.locator('option', { hasText: 'Dimensão de Teste' }),
@@ -596,7 +599,7 @@ test('REQ-137: modal cobre a tela inteira, popover fica junto da âncora e toolt
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
-  await page.goto('/lab')
+  await page.goto('/lab?aba=componentes')
   const section = page.getByRole('region', { name: 'Componentes' })
 
   const openModal = section.getByRole('button', {
@@ -634,4 +637,48 @@ test('REQ-137: modal cobre a tela inteira, popover fica junto da âncora e toolt
   await tip.focus()
   await expect(page.getByRole('tooltip')).toHaveText('Texto curto do tooltip.')
   await expect(tip).toHaveAccessibleDescription('Texto curto do tooltip.')
+})
+
+test('REQ-161: abas pela URL, por clique e pelo teclado', async ({ page }) => {
+  await page.goto('/lab?aba=ia')
+  await expect(page.getByRole('tab', { name: 'IA' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  await expect(
+    page.getByRole('region', { name: 'Métricas da IA' }),
+  ).toBeVisible()
+  await page.getByRole('tab', { name: 'Doação' }).click()
+  await expect(page).toHaveURL(/\?aba=doacao$/)
+  await expect(page.getByRole('region', { name: 'Doação' })).toBeVisible()
+  await page.keyboard.press('Home')
+  await expect(page.getByRole('tab', { name: 'Valores do jogo' })).toBeFocused()
+  await expect(page).toHaveURL(/\?aba=valores$/)
+  await page.keyboard.press('ArrowRight')
+  await expect(
+    page.getByRole('group', { name: 'Deck de reserva' }),
+  ).toBeVisible()
+})
+
+test('REQ-161 e REQ-163: marcador de alteração e barra fixa no rodapé', async ({
+  page,
+}) => {
+  await page.goto('/lab')
+  const bar = page.getByRole('region', { name: 'Configuração' })
+  await page
+    .getByRole('spinbutton', { name: 'Pontos de ação por vez' })
+    .fill('4')
+  await expect(
+    page.getByRole('tab', { name: 'Valores do jogo, com alterações' }),
+  ).toBeVisible()
+  await expect(bar.getByRole('button', { name: 'Salvar' })).toBeInViewport()
+  const box = await bar.boundingBox()
+  const height = page.viewportSize()!.height
+  expect(Math.round(box!.y + box!.height)).toBeGreaterThanOrEqual(height - 1)
+  await page.getByRole('tab', { name: 'Catálogo' }).click()
+  await expect(bar).toHaveCount(0)
+  await page.getByRole('tab', { name: /^Valores do jogo/ }).click()
+  await expect(
+    page.getByRole('spinbutton', { name: 'Pontos de ação por vez' }),
+  ).toHaveValue('4')
 })

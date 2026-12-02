@@ -233,3 +233,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 194 | T-152 | [Validar a FEAT-35 com API real](194-t-152-validar-feat-35.md) | concluída |
 | 195 | — | [Arte padrão "?" para carta sem imagem (FEAT-35)](195-arte-padrao-carta.md) | concluída |
 | 196 | T-153 | [Atalho para o laboratório na tela inicial](196-t-153-atalho-laboratorio.md) | concluída |
+| 197 | T-154 | [Abas e barra fixa do laboratório](197-t-154-abas-barra-laboratorio.md) | concluída |

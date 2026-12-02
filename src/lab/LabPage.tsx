@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../api/http'
 import {
   LabConfigInvalidError,
@@ -281,6 +281,7 @@ function ReserveFields({
                   </label>
                   <input
                     id={id}
+                    form={configFormId}
                     type={key === 'cardId' ? 'text' : 'number'}
                     value={entry[key]}
                     onChange={(e) => update({ [key]: e.target.value })}
@@ -359,7 +360,15 @@ function isFieldKey(field: string | null): field is NumericKey {
   return field !== null && Object.hasOwn(fieldLabels, field)
 }
 
-function ConfigForm({ config }: { config: LabConfig }) {
+function ConfigForm({
+  config,
+  tab,
+  onSelect,
+}: {
+  config: LabConfig
+  tab: TabId
+  onSelect: (tab: TabId) => void
+}) {
   const update = useUpdateLabConfig()
   const reset = useResetLabConfig()
   /** Só o que o jogador digitou e ainda não foi salvo. */
@@ -474,6 +483,7 @@ function ConfigForm({ config }: { config: LabConfig }) {
         <label htmlFor={inputId}>{fieldLabels[key]}</label>
         <input
           id={inputId}
+          form={configFormId}
           type="number"
           value={shown(key)}
           min={min}
@@ -496,159 +506,330 @@ function ConfigForm({ config }: { config: LabConfig }) {
     )
   }
 
+  const valueKeys = fieldKeys.filter((key) => !aiSimulationKeys.includes(key))
+  const isEdited = (key: NumericKey) =>
+    edits[key] !== undefined && edits[key] !== String(config.values[key])
+  const behaviorPaths = [
+    'reserveDeck',
+    'enemyAbilityPriorities',
+    'aiPlayerPriorities',
+  ]
+  const mark = (dirty: boolean, error: boolean): TabMark | undefined =>
+    error ? 'error' : dirty ? 'dirty' : undefined
+  const marks: TabMarks = {
+    valores: mark(
+      valueKeys.some(isEdited),
+      valueKeys.some((key) => fieldErrors[key]),
+    ),
+    comportamento: mark(
+      behaviorPaths.some((key) => key in patch),
+      backendErrors.some(({ field }) =>
+        behaviorPaths.some((key) => field?.startsWith(key)),
+      ),
+    ),
+    ia: mark(
+      aiSimulationKeys.some(isEdited),
+      aiSimulationKeys.some((key) => fieldErrors[key]),
+    ),
+  }
+
   return (
-    <>
-      <p role="status">{status}</p>
-      <form
-        className="lab-config"
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (!canSave || pending) return
-          setLastAction('save')
-          update.mutate(patch, { onSuccess: clearEdits })
-        }}
-      >
-        {fieldKeys
-          .filter((key) => !aiSimulationKeys.includes(key))
-          .map(renderField)}
-        {config.limits.reserveDeck && (
-          <ReserveFields
-            entries={
-              reserveEdits ?? config.values.reserveDeck.map(reserveDraft)
-            }
-            limits={config.limits.reserveDeck}
-            errors={backendErrors}
-            onChange={setReserveEdits}
-          />
-        )}
-        {priorities && priorityDefaults && (
-          <fieldset>
-            <legend>Prioridades de habilidades dos inimigos</legend>
-            <p id="lab-priority-options">
-              Separe por vírgula, em ordem: selfBuff, continuous,
-              selfBuffOrContinuous, supportWoundedAlly, highestPower.
-            </p>
-            {enemyBehaviorSchema.options.map((behavior) => {
-              const id = `lab-priority-${behavior}`
-              const path = `enemyAbilityPriorities.${behavior}`
-              const invalid = backendErrors.some(
-                ({ field }) =>
-                  field === 'enemyAbilityPriorities' ||
-                  field === path ||
-                  field?.startsWith(path + '.'),
-              )
-              return (
-                <div className="lab-field" key={behavior}>
-                  <label htmlFor={id}>{behaviorLabels[behavior]}</label>
-                  <input
-                    id={id}
-                    value={
-                      priorityEdits[behavior] ?? priorities[behavior].join(', ')
-                    }
-                    onChange={(e) =>
-                      setPriorityEdits({
-                        ...priorityEdits,
-                        [behavior]: e.target.value,
-                      })
-                    }
-                    aria-invalid={invalid || undefined}
-                    aria-describedby={`lab-priority-options ${id}-hint${invalid ? ' ' + id + '-error' : ''}`}
-                  />
-                  <span id={id + '-hint'} className="lab-hint">
-                    Padrão: {priorityDefaults[behavior].join(', ')}
-                  </span>
-                  {invalid && update.error && (
-                    <span id={id + '-error'} className="lab-error">
-                      {errorText(update.error)}
-                    </span>
-                  )}
-                </div>
-              )
-            })}
-          </fieldset>
-        )}
-        <fieldset
-          disabled={pending}
-          aria-describedby={
-            invalidAiPriorities
-              ? 'lab-ai-priorities-hint lab-ai-priorities-error'
-              : 'lab-ai-priorities-hint'
-          }
-        >
-          <legend>Prioridades dos ajudantes</legend>
-          <p id="lab-ai-priorities-hint" className="lab-hint">
-            A primeira prioridade tem precedência. A ordem salva vale para
-            campanhas novas.
-          </p>
-          <ol>
-            {aiPriorities.map((priority, index) => (
-              <li key={priority}>
-                <span>{aiPriorityLabels[priority]}</span>
-                <div>
-                  <button
-                    type="button"
-                    aria-label={`Subir: ${aiPriorityLabels[priority]}`}
-                    disabled={index === 0}
-                    onClick={() => moveAiPriority(index, index - 1)}
-                  >
-                    Subir
-                  </button>{' '}
-                  <button
-                    type="button"
-                    aria-label={`Descer: ${aiPriorityLabels[priority]}`}
-                    disabled={index === aiPriorities.length - 1}
-                    onClick={() => moveAiPriority(index, index + 1)}
-                  >
-                    Descer
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ol>
-          {invalidAiPriorities && (
-            <p id="lab-ai-priorities-error" className="lab-error">
-              A ordem deve incluir cada uma das cinco prioridades uma vez.
-            </p>
-          )}
-        </fieldset>
-        {aiSimulationKeys.map(renderField)}
-        <div className="lab-actions">
-          <button type="submit" disabled={!canSave || pending}>
-            Salvar
-          </button>
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => {
-              setLastAction('reset')
-              reset.mutate(undefined, { onSuccess: clearEdits })
+    <LabLayout
+      tab={tab}
+      onSelect={onSelect}
+      marks={marks}
+      valores={<div className="lab-config">{valueKeys.map(renderField)}</div>}
+      ia={<div className="lab-config">{aiSimulationKeys.map(renderField)}</div>}
+      bar={
+        <>
+          <p role="status">{status}</p>
+          <form
+            id={configFormId}
+            className="lab-actions"
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!canSave || pending) return
+              setLastAction('save')
+              update.mutate(patch, { onSuccess: clearEdits })
             }}
           >
-            Restaurar padrões
-          </button>
+            <button type="submit" disabled={!canSave || pending}>
+              Salvar
+            </button>
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => {
+                setLastAction('reset')
+                reset.mutate(undefined, { onSuccess: clearEdits })
+              }}
+            >
+              Restaurar padrões
+            </button>
+          </form>
+        </>
+      }
+      comportamento={
+        <div className="lab-config">
+          {config.limits.reserveDeck && (
+            <ReserveFields
+              entries={
+                reserveEdits ?? config.values.reserveDeck.map(reserveDraft)
+              }
+              limits={config.limits.reserveDeck}
+              errors={backendErrors}
+              onChange={setReserveEdits}
+            />
+          )}
+          {priorities && priorityDefaults && (
+            <fieldset>
+              <legend>Prioridades de habilidades dos inimigos</legend>
+              <p id="lab-priority-options">
+                Separe por vírgula, em ordem: selfBuff, continuous,
+                selfBuffOrContinuous, supportWoundedAlly, highestPower.
+              </p>
+              {enemyBehaviorSchema.options.map((behavior) => {
+                const id = `lab-priority-${behavior}`
+                const path = `enemyAbilityPriorities.${behavior}`
+                const invalid = backendErrors.some(
+                  ({ field }) =>
+                    field === 'enemyAbilityPriorities' ||
+                    field === path ||
+                    field?.startsWith(path + '.'),
+                )
+                return (
+                  <div className="lab-field" key={behavior}>
+                    <label htmlFor={id}>{behaviorLabels[behavior]}</label>
+                    <input
+                      id={id}
+                      form={configFormId}
+                      value={
+                        priorityEdits[behavior] ??
+                        priorities[behavior].join(', ')
+                      }
+                      onChange={(e) =>
+                        setPriorityEdits({
+                          ...priorityEdits,
+                          [behavior]: e.target.value,
+                        })
+                      }
+                      aria-invalid={invalid || undefined}
+                      aria-describedby={`lab-priority-options ${id}-hint${invalid ? ' ' + id + '-error' : ''}`}
+                    />
+                    <span id={id + '-hint'} className="lab-hint">
+                      Padrão: {priorityDefaults[behavior].join(', ')}
+                    </span>
+                    {invalid && update.error && (
+                      <span id={id + '-error'} className="lab-error">
+                        {errorText(update.error)}
+                      </span>
+                    )}
+                  </div>
+                )
+              })}
+            </fieldset>
+          )}
+          <fieldset
+            disabled={pending}
+            aria-describedby={
+              invalidAiPriorities
+                ? 'lab-ai-priorities-hint lab-ai-priorities-error'
+                : 'lab-ai-priorities-hint'
+            }
+          >
+            <legend>Prioridades dos ajudantes</legend>
+            <p id="lab-ai-priorities-hint" className="lab-hint">
+              A primeira prioridade tem precedência. A ordem salva vale para
+              campanhas novas.
+            </p>
+            <ol>
+              {aiPriorities.map((priority, index) => (
+                <li key={priority}>
+                  <span>{aiPriorityLabels[priority]}</span>
+                  <div>
+                    <button
+                      type="button"
+                      aria-label={`Subir: ${aiPriorityLabels[priority]}`}
+                      disabled={index === 0}
+                      onClick={() => moveAiPriority(index, index - 1)}
+                    >
+                      Subir
+                    </button>{' '}
+                    <button
+                      type="button"
+                      aria-label={`Descer: ${aiPriorityLabels[priority]}`}
+                      disabled={index === aiPriorities.length - 1}
+                      onClick={() => moveAiPriority(index, index + 1)}
+                    >
+                      Descer
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {invalidAiPriorities && (
+              <p id="lab-ai-priorities-error" className="lab-error">
+                A ordem deve incluir cada uma das cinco prioridades uma vez.
+              </p>
+            )}
+          </fieldset>
         </div>
-      </form>
+      }
+    />
+  )
+}
+
+const tabs = [
+  ['valores', 'Valores do jogo'],
+  ['comportamento', 'Comportamento'],
+  ['ia', 'IA'],
+  ['catalogo', 'Catálogo'],
+  ['doacao', 'Doação'],
+  ['componentes', 'Componentes'],
+] as const
+type TabId = (typeof tabs)[number][0]
+type ConfigTab = 'valores' | 'comportamento' | 'ia'
+type TabMark = 'dirty' | 'error'
+type TabMarks = Partial<Record<ConfigTab, TabMark>>
+const configTabs: readonly TabId[] = ['valores', 'comportamento', 'ia']
+/** Campos e botões ligados ao formulário da barra pelo atributo `form` (D-80). */
+const configFormId = 'lab-config-form'
+
+type LayoutProps = {
+  tab: TabId
+  onSelect: (tab: TabId) => void
+  marks: TabMarks
+  valores: ReactNode
+  comportamento: ReactNode
+  ia: ReactNode
+  bar: ReactNode
+}
+
+/** Abas do laboratório (REQ-161) e barra fixa da configuração (REQ-163). */
+function LabLayout({ tab, onSelect, marks, bar, ...config }: LayoutProps) {
+  const refs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({})
+  function onKeyDown(e: KeyboardEvent, index: number) {
+    const target =
+      e.key === 'ArrowRight'
+        ? (index + 1) % tabs.length
+        : e.key === 'ArrowLeft'
+          ? (index - 1 + tabs.length) % tabs.length
+          : e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? tabs.length - 1
+              : null
+    if (target === null) return
+    e.preventDefault()
+    const id = tabs[target]![0]
+    onSelect(id)
+    refs.current[id]?.focus()
+  }
+  function panel(id: TabId, content: ReactNode) {
+    return (
+      <div
+        key={id}
+        role="tabpanel"
+        id={`lab-panel-${id}`}
+        aria-labelledby={`lab-tab-${id}`}
+        hidden={tab !== id}
+      >
+        {content}
+      </div>
+    )
+  }
+  return (
+    <>
+      <div
+        role="tablist"
+        aria-label="Seções do laboratório"
+        className="lab-tabs"
+      >
+        {tabs.map(([id, label], index) => {
+          const mark = marks[id as ConfigTab]
+          return (
+            <button
+              key={id}
+              ref={(el) => {
+                refs.current[id] = el
+              }}
+              type="button"
+              role="tab"
+              id={`lab-tab-${id}`}
+              aria-selected={tab === id}
+              aria-controls={`lab-panel-${id}`}
+              aria-label={
+                label +
+                (mark === 'error'
+                  ? ', com erros'
+                  : mark === 'dirty'
+                    ? ', com alterações'
+                    : '')
+              }
+              tabIndex={tab === id ? 0 : -1}
+              onClick={() => onSelect(id)}
+              onKeyDown={(e) => onKeyDown(e, index)}
+            >
+              {label}
+              {mark && (
+                <span aria-hidden="true" className="lab-tab-mark">
+                  {mark === 'error' ? '!' : '•'}
+                </span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+      {/* Os painéis de configuração ficam montados para guardar as edições (D-80). */}
+      {panel('valores', config.valores)}
+      {panel('comportamento', config.comportamento)}
+      {panel(
+        'ia',
+        <>
+          {config.ia}
+          <AiSimulationSection />
+        </>,
+      )}
+      {tab === 'catalogo' && panel('catalogo', <CatalogSection />)}
+      {tab === 'doacao' && panel('doacao', <GrantSection />)}
+      {tab === 'componentes' && panel('componentes', <ComponentsSection />)}
+      {configTabs.includes(tab) && (
+        <section aria-label="Configuração" className="lab-bar">
+          {bar}
+        </section>
+      )}
     </>
   )
 }
 
-/** Configuração ajustável do jogo (REQ-06). */
-function LabConfigSection() {
+/** Configuração ajustável do jogo (REQ-06), distribuída nas abas (REQ-161). */
+function LabConfig({
+  tab,
+  onSelect,
+}: {
+  tab: TabId
+  onSelect: (tab: TabId) => void
+}) {
   const config = useLabConfig()
+  if (config.isSuccess)
+    return <ConfigForm config={config.data} tab={tab} onSelect={onSelect} />
   return (
-    <section aria-labelledby="lab-config-title">
-      <h2 id="lab-config-title">Configuração</h2>
-      {config.isSuccess ? (
-        <ConfigForm config={config.data} />
-      ) : (
+    <LabLayout
+      tab={tab}
+      onSelect={onSelect}
+      marks={{}}
+      valores={null}
+      comportamento={null}
+      ia={null}
+      bar={
         <p role="status">
           {config.isPending
             ? 'Carregando configuração…'
             : errorText(config.error)}
         </p>
-      )}
-    </section>
+      }
+    />
   )
 }
 
@@ -713,17 +894,19 @@ function OverlaysShowcase() {
 
 /** Tela do laboratório (REQ-05). Só existe no build de dev (D-07). */
 export default function LabPage() {
+  const [params, setParams] = useSearchParams()
+  const requested = params.get('aba')
+  const tab = tabs.find(([id]) => id === requested)?.[0] ?? 'valores'
   return (
     <main>
       <h1>Laboratório</h1>
       <nav aria-label="Ferramentas">
         <Link to="/lab/editor">Editor de conteúdo</Link>
       </nav>
-      <LabConfigSection />
-      <ComponentsSection />
-      <CatalogSection />
-      <GrantSection />
-      <AiSimulationSection />
+      <LabConfig
+        tab={tab}
+        onSelect={(id) => setParams({ aba: id }, { replace: true })}
+      />
     </main>
   )
 }
