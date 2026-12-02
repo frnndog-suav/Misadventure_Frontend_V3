@@ -214,7 +214,7 @@ export const fieldHelp: Record<NumericKey, string> = {
   actionPointsPerTurn:
     'Pontos de ação que cada jogador recebe por vez. Define quantas ações de zona cabem numa vez.',
   initialPeak:
-    'Pico com que o personagem começa. Vida máxima, acerto e dano dependem dele.',
+    'Pico com que o personagem começa. A vida máxima e os modificadores crescem com ele.',
   initialVigor:
     'Vigor com que o personagem começa. É a energia gasta em habilidades e na fuga.',
   baseHealth:
@@ -242,32 +242,32 @@ export const fieldHelp: Record<NumericKey, string> = {
   minDeckSize:
     'Menor número de cartas para uma build ser válida. Bloqueia o deck abaixo disso.',
   lockOneEssential:
-    'Cartas do deck travadas para a classe quando ela tem 1 atributo essencial. Pesa na montagem da build.',
+    'Mínimo de cartas do atributo essencial na build para habilitar uma classe de 1 atributo essencial.',
   lockTwoEssentials:
-    'Cartas do deck travadas para a classe quando ela tem 2 atributos essenciais. Pesa na montagem da build.',
+    'Mínimo de cartas de cada atributo essencial na build para habilitar uma classe de 2 atributos essenciais.',
   maxCopiesPerCard:
-    'Quantas cópias da mesma carta o deck aceita. Vale para todas as builds e para o cofre.',
+    'Cópias máximas da mesma carta sinérgica ou aprimorada numa build.',
   lockSpecializationAdditional:
-    'Cartas travadas por um atributo adicional da especialização. Pesa ao montar o deck da especialização.',
+    'Mínimo de cartas de cada atributo adicional para habilitar a especialização.',
   lockSpecializationReinforcement:
-    'Cartas travadas por reforço de um atributo essencial na especialização. Pesa ao montar o deck da especialização.',
+    'Cartas a mais de cada atributo de reforço, somadas à trava da classe, para habilitar a especialização.',
   // README 19.1, 7.3, 16.1, 17.4, 19.2, 15
   maxCombatCycles:
     'Limite de ciclos de um combate. Ao chegar nele, o combate termina sem esperar a vitória.',
   combatEscapeThreshold:
-    'Valor mínimo no D20 para fugir de um combate. Quanto maior, mais difícil a fuga.',
+    'O D20 da fuga de combate precisa passar deste valor. Quanto maior, mais difícil fugir.',
   combatEscapePeakLoss:
     'Pico perdido ao fugir de um combate com sucesso. Pesa na progressão de quem foge.',
   exhaustionPenaltyPercent:
-    'Penalidade aplicada a quem está em Exaustão. Reduz o desempenho enquanto o Vigor estiver esgotado.',
+    'Redução em todos os modificadores de quem está Exausto (Vigor 0).',
   projectileAccuracyBonusPercent:
-    'Bônus de Precisão dos projéteis. Pesa nas habilidades e armas à distância.',
+    'Bônus de Precisão das habilidades de forma Projétil.',
   areaDamagePercent:
     'Parte do dano que habilidades de área aplicam a cada alvo. Pesa em combates com vários inimigos ou jogadores.',
   shieldProjectileDamagePercent:
     'Parte do dano de projétil que passa contra um escudo. Pesa em quem se defende com escudo.',
   channelInterruptDamagePercent:
-    'Dano necessário para interromper uma habilidade canalizada. Pesa no risco de canalizar em combate.',
+    'Dano num único golpe, em parte da vida ao começar a canalização, que interrompe uma habilidade Canalizada.',
   elementAdvantageBonusPercent:
     'Bônus de dano quando o elemento do atacante tem vantagem sobre o do alvo.',
   elementDisadvantagePenaltyPercent:
@@ -339,7 +339,7 @@ export const fieldHelp: Record<NumericKey, string> = {
   singlesShowcaseSlots:
     'Cartas expostas ao mesmo tempo na vitrine de singles do mercado.',
   singlesDecayMax:
-    'Maior resultado do D20 sorteado para tirar cartas da vitrine no fim da rodada.',
+    'No fim da rodada, cada slot da vitrine rola um D20; com resultado até este valor, a carta sai.',
   singlesPoolSize: 'Cartas no pool de onde a vitrine de singles é reposta.',
   marketFactorMinPercent:
     'Menor fator de preço do mercado, em %. Não pode passar do máximo.',
@@ -356,7 +356,7 @@ export const fieldHelp: Record<NumericKey, string> = {
   singlesPriceEpic: 'Preço base de um single Épico, antes do mercado.',
   singlesPriceLegendary: 'Preço base de um single Lendário, antes do mercado.',
   scarcityStepPercent:
-    'Alta no preço de um single a cada cópia vendida. Pesa em comprar várias da mesma carta.',
+    'Alta no preço de um single a cada cópia vendida (comprada ou decaída). Pesa em comprar várias da mesma carta.',
   treasureValueCommon: 'Ouro pago ao vender um tesouro Comum.',
   treasureValueUncommon: 'Ouro pago ao vender um tesouro Incomum.',
   treasureValueRare: 'Ouro pago ao vender um tesouro Raro.',

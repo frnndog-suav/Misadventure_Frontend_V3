@@ -12,7 +12,7 @@ Na aba "Valores do jogo", organizar os campos em 11 grupos com título, acrescen
 - O "?" fica fora do `<label>` (o `labels[0].textContent` e o nome do campo não mudam) e, nos quadros, depois da `legend` (o nome do `group` não muda).
 - Testes de ordem do REQ-27, 39, 43, 47 e 71 passam a conferir a ordem dos grupos (a D-80 já previa).
 - O prazo de teste do `LabPage.test.tsx` sobe de 15 s para 40 s: os botões dobram os nós da página e o REQ-56 passou de 6,5 s para 17 s no jsdom. Só o prazo muda.
-- Textos de ajuda redigidos a partir do README (Apêndice A e seções 3.4, 4 a 8, 12, 15 a 21, 24 a 26, II.7); **pendentes de revisão do autor**.
+- Textos de ajuda redigidos a partir do README (Apêndice A e seções 3.4, 4 a 8, 12, 15 a 21, 24 a 26, II.7); revisados e aprovados pelo autor em 2026-12-02 (ver "Revisão dos textos").
 
 ## Arquivos
 `src/lab/configHelp.ts`, `src/lab/configHelp.test.ts`, `src/lab/LabPage.tsx`, `src/lab/LabPage.css`, `src/lab/LabPage.test.tsx`, `tests/e2e/lab/lab.spec.ts`, `docs/SPEC-FRONTEND.md`.
@@ -22,8 +22,11 @@ Na aba "Valores do jogo", organizar os campos em 11 grupos com título, acrescen
 - e2e `lab` com `VITE_USE_MOCKS=true`: 29 passaram.
 
 ## Pendências
-- Revisão do autor dos textos de `fieldHelp`/`behaviorHelp`.
-- Acabamento visual dos grupos e do "?" (`/visual`, `ux-designer`, `/revisar-visual`): nesta etapa só há CSS de layout com tokens.
+- Nenhuma. (Revisão dos textos e acabamento visual concluídos.)
 
 ## Commit sugerido
 `feat/lab value groups search and help`
+
+## Revisão dos textos (2026-12-02)
+Conferidos contra o README (Apêndice A, 7.4, 8.2, 15, 17.4, 19.6, 24 a 26) e aprovados pelo autor. Trocados 12 textos: `initialPeak` (Pico fortalece vida máxima e modificadores), as quatro travas (mínimo que habilita a classe/especialização), `maxCopiesPerCard` (só sinérgicas/aprimoradas), `combatEscapeThreshold` ("passar deste valor"), `exhaustionPenaltyPercent`, `projectileAccuracyBonusPercent` (forma Projétil), `channelInterruptDamagePercent` (golpe único, vida ao começar), `singlesDecayMax`, `scarcityStepPercent` (comprada ou decaída). Mantidos: "campanhas novas" em `aiPlayerPriorities` (CONTRATO, LabConfig) e "resultado mínimo" no ferreiro (README 25: "X ou mais").
+Verificação: `vitest related` (66 passaram), typecheck, ESLint, client-guard, e2e `lab` com MSW (47 passaram).
