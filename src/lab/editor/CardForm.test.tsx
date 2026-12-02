@@ -30,6 +30,7 @@ import {
 import { handlers } from '../../mocks/handlers'
 import { circulationDimension } from '../../mocks/collectionCirculationFixtures'
 import { EditorPage } from './EditorPage'
+import { chooseCollection } from './collectionPickerTesting'
 
 const server = setupServer(...handlers)
 
@@ -83,9 +84,7 @@ function type(label: string, value: string): void {
 }
 
 async function chooseFixture(): Promise<void> {
-  fireEvent.click(
-    await screen.findByRole('button', { name: /Coleção de Teste/ }),
-  )
+  await chooseCollection(/Coleção de Teste/)
   await screen.findByRole('region', { name: 'Cartas' })
 }
 
@@ -99,7 +98,7 @@ async function openCard(name: string): Promise<void> {
 
 async function newCard(typeLabel: string): Promise<void> {
   await chooseFixture()
-  fireEvent.click(within(cards()).getByRole('button', { name: 'Nova carta' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Nova carta' }))
   fireEvent.click(
     within(screen.getByRole('group', { name: 'Tipo da nova carta' })).getByRole(
       'button',

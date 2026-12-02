@@ -24,6 +24,11 @@ import { fixtureCardSummariesFixture } from '../../mocks/editorFixtures'
 import { internalErrorFixture } from '../../mocks/fixtures'
 import { cardTypeLabels } from '../../ui/labels'
 import { handlers } from '../../mocks/handlers'
+import {
+  chooseCollection,
+  collectionPicker,
+  waitCollections,
+} from './collectionPickerTesting'
 import { EditorPage } from './EditorPage'
 
 const server = setupServer(...handlers)
@@ -70,11 +75,8 @@ const unavailable = 'Servidor indisponível. Tente novamente.'
 const section = () =>
   screen.getByRole('region', { name: /^(Coleç|Nova coleção)/ })
 const status = () => within(section()).getByRole('status')
-const fixtureButton = () =>
-  screen.findByRole('button', { name: /Coleção de Teste/ })
-
 async function chooseFixture(): Promise<void> {
-  fireEvent.click(await fixtureButton())
+  await chooseCollection(/Coleção de Teste/)
   await screen.findByRole('link', { name: 'Editar coleção' })
 }
 
@@ -97,14 +99,17 @@ describe('REQ-18: tela do editor', () => {
 })
 
 describe('REQ-19: lista de coleções', () => {
-  it('REQ-19: mostra "Carregando coleções…" e depois cada coleção com nome, id e contagens', async () => {
+  it('REQ-19 e REQ-165: mostra "Carregando coleções…" e depois cada coleção no campo "Coleção" com nome e contagens', async () => {
     renderEditor()
     expect(status()).toHaveTextContent('Carregando coleções…')
-    const button = await fixtureButton()
-    expect(button).toHaveTextContent('Coleção de Teste')
-    expect(button).toHaveTextContent('fixture')
-    expect(button).toHaveTextContent('13 publicadas · 1 rascunho')
-    expect(button).toHaveAttribute('aria-pressed', 'false')
+    await waitCollections()
+    expect(collectionPicker()).toHaveValue('')
+    fireEvent.click(collectionPicker())
+    expect(
+      screen.getByRole('option', {
+        name: 'Coleção de Teste · 13 publicadas · 1 rascunhos',
+      }),
+    ).toHaveAttribute('aria-selected', 'false')
     expect(status()).toHaveTextContent('')
   })
 
@@ -136,12 +141,12 @@ describe('REQ-19: lista de coleções', () => {
 
   it('REQ-19: nenhuma coleção vem escolhida; ao escolher, o painel mostra contagens por tipo e por raridade', async () => {
     renderEditor()
-    const button = await fixtureButton()
+    await waitCollections()
     expect(
       screen.queryByRole('link', { name: 'Editar coleção' }),
     ).not.toBeInTheDocument()
-    fireEvent.click(button)
-    expect(button).toHaveAttribute('aria-pressed', 'true')
+    await chooseCollection(/Coleção de Teste/)
+    expect(collectionPicker()).toHaveValue('Coleção de Teste')
     const byType = await screen.findByRole('list', { name: 'Por tipo' })
     expect(within(byType).getByText('Zona: 4')).toBeInTheDocument()
     expect(within(byType).getByText('Evento de combate: 1')).toBeInTheDocument()
@@ -171,7 +176,7 @@ describe('REQ-19: criar coleção', () => {
 
   it('REQ-19 e REQ-164: "Nova coleção" abre a página com os campos e botões; "Cancelar" volta às coleções', async () => {
     const router = renderEditor()
-    await fixtureButton()
+    await waitCollections()
     openNew()
     expect(screen.getByLabelText('Identificador')).not.toHaveAttribute(
       'readonly',
@@ -227,7 +232,7 @@ describe('REQ-19: criar coleção', () => {
       }),
     )
     const router = renderEditor()
-    await fixtureButton()
+    await waitCollections()
     openNew()
     fill('bosque', 'Bosque Sombrio', 'Um bosque.')
     fireEvent.click(screen.getByRole('button', { name: 'Criar coleção' }))
@@ -247,7 +252,7 @@ describe('REQ-19: criar coleção', () => {
 
   it('REQ-19: CONTENT_INVALID liga cada texto ao campo e mantém o digitado', async () => {
     renderEditor()
-    await fixtureButton()
+    await waitCollections()
     openNew()
     fill('Bosque X', '')
     fireEvent.click(screen.getByRole('button', { name: 'Criar coleção' }))
@@ -268,7 +273,7 @@ describe('REQ-19: criar coleção', () => {
 
   it('REQ-19: CONTENT_ID_TAKEN mostra o texto no "Identificador"', async () => {
     renderEditor()
-    await fixtureButton()
+    await waitCollections()
     openNew()
     fill('fixture', 'Outra')
     fireEvent.click(screen.getByRole('button', { name: 'Criar coleção' }))
@@ -283,7 +288,7 @@ describe('REQ-19: criar coleção', () => {
   it('REQ-18: durante o envio, "Criar coleção" fica desabilitado', async () => {
     server.use(http.post(collectionsUrl, () => new Promise<never>(() => {})))
     renderEditor()
-    await fixtureButton()
+    await waitCollections()
     openNew()
     fill('bosque', 'Bosque')
     const create = screen.getByRole('button', { name: 'Criar coleção' })
@@ -539,7 +544,7 @@ describe('REQ-20: cartas da coleção', () => {
 
   it('REQ-20: sem coleção escolhida não há seção "Cartas"', async () => {
     renderEditor()
-    await fixtureButton()
+    await waitCollections()
     expect(
       screen.queryByRole('region', { name: 'Cartas' }),
     ).not.toBeInTheDocument()
@@ -678,7 +683,7 @@ describe('REQ-20: cartas da coleção', () => {
   it('REQ-20, REQ-31, REQ-70, REQ-83 e REQ-164: "Nova carta" abre a página com os 9 tipos, "Montaria" por último; escolher um fecha a escolha', async () => {
     const router = renderEditor()
     await chooseFixture()
-    fireEvent.click(within(cards()).getByRole('button', { name: 'Nova carta' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Nova carta' }))
     expect(router.state.location.pathname).toBe(
       '/lab/editor/colecoes/fixture/cartas/nova',
     )
@@ -769,7 +774,10 @@ describe('REQ-164: abas e páginas de edição', () => {
 
   it('REQ-164: abrir a URL com ?colecao= escolhe a coleção', async () => {
     renderEditor('/lab/editor?colecao=fixture')
-    expect(await fixtureButton()).toHaveAttribute('aria-pressed', 'true')
+    await waitCollections()
+    await waitFor(() =>
+      expect(collectionPicker()).toHaveValue('Coleção de Teste'),
+    )
     expect(
       await screen.findByRole('link', { name: 'Editar coleção' }),
     ).toHaveAttribute('href', '/lab/editor/colecoes/fixture')

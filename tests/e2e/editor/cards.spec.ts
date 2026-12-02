@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test'
+import { chooseCollection } from './helpers'
 
 test('REQ-20: lista, filtra, busca e escolhe cartas (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await chooseCollection(page, /Coleção de Teste/)
 
   const cards = page.getByRole('region', { name: 'Cartas' })
   const list = cards.getByRole('list', { name: 'Cartas' })
@@ -27,7 +28,7 @@ test('REQ-20: lista, filtra, busca e escolhe cartas (MSW)', async ({
   await page.getByRole('link', { name: 'Voltar à coleção' }).click()
   await expect(page).toHaveURL(/\/lab\/editor\?colecao=fixture$/)
 
-  await cards.getByRole('button', { name: 'Nova carta' }).click()
+  await page.getByRole('button', { name: 'Nova carta' }).click()
   await expect(page).toHaveURL(/\/colecoes\/fixture\/cartas\/nova$/)
   const picker = page.getByRole('group', { name: 'Tipo da nova carta' })
   await expect(picker.getByRole('button')).toHaveCount(9)

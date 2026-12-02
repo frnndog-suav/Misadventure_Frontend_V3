@@ -27,6 +27,7 @@ import {
 } from '../../mocks/editorFixtures'
 import { handlers } from '../../mocks/handlers'
 import { EditorPage } from './EditorPage'
+import { chooseCollection, waitCollections } from './collectionPickerTesting'
 
 const server = setupServer(...handlers)
 
@@ -73,8 +74,8 @@ const form = () => screen.getByRole('region', { name: 'Classe' })
 const formStatus = () => within(form()).getByRole('status')
 const saveButton = () => screen.getByRole('button', { name: 'Salvar classe' })
 
-async function chooseCollection(name: RegExp): Promise<void> {
-  fireEvent.click(await screen.findByRole('button', { name }))
+async function openCollectionPage(name: RegExp): Promise<void> {
+  await chooseCollection(name)
   // As classes ficam na página da coleção (REQ-164).
   fireEvent.click(await screen.findByRole('link', { name: 'Editar coleção' }))
   await screen.findByRole('button', { name: 'Validar como dimensão' })
@@ -126,12 +127,12 @@ function fillNewClass(playerClass: string): void {
 
 describe('REQ-32: lista de classes', () => {
   it('REQ-32: sem coleção escolhida não há seção "Classes"', async () => {
-    await screen.findByRole('button', { name: /Coleção de Teste/ })
+    await waitCollections()
     expect(screen.queryByRole('region', { name: 'Classes' })).toBeNull()
   })
 
   it('REQ-32: mostra "Carregando classes…" e depois cada classe como "{name} · {situação}", e "Nova classe"', async () => {
-    await chooseCollection(/Coleção de Teste/)
+    await openCollectionPage(/Coleção de Teste/)
     expect(classesStatus()).toHaveTextContent('Carregando classes…')
     const list = await within(classes()).findByRole('list', {
       name: 'Classes',
@@ -147,7 +148,7 @@ describe('REQ-32: lista de classes', () => {
   })
 
   it('REQ-32: rascunho aparece como "Rascunho"', async () => {
-    await chooseCollection(/Bosque Antigo/)
+    await openCollectionPage(/Bosque Antigo/)
     expect(
       await screen.findByRole('button', { name: 'Mago · Rascunho' }),
     ).toBeInTheDocument()
@@ -155,7 +156,7 @@ describe('REQ-32: lista de classes', () => {
 
   it('REQ-32: lista vazia mostra "Nenhuma classe nesta coleção."', async () => {
     server.use(http.get(classesUrl, () => HttpResponse.json([])))
-    await chooseCollection(/Coleção de Teste/)
+    await openCollectionPage(/Coleção de Teste/)
     expect(
       await within(classes()).findByText('Nenhuma classe nesta coleção.'),
     ).toBeInTheDocument()
@@ -170,7 +171,7 @@ describe('REQ-32: lista de classes', () => {
         ),
       ),
     )
-    await chooseCollection(/Coleção de Teste/)
+    await openCollectionPage(/Coleção de Teste/)
     await waitFor(() =>
       expect(classesStatus()).toHaveTextContent('Falhou a lista.'),
     )
@@ -179,7 +180,7 @@ describe('REQ-32: lista de classes', () => {
 
 describe('REQ-32: formulário de classe', () => {
   it('REQ-32: classe publicada abre com os valores recebidos e "Classe" somente leitura', async () => {
-    await chooseCollection(/Coleção de Teste/)
+    await openCollectionPage(/Coleção de Teste/)
     await openClass('Ladino · Publicada')
     const select = screen.getByRole('combobox', { name: 'Classe' })
     expect(select).toHaveValue('rogue')
@@ -203,7 +204,7 @@ describe('REQ-32: formulário de classe', () => {
   })
 
   it('REQ-32: rascunho deixa mudar a "Classe"', async () => {
-    await chooseCollection(/Bosque Antigo/)
+    await openCollectionPage(/Bosque Antigo/)
     await openClass('Mago · Rascunho')
     expect(screen.getByRole('combobox', { name: 'Classe' })).toBeEnabled()
   })
@@ -227,7 +228,7 @@ describe('REQ-32: formulário de classe', () => {
         },
       ),
     )
-    await chooseCollection(/Coleção de Teste/)
+    await openCollectionPage(/Coleção de Teste/)
     await openClass('Ladino · Publicada')
     const input = within(form()).getByLabelText('Carta 1')
     const listId = input.getAttribute('list')
@@ -244,7 +245,7 @@ describe('REQ-32: formulário de classe', () => {
   })
 
   it('REQ-32: "Nova classe" abre o formulário vazio com "Salvar classe" desabilitado', async () => {
-    await chooseCollection(/Coleção de Teste/)
+    await openCollectionPage(/Coleção de Teste/)
     fireEvent.click(
       await within(classes()).findByRole('button', { name: 'Nova classe' }),
     )
@@ -260,7 +261,7 @@ describe('REQ-32: formulário de classe', () => {
   })
 
   it('REQ-32: com tudo preenchido "Salvar classe" habilita; número inválido ou seleção vazia desabilita', async () => {
-    await chooseCollection(/Coleção de Teste/)
+    await openCollectionPage(/Coleção de Teste/)
     fireEvent.click(
       await within(classes()).findByRole('button', { name: 'Nova classe' }),
     )
@@ -281,7 +282,7 @@ describe('REQ-32: formulário de classe', () => {
   })
 
   it('REQ-32: listas têm "Adicionar", "Remover", "Subir" e "Descer"', async () => {
-    await chooseCollection(/Coleção de Teste/)
+    await openCollectionPage(/Coleção de Teste/)
     await openClass('Ladino · Publicada')
     const deck = screen.getByRole('group', { name: 'Deck pré-pronto' })
     fireEvent.click(within(deck).getAllByRole('button', { name: 'Subir' })[1])
@@ -312,7 +313,7 @@ describe('REQ-32: salvar classe', () => {
         return HttpResponse.json(mageDraftFixture, { status: 201 })
       }),
     )
-    await chooseCollection(/Coleção de Teste/)
+    await openCollectionPage(/Coleção de Teste/)
     fireEvent.click(
       await within(classes()).findByRole('button', { name: 'Nova classe' }),
     )
@@ -354,7 +355,7 @@ describe('REQ-32: salvar classe', () => {
         return HttpResponse.json(mageDraftFixture)
       }),
     )
-    await chooseCollection(/Bosque Antigo/)
+    await openCollectionPage(/Bosque Antigo/)
     await openClass('Mago · Rascunho')
     type('Nome', 'Mago Velho')
     fireEvent.click(saveButton())
@@ -363,7 +364,7 @@ describe('REQ-32: salvar classe', () => {
   })
 
   it('REQ-32: CONTENT_ID_TAKEN aparece abaixo de "Classe", ligado por aria-describedby', async () => {
-    await chooseCollection(/Coleção de Teste/)
+    await openCollectionPage(/Coleção de Teste/)
     fireEvent.click(
       await within(classes()).findByRole('button', { name: 'Nova classe' }),
     )
@@ -380,7 +381,7 @@ describe('REQ-32: salvar classe', () => {
 
 describe('REQ-32: publicar e excluir classe', () => {
   it('REQ-32: "Publicar classe" só numa classe em rascunho salva e sem alterações', async () => {
-    await chooseCollection(/Bosque Antigo/)
+    await openCollectionPage(/Bosque Antigo/)
     await openClass('Mago · Rascunho')
     const publish = screen.getByRole('button', { name: 'Publicar classe' })
     expect(publish).toBeEnabled()
@@ -389,7 +390,7 @@ describe('REQ-32: publicar e excluir classe', () => {
   })
 
   it('REQ-32: classe publicada não pode ser publicada de novo', async () => {
-    await chooseCollection(/Coleção de Teste/)
+    await openCollectionPage(/Coleção de Teste/)
     await openClass('Ladino · Publicada')
     expect(
       screen.getByRole('button', { name: 'Publicar classe' }),
@@ -397,7 +398,7 @@ describe('REQ-32: publicar e excluir classe', () => {
   })
 
   it('REQ-32: diálogo de publicar; CONTENT_INVALID aparece no campo e a classe segue em rascunho', async () => {
-    await chooseCollection(/Bosque Antigo/)
+    await openCollectionPage(/Bosque Antigo/)
     await openClass('Mago · Rascunho')
     fireEvent.click(screen.getByRole('button', { name: 'Publicar classe' }))
     const dialog = screen.getByRole('dialog', { name: 'Publicar “Mago”?' })
@@ -420,7 +421,7 @@ describe('REQ-32: publicar e excluir classe', () => {
     server.use(
       http.post(`${classUrl}/publish`, () => HttpResponse.json(published)),
     )
-    await chooseCollection(/Bosque Antigo/)
+    await openCollectionPage(/Bosque Antigo/)
     await openClass('Mago · Rascunho')
     fireEvent.click(screen.getByRole('button', { name: 'Publicar classe' }))
     fireEvent.click(
@@ -442,7 +443,7 @@ describe('REQ-32: publicar e excluir classe', () => {
         return new HttpResponse(null, { status: 204 })
       }),
     )
-    await chooseCollection(/Bosque Antigo/)
+    await openCollectionPage(/Bosque Antigo/)
     await openClass('Mago · Rascunho')
     fireEvent.click(screen.getByRole('button', { name: 'Excluir classe' }))
     fireEvent.click(
@@ -455,7 +456,7 @@ describe('REQ-32: publicar e excluir classe', () => {
   })
 
   it('REQ-32: excluir pergunta, fecha o formulário e mostra "Classe excluída."', async () => {
-    await chooseCollection(/Bosque Antigo/)
+    await openCollectionPage(/Bosque Antigo/)
     await openClass('Mago · Rascunho')
     fireEvent.click(screen.getByRole('button', { name: 'Excluir classe' }))
     const dialog = screen.getByRole('dialog', { name: 'Excluir “Mago”?' })
@@ -483,7 +484,7 @@ describe('REQ-32: publicar e excluir classe', () => {
         ),
       ),
     )
-    await chooseCollection(/Bosque Antigo/)
+    await openCollectionPage(/Bosque Antigo/)
     await openClass('Mago · Rascunho')
     fireEvent.click(screen.getByRole('button', { name: 'Excluir classe' }))
     fireEvent.click(
@@ -500,7 +501,7 @@ describe('REQ-32: publicar e excluir classe', () => {
 
 describe('REQ-32: alterações não salvas da classe (REQ-24)', () => {
   it('REQ-32: escolher outra classe com alterações pergunta "As alterações desta classe…"', async () => {
-    await chooseCollection(/Coleção de Teste/)
+    await openCollectionPage(/Coleção de Teste/)
     await openClass('Ladino · Publicada')
     type('Nome', 'Ladrão')
     fireEvent.click(
@@ -528,7 +529,7 @@ describe('REQ-32: alterações não salvas da classe (REQ-24)', () => {
   })
 
   it('REQ-32: "Nova classe" com alterações também pergunta', async () => {
-    await chooseCollection(/Coleção de Teste/)
+    await openCollectionPage(/Coleção de Teste/)
     await openClass('Ladino · Publicada')
     type('Nome', 'Ladrão')
     fireEvent.click(
@@ -540,7 +541,7 @@ describe('REQ-32: alterações não salvas da classe (REQ-24)', () => {
   })
 
   it('REQ-32 e REQ-164: sair da página da coleção com a classe alterada também pergunta', async () => {
-    await chooseCollection(/Coleção de Teste/)
+    await openCollectionPage(/Coleção de Teste/)
     await openClass('Ladino · Publicada')
     type('Nome', 'Ladrão')
     fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
@@ -553,9 +554,7 @@ describe('REQ-32: alterações não salvas da classe (REQ-24)', () => {
 describe('REQ-32: CONTENT_REFERENCED no formulário de carta', () => {
   async function openDexterity(): Promise<void> {
     // As cartas ficam na aba "Coleções"; cada uma abre a própria página (REQ-164).
-    fireEvent.click(
-      await screen.findByRole('button', { name: /Coleção de Teste/ }),
-    )
+    await chooseCollection(/Coleção de Teste/)
     fireEvent.click(await screen.findByRole('button', { name: /^Destreza · / }))
     await screen.findByRole('button', { name: 'Salvar rascunho' })
   }
@@ -602,7 +601,7 @@ describe('REQ-32: CONTENT_REFERENCED no formulário de carta', () => {
 })
 
 it('REQ-70 allows editing class specializations', async () => {
-  await chooseCollection(/Coleção de Teste/)
+  await openCollectionPage(/Coleção de Teste/)
   fireEvent.click(
     await within(classes()).findByRole('button', { name: 'Nova classe' }),
   )

@@ -7,11 +7,8 @@ const viewports = [
 
 async function openEditor(page: Page): Promise<void> {
   await page.goto('/lab/editor')
-  await page
-    .getByRole('list', { name: 'Coleções' })
-    .getByRole('button')
-    .first()
-    .click()
+  await page.getByRole('combobox', { name: 'Coleção' }).click()
+  await page.getByRole('option').first().click()
   await expect(page.getByRole('link', { name: 'Editar coleção' })).toBeVisible()
   await expect(page.getByRole('list', { name: 'Cartas' })).toBeVisible()
 }
@@ -65,11 +62,11 @@ for (const viewport of viewports) {
       expect(overflow).toBeLessThanOrEqual(0)
     })
 
-    test('REQ-153: lista à esquerda e detalhe da coleção à direita', async ({
+    test('REQ-153 e REQ-165: cartas na mesa à esquerda e detalhe da coleção no visualizador à direita', async ({
       page,
     }) => {
       await openEditor(page)
-      const list = await box(page, page.getByRole('list', { name: 'Coleções' }))
+      const list = await box(page, page.getByRole('list', { name: 'Cartas' }))
       const edit = await box(
         page,
         page.getByRole('link', { name: 'Editar coleção' }),

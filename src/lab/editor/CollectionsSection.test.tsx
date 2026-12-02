@@ -1,0 +1,288 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
+import { http, HttpResponse } from 'msw'
+import { setupServer } from 'msw/node'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
+import { handlers } from '../../mocks/handlers'
+import {
+  chooseCollection,
+  collectionPicker,
+  waitCollections,
+} from './collectionPickerTesting'
+import { layoutStorageKey } from './editorLayout'
+import { EditorPage } from './EditorPage'
+
+const server = setupServer(...handlers)
+
+beforeAll(() => {
+  vi.stubEnv('VITE_API_URL', 'http://localhost:3000')
+  server.listen({ onUnhandledFrame: 'error' })
+})
+afterEach(() => server.resetHandlers())
+afterAll(() => {
+  server.close()
+  vi.unstubAllEnvs()
+})
+beforeEach(() => localStorage.clear())
+
+function renderEditor() {
+  const router = createMemoryRouter(
+    [{ path: '/lab/editor/*', element: <EditorPage /> }],
+    { initialEntries: ['/lab/editor'] },
+  )
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  return router
+}
+
+const collectionsUrl = '*/lab/content/collections'
+const twoCollections = [
+  {
+    id: 'fixture',
+    name: 'Coleção de Teste',
+    description: '',
+    publishedCount: 13,
+    draftCount: 1,
+  },
+  {
+    id: 'bosque',
+    name: 'Bosque Ácido',
+    description: '',
+    publishedCount: 2,
+    draftCount: 0,
+  },
+]
+const helpText =
+  'Arraste as cartas para organizar. Arraste o fundo para mover a mesa. Ctrl + roda do mouse muda o zoom. Botão direito amplia a carta. Clique fixa a carta no visualizador; duplo clique ou Enter abre a edição.'
+
+const toolbar = () => screen.getByRole('toolbar', { name: 'Ações da coleção' })
+const divider = () =>
+  screen.getByRole('separator', { name: 'Largura do visualizador' })
+const optionTexts = () =>
+  screen.queryAllByRole('option').map((option) => option.textContent)
+
+describe('REQ-165: barra da tela de coleções', () => {
+  it('REQ-165: a barra tem, nesta ordem, "Coleção", "Filtros", "Importar coleção" (com "Substituir se já existir"), "Nova carta", "Nova coleção" e "Ajuda da mesa"', async () => {
+    renderEditor()
+    await waitCollections()
+    const bar = within(toolbar())
+    const controls = [
+      bar.getByRole('combobox', { name: 'Coleção' }),
+      bar.getByRole('button', { name: 'Filtros' }),
+      bar.getByLabelText('Importar coleção'),
+      bar.getByRole('checkbox', { name: 'Substituir se já existir' }),
+      bar.getByRole('button', { name: 'Nova carta' }),
+      bar.getByRole('button', { name: 'Nova coleção' }),
+      bar.getByRole('button', { name: 'Ajuda da mesa' }),
+    ]
+    for (let i = 1; i < controls.length; i++) {
+      expect(
+        controls[i - 1]!.compareDocumentPosition(controls[i]!) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    }
+  })
+
+  it('REQ-165: digitar filtra pelo nome sem diferenciar maiúsculas nem acentos; sem nenhuma, "Nenhuma coleção encontrada."', async () => {
+    server.use(
+      http.get(collectionsUrl, () => HttpResponse.json(twoCollections)),
+    )
+    renderEditor()
+    await waitCollections()
+    fireEvent.change(collectionPicker(), { target: { value: 'ACIDO' } })
+    expect(collectionPicker()).toHaveAttribute('aria-expanded', 'true')
+    expect(optionTexts()).toEqual(['Bosque Ácido · 2 publicadas · 0 rascunhos'])
+    fireEvent.change(collectionPicker(), { target: { value: 'colecao' } })
+    expect(optionTexts()).toEqual([
+      'Coleção de Teste · 13 publicadas · 1 rascunhos',
+    ])
+    fireEvent.change(collectionPicker(), { target: { value: 'xyz' } })
+    expect(optionTexts()).toEqual([])
+    expect(screen.getByText('Nenhuma coleção encontrada.')).toBeInTheDocument()
+  })
+
+  it('REQ-165: setas movem a opção ativa, Enter escolhe e troca ?colecao=, Esc fecha', async () => {
+    server.use(
+      http.get(collectionsUrl, () => HttpResponse.json(twoCollections)),
+    )
+    const router = renderEditor()
+    await waitCollections()
+    const input = collectionPicker()
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    expect(input).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getAllByRole('option')[0]).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    const second = screen.getAllByRole('option')[1]!
+    expect(second).toHaveAttribute('aria-selected', 'true')
+    expect(input).toHaveAttribute('aria-activedescendant', second.id)
+    fireEvent.keyDown(input, { key: 'Escape' })
+    expect(input).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryAllByRole('option')).toHaveLength(0)
+    fireEvent.keyDown(input, { key: 'ArrowDown' })
+    fireEvent.keyDown(input, { key: 'ArrowUp' })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    await waitFor(() =>
+      expect(router.state.location.search).toBe('?colecao=bosque'),
+    )
+    expect(input).toHaveAttribute('aria-expanded', 'false')
+    expect(input).toHaveValue('Bosque Ácido')
+  })
+
+  it('REQ-165: com a lista vazia no backend, o campo diz "Nenhuma coleção ainda."', async () => {
+    server.use(http.get(collectionsUrl, () => HttpResponse.json([])))
+    renderEditor()
+    await waitCollections()
+    fireEvent.click(collectionPicker())
+    expect(
+      within(screen.getByRole('listbox', { name: 'Coleções' })).getByText(
+        'Nenhuma coleção ainda.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('REQ-165: sem coleção, "Filtros" e "Nova carta" ficam desabilitados; com coleção, "Nova carta" abre a página de carta nova', async () => {
+    const router = renderEditor()
+    await waitCollections()
+    const bar = within(toolbar())
+    const filters = bar.getByRole('button', { name: 'Filtros' })
+    const newCard = bar.getByRole('button', { name: 'Nova carta' })
+    expect(filters).toBeDisabled()
+    expect(newCard).toBeDisabled()
+    await chooseCollection(/Coleção de Teste/)
+    await waitFor(() => expect(newCard).toBeEnabled())
+    expect(filters).toBeEnabled()
+    fireEvent.click(newCard)
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(
+        '/lab/editor/colecoes/fixture/cartas/nova',
+      ),
+    )
+  })
+
+  it('REQ-165: "Nova coleção" abre a página de coleção nova', async () => {
+    const router = renderEditor()
+    await waitCollections()
+    fireEvent.click(
+      within(toolbar()).getByRole('button', { name: 'Nova coleção' }),
+    )
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/lab/editor/colecoes/nova'),
+    )
+  })
+
+  it('REQ-165: "Ajuda da mesa" mostra o texto no tooltip ao receber foco ou o mouse', async () => {
+    renderEditor()
+    await waitCollections()
+    const help = screen.getByRole('button', { name: 'Ajuda da mesa' })
+    fireEvent.focus(help)
+    expect(help).toHaveAccessibleDescription(helpText)
+    fireEvent.blur(help)
+    expect(help).not.toHaveAccessibleDescription(helpText)
+    fireEvent.mouseEnter(help)
+    expect(help).toHaveAccessibleDescription(helpText)
+  })
+
+  it('REQ-165: "Problemas" da importação aparece logo abaixo da barra', async () => {
+    server.use(
+      http.post('*/lab/content/import', () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'CONTENT_INVALID',
+              message: 'Conteúdo inválido.',
+              details: { fields: [{ path: 'cards.0', message: 'Ruim.' }] },
+            },
+          },
+          { status: 400 },
+        ),
+      ),
+    )
+    renderEditor()
+    await waitCollections()
+    fireEvent.change(screen.getByLabelText('Importar coleção'), {
+      target: {
+        files: [new File(['{}'], 'x.json', { type: 'application/json' })],
+      },
+    })
+    const heading = await screen.findByRole('heading', { name: 'Problemas' })
+    expect(toolbar().nextElementSibling).toContainElement(heading)
+  })
+})
+
+describe('REQ-165: divisão entre mesa e visualizador', () => {
+  it('REQ-165: mesa à esquerda e visualizador à direita, com o divisor de 280 a 560 px que começa em 360 px', async () => {
+    renderEditor()
+    await waitCollections()
+    const table = screen.getByRole('region', { name: 'Mesa de cartas' })
+    const viewer = screen.getByRole('region', { name: 'Visualizador' })
+    expect(table.nextElementSibling).toBe(divider())
+    expect(divider().nextElementSibling).toBe(viewer)
+    expect(divider()).toHaveAttribute('aria-orientation', 'vertical')
+    expect(divider()).toHaveAttribute('aria-valuenow', '360')
+    expect(divider()).toHaveAttribute('aria-valuemin', '280')
+    expect(divider()).toHaveAttribute('aria-valuemax', '560')
+  })
+
+  it('REQ-165: setas mudam 16 px, Home e End vão ao máximo e ao mínimo, sem passar dos limites', async () => {
+    renderEditor()
+    await waitCollections()
+    const value = () => divider().getAttribute('aria-valuenow')
+    fireEvent.keyDown(divider(), { key: 'ArrowLeft' })
+    expect(value()).toBe('376')
+    fireEvent.keyDown(divider(), { key: 'ArrowRight' })
+    fireEvent.keyDown(divider(), { key: 'ArrowRight' })
+    expect(value()).toBe('344')
+    fireEvent.keyDown(divider(), { key: 'Home' })
+    expect(value()).toBe('560')
+    fireEvent.keyDown(divider(), { key: 'ArrowLeft' })
+    expect(value()).toBe('560')
+    fireEvent.keyDown(divider(), { key: 'End' })
+    expect(value()).toBe('280')
+    fireEvent.keyDown(divider(), { key: 'ArrowRight' })
+    expect(value()).toBe('280')
+  })
+
+  it('REQ-165: a largura fica guardada neste navegador e volta ao reabrir; valor inválido volta ao padrão', async () => {
+    renderEditor()
+    await waitCollections()
+    fireEvent.keyDown(divider(), { key: 'Home' })
+    expect(JSON.parse(localStorage.getItem(layoutStorageKey)!)).toEqual({
+      viewerWidth: 560,
+    })
+    cleanup()
+    renderEditor()
+    await waitCollections()
+    expect(divider()).toHaveAttribute('aria-valuenow', '560')
+    cleanup()
+    localStorage.setItem(layoutStorageKey, '{"viewerWidth":"largo"}')
+    renderEditor()
+    await waitCollections()
+    expect(divider()).toHaveAttribute('aria-valuenow', '360')
+  })
+})

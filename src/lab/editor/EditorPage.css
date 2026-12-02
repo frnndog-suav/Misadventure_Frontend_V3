@@ -360,3 +360,60 @@
   object-fit: contain;
   image-rendering: pixelated;
 }
+
+/* Tela de coleções (REQ-165): barra, e mesa | divisor | visualizador. O
+   acabamento fica para a T-163. */
+.editor-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.editor-picker [role='listbox'] {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  z-index: 1;
+  min-inline-size: 100%;
+  max-block-size: 20rem;
+  margin: 0;
+  padding: var(--space-1);
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.editor-picker [role='option'] {
+  padding: var(--space-1) var(--space-2);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.editor-picker [role='option'][aria-selected='true'],
+.editor-picker [role='option']:hover {
+  background: var(--color-bg);
+  outline: 1px solid var(--color-accent);
+}
+
+.editor-split {
+  display: grid;
+  min-block-size: 20rem;
+}
+
+.editor-split__table,
+.editor-split__viewer {
+  min-inline-size: 0;
+  overflow: auto;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.editor-split__divider {
+  inline-size: var(--space-2);
+  cursor: col-resize;
+  touch-action: none;
+  background: var(--color-border);
+}

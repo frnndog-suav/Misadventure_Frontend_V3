@@ -33,6 +33,7 @@ import { handlers } from '../../mocks/handlers'
 import { collectionExportSchema } from '../../api/editor'
 import { circulationDimension } from '../../mocks/collectionCirculationFixtures'
 import { EditorPage } from './EditorPage'
+import { chooseCollection, waitCollections } from './collectionPickerTesting'
 
 const server = setupServer(...handlers)
 
@@ -76,9 +77,7 @@ const section = () => screen.getByRole('region', { name: /^Coleç/ })
 const status = () => within(section()).getByRole('status')
 
 async function chooseFixture(): Promise<void> {
-  fireEvent.click(
-    await screen.findByRole('button', { name: /Coleção de Teste/ }),
-  )
+  await chooseCollection(/Coleção de Teste/)
   fireEvent.click(await screen.findByRole('link', { name: 'Editar coleção' }))
   await screen.findByRole('button', { name: 'Validar como dimensão' })
 }
@@ -95,7 +94,7 @@ function chooseFile(file: File): void {
 
 describe('REQ-25: validar coleção como dimensão', () => {
   it('REQ-25: sem coleção escolhida não há "Validar como dimensão" nem "Exportar"', async () => {
-    await screen.findByRole('button', { name: /Coleção de Teste/ })
+    await waitCollections()
     expect(
       screen.queryByRole('button', { name: 'Validar como dimensão' }),
     ).not.toBeInTheDocument()
@@ -315,7 +314,7 @@ describe('REQ-26: importar coleção', () => {
         HttpResponse.json(content.cards[0]),
       ),
     )
-    await screen.findByRole('button', { name: /Coleção de Teste/ })
+    await waitCollections()
     chooseFile(jsonFile(JSON.stringify(content)))
     await waitFor(() => expect(status()).toHaveTextContent('Coleção importada'))
     expect(received).toEqual(content)
@@ -335,7 +334,7 @@ describe('REQ-26: importar coleção', () => {
   })
 
   it('REQ-26: há o campo de arquivo "Importar coleção" (.json) e a caixa "Substituir se já existir" desmarcada, sem coleção escolhida', async () => {
-    await screen.findByRole('button', { name: /Coleção de Teste/ })
+    await waitCollections()
     const input = screen.getByLabelText('Importar coleção')
     expect(input).toHaveAttribute('type', 'file')
     expect(input).toHaveAttribute('accept', expect.stringContaining('.json'))
@@ -347,7 +346,7 @@ describe('REQ-26: importar coleção', () => {
   it('REQ-33: envia o conteúdo como está, escolhe a coleção importada e mostra "Coleção importada: {cardCount} cartas e {classCount} classes."', async () => {
     let received: unknown
     let replace: string | null = 'não chamou'
-    await screen.findByRole('button', { name: /Cole\u00e7\u00e3o de Teste/ })
+    await waitCollections()
     let listCalls = 0
     server.use(
       http.get('*/lab/content/collections', () => {
@@ -361,7 +360,7 @@ describe('REQ-26: importar coleção', () => {
       }),
     )
     // A lista inicial já foi pedida no `beforeEach`; só a nova consulta conta.
-    await screen.findByRole('button', { name: /Coleção de Teste/ })
+    await waitCollections()
     const before = listCalls
     const raw = { qualquer: 'coisa', formatVersion: 99 }
     chooseFile(jsonFile(JSON.stringify(raw)))
@@ -386,7 +385,7 @@ describe('REQ-26: importar coleção', () => {
         return HttpResponse.json(importResultFixture, { status: 201 })
       }),
     )
-    await screen.findByRole('button', { name: /Coleção de Teste/ })
+    await waitCollections()
     fireEvent.click(
       screen.getByRole('checkbox', { name: 'Substituir se já existir' }),
     )
@@ -400,7 +399,7 @@ describe('REQ-26: importar coleção', () => {
   })
 
   it('REQ-26: CONTENT_ID_TAKEN sem substituir mostra a message e nada fica escolhido', async () => {
-    await screen.findByRole('button', { name: /Coleção de Teste/ })
+    await waitCollections()
     chooseFile(jsonFile(JSON.stringify(bosqueExportFixture)))
     await waitFor(() =>
       expect(status()).toHaveTextContent(importIdTakenFixture.error.message),
@@ -418,7 +417,7 @@ describe('REQ-26: importar coleção', () => {
         return HttpResponse.json(importResultFixture, { status: 201 })
       }),
     )
-    await screen.findByRole('button', { name: /Coleção de Teste/ })
+    await waitCollections()
     chooseFile(jsonFile('{isto não é json'))
     await waitFor(() =>
       expect(status()).toHaveTextContent('O arquivo não é um JSON válido.'),
@@ -427,7 +426,7 @@ describe('REQ-26: importar coleção', () => {
   })
 
   it('REQ-26: CONTENT_INVALID mostra a message e a lista "Problemas" com campo e texto; nada é importado', async () => {
-    await screen.findByRole('button', { name: /Coleção de Teste/ })
+    await waitCollections()
     chooseFile(jsonFile('{}'))
     await waitFor(() =>
       expect(status()).toHaveTextContent(importInvalidFixture.error.message),
@@ -481,7 +480,7 @@ describe('REQ-159: exportar e importar com imagens', () => {
       )
         assetCalls += 1
     })
-    await screen.findByRole('button', { name: /Coleção de Teste/ })
+    await waitCollections()
     fireEvent.click(screen.getByRole('tab', { name: 'Imagens' }))
     await waitFor(() => expect(assetCalls).toBeGreaterThan(0))
     fireEvent.click(screen.getByRole('tab', { name: 'Coleções' }))
@@ -501,7 +500,7 @@ describe('REQ-159: exportar e importar com imagens', () => {
         HttpResponse.json(importTooLargeFixture, { status: 413 }),
       ),
     )
-    await screen.findByRole('button', { name: /Coleção de Teste/ })
+    await waitCollections()
     chooseFile(jsonFile(JSON.stringify(bosqueExportFixture)))
     await waitFor(() =>
       expect(status()).toHaveTextContent(importTooLargeFixture.error.message),
@@ -515,7 +514,7 @@ describe('REQ-159: exportar e importar com imagens', () => {
   })
 
   it('REQ-159: CONTENT_INVALID com path assets.0 aparece na lista "Problemas"', async () => {
-    await screen.findByRole('button', { name: /Coleção de Teste/ })
+    await waitCollections()
     const asset = fixtureExportFixture.assets?.[0]
     chooseFile(
       jsonFile(

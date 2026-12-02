@@ -1,0 +1,80 @@
+import { expect, test } from '@playwright/test'
+
+const helpText =
+  'Arraste as cartas para organizar. Arraste o fundo para mover a mesa. Ctrl + roda do mouse muda o zoom. Botão direito amplia a carta. Clique fixa a carta no visualizador; duplo clique ou Enter abre a edição.'
+
+test('REQ-165: barra com busca de coleção pelo teclado e ajuda (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  const bar = page.getByRole('toolbar', { name: 'Ações da coleção' })
+  await expect(bar.getByRole('button', { name: 'Filtros' })).toBeDisabled()
+  await expect(bar.getByRole('button', { name: 'Nova carta' })).toBeDisabled()
+
+  const picker = bar.getByRole('combobox', { name: 'Coleção' })
+  await picker.fill('xyz')
+  await expect(page.getByText('Nenhuma coleção encontrada.')).toBeVisible()
+  await picker.fill('COLECAO')
+  await expect(
+    page.getByRole('option', {
+      name: 'Coleção de Teste · 13 publicadas · 1 rascunhos',
+    }),
+  ).toBeVisible()
+  await picker.press('Enter')
+  await expect(page).toHaveURL(/\?colecao=fixture$/)
+  await expect(picker).toHaveValue('Coleção de Teste')
+  await expect(page.getByRole('option')).toHaveCount(0)
+  await expect(bar.getByRole('button', { name: 'Nova carta' })).toBeEnabled()
+
+  const help = bar.getByRole('button', { name: 'Ajuda da mesa' })
+  await help.hover()
+  await expect(page.getByRole('tooltip')).toHaveText(helpText)
+})
+
+test('REQ-165: mesa e visualizador ocupam o resto da janela; o divisor muda a largura e ela volta ao recarregar (MSW)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/lab/editor?colecao=fixture')
+  const table = page.getByRole('region', { name: 'Mesa de cartas' })
+  const viewer = page.getByRole('region', { name: 'Visualizador' })
+  const divider = page.getByRole('separator', {
+    name: 'Largura do visualizador',
+  })
+  await expect(page.getByRole('link', { name: 'Editar coleção' })).toBeVisible()
+
+  const tableBox = (await table.boundingBox())!
+  const viewerBox = (await viewer.boundingBox())!
+  expect(viewerBox.x).toBeGreaterThan(tableBox.x + tableBox.width)
+  expect(Math.round(viewerBox.width)).toBe(360)
+  // A área vai até o fim da janela.
+  expect(Math.round(viewerBox.y + viewerBox.height)).toBe(720)
+
+  // Arrastar o divisor 100 px para a esquerda alarga o visualizador.
+  const d = (await divider.boundingBox())!
+  await page.mouse.move(d.x + d.width / 2, d.y + d.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(d.x + d.width / 2 - 100, d.y + d.height / 2, {
+    steps: 5,
+  })
+  await page.mouse.up()
+  const dragged = Number(await divider.getAttribute('aria-valuenow'))
+  expect(dragged).toBeGreaterThan(440)
+  expect(dragged).toBeLessThan(480)
+
+  // Arrastar além do limite para no máximo.
+  const d2 = (await divider.boundingBox())!
+  await page.mouse.move(d2.x + 2, d2.y + 50)
+  await page.mouse.down()
+  await page.mouse.move(100, d2.y + 50, { steps: 5 })
+  await page.mouse.up()
+  await expect(divider).toHaveAttribute('aria-valuenow', '560')
+
+  await divider.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(divider).toHaveAttribute('aria-valuenow', '544')
+
+  await page.reload()
+  await expect(divider).toHaveAttribute('aria-valuenow', '544')
+  expect(Math.round((await viewer.boundingBox())!.width)).toBe(544)
+})

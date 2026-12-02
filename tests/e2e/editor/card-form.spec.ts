@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { newCard, openCard } from './helpers'
+import { chooseCollection, newCard, openCard } from './helpers'
 
 test('REQ-21, REQ-22: cria uma carta de atributo com pré-visualização (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await chooseCollection(page, /Coleção de Teste/)
   await newCard(page, 'Atributo')
 
   const form = page.getByRole('region', { name: 'Carta', exact: true })
@@ -37,7 +37,7 @@ test('REQ-21: CONTENT_INVALID liga o texto ao campo (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await chooseCollection(page, /Coleção de Teste/)
   await newCard(page, 'Atributo')
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   await form.getByLabel('Identificador').fill('forca-sorte')
@@ -61,7 +61,7 @@ test('REQ-24 e REQ-164: carta com alterações pergunta antes de voltar à cole�
   page,
 }) => {
   await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await chooseCollection(page, /Coleção de Teste/)
   await openCard(page, 'Força · Atributo · Publicada')
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   await expect(form.getByLabel('Identificador')).toHaveAttribute('readonly', '')
@@ -83,7 +83,7 @@ test('REQ-21: cria um equipamento com refino e pré-visualização (MSW)', async
   page,
 }) => {
   await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await chooseCollection(page, /Coleção de Teste/)
   await newCard(page, 'Equipamento')
 
   const form = page.getByRole('region', { name: 'Carta', exact: true })
@@ -110,7 +110,7 @@ test('REQ-21: abre um item da lista com os valores recebidos (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await chooseCollection(page, /Coleção de Teste/)
   await page
     .getByRole('region', { name: 'Cartas' })
     .getByRole('button', { name: 'Poção de Cura · Item · Publicada' })
@@ -128,7 +128,7 @@ test('REQ-21: cria um evento de combate com um inimigo (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await chooseCollection(page, /Coleção de Teste/)
   await newCard(page, 'Evento de combate')
 
   const form = page.getByRole('region', { name: 'Carta', exact: true })
@@ -169,7 +169,7 @@ test('REQ-21: abre um evento aleatório da lista com os valores recebidos (MSW)'
   page,
 }) => {
   await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await chooseCollection(page, /Coleção de Teste/)
   await page
     .getByRole('region', { name: 'Cartas' })
     .getByRole('button', {
@@ -186,7 +186,7 @@ test('REQ-21: abre um evento aleatório da lista com os valores recebidos (MSW)'
 
 test('REQ-23: publica, duplica e exclui uma carta (MSW)', async ({ page }) => {
   await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await chooseCollection(page, /Coleção de Teste/)
   const cards = page.getByRole('region', { name: 'Cartas' })
   await newCard(page, 'Atributo')
   const form = page.getByRole('region', { name: 'Carta', exact: true })
@@ -237,7 +237,7 @@ test('REQ-31: abre a Carta de Dimensão e escolhe a forma das setas da zona (MSW
   page,
 }) => {
   await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await chooseCollection(page, /Coleção de Teste/)
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   const preview = page.getByRole('region', { name: 'Pré-visualização' })
 
@@ -260,7 +260,7 @@ test('REQ-55: corrige o formato e salva o efeito estruturado (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await chooseCollection(page, /Coleção de Teste/)
   await page
     .getByRole('button', { name: 'Tônico de Força · Item · Publicada' })
     .click()
@@ -325,7 +325,7 @@ test('REQ-49: ferramenta do item e decks de recompensas da dimensão (MSW)', asy
   page,
 }) => {
   await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await chooseCollection(page, /Coleção de Teste/)
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   const preview = page.getByRole('region', { name: 'Pré-visualização' })
 
@@ -351,7 +351,7 @@ test('REQ-49: ferramenta do item e decks de recompensas da dimensão (MSW)', asy
 
 test('REQ-72: item e zona têm os campos do mercado (MSW)', async ({ page }) => {
   await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await chooseCollection(page, /Coleção de Teste/)
   await openCard(page, 'Flechas · Item · Publicada')
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   await expect(form.getByLabel('Preço de estoque')).toHaveValue('3')
@@ -370,7 +370,7 @@ test('REQ-78: equipamento, item e zona têm os campos do ferreiro (MSW)', async 
   page,
 }) => {
   await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await chooseCollection(page, /Coleção de Teste/)
   const form = page.getByRole('region', { name: 'Carta', exact: true })
 
   await openCard(page, 'Espada Curta · Equipamento · Publicada')
@@ -408,7 +408,7 @@ test('REQ-83: cria uma montaria e edita o Estábulo da zona (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await chooseCollection(page, /Coleção de Teste/)
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   const preview = page.getByRole('region', { name: 'Pré-visualização' })
 
@@ -436,7 +436,7 @@ test('REQ-83: cria uma montaria e edita o Estábulo da zona (MSW)', async ({
 
 test('REQ-91: edita a conclusão e o chefe final', async ({ page }) => {
   await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await chooseCollection(page, /Coleção de Teste/)
   await page
     .getByRole('button', { name: 'Dimensão de Teste · Dimensão · Publicada' })
     .click()
@@ -479,7 +479,7 @@ test('REQ-157: escolhe a arte da carta, vê na pré-visualização e salva (MSW)
 }) => {
   const red = `${'1'.repeat(64)}.png`
   await page.goto('/lab/editor')
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await chooseCollection(page, /Coleção de Teste/)
   await page
     .getByRole('region', { name: 'Cartas' })
     .getByRole('button', {

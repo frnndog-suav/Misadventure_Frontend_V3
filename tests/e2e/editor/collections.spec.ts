@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { chooseCollection } from './helpers'
 
 test('REQ-18: /lab leva ao editor e o editor volta ao laboratório', async ({
   page,
@@ -20,8 +21,9 @@ test('REQ-19: escolhe, cria e exclui coleção (MSW)', async ({ page }) => {
   const status = page
     .getByRole('region', { name: 'Coleções' })
     .getByRole('status')
+    .first()
 
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await chooseCollection(page, /Coleção de Teste/)
   await expect(
     page.getByRole('list', { name: 'Por tipo' }).getByText('Zona: 4'),
   ).toBeVisible()
@@ -80,9 +82,9 @@ test('REQ-164: abas do editor e coleção escolhida na URL', async ({ page }) =>
   )
 
   await page.goto('/lab/editor?colecao=fixture')
-  await expect(
-    page.getByRole('button', { name: /Coleção de Teste/ }),
-  ).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('combobox', { name: 'Coleção' })).toHaveValue(
+    'Coleção de Teste',
+  )
   await expect(
     page.getByRole('list', { name: 'Por tipo' }).getByText('Zona: 4'),
   ).toBeVisible()
@@ -93,7 +95,7 @@ test('REQ-24: alterações não salvas na coleção pedem confirmação ao sair'
 }) => {
   await page.goto('/lab')
   await page.getByRole('link', { name: 'Editor de conteúdo' }).click()
-  await page.getByRole('button', { name: /Coleção de Teste/ }).click()
+  await chooseCollection(page, /Coleção de Teste/)
   await page.getByRole('link', { name: 'Editar coleção' }).click()
   await page.getByLabel('Nome', { exact: true }).fill('Mudou')
 
@@ -141,7 +143,7 @@ test('REQ-26: importa coleção; erros de arquivo e de conteúdo (MSW)', async (
 }) => {
   await page.goto('/lab/editor')
   const section = page.getByRole('region', { name: 'Coleções' })
-  const status = section.getByRole('status')
+  const status = section.getByRole('status').first()
   const input = page.getByLabel('Importar coleção')
 
   await input.setInputFiles({

@@ -19,10 +19,19 @@ export async function openCard(page: Page, name: string | RegExp) {
 
 /** Abre a página da carta nova e escolhe o tipo (REQ-164). */
 export async function newCard(page: Page, typeLabel: string) {
-  const cards = await cardList(page)
-  await cards.getByRole('button', { name: 'Nova carta' }).click()
+  await cardList(page)
+  await page
+    .getByRole('toolbar', { name: 'Ações da coleção' })
+    .getByRole('button', { name: 'Nova carta' })
+    .click()
   await page
     .getByRole('group', { name: 'Tipo da nova carta' })
     .getByRole('button', { name: typeLabel, exact: true })
     .click()
+}
+
+/** Escolhe a coleção pelo campo "Coleção" da barra (REQ-165). */
+export async function chooseCollection(page: Page, name: string | RegExp) {
+  await page.getByRole('combobox', { name: 'Coleção' }).click()
+  await page.getByRole('option', { name }).click()
 }

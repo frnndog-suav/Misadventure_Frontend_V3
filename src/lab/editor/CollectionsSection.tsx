@@ -14,8 +14,15 @@ import {
   type EditorCollection,
 } from '../../api/editor'
 import { cardTypeLabels, rarityLabels } from '../../ui/labels'
+import { Tooltip } from '../../ui/overlays/Tooltip'
 import { CardsSection } from './CardsSection'
-import { editorPaths, errorText, noticeFrom } from './editorPaths'
+import { CollectionPicker } from './CollectionPicker'
+import { EditorSplit } from './EditorSplit'
+import { editorPaths, errorText, newCardId, noticeFrom } from './editorPaths'
+
+/** Texto do botão "Ajuda da mesa" (REQ-165). */
+const tableHelp =
+  'Arraste as cartas para organizar. Arraste o fundo para mover a mesa. Ctrl + roda do mouse muda o zoom. Botão direito amplia a carta. Clique fixa a carta no visualizador; duplo clique ou Enter abre a edição.'
 
 function CollectionPanel({ collection }: { collection: EditorCollection }) {
   return (
@@ -44,8 +51,9 @@ function CollectionPanel({ collection }: { collection: EditorCollection }) {
 }
 
 /**
- * Aba "Coleções" do editor (REQ-19, REQ-26, REQ-164): lista, importação e as
- * cartas da coleção escolhida em `?colecao=`. A edição fica nas páginas próprias.
+ * Aba "Coleções" do editor (REQ-19, REQ-26, REQ-164, REQ-165): barra com o
+ * campo "Coleção" e as ações, e a divisão entre mesa e visualizador da
+ * coleção escolhida em `?colecao=`. A edição fica nas páginas próprias.
  */
 export function CollectionsSection() {
   const location = useLocation()
@@ -129,82 +137,93 @@ export function CollectionsSection() {
   }
 
   return (
-    <>
-      <div className="lab-region">
-        <section aria-labelledby="editor-collections-title">
-          <h2 id="editor-collections-title">Coleções</h2>
-          <p role="status">{status}</p>
-          <div className="lab-actions">
+    <section aria-label="Coleções" className="editor-collections">
+      <div role="toolbar" aria-label="Ações da coleção" className="lab-actions">
+        <CollectionPicker
+          collections={collections.data ?? []}
+          selectedId={selectedId}
+          onChoose={choose}
+        />
+        {/* O painel "Filtros da coleção" chega na T-162 (REQ-169). */}
+        <button type="button" disabled={selectedId === null}>
+          Filtros
+        </button>
+        <label>
+          Importar coleção
+          <input
+            type="file"
+            accept=".json,application/json"
+            onChange={onFileChosen}
+          />
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={replace}
+            onChange={(event) => setReplace(event.target.checked)}
+          />
+          Substituir se já existir
+        </label>
+        <button
+          type="button"
+          disabled={selectedId === null}
+          onClick={() => {
+            if (selectedId !== null)
+              navigate(editorPaths.card(selectedId, newCardId))
+          }}
+        >
+          Nova carta
+        </button>
+        <button
+          type="button"
+          onClick={() => navigate(editorPaths.newCollection)}
+        >
+          Nova coleção
+        </button>
+        <Tooltip text={tableHelp}>
+          {(props) => (
             <button
               type="button"
-              onClick={() => navigate(editorPaths.newCollection)}
+              className="lab-help"
+              aria-label="Ajuda da mesa"
+              {...props}
             >
-              Nova coleção
+              ?
             </button>
-            <label>
-              Importar coleção
-              <input
-                type="file"
-                accept=".json,application/json"
-                onChange={onFileChosen}
-              />
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={replace}
-                onChange={(event) => setReplace(event.target.checked)}
-              />
-              Substituir se já existir
-            </label>
-          </div>
-          {problems.length > 0 && (
-            <div>
-              <h3 id="editor-problems-title">Problemas</h3>
-              <ul aria-labelledby="editor-problems-title">
-                {problems.map((problem, index) => (
-                  <li key={index}>{problem}</li>
-                ))}
-              </ul>
-            </div>
           )}
-          {collections.isSuccess &&
-            (collections.data.length === 0 ? (
-              <p>Nenhuma coleção ainda.</p>
-            ) : (
-              <ul aria-label="Coleções">
-                {collections.data.map((collection) => (
-                  <li key={collection.id}>
-                    <button
-                      type="button"
-                      aria-pressed={collection.id === selectedId}
-                      onClick={() => choose(collection.id)}
-                    >
-                      <strong>{collection.name}</strong>{' '}
-                      <code>{collection.id}</code>{' '}
-                      <span>
-                        {collection.publishedCount} publicadas ·{' '}
-                        {collection.draftCount} rascunhos
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ))}
-        </section>
-        <div className="lab-region__detail">
-          {selected.isSuccess && selectedId !== null && (
-            <CollectionPanel collection={selected.data} />
-          )}
-        </div>
+        </Tooltip>
       </div>
-      {selectedId !== null && selected.isSuccess && (
-        <CardsSection
-          key={selectedId}
-          collectionId={selectedId}
-          notice={notice?.area === 'cards' ? notice.text : ''}
-        />
+      {problems.length > 0 && (
+        <div>
+          <h3 id="editor-problems-title">Problemas</h3>
+          <ul aria-labelledby="editor-problems-title">
+            {problems.map((problem, index) => (
+              <li key={index}>{problem}</li>
+            ))}
+          </ul>
+        </div>
       )}
-    </>
+      <p role="status">{status}</p>
+      <EditorSplit
+        table={
+          collections.isSuccess && collections.data.length === 0 ? (
+            <p>Nenhuma coleção ainda.</p>
+          ) : (
+            selectedId !== null &&
+            selected.isSuccess && (
+              <CardsSection
+                key={selectedId}
+                collectionId={selectedId}
+                notice={notice?.area === 'cards' ? notice.text : ''}
+              />
+            )
+          )
+        }
+        viewer={
+          selected.isSuccess &&
+          selectedId !== null && <CollectionPanel collection={selected.data} />
+        }
+      />
+    </section>
   )
 }
