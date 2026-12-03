@@ -416,8 +416,23 @@
   min-inline-size: 0;
 }
 
-.editor-toolbar input[type='file'] {
-  inline-size: 10rem;
+.editor-import-fields {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.editor-import-fields p,
+.editor-table-commands {
+  margin: 0;
+}
+
+.editor-import-fields input[type='file'] {
+  display: block;
+  max-inline-size: 100%;
+}
+
+.editor-table-commands {
+  padding-inline-start: var(--space-4);
 }
 
 .editor-collections [role='status'] {

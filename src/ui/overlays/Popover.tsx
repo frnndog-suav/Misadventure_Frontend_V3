@@ -21,17 +21,24 @@ export function Popover({
   anchor,
   title,
   onClose,
+  restoreFocusOnOutsidePress = false,
   children,
 }: {
   open: boolean
   anchor: RefObject<HTMLElement | null>
   title: string
   onClose: () => void
+  restoreFocusOnOutsidePress?: boolean
   children: ReactNode
 }) {
   if (!open) return null
   return (
-    <PopoverContent anchor={anchor} title={title} onClose={onClose}>
+    <PopoverContent
+      anchor={anchor}
+      title={title}
+      onClose={onClose}
+      restoreFocusOnOutsidePress={restoreFocusOnOutsidePress}
+    >
       {children}
     </PopoverContent>
   )
@@ -41,11 +48,13 @@ function PopoverContent({
   anchor,
   title,
   onClose,
+  restoreFocusOnOutsidePress = false,
   children,
 }: {
   anchor: RefObject<HTMLElement | null>
   title: string
   onClose: () => void
+  restoreFocusOnOutsidePress?: boolean
   children: ReactNode
 }) {
   const titleId = useId()
@@ -99,6 +108,8 @@ function PopoverContent({
       const node = event.target
       if (!(node instanceof Node)) return
       if (self?.contains(node) || target?.contains(node)) return
+      // A ação padrão do ponteiro pode tirar o foco devolvido à âncora.
+      if (restoreFocusOnOutsidePress) event.preventDefault()
       closeRef.current()
     }
     document.addEventListener('pointerdown', outside)
@@ -106,7 +117,7 @@ function PopoverContent({
       document.removeEventListener('pointerdown', outside)
       target?.focus({ preventScroll: true })
     }
-  }, [anchor])
+  }, [anchor, restoreFocusOnOutsidePress])
 
   return createPortal(
     <div

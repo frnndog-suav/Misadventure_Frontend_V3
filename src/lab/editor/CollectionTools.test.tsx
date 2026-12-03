@@ -86,8 +86,13 @@ function jsonFile(text: string, name = 'bosque.json'): File {
   return new File([text], name, { type: 'application/json' })
 }
 
+function openImport(): void {
+  fireEvent.click(screen.getByRole('button', { name: 'Importar coleção' }))
+}
+
 function chooseFile(file: File): void {
-  fireEvent.change(screen.getByLabelText('Importar coleção'), {
+  if (!screen.queryByRole('dialog', { name: 'Importar coleção' })) openImport()
+  fireEvent.change(screen.getByLabelText('Arquivo da coleção'), {
     target: { files: [file] },
   })
 }
@@ -333,14 +338,35 @@ describe('REQ-26: importar coleção', () => {
     }
   })
 
-  it('REQ-26: há o campo de arquivo "Importar coleção" (.json) e a caixa "Substituir se já existir" desmarcada, sem coleção escolhida', async () => {
+  it('REQ-26 e REQ-171: abre a importação sem coleção escolhida e explica a substituição', async () => {
     await waitCollections()
-    const input = screen.getByLabelText('Importar coleção')
+    const trigger = screen.getByRole('button', { name: 'Importar coleção' })
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByLabelText('Arquivo da coleção')).toBeNull()
+    openImport()
+    expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    const panel = screen.getByRole('dialog', { name: 'Importar coleção' })
+    expect(panel).not.toHaveAttribute('aria-modal')
+    expect(panel).toHaveTextContent(
+      'Escolha um arquivo .json gerado por “Exportar” na página de uma coleção. O backend confere o arquivo; se houver problemas, eles aparecem em “Problemas” e nada é importado.',
+    )
+    const input = within(panel).getByLabelText('Arquivo da coleção')
     expect(input).toHaveAttribute('type', 'file')
     expect(input).toHaveAttribute('accept', expect.stringContaining('.json'))
-    expect(
-      screen.getByRole('checkbox', { name: 'Substituir se já existir' }),
-    ).not.toBeChecked()
+    const replace = within(panel).getByRole('checkbox', {
+      name: 'Substituir se já existir',
+    })
+    expect(replace).not.toBeChecked()
+    expect(replace).toHaveAccessibleDescription(
+      'Marcada: se já existir uma coleção com o mesmo identificador, ela é trocada pela do arquivo. Desmarcada: a importação é recusada nesse caso.',
+    )
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    expect(panel).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+    openImport()
+    fireEvent.pointerDown(document.body)
+    expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(trigger).toHaveFocus()
   })
 
   it('REQ-33: envia o conteúdo como está, escolhe a coleção importada e mostra "Coleção importada: {cardCount} cartas e {classCount} classes."', async () => {
@@ -364,6 +390,12 @@ describe('REQ-26: importar coleção', () => {
     const before = listCalls
     const raw = { qualquer: 'coisa', formatVersion: 99 }
     chooseFile(jsonFile(JSON.stringify(raw)))
+    expect(
+      screen.queryByRole('dialog', { name: 'Importar coleção' }),
+    ).toBeNull()
+    expect(
+      screen.getByRole('button', { name: 'Importar coleção' }),
+    ).toHaveFocus()
     await waitFor(() =>
       expect(status()).toHaveTextContent(
         'Coleção importada: 1 cartas e 0 classes.',
@@ -386,6 +418,7 @@ describe('REQ-26: importar coleção', () => {
       }),
     )
     await waitCollections()
+    openImport()
     fireEvent.click(
       screen.getByRole('checkbox', { name: 'Substituir se já existir' }),
     )

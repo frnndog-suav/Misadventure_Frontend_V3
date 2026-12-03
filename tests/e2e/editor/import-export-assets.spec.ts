@@ -19,7 +19,8 @@ test('REQ-159: exporta com imagens e mostra assets.0 em "Problemas" (MSW)', asyn
   file.assets[0].base64 = 'corrompido'
   // A importação fica na aba "Coleções" (REQ-164).
   await page.getByRole('link', { name: 'Voltar à coleção' }).click()
-  await page.getByLabel('Importar coleção').setInputFiles({
+  await page.getByRole('button', { name: 'Importar coleção' }).click()
+  await page.getByLabel('Arquivo da coleção').setInputFiles({
     name: 'fixture.json',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(file)),

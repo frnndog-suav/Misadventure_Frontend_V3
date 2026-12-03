@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from 'react'
+import { useId, useRef, useState, type ChangeEvent } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ContentInvalidError,
@@ -7,7 +7,7 @@ import {
   useImportCollection,
   type EditorCard,
 } from '../../api/editor'
-import { Tooltip } from '../../ui/overlays/Tooltip'
+import { Popover } from '../../ui/overlays/Popover'
 import { CardFiltersButton } from './CardFilters'
 import { CardsSection } from './CardsSection'
 import { useCardFilters } from './useCardFilters'
@@ -16,9 +16,17 @@ import { CollectionPicker } from './CollectionPicker'
 import { EditorSplit } from './EditorSplit'
 import { editorPaths, errorText, newCardId, noticeFrom } from './editorPaths'
 
-/** Texto do botão "Ajuda da mesa" (REQ-165). */
-const tableHelp =
-  'Arraste as cartas para organizar. Arraste o fundo para mover a mesa. Ctrl + roda do mouse muda o zoom. Botão direito amplia a carta. Clique fixa a carta no visualizador; duplo clique ou Enter abre a edição.'
+const tableCommands = [
+  'Arrastar a carta: move a carta.',
+  'Arrastar o fundo: move a mesa.',
+  'Ctrl + roda: zoom.',
+  'Roda com uma carta fixada: rola o visualizador.',
+  'Clique: fixa a carta no visualizador.',
+  'Duplo clique ou Enter: abre a edição.',
+  'Botão direito na carta: ações rápidas.',
+  'Botão direito na carta do visualizador: amplia a arte.',
+  'Organizar: arruma as cartas em grade ou pilhas.',
+]
 
 /**
  * Aba "Coleções" do editor (REQ-19, REQ-26, REQ-164, REQ-165): barra com o
@@ -38,6 +46,10 @@ export function CollectionsSection() {
   const [pinned, setPinned] = useState<EditorCard | null>(null)
   const [preview, setPreview] = useState<EditorCard | null>(null)
   const [problems, setProblems] = useState<string[]>([])
+  const [openPopover, setOpenPopover] = useState<'import' | 'help' | null>(null)
+  const importButton = useRef<HTMLButtonElement>(null)
+  const helpButton = useRef<HTMLButtonElement>(null)
+  const replaceDescription = useId()
   const [replace, setReplace] = useState(false)
   const [notice] = useState(() => noticeFrom(location.state))
   const [message, setMessage] = useState(
@@ -102,7 +114,10 @@ export function CollectionsSection() {
     const file = event.target.files?.[0]
     // Limpa o campo para poder escolher o mesmo arquivo de novo.
     event.target.value = ''
-    if (file) void importFile(file)
+    if (file) {
+      setOpenPopover(null)
+      void importFile(file)
+    }
   }
 
   // A carta mostrada é sempre da coleção escolhida (a URL pode trocá-la).
@@ -150,34 +165,78 @@ export function CollectionsSection() {
         >
           Nova coleção
         </button>
-        <label>
+        <button
+          ref={importButton}
+          type="button"
+          aria-expanded={openPopover === 'import'}
+          aria-haspopup="dialog"
+          onClick={() =>
+            setOpenPopover(openPopover === 'import' ? null : 'import')
+          }
+        >
           Importar coleção
-          <input
-            type="file"
-            accept=".json,application/json"
-            onChange={onFileChosen}
-          />
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={replace}
-            onChange={(event) => setReplace(event.target.checked)}
-          />
-          Substituir se já existir
-        </label>
-        <Tooltip text={tableHelp}>
-          {(props) => (
-            <button
-              type="button"
-              className="lab-help"
-              aria-label="Ajuda da mesa"
-              {...props}
-            >
-              ?
-            </button>
-          )}
-        </Tooltip>
+        </button>
+        <button
+          ref={helpButton}
+          type="button"
+          className="lab-help"
+          aria-label="Ajuda da mesa"
+          aria-expanded={openPopover === 'help'}
+          aria-haspopup="dialog"
+          onClick={() => setOpenPopover(openPopover === 'help' ? null : 'help')}
+        >
+          ?
+        </button>
+        <Popover
+          open={openPopover === 'import'}
+          anchor={importButton}
+          title="Importar coleção"
+          onClose={() => setOpenPopover(null)}
+          restoreFocusOnOutsidePress
+        >
+          <div className="editor-import-fields">
+            <p>
+              Escolha um arquivo .json gerado por “Exportar” na página de uma
+              coleção. O backend confere o arquivo; se houver problemas, eles
+              aparecem em “Problemas” e nada é importado.
+            </p>
+            <label>
+              Arquivo da coleção
+              <input
+                type="file"
+                accept=".json,application/json"
+                onChange={onFileChosen}
+              />
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={replace}
+                aria-describedby={replaceDescription}
+                onChange={(event) => setReplace(event.target.checked)}
+              />
+              Substituir se já existir
+            </label>
+            <p id={replaceDescription}>
+              Marcada: se já existir uma coleção com o mesmo identificador, ela
+              é trocada pela do arquivo. Desmarcada: a importação é recusada
+              nesse caso.
+            </p>
+          </div>
+        </Popover>
+        <Popover
+          open={openPopover === 'help'}
+          anchor={helpButton}
+          title="Comandos da mesa"
+          onClose={() => setOpenPopover(null)}
+          restoreFocusOnOutsidePress
+        >
+          <ul className="editor-table-commands">
+            {tableCommands.map((command) => (
+              <li key={command}>{command}</li>
+            ))}
+          </ul>
+        </Popover>
       </div>
       {problems.length > 0 && (
         <div className="editor-import-problems">

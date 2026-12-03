@@ -75,8 +75,6 @@ const twoCollections = [
     draftCount: 0,
   },
 ]
-const helpText =
-  'Arraste as cartas para organizar. Arraste o fundo para mover a mesa. Ctrl + roda do mouse muda o zoom. Botão direito amplia a carta. Clique fixa a carta no visualizador; duplo clique ou Enter abre a edição.'
 
 const toolbar = () => screen.getByRole('toolbar', { name: 'Ações da coleção' })
 const divider = () =>
@@ -97,8 +95,7 @@ describe('REQ-165: barra da tela de coleções', () => {
       organize,
       bar.getByRole('button', { name: 'Nova carta' }),
       bar.getByRole('button', { name: 'Nova coleção' }),
-      bar.getByLabelText('Importar coleção'),
-      bar.getByRole('checkbox', { name: 'Substituir se já existir' }),
+      bar.getByRole('button', { name: 'Importar coleção' }),
       bar.getByRole('button', { name: 'Ajuda da mesa' }),
     ]
     for (let i = 1; i < controls.length; i++) {
@@ -199,16 +196,40 @@ describe('REQ-165: barra da tela de coleções', () => {
     )
   })
 
-  it('REQ-165: "Ajuda da mesa" mostra o texto no tooltip ao receber foco ou o mouse', async () => {
+  it('REQ-171: abre os comandos da mesa por clique e devolve o foco ao fechar', async () => {
     renderEditor()
     await waitCollections()
     const help = screen.getByRole('button', { name: 'Ajuda da mesa' })
-    fireEvent.focus(help)
-    expect(help).toHaveAccessibleDescription(helpText)
-    fireEvent.blur(help)
-    expect(help).not.toHaveAccessibleDescription(helpText)
+    const dialog = () =>
+      screen.queryByRole('dialog', { name: 'Comandos da mesa' })
+    help.focus()
     fireEvent.mouseEnter(help)
-    expect(help).toHaveAccessibleDescription(helpText)
+    expect(dialog()).toBeNull()
+    fireEvent.click(help)
+    const panel = dialog()!
+    expect(panel).not.toHaveAttribute('aria-modal')
+    expect(
+      within(panel)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual([
+      'Arrastar a carta: move a carta.',
+      'Arrastar o fundo: move a mesa.',
+      'Ctrl + roda: zoom.',
+      'Roda com uma carta fixada: rola o visualizador.',
+      'Clique: fixa a carta no visualizador.',
+      'Duplo clique ou Enter: abre a edição.',
+      'Botão direito na carta: ações rápidas.',
+      'Botão direito na carta do visualizador: amplia a arte.',
+      'Organizar: arruma as cartas em grade ou pilhas.',
+    ])
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    expect(dialog()).toBeNull()
+    expect(help).toHaveFocus()
+    fireEvent.click(help)
+    fireEvent.pointerDown(document.body)
+    expect(dialog()).toBeNull()
+    expect(help).toHaveFocus()
   })
 
   it('REQ-165: "Problemas" da importação aparece logo abaixo da barra', async () => {
@@ -228,7 +249,8 @@ describe('REQ-165: barra da tela de coleções', () => {
     )
     renderEditor()
     await waitCollections()
-    fireEvent.change(screen.getByLabelText('Importar coleção'), {
+    fireEvent.click(screen.getByRole('button', { name: 'Importar coleção' }))
+    fireEvent.change(screen.getByLabelText('Arquivo da coleção'), {
       target: {
         files: [new File(['{}'], 'x.json', { type: 'application/json' })],
       },

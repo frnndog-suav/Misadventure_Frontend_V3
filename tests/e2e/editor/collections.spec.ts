@@ -143,20 +143,29 @@ test('REQ-26: exporta a coleção para {id}.json (MSW)', async ({ page }) => {
   ).toHaveText('Coleção exportada.')
 })
 
-test('REQ-26: importa coleção; erros de arquivo e de conteúdo (MSW)', async ({
+test('REQ-26 e REQ-171: importa coleção; erros de arquivo e de conteúdo (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
   const section = page.getByRole('region', { name: 'Coleções' })
   const status = section.getByRole('status').first()
-  const input = page.getByLabel('Importar coleção')
+  const trigger = page.getByRole('button', { name: 'Importar coleção' })
+  const dialog = page.getByRole('dialog', { name: 'Importar coleção' })
+  const input = dialog.getByLabel('Arquivo da coleção')
+  await trigger.click()
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  await expect(dialog.getByRole('checkbox')).not.toBeChecked()
 
   await input.setInputFiles({
     name: 'ruim.json',
     mimeType: 'application/json',
     buffer: Buffer.from('{isto não é json'),
   })
+  await expect(dialog).toHaveCount(0)
+  await expect(trigger).toBeFocused()
   await expect(status).toHaveText('O arquivo não é um JSON válido.')
+
+  await trigger.click()
 
   await input.setInputFiles({
     name: 'vazio.json',
@@ -167,6 +176,7 @@ test('REQ-26: importa coleção; erros de arquivo e de conteúdo (MSW)', async (
     section.getByRole('list', { name: 'Problemas' }).getByRole('listitem'),
   ).toHaveText(['formatVersion: Versão do arquivo não suportada.'])
 
+  await trigger.click()
   await input.setInputFiles({
     name: 'bosque.json',
     mimeType: 'application/json',

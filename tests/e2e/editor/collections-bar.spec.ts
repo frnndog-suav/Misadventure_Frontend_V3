@@ -1,9 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const helpText =
-  'Arraste as cartas para organizar. Arraste o fundo para mover a mesa. Ctrl + roda do mouse muda o zoom. Botão direito amplia a carta. Clique fixa a carta no visualizador; duplo clique ou Enter abre a edição.'
-
-test('REQ-165: barra com busca de coleção pelo teclado e ajuda (MSW)', async ({
+test('REQ-165 e REQ-171: busca pelo teclado e comandos da mesa (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
@@ -28,7 +25,17 @@ test('REQ-165: barra com busca de coleção pelo teclado e ajuda (MSW)', async (
 
   const help = bar.getByRole('button', { name: 'Ajuda da mesa' })
   await help.hover()
-  await expect(page.getByRole('tooltip')).toHaveText(helpText)
+  const commands = page.getByRole('dialog', { name: 'Comandos da mesa' })
+  await expect(commands).toHaveCount(0)
+  await help.click()
+  await expect(commands.getByRole('listitem')).toHaveCount(9)
+  await page.keyboard.press('Escape')
+  await expect(commands).toHaveCount(0)
+  await expect(help).toBeFocused()
+  await help.click()
+  await page.getByRole('banner').getByRole('heading').click()
+  await expect(commands).toHaveCount(0)
+  await expect(help).toBeFocused()
 })
 
 test('REQ-165 e REQ-170: mesa e visualizador ocupam a janela e preservam a largura ajustada (MSW)', async ({
