@@ -250,9 +250,20 @@ Para **cada carta**, nesta ordem:
 2. Uma **tabela Markdown de duas colunas** (`Campo | Valor`), em **pt-BR**: primeiro `Tipo de carta`, depois os campos da ficha (5.3) na ordem listada. Campo vazio = `—`. Campo inventado = valor + `(sugerido)`. Inimigos: uma tabela por inimigo, logo abaixo.
 3. Uma linha `Prompt usado:` com o prompt de imagem completo em inglês (com o bloco de estilo).
 
-Em **lotes**, antes das cartas: um resumo curto da dimensão e a tabela de validação (seção 6). Nada além disso.
+Em **lotes**, antes das cartas: um resumo curto da dimensão e a tabela de validação (seção 6). Entregue JSON importável somente quando o usuário o pedir explicitamente. Nesse caso, siga a seção 7.1.
 
-### Exemplo
+### 7.1 JSON para importar uma coleção no Editor
+
+O formato disponível é `CollectionExport` de uma coleção por arquivo. Use [CONTRATO.md](CONTRATO.md) §3, FEAT-31 e FEAT-35, como fonte da estrutura, e FEAT-04 e suas extensões para os tipos de carta. Se você não tiver acesso ao contrato vigente ou a uma exportação representativa fornecida pelo usuário, peça essa referência antes de produzir um arquivo importável.
+
+- Use `formatVersion: 2` para novos arquivos. O Editor aceita também arquivos legados da versão 1. `collection` contém `id`, `name` e `description`. Use o identificador de coleção confirmado pelo usuário.
+- `cards` contém objetos `{ "status": "...", "card": { ... } }`. Use `draft` ou `published` conforme o pedido e os critérios de publicação. O objeto `card` segue o tipo correspondente do contrato, com `id` no formato `<collectionId>.<slug>` e `collectionId` igual a `collection.id`. Preserve as referências entre cartas, classes e zonas. Use `classes: []` quando não houver classes.
+- Para arte, use `artAssetId` de uma imagem já cadastrada ou incluída em `assets`. Sem arte, use `null`. Para empacotar imagens, `assets` usa entradas com `id`, `contentType` e `base64` (sem prefixo `data:`). O ID corresponde ao hash do arquivo e à extensão. Nunca invente um hash, URL ou bytes. Siga o formato de `Card` para `imageUrl`; a URL pública é resolvida pelo backend.
+- O limite contratado do corpo é 50 MB. A importação padrão recusa uma coleção com o mesmo ID. Substituir uma coleção é uma opção explícita do Editor. O formato atual ainda não permite acrescentar cartas à coleção aberta nem enviar várias coleções no mesmo arquivo. Essas modalidades seguem o contrato futuro da FEAT-37.
+
+Entregue o conteúdo como JSON válido, sem comentários ou marcadores de template no arquivo. Valide o tipo de cada carta, os identificadores, as referências e a estrutura do envelope usando o contrato antes de entregar.
+
+### Exemplo de ficha Markdown
 
 **Pedido:** "Equipamento: uma espada rúnica de fogo, rara."
 

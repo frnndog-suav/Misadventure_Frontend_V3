@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.68 · **Data:** 2026-12-03
+> **Versão da spec:** 1.69 · **Data:** 2026-12-03
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1295,6 +1295,50 @@ Altera o REQ-167 e o REQ-168.
 - **Dado** uma coleção carregada na página de edição, **quando** há espaço horizontal, **então** Identificador e Nome ocupam a mesma linha, Descrição ocupa a largura do formulário e Salvar coleção e Cancelar ficam junto aos campos. Em telas estreitas os campos empilham. As ações da coleção ficam agrupadas acima do formulário, com a área de status e a lista de problemas próximas. Classes aparecem abaixo do formulário.
 - **Dado** os botões "Validar como dimensão" e "Exportar", **quando** o autor aciona o botão de ajuda ao lado de uma ação, **então** um popover explica respectivamente que só cartas publicadas entram na validação e que o arquivo JSON baixado pode ser importado pelo Editor. A ajuda abre sem disparar a ação, fecha com Esc, "Fechar" ou clique fora e devolve o foco ao botão de ajuda. Os fluxos de ação seguem REQ-25 e REQ-26.
 
+### Revisão do laboratório e do editor (FEAT-37)
+
+A T-170 já entregou o REQ-174. Os requisitos abaixo especificam as etapas restantes. O laboratório continua exclusivo de desenvolvimento (D-07).
+
+#### REQ-175 — Notificações de operações do laboratório
+
+- **Dado** um resultado de operação de criação, edição, remoção ou outra alteração de dados do laboratório, **quando** a operação termina, **então** a interface mostra um toast com o resultado, inclusive quando o fluxo navega para outra página do laboratório. Consultas de leitura rotineiras não geram toasts.
+- **Dado** mais de um toast, **então** eles se empilham e têm sombra, faixa vertical esquerda com cor da variante (sucesso, erro ou alerta), barra inferior de tempo restante e botão de fechar. O fim do tempo remove apenas o toast correspondente. Mensagens ligadas a campos continuam junto aos campos.
+
+#### REQ-176 — Roda da mesa e ações do visualizador
+
+- **Dado** o ponteiro sobre o fundo da mesa, **quando** o autor gira a roda, **então** a mesa muda o zoom sem Ctrl, inclusive com uma carta fixada. Mantêm-se os passos, limites e ponto de ancoragem do REQ-166.
+- **Dado** o ponteiro sobre uma carta da mesa, **quando** o autor gira a roda, **então** o visualizador mostra a carta sob o ponteiro e rola seu conteúdo. O zoom da mesa e a rolagem da página não mudam.
+- **Dado** uma carta aberta no visualizador, **então** ele não exibe o link “Editar carta”. O menu de ações rápidas da mesa continua oferecendo a edição. A ajuda descreve os novos gestos. Estes critérios substituem os anteriores de roda dos REQ-166, REQ-171 e REQ-173 e a presença do link no REQ-167.
+
+#### REQ-177 — Formulário de carta e arte
+
+- **Dado** um formulário de criação ou edição, **quando** uma arte está selecionada, **então** um painel ao lado dos campos exibe a imagem original ampliada, sem corte. “Sem arte” continua disponível. O suporte à pré-visualização da carta do REQ-22 permanece.
+- **Dado** o controle de Arte, **quando** o autor envia um arquivo aceito pelo REQ-156, **então** o formulário seleciona a imagem devolvida. A imagem fica na biblioteca mesmo se a carta for cancelada. Falhas preservam a seleção anterior e não apagam os demais campos.
+- **Dado** o seletor pesquisável, **quando** o autor digita, **então** a busca aceita nomes de cartas vinculadas, apelido opcional da imagem, ID ou URL. O resultado exibe um nome reconhecível, quando disponível, e o ID no formato “Nome | ID …”. Imagens com múltiplas cartas vinculadas são encontradas por qualquer um desses nomes. Imagens antigas continuam selecionáveis por ID ou URL. A persistência de apelidos e a disponibilidade dos vínculos necessários para a busca seguem o contrato da FEAT-37.
+- **Dado** um formulário com o campo “Criatura”, **então** um botão “?” explica seu uso conforme as regras vigentes. **Dado** uma nova carta, **então** a barra de tipos fica visível durante o preenchimento. Trocar de tipo ou de aba, ou sair com alterações não salvas, exige confirmação. Confirmar descarta o formulário anterior. Cancelar mantém os valores e a página.
+
+#### REQ-178 — Efeitos e habilidades guiados
+
+- **Dado** uma seção de Efeitos ou Habilidades da carta, **então** ela lista os itens configurados e permite adicionar, editar, remover e reordenar. Adicionar ou editar abre um modal em etapas com controles para a configuração comum. Cancelar fecha o modal sem aplicar alterações.
+- **Dado** uma configuração avançada, **então** cada seção oferece upload de arquivo `.json` e ajuda com formato, estrutura e exemplos. O autor não digita JSON na interface. Um arquivo inválido aponta o item ou campo que precisa de correção e não altera a lista atual. O autor confirma antes de aplicar um arquivo aceito. Os formatos seguem os schemas vigentes de efeitos e habilidades e as regras finais continuam com o backend ao salvar.
+
+#### REQ-179 — Hub e navegação do laboratório
+
+- **Dado** a entrada do laboratório, **então** o hub mostra a versão do contrato da API e totais de cartas, publicadas, rascunhos, coleções e imagens. Contagens representam a biblioteca inteira, inclusive rascunhos, e tratam carregamento e falha sem exibir zero como dado confirmado.
+- **Dado** o histórico de desenvolvimento, **então** o hub usa os registros do devlog como fonte e exibe uma linha do tempo cronológica com cartões alternados, agrupamento por tópico, data, etapa, título e resumo disponível. O arquivo `docs/devlog/tempo.html` orienta o conteúdo apresentado.
+- **Dado** o menu lateral aberto, **então** uma sobreposição impede interação com a página. Fechar devolve o foco ao acionador. Configurações e Editor têm destinos próprios, e Doação permanece acessível em uma área secundária de ferramentas de teste. A navegação respeita a guarda de alterações do Editor.
+- **Dado** que a inspeção de cartas publicadas está coberta no Editor e que a cobertura relevante da vitrine foi preservada, **então** as abas Catálogo e Componentes são removidas. As consultas de catálogo, os componentes compartilhados e a ferramenta de Doação continuam atendendo seus demais consumidores.
+
+#### REQ-180 — Validação e importação em lote
+
+- **Dado** o Editor, **então** o autor pode escolher um arquivo `.json` com uma ou mais cartas para acrescentar à coleção selecionada, ou com uma ou mais coleções. A ajuda explica cada modalidade, o formato, os limites do contrato e o papel do validador. O fluxo atual de importação de uma coleção conforme REQ-26 continua disponível.
+- **Dado** um arquivo ilegível ou estruturalmente inválido, **então** o frontend informa o problema. **Dado** um arquivo legível, **quando** a validação no backend termina, **então** a prévia mostra itens aceitos e recusados com os motivos, sem gravar. A importação só ocorre após confirmação e a API revalida antes de gravar.
+- **Dado** um lote com um ID de carta ou de coleção em conflito, **então** o item em conflito é recusado e informado, sem sobrescrever dados existentes. Os demais itens que satisfazem as regras são gravados. No modo de adicionar cartas, a coleção selecionada é preservada. A tela mostra o resultado efetivo e atualiza os dados afetados.
+
+#### REQ-181 — Guia de geração para importação
+
+- **Dado** um pedido de geração de cartas, **então** o guia mantém a entrega normal e só instrui produzir JSON importável quando o usuário o pedir expressamente. O guia distingue a importação da coleção atual das modalidades novas e documenta, conforme os respectivos contratos, estruturas, versões, campos, referências, artes, conflitos, validação e exemplos.
+
 ## Decisões
 
 - **D-68 — Recrutamento e combate em grupo (FEAT-22, aprovada em 2026-11-27):** inclui evento, missão e chefe final no momento 2. Seleção e confirmação antes do primeiro ciclo, com convite e resposta de IA decididos no backend. Ordem da campanha como desempate padrão, com acordo prévio permitido. Decisões do humano persistem mesmo na vez de uma IA. O servidor resolve a distribuição por Celeridade efetiva no desfecho e entrega uma carta por vez, preservando a ordem gravada. Os detalhes da interface HTTP e da conclusão do chefe final seguem para acordo no contrato.
@@ -1726,6 +1770,17 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 - [x] **T-169 — Investigar a imagem enviada que não aparece** (REQ-156, REQ-157). Reproduzir com MSW e com o backend real; corrigir só se a causa for do frontend (com teste que a cubra); se for do backend, Aviso de backend. Registrar a causa no devlog.
 - [x] **T-170 — Compartilhar o cabeçalho do Editor e compactar a edição de coleção** (REQ-174). Reusar o cabeçalho e o popover, cobrindo também a guarda ao trocar de aba. Unitários e e2e em `editor`.
 
+### Revisão do laboratório e do editor (FEAT-37)
+
+- [ ] **T-171 — Toasts do laboratório** (REQ-175). Cobrir pilha, expiração, dispensa, navegação e erros de campo em testes da área `lab` e do Editor.
+- [ ] **T-172 — Roda da mesa e visualizador** (REQ-176). Cobrir fundo com carta fixada e duas cartas diferentes sob o ponteiro e no painel, além de preservar o menu de edição e a ampliação.
+- [ ] **T-173 — Formulário de carta, imagem ampliada e upload** (REQ-177). Implementar o painel, upload, ajuda de Criatura e guarda de troca usando o contrato vigente. A busca completa segue T-177.
+- [ ] **T-174 — Modais de efeitos e habilidades** (REQ-178). Cobrir edição, cancelamento, ordem, arquivo válido e arquivo recusado sem alteração dos itens.
+- [ ] **T-175 — Hub e revisão das abas do laboratório** (REQ-179). Conferir coberturas e consumidores antes das remoções. Usar dados disponíveis no contrato vigente para os indicadores. Se faltar algum agregado, registrar a lacuna para a T-176. Cobrir navegação, foco, dados e build de release.
+- [ ] **T-176 — Acordar contrato da FEAT-37** (REQ-177, REQ-180). Definir apelidos, descoberta dos nomes vinculados, formatos de lote, limite, validação sem escrita, erros por item, gravação parcial e revalidação. Preparar o Aviso de backend. T-171 a T-175 podem avançar com os contratos atuais.
+- [ ] **T-177 — Busca completa de arte e importação em lote** (REQ-177, REQ-180). Após acordo, implementar cliente, MSW e interface, com casos de arquivo inválido, conflitos mistos de cartas e coleções e mudança entre validação e gravação.
+- [ ] **T-178 — Completar o guia de geração e validar a FEAT-37** (REQ-181, REQ-175 a REQ-180). Documentar os formatos acordados e testar exemplos importáveis. Com MSW desligado, conferir apelidos, busca por vínculos, upload e lotes mistos no backend real. Registrar o resultado antes de declarar a FEAT validada.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -1897,4 +1952,5 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 | 1.66 | 2026-12-03 | T-163 concluída: visual da mesa (REQ-165 a REQ-169), só CSS: moldura sobreposta da carta (hover, fixada em `--color-accent`, arrasto), foco em `--color-focus`, divisor destacado ao apontar/focar, painel de zoom, faixa do painel de filtros, ampliação pixelada; transições desligadas em reduced motion. Sem decisão durável nova. |
 | 1.67 | 2026-12-03 | Mesa compacta e ações rápidas (decisão do autor): cabeçalho e barra compacta (REQ-170), ajudas em popover (REQ-171), organizar a mesa (REQ-172), menu de ações rápidas e ampliar no visualizador (REQ-173, altera REQ-167 e REQ-168); D-82; T-165 a T-169. Contrato sem mudança. |
 | 1.68 | 2026-12-03 | Primeira etapa da revisão do laboratório aprovada após a T-169. Cabeçalho compartilhado, edição compacta de coleção e ajudas das ações (REQ-174, T-170). |
+| 1.69 | 2026-12-03 | Revisão do laboratório e do editor (FEAT-37), REQ-175 a REQ-181 e T-171 a T-178. Retomada após T-170. Contrato novo a acordar para apelidos, busca por vínculos e importação em lote. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |
