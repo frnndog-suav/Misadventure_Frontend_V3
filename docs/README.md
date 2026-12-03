@@ -1,6 +1,6 @@
 # Misadventures
 
-> **Revisão do documento:** 2026-12-03. O Apêndice B registra a atualização das cartas de atributo. A revisão de 2026-11-30 adia o executável Tauri (B.22), e a pausa obrigatória antes do multiplayer online (III.4) entrega a versão no navegador.
+> **Revisão do documento:** 2026-12-03, B.23. O Apêndice B registra a atualização das cartas de atributo, incluindo pré-pronto e decks guardados. A revisão de 2026-11-30 adia o executável Tauri (B.22), e a pausa obrigatória antes do multiplayer online (III.4) entrega a versão no navegador.
 
 > *Working title.* Jogo de cartas colecionáveis (TCG) para web, com frontend e backend, que mistura **TCG**, **RPG**, **jogo de tabuleiro**, **grind** e **interatividade em tempo real**.
 
@@ -417,7 +417,8 @@ O teto por carta de sinérgicas e aprimoradas vale **dentro do deck**. A pasta d
 - O **deck building** deste jogo consiste em construir o deck de atributos.
 - As cartas de atributo são usadas principalmente para **resolver eventos**, **ativar efeitos/habilidades/recursos** e **pagar custos** de efeitos.
 - **Deck pré-pronto:** cada classe primária tem um **deck básico pré-pronto** de 60 cartas que já cumpre a trava da classe (veja [8.2](#82-a-trava-do-deck)). Ao iniciar uma partida sem progresso, o jogador escolhe a classe e o deck pré-pronto dela.
-  - O pré-pronto é dado **uma única vez**, no início do save. As cartas passam a ser do jogador (como qualquer outra carta) e o deck ocupa um slot de decks do cofre. Ganhar uma nova classe (mentor) **não** dá o pré-pronto dela.
+  - O pré-pronto é dado **uma única vez**, no início do save. É uma composição de básicas padrão que ocupa um slot de decks do cofre, sem gerar estoque. Ganhar uma nova classe (mentor) **não** dá o pré-pronto dela.
+  - Guardar um deck aceita básicas padrão sem consumir estoque, e desmontá-lo não gera unidades dessas cartas. Cartas colecionáveis continuam movimentadas por unidade. Saves existentes conservam suas composições e seus estoques.
 
 **Build e cartas em jogo.** Chama-se **build** a lista de cartas do deck salva pelo jogador. Durante a partida, as cartas da build estão sempre em um destes três lugares: **deck de atributos**, **mão** ou **pilha de descarte de atributos**. Juntos, eles formam as **cartas em jogo**.
 
@@ -3039,6 +3040,7 @@ A lista completa de valores está no [Apêndice A](#apêndice-a--valores-ajustá
 | # | Tema | Decisão | Onde |
 |---|---|---|---|
 | X1 | Cartas de atributo | Básicas padrão valem 1 e têm oferta ilimitada na montagem e edição da build. Básicas exclusivas, sinérgicas e aprimoradas têm arte de coleção e são adquiridas por unidade. Entre os atributos, boosters só entregam cartas exclusivas. | §4.3, §4.4, §24.3 |
+| X2 | Pré-pronto e decks guardados | O pré-pronto ocupa um slot como composição de básicas padrão. Guardar ou desmontar essas cartas não movimenta estoque. Os saves existentes preservam composições e estoques. | §4.4 |
 
 ### Melhorias para o futuro
 Essa sessão diz quais funcionalidades eu gostaria de ter no futuro. Elas não devem ser implementadas sem minha permissão. Você deve ignorar esta sessão na hora de implementar. Essa sessão é voltada apenas para o desenvolvedor.

@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.54 · **Data:** 2026-12-03
+> **Versão do contrato:** 1.56 · **Data:** 2026-12-03
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -4674,17 +4674,24 @@ Cenários da FEAT-37:
 - Lote com coleção existente e export v2 válido com imagem inédita recusa a primeira e aceita o segundo na prévia sem criar a imagem. Na gravação entra somente a segunda coleção com sua imagem. Se uma carta do export for inválida, recusar a coleção inteira e apontar o caminho da carta.
 - Cenários adicionais: (1) importação de um hash conhecido preserva o apelido e atualiza os nomes vinculados; (2) lote de coleções com 501 posições de carta retorna `400 CONTENT_INVALID` em ambas as rotas, mesmo se parte dos itens for inválida; (3) uma referência só disponível numa posição futura é recusada, e um item anterior aceito na prévia que falhe ao gravar deixa de satisfazer a referência na gravação. Uma unidade independente posterior ainda é importada.
 
-### 3.38 FEAT-38 — Cartas de atributo e edição de build — `proposto (FE)`
+### 3.38 FEAT-38 — Cartas de atributo e edição de build — `acordado`
 
-Base: README §4.3, §4.4 e regras de booster. A proposta descreve o comportamento esperado. Campos, rotas, mensagens e migração serão definidos no acordo. Os formatos vigentes continuam nas seções já acordadas.
+Base: README §4.3, §4.4 e §24.3. A tabela resume os comportamentos. Os itens abaixo detalham os formatos e cenários acordados. Os formatos vigentes continuam nas seções já acordadas.
 
-| Integração | Comportamento a acordar |
+| Integração | Comportamento acordado |
 |---|---|
 | Catálogo e Editor | Fornecer uma distinção inequívoca entre básica padrão e básica exclusiva, inclusive em dados legados. A distinção continua disponível quando uma URL falha. Reutilizar `artAssetId` e `imageUrl` para a arte exclusiva e confirmar as validações de publicação para básicas exclusivas, sinérgicas e aprimoradas. |
-| Build e início da partida | Expor básicas padrão para seleção ilimitada na montagem e edição da build, sem movimentação de estoque. Validar a posse por unidade de cartas colecionáveis e os tetos vigentes de sinérgicas e aprimoradas. A build inicial só pode usar atributos básicos. Revisar os decks iniciais configuráveis e o tratamento de builds e saves existentes. |
+| Build e início da partida | Expor básicas padrão para seleção ilimitada na montagem e edição da build, sem movimentação de estoque. Validar a posse por unidade de cartas colecionáveis e os tetos vigentes de sinérgicas e aprimoradas. O pré-pronto de novos saves usa apenas básicas padrão. Builds e saves existentes preservam composições e estoques. |
 | Aquisição | Excluir básicas padrão da seleção de boosters. Incluir cartas de atributo exclusivas elegíveis conforme as regras do booster e contabilizar as cópias adquiridas nas fontes do jogo. |
 
-**Cenários para o acordo:** publicar e consultar uma básica exclusiva com arte, consultar uma básica padrão, editar uma build com básicas padrão sem consumir estoque, aceitar 7 e recusar 8 cópias de uma básica exclusiva quando existem 7, impedir sinérgicas e aprimoradas no início, abrir booster sem básicas padrão e conferir conteúdo legado. O acordo deve especificar respostas de cada cenário, dados de teste e a estratégia para cartas sem arte, builds e saves anteriores.
+**Acordo (v1.56).** O autor aprovou os formatos e cenários na v1.55, e o backend confirmou a seção nesta versão.
+
+- **Catálogo, Editor e exportação.** Cartas `type: 'attribute'` usam `attributeArt: 'standard' | 'exclusive'` na entrada do Editor, nas respostas do catálogo e do Editor e na exportação. Só `basic` aceita `standard`, com `artAssetId: null` e `imageUrl: null` nas respostas. Exclusivas reutilizam `artAssetId` e `imageUrl`; URL ausente ou com falha mantém a classificação e exibe a arte genérica. Rascunhos exclusivos podem ficar sem vínculo. Publicá-los sem arte retorna `400 CONTENT_INVALID` em `details.fields`, no campo `artAssetId`, com “Vincule uma imagem para publicar esta carta de atributo exclusiva.” Um asset inexistente segue a validação vigente. Publicação válida e consulta retornam `200`.
+- **Disponibilidade.** `player.buildAvailability` traz `adjustDeck` e `editBuild`, listas de `{ cardId, maxCopies }`. `maxCopies: null` representa uma básica padrão publicada com oferta ilimitada. Para colecionáveis, a disponibilidade conta a build atual uma vez, mais a pasta de TCG e a pasta extra da montaria para `adjustDeck`, ou mais `vault.slots` para `editBuild`. Para sinérgicas e aprimoradas, aplica-se o menor valor entre a posse acessível e `maxCopiesPerCard`. Os pedidos continuam usando `build: [{ cardId, copies }]`. Em lotes no cofre, cada operação considera o efeito das anteriores. Permanecem o mínimo da build e o recálculo de travas.
+- **Cenário 7/8.** Preparar saves equivalentes com 7 unidades de `fixture.strength-exclusive` na pasta para `adjustDeck` e em `vault.slots` para `editBuild`. Com 30 Resistências padrão e 23 Forças padrão, pedir 7 exclusivas retorna `200`, `buildSize: 60`, move exatamente 7 unidades para a build e mantém a oferta da exclusiva em 7. Com 22 Forças padrão, pedir 8 exclusivas retorna `409 ACTION_NOT_ALLOWED`, `details: { reason: 'notOwned', cardId: 'fixture.strength-exclusive' }`, acrescido de `operationIndex: 0` no primeiro item do lote de cofre. Build, estoque, PA e `savedAt` permanecem iguais na recusa. Com 5 sinérgicas acessíveis e teto 4, a quinta retorna `copyLimitExceeded`.
+- **Booster.** Filtrar básicas padrão antes do sorteio e contabilizar uma unidade por cópia efetivamente entregue, mesmo para IDs repetidos. Em `prepare` e `useVault`, testar uma coleção com básica padrão comum, básica exclusiva comum e sinérgica incomum com arte válida. Com sete sorteios comuns e o slot incomum garantido, esperar `200`, oito entradas em `lastBoosterOpening.cards`, sete exclusivas comuns e uma sinérgica, com os totais nos destinos. Sem elegíveis, retornar `409 ACTION_NOT_ALLOWED` com `reason: 'boosterEmpty'` e preservar o booster fechado.
+- **Pré-pronto e decks guardados.** Para saves novos, o `starterDeck` aceita somente básicas padrão. Uma entrada incompatível ao publicar a classe retorna `400 CONTENT_INVALID` no campo `starterDeck.N.cardId`. O pré-pronto ocupa um slot de deck guardado como composição, sem gerar estoque. `saveDeck` aceita básicas padrão na lista sem consumir unidades. `unpackDeck` remove a composição guardada sem creditar básicas padrão. Cartas colecionáveis continuam movimentadas por unidade; troca ou edição da build com básicas padrão usa a oferta ilimitada sem movimentar unidades padrão do estoque.
+- **Legado.** Para cartas sem `attributeArt`, básicas sem vínculo viram `standard`. Básicas com vínculo, sinérgicas e aprimoradas viram `exclusive`, com os mesmos IDs. Exclusivas legadas publicadas sem arte continuam consultáveis e utilizáveis, exibem a arte genérica e ficam fora de boosters até receberem um asset válido. Preservar builds, decks guardados, mão, descarte e registros de básicas padrão nas pastas e no cofre. A oferta ilimitada independe desses registros. Saves existentes não recebem o pré-pronto novamente.
 
 ## 4. Códigos de erro
 
@@ -4879,3 +4886,5 @@ Base: README §4.3, §4.4 e regras de booster. A proposta descreve o comportamen
 | 1.52 | 2026-12-03 | BE | FEAT-37 `implementado (BE)` (T-153 a T-155). Apelidos, vínculos e lotes verificados na API real, incluindo reversão recuperável. Formatos da v1.51. `GET /health` passa a informar 1.52. Aguarda T-178. |
 | 1.53 | 2026-12-03 | BE | FEAT-37 `validado` (T-178). Lotes e persistência do apelido após reinício conferidos no Editor com MSW desligado e API real (health 1.52). Rotas e formatos da v1.52. |
 | 1.54 | 2026-12-03 | FE | Seção §3.38 proposta para classificação visual, Editor, posse, build e aquisição de cartas de atributo. |
+| 1.55 | 2026-12-03 | FE | Revisão do backend aprovada pelo autor, incluindo pré-pronto, decks guardados e estoque legado. Aguarda confirmação da §3.38 pelo backend. |
+| 1.56 | 2026-12-03 | BE | FEAT-38 `acordado` na §3.38 com os formatos e cenários da v1.55. T-180 e T-181 liberadas. T-182 aguarda implementação e dados de teste do backend. |
