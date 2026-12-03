@@ -1809,7 +1809,7 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 
 - [x] **T-179 — Face e detalhe das cartas de atributo** (REQ-182). Dez artes locais incorporadas, face por tipo e atributos e efeitos no detalhe. Nove ícones, três títulos, arte escolhida, URL quebrada e superfícies de cartas verificadas com fixtures locais no devlog 226.
 - [x] **T-180 — Editor e contrato das cartas de atributo** (REQ-182, REQ-183). Classificação e vínculo de arte integrados, com criação, edição, prévia e recusa de publicação cobertas com MSW no devlog 227.
-- [ ] **T-181 — Aquisição e edição da build** (REQ-184). Após acordo do contrato, integrar disponibilidade ilimitada e posse, conferir build inicial e alterações, e cobrir oferta das básicas padrão, 7/8 cópias exclusivas e resultado de booster com MSW.
+- [x] **T-181 — Aquisição e edição da build** (REQ-184). Oferta ilimitada e disponibilidade por posse integradas a Ajustar deck e Editar build, com oferta de básicas padrão, 7/8 cópias exclusivas e resultado de booster cobertos com MSW no devlog 228.
 - [ ] **T-182 — Validar FEAT-38 com API real** (REQ-182 a REQ-184). Conferir do Editor à build e ao booster com MSW desligado, incluindo o comportamento de conteúdo legado acordado no contrato.
 
 ## 8. Histórico

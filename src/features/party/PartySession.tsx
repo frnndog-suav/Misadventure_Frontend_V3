@@ -197,6 +197,10 @@ function cardIdsOf(party: Party): string[] {
       ...(player.lastKnockout ? [player.lastKnockout.respawnZoneId] : []),
       ...player.hand,
       ...player.build.map(({ cardId }) => cardId),
+      ...(player.buildAvailability?.adjustDeck.map(({ cardId }) => cardId) ??
+        []),
+      ...(player.buildAvailability?.editBuild.map(({ cardId }) => cardId) ??
+        []),
       ...player.tcgFolder.map(({ cardId }) => cardId),
       ...player.inventory.map(({ cardId }) => cardId),
       ...player.completionItems.map(({ cardId }) => cardId),
@@ -933,7 +937,16 @@ function transferRefusalText(
 
 const invalidCopies = 'Use um número inteiro a partir de 0.'
 
-/** Seção "Ajustar deck" (REQ-42): cópias na build por carta da build ∪ pasta (D-57 item 2). */
+function availabilityText(maxCopies: number | null | undefined): string[] {
+  if (maxCopies === undefined) return []
+  return [
+    maxCopies === null
+      ? 'Oferta ilimitada'
+      : `Disponíveis para a build: ${maxCopies}`,
+  ]
+}
+
+/** Ajusta a build com a oferta disponível para a ação (REQ-42, REQ-184). */
 function AdjustDeck({
   player,
   cards,
@@ -951,27 +964,28 @@ function AdjustDeck({
 }) {
   const copiesIn = (list: CardCopies[], cardId: string): number =>
     list.find((entry) => entry.cardId === cardId)?.copies ?? 0
-  const cardIds = [
-    ...new Set([
-      ...player.build.map(({ cardId }) => cardId),
-      ...player.tcgFolder.map(({ cardId }) => cardId),
-      ...(player.mount?.tcgFolder.map(({ cardId }) => cardId) ?? []),
-    ]),
-  ].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
-  const [draft, setDraft] = useState<Record<string, string>>(() =>
-    Object.fromEntries(
-      cardIds.map((id) => [id, String(copiesIn(player.build, id))]),
-    ),
-  )
+  const availability = player.buildAvailability?.adjustDeck
+  const cardIds = (
+    availability?.map(({ cardId }) => cardId) ?? [
+      ...new Set([
+        ...player.build.map(({ cardId }) => cardId),
+        ...player.tcgFolder.map(({ cardId }) => cardId),
+        ...(player.mount?.tcgFolder.map(({ cardId }) => cardId) ?? []),
+      ]),
+    ]
+  ).sort(byCardId)
+  const [draft, setDraft] = useState<Record<string, string>>({})
+  const valueOf = (cardId: string) =>
+    draft[cardId] ?? String(copiesIn(player.build, cardId))
   const [invalid, setInvalid] = useState<string[]>([])
 
   function save(): void {
-    const wrong = cardIds.filter((id) => !/^\d+$/.test(draft[id] ?? ''))
+    const wrong = cardIds.filter((id) => !isIntFrom(valueOf(id), 0))
     setInvalid(wrong)
     if (wrong.length > 0) return
     onSave(
       cardIds
-        .map((cardId) => ({ cardId, copies: Number(draft[cardId]) }))
+        .map((cardId) => ({ cardId, copies: Number(valueOf(cardId)) }))
         .filter(({ copies }) => copies >= 1),
     )
   }
@@ -990,6 +1004,12 @@ function AdjustDeck({
               <p>{name}</p>
               <AttributeCardPreview card={cards.get(cardId)} />
               <p>Na build: {copiesIn(player.build, cardId)}</p>
+              {availabilityText(
+                availability?.find((entry) => entry.cardId === cardId)
+                  ?.maxCopies,
+              ).map((line) => (
+                <p key={line}>{line}</p>
+              ))}
               <p>Na pasta: {copiesIn(player.tcgFolder, cardId)}</p>
               {player.mount !== null && (
                 <p>
@@ -1002,7 +1022,7 @@ function AdjustDeck({
                 type="number"
                 min={0}
                 disabled={pending}
-                value={draft[cardId] ?? ''}
+                value={valueOf(cardId)}
                 onChange={(e) =>
                   setDraft({ ...draft, [cardId]: e.target.value })
                 }
@@ -1629,10 +1649,21 @@ function UseVault({
   const vaultBoosters = vaultCardIds
     .filter((id) => isBooster(cards.get(id)))
     .sort(byCardId)
-  const buildRows = [
+  const availability = player.buildAvailability?.editBuild
+  const buildRows = (
+    availability?.map(({ cardId }) => cardId) ?? [
+      ...new Set([
+        ...player.build.map(({ cardId }) => cardId),
+        ...vaultAttributes,
+      ]),
+    ]
+  ).sort(byCardId)
+  const saveDeckRows = [
     ...new Set([
-      ...player.build.map(({ cardId }) => cardId),
       ...vaultAttributes,
+      ...(availability
+        ?.filter(({ maxCopies }) => maxCopies === null)
+        .map(({ cardId }) => cardId) ?? []),
     ]),
   ].sort(byCardId)
   const inBuild = (cardId: string) =>
@@ -1750,7 +1781,7 @@ function UseVault({
       <GoldForm onAdd={append} pending={pending} />
       <CopiesForm
         legend="Guardar deck"
-        rows={vaultAttributes}
+        rows={saveDeckRows}
         cards={cards}
         fieldLabel={(cardId) => `Cópias de ${nameOf(cards, cardId)}`}
         initial={() => 0}
@@ -1783,6 +1814,9 @@ function UseVault({
         details={(cardId) => [
           `Na build: ${inBuild(cardId)}`,
           `No cofre: ${inVault(cardId)}`,
+          ...availabilityText(
+            availability?.find((entry) => entry.cardId === cardId)?.maxCopies,
+          ),
         ]}
         initial={inBuild}
         onAdd={(build) => append({ operation: 'editBuild', build })}

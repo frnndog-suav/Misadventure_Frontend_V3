@@ -38,6 +38,11 @@ import {
 import type { GameConfigValues } from '../api/labConfig'
 import { delay, http, HttpResponse, type RequestHandler } from 'msw'
 import {
+  attributeBuildAction,
+  attributeBuildCards,
+  attributeBuildParty,
+} from './attributeBuildFixtures'
+import {
   marketInvalidFixture,
   marketRefusalFixture,
   partyBoosterOpenedFixture,
@@ -346,6 +351,21 @@ async function partyActionScenario(
 ): Promise<Response> {
   const body: unknown = await request.json().catch(() => undefined)
   const type = field(body, 'type')
+  const attributeParty = attributeBuildParty(partyId)
+  if (attributeParty) {
+    const operations = field(body, 'operations')
+    const vaultOperation = Array.isArray(operations) && operations.length === 1
+    const intent = vaultOperation ? operations[0] : body
+    const response = attributeBuildAction(
+      attributeParty,
+      type,
+      field(intent, 'operation'),
+      field(intent, 'build'),
+      field(intent, 'cardId'),
+      vaultOperation ? 0 : undefined,
+    )
+    if (response) return response
+  }
   const trade = tradeAction(
     partyId,
     body,
@@ -1113,6 +1133,7 @@ function catalogCardScenario(cardId: string): Response {
         ? respawnTownFixture
         : [
             ...fixtureCardsFixture,
+            ...attributeBuildCards,
             bossDimensionFixture,
             escapableBossDimensionFixture,
             nextDimensionFixture,
@@ -1920,6 +1941,8 @@ export const handlers: RequestHandler[] = [
     HttpResponse.json(partyCreationOptions()),
   ),
   http.get('*/parties/:partyId', ({ params }) => {
+    const attributeParty = attributeBuildParty(params.partyId)
+    if (attributeParty) return HttpResponse.json(attributeParty)
     if (params.partyId === helperPresentationId)
       return HttpResponse.json(helperPresentation(1).party)
     const party = helperParty(params.partyId)
@@ -1955,6 +1978,8 @@ export const handlers: RequestHandler[] = [
     ),
   ),
   http.post('*/parties/:partyId/session', ({ params, request }) => {
+    const attributeParty = attributeBuildParty(params.partyId)
+    if (attributeParty) return HttpResponse.json(attributeParty)
     const trade = tradeSession(
       params.partyId,
       request.headers.get('Idempotency-Key'),
@@ -2057,6 +2082,9 @@ export const handlers: RequestHandler[] = [
         turn: { ...party.turn, memberId: party.members[0].id, round: 2 },
         combatUpdates: [],
       })
+    }
+    if (attributeBuildParty(params.partyId)) {
+      return partyActionScenario(params.partyId, request)
     }
     return knownParty(params.partyId, () =>
       partyActionScenario(params.partyId, request),

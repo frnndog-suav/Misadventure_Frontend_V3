@@ -223,6 +223,11 @@ export type ModifierComponent = z.infer<typeof modifierComponentSchema>
 const modifierComponents = z.array(modifierComponentSchema).min(1)
 
 /** Estado do jogador na partida; tudo calculado pelo backend (§1.3). */
+const buildAvailabilityEntrySchema = z.object({
+  cardId: z.string(),
+  maxCopies: nonNegativeInt.nullable(),
+})
+
 export const playerStateSchema = z.object({
   completionItems: z
     .array(z.object({ cardId: z.string(), quantity: z.number().int().min(1) }))
@@ -258,6 +263,12 @@ export const playerStateSchema = z.object({
   usableAbilities: z.array(combatAbilityOptionSchema).optional(),
   /** Build salva, pasta e capacidade, prontas do backend (FEAT-09, D-57). */
   build: z.array(cardCopiesSchema),
+  buildAvailability: z
+    .object({
+      adjustDeck: z.array(buildAvailabilityEntrySchema),
+      editBuild: z.array(buildAvailabilityEntrySchema),
+    })
+    .optional(),
   buildSize: nonNegativeInt,
   tcgFolder: z.array(cardCopiesSchema),
   tcgFolderCapacity: nonNegativeInt,

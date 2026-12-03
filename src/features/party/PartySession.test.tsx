@@ -4371,6 +4371,29 @@ describe('REQ-75: abrir booster (Preparar e Usar cofre)', () => {
     ])
   })
 
+  it('REQ-184: mostra no resultado do booster as sete exclusivas e a sinérgica', async () => {
+    renderParty('party-feat38-prepare')
+    await openInventory()
+    fireEvent.click(
+      await screen.findByRole('button', { name: `Abrir ${boosterName}` }),
+    )
+    const list = within(
+      await screen.findByRole('list', {
+        name: `Cartas do booster ${boosterName}`,
+      }),
+    )
+    await waitFor(() =>
+      expect(
+        list
+          .getAllByRole('listitem')
+          .map((item) => item.firstElementChild?.textContent),
+      ).toEqual([
+        ...Array.from({ length: 7 }, () => 'Força Exclusiva → pasta de TCG'),
+        'Força e Resistência → pasta de TCG',
+      ]),
+    )
+  })
+
   it('REQ-75: durante o pedido o botão fica desabilitado', async () => {
     let release: () => void = () => {}
     const gate = new Promise<void>((resolve) => (release = resolve))
@@ -6093,4 +6116,36 @@ describe('T-142 — composição e avatar', () => {
     expect(avatar).toHaveTextContent('G')
     expect(avatar.querySelector('img')).toBeNull()
   })
+})
+
+describe('REQ-184: oferta de atributos nos formulários', () => {
+  it.each([
+    ['adjustDeck', 'Ajustar deck', 'Ajustar deck'],
+    ['editBuild', 'Usar cofre', 'Editar build'],
+  ] as const)(
+    'mostra a oferta da API em %s',
+    async (mode, action, formName) => {
+      renderParty(`party-feat38-${mode}`)
+      await screen.findByRole('region', { name: 'A vez' })
+      await openHere()
+      fireEvent.click(screen.getByRole('button', { name: action }))
+      const form = within(
+        await screen.findByRole(mode === 'adjustDeck' ? 'region' : 'group', {
+          name: formName,
+        }),
+      )
+      expect(
+        await form.findByRole('spinbutton', {
+          name: 'Cópias na build de Destreza',
+        }),
+      ).toHaveValue(0)
+      expect(form.getAllByText('Oferta ilimitada')).toHaveLength(3)
+      expect(
+        await form.findByRole('spinbutton', {
+          name: 'Cópias na build de Força Exclusiva',
+        }),
+      ).toHaveValue(0)
+      expect(form.getByText('Disponíveis para a build: 7')).toBeVisible()
+    },
+  )
 })

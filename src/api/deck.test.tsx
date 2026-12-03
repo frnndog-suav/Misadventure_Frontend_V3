@@ -17,8 +17,10 @@ import { ApiError } from './http'
 import { labConfigSchema } from './labConfig'
 import {
   ActionNotAllowedError,
+  getParty,
   partySchema,
   playerStateSchema,
+  takePartyAction,
   usePartyAction,
 } from './parties'
 import type { PartyAction } from './parties'
@@ -373,4 +375,96 @@ describe('REQ-42: usePartyAction com adjustDeck', () => {
       expect(result.current.data).toEqual(partyNextRoundFixture),
     )
   })
+})
+
+describe('REQ-184: disponibilidade e aquisição com MSW', () => {
+  const exclusive = 'fixture.strength-exclusive'
+  const synergy = 'fixture.strength-synergy'
+  const standard = 'fixture.dexterity-basic'
+  it.each(['adjustDeck', 'editBuild'] as const)(
+    'oferece básicas e aceita 7, mas recusa 8 em %s',
+    async (mode) => {
+      const id = `party-feat38-${mode}`
+      const initial = await getParty(id)
+      const player = initial.members[0].player
+      expect(player.buildAvailability?.[mode]).toContainEqual({
+        cardId: standard,
+        maxCopies: null,
+      })
+      expect(player.buildAvailability?.[mode]).toContainEqual({
+        cardId: exclusive,
+        maxCopies: 7,
+      })
+      const action = (copies: number) => {
+        const build = [
+          { cardId: 'fixture.endurance-basic', copies: 30 },
+          { cardId: 'fixture.strength-basic', copies: 30 - copies },
+          { cardId: exclusive, copies },
+        ]
+        return takePartyAction(
+          id,
+          mode === 'adjustDeck'
+            ? { type: 'adjustDeck', build }
+            : {
+                type: 'useVault',
+                operations: [{ operation: 'editBuild', build }],
+              },
+        )
+      }
+      await expect(action(8)).rejects.toMatchObject({
+        code: 'ACTION_NOT_ALLOWED',
+        reason: 'notOwned',
+        cardId: exclusive,
+        ...(mode === 'editBuild' ? { operationIndex: 0 } : {}),
+      })
+      expect(await getParty(id)).toEqual(initial)
+      const result = (await action(7)).members[0].player
+      expect(result.buildSize).toBe(60)
+      expect(result.build).toContainEqual({ cardId: exclusive, copies: 7 })
+      expect(result.buildAvailability?.[mode]).toContainEqual({
+        cardId: exclusive,
+        maxCopies: 7,
+      })
+      expect(result.tcgFolder).toEqual([])
+      expect(result.vault.slots).toEqual([])
+    },
+  )
+
+  it.each(['prepare', 'useVault'] as const)(
+    'entrega sete exclusivas comuns e uma sinérgica via %s',
+    async (via) => {
+      const cardId = 'fixture.booster'
+      const operation = { operation: 'openBooster', cardId } as const
+      const result = await takePartyAction(
+        `party-feat38-${via}`,
+        via === 'prepare'
+          ? { type: via, ...operation }
+          : { type: via, operations: [operation] },
+      )
+      const player = result.members[0].player
+      const destination = via === 'prepare' ? 'tcgFolder' : 'vault'
+      expect(player.lastBoosterOpening?.cards).toEqual([
+        ...Array.from({ length: 7 }, () => ({
+          cardId: exclusive,
+          destination,
+        })),
+        { cardId: synergy, destination },
+      ])
+      expect(
+        player.buildAvailability?.[
+          via === 'prepare' ? 'adjustDeck' : 'editBuild'
+        ],
+      ).toContainEqual({
+        cardId: exclusive,
+        maxCopies: 7,
+      })
+      expect(
+        via === 'prepare' ? player.tcgFolder : player.vault.slots,
+      ).toContainEqual(
+        via === 'prepare'
+          ? { cardId: exclusive, copies: 7 }
+          : { cardId: exclusive, quantity: 7 },
+      )
+    },
+  )
 })

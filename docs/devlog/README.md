@@ -264,3 +264,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 225 | FEAT-38 | [Planejamento das cartas de atributo e edição de build](225-feat-38-cartas-de-atributo.md) | planejada |
 | 226 | T-179 | [Face e detalhe das cartas de atributo](226-t-179-face-detalhe-atributo.md) | concluída com fixtures locais |
 | 227 | T-180 | [Editor e contrato das cartas de atributo](227-t-180-editor-cartas-atributo.md) | concluída com MSW |
+| 228 | T-181 | [Disponibilidade e aquisição na build](228-t-181-disponibilidade-aquisicao-build.md) | concluída com MSW |
