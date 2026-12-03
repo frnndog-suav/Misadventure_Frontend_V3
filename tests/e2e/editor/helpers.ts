@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test'
 
 /** Lista de cartas da coleção `fixture` na aba "Coleções" (REQ-164). */
 async function cardList(page: Page) {
-  const cards = page.getByRole('region', { name: 'Cartas' })
+  const cards = page.getByRole('region', { name: 'Cartas', exact: true })
   if (!(await cards.isVisible())) {
     await page.goto('/lab/editor?colecao=fixture')
   }

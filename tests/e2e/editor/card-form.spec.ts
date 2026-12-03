@@ -425,7 +425,7 @@ test('REQ-83: cria uma montaria e edita o Estábulo da zona (MSW)', async ({
   await form.getByLabel('Nome', { exact: true }).fill('Pônei')
   await form.getByLabel('Raridade').selectOption({ label: 'Comum' })
   await form.getByRole('group', { name: 'Tipos' }).getByLabel('Fera').check()
-  await form.getByLabel('Criatura').fill('Pônei')
+  await form.getByLabel('Criatura', { exact: true }).fill('Pônei')
   const card = preview.getByRole('article', { name: 'Pônei' })
   await expect(card.getByText('Tipos: Fera')).toBeVisible()
   await expect(card.getByText('Criatura: Pônei')).toBeVisible()
@@ -474,10 +474,22 @@ test('REQ-91: edita a conclusão e o chefe final', async ({ page }) => {
   ).toBeChecked()
 })
 
-test('REQ-157: escolhe a arte da carta, vê na pré-visualização e salva (MSW)', async ({
+test('REQ-157 e REQ-177: escolhe a arte da carta, vê ampliada e salva (MSW)', async ({
   page,
 }) => {
   const red = `${'1'.repeat(64)}.png`
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 4
+    canvas.height = 2
+    return canvas.toDataURL('image/png').split(',')[1]!
+  })
+  await page.context().route(`**/test-assets/${red}`, (route) =>
+    route.fulfill({
+      contentType: 'image/png',
+      body: Buffer.from(png, 'base64'),
+    }),
+  )
   await page.goto('/lab/editor')
   await chooseCollection(page, /Coleção de Teste/)
   await page
@@ -493,12 +505,77 @@ test('REQ-157: escolhe a arte da carta, vê na pré-visualização e salva (MSW)
   await expect(preview.getByText('Sem arte')).toBeVisible()
 
   await art.selectOption({ label: red })
-  await expect(
-    form.getByRole('img', { name: `Miniatura de ${red}` }),
-  ).toHaveAttribute('src', `/test-assets/${red}`)
+  const image = page
+    .getByRole('region', { name: 'Arte ampliada' })
+    .getByRole('img')
+  await expect(image).toHaveAttribute('src', `/test-assets/${red}`)
+  await expect(image).toHaveCSS('object-fit', 'contain')
+  await expect
+    .poll(() =>
+      image.evaluate((element: HTMLImageElement) => element.naturalWidth),
+    )
+    .toBe(4)
+  expect((await image.boundingBox())!.x).toBeGreaterThan(
+    (await form.boundingBox())!.x,
+  )
   await expect(preview.getByText('Sem arte')).toHaveCount(0)
 
   await form.getByRole('button', { name: 'Salvar rascunho' }).click()
   await expect(form.getByRole('status')).toHaveText('Carta salva.')
   await expect(art).toHaveValue(red)
+})
+
+test('REQ-177: envia arte, consulta Criatura e confirma troca de tipo e aba (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await newCard(page, 'Montaria')
+  const form = page.getByRole('region', { name: 'Carta', exact: true })
+  const slug = form.getByLabel('Identificador')
+  const art = form.getByLabel('Arte', { exact: true })
+  const upload = form.getByLabel('Enviar imagem')
+  const dialog = page.getByRole('dialog', { name: 'Descartar alterações?' })
+  const red = `${'1'.repeat(64)}.png`
+
+  await slug.fill('pendente')
+  await form.getByRole('button', { name: 'Ajuda sobre Criatura' }).click()
+  await expect(form.getByText(/Rato-leão-pombo/)).toBeVisible()
+  await upload.setInputFiles({
+    name: 'red.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('x'),
+  })
+  await expect(art).toHaveValue(red)
+  await expect(
+    page.getByRole('region', { name: 'Arte ampliada' }).getByRole('img'),
+  ).toBeVisible()
+  await upload.setInputFiles({
+    name: 'big.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('x'),
+  })
+  await expect(form.getByRole('alert')).toHaveText('A imagem passa de 2 MB.')
+  await expect(art).toHaveValue(red)
+
+  const types = page.getByRole('group', { name: 'Tipo da nova carta' })
+  const attribute = types.getByRole('button', { name: 'Atributo' })
+  await attribute.click()
+  await dialog.getByRole('button', { name: 'Descartar' }).click()
+  await expect(attribute).toHaveAttribute('aria-pressed', 'true')
+  await expect(slug).toHaveValue('')
+  await expect(art).toHaveValue('')
+
+  await slug.fill('outro')
+  const images = page.getByRole('tab', { name: 'Imagens' })
+  await images.click()
+  await dialog.getByRole('button', { name: 'Continuar editando' }).click()
+  await expect(slug).toHaveValue('outro')
+  await images.click()
+  await dialog.getByRole('button', { name: 'Descartar' }).click()
+  await expect(
+    page
+      .getByRole('region', { name: 'Imagens' })
+      .getByRole('img', { name: red }),
+  ).toBeVisible()
 })

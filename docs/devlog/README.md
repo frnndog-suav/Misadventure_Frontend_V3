@@ -255,3 +255,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 216 | T-176 | [Revisão da proposta de contrato da FEAT-37](216-t-176-revisao-contrato-feat-37.md) | concluída |
 | 217 | T-171 | [Toasts das operações do laboratório](217-t-171-toasts-laboratorio.md) | concluída |
 | 218 | T-172 | [Roda da mesa e visualizador](218-t-172-roda-mesa-visualizador.md) | concluída |
+| 219 | T-173 | [Formulário de carta e arte](219-t-173-formulario-arte.md) | concluída |

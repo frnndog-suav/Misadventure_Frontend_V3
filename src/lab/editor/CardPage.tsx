@@ -105,7 +105,7 @@ export function CardPage() {
   const { collectionId = '', cardId = '' } = useParams()
   const navigate = useNavigate()
   const [dirty, setDirty] = useState(false)
-  const { dialog } = useUnsavedGuard(dirty, 'desta carta')
+  const { guard, dialog } = useUnsavedGuard(dirty, 'desta carta')
 
   const [opened, setOpened] = useState<Opened | null>(() => openedFor(cardId))
   const [formKey, setFormKey] = useState(0)
@@ -143,22 +143,31 @@ export function CardPage() {
       <nav aria-label="Carta">
         <Link to={editorPaths.home(collectionId)}>Voltar à coleção</Link>
       </nav>
-      {opened === null ? (
-        <div role="group" aria-label="Tipo da nova carta">
+      {cardId === newCardId && (
+        <div
+          role="group"
+          aria-label="Tipo da nova carta"
+          className="lab-card-types"
+        >
           {cardTypes.map((value) => (
             <button
               key={value}
               type="button"
+              aria-pressed={opened?.kind === 'new' && opened.type === value}
               onClick={() => {
-                setOpened({ kind: 'new', type: value })
-                setFormKey((key) => key + 1)
+                if (opened?.kind === 'new' && opened.type === value) return
+                guard(() => {
+                  setOpened({ kind: 'new', type: value })
+                  setFormKey((key) => key + 1)
+                })
               }}
             >
               {cardTypeLabels[value]}
             </button>
           ))}
         </div>
-      ) : (
+      )}
+      {opened !== null && (
         <OpenedForm
           key={formKey}
           opened={opened}

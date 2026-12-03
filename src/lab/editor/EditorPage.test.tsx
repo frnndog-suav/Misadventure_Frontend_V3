@@ -759,7 +759,7 @@ describe('REQ-20: cartas da coleção', () => {
     ).toHaveAttribute('href', '/lab/editor?colecao=fixture')
   })
 
-  it('REQ-20, REQ-31, REQ-70, REQ-83 e REQ-164: "Nova carta" abre a página com os 9 tipos, "Montaria" por último; escolher um fecha a escolha', async () => {
+  it('REQ-20, REQ-31, REQ-70, REQ-83, REQ-164 e REQ-177: "Nova carta" mantém os 9 tipos com "Montaria" por último', async () => {
     const router = renderEditor()
     await chooseFixture()
     fireEvent.click(screen.getByRole('button', { name: 'Nova carta' }))
@@ -786,8 +786,8 @@ describe('REQ-20: cartas da coleção', () => {
     ])
     fireEvent.click(within(picker).getByRole('button', { name: 'Zona' }))
     expect(
-      screen.queryByRole('group', { name: 'Tipo da nova carta' }),
-    ).not.toBeInTheDocument()
+      within(picker).getByRole('button', { name: 'Zona', pressed: true }),
+    ).toBeVisible()
     expect(
       await screen.findByRole('region', { name: 'Carta' }),
     ).toBeInTheDocument()

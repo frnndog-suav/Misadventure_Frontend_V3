@@ -2984,7 +2984,7 @@ describe('REQ-157: arte no formulário de carta', () => {
     expect(preview().querySelector('.game-card-art--pending')).not.toBeNull()
   })
 
-  it('REQ-157: a arte escolhida mostra a miniatura, vai na pré-visualização e no pedido como artAssetId', async () => {
+  it('REQ-157 e REQ-177: a arte escolhida aparece ampliada, na prévia e no pedido como artAssetId', async () => {
     const bodies = recordBodies()
     renderEditor()
     await openCard('Lâmina do Crepúsculo · Equipamento · Publicada')
@@ -2993,10 +2993,11 @@ describe('REQ-157: arte no formulário de carta', () => {
     )
     expect(art()).toHaveValue('')
     fireEvent.change(art(), { target: { value: redAssetFixture.id } })
-    const thumb = within(form()).getByRole('img', {
-      name: `Miniatura de ${redAssetFixture.id}`,
-    })
-    expect(thumb).toHaveAttribute('src', redAssetFixture.url)
+    const panel = screen.getByRole('region', { name: 'Arte ampliada' })
+    expect(within(panel).getByRole('img')).toHaveAttribute(
+      'src',
+      redAssetFixture.url,
+    )
     expect(preview().querySelector('img')).toHaveAttribute(
       'src',
       redAssetFixture.url,
@@ -3029,5 +3030,79 @@ describe('REQ-157: arte no formulário de carta', () => {
       expect(art()).toHaveAccessibleDescription('Imagem não encontrada.'),
     )
     expect(art()).toHaveValue(redAssetFixture.id)
+  })
+})
+
+describe('REQ-177: edição de carta', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  const discard = () =>
+    screen.getByRole('dialog', { name: 'Descartar alterações?' })
+
+  it('REQ-177: mantém o tipo e os valores ao cancelar e reinicia ao descartar', async () => {
+    renderEditor()
+    await newCard('Atributo')
+    type('Identificador', 'pendente')
+    const mount = within(
+      screen.getByRole('group', { name: 'Tipo da nova carta' }),
+    ).getByRole('button', { name: 'Montaria' })
+    fireEvent.click(mount)
+    fireEvent.click(
+      within(discard()).getByRole('button', { name: 'Continuar editando' }),
+    )
+    expect(field('Identificador')).toHaveValue('pendente')
+    fireEvent.click(mount)
+    fireEvent.click(
+      within(discard()).getByRole('button', { name: 'Descartar' }),
+    )
+    expect(field('Identificador')).toHaveValue('')
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ajuda sobre Criatura' }),
+    )
+    expect(screen.getByText(/Rato-leão-pombo/)).toBeVisible()
+  })
+
+  it('REQ-177: seleciona o asset devolvido e preserva os campos quando outro envio falha', async () => {
+    // Usa o multipart nativo do Node, como os testes do cliente de imagens.
+    const nativeForm = await new Response(new URLSearchParams()).formData()
+    vi.stubGlobal('FormData', nativeForm.constructor)
+    const bufferModule = 'node:buffer'
+    const { File: NodeFile } = (await import(
+      /* @vite-ignore */ bufferModule
+    )) as {
+      File: typeof File
+    }
+    vi.stubGlobal('File', NodeFile)
+    const asset = { ...redAssetFixture, id: `${'3'.repeat(64)}.png` }
+    let attempts = 0
+    server.use(
+      http.post('*/lab/content/assets', async ({ request }) => {
+        const file = (await request.formData()).get('file')
+        expect(file).toMatchObject({ name: 'arte.png' })
+        return attempts++ === 0
+          ? HttpResponse.json(asset, { status: 201 })
+          : HttpResponse.json(
+              { error: { code: 'ASSET_INVALID', message: 'Imagem inválida.' } },
+              { status: 400 },
+            )
+      }),
+    )
+    renderEditor()
+    await newCard('Atributo')
+    type('Identificador', 'pendente')
+    const upload = () =>
+      fireEvent.change(field('Enviar imagem'), {
+        target: {
+          files: [new File(['arte'], 'arte.png', { type: 'image/png' })],
+        },
+      })
+    upload()
+    await waitFor(() => expect(field('Arte')).toHaveValue(asset.id))
+    upload()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Imagem inválida.',
+    )
+    expect(field('Arte')).toHaveValue(asset.id)
+    expect(field('Identificador')).toHaveValue('pendente')
   })
 })

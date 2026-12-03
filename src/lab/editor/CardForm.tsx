@@ -24,11 +24,13 @@ import {
   useDeleteCard,
   useDuplicateCard,
   useEditorAssets,
+  useUploadAsset,
   useEditorCollection,
   useEditorCollections,
   usePublishCard,
   useSaveCard,
   type ContentStatus,
+  type Asset,
   type EditorCard,
 } from '../../api/editor'
 import { effectSchema } from '../../api/effects'
@@ -109,6 +111,7 @@ export function TextField({
   readOnly = false,
   includeChildErrors = false,
   list,
+  labelAction,
 }: {
   label: string
   path: string
@@ -120,6 +123,7 @@ export function TextField({
   includeChildErrors?: boolean
   /** `id` de um `datalist` com sugestões. */
   list?: string
+  labelAction?: ReactNode
 }) {
   const id = useId()
   const props = {
@@ -134,9 +138,33 @@ export function TextField({
   return (
     <div>
       <label htmlFor={id}>{label}</label>
+      {labelAction}
       {multiline ? <textarea {...props} /> : <input type="text" {...props} />}
       {errors.errorText(path, includeChildErrors)}
     </div>
+  )
+}
+
+function CreatureHelp() {
+  const id = useId()
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="Ajuda sobre Criatura"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(!open)}
+      >
+        ?
+      </button>
+      <p id={id} hidden={!open}>
+        Use um nome livre para indicar o que a criatura é. Vale misturar
+        criaturas, como em “Rato-leão-pombo”. Efeitos e habilidades podem
+        interagir com uma criatura específica, como dano extra contra Goblins.
+      </p>
+    </>
   )
 }
 
@@ -1492,6 +1520,7 @@ function EnemyFields({
       </fieldset>
       <TextField
         label={`Criatura${suffix}`}
+        labelAction={<CreatureHelp />}
         path={path('creature')}
         value={enemy.creature}
         onChange={(creature) => set({ ...enemy, creature })}
@@ -2021,6 +2050,7 @@ function MountFields({
       </fieldset>
       <TextField
         label="Criatura"
+        labelAction={<CreatureHelp />}
         path="creature"
         value={values.creature}
         onChange={(creature) => set({ ...values, creature })}
@@ -2361,7 +2391,10 @@ export function CardForm({
   const publish = usePublishCard()
   const duplicate = useDuplicateCard()
   const remove = useDeleteCard()
+  const upload = useUploadAsset()
+  const [uploadedArt, setUploadedArt] = useState<Asset | null>(null)
   const busy =
+    upload.isPending ||
     create.isPending ||
     save.isPending ||
     publish.isPending ||
@@ -2384,7 +2417,11 @@ export function CardForm({
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange])
   useEffect(() => () => onDirtyChange(false), [onDirtyChange])
 
-  const assets = useEditorAssets().data ?? []
+  const library = useEditorAssets().data ?? []
+  const assets =
+    uploadedArt !== null && !library.some(({ id }) => id === uploadedArt.id)
+      ? [...library, uploadedArt]
+      : library
   const art = assets.find((asset) => asset.id === values.artAssetId)
 
   const input = toInput(values)
@@ -2464,7 +2501,7 @@ export function CardForm({
 
   function onSubmit(event: FormEvent): void {
     event.preventDefault()
-    if (input === null) return
+    if (input === null || busy) return
     startRequest()
     if (cardId === null) {
       create.mutate({ collectionId, input }, { onSuccess, onError })
@@ -2499,13 +2536,35 @@ export function CardForm({
               errors={errors}
               emptyLabel="Sem arte"
             />
-            {art !== undefined && (
-              <img
-                src={art.url}
-                alt={`Miniatura de ${art.id}`}
-                width={64}
-                height={64}
+            <label>
+              Enviar imagem
+              <input
+                type="file"
+                accept=".png,.jpg,.jpeg,.webp"
+                disabled={busy}
+                onChange={(event) => {
+                  const file = event.target.files?.[0]
+                  event.target.value = ''
+                  if (file === undefined) return
+                  upload.mutate(file, {
+                    onSuccess: (asset) => {
+                      setUploadedArt(asset)
+                      setValues((current) => ({
+                        ...current,
+                        artAssetId: asset.id,
+                      }))
+                    },
+                  })
+                }}
               />
+            </label>
+            {upload.isPending && <p aria-live="polite">Enviando imagem…</p>}
+            {upload.isError && (
+              <p role="alert">
+                {upload.error instanceof ApiError
+                  ? upload.error.message
+                  : unavailable}
+              </p>
             )}
           </div>
           <TypeFields
@@ -2563,19 +2622,30 @@ export function CardForm({
           />
         )}
       </section>
-      <section aria-labelledby="editor-preview-title">
-        <h2 id="editor-preview-title">Pré-visualização</h2>
-        {invalidEffectFormat ? (
-          <p>Formato de efeito inválido.</p>
-        ) : previewCard === undefined ? (
-          <p>Preencha os campos obrigatórios para ver a carta.</p>
-        ) : (
-          <>
-            {art === undefined && <p>Sem arte</p>}
-            <FullCard card={previewCard} />
-          </>
+      <div className="lab-card-previews">
+        {art !== undefined && (
+          <section
+            className="lab-art-preview"
+            aria-labelledby="editor-art-title"
+          >
+            <h2 id="editor-art-title">Arte ampliada</h2>
+            <img src={art.url} alt="Arte da carta" />
+          </section>
         )}
-      </section>
+        <section aria-labelledby="editor-preview-title">
+          <h2 id="editor-preview-title">Pré-visualização</h2>
+          {invalidEffectFormat ? (
+            <p>Formato de efeito inválido.</p>
+          ) : previewCard === undefined ? (
+            <p>Preencha os campos obrigatórios para ver a carta.</p>
+          ) : (
+            <>
+              {art === undefined && <p>Sem arte</p>}
+              <FullCard card={previewCard} />
+            </>
+          )}
+        </section>
+      </div>
     </div>
   )
 }

@@ -40,7 +40,9 @@ test('REQ-20: lista, filtra, busca e escolhe cartas (MSW)', async ({
   await expect(picker.getByRole('button')).toHaveCount(9)
   await expect(picker.getByRole('button').last()).toHaveText('Montaria')
   await picker.getByRole('button', { name: 'Zona', exact: true }).click()
-  await expect(picker).toBeHidden()
+  await expect(
+    picker.getByRole('button', { name: 'Zona', pressed: true }),
+  ).toBeVisible()
   await expect(
     page.getByRole('region', { name: 'Carta', exact: true }),
   ).toBeVisible()

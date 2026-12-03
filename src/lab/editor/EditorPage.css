@@ -368,13 +368,31 @@
   gap: var(--space-4);
 }
 
-@container (min-width: 60rem) {
+.lab-card-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+}
+
+.lab-card-types button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+}
+
+.lab-art-preview img {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 24rem;
+  object-fit: contain;
+}
+
+@media (min-width: 60rem) {
   .lab-card-detail {
-    grid-template-columns: minmax(0, 1fr) 18rem;
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 32%);
     align-items: start;
   }
 
-  .lab-card-detail > section + section {
+  .lab-card-previews {
     position: sticky;
     inset-block-start: var(--space-4);
     margin-block-start: 0;
