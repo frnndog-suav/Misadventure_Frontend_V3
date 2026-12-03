@@ -117,7 +117,11 @@ export function CollectionsSection() {
 
   return (
     <section aria-label="Coleções" className="editor-collections">
-      <div role="toolbar" aria-label="Ações da coleção" className="lab-actions">
+      <div
+        role="toolbar"
+        aria-label="Ações da coleção"
+        className="lab-actions editor-toolbar"
+      >
         <CollectionPicker
           collections={collections.data ?? []}
           selectedId={selectedId}
@@ -127,22 +131,9 @@ export function CollectionsSection() {
           disabled={selectedId === null}
           filters={cardFilters}
         />
-        <label>
-          Importar coleção
-          <input
-            type="file"
-            accept=".json,application/json"
-            onChange={onFileChosen}
-          />
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={replace}
-            onChange={(event) => setReplace(event.target.checked)}
-          />
-          Substituir se já existir
-        </label>
+        <button type="button" disabled>
+          Organizar
+        </button>
         <button
           type="button"
           disabled={selectedId === null}
@@ -159,6 +150,22 @@ export function CollectionsSection() {
         >
           Nova coleção
         </button>
+        <label>
+          Importar coleção
+          <input
+            type="file"
+            accept=".json,application/json"
+            onChange={onFileChosen}
+          />
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={replace}
+            onChange={(event) => setReplace(event.target.checked)}
+          />
+          Substituir se já existir
+        </label>
         <Tooltip text={tableHelp}>
           {(props) => (
             <button
@@ -173,7 +180,7 @@ export function CollectionsSection() {
         </Tooltip>
       </div>
       {problems.length > 0 && (
-        <div>
+        <div className="editor-import-problems">
           <h3 id="editor-problems-title">Problemas</h3>
           <ul aria-labelledby="editor-problems-title">
             {problems.map((problem, index) => (

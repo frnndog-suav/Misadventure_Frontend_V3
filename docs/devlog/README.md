@@ -245,3 +245,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 206 | T-162 | [Filtros customizáveis](206-t-162-filtros-customizaveis.md) | concluída |
 | 207 | T-163 | [Visual da mesa](207-ux-t-163-visual-da-mesa.md) | concluída |
 | 208 | T-164 | [Validar a FEAT-36 com a API real](208-t-164-validar-feat-36.md) | concluída |
+| 209 | T-165 | [Cabeçalho e barra compacta](209-t-165-cabecalho-e-barra-compacta.md) | concluída |

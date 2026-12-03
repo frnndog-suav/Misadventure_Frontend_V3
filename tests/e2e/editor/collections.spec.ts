@@ -44,6 +44,7 @@ test('REQ-19: escolhe, cria e exclui coleção (MSW)', async ({ page }) => {
   await page.getByRole('button', { name: 'Criar coleção' }).click()
   await expect(status).toHaveText('Coleção criada.')
   await expect(page).toHaveURL(/\/lab\/editor\?colecao=bosque$/)
+  await page.getByRole('banner').getByRole('heading', { level: 1 }).hover()
   await expect(
     page.getByRole('heading', { name: 'Bosque Antigo' }),
   ).toBeVisible()
@@ -57,9 +58,13 @@ test('REQ-19: escolhe, cria e exclui coleção (MSW)', async ({ page }) => {
   await expect(page).toHaveURL(/\/lab\/editor$/)
 })
 
-test('REQ-164: abas do editor e coleção escolhida na URL', async ({ page }) => {
+test('REQ-164 e REQ-170: abas no cabeçalho e coleção escolhida na URL', async ({
+  page,
+}) => {
   await page.goto('/lab/editor')
-  const tabs = page.getByRole('tablist', { name: 'Seções do editor' })
+  const tabs = page
+    .getByRole('banner')
+    .getByRole('tablist', { name: 'Seções do editor' })
   await expect(tabs.getByRole('tab')).toHaveText([
     'Coleções',
     'Imagens',

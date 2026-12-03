@@ -6,6 +6,25 @@
   margin-inline: auto;
 }
 
+.editor-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  white-space: nowrap;
+}
+
+.editor-header h1 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.editor-header .lab-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  margin: 0;
+}
+
 .lab-editor h1,
 .lab-editor h2,
 .lab-editor h3 {
@@ -371,6 +390,51 @@
   gap: var(--space-2);
 }
 
+.lab-editor:has(.editor-collections) {
+  display: flex;
+  flex-direction: column;
+  block-size: 100dvh;
+  padding: var(--space-2) var(--space-3) 0;
+}
+
+.lab-editor > #editor-panel-colecoes,
+.editor-collections {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.editor-collections .editor-toolbar {
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+  white-space: nowrap;
+}
+
+.editor-toolbar .editor-picker {
+  min-inline-size: 0;
+}
+
+.editor-toolbar input[type='file'] {
+  inline-size: 10rem;
+}
+
+.editor-collections [role='status'] {
+  flex: none;
+  min-block-size: 0;
+  margin: 0;
+}
+
+.editor-collections [role='status']:empty {
+  padding: 0;
+}
+
+.editor-import-problems {
+  max-block-size: 25dvh;
+  overflow: auto;
+}
+
 .editor-picker [role='listbox'] {
   position: absolute;
   inset-block-start: 100%;
@@ -400,14 +464,16 @@
 
 .editor-split {
   display: grid;
-  min-block-size: 20rem;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr);
+  min-block-size: 0;
 }
 
 .editor-split__table,
 .editor-split__viewer {
   min-inline-size: 0;
   overflow: auto;
-  padding: var(--space-4);
+  padding: var(--space-2);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
 }
@@ -447,7 +513,7 @@
 .card-table {
   position: relative;
   flex: 1;
-  min-block-size: 16rem;
+  min-block-size: 0;
 }
 
 .card-table__viewport {

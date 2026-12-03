@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent } from 'react'
-import { Link, Route, Routes, useSearchParams } from 'react-router-dom'
+import { Link, Outlet, Route, Routes, useSearchParams } from 'react-router-dom'
 import { AssetsSection } from './AssetsSection'
 import { AvatarsSection } from './AvatarsSection'
 import { CardPage } from './CardPage'
@@ -48,26 +48,32 @@ function EditorTabs() {
 
   return (
     <>
-      <div role="tablist" aria-label="Seções do editor" className="lab-tabs">
-        {tabs.map(([id, label], index) => (
-          <button
-            key={id}
-            ref={(el) => {
-              refs.current[id] = el
-            }}
-            type="button"
-            role="tab"
-            id={`editor-tab-${id}`}
-            aria-selected={tab === id}
-            aria-controls={`editor-panel-${id}`}
-            tabIndex={tab === id ? 0 : -1}
-            onClick={() => select(id)}
-            onKeyDown={(e) => onKeyDown(e, index)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <header role="banner" className="editor-header">
+        <Link to="/lab" aria-label="Voltar ao laboratório">
+          ←
+        </Link>
+        <h1>Editor de conteúdo</h1>
+        <div role="tablist" aria-label="Seções do editor" className="lab-tabs">
+          {tabs.map(([id, label], index) => (
+            <button
+              key={id}
+              ref={(el) => {
+                refs.current[id] = el
+              }}
+              type="button"
+              role="tab"
+              id={`editor-tab-${id}`}
+              aria-selected={tab === id}
+              aria-controls={`editor-panel-${id}`}
+              tabIndex={tab === id ? 0 : -1}
+              onClick={() => select(id)}
+              onKeyDown={(e) => onKeyDown(e, index)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </header>
       <div
         role="tabpanel"
         id={`editor-panel-${tab}`}
@@ -85,19 +91,29 @@ function EditorTabs() {
 export function EditorPage() {
   return (
     <main className="lab-editor">
+      <Routes>
+        <Route index element={<EditorTabs />} />
+        <Route element={<EditorFormLayout />}>
+          <Route path="colecoes/nova" element={<NewCollectionPage />} />
+          <Route path="colecoes/:collectionId" element={<CollectionPage />} />
+          <Route
+            path="colecoes/:collectionId/cartas/:cardId"
+            element={<CardPage />}
+          />
+        </Route>
+      </Routes>
+    </main>
+  )
+}
+
+function EditorFormLayout() {
+  return (
+    <>
       <h1>Editor de conteúdo</h1>
       <nav aria-label="Editor">
         <Link to="/lab">Voltar ao laboratório</Link>
       </nav>
-      <Routes>
-        <Route index element={<EditorTabs />} />
-        <Route path="colecoes/nova" element={<NewCollectionPage />} />
-        <Route path="colecoes/:collectionId" element={<CollectionPage />} />
-        <Route
-          path="colecoes/:collectionId/cartas/:cardId"
-          element={<CardPage />}
-        />
-      </Routes>
-    </main>
+      <Outlet />
+    </>
   )
 }

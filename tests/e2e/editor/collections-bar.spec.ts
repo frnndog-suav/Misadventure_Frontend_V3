@@ -31,7 +31,7 @@ test('REQ-165: barra com busca de coleção pelo teclado e ajuda (MSW)', async (
   await expect(page.getByRole('tooltip')).toHaveText(helpText)
 })
 
-test('REQ-165: mesa e visualizador ocupam o resto da janela; o divisor muda a largura e ela volta ao recarregar (MSW)', async ({
+test('REQ-165 e REQ-170: mesa e visualizador ocupam a janela e preservam a largura ajustada (MSW)', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
@@ -42,6 +42,39 @@ test('REQ-165: mesa e visualizador ocupam o resto da janela; o divisor muda a la
     name: 'Largura do visualizador',
   })
   await expect(page.getByRole('link', { name: 'Editar coleção' })).toBeVisible()
+  const banner = page.getByRole('banner')
+  const toolbar = page.getByRole('toolbar', { name: 'Ações da coleção' })
+  await expect(
+    banner.getByRole('link', { name: 'Voltar ao laboratório' }),
+  ).toHaveText('←')
+  await expect(banner.getByRole('tablist')).toBeVisible()
+  await expect(
+    toolbar.getByRole('button', { name: 'Organizar' }),
+  ).toBeDisabled()
+  const headerBox = (await banner.boundingBox())!
+  const titleBox = (await banner
+    .getByRole('heading', { level: 1 })
+    .boundingBox())!
+  const tabsBox = (await banner.getByRole('tablist').boundingBox())!
+  expect(tabsBox.x).toBeGreaterThanOrEqual(titleBox.x + titleBox.width)
+  expect(tabsBox.y).toBeLessThan(titleBox.y + titleBox.height)
+  const toolbarBox = (await toolbar.boundingBox())!
+  const first = (await toolbar
+    .getByRole('combobox', { name: 'Coleção' })
+    .boundingBox())!
+  const last = (await toolbar
+    .getByRole('button', { name: 'Ajuda da mesa' })
+    .boundingBox())!
+  expect(toolbarBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height)
+  expect(last.x).toBeGreaterThan(first.x)
+  expect(last.y).toBeLessThan(first.y + first.height)
+  await expect(table.getByRole('list', { name: 'Cartas' })).toBeVisible()
+  await expect(
+    table.getByRole('heading', { name: 'Cartas', exact: true }),
+  ).toHaveCount(0)
+  expect(
+    await page.evaluate(() => document.scrollingElement!.scrollHeight),
+  ).toBe(720)
 
   const tableBox = (await table.boundingBox())!
   const viewerBox = (await viewer.boundingBox())!

@@ -45,8 +45,7 @@ export function CardsSection({
   else if (cards.isError) statusText = errorText(cards.error)
 
   return (
-    <section aria-labelledby="editor-cards-title">
-      <h2 id="editor-cards-title">Cartas</h2>
+    <section aria-label="Cartas">
       <p role="status">{statusText}</p>
       {cards.isSuccess &&
         (cards.data.length === 0 ? (

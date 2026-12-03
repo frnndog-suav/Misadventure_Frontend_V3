@@ -1,6 +1,5 @@
 import {
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -28,16 +27,8 @@ export function EditorSplit({
   const ref = useRef<HTMLDivElement>(null)
   const dragging = useRef(false)
   const [width, setWidth] = useState(readViewerWidth)
-  const [top, setTop] = useState(0)
 
   useEffect(() => saveViewerWidth(width), [width])
-
-  // Ocupa o resto da altura da janela a partir de onde começa.
-  useLayoutEffect(() => {
-    const node = ref.current
-    if (node === null) return
-    setTop(node.getBoundingClientRect().top + window.scrollY)
-  }, [])
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>): void {
     if (event.button !== 0) return
@@ -82,7 +73,6 @@ export function EditorSplit({
       className="editor-split"
       style={{
         gridTemplateColumns: `minmax(0, 1fr) auto ${width}px`,
-        blockSize: `calc(100vh - ${top}px)`,
       }}
     >
       <section aria-label="Mesa de cartas" className="editor-split__table">

@@ -85,17 +85,20 @@ const optionTexts = () =>
   screen.queryAllByRole('option').map((option) => option.textContent)
 
 describe('REQ-165: barra da tela de coleções', () => {
-  it('REQ-165: a barra tem, nesta ordem, "Coleção", "Filtros", "Importar coleção" (com "Substituir se já existir"), "Nova carta", "Nova coleção" e "Ajuda da mesa"', async () => {
+  it('REQ-165 e REQ-170: a barra compacta tem os controles na ordem especificada', async () => {
     renderEditor()
     await waitCollections()
     const bar = within(toolbar())
+    const organize = bar.getByRole('button', { name: 'Organizar' })
+    expect(organize).toBeDisabled()
     const controls = [
       bar.getByRole('combobox', { name: 'Coleção' }),
       bar.getByRole('button', { name: 'Filtros' }),
-      bar.getByLabelText('Importar coleção'),
-      bar.getByRole('checkbox', { name: 'Substituir se já existir' }),
+      organize,
       bar.getByRole('button', { name: 'Nova carta' }),
       bar.getByRole('button', { name: 'Nova coleção' }),
+      bar.getByLabelText('Importar coleção'),
+      bar.getByRole('checkbox', { name: 'Substituir se já existir' }),
       bar.getByRole('button', { name: 'Ajuda da mesa' }),
     ]
     for (let i = 1; i < controls.length; i++) {

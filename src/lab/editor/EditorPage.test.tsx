@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+﻿import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   cleanup,
   fireEvent,
@@ -733,8 +733,16 @@ describe('REQ-164: abas e páginas de edição', () => {
   const tabs = () => screen.getByRole('tablist', { name: 'Seções do editor' })
   const tab = (name: string) => within(tabs()).getByRole('tab', { name })
 
-  it('REQ-164: abas "Coleções", "Imagens" e "Avatares"; sem "aba" abre "Coleções"', async () => {
+  it('REQ-164 e REQ-170: abas "Coleções", "Imagens" e "Avatares"; sem "aba" abre "Coleções"', async () => {
     renderEditor()
+    const banner = within(screen.getByRole('banner'))
+    expect(
+      banner.getByRole('link', { name: 'Voltar ao laboratório' }),
+    ).toHaveTextContent('←')
+    expect(
+      banner.getByRole('heading', { level: 1, name: 'Editor de conteúdo' }),
+    ).toBeVisible()
+    expect(banner.getByRole('tablist')).toBeVisible()
     expect(
       within(tabs())
         .getAllByRole('tab')
