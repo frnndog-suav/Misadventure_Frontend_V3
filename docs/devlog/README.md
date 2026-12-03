@@ -247,3 +247,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 208 | T-164 | [Validar a FEAT-36 com a API real](208-t-164-validar-feat-36.md) | concluída |
 | 209 | T-165 | [Cabeçalho e barra compacta](209-t-165-cabecalho-e-barra-compacta.md) | concluída |
 | 210 | T-166 | [Ajudas em popover](210-t-166-ajudas-em-popover.md) | concluída |
+| 211 | T-167 | [Organizar a mesa](211-t-167-organizar-a-mesa.md) | concluída |

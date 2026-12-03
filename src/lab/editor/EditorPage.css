@@ -554,6 +554,23 @@
   position: absolute;
 }
 
+.editor-organize-options {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.card-table__labels {
+  pointer-events: none;
+  user-select: none;
+}
+
+.card-table__stack-label {
+  position: absolute;
+  font-size: 0.875rem;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
 .card-table__viewport:active {
   cursor: grabbing;
 }

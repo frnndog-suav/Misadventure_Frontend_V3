@@ -1,19 +1,22 @@
 import {
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
   type PointerEvent,
+  type Ref,
   type WheelEvent as ReactWheelEvent,
 } from 'react'
-import type { EditorCard } from '../../api/editor'
+import type { EditorCard, EditorCardFilters } from '../../api/editor'
 import { FullCard } from '../../ui/cards/FullCard'
 import defaultCardArt from '../../ui/cards/default-card-art.webp'
 import { RemoteImage } from '../../ui/RemoteImage'
 import { cardTypeLabels } from '../../ui/labels'
 import {
   cardSize,
+  organizeTable,
   placeCards,
   readTableState,
   saveTableState,
@@ -21,6 +24,8 @@ import {
   zoomLimits,
   zoomStep,
   type Point,
+  type StackLabel,
+  type TableOrganization,
   type TableState,
 } from './tableLayout'
 import { statusLabels } from './editorPaths'
@@ -35,21 +40,27 @@ type Drag =
 /** Deslocamento (px) a partir do qual o gesto é arrasto, não clique. */
 const clickSlop = 3
 
+export type CardTableHandle = { organize: (mode: TableOrganization) => void }
+
 /**
  * Mesa de cartas (REQ-166): cartas pelos componentes do catálogo, arrasto,
  * pan, zoom e teclado; o arranjo fica neste navegador, por coleção (D-81).
  */
 export function CardTable({
+  ref,
   collectionId,
   cards,
+  filters,
   complete,
   onOpen,
   pinnedId = null,
   onPin = () => {},
   onPreview = () => {},
 }: {
+  ref?: Ref<CardTableHandle>
   collectionId: string
   cards: readonly EditorCard[]
+  filters?: EditorCardFilters
   /** A lista veio sem filtro: carta ausente não existe mais no backend. */
   complete: boolean
   onOpen: (cardId: string) => void
@@ -67,6 +78,11 @@ export function CardTable({
   )
   const [columns, setColumns] = useState(fallbackColumns)
   const [top, setTop] = useState<string | null>(null)
+  const [stacks, setStacks] = useState<{
+    filters: EditorCardFilters | undefined
+    labels: StackLabel[]
+  } | null>(null)
+  if (stacks !== null && stacks.filters !== filters) setStacks(null)
   /** Carta ampliada (REQ-168) e o elemento que recebe o foco de volta. */
   const [enlarged, setEnlarged] = useState<{
     card: EditorCard['card']
@@ -97,10 +113,35 @@ export function CardTable({
     : state.positions
   const positions = { ...kept, ...placeCards(ids, kept, columns) }
 
+  useImperativeHandle(ref, () => ({
+    organize(mode) {
+      const node = viewport.current
+      if (node === null) return
+      const next = organizeTable(
+        cards.map(({ card }) => ({
+          id: card.id,
+          type: card.type,
+          rarity: 'rarity' in card ? card.rarity : undefined,
+        })),
+        mode,
+        { x: node.clientWidth, y: node.clientHeight },
+      )
+      setState({
+        ...next.state,
+        positions: { ...kept, ...next.state.positions },
+      })
+      setTop(null)
+      setStacks(
+        next.labels.length > 0 ? { filters, labels: next.labels } : null,
+      )
+    },
+  }))
+
   // Guarda o arranjo como está na tela, inclusive as vagas da grade.
   useEffect(() => saveTableState(collectionId, { ...state, positions }))
 
   const zoom = state.zoom / 100
+  const transform = `translate(${state.pan.x}px, ${state.pan.y}px) scale(${zoom})`
 
   function setZoom(next: number, at?: Point): void {
     setState((current) => {
@@ -189,6 +230,7 @@ export function CardTable({
   }
 
   function moveCard(id: string, point: Point): void {
+    setStacks(null)
     setState((s) => ({
       ...s,
       positions: {
@@ -249,12 +291,26 @@ export function CardTable({
           if (event.key === 'Escape') onPin(null)
         }}
       >
+        {stacks !== null && (
+          <div
+            className="card-table__world card-table__labels"
+            style={{ transform }}
+          >
+            {stacks.labels.map(({ text, x }) => (
+              <span
+                key={text}
+                className="card-table__stack-label"
+                style={{ left: x }}
+              >
+                {text}
+              </span>
+            ))}
+          </div>
+        )}
         <ul
           aria-label="Cartas"
           className="card-table__world"
-          style={{
-            transform: `translate(${state.pan.x}px, ${state.pan.y}px) scale(${zoom})`,
-          }}
+          style={{ transform }}
         >
           {cards.map(({ card, status }) => {
             const point = positions[card.id] ?? { x: 0, y: 0 }

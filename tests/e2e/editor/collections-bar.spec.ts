@@ -7,6 +7,7 @@ test('REQ-165 e REQ-171: busca pelo teclado e comandos da mesa (MSW)', async ({
   const bar = page.getByRole('toolbar', { name: 'Ações da coleção' })
   await expect(bar.getByRole('button', { name: 'Filtros' })).toBeDisabled()
   await expect(bar.getByRole('button', { name: 'Nova carta' })).toBeDisabled()
+  await expect(bar.getByRole('button', { name: 'Organizar' })).toBeDisabled()
 
   const picker = bar.getByRole('combobox', { name: 'Coleção' })
   await picker.fill('xyz')
@@ -55,9 +56,7 @@ test('REQ-165 e REQ-170: mesa e visualizador ocupam a janela e preservam a largu
     banner.getByRole('link', { name: 'Voltar ao laboratório' }),
   ).toHaveText('←')
   await expect(banner.getByRole('tablist')).toBeVisible()
-  await expect(
-    toolbar.getByRole('button', { name: 'Organizar' }),
-  ).toBeDisabled()
+  await expect(toolbar.getByRole('button', { name: 'Organizar' })).toBeEnabled()
   const headerBox = (await banner.boundingBox())!
   const titleBox = (await banner
     .getByRole('heading', { level: 1 })

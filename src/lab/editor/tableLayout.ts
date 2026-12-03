@@ -1,3 +1,5 @@
+import { cardTypeLabels, rarityLabels } from '../../ui/labels'
+
 /** Arranjo da mesa de cartas, por coleção, neste navegador (REQ-166, D-81). */
 
 export type Point = { x: number; y: number }
@@ -19,6 +21,87 @@ export const defaultTableState: TableState = {
   positions: {},
   pan: { x: 0, y: 0 },
   zoom: 100,
+}
+
+export type TableOrganization = 'grid' | 'type' | 'rarity'
+export type StackLabel = { text: string; x: number }
+
+type LayoutCard = {
+  id: string
+  type: keyof typeof cardTypeLabels
+  rarity?: keyof typeof rarityLabels | null
+}
+
+const stackLabelHeight = 24
+const stackOffset = { x: 16, y: 32 }
+const stackGap = 48
+
+function fitZoom(fits: (scale: number) => boolean): number {
+  for (let zoom = 100; zoom > zoomLimits.min; zoom -= zoomLimits.step)
+    if (fits(zoom / 100)) return zoom
+  return zoomLimits.min
+}
+
+/** Organiza as cartas visíveis e mede o arranjo no espaço da mesa (REQ-172). */
+export function organizeTable(
+  cards: readonly LayoutCard[],
+  mode: TableOrganization,
+  area: Point,
+): { state: TableState; labels: StackLabel[] } {
+  const { width, height, gap } = cardSize
+  const pan = defaultTableState.pan
+  if (mode === 'grid') {
+    const columnsAt = (scale: number) =>
+      Math.floor((area.x / scale + gap) / (width + gap))
+    const zoom = fitZoom((scale) => {
+      const columns = columnsAt(scale)
+      const rows = Math.ceil(cards.length / columns)
+      return columns > 0 && (rows * (height + gap) - gap) * scale <= area.y
+    })
+    const positions = placeCards(
+      cards.map(({ id }) => id),
+      {},
+      columnsAt(zoom / 100),
+    )
+    return { state: { positions, zoom, pan }, labels: [] }
+  }
+
+  const groups = new Map<string, string[]>()
+  for (const card of cards) {
+    const key = card[mode] ?? ''
+    const ids = groups.get(key) ?? []
+    ids.push(card.id)
+    groups.set(key, ids)
+  }
+
+  const names =
+    mode === 'type' ? cardTypeLabels : { ...rarityLabels, '': 'Sem raridade' }
+  const labels: StackLabel[] = []
+  const positions: Record<string, Point> = {}
+  let x = 0
+  let totalHeight = 0
+  for (const [key, name] of Object.entries(names)) {
+    const ids = groups.get(key)
+    if (ids === undefined) continue
+    labels.push({ text: `${name} (${ids.length})`, x })
+    ids.forEach((id, index) => {
+      positions[id] = {
+        x: x + index * stackOffset.x,
+        y: stackLabelHeight + index * stackOffset.y,
+      }
+    })
+    const offsets = ids.length - 1
+    x += width + offsets * stackOffset.x + stackGap
+    totalHeight = Math.max(
+      totalHeight,
+      stackLabelHeight + offsets * stackOffset.y + height,
+    )
+  }
+  const totalWidth = Math.max(0, x - stackGap)
+  const zoom = fitZoom(
+    (scale) => totalWidth * scale <= area.x && totalHeight * scale <= area.y,
+  )
+  return { state: { positions, zoom, pan }, labels }
 }
 
 export function tableStorageKey(collectionId: string): string {

@@ -1,10 +1,11 @@
+import type { Ref } from 'react'
 import { useNavigate } from 'react-router-dom'
-import {
+import type {
   useEditorCards,
-  type EditorCard,
-  type EditorCardFilters,
+  EditorCard,
+  EditorCardFilters,
 } from '../../api/editor'
-import { CardTable } from './CardTable'
+import { CardTable, type CardTableHandle } from './CardTable'
 import { editorPaths, errorText } from './editorPaths'
 
 function find(
@@ -22,6 +23,8 @@ function find(
 export function CardsSection({
   collectionId,
   filters,
+  cards,
+  tableRef,
   notice,
   pinnedId,
   onPin,
@@ -30,6 +33,8 @@ export function CardsSection({
   collectionId: string
   /** Filtros do painel da barra (REQ-169). */
   filters: EditorCardFilters
+  cards: ReturnType<typeof useEditorCards>
+  tableRef: Ref<CardTableHandle>
   /** "Carta excluída." trazido da página da carta (REQ-23). */
   notice: string
   /** Carta fixada no visualizador (REQ-167). */
@@ -38,7 +43,6 @@ export function CardsSection({
   onPreview: (card: EditorCard | null) => void
 }) {
   const navigate = useNavigate()
-  const cards = useEditorCards(collectionId, filters)
 
   let statusText = notice
   if (cards.isPending) statusText = 'Carregando cartas…'
@@ -52,8 +56,10 @@ export function CardsSection({
           <p>Nenhuma carta neste filtro.</p>
         ) : (
           <CardTable
+            ref={tableRef}
             collectionId={collectionId}
             cards={cards.data}
+            filters={filters}
             complete={Object.values(filters).every((v) => v === undefined)}
             onOpen={(cardId) =>
               navigate(editorPaths.card(collectionId, cardId))

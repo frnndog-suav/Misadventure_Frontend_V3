@@ -425,6 +425,7 @@ export function useImportCollection(): UseMutationResult<
 export function useEditorCards(
   collectionId: string,
   filters: EditorCardFilters,
+  enabled = true,
 ): UseQueryResult<EditorCard[], Error> {
   const params = new URLSearchParams()
   for (const key of filterOrder) {
@@ -434,6 +435,7 @@ export function useEditorCards(
   const query = params.size === 0 ? '' : `?${params.toString()}`
   return useQuery({
     queryKey: [...editorKey, 'cards', collectionId, query],
+    enabled,
     queryFn: () =>
       contentRequest(
         z.array(editorCardSchema),

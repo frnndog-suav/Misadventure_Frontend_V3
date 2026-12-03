@@ -2,6 +2,7 @@ import { useId, useRef, useState, type ChangeEvent } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ContentInvalidError,
+  useEditorCards,
   useEditorCollection,
   useEditorCollections,
   useImportCollection,
@@ -9,12 +10,20 @@ import {
 } from '../../api/editor'
 import { Popover } from '../../ui/overlays/Popover'
 import { CardFiltersButton } from './CardFilters'
+import type { CardTableHandle } from './CardTable'
 import { CardsSection } from './CardsSection'
 import { useCardFilters } from './useCardFilters'
 import { CardViewer } from './CardViewer'
 import { CollectionPicker } from './CollectionPicker'
 import { EditorSplit } from './EditorSplit'
 import { editorPaths, errorText, newCardId, noticeFrom } from './editorPaths'
+import type { TableOrganization } from './tableLayout'
+
+const organizationOptions = {
+  grid: 'Grade',
+  type: 'Pilhas por tipo',
+  rarity: 'Pilhas por raridade',
+} satisfies Record<TableOrganization, string>
 
 const tableCommands = [
   'Arrastar a carta: move a carta.',
@@ -42,11 +51,25 @@ export function CollectionsSection() {
   const selected = useEditorCollection(selectedId)
   const importCollection = useImportCollection()
   const cardFilters = useCardFilters()
+  const cards = useEditorCards(
+    selectedId ?? '',
+    cardFilters.state.filters,
+    selectedId !== null && selected.isSuccess,
+  )
+  const canOrganize =
+    selectedId !== null &&
+    selected.isSuccess &&
+    cards.isSuccess &&
+    cards.data.length > 0
 
   const [pinned, setPinned] = useState<EditorCard | null>(null)
   const [preview, setPreview] = useState<EditorCard | null>(null)
   const [problems, setProblems] = useState<string[]>([])
-  const [openPopover, setOpenPopover] = useState<'import' | 'help' | null>(null)
+  const [openPopover, setOpenPopover] = useState<
+    'organize' | 'import' | 'help' | null
+  >(null)
+  const organizeButton = useRef<HTMLButtonElement>(null)
+  const tableRef = useRef<CardTableHandle>(null)
   const importButton = useRef<HTMLButtonElement>(null)
   const helpButton = useRef<HTMLButtonElement>(null)
   const replaceDescription = useId()
@@ -62,6 +85,7 @@ export function CollectionsSection() {
     setProblems([])
     setPinned(null)
     setPreview(null)
+    if (openPopover === 'organize') setOpenPopover(null)
     cardFilters.clear()
     setParams(
       (prev) => {
@@ -146,7 +170,16 @@ export function CollectionsSection() {
           disabled={selectedId === null}
           filters={cardFilters}
         />
-        <button type="button" disabled>
+        <button
+          ref={organizeButton}
+          type="button"
+          disabled={!canOrganize}
+          aria-haspopup="dialog"
+          aria-expanded={canOrganize && openPopover === 'organize'}
+          onClick={() =>
+            setOpenPopover(openPopover === 'organize' ? null : 'organize')
+          }
+        >
           Organizar
         </button>
         <button
@@ -187,6 +220,29 @@ export function CollectionsSection() {
         >
           ?
         </button>
+        <Popover
+          open={canOrganize && openPopover === 'organize'}
+          anchor={organizeButton}
+          title="Organizar a mesa"
+          onClose={() => setOpenPopover(null)}
+        >
+          <div className="editor-organize-options">
+            {(Object.keys(organizationOptions) as TableOrganization[]).map(
+              (mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => {
+                    tableRef.current?.organize(mode)
+                    setOpenPopover(null)
+                  }}
+                >
+                  {organizationOptions[mode]}
+                </button>
+              ),
+            )}
+          </div>
+        </Popover>
         <Popover
           open={openPopover === 'import'}
           anchor={importButton}
@@ -262,6 +318,8 @@ export function CollectionsSection() {
                 key={selectedId}
                 collectionId={selectedId}
                 filters={cardFilters.state.filters}
+                cards={cards}
+                tableRef={tableRef}
                 notice={notice?.area === 'cards' ? notice.text : ''}
                 pinnedId={pinned?.card.id ?? null}
                 onPin={setPinned}
