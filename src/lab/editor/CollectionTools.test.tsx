@@ -97,6 +97,43 @@ function chooseFile(file: File): void {
   })
 }
 
+it('REQ-174: compartilha o cabeçalho e protege a edição na troca de aba', async () => {
+  await chooseFixture()
+  const header = screen.getByRole('banner')
+  expect(
+    within(header).getByRole('link', { name: 'Voltar ao laboratório' }),
+  ).toHaveAttribute('href', '/lab')
+  expect(within(header).getByRole('tab', { name: 'Coleções' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  fireEvent.change(screen.getByRole('textbox', { name: 'Nome' }), {
+    target: { value: 'Nome alterado' },
+  })
+  fireEvent.click(within(header).getByRole('tab', { name: 'Imagens' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Descartar' }))
+  expect(
+    await screen.findByRole('tabpanel', { name: 'Imagens' }),
+  ).toBeInTheDocument()
+})
+
+it.each([
+  ['Validar como dimensão', /só cartas publicadas/i],
+  ['Exportar', /JSON.*importar/i],
+])('REQ-174: abre a ajuda de %s sem executar a ação', async (action, copy) => {
+  await chooseFixture()
+  const help = screen.getByRole('button', { name: `Ajuda de ${action}` })
+  fireEvent.click(help)
+  const dialog = screen.getByRole('dialog', { name: action })
+  expect(dialog).toHaveTextContent(copy)
+  expect(status()).toBeEmptyDOMElement()
+  fireEvent.keyDown(within(dialog).getByRole('button', { name: 'Fechar' }), {
+    key: 'Escape',
+  })
+  expect(dialog).not.toBeInTheDocument()
+  expect(help).toHaveFocus()
+})
+
 describe('REQ-25: validar coleção como dimensão', () => {
   it('REQ-25: sem coleção escolhida não há "Validar como dimensão" nem "Exportar"', async () => {
     await waitCollections()

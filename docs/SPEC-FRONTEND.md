@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.67 · **Data:** 2026-12-03
+> **Versão da spec:** 1.68 · **Data:** 2026-12-03
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -105,7 +105,7 @@ Base comum (T-08): `requestJson(method, path, body?)` em `src/api/http.ts` faz t
 | app | `/` | rota inicial: menu da campanha e "Seus jogos" com o abandono e o save congelado (REQ-14, REQ-17, REQ-96) + área de status da ponte com o servidor (REQ-01); tema e tipografia da base visual (REQ-02) | FEAT-01, FEAT-02, FEAT-19 |
 | lab | `/lab` (só dev, D-07) | laboratório: configuração ajustável do jogo e vitrine de componentes (REQ-05 a REQ-07); catálogo de cartas (REQ-08 a REQ-13); valores e cartas da FEAT-06 (REQ-27, REQ-28); valores da FEAT-09 (REQ-39); valores e doação da FEAT-10 (REQ-43, REQ-46); valores e cartas da FEAT-32 (REQ-47, REQ-48); valores e campos do mercado (REQ-71, REQ-72); valores e campos do ferreiro (REQ-77, REQ-78); valores e doação da montaria, carta de montaria (REQ-82, REQ-83); valores da conclusão, doação e carta de item de conclusão, conclusão na Carta de Dimensão (REQ-90, REQ-91); valores e métricas da IA (REQ-125 a REQ-127) | FEAT-03, FEAT-04, FEAT-06, FEAT-09, FEAT-10, FEAT-32, FEAT-16, FEAT-17, FEAT-18, FEAT-19, FEAT-24 |
 | party | `/novo`, `/grupo/:partyId` | novo jogo (grupo de 1) com escolha de classe e grupo em sessão com a partida preparada, o mapa, o Movimentar, a vez, o deck de atributos, o inventário com Preparar, o cofre e o Vasculhar, Ir ao Mercado e abrir booster (REQ-15, REQ-16, REQ-29, REQ-30, REQ-34 a REQ-38, REQ-40 a REQ-42, REQ-44, REQ-45, REQ-50 a REQ-52, REQ-73 a REQ-76, REQ-79 a REQ-81), a montaria, Transferir, Movimentar até 2 zonas e o Estábulo (REQ-84 a REQ-89), itens de conclusão, Concluir dimensão, chefe final, painel de conclusão e nova dimensão (REQ-92 a REQ-95), save congelado ao abrir (REQ-96) | FEAT-05, FEAT-06, FEAT-07, FEAT-08, FEAT-09, FEAT-10, FEAT-32, FEAT-16, FEAT-17, FEAT-18, FEAT-19 |
-| editor | `/lab/editor` (só dev, D-07) | editor de conteúdo: coleções, cartas, classes, imagens e avatares (REQ-18 a REQ-26, REQ-31 a REQ-33, REQ-49, REQ-72, REQ-78, REQ-83, REQ-91, REQ-156 a REQ-159); abas, páginas de edição em `/lab/editor/colecoes/…`, mesa de cartas e visualizador (REQ-164 a REQ-169); cabeçalho compacto, ajudas, organizar e ações rápidas (REQ-170 a REQ-173) | FEAT-31, FEAT-06, FEAT-32, FEAT-16, FEAT-17, FEAT-18, FEAT-19, FEAT-35, FEAT-36 |
+| editor | `/lab/editor` (só dev, D-07) | editor de conteúdo: coleções, cartas, classes, imagens e avatares (REQ-18 a REQ-26, REQ-31 a REQ-33, REQ-49, REQ-72, REQ-78, REQ-83, REQ-91, REQ-156 a REQ-159); abas, páginas de edição em `/lab/editor/colecoes/…`, mesa de cartas e visualizador (REQ-164 a REQ-169); cabeçalho compacto, ajudas, organizar e ações rápidas (REQ-170 a REQ-174) | FEAT-31, FEAT-06, FEAT-32, FEAT-16, FEAT-17, FEAT-18, FEAT-19, FEAT-35, FEAT-36 |
 
 Os componentes compartilhados da FEAT-02 (termo do jogo, categoria de carta) ainda não aparecem em nenhuma tela: são verificados por testes de componente até entrarem no laboratório (FEAT-03) e nas telas da FEAT-04.
 
@@ -1289,6 +1289,12 @@ Altera o REQ-167 e o REQ-168.
 - **Dado** uma carta no visualizador, **então** a carta é focável (nome acessível "{nome}, ampliar com o botão direito"); **quando** o autor usa o botão direito nela (ou Shift+F10 / tecla de menu com ela focada), **então** abre a ampliação do REQ-168 (mesmo diálogo, cobrindo a mesa); fechar devolve o foco à carta do visualizador.
 - **Dado** uma carta fixada, **quando** o autor gira a roda do mouse sem Ctrl com o ponteiro sobre a mesa, **então** o visualizador rola (a mesa e a página não); com Ctrl, continua o zoom do REQ-166. Sem carta fixada, a roda sem Ctrl sobre a mesa não faz nada.
 
+#### REQ-174 — Cabeçalho compartilhado e edição compacta de coleção
+
+- **Dado** qualquer página do Editor, **quando** ela é exibida, **então** o cabeçalho compacto reúne o retorno ao Laboratório, o título "Editor de conteúdo" e as abas "Coleções", "Imagens" e "Avatares". Nos formulários, "Coleções" fica selecionada e o retorno contextual continua disponível. Trocar de aba abre a seção correspondente e respeita a guarda de alterações não salvas.
+- **Dado** uma coleção carregada na página de edição, **quando** há espaço horizontal, **então** Identificador e Nome ocupam a mesma linha, Descrição ocupa a largura do formulário e Salvar coleção e Cancelar ficam junto aos campos. Em telas estreitas os campos empilham. As ações da coleção ficam agrupadas acima do formulário, com a área de status e a lista de problemas próximas. Classes aparecem abaixo do formulário.
+- **Dado** os botões "Validar como dimensão" e "Exportar", **quando** o autor aciona o botão de ajuda ao lado de uma ação, **então** um popover explica respectivamente que só cartas publicadas entram na validação e que o arquivo JSON baixado pode ser importado pelo Editor. A ajuda abre sem disparar a ação, fecha com Esc, "Fechar" ou clique fora e devolve o foco ao botão de ajuda. Os fluxos de ação seguem REQ-25 e REQ-26.
+
 ## Decisões
 
 - **D-68 — Recrutamento e combate em grupo (FEAT-22, aprovada em 2026-11-27):** inclui evento, missão e chefe final no momento 2. Seleção e confirmação antes do primeiro ciclo, com convite e resposta de IA decididos no backend. Ordem da campanha como desempate padrão, com acordo prévio permitido. Decisões do humano persistem mesmo na vez de uma IA. O servidor resolve a distribuição por Celeridade efetiva no desfecho e entrega uma carta por vez, preservando a ordem gravada. Os detalhes da interface HTTP e da conclusão do chefe final seguem para acordo no contrato.
@@ -1718,6 +1724,7 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 - [x] **T-167 — Organizar a mesa** (REQ-172). Popover, grade com zoom para caber, pilhas por tipo e por raridade com rótulos. Unitários (cálculo de posições em `tableLayout.ts`) e e2e em `editor`.
 - [x] **T-168 — Menu de ações rápidas e ampliar no visualizador** (REQ-173). Menu "Editar carta", ampliação pela carta do visualizador, roda rola o visualizador com carta fixada; alinhar testes do REQ-168. Unitários e e2e em `editor`.
 - [x] **T-169 — Investigar a imagem enviada que não aparece** (REQ-156, REQ-157). Reproduzir com MSW e com o backend real; corrigir só se a causa for do frontend (com teste que a cubra); se for do backend, Aviso de backend. Registrar a causa no devlog.
+- [x] **T-170 — Compartilhar o cabeçalho do Editor e compactar a edição de coleção** (REQ-174). Reusar o cabeçalho e o popover, cobrindo também a guarda ao trocar de aba. Unitários e e2e em `editor`.
 
 ## 8. Histórico
 
@@ -1889,4 +1896,5 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 | 1.65 | 2026-12-03 | T-162 concluída: filtros customizáveis (REQ-169) num painel não modal ancorado em "Filtros", com subtipo por tipo, contagem de ativos e "Limpar filtros"; os filtros do REQ-20 saíram de cima da mesa (testes do REQ-20 e e2e alinhados; o e2e visual do REQ-153 sobre a barra de filtros saiu). Detalhes fixados no próprio REQ. Contrato sem mudança. |
 | 1.66 | 2026-12-03 | T-163 concluída: visual da mesa (REQ-165 a REQ-169), só CSS: moldura sobreposta da carta (hover, fixada em `--color-accent`, arrasto), foco em `--color-focus`, divisor destacado ao apontar/focar, painel de zoom, faixa do painel de filtros, ampliação pixelada; transições desligadas em reduced motion. Sem decisão durável nova. |
 | 1.67 | 2026-12-03 | Mesa compacta e ações rápidas (decisão do autor): cabeçalho e barra compacta (REQ-170), ajudas em popover (REQ-171), organizar a mesa (REQ-172), menu de ações rápidas e ampliar no visualizador (REQ-173, altera REQ-167 e REQ-168); D-82; T-165 a T-169. Contrato sem mudança. |
+| 1.68 | 2026-12-03 | Primeira etapa da revisão do laboratório aprovada após a T-169. Cabeçalho compartilhado, edição compacta de coleção e ajudas das ações (REQ-174, T-170). |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |

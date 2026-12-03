@@ -250,3 +250,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 211 | T-167 | [Organizar a mesa](211-t-167-organizar-a-mesa.md) | concluída |
 | 212 | T-168 | [Ações rápidas e ampliação no visualizador](212-t-168-acoes-rapidas-e-ampliacao.md) | concluída |
 | 213 | T-169 | [Imagem enviada que não aparece](213-t-169-imagem-enviada.md) | concluída |
+| 214 | T-170 | [Cabeçalho do Editor e edição compacta de coleção](214-t-170-cabecalho-edicao-colecao.md) | concluída |

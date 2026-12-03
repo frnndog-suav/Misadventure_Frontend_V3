@@ -121,12 +121,36 @@ test('REQ-24: alterações não salvas na coleção pedem confirmação ao sair'
   ).toBeVisible()
 })
 
+test('REQ-174: empilha os campos em tela estreita e mantém as ajudas junto às ações (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor/colecoes/fixture')
+  const id = page.getByLabel('Identificador')
+  const name = page.getByLabel('Nome', { exact: true })
+  await expect(id).toBeVisible()
+  expect((await id.boundingBox())?.y).toBe((await name.boundingBox())?.y)
+  await page.setViewportSize({ width: 480, height: 800 })
+  expect((await name.boundingBox())!.y).toBeGreaterThan(
+    (await id.boundingBox())!.y,
+  )
+
+  const help = page.getByRole('button', { name: 'Ajuda de Exportar' })
+  await help.click()
+  const dialog = page.getByRole('dialog', { name: 'Exportar' })
+  await expect(dialog).toContainText('Você pode importar esse arquivo')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(help).toBeFocused()
+})
+
 test('REQ-25 / REQ-31: valida a coleção `fixture` como dimensão válida (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor/colecoes/fixture')
   const section = page.getByRole('region', { name: 'Coleção de Teste' })
-  await page.getByRole('button', { name: 'Validar como dimensão' }).click()
+  await page
+    .getByRole('button', { name: 'Validar como dimensão', exact: true })
+    .click()
   await expect(section.getByRole('status')).toHaveText(
     'A coleção forma uma dimensão válida.',
   )
@@ -136,7 +160,7 @@ test('REQ-25 / REQ-31: valida a coleção `fixture` como dimensão válida (MSW)
 test('REQ-26: exporta a coleção para {id}.json (MSW)', async ({ page }) => {
   await page.goto('/lab/editor/colecoes/fixture')
   const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Exportar' }).click()
+  await page.getByRole('button', { name: 'Exportar', exact: true }).click()
   expect((await download).suggestedFilename()).toBe('fixture.json')
   await expect(
     page.getByRole('region', { name: 'Coleção de Teste' }).getByRole('status'),

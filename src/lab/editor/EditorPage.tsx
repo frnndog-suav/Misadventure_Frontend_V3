@@ -1,5 +1,12 @@
 import { useRef, type KeyboardEvent } from 'react'
-import { Link, Outlet, Route, Routes, useSearchParams } from 'react-router-dom'
+import {
+  Link,
+  Route,
+  Routes,
+  useMatch,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom'
 import { AssetsSection } from './AssetsSection'
 import { AvatarsSection } from './AvatarsSection'
 import { CardPage } from './CardPage'
@@ -16,16 +23,20 @@ const tabs = [
 type TabId = (typeof tabs)[number][0]
 
 /** Abas "Coleções", "Imagens" e "Avatares" com `?aba=` (REQ-164). */
-function EditorTabs() {
-  const [params, setParams] = useSearchParams()
-  const requested = params.get('aba')
+export function EditorPage() {
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const isHome = useMatch('/lab/editor') !== null
+  const requested = isHome ? params.get('aba') : null
   const tab: TabId = tabs.find(([id]) => id === requested)?.[0] ?? 'colecoes'
   const refs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({})
 
   function select(id: TabId): void {
     if (id === tab) return
     // Trocar de aba descarta `colecao`, que só vale na aba "Coleções".
-    setParams(id === 'colecoes' ? {} : { aba: id }, { replace: true })
+    navigate(id === 'colecoes' ? '/lab/editor' : `/lab/editor?aba=${id}`, {
+      replace: isHome,
+    })
   }
 
   function onKeyDown(e: KeyboardEvent, index: number): void {
@@ -47,7 +58,7 @@ function EditorTabs() {
   }
 
   return (
-    <>
+    <main className="lab-editor">
       <header role="banner" className="editor-header">
         <Link to="/lab" aria-label="Voltar ao laboratório">
           ←
@@ -79,41 +90,20 @@ function EditorTabs() {
         id={`editor-panel-${tab}`}
         aria-labelledby={`editor-tab-${tab}`}
       >
-        {tab === 'colecoes' && <CollectionsSection />}
+        {tab === 'colecoes' && (
+          <Routes>
+            <Route index element={<CollectionsSection />} />
+            <Route path="colecoes/nova" element={<NewCollectionPage />} />
+            <Route path="colecoes/:collectionId" element={<CollectionPage />} />
+            <Route
+              path="colecoes/:collectionId/cartas/:cardId"
+              element={<CardPage />}
+            />
+          </Routes>
+        )}
         {tab === 'imagens' && <AssetsSection />}
         {tab === 'avatares' && <AvatarsSection />}
       </div>
-    </>
-  )
-}
-
-/** Editor de conteúdo em /lab/editor, só no dev (REQ-18, REQ-164, D-39). */
-export function EditorPage() {
-  return (
-    <main className="lab-editor">
-      <Routes>
-        <Route index element={<EditorTabs />} />
-        <Route element={<EditorFormLayout />}>
-          <Route path="colecoes/nova" element={<NewCollectionPage />} />
-          <Route path="colecoes/:collectionId" element={<CollectionPage />} />
-          <Route
-            path="colecoes/:collectionId/cartas/:cardId"
-            element={<CardPage />}
-          />
-        </Route>
-      </Routes>
     </main>
-  )
-}
-
-function EditorFormLayout() {
-  return (
-    <>
-      <h1>Editor de conteúdo</h1>
-      <nav aria-label="Editor">
-        <Link to="/lab">Voltar ao laboratório</Link>
-      </nav>
-      <Outlet />
-    </>
   )
 }

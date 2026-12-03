@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   ContentInvalidError,
@@ -11,6 +11,7 @@ import {
   type CollectionInput,
   type EditorCollection,
 } from '../../api/editor'
+import { Popover } from '../../ui/overlays/Popover'
 import { ClassesSection } from './ClassesSection'
 import { ConfirmDialog } from './ConfirmDialog'
 import { downloadJson } from './downloadJson'
@@ -106,6 +107,7 @@ function CollectionForm({
   return (
     <form
       noValidate
+      className={mode === 'edit' ? 'editor-collection-form' : undefined}
       aria-label={mode === 'new' ? 'Nova coleção' : 'Editar coleção'}
       onSubmit={onSubmit}
     >
@@ -122,7 +124,7 @@ function CollectionForm({
             setValues({ ...values, [key]: event.target.value }),
         }
         return (
-          <div key={key}>
+          <div key={key} data-field={key}>
             <label htmlFor={inputId}>{fieldLabels[key]}</label>
             {key === 'description' ? (
               <textarea {...props} />
@@ -179,6 +181,44 @@ export function NewCollectionPage() {
       />
       {dialog}
     </section>
+  )
+}
+
+function CollectionAction({
+  label,
+  help,
+  onClick,
+}: {
+  label: string
+  help: string
+  onClick: () => void
+}) {
+  const anchor = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  return (
+    <span className="editor-collection-action">
+      <button type="button" onClick={onClick}>
+        {label}
+      </button>
+      <button
+        ref={anchor}
+        type="button"
+        aria-label={`Ajuda de ${label}`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        ?
+      </button>
+      <Popover
+        open={open}
+        anchor={anchor}
+        title={label}
+        onClose={() => setOpen(false)}
+      >
+        <p>{help}</p>
+      </Popover>
+    </span>
   )
 }
 
@@ -257,31 +297,42 @@ export function CollectionPage() {
 
   return (
     <>
-      <section aria-labelledby="editor-collection-title">
-        <nav aria-label="Coleção">
-          <Link to={editorPaths.home(collectionId)}>Voltar à coleção</Link>
-        </nav>
-        <h2 id="editor-collection-title">
-          {selected.isSuccess ? selected.data.name : 'Coleção'}
-        </h2>
+      <section
+        className="editor-collection-edit"
+        aria-labelledby="editor-collection-title"
+      >
+        <div className="editor-collection-heading">
+          <nav aria-label="Coleção">
+            <Link to={editorPaths.home(collectionId)}>Voltar à coleção</Link>
+          </nav>
+          <h2 id="editor-collection-title">
+            {selected.isSuccess ? selected.data.name : 'Coleção'}
+          </h2>
+        </div>
+        {selected.isSuccess && (
+          <div className="lab-actions">
+            <CollectionAction
+              label="Validar como dimensão"
+              help="Só cartas publicadas entram na validação. Se a coleção não formar uma dimensão válida, os problemas aparecem nesta página."
+              onClick={validateSelected}
+            />
+            <CollectionAction
+              label="Exportar"
+              help="Baixa um arquivo JSON da coleção. Você pode importar esse arquivo pelo Editor."
+              onClick={exportSelected}
+            />
+            <button
+              type="button"
+              className="lab-danger"
+              onClick={() => guard(() => setConfirmingDelete(true))}
+            >
+              Excluir coleção
+            </button>
+          </div>
+        )}
         <p role="status">{status}</p>
         {selected.isSuccess && (
           <>
-            <div className="lab-actions">
-              <button type="button" onClick={validateSelected}>
-                Validar como dimensão
-              </button>
-              <button type="button" onClick={exportSelected}>
-                Exportar
-              </button>
-              <button
-                type="button"
-                className="lab-danger"
-                onClick={() => guard(() => setConfirmingDelete(true))}
-              >
-                Excluir coleção
-              </button>
-            </div>
             {problems.length > 0 && (
               <div>
                 <h3 id="editor-problems-title">Problemas</h3>

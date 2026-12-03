@@ -7,7 +7,7 @@ test('REQ-159: exporta com imagens e mostra assets.0 em "Problemas" (MSW)', asyn
   await page.goto('/lab/editor/colecoes/fixture')
   const section = page.getByRole('region', { name: 'Coleções' })
   const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Exportar' }).click()
+  await page.getByRole('button', { name: 'Exportar', exact: true }).click()
   const path = await (await download).path()
   const file = JSON.parse(await readFile(path, 'utf8')) as {
     formatVersion: number
