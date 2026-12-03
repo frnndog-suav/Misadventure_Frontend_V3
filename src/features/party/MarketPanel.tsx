@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AttributeCardPreview } from '../../ui/cards/AttributeCardPreview'
 import type { Card } from '../../api/catalog'
 import { ActionNotAllowedError, type PartyMember } from '../../api/parties'
 import type {
@@ -129,12 +130,14 @@ function forecast(
 
 /** Entrada com campo de quantidade e "Acrescentar" (Estoque, Boosters, Vender). */
 function QuantityEntry({
+  card,
   text,
   fieldLabel,
   initial,
   onAdd,
   pending,
 }: {
+  card?: Card
   text: string
   fieldLabel: string
   initial: number
@@ -154,6 +157,7 @@ function QuantityEntry({
   return (
     <li>
       <span>{text}</span>
+      <AttributeCardPreview card={card} />
       <NumberField
         label={fieldLabel}
         value={quantity}
@@ -303,6 +307,7 @@ export function MarketPanel({
             return (
               <QuantityEntry
                 key={cardId}
+                card={cards.get(cardId)}
                 text={`${name}${copiesPerPurchase > 1 ? ` (${copiesPerPurchase} unidades)` : ''} — ${price} de ouro`}
                 fieldLabel={`Compras de ${name}`}
                 initial={1}
@@ -349,6 +354,7 @@ export function MarketPanel({
                 ) : (
                   <>
                     <span>{`Slot ${slotIndex + 1}: ${nameOf(cards, offer.cardId)} — ${offer.price} de ouro (vai para ${receiveSpaceText[offer.destination]})`}</span>
+                    <AttributeCardPreview card={cards.get(offer.cardId)} />
                     <button
                       type="button"
                       onClick={() =>
@@ -406,6 +412,7 @@ export function MarketPanel({
               return (
                 <QuantityEntry
                   key={`${source}:${cardId}`}
+                  card={cards.get(cardId)}
                   text={`${name} (${sourceLabel[source]}, ${owned} unidades) — ${price} de ouro ${lotSize > 1 ? `por lote de ${lotSize}` : 'por unidade'}`}
                   fieldLabel={`Unidades de ${name}`}
                   initial={lotSize}

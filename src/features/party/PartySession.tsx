@@ -46,6 +46,7 @@ import {
   type RandomEventAction,
 } from '../../api/randomEvents'
 import { DetailCard } from '../../ui/cards/DetailCard'
+import { AttributeCardPreview } from '../../ui/cards/AttributeCardPreview'
 import { useCardDetail } from '../../ui/cards/cardDetail'
 import { categoryCatalog } from '../../ui/categories'
 import { FullCard } from '../../ui/cards/FullCard'
@@ -599,7 +600,10 @@ function MemberFolder({
       <ul aria-labelledby={buildId}>
         {player.build.map(({ cardId, copies }) => (
           <li key={cardId}>
-            {copies}× {nameOf(cards, cardId)}
+            <span>
+              {copies}× {nameOf(cards, cardId)}
+            </span>
+            <AttributeCardPreview card={cards.get(cardId)} />
           </li>
         ))}
       </ul>
@@ -612,7 +616,10 @@ function MemberFolder({
         <ul aria-labelledby={folderId}>
           {player.tcgFolder.map(({ cardId, copies }) => (
             <li key={cardId}>
-              {copies}× {nameOf(cards, cardId)}
+              <span>
+                {copies}× {nameOf(cards, cardId)}
+              </span>
+              <AttributeCardPreview card={cards.get(cardId)} />
               {prepare && player.mount !== null && (
                 <TransferControl
                   key={`${cardId}-${copies}`}
@@ -646,6 +653,7 @@ function MemberFolder({
                   <span>
                     {copies}× {nameOf(cards, cardId)}
                   </span>
+                  <AttributeCardPreview card={cards.get(cardId)} />
                   {prepare && (
                     <TransferControl
                       key={`${cardId}-${copies}`}
@@ -980,6 +988,7 @@ function AdjustDeck({
           return (
             <li key={cardId}>
               <p>{name}</p>
+              <AttributeCardPreview card={cards.get(cardId)} />
               <p>Na build: {copiesIn(player.build, cardId)}</p>
               <p>Na pasta: {copiesIn(player.tcgFolder, cardId)}</p>
               {player.mount !== null && (
@@ -1451,6 +1460,7 @@ function GoldForm({
 function CopiesForm({
   legend,
   rows,
+  cards,
   fieldLabel,
   details,
   initial,
@@ -1459,6 +1469,7 @@ function CopiesForm({
 }: {
   legend: string
   rows: string[]
+  cards: Cards
   fieldLabel: (cardId: string) => string
   details?: (cardId: string) => string[]
   initial: (cardId: string) => number
@@ -1483,6 +1494,7 @@ function CopiesForm({
       <legend>{legend}</legend>
       {rows.map((cardId) => (
         <div key={cardId}>
+          <AttributeCardPreview card={cards.get(cardId)} />
           {details?.(cardId).map((text) => (
             <p key={text}>{text}</p>
           ))}
@@ -1527,8 +1539,11 @@ function VaultContents({
         <ul aria-labelledby={vaultId}>
           {player.vault.slots.map(({ cardId, quantity, equipmentState }, i) => (
             <li key={i}>
-              {quantity}× {nameOf(cards, cardId)}
-              {equipmentStateSuffix(equipmentState)}
+              <span>
+                {quantity}× {nameOf(cards, cardId)}
+                {equipmentStateSuffix(equipmentState)}
+              </span>
+              <AttributeCardPreview card={cards.get(cardId)} />
             </li>
           ))}
         </ul>
@@ -1548,7 +1563,10 @@ function VaultContents({
               <ul aria-label={`Deck ${i + 1}`}>
                 {deck.map(({ cardId, copies }) => (
                   <li key={cardId}>
-                    {copies}× {nameOf(cards, cardId)}
+                    <span>
+                      {copies}× {nameOf(cards, cardId)}
+                    </span>
+                    <AttributeCardPreview card={cards.get(cardId)} />
                   </li>
                 ))}
               </ul>
@@ -1733,6 +1751,7 @@ function UseVault({
       <CopiesForm
         legend="Guardar deck"
         rows={vaultAttributes}
+        cards={cards}
         fieldLabel={(cardId) => `Cópias de ${nameOf(cards, cardId)}`}
         initial={() => 0}
         onAdd={(list) => append({ operation: 'saveDeck', cards: list })}
@@ -1759,6 +1778,7 @@ function UseVault({
       <CopiesForm
         legend="Editar build"
         rows={buildRows}
+        cards={cards}
         fieldLabel={(cardId) => `Cópias na build de ${nameOf(cards, cardId)}`}
         details={(cardId) => [
           `Na build: ${inBuild(cardId)}`,

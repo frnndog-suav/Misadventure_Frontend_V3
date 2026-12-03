@@ -39,6 +39,7 @@ import { effectSchema, zoneEffectSchema } from '../../api/effects'
 import { ApiError } from '../../api/http'
 import { effectMarkLabels, effectPolarityLabels } from '../../ui/labels'
 import { FullCard } from '../../ui/cards/FullCard'
+import { DetailCard } from '../../ui/cards/DetailCard'
 import { categoryCatalog } from '../../ui/categories'
 import {
   attributeKindLabels,
@@ -2675,6 +2676,8 @@ export function CardForm({
           <h2 id="editor-preview-title">Pré-visualização</h2>
           {previewCard === undefined ? (
             <p>Preencha os campos obrigatórios para ver a carta.</p>
+          ) : previewCard.type === 'attribute' ? (
+            <DetailCard card={previewCard} />
           ) : (
             <>
               {art === undefined && <p>Sem arte</p>}

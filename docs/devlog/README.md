@@ -262,3 +262,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 223 | T-178 | [Guia de geração e validação real da FEAT-37](223-t-178-guia-validacao-feat-37.md) | concluída com API real |
 | 224 | REQ-181 | [Revisão do prompt de geração de cartas](224-revisao-prompt-geracao-de-cartas.md) | concluída |
 | 225 | FEAT-38 | [Planejamento das cartas de atributo e edição de build](225-feat-38-cartas-de-atributo.md) | planejada |
+| 226 | T-179 | [Face e detalhe das cartas de atributo](226-t-179-face-detalhe-atributo.md) | concluída com fixtures locais |

@@ -27,16 +27,18 @@ import './cards.css'
  */
 export function CardFrame({
   imageUrl,
+  art,
   name,
   rarity,
   flavorText = null,
   children,
 }: {
   imageUrl: string | null
+  art?: ReactNode
   name: string
   rarity?: Rarity
   flavorText?: string | null
-  children: ReactNode
+  children?: ReactNode
 }) {
   const titleId = useId()
   return (
@@ -45,18 +47,20 @@ export function CardFrame({
         {name}
       </h3>
       {/* Arte decorativa pela URL do backend; `null` ou falha → arte padrão "?" (REQ-155, D-79). */}
-      <RemoteImage
-        src={imageUrl}
-        className="game-card-art"
-        fallback={
-          <img
-            className="game-card-art game-card-art--pending"
-            src={defaultCardArt}
-            alt=""
-            aria-hidden="true"
-          />
-        }
-      />
+      {art ?? (
+        <RemoteImage
+          src={imageUrl}
+          className="game-card-art"
+          fallback={
+            <img
+              className="game-card-art game-card-art--pending"
+              src={defaultCardArt}
+              alt=""
+              aria-hidden="true"
+            />
+          }
+        />
+      )}
       {rarity !== undefined && (
         <p className="game-card-rarity">{rarityLabels[rarity]}</p>
       )}

@@ -18,6 +18,7 @@ import {
   type PartyInvalidDetails,
 } from '../../api/parties'
 import { Term } from '../../ui/Term'
+import { AttributeCardPreview } from '../../ui/cards/AttributeCardPreview'
 import { RemoteImage } from '../../ui/RemoteImage'
 
 type FieldError = PartyInvalidDetails['fields'][number]
@@ -123,7 +124,10 @@ function StarterDeckItem({
   const card = useCatalogCard(cardId)
   return (
     <li>
-      {copies}× {card.data === undefined ? '…' : cardName(card.data)}
+      <span>
+        {copies}× {card.data === undefined ? '…' : cardName(card.data)}
+      </span>
+      <AttributeCardPreview card={card.data} />
     </li>
   )
 }

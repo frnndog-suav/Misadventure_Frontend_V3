@@ -302,7 +302,10 @@ describe('REQ-55: efeitos estruturados', () => {
       type('Ativação · quantidade', '5')
     })
     expect(saveButton()).toBeEnabled()
-    expect(preview()).toHaveTextContent('Texto do autor.')
+    fireEvent.contextMenu(within(preview()).getByRole('group'))
+    expect(
+      screen.getByRole('dialog', { name: 'Detalhe: Força' }),
+    ).toHaveTextContent('Texto do autor.')
   })
 })
 
@@ -504,16 +507,27 @@ describe('REQ-21: salvar', () => {
 })
 
 describe('REQ-22: pré-visualização', () => {
-  it('REQ-22: mostra a carta montada dos valores atuais e acompanha as mudanças', async () => {
+  it('REQ-182: atualiza a face de atributo conforme o vínculo de arte na prévia', async () => {
+    const art = () => field('Arte')
     renderEditor()
     await openCard('Força · Atributo · Publicada')
-    expect(
-      within(preview()).getByRole('article', { name: 'Força' }),
-    ).toBeInTheDocument()
-    type('Nome', 'Força Bruta')
-    expect(
-      within(preview()).getByRole('article', { name: 'Força Bruta' }),
-    ).toBeInTheDocument()
+    const face = () =>
+      within(preview()).getByRole('article', { name: 'Atributo Básico' })
+    expect(face().querySelector('.attribute-card-icon')).toHaveAttribute(
+      'src',
+      expect.stringContaining('strength.webp'),
+    )
+    await waitFor(() =>
+      expect(within(art()).getAllByRole('option')).toHaveLength(3),
+    )
+    fireEvent.change(art(), { target: { value: redAssetFixture.id } })
+    expect(face().querySelector('img')).toHaveAttribute(
+      'src',
+      redAssetFixture.url,
+    )
+    fireEvent.error(face().querySelector('img')!)
+    expect(face().querySelector('.game-card-art--pending')).toBeInTheDocument()
+    expect(face()).toHaveTextContent(/^Atributo Básico$/)
   })
 
   it('REQ-22: valores incompletos mostram o aviso', async () => {
@@ -2951,8 +2965,7 @@ describe('REQ-157: arte no formulário de carta', () => {
       blueAssetFixture.id,
     ])
     fillForca('forca')
-    expect(within(preview()).getByText('Sem arte')).toBeInTheDocument()
-    expect(preview().querySelector('.game-card-art--pending')).not.toBeNull()
+    expect(preview().querySelector('.attribute-card-icon')).toBeInTheDocument()
   })
 
   it('REQ-157 e REQ-177: a arte escolhida aparece ampliada, na prévia e no pedido como artAssetId', async () => {

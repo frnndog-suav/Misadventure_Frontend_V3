@@ -172,6 +172,7 @@ describe('REQ-73: Ir ao Mercado, o que o mercado oferece', () => {
     await openSection()
     const names = within(section())
       .getAllByRole('heading', { level: 3 })
+      .filter((heading) => heading.closest('article') === null)
       .map((h) => h.textContent)
     expect(names).toEqual([
       'Operações',
@@ -245,6 +246,11 @@ describe('REQ-73: Ir ao Mercado, o que o mercado oferece', () => {
       'Slot 4: vazio',
     ])
     const slot4 = within(group('Singles')).getAllByRole('listitem')[3]!
+    expect(
+      within(group('Singles')).getByRole('article', {
+        name: 'Atributo Básico',
+      }),
+    ).toHaveTextContent(/^Atributo Básico$/)
     expect(within(slot4).queryByRole('button')).toBeNull()
     const buy = within(group('Singles')).getByRole('button', {
       name: 'Comprar Espada Curta',

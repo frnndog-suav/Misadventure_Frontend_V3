@@ -71,7 +71,9 @@ function renderWithClient(ui: ReactElement): void {
 
 describe('REQ-72: campos do mercado nas cartas', () => {
   it('REQ-72: atributo mostra "Preço ×{priceMultiplier}" com vírgula decimal', () => {
-    render(<AttributeCard card={{ ...attribute, priceMultiplier: 1.2 }} />)
+    render(
+      <AttributeCard card={{ ...attribute, priceMultiplier: 1.2 }} expanded />,
+    )
     expect(screen.getByText('Preço ×1,2')).toBeVisible()
   })
 

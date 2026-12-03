@@ -1,4 +1,5 @@
 import type { Card } from '../../api/catalog'
+import { AttributeCardPreview } from '../../ui/cards/AttributeCardPreview'
 import type { BoosterOpeningResult } from '../../api/market'
 import { nameOf } from './cardNames'
 
@@ -34,7 +35,10 @@ export function BoosterResult({
       <ul aria-labelledby="booster-result-title">
         {opening.cards.map(({ cardId, destination }, i) => (
           <li key={i}>
-            {nameOf(cards, cardId)} → {destinationLabel[destination]}
+            <span>
+              {nameOf(cards, cardId)} → {destinationLabel[destination]}
+            </span>
+            <AttributeCardPreview card={cards.get(cardId)} />
           </li>
         ))}
       </ul>

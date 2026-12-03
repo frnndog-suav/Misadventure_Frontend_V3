@@ -335,7 +335,7 @@ const viewerCard = () =>
   screen.getByRole('group', { name: 'Força, ampliar com o botão direito' })
 
 describe('Visualizador — ampliar a carta', () => {
-  it('REQ-168: botão direito na carta do visualizador impede o menu e abre "Carta ampliada: {nome}" com a arte padrão (sem arte)', () => {
+  it('REQ-168 e REQ-182: botão direito abre a carta ampliada com fundo, ícone e atributos', () => {
     renderViewer()
     const event = fireEvent.contextMenu(viewerCard())
     expect(event).toBe(false)
@@ -344,7 +344,11 @@ describe('Visualizador — ampliar a carta', () => {
     })
     const img = dialog.querySelector('img')
     expect(img).not.toBeNull()
-    expect(img?.getAttribute('src')).toMatch(/default-card-art/)
+    expect(img?.getAttribute('src')).toMatch(/attribute_background_image/)
+    expect(dialog.querySelector('.attribute-card-icon')).toBeInTheDocument()
+    expect(
+      within(dialog).getByRole('list', { name: 'Atributos' }),
+    ).toHaveTextContent('1 Força')
     expect(dialog).toHaveFocus()
   })
 

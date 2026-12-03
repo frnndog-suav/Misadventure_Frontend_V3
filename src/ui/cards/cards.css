@@ -63,3 +63,17 @@
 .game-card-art--pending {
   border: 2px solid var(--color-border);
 }
+
+.attribute-card-art {
+  display: grid;
+  place-items: center;
+}
+
+.attribute-card-art > img {
+  grid-area: 1 / 1;
+}
+
+.attribute-card-icon {
+  inline-size: min(45%, 5.4rem);
+  image-rendering: pixelated;
+}

@@ -9,12 +9,18 @@ import { RandomEventCard } from './RandomEventCard'
 import { ZoneCard } from './ZoneCard'
 
 /** Carta completa no componente do seu `type` (REQ-09 a REQ-13, REQ-22). */
-export function FullCard({ card }: { card: Card }) {
+export function FullCard({
+  card,
+  expanded = false,
+}: {
+  card: Card
+  expanded?: boolean
+}) {
   switch (card.type) {
     case 'zone':
       return <ZoneCard card={card} />
     case 'attribute':
-      return <AttributeCard card={card} />
+      return <AttributeCard card={card} expanded={expanded} />
     case 'equipment':
       return <EquipmentCard card={card} />
     case 'item':

@@ -1393,15 +1393,7 @@ describe('REQ-30: partida preparada na tela do grupo', () => {
       within(hand)
         .getAllByRole('article')
         .map((card) => within(card).getByRole('heading').textContent),
-    ).toEqual([
-      'Força',
-      'Resistência',
-      'Força',
-      'Força',
-      'Resistência',
-      'Resistência',
-      'Força',
-    ])
+    ).toEqual(Array<string>(7).fill('Atributo Básico'))
     expect(asked).toEqual([...new Set(asked)])
   })
 
@@ -1413,9 +1405,12 @@ describe('REQ-30: partida preparada na tela do grupo', () => {
       expect(
         within(build)
           .getAllByRole('listitem')
-          .map((li) => li.textContent),
+          .map((li) => li.firstElementChild?.textContent),
       ).toEqual(['30× Resistência', '30× Força']),
     )
+    expect(
+      within(build).getAllByRole('article', { name: 'Atributo Básico' }),
+    ).toHaveLength(2)
     const folderTitle = screen.getByRole('heading', {
       name: 'Pasta de TCG (capacidade 30)',
     })
@@ -1460,7 +1455,7 @@ describe('REQ-30: partida preparada na tela do grupo', () => {
       expect(
         within(folder)
           .getAllByRole('listitem')
-          .map((li) => li.textContent),
+          .map((li) => li.firstElementChild?.textContent),
       ).toEqual(['2× Força', '1× Resistência']),
     )
     expect(screen.queryByText('Pasta vazia.')).not.toBeInTheDocument()
@@ -2957,7 +2952,7 @@ describe('REQ-50: cofre na tela do grupo', () => {
   const texts = (list: HTMLElement) =>
     within(list)
       .getAllByRole('listitem')
-      .map((li) => li.textContent)
+      .map((li) => li.firstElementChild?.textContent)
 
   function sessionWithVault(
     vault: Party['members'][number]['player']['vault'],
@@ -3027,6 +3022,9 @@ describe('REQ-50: cofre na tela do grupo', () => {
     expect(texts(within(decks).getByRole('list', { name: 'Deck 2' }))).toEqual([
       '60× Resistência',
     ])
+    expect(
+      within(decks).getAllByRole('article', { name: 'Atributo Básico' }),
+    ).toHaveLength(3)
     expect(within(section).queryByText('Cofre vazio.')).not.toBeInTheDocument()
     expect(
       within(section).queryByText('Nenhum deck guardado.'),
@@ -4360,7 +4358,7 @@ describe('REQ-75: abrir booster (Preparar e Usar cofre)', () => {
     expect(
       within(list)
         .getAllByRole('listitem')
-        .map((li) => li.textContent),
+        .map((li) => li.firstElementChild?.textContent),
     ).toEqual([
       'Força → pasta de TCG',
       'Resistência → pasta de TCG',

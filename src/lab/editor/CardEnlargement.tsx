@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { Card } from '../../api/catalog'
 import defaultCardArt from '../../ui/cards/default-card-art.webp'
+import { AttributeCard } from '../../ui/cards/AttributeCard'
 import { RemoteImage } from '../../ui/RemoteImage'
 
 export function CardEnlargement({
@@ -31,10 +32,14 @@ export function CardEnlargement({
         onClose()
       }}
     >
-      <RemoteImage
-        src={card.imageUrl}
-        fallback={<img src={defaultCardArt} alt="" />}
-      />
+      {card.type === 'attribute' ? (
+        <AttributeCard card={card} expanded />
+      ) : (
+        <RemoteImage
+          src={card.imageUrl}
+          fallback={<img src={defaultCardArt} alt="" />}
+        />
+      )}
     </div>
   )
 }

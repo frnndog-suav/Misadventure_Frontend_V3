@@ -49,7 +49,7 @@ export function useCardDetail<T extends HTMLElement>(card: Card | undefined) {
     card !== undefined ? (
       <Modal open={open} title={`Detalhe: ${cardTitle(card)}`} onClose={close}>
         <div className="detail-card-zoom">
-          <FullCard card={card} />
+          <FullCard card={card} expanded />
         </div>
       </Modal>
     ) : null

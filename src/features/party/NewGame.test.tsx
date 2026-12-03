@@ -225,7 +225,7 @@ describe('REQ-29: escolha da classe', () => {
       expect(
         within(deck)
           .getAllByRole('listitem')
-          .map((li) => li.textContent),
+          .map((li) => li.firstElementChild?.textContent),
       ).toEqual(['30× Resistência', '30× Força']),
     )
   })
