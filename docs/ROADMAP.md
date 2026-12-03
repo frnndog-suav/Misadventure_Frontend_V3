@@ -88,7 +88,7 @@ O Momento 1 fecha com uma campanha solo jogável no navegador. Após o acabament
 | FEAT-24 | Métricas da IA no laboratório ([CONTRATO v1.33](CONTRATO.md#feat-24--métricas-da-ia-no-laboratório--validado)) | II.6, II.7 | validado | validado |
 | FEAT-34 | HUD: composição dos modificadores e avatar escolhido numa galeria ([CONTRATO v1.38](CONTRATO.md#feat-34--hud-composição-dos-modificadores-e-avatar--validado)) | 7.1, 7.4, 28.1 | validado | validado |
 | FEAT-35 | Imagens do conteúdo: servidor de imagens local (nginx + volume), upload no laboratório, arte das cartas e avatares com URL pronta, export/import com imagens (prioridade total, decisão do autor em 2026-12-01) | 27, II.4, II.6 | validado | validado |
-| FEAT-36 | Mesa de coleções no editor: lista de cartas do editor com a carta completa e filtros por raridade, sem arte, subtipo e restrição de classe (decisão do autor em 2026-12-02) | 27, II.6 | a fazer | a fazer |
+| FEAT-36 | Mesa de coleções no editor: lista de cartas do editor com a carta completa e filtros por raridade, sem arte, subtipo e restrição de classe (decisão do autor em 2026-12-02) | 27, II.6 | aguardando outro lado | a fazer |
 
 #### Pausa obrigatória para teste do autor
 
@@ -269,3 +269,4 @@ O Momento 1 fecha com uma campanha solo jogável no navegador. Após o acabament
 | 1.35 | 2026-12-02 | FEAT-35 `validado` nos dois lados (T-152 contra a API real; CONTRATO v1.44). |
 | 1.36 | 2026-12-02 | FEAT-36 (mesa de coleções no editor) criada no Momento 2 por decisão do autor; planejada no FE (SPEC-FRONTEND v1.58, T-156 a T-164). Contrato a propor pelo FE. |
 | 1.37 | 2026-12-02 | FEAT-36 `acordado` (CONTRATO v1.46, esclarecimentos do BE sem mudança de formato). FE: T-158 liberada com MSW. BE `a fazer` (falta planejar REQs e tarefas na SPEC-BACKEND). |
+| 1.38 | 2026-12-03 | FEAT-36: lado FE pronto com MSW (T-156 a T-163); FE `aguardando outro lado`. T-164 (validação com API real) bloqueada até o BE entregar. |
