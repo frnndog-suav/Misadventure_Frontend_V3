@@ -258,3 +258,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 219 | T-173 | [Formulário de carta e arte](219-t-173-formulario-arte.md) | concluída |
 | 220 | T-174 | [Modais de efeitos e habilidades](220-t-174-modais-efeitos-habilidades.md) | concluída |
 | 221 | T-175 | [Hub e navegação do laboratório](221-t-175-hub-laboratorio.md) | concluída |
+| 222 | T-177 | [Busca de arte e importação em lote](222-t-177-busca-arte-importacao-lote.md) | concluída com MSW |

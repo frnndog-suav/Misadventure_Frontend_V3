@@ -25,6 +25,7 @@ import {
   useDeleteCard,
   useDuplicateCard,
   useEditorAssets,
+  useEditorLinkedAssets,
   useUploadAsset,
   useEditorCollection,
   useEditorCollections,
@@ -2430,12 +2431,33 @@ export function CardForm({
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange])
   useEffect(() => () => onDirtyChange(false), [onDirtyChange])
 
-  const library = useEditorAssets().data ?? []
+  const linkedLibrary = useEditorLinkedAssets()
+  const legacyLibrary = useEditorAssets(linkedLibrary.isError)
+  const library = linkedLibrary.data ?? legacyLibrary.data ?? []
+  const [artSearch, setArtSearch] = useState('')
+  const needle = normalizeArtSearch(artSearch.trim())
   const assets =
     uploadedArt !== null && !library.some(({ id }) => id === uploadedArt.id)
       ? [...library, uploadedArt]
       : library
   const art = assets.find((asset) => asset.id === values.artAssetId)
+  const linkedNames = new Map(
+    linkedLibrary.data?.map(({ id, linkedCards }) => [
+      id,
+      linkedCards.map(({ name }) => name),
+    ]),
+  )
+  const artOptions = assets.map((asset) => {
+    const names = linkedNames.get(asset.id) ?? []
+    const name = asset.nickname ?? names[0]
+    return {
+      value: asset.id,
+      label: name ? `${name} | ID ${asset.id}` : asset.id,
+      matches: [asset.id, asset.url, asset.nickname ?? '', ...names].some(
+        (text) => normalizeArtSearch(text).includes(needle),
+      ),
+    }
+  })
 
   const input = toInput(values)
   // a pré-visualização mostra a imagem escolhida pela `url` dela (REQ-157)
@@ -2525,11 +2547,30 @@ export function CardForm({
           <p>{`Id: ${collectionId}.${values.slug}`}</p>
           <p>{`Situação: ${statusLabels[status]}`}</p>
           <div className="lab-art-field">
+            <label>
+              Buscar arte
+              <input
+                type="search"
+                value={artSearch}
+                onChange={(event) => setArtSearch(event.target.value)}
+              />
+            </label>
+            {linkedLibrary.isPending && <p role="status">Carregando artes…</p>}
+            {legacyLibrary.isError && (
+              <p role="status">Não foi possível carregar as artes.</p>
+            )}
+            {needle &&
+              (linkedLibrary.isSuccess || legacyLibrary.isSuccess) &&
+              !artOptions.some(({ matches }) => matches) && (
+                <p role="status">Nenhuma arte encontrada.</p>
+              )}
             <SelectField
               label="Arte"
               path="artAssetId"
               value={values.artAssetId}
-              options={assets.map(({ id }) => ({ value: id, label: id }))}
+              options={artOptions.filter(
+                ({ value, matches }) => matches || value === values.artAssetId,
+              )}
               onChange={(artAssetId) => setValues({ ...values, artAssetId })}
               errors={errors}
               emptyLabel="Sem arte"
@@ -2644,4 +2685,8 @@ export function CardForm({
       </div>
     </div>
   )
+}
+
+function normalizeArtSearch(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 }

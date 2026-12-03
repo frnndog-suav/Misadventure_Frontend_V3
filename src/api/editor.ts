@@ -138,8 +138,13 @@ export const assetSchema = z.object({
   bytes: count,
   width: count,
   height: count,
+  nickname: z.string().nullable().default(null),
 })
 export type Asset = z.infer<typeof assetSchema>
+
+const linkedAssetSchema = assetSchema.extend({
+  linkedCards: z.array(z.object({ cardId: z.string(), name: z.string() })),
+})
 
 /** FEAT-35: imagem dentro do arquivo de exportação (conteúdo em base64). */
 export const assetFileSchema = z.object({
@@ -183,6 +188,36 @@ export const contentInvalidDetailsSchema = z.object({
   fields: z.array(z.object({ path: z.string(), message: z.string() })),
 })
 export type ContentInvalidDetails = z.infer<typeof contentInvalidDetailsSchema>
+
+const batchItemSchema = z.object({ index: count, id: z.string().nullable() })
+const rejectedBatchItemSchema = batchItemSchema.extend({
+  status: z.literal('rejected'),
+  error: contentInvalidDetailsSchema.extend({
+    code: z.enum([
+      'CONTENT_INVALID',
+      'CONTENT_ID_TAKEN',
+      'CONTENT_WRITE_FAILED',
+    ]),
+    message: z.string(),
+  }),
+})
+
+function batchResultSchema<T extends 'accepted' | 'imported'>(status: T) {
+  return z.object({
+    items: z.array(
+      z.union([
+        batchItemSchema.extend({ status: z.literal(status) }),
+        rejectedBatchItemSchema,
+      ]),
+    ),
+  })
+}
+
+const batchPath = '/lab/content/import/batch'
+const batchPreviewSchema = batchResultSchema('accepted')
+const batchImportSchema = batchResultSchema('imported')
+export type BatchPreview = z.infer<typeof batchPreviewSchema>
+export type BatchImport = z.infer<typeof batchImportSchema>
 
 /** `CONTENT_INVALID` (400) ou `CONTENT_ID_TAKEN` (409) com `details` validado. */
 export class ContentInvalidError extends ApiError {
@@ -436,6 +471,31 @@ export function useImportCollection(): UseMutationResult<
   })
 }
 
+// Importação em lote (FEAT-37)
+
+export function useValidateImportBatch() {
+  return useMutation({
+    mutationFn: (content: unknown) =>
+      contentRequest(
+        batchPreviewSchema,
+        'POST',
+        `${batchPath}/validate`,
+        content,
+      ),
+    retry: false,
+  })
+}
+
+export function useImportBatch() {
+  const invalidate = useInvalidateEditor()
+  return useMutation({
+    mutationFn: (content: unknown) =>
+      contentRequest(batchImportSchema, 'POST', batchPath, content),
+    retry: false,
+    onSuccess: invalidate,
+  })
+}
+
 // Cartas
 
 export function useEditorCards(
@@ -644,12 +704,49 @@ export function useDeleteClass(): UseMutationResult<void, Error, PlayerClass> {
 // `CONTENT_IN_USE` e `IMPORT_TOO_LARGE` chegam como `ApiError` com a
 // `message` pronta.
 
-export function useEditorAssets(): UseQueryResult<Asset[], Error> {
+export function useEditorAssets(
+  enabled = true,
+): UseQueryResult<Asset[], Error> {
   return useQuery({
     queryKey: [...editorKey, 'assets'],
+    enabled,
     queryFn: () =>
       contentRequest(z.array(assetSchema), 'GET', '/lab/content/assets'),
     retry: false,
+  })
+}
+
+export function useEditorLinkedAssets() {
+  return useQuery({
+    queryKey: [...editorKey, 'assets', 'linkedCards'],
+    queryFn: () =>
+      contentRequest(
+        z.array(linkedAssetSchema),
+        'GET',
+        '/lab/content/assets?include=linkedCards',
+      ),
+    retry: false,
+  })
+}
+
+export function useRenameAsset() {
+  const invalidate = useInvalidateEditor()
+  return useMutation({
+    mutationFn: ({
+      assetId,
+      nickname,
+    }: {
+      assetId: string
+      nickname: string | null
+    }) =>
+      contentRequest(
+        assetSchema,
+        'PATCH',
+        `/lab/content/assets/${encodeURIComponent(assetId)}`,
+        { nickname },
+      ),
+    retry: false,
+    onSuccess: invalidate,
   })
 }
 

@@ -489,11 +489,12 @@ test('REQ-157 e REQ-177: escolhe a arte da carta, vê ampliada e salva (MSW)', a
     .dblclick()
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   const preview = page.getByRole('region', { name: 'Pré-visualização' })
-  const art = form.getByLabel('Arte')
+  const art = form.getByLabel('Arte', { exact: true })
   await expect(art).toHaveValue('')
   await expect(preview.getByText('Sem arte')).toBeVisible()
 
-  await art.selectOption({ label: red })
+  await form.getByRole('searchbox', { name: 'Buscar arte' }).fill('lamina')
+  await art.selectOption({ label: `Lâmina do Crepúsculo | ID ${red}` })
   const image = page
     .getByRole('region', { name: 'Arte ampliada' })
     .getByRole('img')

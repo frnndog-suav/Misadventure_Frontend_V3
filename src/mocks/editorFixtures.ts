@@ -405,6 +405,7 @@ export const contentReferencedFixture: ErrorEnvelope = {
 
 /** `<red>`: PNG 4×2 do cenário de upload. */
 export const redAssetFixture: Asset = {
+  nickname: null,
   id: `${'1'.repeat(64)}.png`,
   url: `/test-assets/${'1'.repeat(64)}.png`,
   contentType: 'image/png',
@@ -415,6 +416,7 @@ export const redAssetFixture: Asset = {
 
 /** `<blue>`: WebP 1×1 do cenário de exclusão. */
 export const blueAssetFixture: Asset = {
+  nickname: null,
   id: `${'2'.repeat(64)}.webp`,
   url: `/test-assets/${'2'.repeat(64)}.webp`,
   contentType: 'image/webp',

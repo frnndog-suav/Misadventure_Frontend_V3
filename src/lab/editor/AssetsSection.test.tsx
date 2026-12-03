@@ -213,3 +213,33 @@ describe('REQ-156: excluir imagem', () => {
     expect(within(list()).getAllByRole('listitem')).toHaveLength(2)
   })
 })
+
+it('REQ-177: salva e limpa o apelido da imagem com PATCH', async () => {
+  let nickname: string | null = null
+  const bodies = vi.fn()
+  server.use(
+    http.get(assetsUrl, () =>
+      HttpResponse.json([{ ...redAssetFixture, nickname }]),
+    ),
+    http.patch(`${assetsUrl}/:id`, async ({ request }) => {
+      const body = (await request.json()) as { nickname: string | null }
+      bodies(body)
+      nickname = body.nickname
+      return HttpResponse.json({ ...redAssetFixture, nickname })
+    }),
+  )
+  renderSection()
+  fireEvent.click(await screen.findByRole('button', { name: 'Editar apelido' }))
+  fireEvent.change(screen.getByRole('textbox', { name: 'Apelido da imagem' }), {
+    target: { value: ' Céu de verão ' },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar apelido' }))
+  expect(await screen.findByText('Céu de verão')).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'Editar apelido' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Limpar apelido' }))
+  await waitFor(() => expect(screen.queryByText('Céu de verão')).toBeNull())
+  expect(bodies.mock.calls).toEqual([
+    [{ nickname: 'Céu de verão' }],
+    [{ nickname: null }],
+  ])
+})

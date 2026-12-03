@@ -2,10 +2,12 @@ import { useState } from 'react'
 import {
   useDeleteAsset,
   useEditorAssets,
+  useRenameAsset,
   useUploadAsset,
   type Asset,
 } from '../../api/editor'
 import { ApiError } from '../../api/http'
+import { Modal } from '../../ui/overlays/Modal'
 import { ConfirmDialog } from './ConfirmDialog'
 
 const unavailable = 'Servidor indisponível. Tente novamente.'
@@ -19,8 +21,29 @@ export function AssetsSection() {
   const assets = useEditorAssets()
   const upload = useUploadAsset()
   const remove = useDeleteAsset()
+  const rename = useRenameAsset()
   const [notice, setNotice] = useState('')
   const [deleting, setDeleting] = useState<Asset | null>(null)
+  const [editing, setEditing] = useState<{
+    asset: Asset
+    nickname: string
+  } | null>(null)
+  const [renameProblem, setRenameProblem] = useState('')
+
+  function saveNickname(nickname: string | null): void {
+    if (editing === null || rename.isPending) return
+    setRenameProblem('')
+    rename.mutate(
+      { assetId: editing.asset.id, nickname },
+      {
+        onSuccess: () => {
+          setEditing(null)
+          setNotice(nickname === null ? 'Apelido removido.' : 'Apelido salvo.')
+        },
+        onError: (error) => setRenameProblem(errorText(error)),
+      },
+    )
+  }
 
   function send(file: File): void {
     setNotice('')
@@ -69,11 +92,21 @@ export function AssetsSection() {
             {assets.data.map((asset) => (
               <li key={asset.id}>
                 <img src={asset.url} alt={asset.id} width={64} height={64} />
+                {asset.nickname && <span>{asset.nickname}</span>}
                 <span>{asset.id}</span>
                 <span>
                   {asset.width}×{asset.height} px
                 </span>
                 <span>{Math.ceil(asset.bytes / 1024)} KB</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRenameProblem('')
+                    setEditing({ asset, nickname: asset.nickname ?? '' })
+                  }}
+                >
+                  Editar apelido
+                </button>
                 <button type="button" onClick={() => setDeleting(asset)}>
                   Excluir imagem
                 </button>
@@ -90,6 +123,46 @@ export function AssetsSection() {
           onConfirm={() => confirmDelete(deleting)}
           onCancel={() => setDeleting(null)}
         />
+      )}
+      {editing !== null && (
+        <Modal
+          open
+          title="Editar apelido"
+          onClose={() => {
+            if (!rename.isPending) setEditing(null)
+          }}
+        >
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              saveNickname(editing.nickname.trim())
+            }}
+          >
+            <label>
+              Apelido da imagem
+              <input
+                value={editing.nickname}
+                disabled={rename.isPending}
+                onChange={(event) =>
+                  setEditing({ ...editing, nickname: event.target.value })
+                }
+              />
+            </label>
+            {renameProblem && <p role="alert">{renameProblem}</p>}
+            <div className="lab-actions">
+              <button type="submit" disabled={rename.isPending}>
+                Salvar apelido
+              </button>
+              <button
+                type="button"
+                disabled={rename.isPending}
+                onClick={() => saveNickname(null)}
+              >
+                Limpar apelido
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
     </section>
   )

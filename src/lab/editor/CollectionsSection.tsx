@@ -11,6 +11,7 @@ import {
 } from '../../api/editor'
 import { Popover } from '../../ui/overlays/Popover'
 import { CardFiltersButton } from './CardFilters'
+import { BatchImportButton } from './BatchImport'
 import type { CardTableHandle } from './CardTable'
 import { CardsSection } from './CardsSection'
 import { useCardFilters } from './useCardFilters'
@@ -217,6 +218,13 @@ export function CollectionsSection() {
         >
           Importar coleção
         </button>
+        <BatchImportButton
+          collection={
+            collections.data?.find(({ id }) => id === selectedId) ??
+            selected.data ??
+            null
+          }
+        />
         <button
           ref={helpButton}
           type="button"

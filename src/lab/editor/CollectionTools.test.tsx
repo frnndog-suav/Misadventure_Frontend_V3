@@ -25,6 +25,7 @@ import {
   importAssetInvalidFixture,
   importTooLargeFixture,
   fixtureExportFixture,
+  editorCollectionsFixture,
   importIdTakenFixture,
   importInvalidFixture,
   importResultFixture,
@@ -606,4 +607,192 @@ describe('REQ-159: exportar e importar com imagens', () => {
     ])
     expect(status()).toHaveTextContent(importAssetInvalidFixture.error.message)
   })
+})
+
+it.each([
+  ['arquivo ilegível', '{', 'O arquivo não é um JSON válido.'],
+  ['envelope inválido', '{}', 'formatVersion'],
+])('REQ-180: informa %s antes de importar', async (_name, body, problem) => {
+  fireEvent.click(screen.getByRole('button', { name: 'Importar lote' }))
+  fireEvent.change(screen.getByLabelText('Arquivo do lote'), {
+    target: { files: [jsonFile(body)] },
+  })
+  const errors = await screen.findByRole('alert')
+  expect(within(errors).getByText(new RegExp(problem))).toBeVisible()
+  expect(
+    screen.queryByRole('button', { name: 'Confirmar importação' }),
+  ).toBeNull()
+})
+
+it('REQ-180: mostra conflitos e reenvia todas as posições na confirmação', async () => {
+  await chooseCollection(/Coleção de Teste/)
+  const cards = [{ slug: 'blade-of-dusk' }, { slug: 'novo' }, null]
+  const expected = {
+    formatVersion: 1,
+    mode: 'cards',
+    collectionId: 'fixture',
+    cards,
+  }
+  const conflict = (index: number, id: string) => ({
+    index,
+    id,
+    status: 'rejected',
+    error: { code: 'CONTENT_ID_TAKEN', message: 'ID ocupado.', fields: [] },
+  })
+  const invalid = {
+    index: 2,
+    id: null,
+    status: 'rejected',
+    error: {
+      code: 'CONTENT_INVALID',
+      message: 'Carta inválida.',
+      fields: [{ path: 'cards.2', message: 'Informe uma carta.' }],
+    },
+  }
+  const validate = vi.fn()
+  const write = vi.fn()
+  server.use(
+    http.post('*/lab/content/import/batch/validate', async ({ request }) => {
+      validate(await request.json())
+      return HttpResponse.json({
+        items: [
+          conflict(0, 'fixture.blade-of-dusk'),
+          { index: 1, id: 'fixture.novo', status: 'accepted' },
+          invalid,
+        ],
+      })
+    }),
+    http.post('*/lab/content/import/batch', async ({ request }) => {
+      write(await request.json())
+      return HttpResponse.json({
+        items: [
+          conflict(0, 'fixture.blade-of-dusk'),
+          conflict(1, 'fixture.novo'),
+          invalid,
+        ],
+      })
+    }),
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Importar lote' }))
+  fireEvent.change(screen.getByLabelText('Arquivo do lote'), {
+    target: {
+      files: [jsonFile(JSON.stringify({ ...expected, collectionId: 'outra' }))],
+    },
+  })
+  expect(await screen.findByText(/fixture\.novo.*Aceito/)).toBeVisible()
+  expect(validate).toHaveBeenCalledExactlyOnceWith(expected)
+  expect(write).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmar importação' }))
+  expect(await screen.findByText(/fixture\.novo.*Recusado/)).toBeVisible()
+  expect(screen.getByText(/cards\.2/)).toBeVisible()
+  expect(write).toHaveBeenCalledExactlyOnceWith(expected)
+  expect(screen.getByRole('combobox', { name: 'Coleção' })).toHaveValue(
+    'Coleção de Teste',
+  )
+})
+
+it('REQ-180: importa a coleção válida do lote e preserva a coleção selecionada', async () => {
+  let collectionsReads = 0
+  server.use(
+    http.get('*/lab/content/collections', () => {
+      collectionsReads++
+      return HttpResponse.json(editorCollectionsFixture)
+    }),
+  )
+  await chooseCollection(/Coleção de Teste/)
+  const initialReads = collectionsReads
+  fireEvent.click(screen.getByRole('button', { name: 'Importar lote' }))
+  fireEvent.change(screen.getByLabelText('Arquivo do lote'), {
+    target: {
+      files: [
+        jsonFile(
+          JSON.stringify({
+            formatVersion: 1,
+            mode: 'collections',
+            collections: [
+              fixtureExportFixture,
+              {
+                ...bosqueExportFixture,
+                collection: {
+                  ...bosqueExportFixture.collection,
+                  id: 'bosque-novo',
+                },
+                cards: [],
+              },
+            ],
+          }),
+        ),
+      ],
+    },
+  })
+  expect(await screen.findByText(/fixture.*Recusado/)).toBeVisible()
+  expect(screen.getByText(/bosque.*Aceito/)).toBeVisible()
+  expect(collectionsReads).toBe(initialReads)
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmar importação' }))
+  expect(await screen.findByText(/bosque.*Importado/)).toBeVisible()
+  expect(collectionsReads).toBeGreaterThan(initialReads)
+  expect(screen.getByRole('combobox', { name: 'Coleção' })).toHaveValue(
+    'Coleção de Teste',
+  )
+})
+
+it('REQ-180: grava a carta válida do lote que contém um ID ocupado', async () => {
+  const input = {
+    type: 'attribute',
+    name: 'Força',
+    rarity: 'common',
+    priceMultiplier: 1,
+    attributeKind: 'basic',
+    attributes: ['strength'],
+    effects: [],
+    flavorText: null,
+  }
+  await chooseCollection(/Coleção de Teste/)
+  fireEvent.click(screen.getByRole('button', { name: 'Importar lote' }))
+  fireEvent.change(screen.getByLabelText('Arquivo do lote'), {
+    target: {
+      files: [
+        jsonFile(
+          JSON.stringify({
+            formatVersion: 1,
+            mode: 'cards',
+            cards: [
+              { ...input, slug: 'blade-of-dusk' },
+              { ...input, slug: 'carta-nova' },
+            ],
+          }),
+        ),
+      ],
+    },
+  })
+  expect(
+    await screen.findByText(/fixture\.blade-of-dusk.*Recusado/),
+  ).toBeVisible()
+  expect(screen.getByText(/fixture\.carta-nova.*Aceito/)).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmar importação' }))
+  expect(
+    await screen.findByText(/fixture\.carta-nova.*Importado/),
+  ).toBeVisible()
+  expect(screen.getByText(/fixture\.blade-of-dusk.*Recusado/)).toBeVisible()
+})
+
+it('REQ-180: o limite soma 501 posições de cartas mesmo com coleções inválidas', async () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Importar lote' }))
+  fireEvent.change(screen.getByLabelText('Arquivo do lote'), {
+    target: {
+      files: [
+        jsonFile(
+          JSON.stringify({
+            formatVersion: 1,
+            mode: 'collections',
+            collections: [{ cards: Array(500).fill(null) }, { cards: [null] }],
+          }),
+        ),
+      ],
+    },
+  })
+  expect(await screen.findByText(/lote ultrapassa 500 cartas/)).toBeVisible()
+  expect(
+    screen.queryByRole('button', { name: 'Confirmar importação' }),
+  ).toBeNull()
 })

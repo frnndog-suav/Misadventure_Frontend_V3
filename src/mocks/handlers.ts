@@ -93,6 +93,7 @@ import {
   partyTonicActivatedFixture,
 } from './effectFixtures'
 import { cardSchema, cardTypeSchema } from '../api/catalog'
+import { collectionExportSchema } from '../api/editor'
 import {
   catalogCardNotFoundFixture,
   catalogQueryInvalidFixture,
@@ -156,6 +157,7 @@ import {
   bladeOfDuskArtFixture,
   corruptedAssetBase64,
   importAssetInvalidFixture,
+  importTooLargeFixture,
   redAssetFixture,
   forcaSorteInvalidFixture,
   importIdTakenFixture,
@@ -1485,6 +1487,113 @@ async function importScenario(request: Request): Promise<Response> {
   return HttpResponse.json(importResultFixture, { status: 201 })
 }
 
+function batchFieldError(path: string, message: string) {
+  return HttpResponse.json(
+    {
+      error: {
+        code: 'CONTENT_INVALID',
+        message: 'Dados inválidos.',
+        details: { fields: [{ path, message }] },
+      },
+    },
+    { status: 400 },
+  )
+}
+
+const contentSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+/** Cenários do lote (D-40). O estado entre prévia e gravação é controlado pelos testes. */
+async function batchImportScenario(request: Request, write: boolean) {
+  const bodyText = await request.text()
+  if (new TextEncoder().encode(bodyText).length > 50 * 1024 * 1024)
+    return HttpResponse.json(importTooLargeFixture, { status: 413 })
+  let body: unknown
+  try {
+    body = JSON.parse(bodyText)
+  } catch {
+    return batchFieldError('formatVersion', 'JSON inválido.')
+  }
+  if (field(body, 'formatVersion') !== 1)
+    return HttpResponse.json(importInvalidFixture, { status: 400 })
+  const mode = field(body, 'mode')
+  if (mode !== 'cards' && mode !== 'collections')
+    return batchFieldError('mode', 'Informe cards ou collections.')
+  const items = field(body, mode)
+  const limit = mode === 'cards' ? 500 : 20
+  if (!Array.isArray(items) || items.length < 1 || items.length > limit)
+    return batchFieldError(mode, `Informe de 1 a ${limit} itens.`)
+  const target = field(body, 'collectionId')
+  if (mode === 'cards') {
+    if (typeof target !== 'string' || !contentSlug.test(target))
+      return batchFieldError('collectionId', 'Informe um identificador válido.')
+    if (!Object.hasOwn(editorCollections, target)) return notFound.collection()
+  } else {
+    const total = items.reduce<number>((count, item: unknown) => {
+      const cards = field(item, 'cards')
+      return count + (Array.isArray(cards) ? cards.length : 0)
+    }, 0)
+    if (total > 500)
+      return batchFieldError('collections', 'O lote ultrapassa 500 cartas.')
+  }
+
+  const occupied = new Set(
+    Object.keys(mode === 'cards' ? editorCards : editorCollections),
+  )
+  return HttpResponse.json({
+    items: items.map((item: unknown, index) => {
+      const path = `${mode}.${index}`
+      const idPath = mode === 'cards' ? 'slug' : 'collection.id'
+      const slug =
+        mode === 'cards'
+          ? field(item, 'slug')
+          : field(field(item, 'collection'), 'id')
+      const id =
+        typeof slug === 'string' && contentSlug.test(slug)
+          ? mode === 'cards'
+            ? `${String(target)}.${slug}`
+            : slug
+          : null
+      const reject = (
+        code: 'CONTENT_INVALID' | 'CONTENT_ID_TAKEN',
+        message: string,
+        fieldPath: string,
+      ) => ({
+        index,
+        id,
+        status: 'rejected',
+        error: { code, message, fields: [{ path: fieldPath, message }] },
+      })
+      if (id === null)
+        return reject(
+          'CONTENT_INVALID',
+          'Identificador inválido.',
+          `${path}.${idPath}`,
+        )
+      if (occupied.has(id))
+        return reject(
+          'CONTENT_ID_TAKEN',
+          'Já existe conteúdo com este identificador.',
+          `${path}.${idPath}`,
+        )
+      const parsed =
+        mode === 'cards'
+          ? cardSchema.safeParse({
+              ...(item as object),
+              id,
+              collectionId: target,
+            })
+          : collectionExportSchema.safeParse(item)
+      if (!parsed.success) {
+        const issue = parsed.error.issues[0]
+        const fieldPath = [path, ...issue.path].join('.')
+        return reject('CONTENT_INVALID', 'Conteúdo inválido.', fieldPath)
+      }
+      occupied.add(id)
+      return { index, id, status: write ? 'imported' : 'accepted' }
+    }),
+  })
+}
+
 function knownCollection(
   collectionId: unknown,
   ok: (id: string) => Response,
@@ -1542,6 +1651,12 @@ const editorHandlers: RequestHandler[] = [
     ),
   ),
   http.post('*/lab/content/import', ({ request }) => importScenario(request)),
+  http.post('*/lab/content/import/batch/validate', ({ request }) =>
+    batchImportScenario(request, false),
+  ),
+  http.post('*/lab/content/import/batch', ({ request }) =>
+    batchImportScenario(request, true),
+  ),
   http.get(
     '*/lab/content/collections/:collectionId/cards',
     ({ params, request }) =>
@@ -1629,7 +1744,44 @@ const editorHandlers: RequestHandler[] = [
  * escolhida pelo nome do arquivo ou pelo id do pedido, sem estado nem regra.
  */
 const assetHandlers: RequestHandler[] = [
-  http.get('*/lab/content/assets', () => HttpResponse.json(assetsFixture)),
+  http.get('*/lab/content/assets', ({ request }) => {
+    const includes = new URL(request.url).searchParams.getAll('include')
+    if (includes.length === 0) return HttpResponse.json(assetsFixture)
+    if (includes.length !== 1 || includes[0] !== 'linkedCards')
+      return batchFieldError('include', 'Informe linkedCards uma única vez.')
+    return HttpResponse.json(
+      assetsFixture.map((asset) => ({
+        ...asset,
+        linkedCards:
+          asset.id === redAssetFixture.id
+            ? [
+                {
+                  cardId: 'fixture.blade-of-dusk',
+                  name: 'Lâmina do Crepúsculo',
+                },
+                { cardId: forcaDraftFixture.card.id, name: 'Força' },
+              ]
+            : [],
+      })),
+    )
+  }),
+  http.patch('*/lab/content/assets/:assetId', async ({ params, request }) => {
+    const asset = assetsFixture.find(({ id }) => id === params.assetId)
+    if (!asset) return HttpResponse.json(assetNotFoundFixture, { status: 404 })
+    const input = field(await jsonBody(request), 'nickname')
+    const nickname = typeof input === 'string' ? input.trim() : input
+    if (
+      nickname !== null &&
+      (typeof nickname !== 'string' ||
+        [...nickname].length < 1 ||
+        [...nickname].length > 80)
+    )
+      return batchFieldError(
+        'nickname',
+        'Informe um apelido de 1 a 80 caracteres ou limpe o apelido.',
+      )
+    return HttpResponse.json({ ...asset, nickname })
+  }),
   http.post('*/lab/content/assets', async ({ request }) => {
     const file = (await request.formData()).get('file')
     if (!(file instanceof File) || file.name === 'fake.png')

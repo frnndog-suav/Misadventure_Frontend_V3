@@ -2945,7 +2945,11 @@ describe('REQ-157: arte no formulário de carta', () => {
       within(art())
         .getAllByRole('option')
         .map((o) => o.textContent),
-    ).toEqual(['Sem arte', redAssetFixture.id, blueAssetFixture.id])
+    ).toEqual([
+      'Sem arte',
+      'Lâmina do Crepúsculo | ID ' + redAssetFixture.id,
+      blueAssetFixture.id,
+    ])
     fillForca('forca')
     expect(within(preview()).getByText('Sem arte')).toBeInTheDocument()
     expect(preview().querySelector('.game-card-art--pending')).not.toBeNull()
@@ -3072,4 +3076,47 @@ describe('REQ-177: edição de carta', () => {
     expect(field('Arte')).toHaveValue(asset.id)
     expect(field('Identificador')).toHaveValue('pendente')
   })
+})
+
+it('REQ-177: encontra a mesma arte por qualquer vínculo, apelido, ID ou URL', async () => {
+  server.use(
+    http.get('*/lab/content/assets', ({ request }) => {
+      expect(new URL(request.url).searchParams.get('include')).toBe(
+        'linkedCards',
+      )
+      return HttpResponse.json([
+        {
+          ...redAssetFixture,
+          nickname: 'Pôr do sol',
+          linkedCards: [
+            { cardId: 'fixture.a', name: 'Lâmina Antiga' },
+            { cardId: 'fixture.b', name: 'Guardião de Bronze' },
+          ],
+        },
+        { ...blueAssetFixture, nickname: null, linkedCards: [] },
+      ])
+    }),
+  )
+  renderEditor()
+  await newCard('Atributo')
+  const search = screen.getByRole('searchbox', { name: 'Buscar arte' })
+  for (const query of [
+    'LAMINA',
+    'guardiao',
+    'por do',
+    redAssetFixture.id,
+    redAssetFixture.url,
+  ]) {
+    fireEvent.change(search, { target: { value: query } })
+    expect(
+      await within(field('Arte')).findByRole('option', {
+        name: /^Pôr do sol \| ID /,
+      }),
+    ).toBeVisible()
+    expect(within(field('Arte')).getAllByRole('option')).toHaveLength(2)
+  }
+  fireEvent.change(search, { target: { value: blueAssetFixture.url } })
+  expect(
+    within(field('Arte')).getByRole('option', { name: blueAssetFixture.id }),
+  ).toBeVisible()
 })

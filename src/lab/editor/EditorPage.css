@@ -448,6 +448,12 @@
   justify-self: start;
 }
 
+.lab-batch-results {
+  max-height: min(40vh, 24rem);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
 .lab-assets {
   display: grid;
   gap: var(--space-2, 0.5rem);

@@ -1778,7 +1778,7 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 - [x] **T-174 — Modais de efeitos e habilidades** (REQ-178). Cobrir edição, cancelamento, ordem, arquivo válido e arquivo recusado sem alteração dos itens.
 - [x] **T-175 — Hub e revisão das abas do laboratório** (REQ-179). Conferir coberturas e consumidores antes das remoções. Usar dados disponíveis no contrato vigente para os indicadores. Se faltar algum agregado, registrar a lacuna para a T-176. Cobrir navegação, foco, dados e build de release.
 - [x] **T-176 — Acordar contrato da FEAT-37** (REQ-177, REQ-180). Acordado no CONTRATO v1.51, incluindo os três cenários adicionais da v1.50. T-171 a T-175 podem avançar com os contratos atuais.
-- [ ] **T-177 — Busca completa de arte e importação em lote** (REQ-177, REQ-180). Liberada pelo CONTRATO v1.51. Implementar cliente, MSW e interface, com casos de arquivo inválido, conflitos mistos de cartas e coleções e mudança entre validação e gravação. A conferência com API real fica na T-178 após a entrega do backend.
+- [x] **T-177 — Busca completa de arte e importação em lote** (REQ-177, REQ-180). Cliente, interface e cenários MSW do CONTRATO v1.51 concluídos no devlog 222. A conferência com API real fica na T-178 após a entrega do backend.
 - [ ] **T-178 — Completar o guia de geração e validar a FEAT-37** (REQ-181, REQ-175 a REQ-180). Documentar os formatos acordados e testar exemplos importáveis. Com MSW desligado, conferir apelidos, busca por vínculos, upload e lotes mistos no backend real. Registrar o resultado antes de declarar a FEAT validada.
 
 ## 8. Histórico
