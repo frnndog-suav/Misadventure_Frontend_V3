@@ -260,3 +260,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 221 | T-175 | [Hub e navegação do laboratório](221-t-175-hub-laboratorio.md) | concluída |
 | 222 | T-177 | [Busca de arte e importação em lote](222-t-177-busca-arte-importacao-lote.md) | concluída com MSW |
 | 223 | T-178 | [Guia de geração e validação real da FEAT-37](223-t-178-guia-validacao-feat-37.md) | concluída com API real |
+| 224 | REQ-181 | [Revisão do prompt de geração de cartas](224-revisao-prompt-geracao-de-cartas.md) | concluída |
