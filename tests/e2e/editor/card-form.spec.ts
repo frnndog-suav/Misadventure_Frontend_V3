@@ -119,7 +119,7 @@ test('REQ-21: abre um item da lista com os valores recebidos (MSW)', async ({
   await expect(form.getByLabel('Identificador')).toHaveValue('healing-potion')
   await expect(form.getByLabel('Categoria')).toHaveValue('consumable')
   await expect(form.getByLabel('Etiqueta 1')).toHaveValue('poção')
-  await expect(form.getByLabel('Texto do efeito 1')).toHaveValue(
+  await expect(form.getByRole('group', { name: 'Efeitos' })).toContainText(
     'Recupera 5 de vida.',
   )
 })
@@ -256,9 +256,7 @@ test('REQ-31: abre a Carta de Dimensão e escolhe a forma das setas da zona (MSW
   await expect(form.getByRole('status')).toHaveText('Carta salva.')
 })
 
-test('REQ-55: corrige o formato e salva o efeito estruturado (MSW)', async ({
-  page,
-}) => {
+test('REQ-55: edita e salva o efeito estruturado (MSW)', async ({ page }) => {
   await page.goto('/lab/editor')
   await chooseCollection(page, /Coleção de Teste/)
   await page
@@ -267,30 +265,21 @@ test('REQ-55: corrige o formato e salva o efeito estruturado (MSW)', async ({
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   const preview = page.getByRole('region', { name: 'Pré-visualização' })
   const save = form.getByRole('button', { name: 'Salvar rascunho' })
-  const activation = form.getByLabel('Ativação do efeito 1 (JSON)')
-  await expect(form.getByLabel('Gatilho do efeito 1 (JSON)')).toHaveValue(
-    'null',
-  )
-  await expect(form.getByLabel('Custo do efeito 1 (JSON)')).toHaveValue(
-    '[{"kind":"consumeSelf"}]',
-  )
+  const effects = form.getByRole('group', { name: 'Efeitos', exact: true })
   await expect(
     preview.getByText('Buff: +3 de Ataque durante 2 vezes suas.'),
   ).toBeVisible()
 
-  await activation.fill(
-    '[{"kind":"modifierFlat","changes":[{"modifier":"attack","amount":"4"}]}]',
-  )
-  await expect(preview.getByText('Formato de efeito inválido.')).toBeVisible()
-  await expect(preview.getByRole('article')).toHaveCount(0)
-  await expect(save).toBeDisabled()
-
-  const updated =
-    '[{"kind":"modifierFlat","changes":[{"modifier":"attack","amount":4}]}]'
-  await activation.fill(updated)
-  await form
-    .getByLabel('Texto do efeito 1')
+  await effects.getByRole('button', { name: 'Editar' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog
+    .getByLabel('Texto', { exact: true })
     .fill('+4 de Ataque durante 2 vezes suas.')
+  await dialog.getByRole('button', { name: 'Avançar' }).click()
+  await expect(dialog.getByLabel('Tipo de gatilho')).toHaveValue('none')
+  await expect(dialog.getByLabel('Tipo de custo')).toHaveValue('consumeSelf')
+  await dialog.getByLabel('Ativação · quantidade').fill('4')
+  await dialog.getByRole('button', { name: 'Aplicar' }).click()
   await expect(
     preview.getByText('Buff: +4 de Ataque durante 2 vezes suas.'),
   ).toBeVisible()

@@ -256,3 +256,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 217 | T-171 | [Toasts das operações do laboratório](217-t-171-toasts-laboratorio.md) | concluída |
 | 218 | T-172 | [Roda da mesa e visualizador](218-t-172-roda-mesa-visualizador.md) | concluída |
 | 219 | T-173 | [Formulário de carta e arte](219-t-173-formulario-arte.md) | concluída |
+| 220 | T-174 | [Modais de efeitos e habilidades](220-t-174-modais-efeitos-habilidades.md) | concluída |

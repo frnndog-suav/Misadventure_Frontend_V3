@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from 'react'
 import {
+  abilitySchema,
   cardSchema,
   elementSchema,
   enemyBehaviorSchema,
@@ -33,7 +34,7 @@ import {
   type Asset,
   type EditorCard,
 } from '../../api/editor'
-import { effectSchema } from '../../api/effects'
+import { effectSchema, zoneEffectSchema } from '../../api/effects'
 import { ApiError } from '../../api/http'
 import { effectMarkLabels, effectPolarityLabels } from '../../ui/labels'
 import { FullCard } from '../../ui/cards/FullCard'
@@ -52,6 +53,8 @@ import {
 } from '../../ui/labels'
 import { termCatalog } from '../../ui/terms'
 import { ConfirmDialog } from './ConfirmDialog'
+import { GuidedList } from './GuidedList'
+import { AbilityControls, EffectPartControl } from './ruleControls'
 import {
   attributeOptions,
   options,
@@ -60,9 +63,12 @@ import {
   type FieldErrors,
 } from './formHelpers'
 import {
+  abilityFromCard,
   classOrder,
+  defaultAbilityConfig,
   effectPartLabels,
   effectParts,
+  effectToForm,
   emptyEffect,
   emptyEnchantment,
   emptyEnemy,
@@ -72,6 +78,7 @@ import {
   modifierOrder,
   parseEffectPart,
   sameForm,
+  toAbilities,
   toInput,
   zoneActionOrder,
   type AbilityForm,
@@ -295,126 +302,169 @@ function EffectFields({
   onChange: (effects: EffectForm[]) => void
   polarized?: boolean
   errors: Errors
-  /** Caminho da lista no corpo (dentro de um encantamento, REQ-78). */
   listPath?: string
 }) {
+  const schema = polarized ? zoneEffectSchema : effectSchema
+  const { trigger, cost, duration, mark, polarity } = emptyEffect()
+  const example = schema.parse({
+    text: 'Recupera 5 de vida.',
+    trigger: parseEffectPart(trigger),
+    cost: parseEffectPart(cost),
+    activation: [{ kind: 'heal', amount: 5 }],
+    duration: parseEffectPart(duration),
+    mark,
+    polarity,
+  })
   return (
-    <ListField
+    <GuidedList
       label="Efeitos"
+      singular="efeito"
       path={listPath}
       items={items}
       onChange={onChange}
-      newItem={emptyEffect}
+      empty={emptyEffect}
       errors={errors}
-      renderItem={(effect, index, setEffect) => {
-        const path = `${listPath}.${index}`
-        const number = index + 1
-        return (
+      summary={(effect) => effect.text}
+      schema={schema}
+      fromData={effectToForm}
+      examples={[example]}
+      ready={(effect, step) =>
+        Boolean(effect.text.trim()) &&
+        (step === 1 ||
+          effectParts.every(
+            (part) =>
+              schema.shape[part].safeParse(parseEffectPart(effect[part]))
+                .success,
+          ))
+      }
+      fields={(effect, set, path, step) =>
+        step === 1 ? (
+          <TextField
+            label="Texto"
+            path={`${path}.text`}
+            value={effect.text}
+            onChange={(text) => set({ ...effect, text })}
+            errors={errors}
+          />
+        ) : (
           <>
-            <TextField
-              label={`Texto do efeito ${number}`}
-              path={`${path}.text`}
-              value={effect.text}
-              onChange={(text) => setEffect({ ...effect, text })}
-              errors={errors}
-            />
             {effectParts.map((part) => (
-              <TextField
+              <EffectPartControl
                 key={part}
-                label={`${effectPartLabels[part]} do efeito ${number} (JSON)`}
-                path={`${path}.${part}`}
-                value={effect[part]}
-                onChange={(value) => setEffect({ ...effect, [part]: value })}
-                errors={errors}
-                multiline
+                label={effectPartLabels[part]}
+                part={part}
+                value={parseEffectPart(effect[part])}
+                onChange={(value) =>
+                  set({ ...effect, [part]: JSON.stringify(value) })
+                }
               />
             ))}
             {polarized ? (
               <SelectField
-                label={`Polaridade do efeito ${number}`}
+                label="Polaridade"
                 path={`${path}.polarity`}
                 value={effect.polarity}
                 options={polarityOptions}
-                onChange={(polarity) =>
-                  setEffect({
-                    ...effect,
-                    polarity: polarity || effect.polarity,
-                  })
-                }
                 errors={errors}
                 emptyLabel={null}
+                onChange={(polarity) =>
+                  set({ ...effect, polarity: polarity || effect.polarity })
+                }
               />
             ) : (
               <SelectField
-                label={`Marcação do efeito ${number}`}
+                label="Marcação"
                 path={`${path}.mark`}
                 value={effect.mark ?? ''}
                 options={markOptions}
-                onChange={(mark) =>
-                  setEffect({ ...effect, mark: mark || null })
-                }
                 errors={errors}
                 emptyLabel="Sem marca"
+                onChange={(mark) => set({ ...effect, mark: mark || null })}
               />
             )}
           </>
         )
-      }}
+      }
     />
   )
 }
-/** "Habilidades" (nome, texto e dados executáveis); `listPath` varia dentro de um encantamento (REQ-78). */
+
 function AbilityFields({
   items,
   onChange,
   errors,
   listPath = 'abilities',
+  label = 'Habilidades',
 }: {
   items: AbilityForm[]
   onChange: (abilities: AbilityForm[]) => void
   errors: Errors
   listPath?: string
+  label?: string
 }) {
   return (
-    <ListField<AbilityForm>
-      label="Habilidades"
+    <GuidedList
+      label={label}
+      singular="habilidade"
       path={listPath}
       items={items}
       onChange={onChange}
-      newItem={() => ({ name: '', text: '' })}
+      empty={(): AbilityForm => ({ name: '', text: '' })}
       errors={errors}
-      renderItem={(ability, index, setAbility) => (
-        <>
-          <TextField
-            label={`Nome da habilidade ${index + 1}`}
-            path={`${listPath}.${index}.name`}
-            value={ability.name}
-            onChange={(name) => setAbility({ ...ability, name })}
-            errors={errors}
+      summary={(ability) => `${ability.name} · ${ability.text}`}
+      schema={abilitySchema}
+      fromData={abilityFromCard}
+      examples={[
+        { name: 'Sentinela', text: 'Observa os arredores.' },
+        {
+          ...defaultAbilityConfig,
+          id: 'golpe',
+          name: 'Golpe',
+          text: 'Ataca o oponente.',
+          power: 2,
+        },
+      ]}
+      ready={(ability, step) => {
+        const data = toAbilities([ability])?.[0]
+        return (
+          data !== undefined &&
+          (step === 1 || abilitySchema.safeParse(data).success)
+        )
+      }}
+      fields={(ability, set, path, step) =>
+        step === 1 ? (
+          <>
+            <TextField
+              label="Nome"
+              path={`${path}.name`}
+              value={ability.name}
+              onChange={(name) => set({ ...ability, name })}
+              errors={errors}
+            />
+            <TextField
+              label="Texto"
+              path={`${path}.text`}
+              value={ability.text}
+              onChange={(text) => set({ ...ability, text })}
+              errors={errors}
+            />
+          </>
+        ) : (
+          <AbilityControls
+            value={ability.executable ? JSON.parse(ability.executable) : null}
+            onChange={(config) =>
+              set({
+                ...ability,
+                executable: config ? JSON.stringify(config) : undefined,
+              })
+            }
           />
-          <TextField
-            label={`Texto da habilidade ${index + 1}`}
-            path={`${listPath}.${index}.text`}
-            value={ability.text}
-            onChange={(text) => setAbility({ ...ability, text })}
-            errors={errors}
-          />
-          <TextField
-            label={`Dados executáveis da habilidade ${index + 1} (JSON)`}
-            path={`${listPath}.${index}.executable`}
-            value={ability.executable ?? ''}
-            onChange={(executable) => setAbility({ ...ability, executable })}
-            errors={errors}
-            multiline
-            includeChildErrors
-          />
-        </>
-      )}
+        )
+      }
     />
   )
 }
 
-/** "Materiais" (REQ-78): id da carta e quantidade, na ordem da lista. */
 function MaterialsField({
   path,
   items,
@@ -1572,40 +1622,12 @@ function EnemyFields({
         onChange={(vigor) => set({ ...enemy, vigor })}
         errors={errors}
       />
-      <ListField<AbilityForm>
+      <AbilityFields
         label={`Habilidades${suffix}`}
-        path={path('abilities')}
+        listPath={path('abilities')}
         items={enemy.abilities}
         onChange={(abilities) => set({ ...enemy, abilities })}
-        newItem={() => ({ name: '', text: '' })}
         errors={errors}
-        renderItem={(ability, j, setAbility) => (
-          <>
-            <TextField
-              label={`Nome da habilidade ${j + 1}${suffix}`}
-              path={path(`abilities.${j}.name`)}
-              value={ability.name}
-              onChange={(name) => setAbility({ ...ability, name })}
-              errors={errors}
-            />
-            <TextField
-              label={`Texto da habilidade ${j + 1}${suffix}`}
-              path={path(`abilities.${j}.text`)}
-              value={ability.text}
-              onChange={(text) => setAbility({ ...ability, text })}
-              errors={errors}
-            />
-            <TextField
-              label={`Dados executáveis da habilidade ${j + 1}${suffix} (JSON)`}
-              path={path(`abilities.${j}.executable`)}
-              value={ability.executable ?? ''}
-              onChange={(executable) => setAbility({ ...ability, executable })}
-              errors={errors}
-              multiline
-              includeChildErrors
-            />
-          </>
-        )}
       />
       <TextField
         label={`Regras de combate${suffix} (JSON)`}
@@ -2400,15 +2422,6 @@ export function CardForm({
     publish.isPending ||
     duplicate.isPending ||
     remove.isPending
-  const invalidEffectFormat =
-    'effects' in values &&
-    values.effects.some((effect) =>
-      effectParts.some(
-        (part) =>
-          !effectSchema.shape[part].safeParse(parseEffectPart(effect[part]))
-            .success,
-      ),
-    )
   const errors = useFieldErrors(fieldErrors)
   // sugestões de etiqueta: a consulta já existe para a seção "Coleções" (cache)
   const tags = useEditorCollection(collectionId).data?.tags ?? []
@@ -2481,22 +2494,7 @@ export function CardForm({
 
   function onError(error: Error): void {
     setMessage(error instanceof ApiError ? error.message : unavailable)
-    setFieldErrors(
-      error instanceof ContentInvalidError
-        ? error.fields.map(({ path, message }) => ({
-            path: path
-              .replace(
-                /^(effects\.\d+\.(?:trigger|cost|activation|duration))\..+$/,
-                '$1',
-              )
-              .replace(
-                /^((?:enemies\.\d+\.)?abilities\.\d+)\.(?!(?:name|text)$).+$/,
-                '$1.executable',
-              ),
-            message,
-          }))
-        : [],
-    )
+    setFieldErrors(error instanceof ContentInvalidError ? error.fields : [])
   }
 
   function onSubmit(event: FormEvent): void {
@@ -2634,9 +2632,7 @@ export function CardForm({
         )}
         <section aria-labelledby="editor-preview-title">
           <h2 id="editor-preview-title">Pré-visualização</h2>
-          {invalidEffectFormat ? (
-            <p>Formato de efeito inválido.</p>
-          ) : previewCard === undefined ? (
+          {previewCard === undefined ? (
             <p>Preencha os campos obrigatórios para ver a carta.</p>
           ) : (
             <>

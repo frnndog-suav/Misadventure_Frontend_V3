@@ -417,6 +417,33 @@
   margin-block-end: 0;
 }
 
+.lab-guided-dialog {
+  inline-size: min(32rem, 90vw);
+  max-block-size: 85dvh;
+  padding: var(--space-6);
+  border: 2px solid var(--color-accent);
+  color: inherit;
+  background: var(--color-surface);
+}
+
+.lab-guided-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+}
+
+.lab-guided-list > :is(details, label, dialog) {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.lab-guided-list pre {
+  overflow: auto;
+}
+
+.lab-guided-dialog > label {
+  display: block;
+  margin-block: var(--space-2);
+}
+
 .lab-editor ol > li > button {
   justify-self: start;
 }

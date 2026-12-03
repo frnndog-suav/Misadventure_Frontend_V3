@@ -48,7 +48,7 @@ const releaseFormSchema = z.enum(['targeted', 'projectile', 'area'])
 const positive = z.number().int().positive()
 const nonNegative = z.number().int().nonnegative()
 
-const executableAbilitySchema = z
+export const executableAbilitySchema = z
   .object({
     ...abilityFields,
     id: z.string().min(1),

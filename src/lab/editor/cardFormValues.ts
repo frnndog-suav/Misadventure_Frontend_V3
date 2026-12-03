@@ -6,6 +6,7 @@ import {
   type ZoneEffect,
 } from '../../api/effects'
 import {
+  type executableAbilitySchema,
   modifierSchema,
   zoneQuestCardSchema,
   type Ability,
@@ -62,7 +63,7 @@ export type EffectForm = Record<keyof typeof effectPartLabels, string> & {
   polarity: ZoneEffect['polarity']
 }
 
-function effectToForm(effect: Effect | ZoneEffect): EffectForm {
+export function effectToForm(effect: Effect | ZoneEffect): EffectForm {
   return {
     text: effect.text,
     trigger: JSON.stringify(effect.trigger),
@@ -349,7 +350,32 @@ export interface AbilityForm {
   executable?: string
 }
 
-function abilityFromCard({ name, text, ...fields }: Ability): AbilityForm {
+type AbilityConfig = Omit<
+  z.infer<typeof executableAbilitySchema>,
+  'name' | 'text'
+>
+
+export const defaultAbilityConfig: AbilityConfig = {
+  id: '',
+  form: 'targeted',
+  element: null,
+  cost: [],
+  power: null,
+  effects: [],
+  cooldown: 0,
+  timing: 'combat',
+  classRestriction: [],
+  usesPerTurn: 1,
+  target: 'opponent',
+  duration: null,
+  channel: null,
+}
+
+export function abilityFromCard({
+  name,
+  text,
+  ...fields
+}: Ability): AbilityForm {
   return 'id' in fields
     ? { name, text, executable: JSON.stringify(fields, null, 2) }
     : { name, text }
@@ -368,7 +394,7 @@ function parseOptionalJson<T>(value: string | undefined, schema: z.ZodType<T>) {
   }
 }
 
-function toAbilities(forms: AbilityForm[]): Ability[] | null {
+export function toAbilities(forms: AbilityForm[]): Ability[] | null {
   const abilities: Ability[] = []
   for (const { name, text, executable } of forms) {
     const fields = parseOptionalJson(executable, jsonObject)

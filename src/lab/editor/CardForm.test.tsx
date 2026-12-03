@@ -47,6 +47,12 @@ afterAll(() => {
 let queryClient: QueryClient
 
 beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false
+  }
   queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
@@ -76,11 +82,40 @@ const form = () => screen.getByRole('region', { name: 'Carta' })
 const formStatus = () => within(form()).getByRole('status')
 const preview = () => screen.getByRole('region', { name: 'Pré-visualização' })
 const field = (label: string) => within(form()).getByLabelText(label)
+const rulesGroup = (name: string) => within(form()).getByRole('group', { name })
 const saveButton = () =>
   within(form()).getByRole('button', { name: 'Salvar rascunho' })
 
 function type(label: string, value: string): void {
   fireEvent.change(field(label), { target: { value } })
+}
+
+function dialogButton(name: string) {
+  return within(screen.getByRole('dialog')).getByRole('button', { name })
+}
+
+function addRule(
+  section: HTMLElement,
+  text: string,
+  name?: string,
+  configure?: () => void,
+) {
+  fireEvent.click(within(section).getByRole('button', { name: 'Adicionar' }))
+  expect(dialogButton('Avançar')).toBeDisabled()
+  if (name)
+    fireEvent.change(
+      within(screen.getByRole('dialog')).getByLabelText('Nome'),
+      { target: { value: name } },
+    )
+  type('Texto', text)
+  fireEvent.click(dialogButton('Avançar'))
+  configure?.()
+  fireEvent.click(dialogButton('Aplicar'))
+}
+
+function editRule(section: HTMLElement) {
+  fireEvent.click(within(section).getByRole('button', { name: 'Editar' }))
+  fireEvent.click(dialogButton('Avançar'))
 }
 
 async function chooseFixture(): Promise<void> {
@@ -226,12 +261,15 @@ describe('REQ-55: efeitos estruturados', () => {
     )
     renderEditor()
     await openCard('Poção de Cura · Item · Publicada')
-    type('Custo do efeito 1 (JSON)', '[]')
+    const effects = rulesGroup('Efeitos')
+    editRule(effects)
+    type('Tipo de custo', 'none')
+    fireEvent.click(dialogButton('Aplicar'))
     expect(saveButton()).toBeEnabled()
     fireEvent.click(saveButton())
-    await within(form()).findByText(message)
-    expect(field('Custo do efeito 1 (JSON)')).toHaveAccessibleDescription(
-      message,
+    await within(effects).findByText(new RegExp(message))
+    expect(within(effects).getByRole('listitem')).toHaveAccessibleDescription(
+      expect.stringContaining(message),
     )
     expect(bodies).toEqual([
       expect.objectContaining({
@@ -252,38 +290,17 @@ describe('REQ-55: efeitos estruturados', () => {
     ])
   })
 
-  it('valida o JSON e o formato antes de salvar ou mostrar a carta', async () => {
+  it('REQ-178: usa os controles guiados para compor a prévia do efeito', async () => {
     renderEditor()
     await openCard('Força · Atributo · Publicada')
-    const effects = within(form()).getByRole('group', { name: 'Efeitos' })
-    fireEvent.click(within(effects).getByRole('button', { name: 'Adicionar' }))
-    type('Texto do efeito 1', 'Texto do autor.')
-    expect(
-      within(effects).getByLabelText('Gatilho do efeito 1 (JSON)'),
-    ).toHaveValue('null')
-    expect(
-      within(effects).getByLabelText('Custo do efeito 1 (JSON)'),
-    ).toHaveValue('[]')
-    expect(
-      within(effects).getByLabelText('Ativação do efeito 1 (JSON)'),
-    ).toHaveValue('[]')
-    expect(
-      within(effects).getByLabelText('Duração do efeito 1 (JSON)'),
-    ).toHaveValue('{"kind":"immediate"}')
-    expect(within(effects).getByLabelText('Marcação do efeito 1')).toHaveValue(
-      '',
-    )
-    for (const invalid of [
-      '[',
-      '[{"kind":"heal","amount":"5"}]',
-      '[{"kind":"unknown"}]',
-    ]) {
-      type('Ativação do efeito 1 (JSON)', invalid)
-      expect(saveButton()).toBeDisabled()
-      expect(preview()).toHaveTextContent('Formato de efeito inválido.')
-      expect(within(preview()).queryByRole('article')).toBeNull()
-    }
-    type('Ativação do efeito 1 (JSON)', '[{"kind":"heal","amount":5}]')
+    addRule(rulesGroup('Efeitos'), 'Texto do autor.', undefined, () => {
+      expect(field('Tipo de gatilho')).toHaveValue('none')
+      expect(field('Tipo de custo')).toHaveValue('none')
+      expect(field('Tipo de duração')).toHaveValue('immediate')
+      expect(field('Marcação')).toHaveValue('')
+      type('Tipo de ativação', 'heal')
+      type('Ativação · quantidade', '5')
+    })
     expect(saveButton()).toBeEnabled()
     expect(preview()).toHaveTextContent('Texto do autor.')
   })
@@ -294,24 +311,10 @@ describe('REQ-21: listas', () => {
     renderEditor()
     await newCard('Atributo')
     const effects = within(form()).getByRole('group', { name: 'Efeitos' })
-    const add = within(effects).getByRole('button', { name: 'Adicionar' })
-    fireEvent.click(add)
-    fireEvent.click(add)
-    fireEvent.click(add)
-    fireEvent.change(within(effects).getByLabelText('Texto do efeito 1'), {
-      target: { value: 'A' },
-    })
-    fireEvent.change(within(effects).getByLabelText('Texto do efeito 2'), {
-      target: { value: 'B' },
-    })
-    fireEvent.change(within(effects).getByLabelText('Texto do efeito 3'), {
-      target: { value: 'C' },
-    })
-    const values = () =>
-      within(effects)
-        .getAllByLabelText(/^Texto do efeito /)
-        .map((input) => (input as HTMLInputElement).value)
+    for (const text of ['A', 'B', 'C']) addRule(effects, text)
     const items = () => within(effects).getAllByRole('listitem')
+    const values = () =>
+      items().map((item) => item.querySelector('p')?.textContent)
 
     expect(
       within(items()[0]).getByRole('button', { name: 'Subir' }),
@@ -388,13 +391,9 @@ describe('REQ-21: salvar', () => {
       within(actions).getByRole('checkbox', { name: 'Recuperar' }),
     )
     const effects = within(form()).getByRole('group', { name: 'Efeitos' })
-    fireEvent.click(within(effects).getByRole('button', { name: 'Adicionar' }))
-    fireEvent.change(within(effects).getByLabelText('Texto do efeito 1'), {
-      target: { value: 'Neblina.' },
-    })
-    fireEvent.change(within(effects).getByLabelText('Polaridade do efeito 1'), {
-      target: { value: 'negative' },
-    })
+    addRule(effects, 'Neblina.', undefined, () =>
+      type('Polaridade', 'negative'),
+    )
     fireEvent.click(saveButton())
     await waitFor(() => expect(bodies).toHaveLength(1))
     expect(bodies[0].body).toEqual({
@@ -494,27 +493,13 @@ describe('REQ-21: salvar', () => {
     renderEditor()
     await openCard('Força · Atributo · Publicada')
     const effects = within(form()).getByRole('group', { name: 'Efeitos' })
-    const add = within(effects).getByRole('button', { name: 'Adicionar' })
-    fireEvent.click(add)
-    fireEvent.click(add)
-    fireEvent.change(within(effects).getByLabelText('Texto do efeito 1'), {
-      target: { value: 'A' },
-    })
-    fireEvent.change(within(effects).getByLabelText('Texto do efeito 2'), {
-      target: { value: 'B' },
-    })
+    addRule(effects, 'A')
+    addRule(effects, 'B')
     fireEvent.click(saveButton())
-    const error = await within(form()).findByText('Texto vazio.')
-    expect(field('Ativação do efeito 2 (JSON)')).toHaveAccessibleDescription(
-      'Valor recusado.',
-    )
-    expect(within(effects).getByLabelText('Texto do efeito 2')).toHaveAttribute(
-      'aria-describedby',
-      error.id,
-    )
-    expect(
-      within(effects).getByLabelText('Texto do efeito 1'),
-    ).not.toHaveAttribute('aria-describedby')
+    await within(effects).findByText(/Texto vazio\./)
+    const [first, second] = within(effects).getAllByRole('listitem')
+    expect(second).toHaveAccessibleDescription(/Texto vazio.*Valor recusado/)
+    expect(first).not.toHaveAttribute('aria-describedby')
   })
 })
 
@@ -748,23 +733,14 @@ describe('REQ-21: equipamento', () => {
     expect(saveButton()).toBeDisabled()
     type('Valor do modificador 1', '2')
     expect(saveButton()).toBeEnabled()
-    fireEvent.click(
-      within(group('Habilidades')).getByRole('button', { name: 'Adicionar' }),
-    )
-    expect(saveButton()).toBeDisabled()
-    type('Nome da habilidade 1', 'Golpe')
-    type('Texto da habilidade 1', 'Bate forte.')
+    addRule(group('Habilidades'), 'Bate forte.', 'Golpe')
     expect(saveButton()).toBeEnabled()
     fireEvent.click(
       within(group('Etiquetas')).getByRole('button', { name: 'Adicionar' }),
     )
     expect(saveButton()).toBeDisabled()
     type('Etiqueta 1', 'espada')
-    fireEvent.click(
-      within(group('Efeitos')).getByRole('button', { name: 'Adicionar' }),
-    )
-    expect(saveButton()).toBeDisabled()
-    type('Texto do efeito 1', 'Sangra.')
+    addRule(group('Efeitos'), 'Sangra.')
     expect(saveButton()).toBeEnabled()
   })
 
@@ -901,7 +877,7 @@ describe('REQ-21: item', () => {
     expect(field('Raridade')).toHaveValue('common')
     expect(field('Categoria')).toHaveValue('consumable')
     expect(field('Etiqueta 1')).toHaveValue('poção')
-    expect(field('Texto do efeito 1')).toHaveValue('Recupera 5 de vida.')
+    expect(rulesGroup('Efeitos')).toHaveTextContent('Recupera 5 de vida.')
   })
 
   it('REQ-21: "Nova carta" de item só salva com o formato completo e envia o corpo', async () => {
@@ -1152,12 +1128,7 @@ describe('REQ-21: evento de combate', () => {
     const abilities = within(form()).getByRole('group', {
       name: 'Habilidades do inimigo 1',
     })
-    fireEvent.click(
-      within(abilities).getByRole('button', { name: 'Adicionar' }),
-    )
-    expect(saveButton()).toBeDisabled()
-    type('Nome da habilidade 1 do inimigo 1', 'Golpe')
-    type('Texto da habilidade 1 do inimigo 1', 'Causa 2 de dano.')
+    addRule(abilities, 'Causa 2 de dano.', 'Golpe')
     expect(saveButton()).toBeEnabled()
   })
 
@@ -1599,10 +1570,7 @@ describe('REQ-31: Carta de Dimensão e forma das setas', () => {
     type('Ordem de lançamento', '2')
     expect(saveButton()).toBeEnabled()
     const effects = within(form()).getByRole('group', { name: 'Efeitos' })
-    fireEvent.click(within(effects).getByRole('button', { name: 'Adicionar' }))
-    fireEvent.change(within(effects).getByLabelText('Texto do efeito 1'), {
-      target: { value: 'Chove sempre.' },
-    })
+    addRule(effects, 'Chove sempre.')
     fireEvent.click(saveButton())
     await waitFor(() => expect(bodies).toHaveLength(1))
     expect(bodies[0].body).toEqual({
@@ -1956,21 +1924,18 @@ it('REQ-60: sends executable combat content and links an indexed MSW refusal', a
   )
   renderEditor()
   await openCard('Lobos Uivantes · Evento de combate · Publicada')
-  const label = 'Dados executáveis da habilidade 1 do inimigo 1 (JSON)'
-  const original = JSON.parse((field(label) as HTMLTextAreaElement).value)
-  const draft = JSON.stringify({
-    ...original,
-    form: 'channeled',
-    channel: { chargesRequired: 0, releaseForm: 'targeted' },
-  })
-  type(label, draft)
+  const abilities = rulesGroup('Habilidades do inimigo 1')
+  editRule(abilities)
+  type('Forma', 'channeled')
+  type('Cargas necessárias', '3')
+  fireEvent.click(dialogButton('Aplicar'))
   fireEvent.click(saveButton())
-  await waitFor(() =>
-    expect(field(label)).toHaveAccessibleDescription(
-      'Número de cargas inválido.',
-    ),
+  await within(abilities).findByText(/Número de cargas inválido/)
+  expect(within(abilities).getByRole('listitem')).toHaveAccessibleDescription(
+    /Número de cargas inválido/,
   )
-  expect(field(label)).toHaveValue(draft)
+  editRule(abilities)
+  expect(field('Cargas necessárias')).toHaveValue(3)
   expect(sent).toHaveBeenCalledWith(
     expect.objectContaining({
       escapeThreshold: 0,
@@ -1979,7 +1944,11 @@ it('REQ-60: sends executable combat content and links an indexed MSW refusal', a
       enemies: [
         expect.objectContaining({
           abilities: [
-            { ...card.enemies[0].abilities[0], ...JSON.parse(draft) },
+            {
+              ...card.enemies[0].abilities[0],
+              form: 'channeled',
+              channel: { chargesRequired: 3, releaseForm: 'targeted' },
+            },
           ],
         }),
       ],
@@ -2634,17 +2603,15 @@ describe('REQ-78: campos do ferreiro no editor', () => {
       fireEvent.change(within(first).getByLabelText('Nome'), {
         target: { value: 'Sussurro' },
       })
-      add(within(first).getByRole('group', { name: 'Efeitos' }))
-      fireEvent.change(within(first).getByLabelText('Texto do efeito 1'), {
-        target: { value: 'Chamas lambem a lâmina.' },
-      })
-      add(within(first).getByRole('group', { name: 'Habilidades' }))
-      fireEvent.change(within(first).getByLabelText('Nome da habilidade 1'), {
-        target: { value: 'Brasa' },
-      })
-      fireEvent.change(within(first).getByLabelText('Texto da habilidade 1'), {
-        target: { value: 'Queima o alvo.' },
-      })
+      addRule(
+        within(first).getByRole('group', { name: 'Efeitos' }),
+        'Chamas lambem a lâmina.',
+      )
+      addRule(
+        within(first).getByRole('group', { name: 'Habilidades' }),
+        'Queima o alvo.',
+        'Brasa',
+      )
       const materials = within(first).getByRole('group', { name: 'Materiais' })
       add(materials)
       fireEvent.change(within(materials).getByLabelText('Material 1'), {
@@ -2826,8 +2793,8 @@ describe('REQ-83: montaria no editor', () => {
     expect(field('Raridade')).toHaveValue('common')
     expect(within(group('Tipos')).getByLabelText('Fera')).toBeChecked()
     expect(field('Criatura')).toHaveValue('Pônei')
-    expect(field('Texto do efeito 1')).toHaveValue('Ganha 2 de ouro.')
-    expect(field('Nome da habilidade 1')).toHaveValue('Trote')
+    expect(group('Efeitos')).toHaveTextContent('Ganha 2 de ouro.')
+    expect(group('Habilidades')).toHaveTextContent('Trote')
     const card = within(preview()).getByRole('article', {
       name: 'Pônei de Guerra',
     })

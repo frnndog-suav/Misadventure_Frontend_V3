@@ -1775,7 +1775,7 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 - [x] **T-171 — Toasts do laboratório** (REQ-175). Cobrir pilha, expiração, dispensa, navegação e erros de campo em testes da área `lab` e do Editor.
 - [x] **T-172 — Roda da mesa e visualizador** (REQ-176). Cobrir fundo com carta fixada e duas cartas diferentes sob o ponteiro e no painel, além de preservar o menu de edição e a ampliação.
 - [x] **T-173 — Formulário de carta, imagem ampliada e upload** (REQ-177). Implementar o painel, upload, ajuda de Criatura e guarda de troca usando o contrato vigente. A busca completa segue T-177.
-- [ ] **T-174 — Modais de efeitos e habilidades** (REQ-178). Cobrir edição, cancelamento, ordem, arquivo válido e arquivo recusado sem alteração dos itens.
+- [x] **T-174 — Modais de efeitos e habilidades** (REQ-178). Cobrir edição, cancelamento, ordem, arquivo válido e arquivo recusado sem alteração dos itens.
 - [ ] **T-175 — Hub e revisão das abas do laboratório** (REQ-179). Conferir coberturas e consumidores antes das remoções. Usar dados disponíveis no contrato vigente para os indicadores. Se faltar algum agregado, registrar a lacuna para a T-176. Cobrir navegação, foco, dados e build de release.
 - [x] **T-176 — Acordar contrato da FEAT-37** (REQ-177, REQ-180). Acordado no CONTRATO v1.51, incluindo os três cenários adicionais da v1.50. T-171 a T-175 podem avançar com os contratos atuais.
 - [ ] **T-177 — Busca completa de arte e importação em lote** (REQ-177, REQ-180). Liberada pelo CONTRATO v1.51. Implementar cliente, MSW e interface, com casos de arquivo inválido, conflitos mistos de cartas e coleções e mudança entre validação e gravação. A conferência com API real fica na T-178 após a entrega do backend.
