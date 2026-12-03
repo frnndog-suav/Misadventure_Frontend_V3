@@ -7,7 +7,7 @@ import {
   type PointerEvent,
   type WheelEvent as ReactWheelEvent,
 } from 'react'
-import type { ContentStatus, EditorCard } from '../../api/editor'
+import type { EditorCard } from '../../api/editor'
 import { FullCard } from '../../ui/cards/FullCard'
 import { cardTypeLabels } from '../../ui/labels'
 import {
@@ -21,18 +21,17 @@ import {
   type Point,
   type TableState,
 } from './tableLayout'
-
-const statusLabels = {
-  draft: 'Rascunho',
-  published: 'Publicada',
-} satisfies Record<ContentStatus, string>
+import { statusLabels } from './editorPaths'
 
 /** Colunas da grade inicial quando a mesa ainda não tem largura medida. */
 const fallbackColumns = 6
 
 type Drag =
-  | { kind: 'card'; id: string; start: Point; origin: Point }
-  | { kind: 'pan'; start: Point; origin: Point }
+  | { kind: 'card'; id: string; start: Point; origin: Point; moved: boolean }
+  | { kind: 'pan'; start: Point; origin: Point; moved: boolean }
+
+/** Deslocamento (px) a partir do qual o gesto é arrasto, não clique. */
+const clickSlop = 3
 
 /**
  * Mesa de cartas (REQ-166): cartas pelos componentes do catálogo, arrasto,
@@ -43,12 +42,21 @@ export function CardTable({
   cards,
   complete,
   onOpen,
+  pinnedId = null,
+  onPin = () => {},
+  onPreview = () => {},
 }: {
   collectionId: string
   cards: readonly EditorCard[]
   /** A lista veio sem filtro: carta ausente não existe mais no backend. */
   complete: boolean
   onOpen: (cardId: string) => void
+  /** Carta fixada no visualizador (REQ-167). */
+  pinnedId?: string | null
+  /** Fixa uma carta, ou solta com `null`. */
+  onPin?: (cardId: string | null) => void
+  /** Carta sob o ponteiro ou com foco, ou `null` ao sair. */
+  onPreview?: (cardId: string | null) => void
 }) {
   const viewport = useRef<HTMLDivElement>(null)
   const drag = useRef<Drag | null>(null)
@@ -124,13 +132,13 @@ export function CardTable({
       const id = cardNode.dataset.cardId ?? ''
       const origin = positions[id]
       if (origin === undefined) return
-      drag.current = { kind: 'card', id, start, origin }
+      drag.current = { kind: 'card', id, start, origin, moved: false }
       setTop(id)
       // Captura na própria carta: o duplo clique continua chegando a ela.
       cardNode.setPointerCapture(event.pointerId)
       return
     }
-    drag.current = { kind: 'pan', start, origin: state.pan }
+    drag.current = { kind: 'pan', start, origin: state.pan, moved: false }
     event.currentTarget.setPointerCapture(event.pointerId)
   }
 
@@ -139,6 +147,8 @@ export function CardTable({
     if (current === null) return
     const dx = event.clientX - current.start.x
     const dy = event.clientY - current.start.y
+    if (!current.moved && Math.hypot(dx, dy) < clickSlop) return
+    current.moved = true
     if (current.kind === 'pan') {
       setState((s) => ({
         ...s,
@@ -153,7 +163,11 @@ export function CardTable({
   }
 
   function onPointerUp(event: PointerEvent<HTMLDivElement>): void {
+    const current = drag.current
     drag.current = null
+    // Clique sem arrastar: na carta fixa, no fundo solta (REQ-167).
+    if (current !== null && !current.moved && event.type === 'pointerup')
+      onPin(current.kind === 'card' ? current.id : null)
     const target = event.target as Element
     if (target.hasPointerCapture(event.pointerId))
       target.releasePointerCapture(event.pointerId)
@@ -204,6 +218,9 @@ export function CardTable({
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') onPin(null)
+        }}
       >
         <ul
           aria-label="Cartas"
@@ -229,6 +246,7 @@ export function CardTable({
                   role="button"
                   tabIndex={0}
                   aria-label={`${name} · ${cardTypeLabels[card.type]} · ${statusLabels[status]}`}
+                  aria-pressed={pinnedId === card.id}
                   data-card-id={card.id}
                   className="card-table__card"
                   style={{
@@ -236,6 +254,10 @@ export function CardTable({
                     blockSize: cardSize.height,
                   }}
                   onDoubleClick={() => onOpen(card.id)}
+                  onPointerEnter={() => onPreview(card.id)}
+                  onPointerLeave={() => onPreview(null)}
+                  onFocus={() => onPreview(card.id)}
+                  onBlur={() => onPreview(null)}
                   onKeyDown={(event) => onCardKeyDown(event, card.id)}
                 >
                   {/* Miniatura: o conteúdo não recebe foco nem ponteiro. */}

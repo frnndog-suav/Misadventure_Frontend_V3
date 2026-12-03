@@ -1,3 +1,4 @@
+import type { ContentStatus } from '../../api/editor'
 import { ApiError } from '../../api/http'
 
 const unavailable = 'Servidor indisponível. Tente novamente.'
@@ -40,3 +41,9 @@ export function noticeFrom(state: unknown): EditorNotice | null {
     return { area, text }
   return null
 }
+
+/** Situação da carta no editor (REQ-166, REQ-167). */
+export const statusLabels = {
+  draft: 'Rascunho',
+  published: 'Publicada',
+} satisfies Record<ContentStatus, string>

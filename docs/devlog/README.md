@@ -240,3 +240,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 201 | T-157 | [Barra e divisão da tela de coleções](201-t-157-barra-divisao-colecoes.md) | concluída |
 | 202 | T-158 | [Cliente e MSW da FEAT-36](202-t-158-cliente-msw-feat-36.md) | concluída |
 | 203 | T-159 | [Mesa de cartas](203-t-159-mesa-de-cartas.md) | concluída |
+| 204 | T-160 | [Visualizador](204-t-160-visualizador.md) | concluída |

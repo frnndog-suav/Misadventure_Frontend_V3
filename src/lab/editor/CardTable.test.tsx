@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fixtureEditorListFixture } from '../../mocks/editorFixtures'
 import { CardTable } from './CardTable'
 import { cardSize, readTableState, tableStorageKey } from './tableLayout'
@@ -160,5 +160,83 @@ describe('CardTable', () => {
     unmount()
     renderTable()
     expect(readTableState('fixture').positions['fixture.gone']).toBeUndefined()
+  })
+})
+
+describe('CardTable · visualizador', () => {
+  // O jsdom não tem captura de ponteiro.
+  beforeEach(() => {
+    Element.prototype.setPointerCapture = vi.fn()
+    Element.prototype.hasPointerCapture = vi.fn(() => false)
+    Element.prototype.releasePointerCapture = vi.fn()
+  })
+
+  it('REQ-167: clique sem arrastar fixa a carta (aria-pressed); fundo e Esc soltam', () => {
+    const onPin = vi.fn()
+    const { rerender } = render(
+      <CardTable
+        collectionId="fixture"
+        cards={cards}
+        complete
+        onOpen={vi.fn()}
+        pinnedId={null}
+        onPin={onPin}
+        onPreview={vi.fn()}
+      />,
+      { wrapper },
+    )
+    const card = document.querySelector(`[data-card-id="${first}"]`)!
+    fireEvent.pointerDown(card, { button: 0, clientX: 10, clientY: 10 })
+    fireEvent.pointerUp(card, { button: 0, clientX: 10, clientY: 10 })
+    expect(onPin).toHaveBeenLastCalledWith(first)
+
+    rerender(
+      <CardTable
+        collectionId="fixture"
+        cards={cards}
+        complete
+        onOpen={vi.fn()}
+        pinnedId={first!}
+        onPin={onPin}
+        onPreview={vi.fn()}
+      />,
+    )
+    expect(card).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      document.querySelector(`[data-card-id="${second}"]`),
+    ).toHaveAttribute('aria-pressed', 'false')
+
+    // Arrastar não fixa.
+    onPin.mockClear()
+    const other = document.querySelector(`[data-card-id="${second}"]`)!
+    fireEvent.pointerDown(other, { button: 0, clientX: 10, clientY: 10 })
+    fireEvent.pointerMove(other, { clientX: 60, clientY: 60 })
+    fireEvent.pointerUp(other, { button: 0, clientX: 60, clientY: 60 })
+    expect(onPin).not.toHaveBeenCalled()
+
+    // Clique no fundo solta.
+    const viewport = screen.getByTestId('card-table-viewport')
+    fireEvent.pointerDown(viewport, { button: 0, clientX: 5, clientY: 5 })
+    fireEvent.pointerUp(viewport, { button: 0, clientX: 5, clientY: 5 })
+    expect(onPin).toHaveBeenLastCalledWith(null)
+
+    // Esc com foco na mesa solta.
+    onPin.mockClear()
+    fireEvent.keyDown(card, { key: 'Escape' })
+    expect(onPin).toHaveBeenLastCalledWith(null)
+  })
+
+  it('REQ-167: ponteiro ou foco na carta mostra a carta; ao sair, volta', () => {
+    const onPreview = vi.fn()
+    renderTable({ pinnedId: null, onPin: vi.fn(), onPreview })
+    const card = document.querySelector(`[data-card-id="${first}"]`)!
+    fireEvent.pointerEnter(card)
+    expect(onPreview).toHaveBeenLastCalledWith(first)
+    fireEvent.pointerLeave(card)
+    expect(onPreview).toHaveBeenLastCalledWith(null)
+    fireEvent.focus(card)
+    expect(onPreview).toHaveBeenLastCalledWith(first)
+    fireEvent.blur(card)
+    expect(onPreview).toHaveBeenLastCalledWith(null)
   })
 })

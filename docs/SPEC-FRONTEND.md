@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.62 · **Data:** 2026-12-02
+> **Versão da spec:** 1.63 · **Data:** 2026-12-02
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1244,6 +1244,7 @@ Alinha o REQ-20: a lista em botões dá lugar à mesa; filtros e consultas segue
 - **Dado** o ponteiro sobre uma carta da mesa, **então** o visualizador mostra a carta inteira, legível, pelos componentes do catálogo, com a situação, o identificador `{collectionId}.{slug}` e o link "Editar carta". Ao sair da carta, volta ao que mostrava antes (a carta fixada ou a coleção).
 - **Dado** um clique numa carta (sem arrastar), **então** ela fica fixada no visualizador (`aria-pressed` verdadeiro) até o autor clicar no fundo da mesa, apertar Esc com foco na mesa ou fixar outra carta. O foco numa carta pelo teclado mostra a carta como o ponteiro mostra.
 - O visualizador só mostra dados recebidos: não calcula nada (D-39).
+- Detalhes fixados na T-160: um gesto só vira arrasto depois de 3 px; abaixo disso é clique (na carta fixa, no fundo solta). O foco que sai da carta volta o visualizador ao que mostrava, como o ponteiro. Trocar de coleção solta a carta fixada. "Editar carta" fica clicável na carta fixada (a carta só sob o ponteiro ou em foco sai do visualizador quando o ponteiro ou o foco vão até o link). O painel de contagens da T-157 deu lugar ao visualizador.
 
 #### REQ-168 — Ampliar a carta
 
@@ -1673,7 +1674,7 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 - [x] **T-157 — Barra e divisão da tela de coleções** (REQ-165; D-81). Combobox com busca, botões da barra, ajuda, duas regiões e divisor com limites e `localStorage`. As regiões ainda mostram os conteúdos simples de hoje (lista de cartas e contagens). Independe do backend. Unitários e e2e em `editor`.
 - [x] **T-158 — Cliente e MSW da FEAT-36** (REQ-166, REQ-169). Depois do contrato `acordado`: a lista do editor passa a `EditorCard[]` e aceita os filtros novos; fixtures com cartas de todos os tipos, com e sem arte. Unitários de `src/api/`.
 - [x] **T-159 — Mesa de cartas** (REQ-166; D-81). Cartas renderizadas, grade inicial, arrasto, pan, zoom, teclado e preferências por coleção. Unitários e e2e em `editor`.
-- [ ] **T-160 — Visualizador** (REQ-167). Coleção, carta sob o ponteiro, carta fixada, links de edição, duplo clique e Enter. Unitários e e2e em `editor`.
+- [x] **T-160 — Visualizador** (REQ-167). Coleção, carta sob o ponteiro, carta fixada, links de edição, duplo clique e Enter. Unitários e e2e em `editor`.
 - [ ] **T-161 — Ampliar a carta** (REQ-168). Unitários e e2e em `editor`.
 - [ ] **T-162 — Filtros customizáveis** (REQ-169). Painel, subtipo por tipo, contagem de ativos, "Limpar filtros". Unitários e e2e em `editor`.
 - [ ] **T-163 — Visual da mesa** (REQ-165 a REQ-169). Via `/visual`: superfícies, divisor, estados de hover/fixada/arrasto, painel de filtros e ampliação no estilo PSX, nas resoluções de PC; sem mudar textos nem comportamento. `/revisar-visual`.
@@ -1844,4 +1845,5 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 | 1.60 | 2026-12-02 | T-157 concluída: barra "Ações da coleção" com o combobox "Coleção", divisão mesa/visualizador e divisor com a largura em `localStorage` (REQ-165, D-81); detalhes fixados no próprio REQ. Contrato sem mudança. |
 | 1.59 | 2026-12-02 | T-156 concluída: editor em abas (`?aba=`) e páginas de edição em `/lab/editor/colecoes/…` (REQ-164), com os detalhes fixados no próprio REQ (rota única para carta nova e salva, "Cancelar" volta à aba, avisos pelo estado da navegação). Testes do REQ-19 a REQ-26, REQ-31 a REQ-33, REQ-153 e REQ-156 a REQ-158 alinhados ao layout. Contrato sem mudança. |
 | 1.61 | 2026-12-02 | T-158 concluída: `useEditorCards` devolve `EditorCard[]` e envia os 8 filtros novos da FEAT-36 na ordem do contrato (`hasArt` como `true`/`false`, vazios não vão); `EditorCardSummary` sai do código. MSW: a lista da `fixture` traz `EditorCard[]` de todos os tipos fixos, com a `blade-of-dusk` na arte `<red>` (só na lista; `GET` da carta segue sem arte, para não mudar os cenários da FEAT-35), `zoneQuest` só quando criada no editor; `?rarity=mythic` responde o `400` de filtro desconhecido. Contrato sem mudança. |
+| 1.63 | 2026-12-02 | T-160 concluída: visualizador (REQ-167) com a coleção, a carta sob o ponteiro ou com foco, a carta fixada por clique (`aria-pressed`), "Editar coleção" e "Editar carta"; detalhes fixados no próprio REQ. Contrato sem mudança. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |

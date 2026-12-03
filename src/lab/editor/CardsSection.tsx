@@ -4,6 +4,7 @@ import type { CardType } from '../../api/catalog'
 import {
   useEditorCards,
   type ContentStatus,
+  type EditorCard,
   type EditorCardFilters,
 } from '../../api/editor'
 import { cardTypeLabels } from '../../ui/labels'
@@ -21,6 +22,13 @@ const statusLabels = {
 const cardTypes = Object.keys(cardTypeLabels) as CardType[]
 const statuses = Object.keys(statusLabels) as ContentStatus[]
 
+function find(
+  cards: readonly EditorCard[],
+  id: string | null,
+): EditorCard | null {
+  return cards.find(({ card }) => card.id === id) ?? null
+}
+
 /**
  * Seção "Cartas" da coleção escolhida (REQ-20); o backend filtra (D-39).
  * As cartas ficam na mesa (REQ-166) e abrem a página de edição (REQ-164);
@@ -30,10 +38,17 @@ const statuses = Object.keys(statusLabels) as ContentStatus[]
 export function CardsSection({
   collectionId,
   notice,
+  pinnedId,
+  onPin,
+  onPreview,
 }: {
   collectionId: string
   /** "Carta excluída." trazido da página da carta (REQ-23). */
   notice: string
+  /** Carta fixada no visualizador (REQ-167). */
+  pinnedId: string | null
+  onPin: (card: EditorCard | null) => void
+  onPreview: (card: EditorCard | null) => void
 }) {
   const navigate = useNavigate()
   const [type, setType] = useState<CardType | undefined>(undefined)
@@ -130,6 +145,9 @@ export function CardsSection({
             onOpen={(cardId) =>
               navigate(editorPaths.card(collectionId, cardId))
             }
+            pinnedId={pinnedId}
+            onPin={(id) => onPin(find(cards.data, id))}
+            onPreview={(id) => onPreview(find(cards.data, id))}
           />
         ))}
     </section>

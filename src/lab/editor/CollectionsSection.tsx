@@ -1,21 +1,15 @@
 import { useState, type ChangeEvent } from 'react'
-import {
-  Link,
-  useLocation,
-  useNavigate,
-  useSearchParams,
-} from 'react-router-dom'
-import type { CardType, Rarity } from '../../api/catalog'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ContentInvalidError,
   useEditorCollection,
   useEditorCollections,
   useImportCollection,
-  type EditorCollection,
+  type EditorCard,
 } from '../../api/editor'
-import { cardTypeLabels, rarityLabels } from '../../ui/labels'
 import { Tooltip } from '../../ui/overlays/Tooltip'
 import { CardsSection } from './CardsSection'
+import { CardViewer } from './CardViewer'
 import { CollectionPicker } from './CollectionPicker'
 import { EditorSplit } from './EditorSplit'
 import { editorPaths, errorText, newCardId, noticeFrom } from './editorPaths'
@@ -23,32 +17,6 @@ import { editorPaths, errorText, newCardId, noticeFrom } from './editorPaths'
 /** Texto do botão "Ajuda da mesa" (REQ-165). */
 const tableHelp =
   'Arraste as cartas para organizar. Arraste o fundo para mover a mesa. Ctrl + roda do mouse muda o zoom. Botão direito amplia a carta. Clique fixa a carta no visualizador; duplo clique ou Enter abre a edição.'
-
-function CollectionPanel({ collection }: { collection: EditorCollection }) {
-  return (
-    <div className="lab-panel">
-      <h3>{collection.name}</h3>
-      {collection.description && <p>{collection.description}</p>}
-      <ul className="lab-summary" aria-label="Por tipo">
-        {(Object.keys(cardTypeLabels) as CardType[]).map((type) => (
-          <li key={type}>
-            {cardTypeLabels[type]}: {collection.cardCounts[type]}
-          </li>
-        ))}
-      </ul>
-      <ul className="lab-summary" aria-label="Por raridade">
-        {(Object.keys(rarityLabels) as Rarity[]).map((rarity) => (
-          <li key={rarity}>
-            {rarityLabels[rarity]}: {collection.rarityCounts[rarity]}
-          </li>
-        ))}
-      </ul>
-      <div className="lab-actions">
-        <Link to={editorPaths.collection(collection.id)}>Editar coleção</Link>
-      </div>
-    </div>
-  )
-}
 
 /**
  * Aba "Coleções" do editor (REQ-19, REQ-26, REQ-164, REQ-165): barra com o
@@ -64,6 +32,8 @@ export function CollectionsSection() {
   const selected = useEditorCollection(selectedId)
   const importCollection = useImportCollection()
 
+  const [pinned, setPinned] = useState<EditorCard | null>(null)
+  const [preview, setPreview] = useState<EditorCard | null>(null)
   const [problems, setProblems] = useState<string[]>([])
   const [replace, setReplace] = useState(false)
   const [notice] = useState(() => noticeFrom(location.state))
@@ -75,6 +45,8 @@ export function CollectionsSection() {
     if (id === selectedId) return
     setMessage('')
     setProblems([])
+    setPinned(null)
+    setPreview(null)
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev)
@@ -128,6 +100,9 @@ export function CollectionsSection() {
     event.target.value = ''
     if (file) void importFile(file)
   }
+
+  // A carta mostrada é sempre da coleção escolhida (a URL pode trocá-la).
+  const shown = preview ?? pinned
 
   let status = message
   if (!status) {
@@ -217,13 +192,24 @@ export function CollectionsSection() {
                 key={selectedId}
                 collectionId={selectedId}
                 notice={notice?.area === 'cards' ? notice.text : ''}
+                pinnedId={pinned?.card.id ?? null}
+                onPin={setPinned}
+                onPreview={setPreview}
               />
             )
           )
         }
         viewer={
-          selected.isSuccess &&
-          selectedId !== null && <CollectionPanel collection={selected.data} />
+          selectedId === null ? (
+            <CardViewer collection={null} card={null} />
+          ) : (
+            selected.isSuccess && (
+              <CardViewer
+                collection={selected.data}
+                card={shown?.card.collectionId === selectedId ? shown : null}
+              />
+            )
+          )
         }
       />
     </section>
