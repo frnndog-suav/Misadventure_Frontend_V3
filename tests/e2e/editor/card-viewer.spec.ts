@@ -20,22 +20,20 @@ test('REQ-167: visualizador mostra a coleção, a carta sob o ponteiro e a carta
     viewer.getByRole('link', { name: 'Editar coleção' }),
   ).toBeVisible()
 
-  // Ponteiro sobre a carta: a carta inteira, com o identificador e "Editar carta".
+  // REQ-176: a carta inteira tem identificador e não oferece link de edição.
   const firstId = await first.getAttribute('data-card-id')
   await first.hover()
   await expect(viewer.locator('article.game-card')).toHaveCount(1)
   await expect(viewer.getByText(firstId!, { exact: true })).toBeVisible()
-  await expect(viewer.getByRole('link', { name: 'Editar carta' })).toBeVisible()
+  await expect(viewer.getByRole('link', { name: 'Editar carta' })).toHaveCount(
+    0,
+  )
 
   // Sair da carta volta à coleção.
   const vp = await table.getByTestId('card-table-viewport').boundingBox()
-  // Zoom mínimo em torno do canto: as cartas deixam o meio de baixo vazio.
-  await page.mouse.move(vp!.x + 1, vp!.y + 1)
-  await page.keyboard.down('Control')
-  for (let i = 0; i < 8; i++) await page.mouse.wheel(0, 100)
-  await page.keyboard.up('Control')
-  await expect(table.getByRole('button', { name: '25%' })).toBeVisible()
-  await page.mouse.move(vp!.x + vp!.width / 2, vp!.y + vp!.height - 10)
+  const firstBox = (await first.boundingBox())!
+  const gap = { x: firstBox.x + firstBox.width + 4, y: vp!.y + 10 }
+  await page.mouse.move(gap.x, gap.y)
   await expect(
     viewer.getByRole('link', { name: 'Editar coleção' }),
   ).toBeVisible()
@@ -46,11 +44,11 @@ test('REQ-167: visualizador mostra a coleção, a carta sob o ponteiro e a carta
   const secondId = await second.getAttribute('data-card-id')
   await second.hover()
   await expect(viewer.getByText(secondId!, { exact: true })).toBeVisible()
-  await page.mouse.move(vp!.x + vp!.width / 2, vp!.y + vp!.height - 10)
+  await page.mouse.move(gap.x, gap.y)
   await expect(viewer.getByText(firstId!, { exact: true })).toBeVisible()
 
   // Clique no fundo solta.
-  await page.mouse.click(vp!.x + vp!.width / 2, vp!.y + vp!.height - 10)
+  await page.mouse.click(gap.x, gap.y)
   await expect(first).toHaveAttribute('aria-pressed', 'false')
   await expect(
     viewer.getByRole('link', { name: 'Editar coleção' }),
@@ -63,13 +61,7 @@ test('REQ-167: visualizador mostra a coleção, a carta sob o ponteiro e a carta
   await page.keyboard.press('Escape')
   await expect(first).toHaveAttribute('aria-pressed', 'false')
 
-  // "Editar carta" da carta fixada abre a página dela; duplo clique também.
-  await second.click()
-  await viewer.getByRole('link', { name: 'Editar carta' }).click()
-  await expect(page).toHaveURL(
-    `/lab/editor/colecoes/fixture/cartas/${encodeURIComponent(secondId!)}`,
-  )
-  await page.goBack()
+  // Duplo clique abre a edição pela mesa.
   await list.getByRole('button').first().dblclick()
   await expect(page).toHaveURL(/\/lab\/editor\/colecoes\/fixture\/cartas\//)
 })

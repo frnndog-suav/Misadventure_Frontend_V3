@@ -43,7 +43,7 @@ export function CardsSection({
   pinnedId: string | null
   onPin: (card: EditorCard | null) => void
   onPreview: (card: EditorCard | null) => void
-  onViewerWheel: (delta: number, mode: number) => void
+  onViewerWheel: (card: EditorCard, delta: number, mode: number) => void
   overlay: ReactNode
 }) {
   const navigate = useNavigate()
@@ -66,7 +66,10 @@ export function CardsSection({
           pinnedId={pinnedId}
           onPin={(id) => onPin(find(cards.data, id))}
           overlay={overlay}
-          onViewerWheel={onViewerWheel}
+          onViewerWheel={(id, delta, mode) => {
+            const card = find(cards.data, id)
+            if (card !== null) onViewerWheel(card, delta, mode)
+          }}
           onPreview={(id) => onPreview(find(cards.data, id))}
         />
       ) : (

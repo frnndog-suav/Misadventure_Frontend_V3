@@ -59,14 +59,27 @@ test('REQ-166: mesa com cartas, arrasto, pan, zoom e arranjo guardado (MSW)', as
   expect(panned.x).toBeCloseTo(before.x - 50, 0)
   expect(panned.y).toBeCloseTo(before.y + 30, 0)
 
-  // Roda sem Ctrl não dá zoom; com Ctrl, 10% por passo.
-  await page.mouse.move(bg.x, bg.y)
+  // REQ-176: a roda sobre o fundo dá zoom de 10%, ancorado no ponteiro.
+  const anchor = await table
+    .getByTestId('card-table-viewport')
+    .evaluate((node) => {
+      const { left, top, right, bottom } = node.getBoundingClientRect()
+      for (let y = top + 8; y < bottom; y += 8) {
+        for (let x = left + 8; x < right; x += 8) {
+          const target = document.elementFromPoint(x, y)
+          if (node.contains(target) && !target?.closest('[data-card-id]'))
+            return { x, y }
+        }
+      }
+      throw new Error('Fundo da mesa fora da área visível')
+    })
+  await page.mouse.move(anchor.x, anchor.y)
+  const beforeZoom = await box(second)
   await page.mouse.wheel(0, -100)
-  await expect(table.getByRole('button', { name: '100%' })).toBeVisible()
-  await page.keyboard.down('Control')
-  await page.mouse.wheel(0, -100)
-  await page.keyboard.up('Control')
   await expect(table.getByRole('button', { name: '110%' })).toBeVisible()
+  const zoomed = await box(second)
+  expect(zoomed.x - anchor.x).toBeCloseTo((beforeZoom.x - anchor.x) * 1.1, 0)
+  expect(zoomed.y - anchor.y).toBeCloseTo((beforeZoom.y - anchor.y) * 1.1, 0)
   await table.getByRole('button', { name: 'Aumentar zoom' }).click()
   await expect(table.getByRole('button', { name: '120%' })).toBeVisible()
   await table.getByRole('button', { name: 'Diminuir zoom' }).click()

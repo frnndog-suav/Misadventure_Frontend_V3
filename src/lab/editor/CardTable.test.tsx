@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { MemoryRouter } from 'react-router-dom'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   fixtureCollectionFixture,
@@ -98,16 +98,16 @@ describe('CardTable', () => {
     expect(onOpen).toHaveBeenCalledTimes(1)
   })
 
-  it('REQ-166: Ctrl + roda muda o zoom em 10%; a roda sem Ctrl não', () => {
-    renderTable()
+  it('REQ-176: roda no fundo muda o zoom em 10% mesmo com carta fixada', () => {
+    const onViewerWheel = vi.fn()
+    renderTable({ pinnedId: first, onViewerWheel })
     const viewport = screen.getByTestId('card-table-viewport')
-    fireEvent.wheel(viewport, { deltaY: -100 })
-    expect(screen.getByRole('button', { name: '100%' })).toBeVisible()
-    fireEvent.wheel(viewport, { deltaY: -100, ctrlKey: true })
+    expect(fireEvent.wheel(viewport, { deltaY: -100 })).toBe(false)
     expect(screen.getByRole('button', { name: '110%' })).toBeVisible()
-    fireEvent.wheel(viewport, { deltaY: 100, ctrlKey: true })
-    fireEvent.wheel(viewport, { deltaY: 100, ctrlKey: true })
+    fireEvent.wheel(viewport, { deltaY: 100 })
+    fireEvent.wheel(viewport, { deltaY: 100 })
     expect(screen.getByRole('button', { name: '90%' })).toBeVisible()
+    expect(onViewerWheel).not.toHaveBeenCalled()
   })
 
   it('REQ-166: botões de zoom com limites de 25% e 200%, e "{n}%" volta a 100%', () => {
@@ -264,20 +264,27 @@ describe('CardTable — ações rápidas', () => {
 
 describe('CardTable — roda do mouse', () => {
   it.each([null, first])(
-    'REQ-173: consome a roda e só encaminha se houver carta fixada (%s)',
+    'REQ-176: encaminha a carta sob a roda, inclusive com outra fixada (%s)',
     (pinnedId) => {
       const onViewerWheel = vi.fn()
       renderTable({ pinnedId, onViewerWheel })
-      const viewport = screen.getByTestId('card-table-viewport')
-      expect(fireEvent.wheel(viewport, { deltaY: 2, deltaMode: 1 })).toBe(false)
-      if (pinnedId === null) expect(onViewerWheel).not.toHaveBeenCalled()
-      else expect(onViewerWheel).toHaveBeenCalledWith(2, 1)
-      onViewerWheel.mockClear()
-      expect(fireEvent.wheel(viewport, { ctrlKey: true, deltaY: -20 })).toBe(
-        false,
+      const cards = within(screen.getByRole('list', { name: 'Cartas' }))
+      const [one, two] = cards.getAllByRole('button')
+      expect(fireEvent.wheel(one!, { deltaY: 2, deltaMode: 1 })).toBe(false)
+      expect(onViewerWheel).toHaveBeenNthCalledWith(
+        1,
+        one!.dataset.cardId,
+        2,
+        1,
       )
-      expect(onViewerWheel).not.toHaveBeenCalled()
-      expect(screen.getByRole('button', { name: '110%' })).toBeInTheDocument()
+      expect(fireEvent.wheel(two!, { ctrlKey: true, deltaY: -20 })).toBe(false)
+      expect(onViewerWheel).toHaveBeenNthCalledWith(
+        2,
+        two!.dataset.cardId,
+        -20,
+        0,
+      )
+      expect(screen.getByRole('button', { name: '100%' })).toBeInTheDocument()
     },
   )
 })

@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type ChangeEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ContentInvalidError,
@@ -29,8 +30,8 @@ const organizationOptions = {
 const tableCommands = [
   'Arrastar a carta: move a carta.',
   'Arrastar o fundo: move a mesa.',
-  'Ctrl + roda: zoom.',
-  'Roda com uma carta fixada: rola o visualizador.',
+  'Roda sobre o fundo: muda o zoom da mesa.',
+  'Roda sobre uma carta: mostra a carta e rola o visualizador.',
   'Clique: fixa a carta no visualizador.',
   'Duplo clique ou Enter: abre a edição.',
   'Botão direito na carta: ações rápidas.',
@@ -332,9 +333,11 @@ export function CollectionsSection() {
                 pinnedId={pinned?.card.id ?? null}
                 onPin={setPinned}
                 onPreview={setPreview}
-                onViewerWheel={(delta, mode) => {
+                onViewerWheel={(card, delta, mode) => {
                   const viewer = viewerRef.current
                   if (viewer === null) return
+                  // Mede e rola o painel com o conteúdo da carta sob a roda.
+                  if (preview !== card) flushSync(() => setPreview(card))
                   const unit =
                     mode === 1 ? 16 : mode === 2 ? viewer.clientHeight : 1
                   viewer.scrollTop += delta * unit

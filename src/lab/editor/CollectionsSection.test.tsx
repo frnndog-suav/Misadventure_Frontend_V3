@@ -196,7 +196,7 @@ describe('REQ-165: barra da tela de coleções', () => {
     )
   })
 
-  it('REQ-171: abre os comandos da mesa por clique e devolve o foco ao fechar', async () => {
+  it('REQ-171 e REQ-176: abre os comandos da mesa por clique e devolve o foco ao fechar', async () => {
     renderEditor()
     await waitCollections()
     const help = screen.getByRole('button', { name: 'Ajuda da mesa' })
@@ -215,8 +215,8 @@ describe('REQ-165: barra da tela de coleções', () => {
     ).toEqual([
       'Arrastar a carta: move a carta.',
       'Arrastar o fundo: move a mesa.',
-      'Ctrl + roda: zoom.',
-      'Roda com uma carta fixada: rola o visualizador.',
+      'Roda sobre o fundo: muda o zoom da mesa.',
+      'Roda sobre uma carta: mostra a carta e rola o visualizador.',
       'Clique: fixa a carta no visualizador.',
       'Duplo clique ou Enter: abre a edição.',
       'Botão direito na carta: ações rápidas.',

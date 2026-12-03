@@ -70,17 +70,14 @@ describe('CardViewer', () => {
     expect(screen.getByText('Escolha uma coleção.')).toBeVisible()
   })
 
-  it('REQ-167: com carta, mostra a carta do catálogo, a situação, o identificador e "Editar carta"', () => {
+  it('REQ-167 e REQ-176: mostra a carta, a situação e o identificador sem link de edição', () => {
     render(<CardViewer collection={collection} card={entry} />, { wrapper })
     expect(document.querySelector('article.game-card')).not.toBeNull()
     expect(
       screen.getByText(entry.status === 'draft' ? 'Rascunho' : 'Publicada'),
     ).toBeVisible()
     expect(screen.getByText(entry.card.id)).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Editar carta' })).toHaveAttribute(
-      'href',
-      `/lab/editor/colecoes/fixture/cartas/${encodeURIComponent(entry.card.id)}`,
-    )
+    expect(screen.queryByRole('link', { name: 'Editar carta' })).toBeNull()
     expect(screen.queryByRole('link', { name: 'Editar coleção' })).toBeNull()
   })
 })

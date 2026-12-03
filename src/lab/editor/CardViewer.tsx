@@ -47,11 +47,6 @@ export function CardViewer({
         <p>
           <code>{card.card.id}</code>
         </p>
-        <div className="lab-actions">
-          <Link to={editorPaths.card(collection.id, card.card.id)}>
-            Editar carta
-          </Link>
-        </div>
       </div>
     )
   return (

@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useEffectEvent,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
@@ -8,7 +9,6 @@ import {
   type PointerEvent,
   type ReactNode,
   type Ref,
-  type WheelEvent as ReactWheelEvent,
 } from 'react'
 import type { EditorCard, EditorCardFilters } from '../../api/editor'
 import { FullCard } from '../../ui/cards/FullCard'
@@ -71,7 +71,7 @@ export function CardTable({
   onPin?: (cardId: string | null) => void
   /** Carta sob o ponteiro ou com foco, ou `null` ao sair. */
   onPreview?: (cardId: string | null) => void
-  onViewerWheel?: (delta: number, mode: number) => void
+  onViewerWheel?: (cardId: string, delta: number, mode: number) => void
   overlay?: ReactNode
 }) {
   const viewport = useRef<HTMLDivElement>(null)
@@ -182,8 +182,12 @@ export function CardTable({
   const zoom = state.zoom / 100
   const transform = `translate(${state.pan.x}px, ${state.pan.y}px) scale(${zoom})`
 
-  function setZoom(next: number, at?: Point): void {
+  function setZoom(
+    value: number | ((zoom: number) => number),
+    at?: Point,
+  ): void {
     setState((current) => {
+      const next = typeof value === 'number' ? value : value(current.zoom)
       if (next === current.zoom) return current
       const node = viewport.current
       const point = at ?? {
@@ -198,27 +202,34 @@ export function CardTable({
     })
   }
 
-  // Consome a roda na mesa antes que o navegador role ou aplique zoom.
+  const routeWheel = useEffectEvent(
+    (event: WheelEvent, node: HTMLDivElement) => {
+      event.preventDefault()
+      if (event.deltaY === 0) return
+      const cardId = (event.target as Element).closest<HTMLElement>(
+        '[data-card-id]',
+      )?.dataset.cardId
+      if (cardId !== undefined) {
+        onViewerWheel?.(cardId, event.deltaY, event.deltaMode)
+        return
+      }
+      const rect = node.getBoundingClientRect()
+      const direction = event.deltaY < 0 ? 1 : -1
+      setZoom((zoom) => zoomStep(zoom, direction), {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top,
+      })
+    },
+  )
+
+  // A roda precisa de um listener não passivo para impedir a ação do navegador.
   useEffect(() => {
     const node = viewport.current
     if (node === null) return
-    const block = (event: WheelEvent): void => {
-      event.preventDefault()
-      if (!event.ctrlKey && pinnedId !== null && event.deltaY !== 0)
-        onViewerWheel?.(event.deltaY, event.deltaMode)
-    }
-    node.addEventListener('wheel', block, { passive: false })
-    return () => node.removeEventListener('wheel', block)
-  }, [pinnedId, onViewerWheel])
-
-  function onWheel(event: ReactWheelEvent<HTMLDivElement>): void {
-    if (!event.ctrlKey || event.deltaY === 0) return
-    const rect = event.currentTarget.getBoundingClientRect()
-    setZoom(zoomStep(state.zoom, event.deltaY < 0 ? 1 : -1), {
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
-    })
-  }
+    const onWheel = (event: WheelEvent) => routeWheel(event, node)
+    node.addEventListener('wheel', onWheel, { passive: false })
+    return () => node.removeEventListener('wheel', onWheel)
+  }, [])
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>): void {
     if (event.button !== 0) return
@@ -324,7 +335,6 @@ export function CardTable({
         ref={viewport}
         className="card-table__viewport"
         data-testid="card-table-viewport"
-        onWheel={onWheel}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

@@ -88,30 +88,43 @@ test('REQ-173: menu oferece edição e fecha com Esc, clique fora ou botão dire
   )
 })
 
-test('REQ-173: roda sobre a mesa rola só o visualizador com carta fixada e Ctrl mantém o zoom', async ({
+test('REQ-176: roda no fundo muda o zoom e roda na carta troca e rola o visualizador', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1200, height: 560 })
   await page.goto('/lab/editor?colecao=fixture')
   const table = page.getByTestId('card-table-viewport')
   const viewer = page.getByRole('region', { name: 'Visualizador' })
-  const card = table.getByRole('button').first()
-  await card.hover()
+  const first = table.getByRole('button').first()
+  const second = table.getByRole('button').nth(1)
+  await first.click()
+  const firstId = (await first.getAttribute('data-card-id'))!
+  const secondId = (await second.getAttribute('data-card-id'))!
+  const firstBox = (await first.boundingBox())!
   const scrollTop = () => viewer.evaluate((node) => node.scrollTop)
-  await page.mouse.wheel(0, 180)
+  const pageScroll = await page.evaluate(() => window.scrollY)
+  await page.mouse.move(firstBox.x + firstBox.width + 4, firstBox.y + 12)
+  await page.mouse.wheel(0, 100)
+  await expect(page.getByRole('button', { name: '90%' })).toBeVisible()
+  await expect(first).toHaveAttribute('aria-pressed', 'true')
+  await expect(viewer.locator('code')).toHaveText(firstId)
   await expect.poll(scrollTop).toBe(0)
 
-  await card.click()
-  await expect(card).toHaveAttribute('aria-pressed', 'true')
+  // A primeira roda na segunda carta funciona mesmo sem um movimento anterior.
+  await second.dispatchEvent('wheel', { deltaY: 180, cancelable: true })
+  await expect(viewer.locator('code')).toHaveText(secondId)
+  await expect.poll(scrollTop).toBeGreaterThan(0)
+  await expect(viewer.getByRole('link', { name: 'Editar carta' })).toHaveCount(
+    0,
+  )
+  await expect(first).toHaveAttribute('aria-pressed', 'true')
+  await viewer.evaluate((node) => {
+    node.scrollTop = 0
+  })
+  await second.hover()
   await page.mouse.wheel(0, 180)
   await expect.poll(scrollTop).toBeGreaterThan(0)
+  await expect(page.getByRole('button', { name: '90%' })).toBeVisible()
   expect(await table.evaluate((node) => node.scrollTop)).toBe(0)
-  expect(await page.evaluate(() => window.scrollY)).toBe(0)
-
-  const beforeZoom = await scrollTop()
-  await page.keyboard.down('Control')
-  await page.mouse.wheel(0, -100)
-  await page.keyboard.up('Control')
-  await expect(page.getByRole('button', { name: '110%' })).toBeVisible()
-  expect(await scrollTop()).toBe(beforeZoom)
+  expect(await page.evaluate(() => window.scrollY)).toBe(pageScroll)
 })
