@@ -361,8 +361,9 @@
   image-rendering: pixelated;
 }
 
-/* Tela de coleções (REQ-165): barra, e mesa | divisor | visualizador. O
-   acabamento fica para a T-163. */
+/* Tela de coleções (REQ-165): barra, e mesa | divisor | visualizador.
+   Acabamento da T-163: bordas retas, cores sólidas dos tokens, sem sombra
+   difusa nem textura sob texto (guia visual §1). */
 .editor-picker {
   position: relative;
   display: inline-flex;
@@ -416,6 +417,18 @@
   cursor: col-resize;
   touch-action: none;
   background: var(--color-border);
+  transition: background-color var(--duration-micro) var(--easing-standard);
+}
+
+/* Pegador: o divisor fica mais visível ao apontar, focar ou arrastar. */
+.editor-split__divider:hover,
+.editor-split__divider:active,
+.editor-split__divider:focus-visible {
+  background: var(--color-accent);
+}
+
+.editor-split__divider:focus-visible {
+  outline-offset: 0;
 }
 
 /* Mesa de cartas (REQ-166): a vista se move por pan e zoom. */
@@ -460,14 +473,50 @@
   position: absolute;
 }
 
-.card-table__card {
-  overflow: hidden;
-  cursor: move;
-  user-select: none;
+.card-table__viewport:active {
+  cursor: grabbing;
 }
 
+/* Carta na mesa: contorno reto; apontada, borda clara; fixada, borda e
+   contorno de destaque; arrastando (botão apertado), cursor de pegar. */
+.card-table__card {
+  position: relative;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  background: var(--color-surface);
+}
+
+/* Moldura por cima da miniatura: não muda o tamanho de 176 × 264 px. */
+.card-table__card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-border);
+  pointer-events: none;
+  transition: border-color var(--duration-micro) var(--easing-standard);
+}
+
+.card-table__card:hover::after {
+  border-color: var(--color-text-muted);
+}
+
+.card-table__card[aria-pressed='true']::after {
+  border-width: 4px;
+  border-color: var(--color-accent);
+}
+
+.card-table__card:active {
+  cursor: grabbing;
+}
+
+.card-table__card:active::after {
+  border-color: var(--color-text);
+}
+
+/* Foco por último: vale também sobre a carta fixada. */
 .card-table__card:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -489,7 +538,7 @@
 }
 
 .card-table__enlarged:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
 
@@ -498,6 +547,7 @@
   inline-size: 100%;
   block-size: 100%;
   object-fit: contain;
+  image-rendering: pixelated;
 }
 
 .card-table__zoom {
@@ -505,6 +555,22 @@
   inset: auto var(--space-2) var(--space-2) auto;
   display: flex;
   gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.card-table__zoom button {
+  min-inline-size: 2.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Visualizador (REQ-167): situação e id logo abaixo da carta. */
+.card-viewer > p {
+  margin-block: var(--space-2) 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
 }
 
 /* Painel "Filtros da coleção" ancorado no botão (REQ-169; visual na T-163). */
@@ -518,7 +584,16 @@
   inset-inline-start: 0;
   z-index: 10;
   inline-size: min(40rem, 90vw);
+  margin-block-start: var(--space-1);
   padding: var(--space-3);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
+  border-block-start: 3px solid var(--color-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-split__divider,
+  .card-table__card::after {
+    transition: none;
+  }
 }

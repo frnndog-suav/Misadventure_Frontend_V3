@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.65 · **Data:** 2026-12-03
+> **Versão da spec:** 1.66 · **Data:** 2026-12-03
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1679,7 +1679,7 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 - [x] **T-160 — Visualizador** (REQ-167). Coleção, carta sob o ponteiro, carta fixada, links de edição, duplo clique e Enter. Unitários e e2e em `editor`.
 - [x] **T-161 — Ampliar a carta** (REQ-168). Unitários e e2e em `editor`.
 - [x] **T-162 — Filtros customizáveis** (REQ-169). Painel, subtipo por tipo, contagem de ativos, "Limpar filtros". Unitários e e2e em `editor`.
-- [ ] **T-163 — Visual da mesa** (REQ-165 a REQ-169). Via `/visual`: superfícies, divisor, estados de hover/fixada/arrasto, painel de filtros e ampliação no estilo PSX, nas resoluções de PC; sem mudar textos nem comportamento. `/revisar-visual`.
+- [x] **T-163 — Visual da mesa** (REQ-165 a REQ-169). Via `/visual`: superfícies, divisor, estados de hover/fixada/arrasto, painel de filtros e ampliação no estilo PSX, nas resoluções de PC; sem mudar textos nem comportamento. `/revisar-visual`.
 - [ ] **T-164 — Validar a FEAT-36 com API real** (REQ-166, REQ-169). `/retorno-backend` com MSW desligado: lista completa e cada filtro novo, sozinho e combinado com os de hoje.
 
 ## 8. Histórico
@@ -1850,4 +1850,5 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 | 1.63 | 2026-12-02 | T-160 concluída: visualizador (REQ-167) com a coleção, a carta sob o ponteiro ou com foco, a carta fixada por clique (`aria-pressed`), "Editar coleção" e "Editar carta"; detalhes fixados no próprio REQ. Contrato sem mudança. |
 | 1.64 | 2026-12-03 | T-161 concluída: ampliar a carta (REQ-168) por botão direito, Shift+F10 ou tecla de menu; detalhes fixados no próprio REQ. Contrato sem mudança. |
 | 1.65 | 2026-12-03 | T-162 concluída: filtros customizáveis (REQ-169) num painel não modal ancorado em "Filtros", com subtipo por tipo, contagem de ativos e "Limpar filtros"; os filtros do REQ-20 saíram de cima da mesa (testes do REQ-20 e e2e alinhados; o e2e visual do REQ-153 sobre a barra de filtros saiu). Detalhes fixados no próprio REQ. Contrato sem mudança. |
+| 1.66 | 2026-12-03 | T-163 concluída: visual da mesa (REQ-165 a REQ-169), só CSS: moldura sobreposta da carta (hover, fixada em `--color-accent`, arrasto), foco em `--color-focus`, divisor destacado ao apontar/focar, painel de zoom, faixa do painel de filtros, ampliação pixelada; transições desligadas em reduced motion. Sem decisão durável nova. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |

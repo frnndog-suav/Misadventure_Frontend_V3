@@ -243,3 +243,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 204 | T-160 | [Visualizador](204-t-160-visualizador.md) | concluída |
 | 205 | T-161 | [Ampliar a carta](205-t-161-ampliar-carta.md) | concluída |
 | 206 | T-162 | [Filtros customizáveis](206-t-162-filtros-customizaveis.md) | concluída |
+| 207 | T-163 | [Visual da mesa](207-ux-t-163-visual-da-mesa.md) | concluída |
