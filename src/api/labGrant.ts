@@ -111,6 +111,7 @@ export function useLabGrant(): UseMutationResult<
 > {
   const queryClient = useQueryClient()
   return useMutation({
+    meta: { labToast: { success: 'Doação feita.' } },
     mutationFn: grantToMember,
     retry: false,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: partiesKey }),

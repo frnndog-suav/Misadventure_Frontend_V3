@@ -8,7 +8,7 @@ import {
 } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { MemoryRouter, Routes, useLocation } from 'react-router-dom'
 import {
   afterAll,
   afterEach,
@@ -33,6 +33,7 @@ import {
 import { handlers } from '../mocks/handlers'
 import { behaviorHelp, fieldHelp } from './configHelp'
 import LabPage from './LabPage'
+import { labRoute } from './labRoute'
 
 const server = setupServer(...handlers)
 
@@ -59,11 +60,11 @@ function SearchSpy() {
 }
 const currentSearch = () => screen.getByTestId('search').textContent
 
-function renderLab(url = '/lab'): void {
+function renderLab(url = '/lab', fullLab = false): void {
   render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[url]}>
-        <LabPage />
+        {fullLab ? <Routes>{labRoute}</Routes> : <LabPage />}
         <SearchSpy />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -739,7 +740,7 @@ describe('REQ-06: configuração ajustável do jogo', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('REQ-06: "Restaurar padrões" envia POST /lab/config/reset; com 200 mostra o values devolvido e "Padrões restaurados."', async () => {
+  it('REQ-06 e REQ-175: "Restaurar padrões" envia POST /lab/config/reset; com 200 mostra os valores devolvidos e o toast', async () => {
     let resetCalled = false
     server.use(
       http.get('*/lab/config', () =>
@@ -750,12 +751,17 @@ describe('REQ-06: configuração ajustável do jogo', () => {
         return HttpResponse.json(labConfigDefaultsFixture)
       }),
     )
-    renderLab()
+    renderLab('/lab', true)
     await loaded()
     expect(field('Pontos de ação por vez')).toHaveValue(4)
     fireEvent.click(screen.getByRole('button', { name: 'Restaurar padrões' }))
 
-    expect(await screen.findByText('Padrões restaurados.')).toBeVisible()
+    const notifications = await screen.findByRole('region', {
+      name: 'Notificações do laboratório',
+    })
+    expect(within(notifications).getByRole('status')).toHaveTextContent(
+      'Padrões restaurados.',
+    )
     expect(resetCalled).toBe(true)
     expect(field('Pontos de ação por vez')).toHaveValue(3)
   })

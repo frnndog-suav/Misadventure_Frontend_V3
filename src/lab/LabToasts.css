@@ -1,0 +1,73 @@
+.lab-toasts {
+  position: fixed;
+  z-index: 20;
+  inset-block-end: var(--space-6);
+  inset-inline-end: var(--space-4);
+  width: min(24rem, calc(100% - 2 * var(--space-4)));
+  pointer-events: none;
+}
+
+.lab-toasts ul {
+  display: grid;
+  gap: var(--space-2);
+  max-height: 60dvh;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  pointer-events: auto;
+}
+
+.lab-toast {
+  --toast-color: var(--color-success, #8ed7a4);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  overflow: hidden;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: var(--space-1) solid var(--toast-color);
+  border-radius: var(--space-2);
+  box-shadow: 0 var(--space-1) var(--space-2) #0009;
+  overflow-wrap: anywhere;
+}
+
+.lab-toast[data-variant='error'] {
+  --toast-color: var(--color-danger);
+}
+
+.lab-toast[data-variant='warning'] {
+  --toast-color: var(--color-accent);
+}
+
+.lab-toast button {
+  flex: none;
+  min-width: var(--space-8);
+  min-height: var(--space-8);
+}
+
+.lab-toast__time {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--space-1);
+  background: var(--toast-color);
+  transform-origin: left;
+  animation: lab-toast-time var(--lab-toast-duration) linear forwards;
+}
+
+@keyframes lab-toast-time {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-toast__time {
+    animation-timing-function: steps(6, end);
+  }
+}

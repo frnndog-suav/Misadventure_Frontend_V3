@@ -253,3 +253,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 214 | T-170 | [Cabeçalho do Editor e edição compacta de coleção](214-t-170-cabecalho-edicao-colecao.md) | concluída |
 | 215 | FEAT-37 | [Planejamento da revisão do laboratório e do editor](215-feat-37-revisao-laboratorio-editor.md) | planejada |
 | 216 | T-176 | [Revisão da proposta de contrato da FEAT-37](216-t-176-revisao-contrato-feat-37.md) | concluída |
+| 217 | T-171 | [Toasts das operações do laboratório](217-t-171-toasts-laboratorio.md) | concluída |

@@ -1,6 +1,7 @@
 ﻿import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   cleanup,
+  act,
   fireEvent,
   render,
   screen,
@@ -9,7 +10,11 @@ import {
 } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
-import { createMemoryRouter, RouterProvider } from 'react-router-dom'
+import {
+  createMemoryRouter,
+  createRoutesFromElements,
+  RouterProvider,
+} from 'react-router-dom'
 import {
   afterAll,
   afterEach,
@@ -33,6 +38,7 @@ import {
   waitCollections,
 } from './collectionPickerTesting'
 import { EditorPage } from './EditorPage'
+import { labRoute } from '../labRoute'
 
 const server = setupServer(...handlers)
 
@@ -54,12 +60,14 @@ beforeEach(() => {
   })
 })
 
-function renderEditor(path = '/lab/editor') {
+function renderEditor(path = '/lab/editor', fullLab = false) {
   const router = createMemoryRouter(
-    [
-      { path: '/lab/editor/*', element: <EditorPage /> },
-      { path: '/lab', element: <h1>Laboratório</h1> },
-    ],
+    fullLab
+      ? createRoutesFromElements(labRoute)
+      : [
+          { path: '/lab/editor/*', element: <EditorPage /> },
+          { path: '/lab', element: <h1>Laboratório</h1> },
+        ],
     { initialEntries: ['/lab', path], initialIndex: 1 },
   )
   render(
@@ -99,6 +107,23 @@ describe('REQ-18: tela do editor', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Voltar ao laboratório' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/lab'))
   })
+})
+
+it('REQ-175: apresenta como alerta o resultado de uma validação explícita sem sucesso', async () => {
+  server.use(
+    http.post(`${collectionUrl}/validate-dimension`, () =>
+      HttpResponse.json({ valid: false, problems: ['Falta zona Urbana.'] }),
+    ),
+  )
+  renderEditor('/lab/editor', true)
+  await openFixturePage()
+  fireEvent.click(screen.getByRole('button', { name: 'Validar como dimensão' }))
+  const notifications = await screen.findByRole('region', {
+    name: 'Notificações do laboratório',
+  })
+  const toast = within(notifications).getByRole('listitem')
+  expect(toast).toHaveAttribute('data-variant', 'warning')
+  expect(toast).toHaveTextContent('A coleção não forma uma dimensão válida.')
 })
 
 describe('REQ-19: lista de coleções', () => {
@@ -176,6 +201,46 @@ describe('REQ-19: criar coleção', () => {
       target: { value: description },
     })
   }
+
+  it('REQ-175: mantém os erros de campo e empilha os resultados após navegar pelo laboratório', async () => {
+    const router = renderEditor('/lab/editor', true)
+    await waitCollections()
+    expect(
+      screen.queryByRole('region', { name: 'Notificações do laboratório' }),
+    ).not.toBeInTheDocument()
+    openNew()
+    fill('Bosque X', '')
+    fireEvent.click(screen.getByRole('button', { name: 'Criar coleção' }))
+    const region = await screen.findByRole('region', {
+      name: 'Notificações do laboratório',
+    })
+    expect(within(region).getByRole('alert')).toHaveTextContent(
+      'Conteúdo inválido.',
+    )
+    expect(screen.getByLabelText('Nome')).toHaveAccessibleDescription(
+      'Informe o nome.',
+    )
+
+    fill('bosque', 'Bosque Sombrio')
+    fireEvent.click(screen.getByRole('button', { name: 'Criar coleção' }))
+    expect(await within(region).findByRole('status')).toHaveTextContent(
+      'Coleção criada.',
+    )
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe('/lab/editor'),
+    )
+    await act(() => router.navigate('/lab'))
+    expect(
+      within(region).getAllByRole('button', { name: 'Fechar notificação' }),
+    ).toHaveLength(2)
+    fireEvent.click(
+      within(region).getAllByRole('button', { name: 'Fechar notificação' })[0],
+    )
+    expect(within(region).queryByRole('alert')).not.toBeInTheDocument()
+    expect(within(region).getByRole('status')).toHaveTextContent(
+      'Coleção criada.',
+    )
+  })
 
   it('REQ-19 e REQ-164: "Nova coleção" abre a página com os campos e botões; "Cancelar" volta às coleções', async () => {
     const router = renderEditor()

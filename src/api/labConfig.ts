@@ -908,6 +908,7 @@ export function useUpdateLabConfig(): UseMutationResult<
 > {
   const queryClient = useQueryClient()
   return useMutation({
+    meta: { labToast: { success: 'Configuração salva.' } },
     mutationFn: patchLabConfig,
     retry: false,
     onSuccess: (config) => queryClient.setQueryData(labConfigKey, config),
@@ -918,6 +919,7 @@ export function useUpdateLabConfig(): UseMutationResult<
 export function useResetLabConfig(): UseMutationResult<LabConfig, Error, void> {
   const queryClient = useQueryClient()
   return useMutation({
+    meta: { labToast: { success: 'Padrões restaurados.' } },
     mutationFn: resetLabConfig,
     retry: false,
     onSuccess: (config) => queryClient.setQueryData(labConfigKey, config),

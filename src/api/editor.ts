@@ -326,6 +326,7 @@ export function useCreateCollection(): UseMutationResult<
 > {
   const invalidate = useInvalidateEditor()
   return useMutation({
+    meta: { labToast: { success: 'Coleção criada.' } },
     mutationFn: (input: CollectionInput) =>
       contentRequest(
         editorCollectionSchema,
@@ -345,6 +346,7 @@ export function useUpdateCollection(): UseMutationResult<
 > {
   const invalidate = useInvalidateEditor()
   return useMutation({
+    meta: { labToast: { success: 'Coleção salva.' } },
     mutationFn: ({ collectionId, patch }) =>
       contentRequest(
         editorCollectionSchema,
@@ -360,6 +362,7 @@ export function useUpdateCollection(): UseMutationResult<
 export function useDeleteCollection(): UseMutationResult<void, Error, string> {
   const invalidate = useInvalidateEditor()
   return useMutation({
+    meta: { labToast: { success: 'Coleção excluída.' } },
     mutationFn: (collectionId: string) =>
       contentRequest(noContent, 'DELETE', collectionPath(collectionId)),
     retry: false,
@@ -373,6 +376,18 @@ export function useValidateDimension(): UseMutationResult<
   string
 > {
   return useMutation({
+    meta: {
+      labToast: {
+        success: 'A coleção forma uma dimensão válida.',
+        warning: (data) =>
+          typeof data === 'object' &&
+          data !== null &&
+          'valid' in data &&
+          data.valid === false
+            ? 'A coleção não forma uma dimensão válida.'
+            : undefined,
+      },
+    },
     mutationFn: (collectionId: string) =>
       contentRequest(
         dimensionValidationSchema,
@@ -408,6 +423,7 @@ export function useImportCollection(): UseMutationResult<
 > {
   const invalidate = useInvalidateEditor()
   return useMutation({
+    meta: { labToast: { success: 'Coleção importada.' } },
     mutationFn: ({ content, replace }) =>
       contentRequest(
         importResultSchema,
@@ -463,6 +479,7 @@ export function useCreateCard(): UseMutationResult<
 > {
   const invalidate = useInvalidateEditor()
   return useMutation({
+    meta: { labToast: { success: 'Carta criada.' } },
     mutationFn: ({ collectionId, input }) =>
       contentRequest(
         editorCardSchema,
@@ -483,6 +500,7 @@ export function useSaveCard(): UseMutationResult<
 > {
   const invalidate = useInvalidateEditor()
   return useMutation({
+    meta: { labToast: { success: 'Carta salva.' } },
     mutationFn: ({ cardId, input }) =>
       contentRequest(editorCardSchema, 'PUT', cardPath(cardId), input),
     retry: false,
@@ -493,6 +511,7 @@ export function useSaveCard(): UseMutationResult<
 export function usePublishCard(): UseMutationResult<EditorCard, Error, string> {
   const invalidate = useInvalidateEditor()
   return useMutation({
+    meta: { labToast: { success: 'Carta publicada.' } },
     mutationFn: (cardId: string) =>
       contentRequest(editorCardSchema, 'POST', `${cardPath(cardId)}/publish`),
     retry: false,
@@ -507,6 +526,7 @@ export function useDuplicateCard(): UseMutationResult<
 > {
   const invalidate = useInvalidateEditor()
   return useMutation({
+    meta: { labToast: { success: 'Cópia criada.' } },
     mutationFn: (cardId: string) =>
       contentRequest(editorCardSchema, 'POST', `${cardPath(cardId)}/duplicate`),
     retry: false,
@@ -517,6 +537,7 @@ export function useDuplicateCard(): UseMutationResult<
 export function useDeleteCard(): UseMutationResult<void, Error, string> {
   const invalidate = useInvalidateEditor()
   return useMutation({
+    meta: { labToast: { success: 'Carta excluída.' } },
     mutationFn: (cardId: string) =>
       contentRequest(noContent, 'DELETE', cardPath(cardId)),
     retry: false,
@@ -560,6 +581,7 @@ export function useCreateClass(): UseMutationResult<
 > {
   const invalidate = useInvalidateEditor()
   return useMutation({
+    meta: { labToast: { success: 'Classe salva.' } },
     mutationFn: ({ collectionId, input }) =>
       contentRequest(
         editorClassSchema,
@@ -580,6 +602,7 @@ export function useSaveClass(): UseMutationResult<
 > {
   const invalidate = useInvalidateEditor()
   return useMutation({
+    meta: { labToast: { success: 'Classe salva.' } },
     mutationFn: ({ playerClass, input }) =>
       contentRequest(editorClassSchema, 'PUT', classPath(playerClass), input),
     retry: false,
@@ -594,6 +617,7 @@ export function usePublishClass(): UseMutationResult<
 > {
   const invalidate = useInvalidateEditor()
   return useMutation({
+    meta: { labToast: { success: 'Classe publicada.' } },
     mutationFn: (playerClass: PlayerClass) =>
       contentRequest(
         editorClassSchema,
@@ -608,6 +632,7 @@ export function usePublishClass(): UseMutationResult<
 export function useDeleteClass(): UseMutationResult<void, Error, PlayerClass> {
   const invalidate = useInvalidateEditor()
   return useMutation({
+    meta: { labToast: { success: 'Classe excluída.' } },
     mutationFn: (playerClass: PlayerClass) =>
       contentRequest(noContent, 'DELETE', classPath(playerClass)),
     retry: false,
@@ -632,6 +657,7 @@ export function useEditorAssets(): UseQueryResult<Asset[], Error> {
 export function useUploadAsset(): UseMutationResult<Asset, Error, File> {
   const invalidate = useInvalidateEditor()
   return useMutation({
+    meta: { labToast: { success: 'Imagem enviada.' } },
     mutationFn: (file: File) => {
       const form = new FormData()
       form.append('file', file)
@@ -647,6 +673,7 @@ export function useUploadAsset(): UseMutationResult<Asset, Error, File> {
 export function useDeleteAsset(): UseMutationResult<void, Error, string> {
   const invalidate = useInvalidateEditor()
   return useMutation({
+    meta: { labToast: { success: 'Imagem excluída.' } },
     mutationFn: (assetId: string) =>
       contentRequest(
         noContent,
@@ -694,6 +721,7 @@ export function useCreateAvatar(): UseMutationResult<
 > {
   const invalidate = useInvalidateAvatars()
   return useMutation({
+    meta: { labToast: { success: 'Avatar criado.' } },
     mutationFn: (input: AvatarInput) =>
       contentRequest(avatarOptionSchema, 'POST', '/lab/content/avatars', input),
     retry: false,
@@ -709,6 +737,7 @@ export function useSaveAvatar(): UseMutationResult<
 > {
   const invalidate = useInvalidateAvatars()
   return useMutation({
+    meta: { labToast: { success: 'Avatar salvo.' } },
     mutationFn: ({ avatarId, input }) =>
       contentRequest(avatarOptionSchema, 'PUT', avatarPath(avatarId), input),
     retry: false,
@@ -719,6 +748,7 @@ export function useSaveAvatar(): UseMutationResult<
 export function useDeleteAvatar(): UseMutationResult<void, Error, string> {
   const invalidate = useInvalidateAvatars()
   return useMutation({
+    meta: { labToast: { success: 'Avatar excluído.' } },
     mutationFn: (avatarId: string) =>
       contentRequest(noContent, 'DELETE', avatarPath(avatarId)),
     retry: false,

@@ -1772,7 +1772,7 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 
 ### Revisão do laboratório e do editor (FEAT-37)
 
-- [ ] **T-171 — Toasts do laboratório** (REQ-175). Cobrir pilha, expiração, dispensa, navegação e erros de campo em testes da área `lab` e do Editor.
+- [x] **T-171 — Toasts do laboratório** (REQ-175). Cobrir pilha, expiração, dispensa, navegação e erros de campo em testes da área `lab` e do Editor.
 - [ ] **T-172 — Roda da mesa e visualizador** (REQ-176). Cobrir fundo com carta fixada e duas cartas diferentes sob o ponteiro e no painel, além de preservar o menu de edição e a ampliação.
 - [ ] **T-173 — Formulário de carta, imagem ampliada e upload** (REQ-177). Implementar o painel, upload, ajuda de Criatura e guarda de troca usando o contrato vigente. A busca completa segue T-177.
 - [ ] **T-174 — Modais de efeitos e habilidades** (REQ-178). Cobrir edição, cancelamento, ordem, arquivo válido e arquivo recusado sem alteração dos itens.
