@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.70 · **Data:** 2026-12-03
+> **Versão da spec:** 1.71 · **Data:** 2026-12-03
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1779,7 +1779,7 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 - [x] **T-175 — Hub e revisão das abas do laboratório** (REQ-179). Conferir coberturas e consumidores antes das remoções. Usar dados disponíveis no contrato vigente para os indicadores. Se faltar algum agregado, registrar a lacuna para a T-176. Cobrir navegação, foco, dados e build de release.
 - [x] **T-176 — Acordar contrato da FEAT-37** (REQ-177, REQ-180). Acordado no CONTRATO v1.51, incluindo os três cenários adicionais da v1.50. T-171 a T-175 podem avançar com os contratos atuais.
 - [x] **T-177 — Busca completa de arte e importação em lote** (REQ-177, REQ-180). Cliente, interface e cenários MSW do CONTRATO v1.51 concluídos no devlog 222. A conferência com API real fica na T-178 após a entrega do backend.
-- [ ] **T-178 — Completar o guia de geração e validar a FEAT-37** (REQ-181, REQ-175 a REQ-180). Documentar os formatos acordados e testar exemplos importáveis. Com MSW desligado, conferir apelidos, busca por vínculos, upload e lotes mistos no backend real. Registrar o resultado antes de declarar a FEAT validada.
+- [x] **T-178 — Completar o guia de geração e validar a FEAT-37** (REQ-181, REQ-175 a REQ-180). Guia e exemplos conferidos. Apelidos após reinício, vínculos, upload e lotes verificados com MSW desligado e API real v1.52. Resultados no devlog 223.
 
 ## 8. Histórico
 
@@ -1954,4 +1954,5 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 | 1.68 | 2026-12-03 | Primeira etapa da revisão do laboratório aprovada após a T-169. Cabeçalho compartilhado, edição compacta de coleção e ajudas das ações (REQ-174, T-170). |
 | 1.69 | 2026-12-03 | Revisão do laboratório e do editor (FEAT-37), REQ-175 a REQ-181 e T-171 a T-178. Retomada após T-170. Contrato novo a acordar para apelidos, busca por vínculos e importação em lote. |
 | 1.70 | 2026-12-03 | T-176 concluída com CONTRATO v1.51 e ROADMAP v1.43. T-177 liberada com MSW. Validação da T-178 com API real aguarda a entrega do backend. |
+| 1.71 | 2026-12-03 | T-178 concluída com CONTRATO v1.52, ROADMAP v1.44 e validação real da FEAT-37 registrada no devlog 223. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |

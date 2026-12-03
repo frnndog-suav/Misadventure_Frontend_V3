@@ -252,14 +252,94 @@ Para **cada carta**, nesta ordem:
 
 Em **lotes**, antes das cartas: um resumo curto da dimensão e a tabela de validação (seção 6). Entregue JSON importável somente quando o usuário o pedir explicitamente. Nesse caso, siga a seção 7.1.
 
-### 7.1 JSON para importar uma coleção no Editor
+### 7.1 JSON para importar no Editor
 
-O formato disponível é `CollectionExport` de uma coleção por arquivo. Use [CONTRATO.md](CONTRATO.md) §3, FEAT-31 e FEAT-35, como fonte da estrutura, e FEAT-04 e suas extensões para os tipos de carta. Se você não tiver acesso ao contrato vigente ou a uma exportação representativa fornecida pelo usuário, peça essa referência antes de produzir um arquivo importável.
+Escolha o formato conforme o destino solicitado. Use [CONTRATO.md](CONTRATO.md) §3, FEAT-31, FEAT-35 e FEAT-37, e os tipos de carta da FEAT-04 e suas extensões. Se você não tiver acesso ao contrato vigente ou a uma exportação representativa fornecida pelo usuário, peça essa referência antes de produzir um arquivo importável.
+
+#### Importar uma coleção
+
+No fluxo de importação de coleção, entregue um `CollectionExport` por arquivo.
 
 - Use `formatVersion: 2` para novos arquivos. O Editor aceita também arquivos legados da versão 1. `collection` contém `id`, `name` e `description`. Use o identificador de coleção confirmado pelo usuário.
 - `cards` contém objetos `{ "status": "...", "card": { ... } }`. Use `draft` ou `published` conforme o pedido e os critérios de publicação. O objeto `card` segue o tipo correspondente do contrato, com `id` no formato `<collectionId>.<slug>` e `collectionId` igual a `collection.id`. Preserve as referências entre cartas, classes e zonas. Use `classes: []` quando não houver classes.
 - Para arte, use `artAssetId` de uma imagem já cadastrada ou incluída em `assets`. Sem arte, use `null`. Para empacotar imagens, `assets` usa entradas com `id`, `contentType` e `base64` (sem prefixo `data:`). O ID corresponde ao hash do arquivo e à extensão. Nunca invente um hash, URL ou bytes. Siga o formato de `Card` para `imageUrl`; a URL pública é resolvida pelo backend.
-- O limite contratado do corpo é 50 MB. A importação padrão recusa uma coleção com o mesmo ID. Substituir uma coleção é uma opção explícita do Editor. O formato atual ainda não permite acrescentar cartas à coleção aberta nem enviar várias coleções no mesmo arquivo. Essas modalidades seguem o contrato futuro da FEAT-37.
+- O limite do corpo é 50 MB. A importação padrão recusa uma coleção com o mesmo ID. Substituir uma coleção é uma opção explícita do Editor.
+
+#### Acrescentar cartas à coleção aberta
+
+Em **Importar lote**, use `formatVersion: 1`, `mode: "cards"`, `collectionId` e `cards` com 1 a 500 objetos `CardInput`. O Editor usa a coleção selecionada como destino. Envie `slug` e os campos do tipo da carta, sem `id` e `collectionId` em cada carta. A importação cria rascunhos com ID `<collectionId>.<slug>`. Para usar arte, informe um `artAssetId` já cadastrado.
+
+Exemplo para uma coleção existente `t155-seed` em que o slug `atributo-exemplo` esteja livre.
+
+```json
+{
+  "formatVersion": 1,
+  "mode": "cards",
+  "collectionId": "t155-seed",
+  "cards": [
+    {
+      "slug": "atributo-exemplo",
+      "name": "Força",
+      "type": "attribute",
+      "flavorText": null,
+      "rarity": "common",
+      "attributeKind": "basic",
+      "attributes": ["strength"],
+      "effects": []
+    }
+  ]
+}
+```
+
+#### Importar várias coleções
+
+Em **Importar lote**, use `formatVersion: 1`, `mode: "collections"` e `collections` com 1 a 20 objetos `CollectionExport` v1 ou v2. Some todas as posições dos arrays internos `cards`, inclusive entradas inválidas e posições de coleções que serão recusadas. O total pode chegar a 500. Cada coleção é uma unidade de importação. Um erro em uma carta, classe ou imagem recusa a coleção inteira. Use export v2 para arte embutida. Uma imagem inédita entra sem apelido. Reutilizar o mesmo hash preserva o apelido cadastrado.
+
+Exemplo com uma coleção nova que contém um rascunho sem arte.
+
+```json
+{
+  "formatVersion": 1,
+  "mode": "collections",
+  "collections": [
+    {
+      "formatVersion": 2,
+      "collection": {
+        "id": "colecao-exemplo",
+        "name": "Coleção de exemplo",
+        "description": ""
+      },
+      "cards": [
+        {
+          "status": "draft",
+          "card": {
+            "id": "colecao-exemplo.atributo-exemplo",
+            "collectionId": "colecao-exemplo",
+            "name": "Força",
+            "type": "attribute",
+            "flavorText": null,
+            "rarity": "common",
+            "attributeKind": "basic",
+            "attributes": ["strength"],
+            "effects": [],
+            "artAssetId": null,
+            "imageUrl": null
+          }
+        }
+      ],
+      "classes": [],
+      "assets": []
+    }
+  ]
+}
+```
+
+#### Ordem e validação dos lotes
+
+- O corpo pode ter até 50 MiB de JSON, incluindo base64. Cada imagem pode ter até 2 MB e deve ser PNG, JPEG ou WebP.
+- O servidor processa as posições na ordem do arquivo. Uma referência precisa apontar para conteúdo existente ou aceito em uma posição anterior que satisfaça a regra da referência, inclusive o estado de publicação quando exigido.
+- IDs ocupados são recusados sem sobrescrita. Uma falha recuperável desfaz a unidade afetada e o processamento continua com o estado efetivamente gravado.
+- A prévia é informativa e não grava. Ao confirmar, o Editor envia o lote completo para revalidação. Confira o resultado efetivo por posição e use os caminhos retornados para corrigir os itens recusados. Erros no envelope ou nos limites encerram o pedido inteiro.
 
 Entregue o conteúdo como JSON válido, sem comentários ou marcadores de template no arquivo. Valide o tipo de cada carta, os identificadores, as referências e a estrutura do envelope usando o contrato antes de entregar.
 

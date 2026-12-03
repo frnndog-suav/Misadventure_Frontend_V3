@@ -1,6 +1,6 @@
 # Misadventures — Roadmap de desenvolvimento
 
-> **Versão:** 1.43 · **Data:** 2026-12-03
+> **Versão:** 1.45 · **Data:** 2026-12-03
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend; o autor copia o arquivo inteiro quando ele muda. Base: README Parte III (III.2 e III.4). As regras estão em [`README.md`](README.md); o que trafega entre os lados, em [`CONTRATO.md`](CONTRATO.md).
 
@@ -33,7 +33,7 @@ flowchart LR
 
 **Situação de cada seção do contrato:** `proposto (FE)` / `proposto (BE)` → `acordado` → `implementado (BE)` → `validado` (CONTRATO §0).
 
-**Avisos:** sempre que um lado depender do outro, o agente para e mostra um aviso com o que levar, o que rodar lá e o que trazer de volta. No frontend, o formato é o **Aviso de backend** do [AGENTS.md](../AGENTS.md). O backend deve ter o equivalente (**Aviso de frontend**) e uma forma de receber o contrato (confirmar, pedir mudança, marcar `implementado (BE)`).
+**Avisos:** sempre que um lado depender do outro, o agente para e mostra um aviso com o que levar, o que rodar lá e o que trazer de volta. No frontend, o formato é o **Aviso de backend** do `CLAUDE.md`. O backend deve ter o equivalente (**Aviso de frontend**) e uma forma de receber o contrato (confirmar, pedir mudança, marcar `implementado (BE)`).
 
 **Conflitos:** só um lado altera o contrato por vez. Se os dois mexerem na mesma seção, vale a versão maior e o autor decide o que juntar.
 
@@ -89,7 +89,7 @@ O Momento 1 fecha com uma campanha solo jogável no navegador. Após o acabament
 | FEAT-34 | HUD: composição dos modificadores e avatar escolhido numa galeria ([CONTRATO v1.38](CONTRATO.md#feat-34--hud-composição-dos-modificadores-e-avatar--validado)) | 7.1, 7.4, 28.1 | validado | validado |
 | FEAT-35 | Imagens do conteúdo: servidor de imagens local (nginx + volume), upload no laboratório, arte das cartas e avatares com URL pronta, export/import com imagens (prioridade total, decisão do autor em 2026-12-01) | 27, II.4, II.6 | validado | validado |
 | FEAT-36 | Mesa de coleções no editor: lista de cartas do editor com a carta completa e filtros por raridade, sem arte, subtipo e restrição de classe (decisão do autor em 2026-12-02) | 27, II.6 | validado | validado |
-| FEAT-37 | Revisão do laboratório e do editor aprovada pelo autor durante a pausa. T-171 a T-175 podem avançar nas partes cobertas pelo contrato vigente. Contrato v1.51 acordado. T-177 liberada para implementação no frontend. Backend a planejar. | 27, II.6 | a fazer | a fazer |
+| FEAT-37 | Revisão do laboratório e do editor aprovada pelo autor durante a pausa. Backend verificado na T-155 e Editor validado na T-178 contra a API real (CONTRATO v1.53). | 27, II.6 | validado | validado |
 
 #### Pausa obrigatória para teste do autor
 
@@ -276,3 +276,5 @@ O Momento 1 fecha com uma campanha solo jogável no navegador. Após o acabament
 | 1.41 | 2026-12-03 | FEAT-37 planejada durante a pausa do Momento 2 (SPEC-FRONTEND v1.69). T-171 a T-175 podem começar com o contrato vigente. T-176 prepara o acordo necessário para T-177 e a validação real de T-178. |
 | 1.42 | 2026-12-03 | T-176 revisou a proposta BE v1.49. CONTRATO v1.50 `proposto (FE)` aguarda confirmação do backend. T-177 segue bloqueada. |
 | 1.43 | 2026-12-03 | FEAT-37 `acordado` (CONTRATO v1.51). T-176 concluída, T-177 liberada para implementação e validação contra a API real após a entrega do backend. Próxima etapa do BE: planejar a FEAT-37 na SPEC-BACKEND. |
+| 1.44 | 2026-12-03 | FEAT-37 com backend `pronto` (T-155, CONTRATO v1.52). Dados e roteiro de validação da T-178 no devlog 159 do backend. |
+| 1.45 | 2026-12-03 | FEAT-37 `validado` nos dois lados (T-178 contra a API real, MSW desligado; CONTRATO v1.53). |
