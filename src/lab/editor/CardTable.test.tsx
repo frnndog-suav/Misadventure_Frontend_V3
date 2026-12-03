@@ -240,3 +240,66 @@ describe('CardTable · visualizador', () => {
     expect(onPreview).toHaveBeenLastCalledWith(null)
   })
 })
+
+describe('CardTable — ampliar a carta', () => {
+  it('REQ-168: botão direito numa carta impede o menu e abre "Carta ampliada: {nome}" com a arte padrão (sem arte)', () => {
+    renderTable()
+    const card = screen.getByRole('button', { name: /^Força ·/ })
+    const event = fireEvent.contextMenu(card)
+    expect(event).toBe(false)
+    const dialog = screen.getByRole('dialog', {
+      name: 'Carta ampliada: Força',
+    })
+    const img = dialog.querySelector('img')
+    expect(img).not.toBeNull()
+    expect(img?.getAttribute('src')).toMatch(/default-card-art/)
+    expect(dialog).toHaveFocus()
+  })
+
+  it('REQ-168: Shift+F10 e a tecla de menu na carta focada abrem a ampliação', () => {
+    renderTable()
+    const card = screen.getByRole('button', { name: /^Força ·/ })
+    card.focus()
+    fireEvent.keyDown(card, { key: 'F10', shiftKey: true })
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    fireEvent.keyDown(card, { key: 'ContextMenu' })
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('REQ-168: com imageUrl, a arte recebida; com falha, o substituto', () => {
+    const [entry] = cards
+    const withArt = [
+      { ...entry!, card: { ...entry!.card, imageUrl: '/arte.webp' } },
+    ]
+    renderTable({ cards: withArt })
+    fireEvent.contextMenu(screen.getByRole('button', { name: /^Força ·/ }))
+    const img = screen.getByRole('dialog').querySelector('img')!
+    expect(img.getAttribute('src')).toBe('/arte.webp')
+    fireEvent.error(img)
+    expect(
+      screen.getByRole('dialog').querySelector('img')?.getAttribute('src'),
+    ).toMatch(/default-card-art/)
+  })
+
+  it.each([
+    ['Esc', (d: HTMLElement) => fireEvent.keyDown(d, { key: 'Escape' })],
+    ['clique', (d: HTMLElement) => fireEvent.click(d)],
+    ['botão direito', (d: HTMLElement) => fireEvent.contextMenu(d)],
+  ])('REQ-168: %s fecha a ampliação e o foco volta à carta', (_, close) => {
+    renderTable()
+    const card = screen.getByRole('button', { name: /^Força ·/ })
+    fireEvent.contextMenu(card)
+    close(screen.getByRole('dialog'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(card).toHaveFocus()
+  })
+
+  it('REQ-168: Esc que fecha a ampliação não solta a carta fixada', () => {
+    const onPin = vi.fn()
+    renderTable({ onPin, pinnedId: first })
+    fireEvent.contextMenu(screen.getByRole('button', { name: /^Força ·/ }))
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    expect(onPin).not.toHaveBeenCalled()
+  })
+})

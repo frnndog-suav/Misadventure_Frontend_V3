@@ -241,3 +241,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 202 | T-158 | [Cliente e MSW da FEAT-36](202-t-158-cliente-msw-feat-36.md) | concluída |
 | 203 | T-159 | [Mesa de cartas](203-t-159-mesa-de-cartas.md) | concluída |
 | 204 | T-160 | [Visualizador](204-t-160-visualizador.md) | concluída |
+| 205 | T-161 | [Ampliar a carta](205-t-161-ampliar-carta.md) | concluída |

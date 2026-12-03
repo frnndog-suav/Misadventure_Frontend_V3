@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.63 · **Data:** 2026-12-02
+> **Versão da spec:** 1.64 · **Data:** 2026-12-03
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1250,6 +1250,7 @@ Alinha o REQ-20: a lista em botões dá lugar à mesa; filtros e consultas segue
 
 - **Dado** o botão direito do mouse numa carta da mesa (ou Shift+F10 / tecla de menu com ela focada), **então** o menu do navegador não abre e a arte da carta aparece ampliada sobre toda a área da mesa, do maior tamanho que cabe sem cortar, num diálogo de nome "Carta ampliada: {nome}"; sem arte ou com falha, o substituto da D-79.
 - **Dado** a carta ampliada, **quando** o autor aperta Esc, clica em qualquer lugar ou usa o botão direito de novo, **então** a ampliação fecha e o foco volta à carta.
+- Detalhes fixados na T-161: a ampliação cobre a mesa (fundo opaco) e recebe o foco; o Esc que a fecha não solta a carta fixada; o botão direito no fundo da mesa não faz nada (menu do navegador).
 
 #### REQ-169 — Filtros customizáveis
 
@@ -1675,7 +1676,7 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 - [x] **T-158 — Cliente e MSW da FEAT-36** (REQ-166, REQ-169). Depois do contrato `acordado`: a lista do editor passa a `EditorCard[]` e aceita os filtros novos; fixtures com cartas de todos os tipos, com e sem arte. Unitários de `src/api/`.
 - [x] **T-159 — Mesa de cartas** (REQ-166; D-81). Cartas renderizadas, grade inicial, arrasto, pan, zoom, teclado e preferências por coleção. Unitários e e2e em `editor`.
 - [x] **T-160 — Visualizador** (REQ-167). Coleção, carta sob o ponteiro, carta fixada, links de edição, duplo clique e Enter. Unitários e e2e em `editor`.
-- [ ] **T-161 — Ampliar a carta** (REQ-168). Unitários e e2e em `editor`.
+- [x] **T-161 — Ampliar a carta** (REQ-168). Unitários e e2e em `editor`.
 - [ ] **T-162 — Filtros customizáveis** (REQ-169). Painel, subtipo por tipo, contagem de ativos, "Limpar filtros". Unitários e e2e em `editor`.
 - [ ] **T-163 — Visual da mesa** (REQ-165 a REQ-169). Via `/visual`: superfícies, divisor, estados de hover/fixada/arrasto, painel de filtros e ampliação no estilo PSX, nas resoluções de PC; sem mudar textos nem comportamento. `/revisar-visual`.
 - [ ] **T-164 — Validar a FEAT-36 com API real** (REQ-166, REQ-169). `/retorno-backend` com MSW desligado: lista completa e cada filtro novo, sozinho e combinado com os de hoje.
@@ -1846,4 +1847,5 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 | 1.59 | 2026-12-02 | T-156 concluída: editor em abas (`?aba=`) e páginas de edição em `/lab/editor/colecoes/…` (REQ-164), com os detalhes fixados no próprio REQ (rota única para carta nova e salva, "Cancelar" volta à aba, avisos pelo estado da navegação). Testes do REQ-19 a REQ-26, REQ-31 a REQ-33, REQ-153 e REQ-156 a REQ-158 alinhados ao layout. Contrato sem mudança. |
 | 1.61 | 2026-12-02 | T-158 concluída: `useEditorCards` devolve `EditorCard[]` e envia os 8 filtros novos da FEAT-36 na ordem do contrato (`hasArt` como `true`/`false`, vazios não vão); `EditorCardSummary` sai do código. MSW: a lista da `fixture` traz `EditorCard[]` de todos os tipos fixos, com a `blade-of-dusk` na arte `<red>` (só na lista; `GET` da carta segue sem arte, para não mudar os cenários da FEAT-35), `zoneQuest` só quando criada no editor; `?rarity=mythic` responde o `400` de filtro desconhecido. Contrato sem mudança. |
 | 1.63 | 2026-12-02 | T-160 concluída: visualizador (REQ-167) com a coleção, a carta sob o ponteiro ou com foco, a carta fixada por clique (`aria-pressed`), "Editar coleção" e "Editar carta"; detalhes fixados no próprio REQ. Contrato sem mudança. |
+| 1.64 | 2026-12-03 | T-161 concluída: ampliar a carta (REQ-168) por botão direito, Shift+F10 ou tecla de menu; detalhes fixados no próprio REQ. Contrato sem mudança. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |

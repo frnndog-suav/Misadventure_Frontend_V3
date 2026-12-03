@@ -9,6 +9,8 @@ import {
 } from 'react'
 import type { EditorCard } from '../../api/editor'
 import { FullCard } from '../../ui/cards/FullCard'
+import defaultCardArt from '../../ui/cards/default-card-art.webp'
+import { RemoteImage } from '../../ui/RemoteImage'
 import { cardTypeLabels } from '../../ui/labels'
 import {
   cardSize,
@@ -65,6 +67,19 @@ export function CardTable({
   )
   const [columns, setColumns] = useState(fallbackColumns)
   const [top, setTop] = useState<string | null>(null)
+  /** Carta ampliada (REQ-168) e o elemento que recebe o foco de volta. */
+  const [enlarged, setEnlarged] = useState<{
+    card: EditorCard['card']
+    from: HTMLElement
+  } | null>(null)
+  const enlargedRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => enlargedRef.current?.focus(), [enlarged])
+
+  function closeEnlarged(): void {
+    enlarged?.from.focus()
+    setEnlarged(null)
+  }
 
   useLayoutEffect(() => {
     const width = viewport.current?.clientWidth ?? 0
@@ -183,7 +198,19 @@ export function CardTable({
     }))
   }
 
-  function onCardKeyDown(event: KeyboardEvent<HTMLElement>, id: string): void {
+  function onCardKeyDown(
+    event: KeyboardEvent<HTMLElement>,
+    card: EditorCard['card'],
+  ): void {
+    const id = card.id
+    if (
+      event.key === 'ContextMenu' ||
+      (event.key === 'F10' && event.shiftKey)
+    ) {
+      event.preventDefault()
+      setEnlarged({ card, from: event.currentTarget })
+      return
+    }
     if (event.key === 'Enter') {
       event.preventDefault()
       onOpen(id)
@@ -258,7 +285,11 @@ export function CardTable({
                   onPointerLeave={() => onPreview(null)}
                   onFocus={() => onPreview(card.id)}
                   onBlur={() => onPreview(null)}
-                  onKeyDown={(event) => onCardKeyDown(event, card.id)}
+                  onKeyDown={(event) => onCardKeyDown(event, card)}
+                  onContextMenu={(event) => {
+                    event.preventDefault()
+                    setEnlarged({ card, from: event.currentTarget })
+                  }}
                 >
                   {/* Miniatura: o conteúdo não recebe foco nem ponteiro. */}
                   <div
@@ -275,6 +306,32 @@ export function CardTable({
           })}
         </ul>
       </div>
+      {enlarged !== null && (
+        // Fora do viewport: Esc, clique e ponteiro aqui não chegam à mesa.
+        <div
+          ref={enlargedRef}
+          role="dialog"
+          tabIndex={-1}
+          aria-label={`Carta ampliada: ${'name' in enlarged.card ? enlarged.card.name : enlarged.card.title}`}
+          className="card-table__enlarged"
+          onClick={closeEnlarged}
+          onContextMenu={(event) => {
+            event.preventDefault()
+            closeEnlarged()
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== 'Escape') return
+            event.preventDefault()
+            closeEnlarged()
+          }}
+        >
+          {/* Arte recebida; `null` ou falha → arte padrão "?" (D-79). */}
+          <RemoteImage
+            src={enlarged.card.imageUrl}
+            fallback={<img src={defaultCardArt} alt="" />}
+          />
+        </div>
+      )}
       <div className="card-table__zoom">
         <button
           type="button"
