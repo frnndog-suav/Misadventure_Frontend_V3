@@ -20,7 +20,10 @@ import {
   it,
   vi,
 } from 'vitest'
-import { fixtureEditorListFixture } from '../../mocks/editorFixtures'
+import {
+  editorCollectionsFixture,
+  fixtureEditorListFixture,
+} from '../../mocks/editorFixtures'
 import { internalErrorFixture } from '../../mocks/fixtures'
 import { cardTypeLabels } from '../../ui/labels'
 import { handlers } from '../../mocks/handlers'
@@ -528,6 +531,12 @@ describe('REQ-20: cartas da coleção', () => {
   const cardsUrl = '*/lab/content/collections/:collectionId/cards'
   const cards = () => screen.getByRole('region', { name: 'Cartas' })
   const cardsStatus = () => within(cards()).getByRole('status')
+  /** Abre o painel "Filtros da coleção" (REQ-169). */
+  function filters(): HTMLElement {
+    const button = screen.getByRole('button', { name: /^Filtros/ })
+    if (button.getAttribute('aria-expanded') !== 'true') fireEvent.click(button)
+    return screen.getByRole('dialog', { name: 'Filtros da coleção' })
+  }
   const statusLabel = { draft: 'Rascunho', published: 'Publicada' } as const
 
   /** Guarda a query string de cada pedido da lista e responde a fixture. */
@@ -559,7 +568,7 @@ describe('REQ-20: cartas da coleção', () => {
     renderEditor()
     await chooseFixture()
     expect(cardsStatus()).toHaveTextContent('Carregando cartas…')
-    const typeGroup = within(cards()).getByRole('radiogroup', {
+    const typeGroup = within(filters()).getByRole('radiogroup', {
       name: 'Tipo de carta',
     })
     expect(
@@ -578,7 +587,7 @@ describe('REQ-20: cartas da coleção', () => {
       'Dimensão',
       'Montaria',
     ])
-    const statusGroup = within(cards()).getByRole('radiogroup', {
+    const statusGroup = within(filters()).getByRole('radiogroup', {
       name: 'Situação',
     })
     expect(
@@ -587,7 +596,7 @@ describe('REQ-20: cartas da coleção', () => {
         .map((r) => r.closest('label')?.textContent),
     ).toEqual(['Todas', 'Rascunho', 'Publicada'])
     expect(
-      within(cards()).getByRole('searchbox', { name: 'Buscar por nome' }),
+      within(filters()).getByRole('searchbox', { name: 'Buscar por nome' }),
     ).toBeInTheDocument()
 
     const list = await within(cards()).findByRole('list', { name: 'Cartas' })
@@ -609,14 +618,14 @@ describe('REQ-20: cartas da coleção', () => {
     renderEditor()
     await chooseFixture()
     await waitFor(() => expect(queries).toEqual(['']))
-    fireEvent.click(within(cards()).getByRole('radio', { name: 'Atributo' }))
+    fireEvent.click(within(filters()).getByRole('radio', { name: 'Atributo' }))
     await waitFor(() => expect(queries.at(-1)).toBe('?type=attribute'))
-    fireEvent.click(within(cards()).getByRole('radio', { name: 'Rascunho' }))
+    fireEvent.click(within(filters()).getByRole('radio', { name: 'Rascunho' }))
     await waitFor(() =>
       expect(queries.at(-1)).toBe('?type=attribute&status=draft'),
     )
     expect(
-      within(cards()).getByRole('radio', { name: 'Rascunho' }),
+      within(filters()).getByRole('radio', { name: 'Rascunho' }),
     ).toBeChecked()
     // a combinação sem filtros já está no cache; nenhum pedido novo é exigido
     expect(queries[0]).toBe('')
@@ -628,7 +637,7 @@ describe('REQ-20: cartas da coleção', () => {
     await chooseFixture()
     await waitFor(() => expect(queries).toEqual(['']))
     fireEvent.change(
-      within(cards()).getByRole('searchbox', { name: 'Buscar por nome' }),
+      within(filters()).getByRole('searchbox', { name: 'Buscar por nome' }),
       { target: { value: 'bru' } },
     )
     expect(queries).toEqual([''])
@@ -640,7 +649,7 @@ describe('REQ-20: cartas da coleção', () => {
     renderEditor()
     await chooseFixture()
     await waitFor(() => expect(queries).toEqual(['']))
-    const search = within(cards()).getByRole('searchbox', {
+    const search = within(filters()).getByRole('searchbox', {
       name: 'Buscar por nome',
     })
     fireEvent.change(search, { target: { value: 'for' } })
@@ -851,5 +860,180 @@ describe('REQ-164: abas e páginas de edição', () => {
     expect(
       within(screen.getByRole('region', { name: 'Carta' })).getByRole('status'),
     ).toHaveTextContent('Cópia criada.')
+  })
+})
+
+describe('REQ-169: filtros customizáveis', () => {
+  const cardsUrl = '*/lab/content/collections/:collectionId/cards'
+  const filtersButton = () =>
+    within(screen.getByRole('toolbar', { name: 'Ações da coleção' })).getByRole(
+      'button',
+      { name: /^Filtros/ },
+    )
+  const panel = () => screen.getByRole('dialog', { name: 'Filtros da coleção' })
+
+  function recordQueries(): string[] {
+    const queries: string[] = []
+    server.use(
+      http.get(cardsUrl, ({ request }) => {
+        queries.push(new URL(request.url).search)
+        return HttpResponse.json(fixtureEditorListFixture)
+      }),
+    )
+    return queries
+  }
+
+  async function openPanel(): Promise<HTMLElement> {
+    renderEditor()
+    await chooseFixture()
+    fireEvent.click(filtersButton())
+    return panel()
+  }
+
+  it('REQ-169: o painel tem os filtros na ordem e "Limpar filtros"', async () => {
+    const p = await openPanel()
+    expect(filtersButton()).toHaveAttribute('aria-expanded', 'true')
+    expect(
+      within(p).getByRole('radiogroup', { name: 'Tipo de carta' }),
+    ).toBeInTheDocument()
+    expect(
+      within(p).getByRole('radiogroup', { name: 'Situação' }),
+    ).toBeInTheDocument()
+    expect(
+      within(p).getByRole('searchbox', { name: 'Buscar por nome' }),
+    ).toBeInTheDocument()
+    const rarity = within(p).getByRole('combobox', { name: 'Raridade' })
+    expect(
+      within(rarity)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Todas', 'Comum', 'Incomum', 'Rara', 'Épica', 'Lendária'])
+    expect(
+      within(p).getByRole('checkbox', { name: 'Só cartas sem arte' }),
+    ).not.toBeChecked()
+    const classes = within(p).getByRole('combobox', {
+      name: 'Restrição de classe',
+    })
+    expect(within(classes).getAllByRole('option')).toHaveLength(13)
+    expect(within(classes).getAllByRole('option')[1]).toHaveTextContent(
+      'Guerreiro',
+    )
+    expect(
+      within(p).getByRole('button', { name: 'Limpar filtros' }),
+    ).toBeInTheDocument()
+  })
+
+  it('REQ-169: Esc e clique fora fecham o painel e o foco volta ao botão', async () => {
+    const p = await openPanel()
+    fireEvent.keyDown(within(p).getByRole('radio', { name: 'Zona' }), {
+      key: 'Escape',
+    })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(filtersButton()).toHaveFocus()
+    fireEvent.click(filtersButton())
+    expect(panel()).toBeInTheDocument()
+    fireEvent.pointerDown(document.body)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(filtersButton()).toHaveFocus()
+  })
+
+  it('REQ-169: o subtipo só aparece com o tipo que o tem, e trocar o tipo o limpa', async () => {
+    const queries = recordQueries()
+    const p = await openPanel()
+    const sub = [
+      'Tipo de zona',
+      'Slot',
+      'Categoria',
+      'Tipo de inimigo',
+      'Categoria de inimigo',
+    ]
+    const shown = () =>
+      sub.filter((name) => within(p).queryByRole('combobox', { name }))
+    expect(shown()).toEqual([])
+    fireEvent.click(within(p).getByRole('radio', { name: 'Atributo' }))
+    expect(shown()).toEqual([])
+    fireEvent.click(within(p).getByRole('radio', { name: 'Zona' }))
+    expect(shown()).toEqual(['Tipo de zona'])
+    fireEvent.click(within(p).getByRole('radio', { name: 'Equipamento' }))
+    expect(shown()).toEqual(['Slot'])
+    fireEvent.change(within(p).getByRole('combobox', { name: 'Slot' }), {
+      target: { value: 'weapon' },
+    })
+    await waitFor(() =>
+      expect(queries.at(-1)).toBe('?type=equipment&slot=weapon'),
+    )
+    fireEvent.click(within(p).getByRole('radio', { name: 'Item' }))
+    expect(shown()).toEqual(['Categoria'])
+    await waitFor(() => expect(queries.at(-1)).toBe('?type=item'))
+    fireEvent.click(within(p).getByRole('radio', { name: 'Evento de combate' }))
+    expect(shown()).toEqual(['Tipo de inimigo', 'Categoria de inimigo'])
+  })
+
+  it('REQ-169: cada filtro novo consulta o backend; o botão conta os ativos', async () => {
+    const queries = recordQueries()
+    const p = await openPanel()
+    fireEvent.change(within(p).getByRole('combobox', { name: 'Raridade' }), {
+      target: { value: 'rare' },
+    })
+    await waitFor(() => expect(queries.at(-1)).toBe('?rarity=rare'))
+    fireEvent.click(
+      within(p).getByRole('checkbox', { name: 'Só cartas sem arte' }),
+    )
+    await waitFor(() =>
+      expect(queries.at(-1)).toBe('?rarity=rare&hasArt=false'),
+    )
+    fireEvent.change(
+      within(p).getByRole('combobox', { name: 'Restrição de classe' }),
+      { target: { value: 'mage' } },
+    )
+    await waitFor(() =>
+      expect(queries.at(-1)).toBe(
+        '?rarity=rare&hasArt=false&classRestriction=mage',
+      ),
+    )
+    expect(filtersButton()).toHaveTextContent('Filtros (3)')
+    expect(filtersButton()).toHaveAccessibleName('Filtros, 3 ativos')
+  })
+
+  it('REQ-169: "Limpar filtros" volta ao padrão e consulta sem filtros', async () => {
+    const queries = recordQueries()
+    const p = await openPanel()
+    fireEvent.click(within(p).getByRole('radio', { name: 'Rascunho' }))
+    fireEvent.change(
+      within(p).getByRole('searchbox', { name: 'Buscar por nome' }),
+      { target: { value: 'for' } },
+    )
+    fireEvent.submit(
+      within(p).getByRole('searchbox', { name: 'Buscar por nome' }),
+    )
+    await waitFor(() => expect(queries.at(-1)).toBe('?status=draft&q=for'))
+    expect(filtersButton()).toHaveAccessibleName('Filtros, 2 ativos')
+    fireEvent.click(within(p).getByRole('button', { name: 'Limpar filtros' }))
+    expect(filtersButton()).toHaveAccessibleName('Filtros')
+    expect(
+      within(p).getByRole('searchbox', { name: 'Buscar por nome' }),
+    ).toHaveValue('')
+    expect(within(p).getByRole('radio', { name: 'Todas' })).toBeChecked()
+  })
+
+  it('REQ-169: trocar de coleção volta os filtros ao padrão', async () => {
+    server.use(
+      http.get(collectionsUrl, () =>
+        HttpResponse.json([
+          ...editorCollectionsFixture,
+          {
+            ...editorCollectionsFixture[0],
+            id: 'bosque',
+            name: 'Bosque Sombrio',
+          },
+        ]),
+      ),
+    )
+    const p = await openPanel()
+    fireEvent.click(within(p).getByRole('radio', { name: 'Atributo' }))
+    expect(filtersButton()).toHaveAccessibleName('Filtros, 1 ativos')
+    fireEvent.keyDown(p, { key: 'Escape' })
+    await chooseCollection(/Bosque Sombrio/)
+    expect(filtersButton()).toHaveAccessibleName('Filtros')
   })
 })

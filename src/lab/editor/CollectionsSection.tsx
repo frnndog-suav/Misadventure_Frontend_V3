@@ -8,7 +8,9 @@ import {
   type EditorCard,
 } from '../../api/editor'
 import { Tooltip } from '../../ui/overlays/Tooltip'
+import { CardFiltersButton } from './CardFilters'
 import { CardsSection } from './CardsSection'
+import { useCardFilters } from './useCardFilters'
 import { CardViewer } from './CardViewer'
 import { CollectionPicker } from './CollectionPicker'
 import { EditorSplit } from './EditorSplit'
@@ -31,6 +33,7 @@ export function CollectionsSection() {
   const collections = useEditorCollections()
   const selected = useEditorCollection(selectedId)
   const importCollection = useImportCollection()
+  const cardFilters = useCardFilters()
 
   const [pinned, setPinned] = useState<EditorCard | null>(null)
   const [preview, setPreview] = useState<EditorCard | null>(null)
@@ -47,6 +50,7 @@ export function CollectionsSection() {
     setProblems([])
     setPinned(null)
     setPreview(null)
+    cardFilters.clear()
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev)
@@ -119,10 +123,10 @@ export function CollectionsSection() {
           selectedId={selectedId}
           onChoose={choose}
         />
-        {/* O painel "Filtros da coleção" chega na T-162 (REQ-169). */}
-        <button type="button" disabled={selectedId === null}>
-          Filtros
-        </button>
+        <CardFiltersButton
+          disabled={selectedId === null}
+          filters={cardFilters}
+        />
         <label>
           Importar coleção
           <input
@@ -191,6 +195,7 @@ export function CollectionsSection() {
               <CardsSection
                 key={selectedId}
                 collectionId={selectedId}
+                filters={cardFilters.state.filters}
                 notice={notice?.area === 'cards' ? notice.text : ''}
                 pinnedId={pinned?.card.id ?? null}
                 onPin={setPinned}

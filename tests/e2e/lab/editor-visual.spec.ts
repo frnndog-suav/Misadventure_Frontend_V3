@@ -97,22 +97,6 @@ for (const viewport of viewports) {
       expect(save.x).toBeGreaterThanOrEqual(classes.x + classes.width)
     })
 
-    test('REQ-153: filtros numa barra acima da lista de cartas', async ({
-      page,
-    }) => {
-      await openEditor(page)
-      const list = await box(page, page.getByRole('list', { name: 'Cartas' }))
-      for (const name of ['Tipo de carta', 'Situação']) {
-        const group = await box(page, page.getByRole('radiogroup', { name }))
-        expect(group.y + group.height).toBeLessThanOrEqual(list.y)
-      }
-      const search = await box(
-        page,
-        page.getByRole('searchbox', { name: 'Buscar por nome' }),
-      )
-      expect(search.y + search.height).toBeLessThanOrEqual(list.y)
-    })
-
     test('REQ-153: "Excluir coleção" fica separado e em cor de perigo', async ({
       page,
     }) => {

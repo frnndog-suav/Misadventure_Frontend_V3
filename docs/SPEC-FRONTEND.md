@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.64 · **Data:** 2026-12-03
+> **Versão da spec:** 1.65 · **Data:** 2026-12-03
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1224,7 +1224,7 @@ Alinha o REQ-18 a REQ-26, REQ-31 a REQ-33 e REQ-156 a REQ-158: os textos, campos
 - **Dado** a importação com problemas, **então** a lista "Problemas" (REQ-26) aparece logo abaixo da barra.
 - **Dado** a área abaixo da barra, **então** ela ocupa o resto da altura da janela e tem duas regiões lado a lado: "Mesa de cartas" (esquerda) e "Visualizador" (direita), separadas por um divisor (`separator`, nome "Largura do visualizador", vertical, com `aria-valuenow`, `aria-valuemin` e `aria-valuemax` em px).
 - **Dado** o divisor, **quando** o autor o arrasta, ou com foco aperta setas esquerda/direita (16 px por toque) ou Home/End (máximo/mínimo), **então** o visualizador muda de largura entre 280 px e 560 px (começa com 360 px) e a mesa fica com o resto. A largura escolhida fica guardada neste navegador e volta ao reabrir o editor.
-- Detalhes fixados na T-157: o campo "Coleção" mostra o nome da coleção escolhida quando não se está digitando; clicar nele abre a lista inteira; sem nenhuma coleção no backend, a lista aberta diz "Nenhuma coleção ainda." e a mesa também. A área de status das coleções fica entre a barra (com "Problemas") e a divisão. Até a T-162, "Filtros" só segue a regra de habilitado (o painel chega com o REQ-169) e os filtros do REQ-20 continuam acima da lista, na mesa; até a T-160, o visualizador mostra o painel de contagens com o link "Editar coleção".
+- Detalhes fixados na T-157: o campo "Coleção" mostra o nome da coleção escolhida quando não se está digitando; clicar nele abre a lista inteira; sem nenhuma coleção no backend, a lista aberta diz "Nenhuma coleção ainda." e a mesa também. A área de status das coleções fica entre a barra (com "Problemas") e a divisão. Os filtros do REQ-20 saíram de cima da mesa para o painel do REQ-169 (T-162); até a T-160, o visualizador mostra o painel de contagens com o link "Editar coleção".
 
 #### REQ-166 — Mesa de cartas
 
@@ -1259,6 +1259,7 @@ Alinha o REQ-20 (filtros) e depende da FEAT-36 no contrato para os campos novos.
 - **Dado** "Subtipo", **então** ele só aparece com um tipo escolhido que tenha subtipo: Zona ("Tipo de zona"), Equipamento ("Slot"), Item ("Categoria") e Evento de combate ("Tipo de inimigo" e "Categoria de inimigo"), com os rótulos do glossário. Trocar o tipo limpa o subtipo.
 - **Dado** filtros diferentes do padrão, **então** o botão mostra "Filtros ({n})", com n = quantos estão ativos, e o nome acessível "Filtros, {n} ativos".
 - **Dado** qualquer mudança de filtro (a busca como no REQ-20), **então** o app consulta o backend, que filtra (D-39); o frontend não filtra a lista. Os filtros valem até trocar de coleção ou recarregar a página.
+- Detalhes fixados na T-162: "Tipo de carta" e "Situação" continuam em rádios; "Raridade", "Restrição de classe" e os subtipos são listas de escolha (`select`) com "Todas"/"Todos" como padrão. "Só cartas sem arte" marcada envia `hasArt=false`; desmarcada, não envia. Cada valor enviado conta como um filtro ativo (a busca conta depois de aplicada; Evento de combate pode somar dois subtipos). Ao abrir, o foco vai ao primeiro controle do painel; o botão tem `aria-expanded`. "Limpar filtros" também limpa a busca e mantém o painel aberto.
 
 ## Decisões
 
@@ -1677,7 +1678,7 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 - [x] **T-159 — Mesa de cartas** (REQ-166; D-81). Cartas renderizadas, grade inicial, arrasto, pan, zoom, teclado e preferências por coleção. Unitários e e2e em `editor`.
 - [x] **T-160 — Visualizador** (REQ-167). Coleção, carta sob o ponteiro, carta fixada, links de edição, duplo clique e Enter. Unitários e e2e em `editor`.
 - [x] **T-161 — Ampliar a carta** (REQ-168). Unitários e e2e em `editor`.
-- [ ] **T-162 — Filtros customizáveis** (REQ-169). Painel, subtipo por tipo, contagem de ativos, "Limpar filtros". Unitários e e2e em `editor`.
+- [x] **T-162 — Filtros customizáveis** (REQ-169). Painel, subtipo por tipo, contagem de ativos, "Limpar filtros". Unitários e e2e em `editor`.
 - [ ] **T-163 — Visual da mesa** (REQ-165 a REQ-169). Via `/visual`: superfícies, divisor, estados de hover/fixada/arrasto, painel de filtros e ampliação no estilo PSX, nas resoluções de PC; sem mudar textos nem comportamento. `/revisar-visual`.
 - [ ] **T-164 — Validar a FEAT-36 com API real** (REQ-166, REQ-169). `/retorno-backend` com MSW desligado: lista completa e cada filtro novo, sozinho e combinado com os de hoje.
 
@@ -1848,4 +1849,5 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 | 1.61 | 2026-12-02 | T-158 concluída: `useEditorCards` devolve `EditorCard[]` e envia os 8 filtros novos da FEAT-36 na ordem do contrato (`hasArt` como `true`/`false`, vazios não vão); `EditorCardSummary` sai do código. MSW: a lista da `fixture` traz `EditorCard[]` de todos os tipos fixos, com a `blade-of-dusk` na arte `<red>` (só na lista; `GET` da carta segue sem arte, para não mudar os cenários da FEAT-35), `zoneQuest` só quando criada no editor; `?rarity=mythic` responde o `400` de filtro desconhecido. Contrato sem mudança. |
 | 1.63 | 2026-12-02 | T-160 concluída: visualizador (REQ-167) com a coleção, a carta sob o ponteiro ou com foco, a carta fixada por clique (`aria-pressed`), "Editar coleção" e "Editar carta"; detalhes fixados no próprio REQ. Contrato sem mudança. |
 | 1.64 | 2026-12-03 | T-161 concluída: ampliar a carta (REQ-168) por botão direito, Shift+F10 ou tecla de menu; detalhes fixados no próprio REQ. Contrato sem mudança. |
+| 1.65 | 2026-12-03 | T-162 concluída: filtros customizáveis (REQ-169) num painel não modal ancorado em "Filtros", com subtipo por tipo, contagem de ativos e "Limpar filtros"; os filtros do REQ-20 saíram de cima da mesa (testes do REQ-20 e e2e alinhados; o e2e visual do REQ-153 sobre a barra de filtros saiu). Detalhes fixados no próprio REQ. Contrato sem mudança. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |

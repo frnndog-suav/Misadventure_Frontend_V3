@@ -242,3 +242,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 203 | T-159 | [Mesa de cartas](203-t-159-mesa-de-cartas.md) | concluída |
 | 204 | T-160 | [Visualizador](204-t-160-visualizador.md) | concluída |
 | 205 | T-161 | [Ampliar a carta](205-t-161-ampliar-carta.md) | concluída |
+| 206 | T-162 | [Filtros customizáveis](206-t-162-filtros-customizaveis.md) | concluída |

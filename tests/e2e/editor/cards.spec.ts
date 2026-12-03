@@ -14,12 +14,18 @@ test('REQ-20: lista, filtra, busca e escolhe cartas (MSW)', async ({
   })
   await expect(forca).toBeVisible()
 
-  await cards.getByRole('radio', { name: 'Atributo' }).check()
-  await cards.getByRole('radio', { name: 'Publicada' }).check()
-  await cards.getByRole('searchbox', { name: 'Buscar por nome' }).fill('for')
-  await cards.getByRole('searchbox', { name: 'Buscar por nome' }).press('Enter')
+  await page.getByRole('button', { name: 'Filtros' }).click()
+  const filters = page.getByRole('dialog', { name: 'Filtros da coleção' })
+  await filters.getByRole('radio', { name: 'Atributo' }).check()
+  await filters.getByRole('radio', { name: 'Publicada' }).check()
+  await filters.getByRole('searchbox', { name: 'Buscar por nome' }).fill('for')
+  await filters
+    .getByRole('searchbox', { name: 'Buscar por nome' })
+    .press('Enter')
   await expect(forca).toBeVisible()
 
+  await page.keyboard.press('Escape')
+  await expect(filters).toBeHidden()
   // REQ-164 e REQ-166: duplo clique abre a carta na própria página
   await forca.dblclick()
   await expect(page).toHaveURL(

@@ -506,3 +506,19 @@
   display: flex;
   gap: var(--space-1);
 }
+
+/* Painel "Filtros da coleção" ancorado no botão (REQ-169; visual na T-163). */
+.editor-filters {
+  position: relative;
+}
+
+.editor-filters-panel {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  z-index: 10;
+  inline-size: min(40rem, 90vw);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
