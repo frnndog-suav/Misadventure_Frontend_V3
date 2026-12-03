@@ -1680,7 +1680,7 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 - [x] **T-161 — Ampliar a carta** (REQ-168). Unitários e e2e em `editor`.
 - [x] **T-162 — Filtros customizáveis** (REQ-169). Painel, subtipo por tipo, contagem de ativos, "Limpar filtros". Unitários e e2e em `editor`.
 - [x] **T-163 — Visual da mesa** (REQ-165 a REQ-169). Via `/visual`: superfícies, divisor, estados de hover/fixada/arrasto, painel de filtros e ampliação no estilo PSX, nas resoluções de PC; sem mudar textos nem comportamento. `/revisar-visual`.
-- [ ] **T-164 — Validar a FEAT-36 com API real** (REQ-166, REQ-169). `/retorno-backend` com MSW desligado: lista completa e cada filtro novo, sozinho e combinado com os de hoje.
+- [x] **T-164 — Validar a FEAT-36 com API real** (REQ-166, REQ-169). `/retorno-backend` com MSW desligado: lista completa e cada filtro novo, sozinho e combinado com os de hoje.
 
 ## 8. Histórico
 
