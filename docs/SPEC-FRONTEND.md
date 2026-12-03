@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.69 · **Data:** 2026-12-03
+> **Versão da spec:** 1.70 · **Data:** 2026-12-03
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1777,8 +1777,8 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 - [ ] **T-173 — Formulário de carta, imagem ampliada e upload** (REQ-177). Implementar o painel, upload, ajuda de Criatura e guarda de troca usando o contrato vigente. A busca completa segue T-177.
 - [ ] **T-174 — Modais de efeitos e habilidades** (REQ-178). Cobrir edição, cancelamento, ordem, arquivo válido e arquivo recusado sem alteração dos itens.
 - [ ] **T-175 — Hub e revisão das abas do laboratório** (REQ-179). Conferir coberturas e consumidores antes das remoções. Usar dados disponíveis no contrato vigente para os indicadores. Se faltar algum agregado, registrar a lacuna para a T-176. Cobrir navegação, foco, dados e build de release.
-- [ ] **T-176 — Acordar contrato da FEAT-37** (REQ-177, REQ-180). Definir apelidos, descoberta dos nomes vinculados, formatos de lote, limite, validação sem escrita, erros por item, gravação parcial e revalidação. Preparar o Aviso de backend. T-171 a T-175 podem avançar com os contratos atuais.
-- [ ] **T-177 — Busca completa de arte e importação em lote** (REQ-177, REQ-180). Após acordo, implementar cliente, MSW e interface, com casos de arquivo inválido, conflitos mistos de cartas e coleções e mudança entre validação e gravação.
+- [x] **T-176 — Acordar contrato da FEAT-37** (REQ-177, REQ-180). Acordado no CONTRATO v1.51, incluindo os três cenários adicionais da v1.50. T-171 a T-175 podem avançar com os contratos atuais.
+- [ ] **T-177 — Busca completa de arte e importação em lote** (REQ-177, REQ-180). Liberada pelo CONTRATO v1.51. Implementar cliente, MSW e interface, com casos de arquivo inválido, conflitos mistos de cartas e coleções e mudança entre validação e gravação. A conferência com API real fica na T-178 após a entrega do backend.
 - [ ] **T-178 — Completar o guia de geração e validar a FEAT-37** (REQ-181, REQ-175 a REQ-180). Documentar os formatos acordados e testar exemplos importáveis. Com MSW desligado, conferir apelidos, busca por vínculos, upload e lotes mistos no backend real. Registrar o resultado antes de declarar a FEAT validada.
 
 ## 8. Histórico
@@ -1953,4 +1953,5 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 | 1.67 | 2026-12-03 | Mesa compacta e ações rápidas (decisão do autor): cabeçalho e barra compacta (REQ-170), ajudas em popover (REQ-171), organizar a mesa (REQ-172), menu de ações rápidas e ampliar no visualizador (REQ-173, altera REQ-167 e REQ-168); D-82; T-165 a T-169. Contrato sem mudança. |
 | 1.68 | 2026-12-03 | Primeira etapa da revisão do laboratório aprovada após a T-169. Cabeçalho compartilhado, edição compacta de coleção e ajudas das ações (REQ-174, T-170). |
 | 1.69 | 2026-12-03 | Revisão do laboratório e do editor (FEAT-37), REQ-175 a REQ-181 e T-171 a T-178. Retomada após T-170. Contrato novo a acordar para apelidos, busca por vínculos e importação em lote. |
+| 1.70 | 2026-12-03 | T-176 concluída com CONTRATO v1.51 e ROADMAP v1.43. T-177 liberada com MSW. Validação da T-178 com API real aguarda a entrega do backend. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |
