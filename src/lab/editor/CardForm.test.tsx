@@ -82,6 +82,8 @@ const form = () => screen.getByRole('region', { name: 'Carta' })
 const formStatus = () => within(form()).getByRole('status')
 const preview = () => screen.getByRole('region', { name: 'Pré-visualização' })
 const field = (label: string) => within(form()).getByLabelText(label)
+const publishButton = () =>
+  within(form()).getByRole('button', { name: 'Publicar' })
 const rulesGroup = (name: string) => within(form()).getByRole('group', { name })
 const saveButton = () =>
   within(form()).getByRole('button', { name: 'Salvar rascunho' })
@@ -360,6 +362,7 @@ describe('REQ-21: salvar', () => {
           flavorText: null,
           rarity: 'common',
           attributeKind: 'basic',
+          attributeArt: 'standard',
           attributes: ['strength'],
           effects: [],
           priceMultiplier: 1,
@@ -507,7 +510,7 @@ describe('REQ-21: salvar', () => {
 })
 
 describe('REQ-22: pré-visualização', () => {
-  it('REQ-182: atualiza a face de atributo conforme o vínculo de arte na prévia', async () => {
+  it('REQ-182 e REQ-183: atualiza a face ao escolher arte exclusiva na prévia', async () => {
     const art = () => field('Arte')
     renderEditor()
     await openCard('Força · Atributo · Publicada')
@@ -517,6 +520,11 @@ describe('REQ-22: pré-visualização', () => {
       'src',
       expect.stringContaining('strength.webp'),
     )
+    expect(
+      screen.queryByLabelText('Arte', { exact: true }),
+    ).not.toBeInTheDocument()
+    type('Classificação da arte', 'exclusive')
+    expect(face().querySelector('.game-card-art--pending')).toBeInTheDocument()
     await waitFor(() =>
       expect(within(art()).getAllByRole('option')).toHaveLength(3),
     )
@@ -528,6 +536,99 @@ describe('REQ-22: pré-visualização', () => {
     fireEvent.error(face().querySelector('img')!)
     expect(face().querySelector('.game-card-art--pending')).toBeInTheDocument()
     expect(face()).toHaveTextContent(/^Atributo Básico$/)
+    type('Classificação da arte', 'standard')
+    expect(face().querySelector('.attribute-card-icon')).toBeInTheDocument()
+    type('Classificação da arte', 'exclusive')
+    expect(art()).toHaveValue('')
+  })
+
+  it('REQ-182 e REQ-183: cria e edita uma exclusiva e mostra a recusa da API sem arte', async () => {
+    const id = 'fixture.forca-exclusiva'
+    const validation =
+      'Vincule uma imagem para publicar esta carta de atributo exclusiva.'
+    const response = async (request: Request, status: number) => {
+      const { slug, ...input } = await request.json()
+      expect(slug).toBe('forca-exclusiva')
+      expect(input).toMatchObject({
+        attributeArt: 'exclusive',
+        attributeKind: 'basic',
+        attributes: ['strength'],
+        artAssetId: status === 201 ? redAssetFixture.id : null,
+      })
+      return HttpResponse.json(
+        {
+          status: 'draft',
+          card: {
+            ...input,
+            id,
+            collectionId: 'fixture',
+            imageUrl: input.artAssetId ? redAssetFixture.url : null,
+          },
+        },
+        { status },
+      )
+    }
+    server.use(
+      http.post('*/lab/content/collections/fixture/cards', ({ request }) =>
+        response(request, 201),
+      ),
+      http.put(`*/lab/content/cards/${id}`, ({ request }) =>
+        response(request, 200),
+      ),
+      http.post(`*/lab/content/cards/${id}/publish`, () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'CONTENT_INVALID',
+              message: 'Conteúdo inválido.',
+              details: {
+                fields: [{ path: 'artAssetId', message: validation }],
+              },
+            },
+          },
+          { status: 400 },
+        ),
+      ),
+    )
+
+    renderEditor()
+    await newCard('Atributo')
+    fillForca('forca-exclusiva')
+    expect(
+      within(
+        within(form()).getByRole('group', { name: 'Atributos' }),
+      ).getByRole('button', { name: 'Adicionar' }),
+    ).toBeDisabled()
+    type('Classificação da arte', 'exclusive')
+    await waitFor(() =>
+      expect(within(field('Arte')).getAllByRole('option')).toHaveLength(3),
+    )
+    type('Arte', redAssetFixture.id)
+    fireEvent.click(saveButton())
+    await waitFor(() =>
+      expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
+    )
+    expect(field('Classificação da arte')).toHaveValue('exclusive')
+    expect(
+      within(preview())
+        .getByRole('article', { name: 'Atributo Básico' })
+        .querySelector('img'),
+    ).toHaveAttribute('src', redAssetFixture.url)
+
+    type('Arte', '')
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(publishButton()).toBeEnabled())
+    expect(field('Classificação da arte')).toHaveValue('exclusive')
+    expect(
+      within(preview())
+        .getByRole('article', { name: 'Atributo Básico' })
+        .querySelector('.game-card-art--pending'),
+    ).toBeInTheDocument()
+    fireEvent.click(publishButton())
+    fireEvent.click(dialogButton('Publicar'))
+    expect(await within(form()).findByText(validation)).toBeInTheDocument()
+    expect(field('Arte')).toHaveAccessibleDescription(validation)
+    expect(within(form()).getByText('Situação: Rascunho')).toBeInTheDocument()
   })
 
   it('REQ-22: valores incompletos mostram o aviso', async () => {
@@ -1275,8 +1376,6 @@ describe('REQ-21: evento de combate', () => {
 })
 
 describe('REQ-23: publicar, duplicar e excluir', () => {
-  const publishButton = () =>
-    within(form()).getByRole('button', { name: 'Publicar' })
   const duplicateButton = () =>
     within(form()).getByRole('button', { name: 'Duplicar' })
   const deleteButton = () =>
@@ -2948,9 +3047,11 @@ describe('REQ-83: montaria no editor', () => {
 describe('REQ-157: arte no formulário de carta', () => {
   const art = () => field('Arte')
 
-  it('REQ-157: carta nova começa em "Sem arte", com uma opção por imagem; a pré-visualização diz "Sem arte"', async () => {
+  it('REQ-157 e REQ-182: básica exclusiva começa em "Sem arte", com uma opção por imagem', async () => {
     renderEditor()
     await newCard('Atributo')
+    fillForca('forca')
+    type('Classificação da arte', 'exclusive')
     await waitFor(() =>
       expect(within(art()).getAllByRole('option')).toHaveLength(3),
     )
@@ -2964,8 +3065,9 @@ describe('REQ-157: arte no formulário de carta', () => {
       'Lâmina do Crepúsculo | ID ' + redAssetFixture.id,
       blueAssetFixture.id,
     ])
-    fillForca('forca')
-    expect(preview().querySelector('.attribute-card-icon')).toBeInTheDocument()
+    expect(
+      preview().querySelector('.game-card-art--pending'),
+    ).toBeInTheDocument()
   })
 
   it('REQ-157 e REQ-177: a arte escolhida aparece ampliada, na prévia e no pedido como artAssetId', async () => {
@@ -3074,6 +3176,7 @@ describe('REQ-177: edição de carta', () => {
     renderEditor()
     await newCard('Atributo')
     type('Identificador', 'pendente')
+    type('Tipo', 'synergy')
     const upload = () =>
       fireEvent.change(field('Enviar imagem'), {
         target: {
@@ -3112,6 +3215,7 @@ it('REQ-177: encontra a mesma arte por qualquer vínculo, apelido, ID ou URL', a
   )
   renderEditor()
   await newCard('Atributo')
+  type('Tipo', 'enhanced')
   const search = screen.getByRole('searchbox', { name: 'Buscar arte' })
   for (const query of [
     'LAMINA',

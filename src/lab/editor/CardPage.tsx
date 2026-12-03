@@ -49,6 +49,7 @@ function SavedCardForm({ cardId, ...props }: FormProps & { cardId: string }) {
         cardId: data.card.id,
         status: data.status,
         values: formFromCard(data.card),
+        imageUrl: data.card.imageUrl,
       }}
     />
   )
@@ -77,6 +78,7 @@ function OpenedForm({ opened, ...props }: FormProps & { opened: Opened }) {
             cardId: opened.copy.card.id,
             status: opened.copy.status,
             values: formFromCard(opened.copy.card),
+            imageUrl: opened.copy.card.imageUrl,
             message: 'Cópia criada.',
           }}
         />

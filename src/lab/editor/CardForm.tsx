@@ -233,6 +233,7 @@ export function ListField<T>({
   newItem,
   renderItem,
   errors,
+  maxItems,
 }: {
   label: string
   path: string
@@ -241,6 +242,7 @@ export function ListField<T>({
   newItem: () => T
   renderItem: (item: T, index: number, set: (item: T) => void) => ReactNode
   errors: Errors
+  maxItems?: number
 }) {
   function move(from: number, to: number): void {
     const next = [...items]
@@ -283,7 +285,11 @@ export function ListField<T>({
           ))}
         </ol>
       )}
-      <button type="button" onClick={() => onChange([...items, newItem()])}>
+      <button
+        type="button"
+        disabled={maxItems !== undefined && items.length >= maxItems}
+        onClick={() => onChange([...items, newItem()])}
+      >
         Adicionar
       </button>
     </fieldset>
@@ -827,18 +833,11 @@ function AttributeFields({
         onChange={(rarity) => set({ ...values, rarity })}
         errors={errors}
       />
-      <SelectField
-        label="Tipo"
-        path="attributeKind"
-        value={values.attributeKind}
-        options={attributeKindOptions}
-        onChange={(attributeKind) => set({ ...values, attributeKind })}
-        errors={errors}
-      />
       <ListField
         label="Atributos"
         path="attributes"
         items={values.attributes}
+        maxItems={values.attributeKind === 'basic' ? 1 : undefined}
         onChange={(attributes) => set({ ...values, attributes })}
         newItem={(): Attribute | '' => ''}
         errors={errors}
@@ -2368,6 +2367,7 @@ export interface OpenedCard {
   cardId: string | null
   status: ContentStatus
   values: CardFormValues
+  imageUrl?: string | null
   /** Texto inicial da área de status (ex.: "Cópia criada.", REQ-23). */
   message?: string
 }
@@ -2406,6 +2406,7 @@ export function CardForm({
   const [cardId, setCardId] = useState(opened.cardId)
   const [status, setStatus] = useState(opened.status)
   const [initial, setInitial] = useState(opened.values)
+  const [savedImageUrl, setSavedImageUrl] = useState(opened.imageUrl ?? null)
   const [values, setValues] = useState(opened.values)
   const [message, setMessage] = useState(opened.message ?? '')
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>([])
@@ -2435,13 +2436,19 @@ export function CardForm({
   const linkedLibrary = useEditorLinkedAssets()
   const legacyLibrary = useEditorAssets(linkedLibrary.isError)
   const library = linkedLibrary.data ?? legacyLibrary.data ?? []
+  const usesLinkedArt =
+    values.type !== 'attribute' ||
+    (values.attributeKind !== '' &&
+      (values.attributeKind !== 'basic' || values.attributeArt === 'exclusive'))
   const [artSearch, setArtSearch] = useState('')
   const needle = normalizeArtSearch(artSearch.trim())
   const assets =
     uploadedArt !== null && !library.some(({ id }) => id === uploadedArt.id)
       ? [...library, uploadedArt]
       : library
-  const art = assets.find((asset) => asset.id === values.artAssetId)
+  const art = usesLinkedArt
+    ? assets.find((asset) => asset.id === values.artAssetId)
+    : undefined
   const linkedNames = new Map(
     linkedLibrary.data?.map(({ id, linkedCards }) => [
       id,
@@ -2461,18 +2468,25 @@ export function CardForm({
   })
 
   const input = toInput(values)
+  const previewImageUrl =
+    values.type === 'attribute' &&
+    usesLinkedArt &&
+    values.artAssetId === initial.artAssetId
+      ? savedImageUrl
+      : (art?.url ?? null)
   // a pré-visualização mostra a imagem escolhida pela `url` dela (REQ-157)
   const previewCard =
     input === null
       ? undefined
       : cardSchema.safeParse({
           ...(inputToCard(input, collectionId) as object),
-          imageUrl: art?.url ?? null,
+          imageUrl: previewImageUrl,
         }).data
 
   function show(result: EditorCard, text: string): void {
     const next = formFromCard(result.card)
     setInitial(next)
+    setSavedImageUrl(result.card.imageUrl)
     setValues(next)
     setCardId(result.card.id)
     setStatus(result.status)
@@ -2547,66 +2561,120 @@ export function CardForm({
           />
           <p>{`Id: ${collectionId}.${values.slug}`}</p>
           <p>{`Situação: ${statusLabels[status]}`}</p>
-          <div className="lab-art-field">
-            <label>
-              Buscar arte
-              <input
-                type="search"
-                value={artSearch}
-                onChange={(event) => setArtSearch(event.target.value)}
-              />
-            </label>
-            {linkedLibrary.isPending && <p role="status">Carregando artes…</p>}
-            {legacyLibrary.isError && (
-              <p role="status">Não foi possível carregar as artes.</p>
-            )}
-            {needle &&
-              (linkedLibrary.isSuccess || legacyLibrary.isSuccess) &&
-              !artOptions.some(({ matches }) => matches) && (
-                <p role="status">Nenhuma arte encontrada.</p>
-              )}
+          {values.type === 'attribute' && (
             <SelectField
-              label="Arte"
-              path="artAssetId"
-              value={values.artAssetId}
-              options={artOptions.filter(
-                ({ value, matches }) => matches || value === values.artAssetId,
-              )}
-              onChange={(artAssetId) => setValues({ ...values, artAssetId })}
+              label="Tipo"
+              path="attributeKind"
+              value={values.attributeKind}
+              options={attributeKindOptions}
+              onChange={(attributeKind) =>
+                setValues({
+                  ...values,
+                  attributeKind,
+                  attributeArt:
+                    attributeKind === 'basic' || attributeKind === ''
+                      ? values.attributeArt
+                      : 'exclusive',
+                  attributes:
+                    attributeKind === 'basic'
+                      ? values.attributes.slice(0, 1)
+                      : values.attributes,
+                })
+              }
               errors={errors}
-              emptyLabel="Sem arte"
             />
-            <label>
-              Enviar imagem
-              <input
-                type="file"
-                accept=".png,.jpg,.jpeg,.webp"
-                disabled={busy}
-                onChange={(event) => {
-                  const file = event.target.files?.[0]
-                  event.target.value = ''
-                  if (file === undefined) return
-                  upload.mutate(file, {
-                    onSuccess: (asset) => {
-                      setUploadedArt(asset)
-                      setValues((current) => ({
-                        ...current,
-                        artAssetId: asset.id,
-                      }))
-                    },
-                  })
-                }}
+          )}
+          {values.type === 'attribute' && values.attributeKind === 'basic' && (
+            <SelectField
+              label="Classificação da arte"
+              path="attributeArt"
+              value={values.attributeArt}
+              options={[
+                { value: 'standard', label: 'Padrão' },
+                { value: 'exclusive', label: 'Exclusiva' },
+              ]}
+              onChange={(attributeArt) => {
+                if (attributeArt === '') return
+                setValues({
+                  ...values,
+                  attributeArt,
+                  artAssetId:
+                    attributeArt === 'standard' ? '' : values.artAssetId,
+                })
+              }}
+              errors={errors}
+              emptyLabel={null}
+            />
+          )}
+          {usesLinkedArt && (
+            <div className="lab-art-field">
+              <label>
+                Buscar arte
+                <input
+                  type="search"
+                  value={artSearch}
+                  onChange={(event) => setArtSearch(event.target.value)}
+                />
+              </label>
+              {linkedLibrary.isPending && (
+                <p role="status">Carregando artes…</p>
+              )}
+              {legacyLibrary.isError && (
+                <p role="status">Não foi possível carregar as artes.</p>
+              )}
+              {needle &&
+                (linkedLibrary.isSuccess || legacyLibrary.isSuccess) &&
+                !artOptions.some(({ matches }) => matches) && (
+                  <p role="status">Nenhuma arte encontrada.</p>
+                )}
+              <SelectField
+                label="Arte"
+                path="artAssetId"
+                value={values.artAssetId}
+                options={artOptions.filter(
+                  ({ value, matches }) =>
+                    matches || value === values.artAssetId,
+                )}
+                onChange={(artAssetId) => setValues({ ...values, artAssetId })}
+                errors={errors}
+                emptyLabel="Sem arte"
               />
-            </label>
-            {upload.isPending && <p aria-live="polite">Enviando imagem…</p>}
-            {upload.isError && (
-              <p role="alert">
-                {upload.error instanceof ApiError
-                  ? upload.error.message
-                  : unavailable}
-              </p>
-            )}
-          </div>
+              <label>
+                Enviar imagem
+                <input
+                  type="file"
+                  accept=".png,.jpg,.jpeg,.webp"
+                  disabled={busy}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0]
+                    event.target.value = ''
+                    if (file === undefined) return
+                    upload.mutate(file, {
+                      onSuccess: (asset) => {
+                        setUploadedArt(asset)
+                        setValues((current) => ({
+                          ...current,
+                          artAssetId:
+                            current.type === 'attribute' &&
+                            current.attributeArt === 'standard'
+                              ? current.artAssetId
+                              : asset.id,
+                        }))
+                      },
+                    })
+                  }}
+                />
+              </label>
+              {upload.isPending && <p aria-live="polite">Enviando imagem…</p>}
+              {upload.isError && (
+                <p role="alert">
+                  {upload.error instanceof ApiError
+                    ? upload.error.message
+                    : unavailable}
+                </p>
+              )}
+            </div>
+          )}
           <TypeFields
             values={values}
             set={setValues}

@@ -7,6 +7,7 @@ import {
 } from '../../api/effects'
 import {
   type executableAbilitySchema,
+  attributeArtOf,
   modifierSchema,
   zoneQuestCardSchema,
   type Ability,
@@ -245,6 +246,7 @@ export interface AttributeForm {
   flavorText: string
   rarity: Rarity | ''
   attributeKind: AttributeKind | ''
+  attributeArt: 'standard' | 'exclusive'
   attributes: (Attribute | '')[]
   effects: EffectForm[]
   /** FEAT-16 (REQ-72). */
@@ -695,6 +697,7 @@ function emptyTypeForm(type: FormCardType): TypeForm {
         flavorText: '',
         rarity: '',
         attributeKind: '',
+        attributeArt: 'standard',
         attributes: [],
         effects: [],
         priceMultiplier: '1',
@@ -803,7 +806,12 @@ const numberText = (value: number | null): string =>
 
 /** Valores de uma carta recebida. */
 export function formFromCard(card: Card): CardForm {
-  return { ...typeFormFromCard(card), artAssetId: card.artAssetId ?? '' }
+  const standard =
+    card.type === 'attribute' && attributeArtOf(card) === 'standard'
+  return {
+    ...typeFormFromCard(card),
+    artAssetId: standard ? '' : (card.artAssetId ?? ''),
+  }
 }
 
 function typeFormFromCard(card: Card): TypeForm {
@@ -867,6 +875,7 @@ function typeFormFromCard(card: Card): TypeForm {
         flavorText: card.flavorText ?? '',
         rarity: card.rarity,
         attributeKind: card.attributeKind,
+        attributeArt: attributeArtOf(card),
         attributes: [...card.attributes],
         effects: card.effects.map(effectToForm),
         priceMultiplier: String(card.priceMultiplier),
@@ -1114,7 +1123,11 @@ export function toInput(form: CardForm): CardInput | null {
   if (input === null) return null
   return {
     ...input,
-    artAssetId: form.artAssetId === '' ? null : form.artAssetId,
+    artAssetId:
+      form.artAssetId === '' ||
+      (input.type === 'attribute' && input.attributeArt === 'standard')
+        ? null
+        : form.artAssetId,
   }
 }
 
@@ -1226,7 +1239,8 @@ function typeInput(form: CardForm): CardInput | null {
         !filled(form.name) ||
         form.rarity === '' ||
         form.attributeKind === '' ||
-        attributes === null
+        attributes === null ||
+        (form.attributeKind === 'basic' && attributes.length !== 1)
       )
         return null
       return {
@@ -1236,6 +1250,8 @@ function typeInput(form: CardForm): CardInput | null {
         flavorText: filled(form.flavorText) ? form.flavorText : null,
         rarity: form.rarity,
         attributeKind: form.attributeKind,
+        attributeArt:
+          form.attributeKind === 'basic' ? form.attributeArt : 'exclusive',
         attributes,
         effects,
         priceMultiplier: price,

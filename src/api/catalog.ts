@@ -209,6 +209,7 @@ export const attributeCardSchema = z.object({
   flavorText,
   rarity: raritySchema,
   attributeKind: z.enum(['basic', 'synergy', 'enhanced']),
+  attributeArt: z.enum(['standard', 'exclusive']).optional(),
   attributes: z.array(attributeSchema).min(1),
   effects: z.array(effectSchema),
   /** FEAT-16 (README 24.4). Legado: 1. */
@@ -475,6 +476,16 @@ export const cardSchema = z.union([
 export type Card = z.infer<typeof cardSchema>
 export type ZoneCard = z.infer<typeof zoneCardSchema>
 export type AttributeCard = z.infer<typeof attributeCardSchema>
+
+export function attributeArtOf(card: AttributeCard): 'standard' | 'exclusive' {
+  if (card.attributeKind !== 'basic') return 'exclusive'
+  return (
+    card.attributeArt ??
+    (card.artAssetId === null && card.imageUrl === null
+      ? 'standard'
+      : 'exclusive')
+  )
+}
 export type EquipmentCard = z.infer<typeof equipmentCardSchema>
 export type ItemCard = z.infer<typeof itemCardSchema>
 export type RandomEventCard = z.infer<typeof randomEventCardSchema>

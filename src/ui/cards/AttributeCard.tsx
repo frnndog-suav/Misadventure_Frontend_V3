@@ -1,5 +1,6 @@
 ﻿import type { AttributeCard as AttributeCardData } from '../../api/catalog'
 import type { Attribute } from '../../api/vocabulary'
+import { attributeArtOf } from '../../api/catalog'
 import background from '../../../ICONS_ATTRIBUTE/attribute_background_image.webp'
 import charisma from '../../../ICONS_ATTRIBUTE/charisma.webp'
 import dexterity from '../../../ICONS_ATTRIBUTE/dexteriety.webp'
@@ -31,24 +32,14 @@ const icons = {
   wisdom,
 } satisfies Record<Attribute, string>
 
-type AttributePresentation = AttributeCardData & {
-  attributeArt?: 'standard' | 'exclusive'
-}
-
 export function AttributeCard({
   card,
   expanded = false,
 }: {
-  card: AttributePresentation
+  card: AttributeCardData
   expanded?: boolean
 }) {
-  // As fixtures podem fornecer a classificação. Cartas legadas e a prévia
-  // atual do Editor ainda usam a presença do vínculo para distinguir básicas.
-  const art =
-    card.attributeArt ??
-    (card.artAssetId === null && card.imageUrl === null
-      ? 'standard'
-      : 'exclusive')
+  const art = attributeArtOf(card)
   const attribute = card.attributes[0]
   const icon =
     card.attributeKind === 'basic' &&
