@@ -1,15 +1,14 @@
-﻿# AGENTS.md — instruções para o Codex
+# AGENTS.md — instruções para o Codex
 
 Este arquivo ensina o Codex a trabalhar no projeto. `docs/` contém o conhecimento técnico compartilhado e o progresso do desenvolvimento. Não duplique esse conteúdo aqui nem transforme este arquivo em diário.
 
 ## Gestão de contexto
 
-- Leia somente a documentação relevante à tarefa atual. Não carregue toda a documentação por padrão.
-- Não releia arquivos ou trechos já disponíveis no contexto, salvo mudança, lacuna concreta ou perda do contexto necessário.
-- Prefira buscas direcionadas e seções relevantes à leitura integral de arquivos.
-- Use este arquivo como única diretriz operacional do projeto e consulte em `docs/` apenas as regras, os requisitos, o contrato, o planejamento e os registros técnicos pertinentes. Trabalhe com um único agente por padrão e delegue somente quando solicitado.
-- Exclua os arquivos de outros assistentes das buscas do projeto, inclusive toda a pasta de configuração do Claude na raiz. Não leia nem execute esses arquivos em nenhuma fase da etapa, mesmo quando citados na documentação. Restrinja as buscas aos arquivos de código, testes, configuração e documentação necessários.
-- Busque por IDs (`T-xx`, `REQ-xx`, `D-xx`) ou pelo nome da área. Limite a saída de buscas, diffs e logs ao que ajuda a resolver a tarefa.
+- Parta do pedido, do contexto da conversa e do diff local. Identifique a tarefa, a área e a dúvida concreta que cada consulta precisa resolver.
+- Comece com uma busca por `T-xx`, `REQ-xx`, `D-xx` ou símbolo no menor conjunto de caminhos possível. Use `rg -n` e abra apenas os trechos encontrados. Consulte um arquivo inteiro somente quando a estrutura completa for necessária para decidir ou verificar a mudança.
+- Use o mapa abaixo sob demanda. Abra a linha da tarefa e seus critérios quando o comportamento mudar, a seção do contrato quando houver comunicação com a API e o registro indicado na retomada. Estenda a leitura somente diante de uma dependência, divergência ou informação ainda ausente. Reutilize o que já foi lido nesta conversa.
+- Restrinja também testes, logs e diffs aos arquivos ou cenários afetados. Amplie a verificação quando houver uma dependência transversal ou quando a tarefa pedir. Trabalhe com um agente e só delegue quando solicitado.
+- Ignore `.claude/` por completo, mesmo se algum documento a mencionar. Exclua essa pasta de buscas, listagens, validações, formatação e automações. Na raiz, restrinja os caminhos explicitamente ou use `rg -g '!.claude/**' -g '!**/.claude/**'`. Nunca abra, modifique ou execute arquivos dessa pasta ou instruções de outros assistentes.
 
 ## Mapa de consultas pontuais
 
@@ -57,7 +56,7 @@ O mapa é uma referência, não uma lista de leituras obrigatórias. Não copie 
 4. Se a mudança alterar comportamento, confirme os critérios Dado / Quando / Então na spec. Se a spec precisar mudar, obtenha aprovação da mudança antes de escrever testes e código.
 5. Para critérios novos ou alterados, escreva primeiro os testes com o ID do requisito e confirme a falha esperada. Implemente a menor solução completa e execute os testes afetados e as validações pertinentes.
 6. Registre a etapa de desenvolvimento no devlog. Relate arquivos alterados, verificações executadas, pendências e, quando aplicável, roteiro de testes com resultados esperados e um caso de borda.
-7. Ao final de cada implementação, inclua na resposta uma sugestão de commit em inglês, curta e em minúsculas, no formato `tipo/descrição`, sem dois-pontos. Para tarefas de feature com IDs definidos, siga o padrão do histórico, como `feat/t-55 feat-11 structured effects in cards and editor`. Use o prefixo que descreve a mudança. O autor faz o commit.
+7. Antes de enviar a resposta final de uma implementação concluída com alterações no workspace, confira se ela inclui uma sugestão de commit em inglês, curta e em minúsculas, no formato `tipo/descrição`, sem dois-pontos. Para tarefas de feature com IDs definidos, siga o padrão do histórico, como `feat/t-55 feat-11 structured effects in cards and editor`. Use o prefixo que descreve a mudança. Quando o commit for a ação prioritária, encerre a resposta com o rótulo, a raiz e a mensagem copiável. O autor faz o commit.
    - Imediatamente acima de cada sugestão, use em linha própria **🖥️ FRONTEND — FAÇA O COMMIT NA RAIZ DO REPOSITÓRIO FRONTEND** ou **🖥️ BACKEND — FAÇA O COMMIT NA RAIZ DO REPOSITÓRIO BACKEND**, conforme o repositório que contém as alterações. Informe o caminho absoluto da raiz quando conhecido. Se houver mudanças a commitar nos dois repositórios, dê uma sugestão separada para cada um, com seu próprio rótulo.
 
 ## Coordenação

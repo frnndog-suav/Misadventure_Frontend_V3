@@ -481,7 +481,7 @@
 .lab-editor:has(.editor-collections) {
   display: flex;
   flex-direction: column;
-  block-size: 100dvh;
+  block-size: calc(100dvh - var(--lab-menu-height, 0px));
   padding: var(--space-2) var(--space-3) 0;
 }
 

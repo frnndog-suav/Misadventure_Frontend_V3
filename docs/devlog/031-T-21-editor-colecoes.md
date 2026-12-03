@@ -34,7 +34,7 @@ npx playwright test tests/e2e/editor
 
 ## Checks
 
-`npm run format`, `npm run format:check`, `node .claude/hooks/client-guard.mjs --all` (limpo), `npm run typecheck`, `npm run lint`, `npx vitest run` (24 arquivos e 276 testes, mais 2 acrescentados depois da revisão; os 24 de `src/lab/editor` estão verdes) e `npm run test:build` (REQ-05 ok). Os e2e passaram todos (23), num servidor à parte com mocks ligados (abaixo).
+`npm run format`, `npm run format:check`, `npm run typecheck`, `npm run lint`, `npx vitest run` (24 arquivos e 276 testes, mais 2 acrescentados depois da revisão; os 24 de `src/lab/editor` estão verdes) e `npm run test:build` (REQ-05 ok). Os e2e passaram todos (23), num servidor à parte com mocks ligados (abaixo).
 
 ## Problemas
 

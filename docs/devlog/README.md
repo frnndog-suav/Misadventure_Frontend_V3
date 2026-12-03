@@ -16,7 +16,7 @@ Registro de cada etapa do frontend, escrito para que **outra IA consiga replicar
 
 ## Registro de tempo
 
-O tempo gasto no desenvolvimento fica em [`tempo.html`](tempo.html): um arquivo só, com os dados (array `SESSOES` no topo) e a visualização (abrir no navegador — totais, dias, período e horas por etapa). Uma linha por sessão de trabalho: `{ data, horas, etapa, nota }`; `horas: null` enquanto não souber. Desde 2026-11-14, os hooks `UserPromptSubmit`/`Stop` (`.claude/hooks/time-log.mjs`) gravam a hora do sistema em `tempo-eventos.log`; `node .claude/hooks/time-log.mjs --resumo [AAAA-MM-DD]` soma o tempo ativo por dia (intervalos ≥ 30 min contam como pausa). A `/registrar-etapa` acrescenta a sessão de cada etapa; sessões fora das etapas (estudo, documentação), o autor acrescenta à mão.
+O tempo gasto no desenvolvimento fica em [`tempo.html`](tempo.html): um arquivo só, com os dados (array `SESSOES` no topo) e a visualização (abrir no navegador — totais, dias, período e horas por etapa). Uma linha por sessão de trabalho: `{ data, horas, etapa, nota }`; `horas: null` enquanto não souber. O Codex registra a data, a etapa e a nota em `tempo.html`. Sem medição, deixe `horas` como `null`. O autor fecha as horas da sessão.
 
 ## Marcos jogáveis
 
@@ -50,8 +50,8 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 ## Como replicar
 O que um projeto novo precisa para ter o mesmo sistema:
 1. Seguir `docs/PROMPT-AGENTES-E-SKILLS.md` (fases 1 a 4), adaptando o "núcleo" ao papel do projeto. Neste frontend, o núcleo é a **camada de cliente** (`src/api/`, `src/mocks/`), porque o backend é autoritativo e não existe motor de regras aqui.
-2. Acrescentar o módulo **Ponte FE↔BE**: o contrato compartilhado (`docs/CONTRATO.md`), o roadmap compartilhado (`docs/ROADMAP.md`), as skills `/contrato` e `/retorno-backend` e o **Aviso de backend** no `CLAUDE.md`.
-3. Incluir literalmente as quatro instruções obrigatórias de README III.1 no `CLAUDE.md` e em todos os agentes de desenvolvimento.
+2. Documentar a ponte entre repositórios no contrato e roadmap compartilhados e o Aviso de backend no `AGENTS.md`.
+3. Registrar as instruções operacionais obrigatórias no `AGENTS.md`.
 4. Hook de guarda e regras de lint entram na primeira tarefa de código (aqui, T-02), quando já existe `src/` a proteger.
 5. Registro de tempo: copiar `docs/devlog/tempo.html` com o array `SESSOES` zerado e acrescentar o passo correspondente na skill de registrar etapa. Fica em `docs/`, nunca dentro do app (nenhum painel de desenvolvimento fora do laboratório).
 | 019 | T-12 | [Categorias e rótulos](019-T-12-categorias-e-rotulos.md) | concluída |
@@ -257,3 +257,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 218 | T-172 | [Roda da mesa e visualizador](218-t-172-roda-mesa-visualizador.md) | concluída |
 | 219 | T-173 | [Formulário de carta e arte](219-t-173-formulario-arte.md) | concluída |
 | 220 | T-174 | [Modais de efeitos e habilidades](220-t-174-modais-efeitos-habilidades.md) | concluída |
+| 221 | T-175 | [Hub e navegação do laboratório](221-t-175-hub-laboratorio.md) | concluída |

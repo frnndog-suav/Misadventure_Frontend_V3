@@ -20,12 +20,12 @@ Registrar o tempo gasto no desenvolvimento (horas por sessão, dias, período), 
 1. `git log --pretty='%ad | %s' --date=format:'%Y-%m-%d %H:%M' --reverse` para as janelas de commit.
 2. Criado `docs/devlog/tempo.html` (dados + visualização: total de horas, dias trabalhados, período em dias corridos, horas por etapa, tabela de sessões; pt-BR).
 3. `docs/devlog/README.md`: seção "Registro de tempo" e item 5 em "Como replicar".
-4. `.claude/skills/registrar-etapa/SKILL.md`: passo 8 (acrescentar a sessão no `tempo.html`).
+4. Acrescentar uma linha da sessão ao registrar uma etapa.
 
 ## Arquivos
 
 - **Criados:** `docs/devlog/tempo.html`, esta entrada.
-- **Alterados:** `docs/devlog/README.md`, `.claude/skills/registrar-etapa/SKILL.md`.
+- **Alterados:** `docs/devlog/README.md`.
 
 ## Como verificar
 

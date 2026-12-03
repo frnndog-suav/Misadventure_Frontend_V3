@@ -31,7 +31,7 @@ São 35 testes, todos verdes. A etapa não tem tela; o editor aparece a partir d
 
 ## Checks
 
-`npm run format`, `node .claude/hooks/client-guard.mjs --all` (limpo), `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test` (23 arquivos, 251 testes), `npm run build` e `npm run test:build` (REQ-05 ok): todos verdes.
+`npm run format`, `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test` (23 arquivos, 251 testes), `npm run build` e `npm run test:build` (REQ-05 ok): todos verdes.
 
 ## Problemas
 

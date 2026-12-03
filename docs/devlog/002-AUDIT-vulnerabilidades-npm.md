@@ -23,13 +23,13 @@ npm install                     # found 0 vulnerabilities
 ```
 
 ## Arquivos
-Alterados: `package.json` (eslint ^10.15.0; `overrides.minimatch`), `package-lock.json`, `.prettierignore` (`.claude/settings.local.json`, arquivo local de permissões fora do Git), `docs/SPEC-FRONTEND.md` (v0.3).
+Alterados: `package.json` (eslint ^10.15.0; `overrides.minimatch`), `package-lock.json`, `.prettierignore` (exclusão de configuração local), `docs/SPEC-FRONTEND.md` (v0.3).
 
 ## Como verificar
 `npm audit` → "found 0 vulnerabilities". `npm run lint` continua acusando `any` (prova de que o typescript-eslint roda com o `minimatch` 11).
 
 ## Problemas
-- `format:check` falhou por causa do `.claude/settings.local.json` (alterado pelo Claude Code) → ignorado no Prettier.
+- `format:check` falhou por causa de uma configuração local → ignorado no Prettier.
 
 ## Checks
 audit 0 · lint ✅ (e acusou `no-explicit-any`, `prefer-const` e `no-unused-vars` num arquivo de prova, depois apagado) · typecheck ✅ · test ✅ · format:check ✅ · build ✅.

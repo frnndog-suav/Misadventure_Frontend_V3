@@ -33,7 +33,7 @@ flowchart LR
 
 **Situação de cada seção do contrato:** `proposto (FE)` / `proposto (BE)` → `acordado` → `implementado (BE)` → `validado` (CONTRATO §0).
 
-**Avisos:** sempre que um lado depender do outro, o agente para e mostra um aviso com o que levar, o que rodar lá e o que trazer de volta. No frontend, o formato é o **Aviso de backend** do `CLAUDE.md`. O backend deve ter o equivalente (**Aviso de frontend**) e uma forma de receber o contrato (confirmar, pedir mudança, marcar `implementado (BE)`).
+**Avisos:** sempre que um lado depender do outro, o agente para e mostra um aviso com o que levar, o que rodar lá e o que trazer de volta. No frontend, o formato é o **Aviso de backend** do [AGENTS.md](../AGENTS.md). O backend deve ter o equivalente (**Aviso de frontend**) e uma forma de receber o contrato (confirmar, pedir mudança, marcar `implementado (BE)`).
 
 **Conflitos:** só um lado altera o contrato por vez. Se os dois mexerem na mesma seção, vale a versão maior e o autor decide o que juntar.
 

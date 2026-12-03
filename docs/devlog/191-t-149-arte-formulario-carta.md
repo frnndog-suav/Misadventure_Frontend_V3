@@ -21,7 +21,6 @@ Campo "Arte" no formulário de qualquer tipo de carta (REQ-157): escolher uma im
 npx vitest run src/lab/editor          # 191
 npx playwright test tests/e2e/editor   # 27 (config temporária na 5174, --bypass-lock, VITE_USE_MOCKS=true)
 npm run typecheck && npm run lint && npm run format:check
-node .claude/hooks/client-guard.mjs --all
 npm run test:build
 ```
 

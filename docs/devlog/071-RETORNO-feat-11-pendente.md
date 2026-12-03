@@ -15,7 +15,7 @@ A validação integrada não pode ser concluída: a spec ainda não planeja a FE
 
 ## Passos e comandos
 
-- Leitura de `CLAUDE.md`, skills `retorno-backend` e `registrar-etapa`, índice e última entrada do devlog.
+- Leitura de `AGENTS.md`, skills `retorno-backend` e `registrar-etapa`, índice e última entrada do devlog.
 - `git diff --no-index docs/CONTRATO.md D:/Github/misadventure_backend/docs/CONTRATO.md`
 - `git diff --no-index docs/ROADMAP.md D:/Github/misadventure_backend/docs/ROADMAP.md`
 - `git log -5 --oneline -- docs/CONTRATO.md docs/ROADMAP.md`

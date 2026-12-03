@@ -15,7 +15,7 @@
 
 ## Verificação
 
-- A suíte de `src/` passou com 1.172 testes em 50 arquivos. A execução inicial pelo comando padrão incluiu automaticamente um arquivo de testes da pasta `.claude/`. A verificação final usou o filtro explícito `src/`.
+- A suíte de `src/` passou com 1.172 testes em 50 arquivos. A execução inicial pelo comando padrão incluiu automaticamente um arquivo de testes fora de `src/`. A verificação final usou o filtro explícito `src/`.
 - Os 23 cenários E2E de app e laboratório passaram em Chromium com MSW. Tipos, lint, formatação dos arquivos TypeScript alterados e build de release passaram.
 - Os três testes iniciais falharam antes das mudanças. `src/api/dimensionCompletion.test.ts` passou com nove testes após a implementação.
 - Cenários com MSW exercitados pelo cliente: doar três Fragmentos preserva o inventário, concluir projeta a próxima dimensão e o resumo, abrir o cenário do chefe produz combate com `finalBoss: true` e abrir o save congelado devolve 409 `PARTY_FROZEN`.

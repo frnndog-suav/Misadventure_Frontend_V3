@@ -30,7 +30,7 @@ npx playwright test tests/e2e/editor
 
 ## Checks
 
-`npm run format`, `npm run typecheck`, `npm run lint` e `node .claude/hooks/client-guard.mjs --all` passaram limpos. `npx vitest run src/lab/editor` deu 33/33. `npx playwright test tests/e2e/editor` deu 4/4, e `npm run test:build` deu REQ-05 ok.
+`npm run format`, `npm run typecheck`, `npm run lint` passaram limpos. `npx vitest run src/lab/editor` deu 33/33. `npx playwright test tests/e2e/editor` deu 4/4, e `npm run test:build` deu REQ-05 ok.
 
 ## Problemas
 

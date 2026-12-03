@@ -13,7 +13,7 @@ Componente de termo do jogo com destaque e tooltip (REQ-03, D-20) e catálogo ti
 - **Catálogo** em `src/ui/terms.ts` (`as const satisfies`): `TermId` é derivado das chaves, então id fora do catálogo não compila (`@ts-expect-error` no teste).
 - **Textos** resumidos das colunas "Representa / Relacionado a" do README 4.1; **aprovados pelo autor** (opção alternativa — texto integral — recusada).
 - **"Não cobre o termo":** tooltip `position: absolute; top: 100%` (abaixo). O jsdom não mede layout, então o teste confere a regra no `Term.css?raw`; o `vitest.config.ts` passou a incluir `Term.css` no CSS processado. Vantagem: sem lib de posicionamento. Desvantagem: perto da borda inferior da tela o tooltip pode sair da área visível; tratar quando houver tela que use termos.
-- **Tempo automático (fora da tarefa, pedido do autor):** hooks `UserPromptSubmit` e `Stop` em `.claude/settings.json` chamam `.claude/hooks/time-log.mjs`, que grava a hora do sistema em `docs/devlog/tempo-eventos.log`; `--resumo` soma o tempo ativo (pausa ≥ 30 min não conta). A `/registrar-etapa` passou a usar o resumo em vez de perguntar.
+- **Tempo (pedido do autor):** a etapa introduziu o registro de tempo ativo por sessão. O registro atual fica em `tempo.html` e o autor fecha as horas.
 
 ## Passos e comandos
 
@@ -23,8 +23,8 @@ Componente de termo do jogo com destaque e tooltip (REQ-03, D-20) e catálogo ti
 
 ## Arquivos
 
-- **Criados:** `src/ui/Term.tsx`, `src/ui/Term.css`, `src/ui/terms.ts`, `src/ui/Term.test.tsx`, `.claude/hooks/time-log.mjs`, `docs/devlog/tempo-eventos.log`, esta entrada.
-- **Alterados:** `vitest.config.ts`, `.claude/settings.json`, `.claude/skills/registrar-etapa/SKILL.md`, `docs/SPEC-FRONTEND.md`, `docs/devlog/README.md`, `docs/devlog/tempo.html`.
+- **Criados:** `src/ui/Term.tsx`, `src/ui/Term.css`, `src/ui/terms.ts`, `src/ui/Term.test.tsx`, `docs/devlog/tempo-eventos.log`, esta entrada.
+- **Alterados:** `vitest.config.ts`, `docs/SPEC-FRONTEND.md`, `docs/devlog/README.md`, `docs/devlog/tempo.html`.
 
 ## Como verificar
 

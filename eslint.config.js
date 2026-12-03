@@ -5,8 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
-// Guarda de src/ (spec D-08) — as mesmas regras do hook
-// .claude/hooks/client-guard.mjs, sem plugin novo. O `any` já é coberto por
+// Guarda de src/ (spec D-08), sem plugin novo. O any é coberto por
 // @typescript-eslint/no-explicit-any (tseslint.configs.recommended).
 const mocksPattern = {
   group: ['**/mocks', '**/mocks/**'],
@@ -27,7 +26,7 @@ const networkMessage =
   'D-08/Princípio 2 (contrato primeiro): `fetch`, `XMLHttpRequest`, `WebSocket` e `io(` só em src/api/ — toda comunicação com o backend passa pelo contrato.'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', '.claude/']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

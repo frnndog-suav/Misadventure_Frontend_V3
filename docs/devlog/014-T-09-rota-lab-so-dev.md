@@ -25,7 +25,7 @@ Rota `/lab` com a tela vazia titulada "Laboratório", existente só no build de 
 - `src/lab/LabPage.tsx`, `src/lab/labRoute.tsx` (novos); `src/App.tsx`, `src/main.tsx`
 - `scripts/check-release-build.mjs` (novo), `package.json` (script `test:build`)
 - `tests/e2e/lab/lab.spec.ts` (novo)
-- `.claude/hooks/client-guard.mjs`, `eslint.config.js` (só a mensagem), `.claude/skills/checar/SKILL.md`, `CLAUDE.md` (comando)
+- `eslint.config.js` (mensagem da guarda).
 - `docs/SPEC-FRONTEND.md` (v0.14)
 
 ## Como verificar

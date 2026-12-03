@@ -10,7 +10,7 @@ Deixar prontas as ferramentas da definição de pronto: formatação (Prettier),
 
 ## Decisões
 - **D-11:** TypeScript voltou de ~7.0.2 para ~6.0.3. O `npm run lint` já falhava antes da tarefa ("typescript-eslint does not support TS 7.0") e o npm recusava qualquer instalação por conflito de peer (`typescript-eslint` pede `typescript <6.1`). Alternativas recusadas: TS 7 + TS 6 lado a lado (duas versões para manter) e `--legacy-peer-deps` (lint continuaria quebrado).
-- **D-12:** autorizados `@testing-library/react`, `@testing-library/jest-dom` e `jsdom`. Prettier com `semi: false` e `singleQuote: true` (estilo do template). `docs/` fica fora do Prettier; os Markdown de `.claude/` e o `CLAUDE.md` entram (a primeira formatação só mudou espaçamento e `*itálico*` → `_itálico_`). `test:e2e` com `--pass-with-no-tests`.
+- **D-12:** autorizados `@testing-library/react`, `@testing-library/jest-dom` e `jsdom`. Prettier com `semi: false` e `singleQuote: true` (estilo do template). `docs/` fica fora do Prettier; o formatador cobre os Markdown do projeto fora de `docs/` (a primeira formatação só mudou espaçamento e `*itálico*` → `_itálico_`). `test:e2e` com `--pass-with-no-tests`.
 
 ## Passos e comandos
 ```
@@ -23,7 +23,7 @@ Versões instaladas: typescript 6.0.3, prettier ^3.10.1, vitest ^5.1.0, @playwri
 
 ## Arquivos
 Criados: `vitest.config.ts` (herda o `vite.config.ts`; ambiente jsdom; testes em `src/**/*.test.{ts,tsx}`; `passWithNoTests`), `vitest.setup.ts` (matchers do jest-dom), `playwright.config.ts` (testes em `tests/e2e`, Chromium, sobe `npm run dev` em 5173), `.prettierrc.json`, `.prettierignore`.
-Alterados: `package.json` / `package-lock.json` (libs e scripts), `tsconfig.node.json` (inclui as configs novas), `.gitignore` (`playwright-report`, `test-results`), `docs/SPEC-FRONTEND.md` (v0.2), `CLAUDE.md` (stack). Só formatação: `vite.config.ts`, `README.md` da raiz, `CLAUDE.md` e os Markdown de `.claude/`.
+Alterados: `package.json` / `package-lock.json` (libs e scripts), `tsconfig.node.json` (inclui as configs novas), `.gitignore` (`playwright-report`, `test-results`), `docs/SPEC-FRONTEND.md` (v0.2). Só formatação: `vite.config.ts`, `README.md` da raiz.
 
 ## Como verificar
 Na raiz: `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:e2e`, `npm run format:check` e `npm run build` terminam sem erro.

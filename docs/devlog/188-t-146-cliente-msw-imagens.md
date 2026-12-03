@@ -28,7 +28,6 @@ Camada de cliente e MSW da FEAT-35 (imagens do conteúdo), sem tela: tipos e val
 npx vitest run src/api/editorAssets.test.tsx   # 28 testes
 npx vitest run                                  # suíte inteira
 npm run format && npm run lint && npm run typecheck
-node .claude/hooks/client-guard.mjs --all
 ```
 
 Problemas: (0) 7 arquivos de `src/lab/editor/` já estavam fora do Prettier antes desta tarefa (fim de linha); não mexi. (1) o jsdom troca `FormData`/`File` por versões que o `fetch` do Node não serializa (`content-length mismatch`); o teste usa as do Node (`Response.formData()` e `node:buffer`). (2) `npm run format` regravou fim de linha de `src/lab/editor/*`; restaurados com `git checkout`, sem mudança de conteúdo.

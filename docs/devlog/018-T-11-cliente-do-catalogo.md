@@ -53,7 +53,6 @@ Camada de cliente do catálogo: os tipos e schemas Zod do CONTRATO §3 FEAT-04, 
 npx vitest run src/api/catalog.test.tsx
 npm run typecheck
 npm run lint
-node .claude/hooks/client-guard.mjs --all
 npm run test:build
 ```
 

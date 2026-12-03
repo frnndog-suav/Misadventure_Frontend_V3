@@ -20,7 +20,6 @@ Mostrar a arte de cada carta a partir do id que já vem do backend (`{coleção}
 - `src/ui/cards/{Attribute,CombatEvent,Dimension,Equipment,Item,Mount,RandomEvent,Zone}Card.tsx`: passam `card.id`.
 - `src/ui/cards/cards.css`: `.game-card-art` e `.game-card-art--pending`.
 - `tests/e2e/party/table.spec.ts`: e2e do REQ-154 (mão e detalhe, duas resoluções).
-- `.claude/skills/assets/SKILL.md`: §3, §4, §6 com a regra de nome e o formato.
 
 ## Problemas
 

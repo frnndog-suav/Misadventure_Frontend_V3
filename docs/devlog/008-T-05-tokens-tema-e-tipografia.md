@@ -28,7 +28,7 @@ Criar a base visual: arquivo de tokens (cores do tema escuro, tipografia, espaç
 ## Arquivos
 
 - **Criados:** `src/ui/tokens.css`, `src/ui/tokens.test.ts`, `tests/e2e/app/visual.spec.ts`, esta entrada. Fonte do autor: `src/ui/fonts/Lora/` (12 arquivos).
-- **Alterados:** `src/index.css`, `src/main.tsx`, `vitest.config.ts`, `.claude/skills/guia-visual/SKILL.md`, `docs/SPEC-FRONTEND.md`, `docs/devlog/tempo.html`, `docs/devlog/README.md`.
+- **Alterados:** `src/index.css`, `src/main.tsx`, `vitest.config.ts`, `docs/SPEC-FRONTEND.md`, `docs/devlog/tempo.html`, `docs/devlog/README.md`.
 
 ## Como verificar
 

@@ -25,7 +25,7 @@ Componente de categoria de carta (ícone + imagem + rótulo, moldura neutra com 
 ## Arquivos
 
 - **Criados:** `src/ui/CardCategory.tsx`, `src/ui/CardCategory.css`, `src/ui/categories.ts`, `src/ui/CardCategory.test.tsx`, `src/ui/test-assets/{categories.ts,test-relic-icon.svg,test-relic-image.svg}`, `assets-src/README.md`, esta entrada.
-- **Alterados:** `docs/SPEC-FRONTEND.md`, `docs/ROADMAP.md`, `.claude/skills/assets/SKILL.md`, `docs/devlog/README.md`, `docs/devlog/tempo.html`.
+- **Alterados:** `docs/SPEC-FRONTEND.md`, `docs/ROADMAP.md`, `docs/devlog/README.md`, `docs/devlog/tempo.html`.
 
 ## Como verificar
 

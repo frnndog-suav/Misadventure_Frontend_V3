@@ -22,7 +22,6 @@ Seção "Imagens" em `/lab/editor`: listar, enviar e excluir as imagens do backe
 npx vitest run src/lab/editor          # 188
 npx playwright test tests/e2e/editor   # 26 (config temporária na 5174, VITE_USE_MOCKS=true)
 npm run typecheck && npm run lint && npm run format:check
-node .claude/hooks/client-guard.mjs --all
 npm run test:build
 ```
 

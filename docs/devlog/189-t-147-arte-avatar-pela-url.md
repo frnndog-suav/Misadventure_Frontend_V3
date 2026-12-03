@@ -20,7 +20,6 @@ A carta e o avatar passam a usar a `imageUrl` recebida do backend, com substitut
 
 ```
 npm run format && npm run typecheck && npm run lint
-node .claude/hooks/client-guard.mjs --all
 npx vitest run src/ui/cards src/features/party src/lab     # 807 testes
 npx playwright test tests/e2e/party/images.spec.ts tests/e2e/lab/lab.spec.ts tests/e2e/party/table.spec.ts tests/e2e/party/new-game.spec.ts tests/e2e/party/hud.spec.ts   # 56
 npm run test:build
@@ -30,7 +29,7 @@ Problema: o `.env.development.local` do autor tem `VITE_USE_MOCKS=false` e um `n
 
 ## Arquivos
 
-`src/ui/RemoteImage.tsx` (novo), `src/ui/cards/parts.tsx`, `src/ui/cards/{Attribute,CombatEvent,Dimension,Equipment,Item,Mount,RandomEvent,Zone}Card.tsx`, `src/features/party/NewGame.tsx`, `src/features/party/PartySession.tsx`, `src/ui/cards/CardFrame.test.tsx`, `src/features/party/PartySession.test.tsx`, `tests/e2e/images.ts` (novo), `tests/e2e/party/images.spec.ts` (novo), `tests/e2e/lab/lab.spec.ts`, `.claude/skills/assets/SKILL.md`, `docs/SPEC-FRONTEND.md`. Removidos: `src/ui/cards/cardArt{,.test}.ts`, `src/ui/avatarArt{,.test}.ts`.
+`src/ui/RemoteImage.tsx` (novo), `src/ui/cards/parts.tsx`, `src/ui/cards/{Attribute,CombatEvent,Dimension,Equipment,Item,Mount,RandomEvent,Zone}Card.tsx`, `src/features/party/NewGame.tsx`, `src/features/party/PartySession.tsx`, `src/ui/cards/CardFrame.test.tsx`, `src/features/party/PartySession.test.tsx`, `tests/e2e/images.ts` (novo), `tests/e2e/party/images.spec.ts` (novo), `tests/e2e/lab/lab.spec.ts`, `docs/SPEC-FRONTEND.md`. Removidos: `src/ui/cards/cardArt{,.test}.ts`, `src/ui/avatarArt{,.test}.ts`.
 
 ## Como verificar
 

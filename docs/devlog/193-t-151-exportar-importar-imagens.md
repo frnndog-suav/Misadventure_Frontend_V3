@@ -19,7 +19,6 @@ Cobrir com testes o exportar/importar do editor com imagens (REQ-159).
 npx vitest run src/lab/editor/CollectionTools.test.tsx      # 20 (4 novos)
 npx playwright test -c <config temporária: porta 5199, VITE_USE_MOCKS=true> editor/   # 29
 npm run typecheck && npm run lint && npm run format:check
-node .claude/hooks/client-guard.mjs --all
 ```
 
 ## Problemas

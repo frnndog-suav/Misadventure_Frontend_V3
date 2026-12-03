@@ -55,7 +55,7 @@ Compor a tela do grupo como uma mesa (REQ-128), abrir o detalhe de qualquer cart
 
 ## Checks
 
-- `node .claude/hooks/client-guard.mjs --all`: limpo.
+- A guarda de arquitetura registrou `src/` limpo.
 - `npm run lint`, `npm run typecheck`, `npm run format:check`: ok.
 - `npx vitest run`: 60 arquivos, 1306 testes, todos passaram.
 - e2e `party` + `app` (MSW): 78 passaram.

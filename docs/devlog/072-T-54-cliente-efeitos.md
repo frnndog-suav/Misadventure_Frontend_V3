@@ -34,7 +34,7 @@ Para repetir a validação da camada de cliente, execute o comando do item 2. N�
 
 A migração do catálogo já iniciada localmente expõe dependências ainda não migradas: `cardFormValues.ts` produz o formato antigo (5 diagnósticos) e testes de apresentação de cartas usam efeitos antigos (9). São pontos da T-55. O teste local preexistente `EffectsPanel.test.tsx` tem 4 diagnósticos, incluindo componente inexistente, da T-56; foi preservado. Não suprimir erros, enfraquecer schemas nem implementar essas tarefas dentro da T-54. A T-54 permanece sem marca de conclusão na spec enquanto a integração não estiver revisada.
 
-Preservados também o script local de transcrição e `.claude/settings.local.json`. O script não foi executado novamente.
+Preservados também o script local de transcrição. O script não foi executado novamente.
 
 ## Backend
 

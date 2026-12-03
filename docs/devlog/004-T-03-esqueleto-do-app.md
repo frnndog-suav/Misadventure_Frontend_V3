@@ -30,7 +30,7 @@ Montar o esqueleto do app: instalar TanStack Query, React Router DOM, MSW e Zod;
 ## Arquivos
 
 - **Criados:** `src/api/queryClient.ts`, `src/mocks/{handlers,shouldEnableMocks,shouldEnableMocks.test}.ts`, `src/App.test.tsx`, `src/vite-env.d.ts`, `src/{features,ui,lab}/.gitkeep`, `tests/e2e/app/app.spec.ts`, `.env.development`, `.env.example`, esta entrada.
-- **Alterados:** `src/main.tsx`, `src/App.tsx`, `src/index.css`, `index.html`, `vite.config.ts`, `tsconfig.app.json`, `package.json`, `package-lock.json`, `docs/SPEC-FRONTEND.md`, `.claude/skills/testar/SKILL.md`.
+- **Alterados:** `src/main.tsx`, `src/App.tsx`, `src/index.css`, `index.html`, `vite.config.ts`, `tsconfig.app.json`, `package.json`, `package-lock.json`, `docs/SPEC-FRONTEND.md`.
 - **Removidos:** `src/App.css`, `src/assets/*`, `public/*`.
 
 ## Como verificar

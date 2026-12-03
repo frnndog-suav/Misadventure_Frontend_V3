@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { focusables, trapTab } from './focus'
 import './overlays.css'
@@ -11,16 +11,25 @@ export function Modal({
   open,
   title,
   onClose,
+  backdropClassName,
+  returnFocusRef,
   children,
 }: {
   open: boolean
   title: string
   onClose: () => void
+  backdropClassName?: string
+  returnFocusRef?: RefObject<HTMLElement | null>
   children: ReactNode
 }) {
   if (!open) return null
   return (
-    <ModalContent title={title} onClose={onClose}>
+    <ModalContent
+      title={title}
+      onClose={onClose}
+      backdropClassName={backdropClassName}
+      returnFocusRef={returnFocusRef}
+    >
       {children}
     </ModalContent>
   )
@@ -29,26 +38,36 @@ export function Modal({
 function ModalContent({
   title,
   onClose,
+  backdropClassName,
+  returnFocusRef,
   children,
 }: {
   title: string
   onClose: () => void
+  backdropClassName?: string
+  returnFocusRef?: RefObject<HTMLElement | null>
   children: ReactNode
 }) {
   const titleId = useId()
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const opener = document.activeElement
+    const opener = returnFocusRef?.current ?? document.activeElement
     const root = ref.current
     if (root !== null) (focusables(root)[0] ?? root).focus()
     return () => {
       if (opener instanceof HTMLElement) opener.focus()
     }
-  }, [])
+  }, [returnFocusRef])
 
   return createPortal(
-    <div className="overlay-backdrop">
+    <div
+      className={
+        backdropClassName
+          ? `overlay-backdrop ${backdropClassName}`
+          : 'overlay-backdrop'
+      }
+    >
       <div
         ref={ref}
         className="overlay-modal"

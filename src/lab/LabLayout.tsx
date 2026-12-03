@@ -1,9 +1,17 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useState, type CSSProperties } from 'react'
-import { Outlet } from 'react-router-dom'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react'
+import { NavLink, Outlet } from 'react-router-dom'
 import { ApiError } from '../api/http'
 import type {} from '../api/labMutationMeta'
+import { Modal } from '../ui/overlays/Modal'
 import './LabToasts.css'
+import './LabHub.css'
 
 const toastDuration = 6000
 
@@ -43,6 +51,9 @@ function LabToast({
 }
 
 export function LabLayout() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuTrigger = useRef<HTMLButtonElement>(null)
+  const closeMenu = () => setMenuOpen(false)
   const cache = useQueryClient().getMutationCache()
   const [toasts, setToasts] = useState<Toast[]>([])
   const dismiss = useCallback((id: number) => {
@@ -85,7 +96,42 @@ export function LabLayout() {
 
   return (
     <>
-      <Outlet />
+      <div className="lab-shell" inert={menuOpen}>
+        <div className="lab-menu-bar">
+          <button
+            type="button"
+            ref={menuTrigger}
+            aria-haspopup="dialog"
+            onClick={() => setMenuOpen(true)}
+          >
+            Menu do laboratório
+          </button>
+        </div>
+        <Outlet />
+      </div>
+      <Modal
+        open={menuOpen}
+        title="Menu do laboratório"
+        onClose={closeMenu}
+        backdropClassName="lab-menu-backdrop"
+        returnFocusRef={menuTrigger}
+      >
+        <nav aria-label="Laboratório" className="lab-menu">
+          <NavLink end to="/lab" onClick={closeMenu}>
+            Início
+          </NavLink>
+          <NavLink to="/lab/configuracoes" onClick={closeMenu}>
+            Configurações
+          </NavLink>
+          <NavLink to="/lab/editor" onClick={closeMenu}>
+            Editor de conteúdo
+          </NavLink>
+          <h3>Ferramentas de teste</h3>
+          <NavLink to="/lab/ferramentas/doacao" onClick={closeMenu}>
+            Doação
+          </NavLink>
+        </nav>
+      </Modal>
       {toasts.length > 0 && (
         <section
           className="lab-toasts"

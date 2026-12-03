@@ -1,12 +1,12 @@
 # Prompt: montar o sistema de agentes e skills spec-anchored em qualquer projeto
 
-> **Como usar:** abra o Claude Code na raiz do projeto novo e cole este arquivo inteiro no chat (ou salve-o no projeto e diga "siga `PROMPT-AGENTES-E-SKILLS.md`"). O texto abaixo é dirigido ao Claude que vai fazer a montagem.
+> **Como usar:** abra o projeto no Codex e peça que siga `PROMPT-AGENTES-E-SKILLS.md`. O roteiro adapta a estrutura ao projeto aberto.
 
 ---
 
 ## 0. Sua missão
 
-Você vai montar, **neste projeto**, um sistema de trabalho com agentes e skills do Claude Code (`.claude/agents/*.md`, `.claude/skills/<nome>/SKILL.md`, `.claude/hooks/`, `.claude/settings.json`), mais os documentos que ele usa (`CLAUDE.md`, a spec e o devlog).
+Monte um fluxo de desenvolvimento no Codex com `AGENTS.md` como instrução do repositório, uma spec e um devlog. Proponha skills só para procedimentos recorrentes e papéis de subagentes quando o usuário quiser delegar.
 
 O sistema já foi usado num projeto real e provou estas qualidades. Elas são o que precisa sobreviver à adaptação:
 
@@ -15,9 +15,9 @@ O sistema já foi usado num projeto real e provou estas qualidades. Elas são o 
 3. **Uma etapa por vez:** o agente faz uma tarefa, para, entrega um **roteiro de testes** que o usuário executa e espera autorização para a próxima. Nunca encadeia tarefas.
 4. **Escopo fechado:** nada além do que a tarefa pede. Ambiguidade real vira pergunta (com uma opção recomendada), nunca invenção.
 5. **Rastreabilidade:** cada requisito tem ID e aparece no nome de um teste; cada etapa gera uma entrada no *devlog*, escrita para que outra IA consiga replicar o projeto.
-6. **Guardas automáticas:** um hook e o linter barram, a cada edição, as violações das regras de arquitetura.
+6. **Guardas automáticas:** o linter verifica as restrições de arquitetura.
 7. **Papéis separados:** quem escreve teste não escreve produção; quem estiliza não muda comportamento; quem revisa só lê.
-8. **Economia de tokens:** o agente principal faz o trabalho sozinho por padrão e só chama subagentes quando vale o custo; lê a spec por partes; recomenda `/clear` entre tarefas.
+8. **Economia de contexto:** trabalhe sozinho por padrão, aproveite o que já está na conversa e abra trechos dos arquivos orientados por IDs ou símbolos. Use uma conversa nova quando a próxima etapa for independente.
 9. **Histórico antes de mudar:** antes de alterar algo, o agente lê o devlog da área e o `git log` dos arquivos, para entender por que o código está como está.
 
 Você **não** copia o tema do projeto de origem (era um motor de jogo-livro). Você adapta a estrutura, os comportamentos e as regras ao tema, ao conteúdo e à stack **deste** projeto.
@@ -26,7 +26,7 @@ Você **não** copia o tema do projeto de origem (era um motor de jogo-livro). V
 
 - **Uma fase por vez.** Siga as fases da Seção 2 e pare onde elas mandam parar.
 - **Não instale nenhuma dependência** sem autorização explícita.
-- **Não sobrescreva** `CLAUDE.md`, `.claude/` ou docs existentes sem ler antes e mostrar o que muda. Se já houver algo, **mescle**.
+- Preserve instruções e docs existentes. Leia apenas as partes afetadas e mescle alterações no fluxo já usado.
 - **Não faça commits.** O usuário commita; você só sugere a mensagem.
 - Escreva os arquivos gerados no **idioma que o usuário usa** com você (identificadores e nomes de arquivos de código seguem a convenção do projeto).
 
@@ -80,7 +80,7 @@ IDs usados pelo sistema (mantenha estes, salvo se o usuário preferir outros):
 
 ### Fase 1 — Descobrir o projeto (só leitura) e perguntar
 
-1. Leia o que existe: `README`, `CLAUDE.md`, `package.json`/`pyproject.toml`/equivalente, configs de teste, lint e formatação, a árvore de pastas (sem dependências), `.gitignore`, `.claude/` e `git log --oneline -20` (para o formato dos commits do usuário).
+1. Identifique a área, os entry points e os comandos de teste e lint aplicáveis. Procure instruções em `AGENTS.md` e busque a spec e o devlog por tarefa. Consulte só os trechos pertinentes e, se houver dúvida sobre commits, veja poucos exemplos do histórico.
 2. Preencha a tabela de marcadores com o que conseguir deduzir.
 3. Pergunte ao usuário (AskUserQuestion, com a opção recomendada primeiro) **só** o que não deu para deduzir e que muda o que você vai gerar. Normalmente:
    - quais **camadas** existem (núcleo puro? UI? persistência? conteúdo em dados? conteúdo privado?);
@@ -108,25 +108,23 @@ Peça aprovação. Ajuste o que o usuário pedir.
 ### Fase 3 — Gerar os arquivos
 
 Na ordem:
-1. `CLAUDE.md` (Seção 4).
+1. `AGENTS.md` (Seção 4).
 2. Esqueleto da spec em `{{SPEC}}`, se ela não existir (Seção 5). Não invente requisitos: deixe a estrutura e, no máximo, a T-01.
 3. `{{DEVLOG}}README.md` e a entrada `000-fundacao.md` (Seção 6).
-4. Hook de guarda + `.claude/settings.json` (Seção 7), se houver núcleo com regras proibidas.
+4. Regras de arquitetura no linter existente, quando o projeto precisar (Seção 7).
 5. Skills (Seção 8) e agentes (Seção 9) dos módulos aprovados.
 6. Scripts auxiliares (Seção 10), se o módulo Conteúdo entrou.
-7. Regras de lint equivalentes ao hook, se o linter do projeto permitir (ex.: `no-restricted-imports`, `no-restricted-globals`, `no-restricted-properties` no ESLint), **sem instalar plugin novo** sem autorização.
 
 ### Fase 4 — Verificar e PARAR
 
-1. Confira que nenhum `{{` sobrou: `grep -rn "{{" CLAUDE.md .claude {{SPEC}} {{DEVLOG}}`.
+1. Busque marcadores `{{` apenas nos arquivos gerados e resolva os que ainda precisam de um valor.
 2. Confira o frontmatter de cada agente e skill (`name` igual ao nome do arquivo/pasta, `description` dizendo **o que faz e quando usar**).
-3. Teste o hook nos dois modos: `node .claude/hooks/<guarda>.mjs --all` e um arquivo de teste com uma violação proposital (depois apague).
+3. Rode o linter sobre o escopo afetado e confira que ele acusa uma violação representativa.
 4. Registre a montagem com o formato do devlog (entrada `000`).
 5. Entregue ao usuário:
    - o que foi criado (tabela arquivo → papel);
-   - o **roteiro de testes** (ex.: "reinicie o Claude Code; digite `/` e confira que aparecem `/tarefa`, `/mudar-spec`…; peça `/checar` e confira a tabela de saída; edite um arquivo do núcleo com `Math.random()` e confira que o hook bloqueia com a mensagem X");
+   - o **roteiro de testes** com os caminhos e as saídas esperadas;
    - a mensagem de commit sugerida no `{{FORMATO_COMMIT}}`;
-   - o aviso: **o Claude Code carrega agentes e skills no início da sessão. Reinicie a sessão para eles aparecerem.**
 
 ---
 
@@ -134,7 +132,7 @@ Na ordem:
 
 | Módulo | Quando entra | Skills | Agentes | Outros |
 |---|---|---|---|---|
-| **Núcleo** (sempre) | todo projeto | `/tarefa`, `/mudar-spec`, `/checar`, `/testar`, `/registrar-etapa` | `test-writer`, `core-dev`, `spec-reviewer` | `CLAUDE.md`, spec, devlog, hook de guarda |
+| **Núcleo** (sempre) | todo projeto | `/tarefa`, `/mudar-spec`, `/checar`, `/testar`, `/registrar-etapa` | `test-writer`, `core-dev`, `spec-reviewer` | `AGENTS.md`, spec, devlog e lint |
 | **UI** | o projeto tem interface | — | `ui-dev` | áreas de e2e no `/testar` |
 | **Visual** | o projeto tem interface e o usuário se importa com a aparência | `/guia-visual`, `/icones` (ou `/assets`), `/visual`, `/revisar-visual` | `ux-designer`, `motion-dev` | tokens de design |
 | **Conteúdo** | o comportamento é dirigido por dados (JSON/YAML/planilhas/fixtures) | `/validar-<conteúdo>`, `/converter-<fonte>`, `/padronizar-texto` | `content-author`, `revisor-texto` | validador, scripts de dividir/juntar/checar |
@@ -143,7 +141,7 @@ Se um módulo não fizer sentido, não o crie, e tire dos outros arquivos as ref
 
 ---
 
-## 4. `CLAUDE.md` (constituição)
+## 4. `AGENTS.md` (constituição)
 
 Modelo. Mantenha os princípios universais; adapte ou remova os marcados como *adaptável*.
 
@@ -186,7 +184,7 @@ A fonte da verdade é **`{{SPEC}}`** (spec-anchored). Toda mudança de comportam
 
 **Antes de alterar qualquer funcionalidade ou visual**, consulte `{{DEVLOG}}README.md` e as entradas da área, e rode `git log --oneline -- <arquivos>`, para entender por que o código está como está.
 
-Agentes (`.claude/agents/`): *(liste só os criados, uma linha cada: nome e papel)*
+Papéis de delegação autorizados: liste apenas os definidos para o projeto e suas responsabilidades.
 
 ## Stack (autorizada)
 
@@ -206,7 +204,6 @@ Agentes (`.claude/agents/`): *(liste só os criados, uma linha cada: nome e pape
 ## Guardas automáticas
 
 - Linter proíbe em `{{NUCLEO}}`: {{PROIBIDOS_NUCLEO}}.
-- Hook `.claude/hooks/core-guard.mjs`: as mesmas regras, rodando após cada edição em `{{NUCLEO}}`. Também roda manualmente com `--all`.
 
 ## Comandos
 
@@ -219,7 +216,6 @@ Agentes (`.claude/agents/`): *(liste só os criados, uma linha cada: nome e pape
 {{CMD_FORMAT}}
 {{CMD_VALIDAR}}
 {{CMD_BUILD}}
-node .claude/hooks/core-guard.mjs --all
 ```
 ````
 
@@ -310,131 +306,28 @@ O que um projeto novo precisa para ter o mesmo sistema (agentes, skills, guardas
 
 ---
 
-## 7. Hook de guarda
+## 7. Verificação de arquitetura
 
-Gere `.claude/hooks/core-guard.mjs` com as regras do `{{PROIBIDOS_NUCLEO}}` (adapte as expressões regulares à linguagem do núcleo):
-
-````js
-#!/usr/bin/env node
-// Guarda da Constituição para {{NUCLEO}}.
-// Modo hook (PostToolUse): lê o JSON do stdin e checa só o arquivo editado (sai com 2 para bloquear).
-// Modo CLI: `node .claude/hooks/core-guard.mjs --all` varre a pasta inteira.
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
-
-const ROOT = resolve(process.env.CLAUDE_PROJECT_DIR ?? process.cwd())
-const CORE_DIR = resolve(ROOT, '{{NUCLEO}}')
-const EXT = /\.(ts|tsx)$/ // adapte: /\.py$/, /\.go$/…
-
-// Uma regra por proibição. A mensagem cita o princípio da Constituição.
-const RULES = [
-  { re: /\bMath\.random\s*\(/, msg: 'Math.random() é proibido; use o RNG injetado (princípio 3).' },
-  { re: /\bDate\.now\s*\(|\bnew Date\s*\(/, msg: 'Relógio do sistema quebra o determinismo (princípio 3).' },
-  { re: /from\s+['"](react|react-dom)(\/[^'"]*)?['"]/, msg: 'O núcleo não importa UI (princípio 2).' },
-  { re: /\b(localStorage|sessionStorage|document|window)\s*\./, msg: 'O núcleo não acessa DOM nem storage (princípio 2).' },
-  { re: /(:\s*any\b|\bas\s+any\b|<any\b|\bany\[\])/, msg: 'Sem `any`; use `unknown` + validação (princípio 8).' },
-]
-
-const norm = (p) => (process.platform === 'win32' ? p.toLowerCase() : p)
-const isCoreFile = (f) => {
-  const abs = norm(resolve(ROOT, f))
-  return abs.startsWith(norm(CORE_DIR)) && EXT.test(abs)
-}
-
-// Remove comentários preservando as quebras de linha (os números de linha batem).
-const stripComments = (src) =>
-  src
-    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
-    .split('\n')
-    .map((l) => l.replace(/\/\/.*$/, ''))
-    .join('\n')
-
-function check(file) {
-  const problems = []
-  stripComments(readFileSync(file, 'utf8'))
-    .split('\n')
-    .forEach((line, i) => {
-      for (const { re, msg } of RULES) if (re.test(line)) problems.push(`${relative(ROOT, file)}:${i + 1}  ${msg}`)
-    })
-  return problems
-}
-
-const walk = (dir) =>
-  readdirSync(dir).flatMap((n) => {
-    const p = join(dir, n)
-    return statSync(p).isDirectory() ? walk(p) : [p]
-  })
-
-if (process.argv.includes('--all')) {
-  if (!existsSync(CORE_DIR)) {
-    console.log('{{NUCLEO}} ainda não existe; nada a checar.')
-    process.exit(0)
-  }
-  const problems = walk(CORE_DIR).filter(isCoreFile).flatMap(check)
-  if (problems.length) {
-    console.error(`Violações da Constituição (${problems.length}):\n${problems.join('\n')}`)
-    process.exit(1)
-  }
-  console.log('core-guard: OK.')
-  process.exit(0)
-}
-
-let input = ''
-process.stdin.on('data', (c) => (input += c))
-process.stdin.on('end', () => {
-  let file
-  try {
-    file = JSON.parse(input)?.tool_input?.file_path
-  } catch {
-    process.exit(0)
-  }
-  if (!file || !isCoreFile(file) || !existsSync(file)) process.exit(0)
-  const problems = check(file)
-  if (problems.length) {
-    console.error(`core-guard: corrija antes de continuar.\n${problems.join('\n')}`)
-    process.exit(2)
-  }
-})
-````
-
-E em `.claude/settings.json` (mescle se o arquivo existir):
-
-```json
-{
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write|MultiEdit",
-        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/core-guard.mjs\"" }]
-      }
-    ]
-  }
-}
-```
-
-Se o projeto não for Node, escreva a guarda na linguagem que o projeto já tem (ou em Node, se `node` estiver disponível), mantendo os dois modos (hook pelo stdin e `--all`).
+Use as regras do linter disponíveis na stack para detectar `{{PROIBIDOS_NUCLEO}}` em `{{NUCLEO}}`. Restrinja as regras ao módulo e preserve as exceções documentadas para testes e infraestrutura. Confira uma violação representativa e o caso permitido correspondente. Use verificações independentes da ferramenta de edição.
 
 ---
+ ## 8. Skills
 
-## 8. Skills
-
-Formato de cada `.claude/skills/<nome>/SKILL.md`:
+Formato do `SKILL.md`, quando o ambiente oferecer skills de projeto:
 
 ```markdown
 ---
 name: <nome>
 description: <o que faz, em uma ou duas frases> Use quando <gatilhos concretos: o que o usuário diz ou o momento do fluxo>.
-argument-hint: <o que vem depois do comando>
-model: sonnet            # opcional: só na /tarefa (economia; o trabalho é guiado pela spec)
 ---
 
 # /<nome> — <título>
 
-Pedido: **$ARGUMENTS**
+Use o pedido e seus argumentos no contexto da conversa.
 ...
 ```
 
-`$ARGUMENTS` recebe o que o usuário digitou depois do comando. A `description` decide quando a skill dispara: seja concreto nos gatilhos.
+A descrição da skill deve indicar a tarefa que ela resolve e quando carregá-la. Use as referências e scripts da skill só quando forem relevantes ao pedido.
 
 ### 8.1 `/tarefa` (Núcleo)
 
@@ -442,18 +335,16 @@ Pedido: **$ARGUMENTS**
 ---
 name: tarefa
 description: Implementa UMA tarefa T-xx de {{SPEC}} no fluxo spec-anchored com TDD (testes primeiro a partir dos critérios Dado/Quando/Então, escopo fechado, definição de pronto, registro no devlog, revisão) e PARA aguardando autorização. Use quando o usuário pedir para implementar, fazer, começar ou continuar uma tarefa T-xx, ou "a próxima tarefa".
-argument-hint: T-xx (ou "próxima")
-model: sonnet
 ---
 
 # /tarefa — implementar uma tarefa da spec
 
-Tarefa pedida: **$ARGUMENTS**
+Tarefa pedida: **conforme informado na conversa**
 
 Regra de ouro: **uma tarefa por invocação**. Ao terminar, pare. Nunca comece a próxima sem autorização explícita.
 
 ## 1. Localizar a tarefa
-1. Leia da spec **só** as partes que a tarefa cita: a linha da tarefa, os `REQ-xx` e `D-xx` dela, as partes da arquitetura que ela toca e o fim do histórico (para a próxima versão). Use busca (Grep); **não leia o arquivo inteiro**. A spec é a fonte da verdade: não confie em memória de sessões anteriores. Do índice do devlog, leia só o fim (o próximo número).
+1. Leia da spec **só** as partes que a tarefa cita: a linha da tarefa, os `REQ-xx` e `D-xx` dela, as partes da arquitetura que ela toca e o fim do histórico (para a próxima versão). Busque os IDs com `rg -n` e abra apenas os trechos relevantes. A spec é a fonte da verdade: não confie em memória de sessões anteriores. Do índice do devlog, leia só o fim (o próximo número).
 2. Argumento "próxima" ou vazio → a primeira `- [ ]`.
 3. As tarefas são feitas **em ordem**. Se uma anterior estiver `[ ]`, avise e pergunte se deve seguir.
 4. Liste para você: REQs e Ds, arquivos que ela toca, tipos envolvidos e onde a tarefa aparece no produto (como verificar).
@@ -465,14 +356,14 @@ Releia os critérios e procure lacunas: bordas não descritas, ordem de aplicaç
 - Anote cada decisão para os passos 7 e 8.
 
 ## 3. Testes primeiro (red)
-**Quem escreve:** você mesmo, por padrão. O agente **test-writer** só entra quando a tarefa muda o {{NOME_NUCLEO}} ou a persistência, ou tem testes em várias áreas ao mesmo tempo. (Cada subagente começa sem contexto e relê o projeto, o que custa caro.) Quando ele entra, o prompt traz o ID da tarefa, os REQs, as decisões do passo 2 e as seções da spec a ler.
+**Quem escreve:** você mesmo, por padrão. O agente **test-writer** só entra quando a tarefa muda o {{NOME_NUCLEO}} ou a persistência, ou tem testes em várias áreas ao mesmo tempo. (Passe aos subagentes autorizados os trechos pertinentes já encontrados.) Quando ele entra, o prompt traz o ID da tarefa, os REQs, as decisões do passo 2 e as seções da spec a ler.
 
 Rode os testes novos e confirme que **falham pelo motivo certo** (implementação ausente), não por erro no teste.
 
 **E2E:** se a tarefa mexe numa área da UI (tabela da `/testar`), escreva ou amplie os e2e dessa área. Áreas não tocadas não ganham e2e.
 
 ## 4. Implementar (green)
-Implemente você mesmo; siga as regras de `.claude/agents/core-dev.md` (e `ui-dev.md`) nas partes que a tarefa tocar.
+Implemente a tarefa com as regras de `AGENTS.md` e as convenções do módulo afetado.
 - O mínimo para os testes passarem.
 - **Nunca altere um teste para fazê-lo passar.** Se o teste contradiz a spec, pare e pergunte.
 - Nada fora do escopo.
@@ -499,7 +390,7 @@ Corrija os bloqueantes; rode `/checar` de novo se algo mudou.
    - decisões registradas;
    - resultado dos checks;
    - mensagem de commit sugerida (`{{FORMATO_COMMIT}}`).
-5. Pergunte se pode seguir para a próxima (diga qual). **Não comece.** Recomende ao usuário rodar **`/clear`** antes da próxima: cada mensagem reenvia a conversa inteira, e tudo o que a próxima tarefa precisa já está na spec, no devlog e na memória. (O agente não consegue rodar `/clear`.)
+5. Encerre com a próxima ação prioritária. Abra uma conversa nova para uma etapa independente e leve apenas o ID da tarefa e o ponto de retomada.
 
 A suíte automatizada não precisa de aprovação. Só peça quando for realmente necessário (ex.: um critério que admite duas leituras e o teste fixa uma).
 ````
@@ -510,12 +401,11 @@ A suíte automatizada não precisa de aprovação. Só peça quando for realment
 ---
 name: mudar-spec
 description: Altera um comportamento começando pela spec ({{SPEC}}) - edita ou cria REQ/D, incrementa a versão, confere a consistência dos tipos, códigos de erro, validador e conteúdo de exemplo, e só depois alinha código e testes. Use quando o usuário quiser mudar uma regra, adicionar uma funcionalidade ou mecânica, ou quando um conteúdo tiver um caso que não cabe no modelo atual.
-argument-hint: descrição da mudança
 ---
 
 # /mudar-spec
 
-Mudança pedida: **$ARGUMENTS**
+Mudança pedida: **conforme informado na conversa**
 
 A ordem é sempre **spec → aprovação → testes → código**. Não toque no código antes da aprovação.
 
@@ -554,7 +444,6 @@ description: Roda a definição de pronto - guarda do {{NOME_NUCLEO}}, tipos, li
 # /checar — definição de pronto
 
 Rode nesta ordem e **não pare no primeiro erro** (colete tudo):
-1. `node .claude/hooks/core-guard.mjs --all`
 2. `{{CMD_TIPOS}}`
 3. `{{CMD_LINT}}`
 4. `{{CMD_FORMAT_CHECK}}`
@@ -563,7 +452,7 @@ Rode nesta ordem e **não pare no primeiro erro** (colete tudo):
 
 Confira manualmente:
 - **Spec atualizada:** decisões no diff que não estão na spec.
-- **Rastreabilidade:** todo `REQ-xx` da tarefa aparece em pelo menos um nome de teste (Grep).
+- **Rastreabilidade:** todo `REQ-xx` da tarefa aparece em pelo menos um nome de teste (busque o ID com `rg -n`).
 - **Sem painel de desenvolvimento** no diff.
 - **Devlog:** existe a entrada da tarefa e ela está no índice (pode ser criada depois deste check).
 - **Conteúdo privado:** `git status` não lista nada de `{{PRIVADO}}`.
@@ -596,7 +485,7 @@ description: Roda só os testes afetados pelo que mudou - unitários ligados aos
 
 # /testar
 
-Pedido: **$ARGUMENTS** (vazio = o que mudou; nome de área = só ela; `tudo` = suíte inteira).
+Use o pedido e seus argumentos no contexto da conversa. (vazio = o que mudou; nome de área = só ela; `tudo` = suíte inteira).
 
 Regra: **não rode todos os testes toda hora.** Rode os do contexto que a mudança impactou.
 
@@ -605,7 +494,7 @@ Regra: **não rode todos os testes toda hora.** Rode os do contexto que a mudan�
 git diff --name-only HEAD
 git ls-files --others --exclude-standard
 ```
-Junte as listas. **Não rodam nada:** `docs/**`, `*.md`, `.claude/**` *(e outras pastas sem código)*. Se só sobrou isso, diga "nenhum teste afetado" e pare.
+Junte as listas. **Não rodam nada:** `docs/**`, `*.md` *(e outras pastas sem código)*. Se só sobrou isso, diga "nenhum teste afetado" e pare.
 
 **Infraestrutura → suíte inteira:**
 - unitários: *(manifesto de dependências, lockfile, configs do test runner, do compilador, do linter, setup global de testes)*;
@@ -645,12 +534,11 @@ Abaixo, a saída de cada falha. Não corrija nada: quem chamou decide.
 ---
 name: registrar-etapa
 description: Cria ou atualiza a entrada do devlog ({{DEVLOG}}NNN-<id>-<slug>.md) de uma etapa - objetivo, decisões, passos e comandos, arquivos, como verificar, problemas, checks e commit sugerido - e atualiza o índice. Use ao fim de cada tarefa (a /tarefa chama) e depois de qualquer trabalho fora das tarefas que mude configuração, dependências ou estrutura.
-argument-hint: T-xx ou descrição da etapa
 ---
 
 # /registrar-etapa
 
-Etapa: **$ARGUMENTS**
+Etapa: **conforme informado na conversa**
 
 O devlog existe para que **outra IA consiga replicar o projeto** lendo as entradas em ordem. Escreva para esse leitor: concreto, com comandos exatos e o porquê de cada decisão. Nada de "melhorias diversas".
 
@@ -700,12 +588,11 @@ Convenção de ícones/assets do projeto:
 ---
 name: visual
 description: Fluxo de UMA mudança de UX/design (estilo, tipografia, animação, transição, ícones, layout) - consulta o devlog e o git log, separa o que é visual do que é comportamento (spec), delega aos agentes ux-designer e motion-dev, roda os checks e a revisão visual, registra no devlog e PARA com um roteiro de testes. Use quando o usuário pedir para deixar algo mais bonito, mudar estilo, cor, fonte, animação, transição, ícone ou layout.
-argument-hint: descrição da mudança visual
 ---
 
 # /visual
 
-Mudança pedida: **$ARGUMENTS**. **Uma mudança por invocação.**
+Mudança pedida: **conforme informado na conversa**. **Uma mudança por invocação.**
 
 ## 1. Contexto (obrigatório)
 1. Leia **/guia-visual**.
@@ -746,12 +633,11 @@ O prompt de cada agente leva: a mudança, os arquivos e telas, as decisões ante
 ---
 name: revisar-visual
 description: Revisa (somente leitura) uma mudança de UX/design contra o guia visual e as regras de acessibilidade - tokens, tipografia, contraste WCAG AA, foco visível, 360 px, reduced motion, animações que não bloqueiam entrada, ícones com rótulo, estética proibida, nenhum comportamento ou texto testado alterado. Use no fim de toda mudança visual (a /visual chama) ou quando o usuário pedir uma revisão do visual.
-argument-hint: (opcional) arquivos ou descrição
 ---
 
 # /revisar-visual
 
-Escopo: **$ARGUMENTS** (vazio = o diff atual, incluindo arquivos novos). Não edite nada. Leia antes **/guia-visual**.
+Escopo: **conforme informado na conversa** (vazio = o diff atual, incluindo arquivos novos). Não edite nada. Leia antes **/guia-visual**.
 
 ## Checklist
 1. **Comportamento intacto:** nenhum texto visível, `aria-*`, `role`, ordem de controles, atalho ou fluxo da spec mudou; nenhum teste foi alterado; nenhuma regra de negócio entrou na UI.
@@ -787,12 +673,11 @@ Seja curto. Não elogie.
 ---
 name: validar-<conteúdo>
 description: Valida um arquivo de conteúdo contra o schema e as regras de integridade da spec (referências que existem, faixas sem lacuna, {{UNIDADE}}s sem saída, inalcançáveis, ids nunca definidos) e explica como corrigir cada problema. Use quando o usuário pedir para validar, checar ou revisar um conteúdo, ou depois de transcrever um bloco.
-argument-hint: caminho/do/arquivo
 ---
 
 # /validar-<conteúdo>
 
-Arquivo: **$ARGUMENTS** (vazio → pergunte e sugira os arquivos de `{{CONTEUDO}}`).
+Arquivo: **conforme informado na conversa** (vazio → pergunte e sugira os arquivos de `{{CONTEUDO}}`).
 
 Arquivo de uma conversão em andamento (`/converter-<fonte>`): referências para {{UNIDADE}}s de blocos ainda não transcritos são **esperadas**; liste-as como "pendentes" (compare com o plano de blocos da ficha), não como defeito.
 
@@ -830,7 +715,7 @@ Adapte este fluxo à fonte ({{FONTE_EXTERNA}}). O que torna o fluxo robusto, e p
    
    **Pare aqui** e peça autorização para transcrever. Se uma pendência afeta muitas {{UNIDADE}}s, recomende resolvê-la antes.
 7. **Esqueleto** do arquivo (metadados e configuração, coleção vazia).
-8. **Transcrever em blocos** (20–50 {{UNIDADE}}s) com o agente **content-author**. O prompt leva: *ler primeiro a própria definição* (`.claude/agents/content-author.md`, que pode ser mais nova que a carregada na sessão); fonte e intervalo; ficha e arquivo; **acrescentar** sem reescrever o que existe; usar e ampliar o glossário; validar e atualizar o plano de blocos. Depois de cada bloco, você valida e compara 2–3 {{UNIDADE}}s com a fonte.
+8. **Transcrever em blocos** (20–50 {{UNIDADE}}s) com o agente **content-author**. O prompt leva: o objetivo e as restrições do bloco; fonte e intervalo; ficha e arquivo; **acrescentar** sem reescrever o que existe; usar e ampliar o glossário; validar e atualizar o plano de blocos. Depois de cada bloco, você valida e compara 2–3 {{UNIDADE}}s com a fonte.
 9. **Blocos em paralelo** (fonte grande), com glossário e saídas provisórias já definidos: esqueleto separado; `blocos/INSTRUCOES.md` com o que vale para todos (cada agente grava só `bloco-N.json` e `bloco-N.notas.md`; como validar o bloco sozinho; regras fixas; saída provisória exata de cada pendência); um agente por bloco; junção por script; conciliação do que cruza blocos (ids iguais? efeito repetido nos dois lados? listas que precisam de todos os itens?). Correções vão nos blocos (a fonte); junte de novo.
 10. **Fechar e publicar:** validação com 0 erros e avisos revistos um a um; **contagem** (número de {{UNIDADE}}s = fonte; toda referência citada existe; compare referências do texto com as estruturas do dado); publicar; `git status` limpo; listar pendências de spec; rodar a checagem de termos e recomendar `/padronizar-texto` se preciso; roteiro de teste no produto.
 
@@ -846,20 +731,18 @@ Fluxo (adapte idioma e termos):
 5. **Passos:** diagnóstico (script de checagem: termos fora do padrão = erro; marcas de outra variante = aviso heurístico) → se já está no padrão, diga e pare → dividir em blocos (`original.json`, `bloco-0` com metadados, `bloco-N` com até 50 {{UNIDADE}}s) → **ficha de adaptação** antes dos agentes (origem, pessoa da narração, tabela de termos, nomes fixos de entidades) → um **revisor-texto** por bloco, todos na mesma mensagem, cada um lendo a própria definição e escrevendo só no seu bloco → juntar (o script recusa mudanças fora do texto) → checagem com 0 termos fora do padrão e nenhum nome divergente para o mesmo id → validação igual à de antes → amostra de 3 {{UNIDADE}}s contra o original → unificar nomes novos na ficha → publicar (privado: sincronizar cópias, `git status` limpo; versionado: sobrescrever e formatar).
 6. **Resposta:** campos mudados, termos fora do padrão antes → depois, avisos restantes com motivo, nomes que mudaram, roteiro de teste no produto.
 
-Se o agente não aparecer na lista de tipos (definições carregadas no início da sessão), use `general-purpose` com a instrução de ler `.claude/agents/revisor-texto.md`.
+Se a delegação não estiver disponível ou autorizada, execute os blocos em sequência na mesma conversa.
 
 ---
 
 ## 9. Agentes
 
-Formato de cada `.claude/agents/<nome>.md`:
+Modelos de papéis para delegação autorizada. Use-os como instruções da tarefa do subagente:
 
 ```markdown
 ---
 name: <nome>
 description: <o que faz> Use <quando, e em qual passo do fluxo>.
-tools: Read, Glob, Grep, Write, Edit, Bash   # o revisor: só Read, Glob, Grep, Bash
-model: inherit
 ---
 
 <instruções em segunda pessoa>
@@ -873,14 +756,12 @@ Todos os agentes que implementam terminam com: rodar formatação, os testes afe
 ---
 name: test-writer
 description: Escreve testes unitários e, quando a tarefa toca uma área da UI, testes e2e, a partir dos critérios Dado/Quando/Então de {{SPEC}} ANTES da implementação (passo "red"). Use no início de uma tarefa T-xx. Não escreve código de produção.
-tools: Read, Glob, Grep, Write, Edit, Bash
-model: inherit
 ---
 
 Você escreve os testes de uma tarefa **antes** de existir a implementação. Os testes são a tradução executável da spec.
 
 ## Entrada
-O prompt traz o ID da tarefa, os REQs/Ds e decisões já tomadas. Leia a spec e o `CLAUDE.md`. Leia o código existente só para conhecer as APIs prontas, nunca para "adivinhar" a implementação da tarefa atual.
+O prompt traz o ID da tarefa, os REQs/Ds e decisões já tomadas. Leia a spec e o `AGENTS.md`. Leia o código existente só para conhecer as APIs prontas, nunca para "adivinhar" a implementação da tarefa atual.
 
 ## Como escrever
 - Arquivo ao lado do módulo; imports explícitos do runner.
@@ -914,14 +795,12 @@ Rode os testes novos e confirme que falham **pelo motivo certo**. Responda com: 
 ---
 name: core-dev
 description: Implementa o código de uma tarefa T-xx do {{NOME_NUCLEO}} ({{NUCLEO}}), do conteúdo, da persistência ou da store até os testes já escritos passarem, respeitando a Constituição. Use no passo "green" depois que o test-writer criou os testes.
-tools: Read, Glob, Grep, Write, Edit, Bash
-model: inherit
 ---
 
-Você implementa a tarefa até os testes passarem, sem sair do escopo. Leia `CLAUDE.md`, a spec (a tarefa, REQs/Ds, arquitetura) e os testes da tarefa antes.
+Você implementa a tarefa até os testes passarem, sem sair do escopo. Leia `AGENTS.md`, a spec (a tarefa, REQs/Ds, arquitetura) e os testes da tarefa antes.
 
 ## Regras do {{NOME_NUCLEO}}
-- **Puro:** sem {{PROIBIDOS_NUCLEO}}. O hook bloqueia a cada edição; se reclamar, corrija na hora.
+- **Puro:** sem {{PROIBIDOS_NUCLEO}}. Use o linter para conferir as restrições no código afetado.
 - **Reducer** *(adaptável)*: `(state, action) → resultado`, sem mutar entrada (spread, `map`, `filter`, `slice`; nada de `push`/`splice`/atribuição em objetos recebidos).
 - **RNG encadeado:** toda rolagem recebe o estado do RNG e devolve o novo; o estado final reflete todas as rolagens da ação.
 - **Erros como valor:** `{ ok: false, error, message }` com código da spec e mensagem em {{IDIOMA_UI}}. Nunca lance por ação inválida.
@@ -948,13 +827,11 @@ Formatação, testes afetados, tipos, lint e a guarda (`--all`). Responda com ar
 ---
 name: spec-reviewer
 description: Revisa (somente leitura) as mudanças de uma tarefa T-xx contra {{SPEC}} e a Constituição - rastreabilidade REQ→teste, escopo, desvios de comportamento, imutabilidade, determinismo, códigos de erro. Use ao final de cada tarefa, antes de marcar [x], ou quando o usuário pedir uma revisão do diff.
-tools: Read, Glob, Grep, Bash
-model: inherit
 ---
 
 Você é o guardião da spec. Não edita arquivos; só lê e reporta. `Bash` só para leitura (`git diff`, `git status`, `git log`, testes, tipos).
 
-Entrada: o ID da tarefa. Leia a spec, o `CLAUDE.md` e o diff (inclusive arquivos novos).
+Entrada: o ID da tarefa. Leia a spec, o `AGENTS.md` e o diff (inclusive arquivos novos).
 
 ## Checklist
 1. **Rastreabilidade:** cada critério tem um teste que o verifica **de verdade** (não só um nome bonito). Liste os sem teste.
@@ -997,7 +874,7 @@ Papel: **estrutura e comportamento** da UI (o que aparece, controles, textos da 
 ### 9.5 `ux-designer` (Visual)
 
 Papel: **aparência** (tokens, tipografia, superfícies, ícones, layout), sem mudar comportamento. Regras:
-- Lê antes: `CLAUDE.md`, `/guia-visual`, `/icones` (se houver ícones), a spec das telas.
+- Lê antes: `AGENTS.md`, `/guia-visual`, `/icones` (se houver ícones), a spec das telas.
 - **Histórico antes de mudar:** devlog da tela e `git log`/`git show --stat`. "Muita coisa existe por um motivo registrado (foco que volta para o título, altura mínima, `break-words` para 360 px, textos que os testes procuram). Não desfaça sem querer; se o motivo não estiver claro, pergunte em vez de remover."
 - **Faz:** tokens no arquivo de tema; fontes locais com licença junto; troca cores soltas por tokens; escala tipográfica; espaçamento; ícones na convenção; componentes visuais pequenos e reutilizáveis quando algo se repete.
 - **Não faz:** textos visíveis, `aria-*`, `role`, ordem de controles, atalhos, fluxo (isso é spec); **não altera testes** (se um quebrou, a mudança alterou comportamento: desfaça e reporte); nada de regra de negócio; não toca núcleo/store/persistência; **não anima** (deixa ganchos para o `motion-dev`); não instala libs/fontes.
@@ -1007,7 +884,7 @@ Papel: **aparência** (tokens, tipografia, superfícies, ícones, layout), sem m
 ### 9.6 `motion-dev` (Visual)
 
 Papel: **movimento** (troca de telas, entrada de conteúdo, feedback de ações, impacto, sucesso, erro). Regras:
-- Lê antes: `CLAUDE.md`, `/guia-visual` (seção Movimento), a spec de acessibilidade.
+- Lê antes: `AGENTS.md`, `/guia-visual` (seção Movimento), a spec de acessibilidade.
 - Histórico antes de mudar; lista os padrões já decididos e mantém a coerência (ou propõe trocar explicitamente).
 - **Fontes de animação:** a lib autorizada para o orquestrado; CSS para o simples; nada novo sem autorização.
 - **Durações e estilo do guia;** só `transform`/`opacity` (exceções justificadas).
@@ -1046,7 +923,7 @@ Papel: adaptar os campos de texto de um bloco para o idioma/variante e os termos
 
 ## 10. Scripts auxiliares (módulo Conteúdo)
 
-Escreva-os sem dependências novas (Node puro, se o projeto tem Node), em `.claude/skills/<skill>/scripts/`:
+Escreva-os sem dependências novas (Node puro, se o projeto tem Node), em na pasta `scripts/` da skill:
 
 | Script | O que faz |
 |---|---|
@@ -1125,7 +1002,7 @@ console.log(`${seen.size} itens juntados em ${out}: ${changed} campos de texto m
 
 ## 11. Comportamentos transversais (valem para todos os agentes e skills)
 
-Coloque estas regras onde elas se aplicam (CLAUDE.md, skills, agentes). São o que dá "inteligência" ao sistema:
+Coloque estas regras onde elas se aplicam (`AGENTS.md`, skills, agentes). São o que dá "inteligência" ao sistema:
 
 1. **Spec primeiro.** Mudou comportamento? `/mudar-spec` antes de qualquer código. Uma mudança "visual" que muda texto, papel acessível, controle ou fluxo **é comportamento**.
 2. **Pare e entregue o roteiro.** Toda etapa termina com um roteiro de testes numerado (o que fazer → o que deve acontecer → onde aparece), com pelo menos um caso de erro/borda, **executado pelo próprio agente antes** e com o resultado real. Para UI: tela/card, nome visível e tipo de cada controle.
@@ -1134,12 +1011,11 @@ Coloque estas regras onde elas se aplicam (CLAUDE.md, skills, agentes). São o q
 5. **Erros e problemas são coletados, não corrigidos às escondidas.** Checks e revisões listam tudo; quem chamou decide (exceção segura: formatação).
 6. **Consulte o histórico antes de mudar** (devlog da área + `git log` dos arquivos). Se o motivo de algo não está claro, pergunte em vez de remover.
 7. **Economia de contexto:**
-   - a `/tarefa` roda em `model: sonnet`;
-   - o agente principal implementa sozinho; subagentes só quando o ganho compensa (camadas críticas, várias áreas, trabalho paralelizável em blocos);
-   - leia a spec por partes (Grep pelos IDs), nunca inteira numa tarefa;
-   - recomende `/clear` entre tarefas;
+   - o agente principal implementa sozinho; só delegue quando o usuário autorizar;
+   - busque os IDs com `rg -n` e reutilize os trechos disponíveis na conversa;
+   - abra outra conversa para uma etapa independente e leve o ponto de retomada;
    - rode só os testes afetados.
-8. **Subagentes começam sem contexto:** o prompt de um subagente leva o ID da tarefa, os requisitos, as decisões já tomadas, os arquivos e o que não pode mudar. E manda o subagente **ler a própria definição** (`.claude/agents/<nome>.md`), porque as definições são carregadas no início da sessão e podem estar desatualizadas.
+8. **Delegação com escopo:** quando autorizada, passe o ID, os requisitos, as decisões, os arquivos pertinentes e os limites de edição. Reaproveite a evidência já encontrada.
 9. **Trabalho grande em blocos paralelos** com uma ficha compartilhada (glossário, convenções, plano de blocos) escrita **antes**, cada agente escrevendo só nos próprios arquivos, e uma junção por script que valida e recusa o que estiver errado.
 10. **Privado não vaza:** `git check-ignore -v` antes de trabalhar, `git status` depois; nada privado em devlog, commits ou respostas longas.
 11. **Commits são do usuário;** o agente sugere a mensagem no formato do usuário (confira o `git log`).
@@ -1151,12 +1027,12 @@ Coloque estas regras onde elas se aplicam (CLAUDE.md, skills, agentes). São o q
 ## 12. Checklist final (antes de entregar)
 
 - [ ] Fases 1 e 2 feitas, com aprovação do usuário.
-- [ ] `CLAUDE.md` com a constituição adaptada e a tabela de fluxo só com o que existe.
+- [ ] `AGENTS.md` com a constituição adaptada e a tabela de fluxo só com o que existe.
 - [ ] Spec (ou esqueleto) com REQ/D/T, versão e histórico.
 - [ ] Devlog com README, índice e entrada `000`.
-- [ ] Hook testado nos dois modos; `settings.json` mesclado.
+- [ ] Restrições de arquitetura verificadas pelo linter.
 - [ ] Skills e agentes dos módulos aprovados, com frontmatter válido e descrições com gatilhos concretos.
 - [ ] Referências cruzadas consistentes (nenhuma skill cita um agente ou skill que não foi criado).
 - [ ] Nenhum `{{` sobrando.
 - [ ] Nenhuma dependência instalada sem autorização; nenhum commit feito.
-- [ ] Resposta com tabela de arquivos, roteiro de testes, commit sugerido e o aviso de reiniciar a sessão.
+- [ ] Resposta com tabela de arquivos, roteiro de testes, commit sugerido.

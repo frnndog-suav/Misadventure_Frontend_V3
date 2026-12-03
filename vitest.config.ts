@@ -10,7 +10,7 @@ export default mergeConfig(
   defineConfig({
     test: {
       environment: 'jsdom',
-      include: ['src/**/*.test.{ts,tsx}', '.claude/hooks/**/*.test.ts'],
+      include: ['src/**/*.test.{ts,tsx}'],
       setupFiles: ['./vitest.setup.ts'],
       passWithNoTests: true,
       // O Vitest esvazia CSS por padrão; os testes leem tokens.css?raw e Term.css?raw.

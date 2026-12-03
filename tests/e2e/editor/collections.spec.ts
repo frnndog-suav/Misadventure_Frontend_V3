@@ -5,6 +5,7 @@ test('REQ-18: /lab leva ao editor e o editor volta ao laboratório', async ({
   page,
 }) => {
   await page.goto('/lab')
+  await page.getByRole('button', { name: 'Menu do laboratório' }).click()
   await page.getByRole('link', { name: 'Editor de conteúdo' }).click()
   await expect(page).toHaveURL(/\/lab\/editor$/)
   await expect(
@@ -99,11 +100,23 @@ test('REQ-24: alterações não salvas na coleção pedem confirmação ao sair'
   page,
 }) => {
   await page.goto('/lab')
+  await page.getByRole('button', { name: 'Menu do laboratório' }).click()
   await page.getByRole('link', { name: 'Editor de conteúdo' }).click()
   await chooseCollection(page, /Coleção de Teste/)
   await page.getByRole('link', { name: 'Editar coleção' }).click()
   await page.getByLabel('Nome', { exact: true }).fill('Mudou')
+  await expect(page.getByRole('button', { name: 'Salvar' })).toBeEnabled()
 
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          !window.dispatchEvent(
+            new Event('beforeunload', { cancelable: true }),
+          ),
+      ),
+    )
+    .toBe(true)
   await page.goBack()
   const dialog = page.getByRole('dialog', { name: 'Descartar alterações?' })
   await expect(dialog).toBeVisible()
@@ -114,10 +127,14 @@ test('REQ-24: alterações não salvas na coleção pedem confirmação ao sair'
   await expect(dialog).toBeHidden()
   await expect(page).toHaveURL(/\/lab\/editor\/colecoes\/fixture$/)
 
-  await page.getByRole('link', { name: 'Voltar ao laboratório' }).click()
+  await page.getByRole('button', { name: 'Menu do laboratório' }).click()
+  await page.getByRole('link', { name: 'Configurações' }).click()
+  await expect(
+    dialog.getByRole('button', { name: 'Continuar editando' }),
+  ).toBeFocused()
   await dialog.getByRole('button', { name: 'Descartar' }).click()
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Laboratório' }),
+    page.getByRole('heading', { level: 1, name: 'Configurações' }),
   ).toBeVisible()
 })
 

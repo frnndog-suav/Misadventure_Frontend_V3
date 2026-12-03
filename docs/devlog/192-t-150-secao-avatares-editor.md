@@ -24,7 +24,6 @@ Seção "Avatares" em `/lab/editor`: galeria, criar, salvar (inclusive renomear)
 npx vitest run src/lab/editor          # 202 (11 novos)
 VITE_USE_MOCKS=true VITE_API_URL=http://localhost:3000 npx playwright test tests/e2e/editor   # 28
 npm run typecheck && npm run lint && npm run format:check
-node .claude/hooks/client-guard.mjs --all
 npm run test:build
 ```
 

@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { ApiError } from '../api/http'
 import {
   LabConfigInvalidError,
@@ -10,14 +10,9 @@ import {
   type LabConfigInvalidDetails,
   type LabConfigPatch,
 } from '../api/labConfig'
-import { CardCategory } from '../ui/CardCategory'
-import { Term } from '../ui/Term'
-import { Modal } from '../ui/overlays/Modal'
-import { Popover } from '../ui/overlays/Popover'
 import { Tooltip } from '../ui/overlays/Tooltip'
-import { enemyBehaviorSchema, attributeSchema } from '../api/catalog'
+import { enemyBehaviorSchema } from '../api/catalog'
 import { behaviorLabels } from '../ui/labels'
-import { testCategoryCatalog } from '../ui/test-assets/categories'
 import { AiSimulationSection } from './AiSimulationSection'
 import {
   aiSimulationKeys,
@@ -26,8 +21,6 @@ import {
   valueGroups,
   type NumericKey,
 } from './configHelp'
-import { CatalogSection } from './CatalogSection'
-import { GrantSection } from './GrantSection'
 import './LabPage.css'
 
 /** Rótulos dos campos (REQ-06, glossário §2.6). A ordem na tela é a dos grupos (D-80). */
@@ -753,15 +746,11 @@ const tabs = [
   ['valores', 'Valores do jogo'],
   ['comportamento', 'Comportamento'],
   ['ia', 'IA'],
-  ['catalogo', 'Catálogo'],
-  ['doacao', 'Doação'],
-  ['componentes', 'Componentes'],
 ] as const
 type TabId = (typeof tabs)[number][0]
-type ConfigTab = 'valores' | 'comportamento' | 'ia'
+type ConfigTab = TabId
 type TabMark = 'dirty' | 'error'
 type TabMarks = Partial<Record<ConfigTab, TabMark>>
-const configTabs: readonly TabId[] = ['valores', 'comportamento', 'ia']
 /** Campos e botões ligados ao formulário da barra pelo atributo `form` (D-80). */
 const configFormId = 'lab-config-form'
 
@@ -816,7 +805,7 @@ function LabLayout({ tab, onSelect, marks, bar, ...config }: LayoutProps) {
         className="lab-tabs"
       >
         {tabs.map(([id, label], index) => {
-          const mark = marks[id as ConfigTab]
+          const mark = marks[id]
           return (
             <button
               key={id}
@@ -860,14 +849,9 @@ function LabLayout({ tab, onSelect, marks, bar, ...config }: LayoutProps) {
           <AiSimulationSection />
         </>,
       )}
-      {tab === 'catalogo' && panel('catalogo', <CatalogSection />)}
-      {tab === 'doacao' && panel('doacao', <GrantSection />)}
-      {tab === 'componentes' && panel('componentes', <ComponentsSection />)}
-      {configTabs.includes(tab) && (
-        <section aria-label="Configuração" className="lab-bar">
-          {bar}
-        </section>
-      )}
+      <section aria-label="Configuração" className="lab-bar">
+        {bar}
+      </section>
     </>
   )
 }
@@ -902,65 +886,6 @@ function LabConfig({
   )
 }
 
-/** Vitrine dos componentes compartilhados (REQ-07). */
-function ComponentsSection() {
-  return (
-    <section aria-labelledby="lab-components-title">
-      <h2 id="lab-components-title">Componentes</h2>
-      <p className="lab-terms">
-        {attributeSchema.options.map((id) => (
-          <Term key={id} id={id} />
-        ))}
-      </p>
-      <div className="lab-categories">
-        {Object.values(testCategoryCatalog).map((entry) => (
-          <CardCategory key={entry.label} entry={entry} />
-        ))}
-      </div>
-      <OverlaysShowcase />
-    </section>
-  )
-}
-
-/** Exemplos das camadas sobrepostas (REQ-137). */
-function OverlaysShowcase() {
-  const [modal, setModal] = useState(false)
-  const [popover, setPopover] = useState(false)
-  const anchor = useRef<HTMLButtonElement>(null)
-  return (
-    <div className="lab-overlays">
-      <button type="button" onClick={() => setModal(true)}>
-        Abrir modal de exemplo
-      </button>
-      <Modal
-        open={modal}
-        title="Modal de exemplo"
-        onClose={() => setModal(false)}
-      >
-        <p>Conteúdo do modal sobre a tela inteira.</p>
-      </Modal>
-      <button ref={anchor} type="button" onClick={() => setPopover(true)}>
-        Abrir popover de exemplo
-      </button>
-      <Popover
-        open={popover}
-        anchor={anchor}
-        title="Popover de exemplo"
-        onClose={() => setPopover(false)}
-      >
-        <p>Conteúdo ancorado ao botão.</p>
-      </Popover>
-      <Tooltip text="Texto curto do tooltip.">
-        {(props) => (
-          <button type="button" {...props}>
-            Tooltip de exemplo
-          </button>
-        )}
-      </Tooltip>
-    </div>
-  )
-}
-
 /** Tela do laboratório (REQ-05). Só existe no build de dev (D-07). */
 export default function LabPage() {
   const [params, setParams] = useSearchParams()
@@ -968,10 +893,7 @@ export default function LabPage() {
   const tab = tabs.find(([id]) => id === requested)?.[0] ?? 'valores'
   return (
     <main>
-      <h1>Laboratório</h1>
-      <nav aria-label="Ferramentas">
-        <Link to="/lab/editor">Editor de conteúdo</Link>
-      </nav>
+      <h1>Configurações</h1>
       <LabConfig
         tab={tab}
         onSelect={(id) => setParams({ aba: id }, { replace: true })}

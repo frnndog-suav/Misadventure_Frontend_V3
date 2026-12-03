@@ -14,7 +14,7 @@ Registrar a decisão do autor: o visual das telas (layout de jogo para PC, compo
 
 ## Arquivos
 
-`docs/ROADMAP.md`, `.claude/skills/guia-visual/SKILL.md`.
+`docs/ROADMAP.md`.
 
 ## Backend
 

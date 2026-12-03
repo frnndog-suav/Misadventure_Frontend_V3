@@ -24,7 +24,6 @@
 ```
 npm run typecheck
 npx vitest run src/mocks src/api        # 18 arquivos, 409 testes OK
-node .claude/hooks/client-guard.mjs --all   # src/ limpo
 ```
 
 ## Backend

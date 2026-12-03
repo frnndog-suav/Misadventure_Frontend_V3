@@ -60,7 +60,7 @@ function SearchSpy() {
 }
 const currentSearch = () => screen.getByTestId('search').textContent
 
-function renderLab(url = '/lab', fullLab = false): void {
+function renderLab(url = '/lab/configuracoes', fullLab = false): void {
   render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[url]}>
@@ -116,15 +116,6 @@ it('REQ-65: exibe os ajustes de nocaute, salva, associa erros e restaura os padr
   expect(wait).toHaveValue(0)
   fireEvent.click(screen.getByRole('button', { name: 'Restaurar padrões' }))
   await waitFor(() => expect(wait).toHaveValue(1))
-})
-
-describe('REQ-18: link do editor', () => {
-  it('REQ-18: /lab tem o link "Editor de conteúdo" para /lab/editor', () => {
-    renderLab()
-    expect(
-      screen.getByRole('link', { name: 'Editor de conteúdo' }),
-    ).toHaveAttribute('href', '/lab/editor')
-  })
 })
 
 const labels = [
@@ -751,7 +742,7 @@ describe('REQ-06: configuração ajustável do jogo', () => {
         return HttpResponse.json(labConfigDefaultsFixture)
       }),
     )
-    renderLab('/lab', true)
+    renderLab('/lab/configuracoes', true)
     await loaded()
     expect(field('Pontos de ação por vez')).toHaveValue(4)
     fireEvent.click(screen.getByRole('button', { name: 'Restaurar padrões' }))
@@ -787,7 +778,7 @@ describe('REQ-06: configuração ajustável do jogo', () => {
       expect(configStatus()).toHaveTextContent('Recurso não encontrado.'),
     )
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Laboratório' }),
+      screen.getByRole('heading', { level: 1, name: 'Configurações' }),
     ).toBeVisible()
   })
 
@@ -852,58 +843,8 @@ describe('REQ-06: configuração ajustável do jogo', () => {
   })
 })
 
-describe('REQ-07: vitrine de componentes', () => {
-  it('REQ-07: a seção "Componentes" mostra os 9 atributos e as categorias de teste, inclusive a pendente', async () => {
-    renderLab('/lab?aba=componentes')
-    const section = screen.getByRole('region', { name: 'Componentes' })
-    for (const name of [
-      'Força',
-      'Destreza',
-      'Resistência',
-      'Inteligência',
-      'Sabedoria',
-      'Carisma',
-      'Espírito',
-      'Sanidade',
-      'Sorte',
-    ]) {
-      expect(within(section).getByText(name)).toBeVisible()
-    }
-    expect(
-      within(section).getByRole('img', { name: 'Relíquia de teste' }),
-    ).toBeVisible()
-    expect(within(section).getByText('Categoria pendente')).toBeVisible()
-    await loaded()
-  })
-
-  it('REQ-137: a vitrine abre o modal, o popover e o tooltip de exemplo', async () => {
-    renderLab('/lab?aba=componentes')
-    const section = screen.getByRole('region', { name: 'Componentes' })
-    fireEvent.click(
-      within(section).getByRole('button', { name: 'Abrir modal de exemplo' }),
-    )
-    expect(
-      screen.getByRole('dialog', { name: 'Modal de exemplo' }),
-    ).toHaveAttribute('aria-modal', 'true')
-    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
-    fireEvent.click(
-      within(section).getByRole('button', { name: 'Abrir popover de exemplo' }),
-    )
-    expect(
-      screen.getByRole('dialog', { name: 'Popover de exemplo' }),
-    ).not.toHaveAttribute('aria-modal')
-    fireEvent.click(screen.getByRole('button', { name: 'Fechar' }))
-    const tip = within(section).getByRole('button', {
-      name: 'Tooltip de exemplo',
-    })
-    fireEvent.mouseEnter(tip)
-    expect(tip).toHaveAccessibleDescription('Texto curto do tooltip.')
-    await loaded()
-  })
-})
-
 it('REQ-56: shows escape configuration and links the indexed MSW error to the reserve weight', async () => {
-  renderLab('/lab?aba=comportamento')
+  renderLab('/lab/configuracoes?aba=comportamento')
   expect(
     await screen.findByLabelText('Custo de fuga (% do Pico em Vigor)'),
   ).toHaveValue(20)
@@ -917,7 +858,7 @@ it('REQ-56: shows escape configuration and links the indexed MSW error to the re
 })
 
 it('REQ-56: saves a weighted gold and card reserve with MSW and restores defaults', async () => {
-  renderLab('/lab?aba=comportamento')
+  renderLab('/lab/configuracoes?aba=comportamento')
   const escape = await screen.findByLabelText(
     'Custo de fuga (% do Pico em Vigor)',
   )
@@ -984,7 +925,7 @@ it('REQ-60: submits priorities in order and binds a refusal to the behavior', as
       )
     }),
   )
-  renderLab('/lab?aba=comportamento')
+  renderLab('/lab/configuracoes?aba=comportamento')
   await loaded()
   const defense = screen.getByRole('textbox', { name: 'Defensivo' })
   const draft = 'highestPower, highestPower, selfBuff'
@@ -1015,7 +956,7 @@ it('REQ-70 shows the two quest completion Peak settings from MSW', async () => {
 })
 
 it('REQ-125: as 4 chaves da simulação ficam na aba "IA", com erro e reset', async () => {
-  renderLab('/lab?aba=ia')
+  renderLab('/lab/configuracoes?aba=ia')
   await loaded()
   const runs = screen.getByRole('spinbutton', {
     name: 'Simulação da IA: máximo de execuções',
@@ -1044,17 +985,10 @@ it('REQ-125: as 4 chaves da simulação ficam na aba "IA", com erro e reset', as
   expect(runs).toHaveValue(20)
 })
 
-const tabNames = [
-  'Valores do jogo',
-  'Comportamento',
-  'IA',
-  'Catálogo',
-  'Doação',
-  'Componentes',
-]
+const tabNames = ['Valores do jogo', 'Comportamento', 'IA']
 
 describe('REQ-161: laboratório em abas', () => {
-  it('REQ-161: a lista "Seções do laboratório" tem as 6 abas nesta ordem; sem aba abre "Valores do jogo"', async () => {
+  it('REQ-161: a lista "Seções do laboratório" tem as 3 abas nesta ordem; sem aba abre "Valores do jogo"', async () => {
     renderLab()
     const list = screen.getByRole('tablist', { name: 'Seções do laboratório' })
     expect(
@@ -1076,19 +1010,16 @@ describe('REQ-161: laboratório em abas', () => {
     ['valores', 'Valores do jogo'],
     ['comportamento', 'Comportamento'],
     ['ia', 'IA'],
-    ['catalogo', 'Catálogo'],
-    ['doacao', 'Doação'],
-    ['componentes', 'Componentes'],
     ['xyz', 'Valores do jogo'],
-  ])('REQ-161: /lab?aba=%s abre "%s"', async (id, name) => {
-    renderLab(`/lab?aba=${id}`)
+  ])('REQ-161: /lab/configuracoes?aba=%s abre "%s"', async (id, name) => {
+    renderLab(`/lab/configuracoes?aba=${id}`)
     expect(screen.getByRole('tab', { name, selected: true })).toBeVisible()
     expect(screen.getByRole('tabpanel', { name })).toBeVisible()
     await loaded()
   })
 
   it('REQ-161: cada aba de configuração mostra o seu conteúdo', async () => {
-    renderLab('/lab?aba=comportamento')
+    renderLab('/lab/configuracoes?aba=comportamento')
     await loaded()
     for (const name of [
       'Deck de reserva',
@@ -1118,14 +1049,6 @@ describe('REQ-161: laboratório em abas', () => {
     expect(field('Pontos de ação por vez')).toBeVisible()
   })
 
-  it('REQ-161: trocar de aba põe o aba na URL', async () => {
-    renderLab()
-    await loaded()
-    fireEvent.click(screen.getByRole('tab', { name: 'Doação' }))
-    expect(currentSearch()).toBe('?aba=doacao')
-    expect(screen.getByRole('region', { name: 'Doação' })).toBeVisible()
-  })
-
   it('REQ-161: setas, Home e End movem entre as abas; só a ativa entra no Tab', async () => {
     renderLab()
     await loaded()
@@ -1136,12 +1059,12 @@ describe('REQ-161: laboratório em abas', () => {
     expect(tab('Comportamento')).toHaveAttribute('aria-selected', 'true')
     expect(tab('Comportamento')).toHaveFocus()
     fireEvent.keyDown(tab('Comportamento'), { key: 'End' })
-    expect(tab('Componentes')).toHaveFocus()
-    fireEvent.keyDown(tab('Componentes'), { key: 'ArrowRight' })
+    expect(tab('IA')).toHaveFocus()
+    fireEvent.keyDown(tab('IA'), { key: 'ArrowRight' })
     expect(tab('Valores do jogo')).toHaveFocus()
     fireEvent.keyDown(tab('Valores do jogo'), { key: 'ArrowLeft' })
-    expect(tab('Componentes')).toHaveFocus()
-    fireEvent.keyDown(tab('Componentes'), { key: 'Home' })
+    expect(tab('IA')).toHaveFocus()
+    fireEvent.keyDown(tab('IA'), { key: 'Home' })
     expect(tab('Valores do jogo')).toHaveAttribute('aria-selected', 'true')
     expect(currentSearch()).toBe('?aba=valores')
   })
@@ -1173,7 +1096,7 @@ describe('REQ-161: laboratório em abas', () => {
 })
 
 describe('REQ-163: barra fixa de Salvar e Restaurar', () => {
-  it('REQ-163: nas abas de configuração a barra traz Salvar, Restaurar e o status; nas outras não aparece', async () => {
+  it('REQ-163: nas abas de configuração a barra traz Salvar, Restaurar e o status', async () => {
     renderLab()
     await loaded()
     for (const name of ['Valores do jogo', 'Comportamento', 'IA']) {
@@ -1185,15 +1108,6 @@ describe('REQ-163: barra fixa de Salvar e Restaurar', () => {
         within(bar).getByRole('button', { name: 'Restaurar padrões' }),
       ).toBeVisible()
       expect(within(bar).getByRole('status')).toBeInTheDocument()
-    }
-    for (const name of ['Catálogo', 'Doação', 'Componentes']) {
-      fireEvent.click(screen.getByRole('tab', { name }))
-      expect(
-        screen.queryByRole('region', { name: 'Configuração' }),
-      ).not.toBeInTheDocument()
-      expect(
-        screen.queryByRole('button', { name: 'Salvar' }),
-      ).not.toBeInTheDocument()
     }
   })
 
@@ -1212,7 +1126,6 @@ describe('REQ-163: barra fixa de Salvar e Restaurar', () => {
     fireEvent.change(screen.getByLabelText('Peso da entrada 1'), {
       target: { value: '2' },
     })
-    fireEvent.click(screen.getByRole('tab', { name: 'Catálogo' }))
     fireEvent.click(screen.getByRole('tab', { name: 'IA' }))
     setField('Simulação da IA: máximo de execuções', '30')
     fireEvent.click(
@@ -1345,7 +1258,7 @@ describe('REQ-162: grupos, busca e ajuda dos valores', () => {
   })
 
   it('REQ-162: a aba "IA" tem "Sobre …" nos 4 valores', async () => {
-    renderLab('/lab?aba=ia')
+    renderLab('/lab/configuracoes?aba=ia')
     await loaded()
     for (const name of [
       'Sobre Simulação da IA: máximo de execuções',
@@ -1357,7 +1270,7 @@ describe('REQ-162: grupos, busca e ajuda dos valores', () => {
   })
 
   it('REQ-162: "Comportamento" tem "Sobre" nos 3 quadros e em cada prioridade de inimigo', async () => {
-    renderLab('/lab?aba=comportamento')
+    renderLab('/lab/configuracoes?aba=comportamento')
     await loaded()
     for (const name of [
       'Sobre Deck de reserva',

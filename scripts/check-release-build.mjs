@@ -14,6 +14,10 @@ const MARKS = [
   '"/lab"',
   "'/lab'",
   'src/lab/',
+  '/lab/configuracoes',
+  '/lab/ferramentas/doacao',
+  'Menu do laborat\u00f3rio',
+  'Modais de efeitos e habilidades',
 ]
 
 function files(dir) {

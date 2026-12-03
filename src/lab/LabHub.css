@@ -1,0 +1,111 @@
+.lab-shell {
+  --lab-menu-height: 3rem;
+}
+.lab-menu-bar {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: var(--lab-menu-height);
+  padding-inline: var(--space-4);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.lab-menu-backdrop {
+  place-items: stretch start;
+}
+
+.lab-menu-backdrop .overlay-modal {
+  max-block-size: 100%;
+  inline-size: min(24rem, 92vw);
+}
+
+.lab-menu {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.lab-menu a {
+  padding: var(--space-2);
+}
+
+.lab-menu a[aria-current='page'] {
+  background: var(--color-bg);
+  outline: 1px solid var(--color-border);
+}
+
+.lab-menu h3 {
+  margin-block-end: 0;
+}
+
+.lab-hub {
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding: var(--space-4);
+}
+
+.lab-hub-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--space-3);
+}
+
+.lab-hub-stats > div,
+.lab-timeline article {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+.lab-hub-stats dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-lg);
+  font-weight: bold;
+}
+
+.lab-timeline {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+  background: linear-gradient(var(--color-border), var(--color-border)) center /
+    1px 100% no-repeat;
+}
+
+.lab-timeline li {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-6);
+}
+
+.lab-timeline li:nth-child(even) article {
+  grid-column: 2;
+}
+
+.lab-timeline article > :first-child {
+  margin-block-start: 0;
+}
+
+.lab-timeline article > :last-child {
+  margin-block-end: 0;
+}
+
+.lab-timeline-meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 42rem) {
+  .lab-timeline {
+    background-position: left;
+    padding-inline-start: var(--space-3);
+  }
+
+  .lab-timeline li {
+    grid-template-columns: 1fr;
+  }
+
+  .lab-timeline li:nth-child(even) article {
+    grid-column: auto;
+  }
+}
