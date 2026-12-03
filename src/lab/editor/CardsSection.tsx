@@ -1,4 +1,4 @@
-import type { Ref } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type {
   useEditorCards,
@@ -29,6 +29,8 @@ export function CardsSection({
   pinnedId,
   onPin,
   onPreview,
+  onViewerWheel,
+  overlay,
 }: {
   collectionId: string
   /** Filtros do painel da barra (REQ-169). */
@@ -41,6 +43,8 @@ export function CardsSection({
   pinnedId: string | null
   onPin: (card: EditorCard | null) => void
   onPreview: (card: EditorCard | null) => void
+  onViewerWheel: (delta: number, mode: number) => void
+  overlay: ReactNode
 }) {
   const navigate = useNavigate()
 
@@ -51,24 +55,26 @@ export function CardsSection({
   return (
     <section aria-label="Cartas">
       <p role="status">{statusText}</p>
-      {cards.isSuccess &&
-        (cards.data.length === 0 ? (
-          <p>Nenhuma carta neste filtro.</p>
-        ) : (
-          <CardTable
-            ref={tableRef}
-            collectionId={collectionId}
-            cards={cards.data}
-            filters={filters}
-            complete={Object.values(filters).every((v) => v === undefined)}
-            onOpen={(cardId) =>
-              navigate(editorPaths.card(collectionId, cardId))
-            }
-            pinnedId={pinnedId}
-            onPin={(id) => onPin(find(cards.data, id))}
-            onPreview={(id) => onPreview(find(cards.data, id))}
-          />
-        ))}
+      {cards.isSuccess && cards.data.length > 0 ? (
+        <CardTable
+          ref={tableRef}
+          collectionId={collectionId}
+          cards={cards.data}
+          filters={filters}
+          complete={Object.values(filters).every((v) => v === undefined)}
+          onOpen={(cardId) => navigate(editorPaths.card(collectionId, cardId))}
+          pinnedId={pinnedId}
+          onPin={(id) => onPin(find(cards.data, id))}
+          overlay={overlay}
+          onViewerWheel={onViewerWheel}
+          onPreview={(id) => onPreview(find(cards.data, id))}
+        />
+      ) : (
+        <div className="card-table">
+          {cards.isSuccess && <p>Nenhuma carta neste filtro.</p>}
+          {overlay}
+        </div>
+      )}
     </section>
   )
 }

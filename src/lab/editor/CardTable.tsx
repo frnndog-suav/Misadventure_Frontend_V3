@@ -6,13 +6,12 @@ import {
   useState,
   type KeyboardEvent,
   type PointerEvent,
+  type ReactNode,
   type Ref,
   type WheelEvent as ReactWheelEvent,
 } from 'react'
 import type { EditorCard, EditorCardFilters } from '../../api/editor'
 import { FullCard } from '../../ui/cards/FullCard'
-import defaultCardArt from '../../ui/cards/default-card-art.webp'
-import { RemoteImage } from '../../ui/RemoteImage'
 import { cardTypeLabels } from '../../ui/labels'
 import {
   cardSize,
@@ -56,6 +55,8 @@ export function CardTable({
   pinnedId = null,
   onPin = () => {},
   onPreview = () => {},
+  onViewerWheel,
+  overlay,
 }: {
   ref?: Ref<CardTableHandle>
   collectionId: string
@@ -70,6 +71,8 @@ export function CardTable({
   onPin?: (cardId: string | null) => void
   /** Carta sob o ponteiro ou com foco, ou `null` ao sair. */
   onPreview?: (cardId: string | null) => void
+  onViewerWheel?: (delta: number, mode: number) => void
+  overlay?: ReactNode
 }) {
   const viewport = useRef<HTMLDivElement>(null)
   const drag = useRef<Drag | null>(null)
@@ -83,19 +86,55 @@ export function CardTable({
     labels: StackLabel[]
   } | null>(null)
   if (stacks !== null && stacks.filters !== filters) setStacks(null)
-  /** Carta ampliada (REQ-168) e o elemento que recebe o foco de volta. */
-  const [enlarged, setEnlarged] = useState<{
-    card: EditorCard['card']
+  const [menu, setMenu] = useState<{
+    id: string
+    name: string
     from: HTMLElement
+    point: Point
   } | null>(null)
-  const enlargedRef = useRef<HTMLDivElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const activeMenu =
+    menu !== null && cards.some(({ card }) => card.id === menu.id) ? menu : null
 
-  useEffect(() => enlargedRef.current?.focus(), [enlarged])
-
-  function closeEnlarged(): void {
-    enlarged?.from.focus()
-    setEnlarged(null)
+  function openMenu(
+    card: EditorCard['card'],
+    from: HTMLElement,
+    point: Point,
+  ): void {
+    setMenu({
+      id: card.id,
+      name: 'name' in card ? card.name : card.title,
+      from,
+      point,
+    })
   }
+
+  useLayoutEffect(() => {
+    const node = menuRef.current
+    const table = viewport.current
+    if (activeMenu === null || node === null || table === null) return
+    const bounds = table.getBoundingClientRect()
+    const { x, y } = activeMenu.point
+    node.style.left = `${Math.max(0, Math.min(x - bounds.left, bounds.width - node.offsetWidth))}px`
+    node.style.top = `${Math.max(0, Math.min(y - bounds.top, bounds.height - node.offsetHeight))}px`
+    node.querySelector('button')?.focus({ preventScroll: true })
+
+    const dismiss = (event: MouseEvent): void => {
+      if (event.type === 'click' && node.contains(event.target as Node)) return
+      if (event.type === 'contextmenu') {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+      setMenu(null)
+      activeMenu.from.focus({ preventScroll: true })
+    }
+    document.addEventListener('click', dismiss, true)
+    document.addEventListener('contextmenu', dismiss, true)
+    return () => {
+      document.removeEventListener('click', dismiss, true)
+      document.removeEventListener('contextmenu', dismiss, true)
+    }
+  }, [activeMenu])
 
   useLayoutEffect(() => {
     const width = viewport.current?.clientWidth ?? 0
@@ -159,16 +198,18 @@ export function CardTable({
     })
   }
 
-  // `wheel` com Ctrl precisa de ouvinte não passivo para impedir o zoom da página.
+  // Consome a roda na mesa antes que o navegador role ou aplique zoom.
   useEffect(() => {
     const node = viewport.current
     if (node === null) return
     const block = (event: WheelEvent): void => {
-      if (event.ctrlKey) event.preventDefault()
+      event.preventDefault()
+      if (!event.ctrlKey && pinnedId !== null && event.deltaY !== 0)
+        onViewerWheel?.(event.deltaY, event.deltaMode)
     }
     node.addEventListener('wheel', block, { passive: false })
     return () => node.removeEventListener('wheel', block)
-  }, [])
+  }, [pinnedId, onViewerWheel])
 
   function onWheel(event: ReactWheelEvent<HTMLDivElement>): void {
     if (!event.ctrlKey || event.deltaY === 0) return
@@ -250,7 +291,8 @@ export function CardTable({
       (event.key === 'F10' && event.shiftKey)
     ) {
       event.preventDefault()
-      setEnlarged({ card, from: event.currentTarget })
+      const bounds = event.currentTarget.getBoundingClientRect()
+      openMenu(card, event.currentTarget, { x: bounds.left, y: bounds.bottom })
       return
     }
     if (event.key === 'Enter') {
@@ -330,6 +372,8 @@ export function CardTable({
                   tabIndex={0}
                   aria-label={`${name} · ${cardTypeLabels[card.type]} · ${statusLabels[status]}`}
                   aria-pressed={pinnedId === card.id}
+                  aria-haspopup="menu"
+                  aria-expanded={activeMenu?.id === card.id}
                   data-card-id={card.id}
                   className="card-table__card"
                   style={{
@@ -337,14 +381,18 @@ export function CardTable({
                     blockSize: cardSize.height,
                   }}
                   onDoubleClick={() => onOpen(card.id)}
-                  onPointerEnter={() => onPreview(card.id)}
+                  // Remover a ampliação pode disparar pointerenter sob o cursor.
+                  onPointerMove={() => onPreview(card.id)}
                   onPointerLeave={() => onPreview(null)}
                   onFocus={() => onPreview(card.id)}
                   onBlur={() => onPreview(null)}
                   onKeyDown={(event) => onCardKeyDown(event, card)}
                   onContextMenu={(event) => {
                     event.preventDefault()
-                    setEnlarged({ card, from: event.currentTarget })
+                    openMenu(card, event.currentTarget, {
+                      x: event.clientX,
+                      y: event.clientY,
+                    })
                   }}
                 >
                   {/* Miniatura: o conteúdo não recebe foco nem ponteiro. */}
@@ -362,32 +410,31 @@ export function CardTable({
           })}
         </ul>
       </div>
-      {enlarged !== null && (
-        // Fora do viewport: Esc, clique e ponteiro aqui não chegam à mesa.
+      {activeMenu !== null && (
         <div
-          ref={enlargedRef}
-          role="dialog"
-          tabIndex={-1}
-          aria-label={`Carta ampliada: ${'name' in enlarged.card ? enlarged.card.name : enlarged.card.title}`}
-          className="card-table__enlarged"
-          onClick={closeEnlarged}
-          onContextMenu={(event) => {
-            event.preventDefault()
-            closeEnlarged()
-          }}
+          ref={menuRef}
+          role="menu"
+          className="card-table__menu"
           onKeyDown={(event) => {
             if (event.key !== 'Escape') return
             event.preventDefault()
-            closeEnlarged()
+            setMenu(null)
+            activeMenu.from.focus({ preventScroll: true })
           }}
         >
-          {/* Arte recebida; `null` ou falha → arte padrão "?" (D-79). */}
-          <RemoteImage
-            src={enlarged.card.imageUrl}
-            fallback={<img src={defaultCardArt} alt="" />}
-          />
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setMenu(null)
+              onOpen(activeMenu.id)
+            }}
+          >
+            Editar carta <strong>{activeMenu.name}</strong>
+          </button>
         </div>
       )}
+      {overlay}
       <div className="card-table__zoom">
         <button
           type="button"

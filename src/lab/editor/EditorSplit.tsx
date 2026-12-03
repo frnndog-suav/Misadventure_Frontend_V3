@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  type Ref,
 } from 'react'
 import {
   clampViewerWidth,
@@ -20,9 +21,11 @@ import {
 export function EditorSplit({
   table,
   viewer,
+  viewerRef,
 }: {
   table: ReactNode
   viewer: ReactNode
+  viewerRef?: Ref<HTMLElement>
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const dragging = useRef(false)
@@ -93,7 +96,11 @@ export function EditorSplit({
         onPointerCancel={onPointerUp}
         onKeyDown={onKeyDown}
       />
-      <section aria-label="Visualizador" className="editor-split__viewer">
+      <section
+        ref={viewerRef}
+        aria-label="Visualizador"
+        className="editor-split__viewer"
+      >
         {viewer}
       </section>
     </div>

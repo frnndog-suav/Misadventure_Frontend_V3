@@ -13,6 +13,7 @@ import { CardFiltersButton } from './CardFilters'
 import type { CardTableHandle } from './CardTable'
 import { CardsSection } from './CardsSection'
 import { useCardFilters } from './useCardFilters'
+import { CardEnlargement } from './CardEnlargement'
 import { CardViewer } from './CardViewer'
 import { CollectionPicker } from './CollectionPicker'
 import { EditorSplit } from './EditorSplit'
@@ -70,6 +71,11 @@ export function CollectionsSection() {
   >(null)
   const organizeButton = useRef<HTMLButtonElement>(null)
   const tableRef = useRef<CardTableHandle>(null)
+  const viewerRef = useRef<HTMLElement>(null)
+  const [enlarged, setEnlarged] = useState<{
+    card: EditorCard['card']
+    from: HTMLElement
+  } | null>(null)
   const importButton = useRef<HTMLButtonElement>(null)
   const helpButton = useRef<HTMLButtonElement>(null)
   const replaceDescription = useId()
@@ -83,6 +89,7 @@ export function CollectionsSection() {
     if (id === selectedId) return
     setMessage('')
     setProblems([])
+    setEnlarged(null)
     setPinned(null)
     setPreview(null)
     if (openPopover === 'organize') setOpenPopover(null)
@@ -306,6 +313,7 @@ export function CollectionsSection() {
       )}
       <p role="status">{status}</p>
       <EditorSplit
+        viewerRef={viewerRef}
         table={
           collections.isSuccess && collections.data.length === 0 ? (
             <p>Nenhuma coleção ainda.</p>
@@ -324,6 +332,24 @@ export function CollectionsSection() {
                 pinnedId={pinned?.card.id ?? null}
                 onPin={setPinned}
                 onPreview={setPreview}
+                onViewerWheel={(delta, mode) => {
+                  const viewer = viewerRef.current
+                  if (viewer === null) return
+                  const unit =
+                    mode === 1 ? 16 : mode === 2 ? viewer.clientHeight : 1
+                  viewer.scrollTop += delta * unit
+                }}
+                overlay={
+                  enlarged !== null && (
+                    <CardEnlargement
+                      card={enlarged.card}
+                      onClose={() => {
+                        setEnlarged(null)
+                        enlarged.from.focus({ preventScroll: true })
+                      }}
+                    />
+                  )
+                }
               />
             )
           )
@@ -335,6 +361,7 @@ export function CollectionsSection() {
             selected.isSuccess && (
               <CardViewer
                 collection={selected.data}
+                onEnlarge={(card, from) => setEnlarged({ card, from })}
                 card={shown?.card.collectionId === selectedId ? shown : null}
               />
             )

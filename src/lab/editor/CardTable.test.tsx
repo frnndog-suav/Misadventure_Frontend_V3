@@ -1,8 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { MemoryRouter } from 'react-router-dom'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fixtureEditorListFixture } from '../../mocks/editorFixtures'
+import {
+  fixtureCollectionFixture,
+  fixtureEditorListFixture,
+} from '../../mocks/editorFixtures'
+import { CardEnlargement } from './CardEnlargement'
+import { CardViewer } from './CardViewer'
 import { CardTable } from './CardTable'
 import { cardSize, readTableState, tableStorageKey } from './tableLayout'
 
@@ -230,7 +236,7 @@ describe('CardTable · visualizador', () => {
     const onPreview = vi.fn()
     renderTable({ pinnedId: null, onPin: vi.fn(), onPreview })
     const card = document.querySelector(`[data-card-id="${first}"]`)!
-    fireEvent.pointerEnter(card)
+    fireEvent.pointerMove(card)
     expect(onPreview).toHaveBeenLastCalledWith(first)
     fireEvent.pointerLeave(card)
     expect(onPreview).toHaveBeenLastCalledWith(null)
@@ -241,11 +247,90 @@ describe('CardTable · visualizador', () => {
   })
 })
 
-describe('CardTable — ampliar a carta', () => {
-  it('REQ-168: botão direito numa carta impede o menu e abre "Carta ampliada: {nome}" com a arte padrão (sem arte)', () => {
-    renderTable()
+describe('CardTable — ações rápidas', () => {
+  it('REQ-173: botão direito abre somente a opção de editar a carta', () => {
+    const onOpen = renderTable()
     const card = screen.getByRole('button', { name: /^Força ·/ })
-    const event = fireEvent.contextMenu(card)
+    expect(fireEvent.contextMenu(card)).toBe(false)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getAllByRole('menuitem')).toHaveLength(1)
+    const action = screen.getByRole('menuitem', { name: 'Editar carta Força' })
+    expect(action).toHaveFocus()
+    expect(action.querySelector('strong')).toHaveTextContent('Força')
+    fireEvent.click(action)
+    expect(onOpen).toHaveBeenCalledWith(first)
+  })
+})
+
+describe('CardTable — roda do mouse', () => {
+  it.each([null, first])(
+    'REQ-173: consome a roda e só encaminha se houver carta fixada (%s)',
+    (pinnedId) => {
+      const onViewerWheel = vi.fn()
+      renderTable({ pinnedId, onViewerWheel })
+      const viewport = screen.getByTestId('card-table-viewport')
+      expect(fireEvent.wheel(viewport, { deltaY: 2, deltaMode: 1 })).toBe(false)
+      if (pinnedId === null) expect(onViewerWheel).not.toHaveBeenCalled()
+      else expect(onViewerWheel).toHaveBeenCalledWith(2, 1)
+      onViewerWheel.mockClear()
+      expect(fireEvent.wheel(viewport, { ctrlKey: true, deltaY: -20 })).toBe(
+        false,
+      )
+      expect(onViewerWheel).not.toHaveBeenCalled()
+      expect(screen.getByRole('button', { name: '110%' })).toBeInTheDocument()
+    },
+  )
+})
+
+function renderViewer(
+  card = cards[0]!,
+  tableProps: Partial<Parameters<typeof CardTable>[0]> = {},
+) {
+  function Harness() {
+    const [trigger, setTrigger] = useState<HTMLElement | null>(null)
+    return (
+      <>
+        <CardTable
+          collectionId="fixture"
+          cards={cards}
+          complete
+          onOpen={vi.fn()}
+          {...tableProps}
+          overlay={
+            trigger !== null && (
+              <CardEnlargement
+                card={card.card}
+                onClose={() => {
+                  setTrigger(null)
+                  trigger.focus()
+                }}
+              />
+            )
+          }
+        />
+        <CardViewer
+          collection={fixtureCollectionFixture}
+          card={card}
+          onEnlarge={(_, from) => setTrigger(from)}
+        />
+      </>
+    )
+  }
+  render(
+    <MemoryRouter>
+      <Harness />
+    </MemoryRouter>,
+    { wrapper },
+  )
+}
+
+const viewerCard = () =>
+  screen.getByRole('group', { name: 'Força, ampliar com o botão direito' })
+
+describe('Visualizador — ampliar a carta', () => {
+  it('REQ-168: botão direito na carta do visualizador impede o menu e abre "Carta ampliada: {nome}" com a arte padrão (sem arte)', () => {
+    renderViewer()
+    const event = fireEvent.contextMenu(viewerCard())
     expect(event).toBe(false)
     const dialog = screen.getByRole('dialog', {
       name: 'Carta ampliada: Força',
@@ -257,8 +342,8 @@ describe('CardTable — ampliar a carta', () => {
   })
 
   it('REQ-168: Shift+F10 e a tecla de menu na carta focada abrem a ampliação', () => {
-    renderTable()
-    const card = screen.getByRole('button', { name: /^Força ·/ })
+    renderViewer()
+    const card = viewerCard()
     card.focus()
     fireEvent.keyDown(card, { key: 'F10', shiftKey: true })
     expect(screen.getByRole('dialog')).toBeInTheDocument()
@@ -268,12 +353,9 @@ describe('CardTable — ampliar a carta', () => {
   })
 
   it('REQ-168: com imageUrl, a arte recebida; com falha, o substituto', () => {
-    const [entry] = cards
-    const withArt = [
-      { ...entry!, card: { ...entry!.card, imageUrl: '/arte.webp' } },
-    ]
-    renderTable({ cards: withArt })
-    fireEvent.contextMenu(screen.getByRole('button', { name: /^Força ·/ }))
+    const entry = cards[0]!
+    renderViewer({ ...entry, card: { ...entry.card, imageUrl: '/arte.webp' } })
+    fireEvent.contextMenu(viewerCard())
     const img = screen.getByRole('dialog').querySelector('img')!
     expect(img.getAttribute('src')).toBe('/arte.webp')
     fireEvent.error(img)
@@ -287,8 +369,8 @@ describe('CardTable — ampliar a carta', () => {
     ['clique', (d: HTMLElement) => fireEvent.click(d)],
     ['botão direito', (d: HTMLElement) => fireEvent.contextMenu(d)],
   ])('REQ-168: %s fecha a ampliação e o foco volta à carta', (_, close) => {
-    renderTable()
-    const card = screen.getByRole('button', { name: /^Força ·/ })
+    renderViewer()
+    const card = viewerCard()
     fireEvent.contextMenu(card)
     close(screen.getByRole('dialog'))
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -297,8 +379,8 @@ describe('CardTable — ampliar a carta', () => {
 
   it('REQ-168: Esc que fecha a ampliação não solta a carta fixada', () => {
     const onPin = vi.fn()
-    renderTable({ onPin, pinnedId: first })
-    fireEvent.contextMenu(screen.getByRole('button', { name: /^Força ·/ }))
+    renderViewer(cards[0], { onPin, pinnedId: first })
+    fireEvent.contextMenu(viewerCard())
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
     expect(onPin).not.toHaveBeenCalled()
   })

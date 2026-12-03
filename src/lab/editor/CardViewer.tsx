@@ -12,15 +12,37 @@ import { editorPaths, statusLabels } from './editorPaths'
 export function CardViewer({
   collection,
   card,
+  onEnlarge,
 }: {
   collection: EditorCollection | null
   card: EditorCard | null
+  onEnlarge?: (card: EditorCard['card'], from: HTMLElement) => void
 }) {
   if (collection === null) return <p>Escolha uma coleção.</p>
   if (card !== null)
     return (
       <div className="lab-panel card-viewer">
-        <FullCard card={card.card} />
+        <div
+          role="group"
+          tabIndex={0}
+          aria-label={`${'name' in card.card ? card.card.name : card.card.title}, ampliar com o botão direito`}
+          onContextMenu={(event) => {
+            event.preventDefault()
+            onEnlarge?.(card.card, event.currentTarget)
+          }}
+          onKeyDown={(event) => {
+            if (event.target !== event.currentTarget) return
+            if (
+              event.key !== 'ContextMenu' &&
+              !(event.key === 'F10' && event.shiftKey)
+            )
+              return
+            event.preventDefault()
+            onEnlarge?.(card.card, event.currentTarget)
+          }}
+        >
+          <FullCard card={card.card} />
+        </div>
         <p>{statusLabels[card.status]}</p>
         <p>
           <code>{card.card.id}</code>

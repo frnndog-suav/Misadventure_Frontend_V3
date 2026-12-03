@@ -624,6 +624,21 @@
   pointer-events: none;
 }
 
+.card-table__menu {
+  position: absolute;
+  z-index: 2;
+  max-inline-size: 100%;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.card-table__menu button {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
 .card-table__enlarged {
   position: absolute;
   inset: 0;

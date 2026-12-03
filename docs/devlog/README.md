@@ -248,3 +248,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 209 | T-165 | [Cabeçalho e barra compacta](209-t-165-cabecalho-e-barra-compacta.md) | concluída |
 | 210 | T-166 | [Ajudas em popover](210-t-166-ajudas-em-popover.md) | concluída |
 | 211 | T-167 | [Organizar a mesa](211-t-167-organizar-a-mesa.md) | concluída |
+| 212 | T-168 | [Ações rápidas e ampliação no visualizador](212-t-168-acoes-rapidas-e-ampliacao.md) | concluída |
