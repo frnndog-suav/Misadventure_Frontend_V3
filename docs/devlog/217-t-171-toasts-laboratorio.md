@@ -15,7 +15,7 @@
 - A primeira execução ampla de `npm.cmd test -- src/lab src/api/editor.test.tsx src/api/editorAssets.test.tsx src/api/labConfig.test.tsx src/App.test.tsx` passou em 508 testes de 21 arquivos. Após incluir os últimos cenários, a repetição de REQ-161, REQ-163 e REQ-175 em `LabPage.test.tsx` passou em 15 testes.
 - `npm.cmd test -- src/lab src/api/editor.test.tsx src/api/editorAssets.test.tsx src/api/labConfig.test.tsx src/App.test.tsx --exclude '**/LabPage.test.tsx'` passou em 445 testes de 20 arquivos. O MSW registrou requisições sem handler para `GET /catalog/cards/` em cenários preexistentes do formulário de carta.
 - `npm.cmd run typecheck`, `npm.cmd run lint`, Prettier nos arquivos de código alterados e `git diff --check` passaram. `npm.cmd run test:build` confirmou a exclusão do laboratório do build de produção. O Vite emitiu aviso de tamanho de chunk.
-- Revisão visual pendente no navegador. Cenário para revisão com MSW no Editor de conteúdo do laboratório. Envie uma nova coleção com identificador inválido, corrija os campos e envie novamente. O erro deve aparecer junto ao campo e a pilha deve sobreviver ao retorno à lista. Feche o primeiro toast enquanto os dois estiverem visíveis e observe que a barra do segundo continua até ele expirar.
+- Validação visual confirmada pelo autor em 2026-12-03. No Editor de conteúdo, o cenário verificou o erro junto ao campo, a pilha após o retorno à lista, a sombra, as faixas de cor, as barras de tempo, o fechamento individual e a expiração do toast restante.
 - Backend sem dependência nova para esta tarefa.
 
 ## Commit sugerido
