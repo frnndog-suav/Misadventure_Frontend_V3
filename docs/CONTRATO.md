@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.53 · **Data:** 2026-12-03
+> **Versão do contrato:** 1.54 · **Data:** 2026-12-03
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -4674,6 +4674,18 @@ Cenários da FEAT-37:
 - Lote com coleção existente e export v2 válido com imagem inédita recusa a primeira e aceita o segundo na prévia sem criar a imagem. Na gravação entra somente a segunda coleção com sua imagem. Se uma carta do export for inválida, recusar a coleção inteira e apontar o caminho da carta.
 - Cenários adicionais: (1) importação de um hash conhecido preserva o apelido e atualiza os nomes vinculados; (2) lote de coleções com 501 posições de carta retorna `400 CONTENT_INVALID` em ambas as rotas, mesmo se parte dos itens for inválida; (3) uma referência só disponível numa posição futura é recusada, e um item anterior aceito na prévia que falhe ao gravar deixa de satisfazer a referência na gravação. Uma unidade independente posterior ainda é importada.
 
+### 3.38 FEAT-38 — Cartas de atributo e edição de build — `proposto (FE)`
+
+Base: README §4.3, §4.4 e regras de booster. A proposta descreve o comportamento esperado. Campos, rotas, mensagens e migração serão definidos no acordo. Os formatos vigentes continuam nas seções já acordadas.
+
+| Integração | Comportamento a acordar |
+|---|---|
+| Catálogo e Editor | Fornecer uma distinção inequívoca entre básica padrão e básica exclusiva, inclusive em dados legados. A distinção continua disponível quando uma URL falha. Reutilizar `artAssetId` e `imageUrl` para a arte exclusiva e confirmar as validações de publicação para básicas exclusivas, sinérgicas e aprimoradas. |
+| Build e início da partida | Expor básicas padrão para seleção ilimitada na montagem e edição da build, sem movimentação de estoque. Validar a posse por unidade de cartas colecionáveis e os tetos vigentes de sinérgicas e aprimoradas. A build inicial só pode usar atributos básicos. Revisar os decks iniciais configuráveis e o tratamento de builds e saves existentes. |
+| Aquisição | Excluir básicas padrão da seleção de boosters. Incluir cartas de atributo exclusivas elegíveis conforme as regras do booster e contabilizar as cópias adquiridas nas fontes do jogo. |
+
+**Cenários para o acordo:** publicar e consultar uma básica exclusiva com arte, consultar uma básica padrão, editar uma build com básicas padrão sem consumir estoque, aceitar 7 e recusar 8 cópias de uma básica exclusiva quando existem 7, impedir sinérgicas e aprimoradas no início, abrir booster sem básicas padrão e conferir conteúdo legado. O acordo deve especificar respostas de cada cenário, dados de teste e a estratégia para cartas sem arte, builds e saves anteriores.
+
 ## 4. Códigos de erro
 
 | Código | Quando acontece | FEAT |
@@ -4866,3 +4878,4 @@ Cenários da FEAT-37:
 | 1.51 | 2026-12-03 | BE | FEAT-37 `acordado` (T-176 do FE). Aceitos os esclarecimentos e os três cenários adicionais da v1.50, com as mesmas rotas, formatos e limites. |
 | 1.52 | 2026-12-03 | BE | FEAT-37 `implementado (BE)` (T-153 a T-155). Apelidos, vínculos e lotes verificados na API real, incluindo reversão recuperável. Formatos da v1.51. `GET /health` passa a informar 1.52. Aguarda T-178. |
 | 1.53 | 2026-12-03 | BE | FEAT-37 `validado` (T-178). Lotes e persistência do apelido após reinício conferidos no Editor com MSW desligado e API real (health 1.52). Rotas e formatos da v1.52. |
+| 1.54 | 2026-12-03 | FE | Seção §3.38 proposta para classificação visual, Editor, posse, build e aquisição de cartas de atributo. |

@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.71 · **Data:** 2026-12-03
+> **Versão da spec:** 1.72 · **Data:** 2026-12-03
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -179,6 +179,8 @@ Tudo vem pronto do backend (CONTRATO §3 FEAT-04); o frontend não filtra por re
 Regras comuns às cartas (REQ-09 a REQ-13): o texto de flavor aparece só quando não é `null`; listas vazias e campos `null` não aparecem (nada de "—" ou "Nenhum"); os `RuleText` aparecem como vieram (D-27); atributos e modificadores aparecem como termo do jogo (REQ-03).
 
 ### REQ-09 — Carta de atributo
+
+A FEAT-38 substitui a apresentação deste requisito pelos critérios do REQ-182.
 
 - **Dado** uma carta `attribute` (README 4.3), **quando** exibida, **então** mostra nome, raridade, o tipo ("Básica", "Sinérgica" ou "Aprimorada", de `attributeKind`) e cada atributo de `attributes` (cada um vale 1, ex.: "1 Carisma", "1 Sabedoria").
 - **Dado** uma carta aprimorada, **então** mostra também os efeitos.
@@ -1339,7 +1341,29 @@ A T-170 já entregou o REQ-174. Os requisitos abaixo especificam as etapas resta
 
 - **Dado** um pedido de geração de cartas, **então** o guia mantém a entrega normal e só instrui produzir JSON importável quando o usuário o pedir expressamente. O guia distingue a importação da coleção atual das modalidades novas e documenta, conforme os respectivos contratos, estruturas, versões, campos, referências, artes, conflitos, validação e exemplos.
 
+### Cartas de atributo e edição de build (FEAT-38)
+
+#### REQ-182 — Face e detalhe da carta de atributo
+
+- **Dado** qualquer carta de atributo, **quando** exibida na mão, catálogo, mercado, cofre, build, Editor, prévia ou outra superfície de cartas, **então** sua face mostra somente a arte e o título superior correspondente ao tipo: “Atributo Básico”, “Atributo Sinérgico” ou “Atributo Aprimorado”.
+- **Dado** uma básica padrão, **quando** exibida, **então** usa o fundo fornecido em `ICONS_ATTRIBUTE` com o ícone do atributo centralizado. Os nove ícones e o fundo passam a integrar os assets do frontend.
+- **Dado** uma básica exclusiva, sinérgica ou aprimorada, **quando** exibida, **então** usa a arte exclusiva vinculada no Editor. Se a URL faltar ou falhar, exibe a arte genérica “?” já empacotada em `src/ui/cards/default-card-art.webp`.
+- **Dado** o detalhe ampliado de uma carta de atributo, **quando** aberto, **então** o jogador pode consultar os atributos e os efeitos presentes.
+
+#### REQ-183 — Configurar cartas de atributo no Editor
+
+- **Dado** o formulário de carta de uma coleção, **quando** o autor cria ou edita uma carta de atributo, **então** pode configurar seu tipo, selecionar os atributos, configurar os efeitos aplicáveis e vincular a arte pelo fluxo existente de imagens. A prévia aplica o REQ-182. Uma básica fornece 1 do atributo selecionado.
+- **Dado** uma carta exclusiva sem arte, **quando** o autor tenta publicá-la, **então** o Editor apresenta a validação da API acordada para a FEAT-38.
+
+#### REQ-184 — Disponibilidade de atributos na build
+
+- **Dado** a montagem inicial ou qualquer edição da build, **quando** o jogador escolhe uma básica padrão, **então** pode adicionar cópias sem limite de estoque e sem transferência de inventário ou cofre.
+- **Dado** uma básica exclusiva com 7 cópias possuídas, **quando** o jogador monta a build, **então** pode usar até 7 e a API impede a oitava. Sinérgicas e aprimoradas também dependem de cópias adquiridas e respeitam o limite vigente do tipo.
+- **Dado** um jogo novo, **quando** a build inicial é criada, **então** o jogador começa sem sinérgicas ou aprimoradas. Ao abrir um booster, somente cartas de atributo com arte exclusiva podem aparecer entre os resultados de atributo.
+
 ## Decisões
+
+- **D-83 — Apresentação e origem das cartas de atributo (FEAT-38):** o frontend usa a classificação acordada com a API para distinguir básicas padrão e exclusivas. Para desenvolver o componente visual, a classificação pode vir de fixtures locais com os dois casos. O formulário reutiliza a configuração de atributos e o vínculo de arte existentes. Dados de posse e validações da build seguem as regras do README §4.3 e a proposta do CONTRATO §3.38.
 
 - **D-68 — Recrutamento e combate em grupo (FEAT-22, aprovada em 2026-11-27):** inclui evento, missão e chefe final no momento 2. Seleção e confirmação antes do primeiro ciclo, com convite e resposta de IA decididos no backend. Ordem da campanha como desempate padrão, com acordo prévio permitido. Decisões do humano persistem mesmo na vez de uma IA. O servidor resolve a distribuição por Celeridade efetiva no desfecho e entrega uma carta por vez, preservando a ordem gravada. Os detalhes da interface HTTP e da conclusão do chefe final seguem para acordo no contrato.
 - **D-66 — Vigência por dimensão (FEAT-33):** o autor configura as extensões e os reprints na dimensão de destino. Para manter uma extensão por várias dimensões, inclui a coleção em cada uma. As duas listas têm o mesmo efeito comercial. O backend resolve e grava a vigência ao iniciar a dimensão. Saves legados sem registro usam apenas a coleção própria até a próxima transição. O frontend usa as ofertas prontas da API. *(Aprovada em 2026-11-26.)*
@@ -1781,6 +1805,13 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 - [x] **T-177 — Busca completa de arte e importação em lote** (REQ-177, REQ-180). Cliente, interface e cenários MSW do CONTRATO v1.51 concluídos no devlog 222. A conferência com API real fica na T-178 após a entrega do backend.
 - [x] **T-178 — Completar o guia de geração e validar a FEAT-37** (REQ-181, REQ-175 a REQ-180). Guia e exemplos conferidos. Apelidos após reinício, vínculos, upload e lotes verificados com MSW desligado e API real v1.52. Resultados no devlog 223.
 
+### Cartas de atributo e edição de build (FEAT-38)
+
+- [ ] **T-179 — Face e detalhe das cartas de atributo** (REQ-182). Incorporar as dez artes locais, renderizar a face por tipo e apresentar os atributos e efeitos no detalhe. Começar com fixtures locais. Verificar os nove ícones, as três variantes de título, a arte escolhida, a URL quebrada e as superfícies que renderizam cartas.
+- [ ] **T-180 — Editor e contrato das cartas de atributo** (REQ-182, REQ-183). Após acordo do contrato, integrar a classificação e o vínculo de arte, verificar formulário e prévia, e cobrir criação, edição e validação com MSW.
+- [ ] **T-181 — Aquisição e edição da build** (REQ-184). Após acordo do contrato, integrar disponibilidade ilimitada e posse, conferir build inicial e alterações, e cobrir oferta das básicas padrão, 7/8 cópias exclusivas e resultado de booster com MSW.
+- [ ] **T-182 — Validar FEAT-38 com API real** (REQ-182 a REQ-184). Conferir do Editor à build e ao booster com MSW desligado, incluindo o comportamento de conteúdo legado acordado no contrato.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -1955,4 +1986,5 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 | 1.69 | 2026-12-03 | Revisão do laboratório e do editor (FEAT-37), REQ-175 a REQ-181 e T-171 a T-178. Retomada após T-170. Contrato novo a acordar para apelidos, busca por vínculos e importação em lote. |
 | 1.70 | 2026-12-03 | T-176 concluída com CONTRATO v1.51 e ROADMAP v1.43. T-177 liberada com MSW. Validação da T-178 com API real aguarda a entrega do backend. |
 | 1.71 | 2026-12-03 | T-178 concluída com CONTRATO v1.52, ROADMAP v1.44 e validação real da FEAT-37 registrada no devlog 223. |
+| 1.72 | 2026-12-03 | FEAT-38 planejada com REQ-182 a REQ-184 e T-179 a T-182. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |
