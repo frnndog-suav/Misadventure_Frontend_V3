@@ -1717,7 +1717,7 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 - [x] **T-166 — Ajudas em popover** (REQ-171). "Comandos da mesa" e "Importar coleção" em popover; alinhar testes do REQ-26 e REQ-165. Unitários e e2e em `editor`.
 - [x] **T-167 — Organizar a mesa** (REQ-172). Popover, grade com zoom para caber, pilhas por tipo e por raridade com rótulos. Unitários (cálculo de posições em `tableLayout.ts`) e e2e em `editor`.
 - [x] **T-168 — Menu de ações rápidas e ampliar no visualizador** (REQ-173). Menu "Editar carta", ampliação pela carta do visualizador, roda rola o visualizador com carta fixada; alinhar testes do REQ-168. Unitários e e2e em `editor`.
-- [ ] **T-169 — Investigar a imagem enviada que não aparece** (REQ-156, REQ-157). Reproduzir com MSW e com o backend real; corrigir só se a causa for do frontend (com teste que a cubra); se for do backend, Aviso de backend. Registrar a causa no devlog.
+- [x] **T-169 — Investigar a imagem enviada que não aparece** (REQ-156, REQ-157). Reproduzir com MSW e com o backend real; corrigir só se a causa for do frontend (com teste que a cubra); se for do backend, Aviso de backend. Registrar a causa no devlog.
 
 ## 8. Histórico
 

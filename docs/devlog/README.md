@@ -249,3 +249,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 210 | T-166 | [Ajudas em popover](210-t-166-ajudas-em-popover.md) | concluída |
 | 211 | T-167 | [Organizar a mesa](211-t-167-organizar-a-mesa.md) | concluída |
 | 212 | T-168 | [Ações rápidas e ampliação no visualizador](212-t-168-acoes-rapidas-e-ampliacao.md) | concluída |
+| 213 | T-169 | [Imagem enviada que não aparece](213-t-169-imagem-enviada.md) | concluída |
