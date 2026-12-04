@@ -3907,3 +3907,30 @@ it('REQ-195: envia custos e atributos bloqueados durante a permanência na zona'
     ],
   })
 })
+
+it('REQ-194: oferece perda de ouro e conserva as demais ativações ao adicionar uma entrada', async () => {
+  const bodies = recordBodies()
+  renderEditor()
+  await newCard('Item')
+  type('Identificador', 'efeito-composto')
+  type('Nome', 'Efeito composto')
+  type('Categoria', 'material')
+  type('Raridade', 'common')
+  addRule(rulesGroup('Efeitos'), 'Cura e perde ouro.', undefined, () => {
+    type('Tipo de ativação', 'heal')
+    fireEvent.click(dialogButton('Adicionar ativação'))
+    type('Tipo de ativação 2', 'loseGold')
+  })
+  editRule(rulesGroup('Efeitos'))
+  type('Tipo de ativação 2', 'gainPeak')
+  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(bodies).toHaveLength(1))
+  expect(bodies[0].body).toMatchObject({
+    effects: [
+      {
+        activation: [{ kind: 'heal' }, { kind: 'gainPeak' }],
+      },
+    ],
+  })
+})

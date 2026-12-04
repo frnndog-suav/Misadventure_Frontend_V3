@@ -26,12 +26,16 @@ function Modal({
   children,
   returnFocus,
   actions,
+  wide,
+  step,
 }: {
   title: string
   onCancel: () => void
   children: ReactNode
   returnFocus?: RefObject<HTMLElement | null>
   actions: ReactNode
+  wide?: boolean
+  step?: number
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
@@ -45,10 +49,16 @@ function Modal({
       if (focused instanceof HTMLElement) focused.focus()
     }
   }, [returnFocus])
+  useEffect(() => {
+    if (wide)
+      ref.current?.querySelector<HTMLElement>('textarea, select')?.focus()
+  }, [step, wide])
   return (
     <dialog
       ref={ref}
-      className="lab-guided-dialog"
+      className={
+        wide ? 'lab-guided-dialog lab-effect-dialog' : 'lab-guided-dialog'
+      }
       aria-labelledby={id}
       onCancel={(event) => {
         event.preventDefault()
@@ -87,6 +97,7 @@ export function GuidedList<Item, Data>({
   fromData,
   examples,
   disabled = false,
+  wide = false,
   help,
 }: {
   label: string
@@ -108,6 +119,7 @@ export function GuidedList<Item, Data>({
   fromData: (data: Data) => Item
   examples: Data[]
   disabled?: boolean
+  wide?: boolean
   help?: string
 }) {
   const [draft, setDraft] = useState<{
@@ -265,6 +277,8 @@ export function GuidedList<Item, Data>({
       {!disabled && draft && (
         <Modal
           title={`${draft.index < items.length ? 'Editar' : 'Adicionar'} ${singular}`}
+          wide={wide}
+          step={draft.step}
           onCancel={() => setDraft(null)}
           actions={
             draft.step === 1 ? (

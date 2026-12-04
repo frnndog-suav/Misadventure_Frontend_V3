@@ -6,6 +6,7 @@ import {
   eventRequirementSchema,
 } from '../../api/randomEvents'
 import { ListField, SelectField, TextField } from './CardForm'
+import { initialValue } from './ruleFieldDefaults'
 import type { Errors } from './formHelpers'
 import { PaymentRestrictionFields, zoneDurationHelp } from './ruleControls'
 
@@ -39,6 +40,9 @@ const labels: Record<string, string> = {
   stat: 'Estatística',
   value: 'Valor mínimo',
   peak: 'Pico',
+  element: 'Elemento',
+  tags: 'Etiquetas da carta',
+  minusHandCount: 'Subtrair o número de cartas na mão',
   vigor: 'Vigor',
   specific: 'Símbolos específicos',
   any: 'Símbolos quaisquer',
@@ -222,28 +226,6 @@ function variantKey(schema: z.ZodType, discriminator: string | undefined) {
   return schema.type
 }
 
-function initialValue(schema: z.ZodType): unknown {
-  if (schema instanceof z.ZodLiteral) return schema.value
-  if (schema instanceof z.ZodArray) return []
-  if (schema instanceof z.ZodObject)
-    return Object.fromEntries(
-      Object.entries<z.ZodType>(schema.shape).map(([key, field]) => [
-        key,
-        initialValue(field),
-      ]),
-    )
-  if (schema instanceof z.ZodRecord) return {}
-  if (schema instanceof z.ZodBoolean) return false
-  if (schema instanceof z.ZodString) return ''
-  if (schema instanceof z.ZodUnion) {
-    if (schema.options.some((option) => option instanceof z.ZodNull))
-      return null
-    if (schema === durationSchema) return { kind: 'immediate' }
-    if (schema.options[0] instanceof z.ZodNumber) return 0
-  }
-  return undefined
-}
-
 type FieldProps = {
   schema: z.ZodType
   value: unknown
@@ -365,7 +347,7 @@ function UnionControl({
   )
 }
 
-function RuleField({
+export function RuleField({
   schema,
   value,
   set,
@@ -374,7 +356,12 @@ function RuleField({
   errors,
   omit = [],
   allowBlank = false,
-}: FieldProps & { omit?: string[]; allowBlank?: boolean }) {
+  fieldLabels,
+}: FieldProps & {
+  omit?: string[]
+  allowBlank?: boolean
+  fieldLabels?: Record<string, string>
+}) {
   if (schema instanceof z.ZodUnion)
     return (
       <UnionControl
@@ -410,8 +397,12 @@ function RuleField({
               delete updated[key]
             set(updated)
           }}
+          fieldLabels={fieldLabels}
           allowBlank={schema instanceof z.ZodRecord}
-          label={key === 'text' ? 'Descrição do efeito' : localized(key)}
+          label={
+            fieldLabels?.[key] ??
+            (key === 'text' ? 'Descrição do efeito' : localized(key))
+          }
           path={`${path}.${key}`}
           errors={errors}
         />
@@ -434,6 +425,7 @@ function RuleField({
             schema={schema.element as z.ZodType}
             value={item}
             set={update}
+            fieldLabels={fieldLabels}
             label={
               schema.element === activationSchema
                 ? 'Tipo de ativação'
@@ -456,6 +448,11 @@ function RuleField({
           .map(String)
           .filter((key) => key !== 'perEnemy' || key === value)
           .map((key) => ({ value: key, label: localized(key) }))}
+        help={
+          label === 'Modificador'
+            ? 'Escolha o valor do personagem que será alterado.'
+            : 'Escolha a opção que se aplica a este campo.'
+        }
         onChange={(next) => set(next || undefined)}
       />
     )

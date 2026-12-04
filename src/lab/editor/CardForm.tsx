@@ -393,7 +393,7 @@ function EffectFields({
   errors: Errors
   listPath?: string
   disabled?: boolean
-  paymentSource?: 'zone' | 'activated'
+  paymentSource?: 'zone' | 'activated' | 'equipment' | 'mount' | 'dimension'
 }) {
   const schema = polarized ? zoneEffectSchema : effectSchema
   const { trigger, cost, duration, mark, polarity } = emptyEffect()
@@ -416,6 +416,7 @@ function EffectFields({
           : undefined
       }
       singular="efeito"
+      wide
       path={listPath}
       items={items}
       onChange={onChange}
@@ -441,7 +442,10 @@ function EffectFields({
           noTrigger &&
           Array.isArray(cost) &&
           ((paymentSource === 'zone' && cost.length === 0) ||
-            (paymentSource === 'activated' && cost.length > 0))
+            (paymentSource !== undefined &&
+              paymentSource !== 'dimension' &&
+              paymentSource !== 'zone' &&
+              cost.length > 0))
         return step === 1 ? (
           <TextField
             label="Texto"
@@ -460,7 +464,9 @@ function EffectFields({
                 label={effectPartLabels[part]}
                 part={part}
                 value={parseEffectPart(effect[part])}
-                allowPaymentRestriction={paymentSource !== undefined}
+                source={paymentSource}
+                errors={errors}
+                path={`${path}.${part}`}
                 zoneDuration={zoneDuration}
                 onChange={(value) =>
                   set({ ...effect, [part]: JSON.stringify(value) })
@@ -1604,7 +1610,7 @@ function EquipmentFields({
         items={values.effects}
         onChange={(effects) => set({ ...values, effects })}
         errors={errors}
-        paymentSource="activated"
+        paymentSource="equipment"
       />
       <CheckboxField
         label="Refino"
@@ -2489,6 +2495,7 @@ function DimensionFields({
         errors={errors}
       />
       <EffectFields
+        paymentSource="dimension"
         items={values.effects}
         onChange={(effects) => set({ ...values, effects })}
         errors={errors}
@@ -2583,7 +2590,7 @@ function MountFields({
         items={values.effects}
         onChange={(effects) => set({ ...values, effects })}
         errors={errors}
-        paymentSource="activated"
+        paymentSource="mount"
       />
       <AbilityFields
         items={values.abilities}

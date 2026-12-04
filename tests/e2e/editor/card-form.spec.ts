@@ -373,6 +373,33 @@ test('REQ-188: cadastra uma missão sem sair do formulário de zona (MSW)', asyn
   await expect(deck.getByLabel('Missão 1')).toHaveValue('Ajuda no Porto')
 })
 
+test('REQ-194: navega pelo modal de efeito em janela estreita', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await page
+    .getByRole('button', { name: 'Tônico de Força · Item · Publicada' })
+    .dblclick()
+  const effects = page.getByRole('group', { name: 'Efeitos', exact: true })
+  const edit = effects.getByRole('button', { name: 'Editar' })
+  await edit.focus()
+  await page.keyboard.press('Enter')
+  const dialog = page.getByRole('dialog', { name: 'Editar efeito' })
+  await expect(dialog.getByLabel('Texto', { exact: true })).toBeFocused()
+  expect((await dialog.boundingBox())?.width).toBeGreaterThan(512)
+  await page.setViewportSize({ width: 360, height: 640 })
+  expect((await dialog.boundingBox())?.width).toBeLessThan(360)
+  await page.keyboard.press('Tab')
+  await expect(dialog.getByRole('button', { name: 'Cancelar' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await expect(dialog.getByLabel('Tipo de gatilho')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(edit).toBeFocused()
+})
+
 test('REQ-55: edita e salva o efeito estruturado (MSW)', async ({ page }) => {
   await page.goto('/lab/editor')
   await chooseCollection(page, /Coleção de Teste/)

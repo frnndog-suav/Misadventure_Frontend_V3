@@ -1064,3 +1064,19 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.lab-effect-dialog {
+  box-sizing: border-box;
+  inline-size: min(56rem, calc(100vw - 2rem));
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.lab-effect-dialog :is(fieldset, select, input) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.lab-effect-dialog .lab-actions {
+  flex-wrap: wrap;
+}

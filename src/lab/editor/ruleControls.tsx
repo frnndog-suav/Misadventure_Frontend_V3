@@ -1,11 +1,20 @@
 import { useId } from 'react'
 import { elementSchema } from '../../api/catalog'
-import { paymentCostKindSchema } from '../../api/effects'
+import {
+  activationSchema,
+  costSchema,
+  durationSchema,
+  triggerSchema,
+  paymentCostKindSchema,
+} from '../../api/effects'
 import type { Activation } from '../../api/effects'
 import { attributeSchema } from '../../api/vocabulary'
 import { elementLabels } from '../../ui/labels'
 import { termCatalog } from '../../ui/terms'
-import { defaultAbilityConfig, modifierOrder } from './cardFormValues'
+import { RuleField } from './eventRuleControls'
+import { initialValue } from './ruleFieldDefaults'
+import type { Errors } from './formHelpers'
+import { defaultAbilityConfig } from './cardFormValues'
 
 type Choice<T extends string> = readonly [T, string]
 type Restriction = Extract<Activation, { kind: 'restrictPayment' }>
@@ -133,12 +142,26 @@ function Choices<T extends string>({
 const basicParts = {
   trigger: [
     ['none', 'Sem gatilho'],
-    ['onEnterThisZone', 'Ao entrar nesta zona'],
+    ['onAbilityUsed', 'Ao usar habilidade'],
+    ['onElementAbilityUsed', 'Ao usar habilidade de um elemento'],
+    ['onCombatFleeAttempt', 'Ao tentar fugir'],
+    ['onEnemyDefeated', 'Ao derrotar inimigos'],
+    ['onEnemyCategoryDefeated', 'Ao derrotar inimigo de uma categoria'],
+    ['onElementDamageTaken', 'Ao receber dano elemental'],
+    ['onElementalAdvantageHit', 'Ao acertar com vantagem elemental'],
+    [
+      'onAttackedByEnemyBehavior',
+      'Ao sofrer ataque de inimigo com um comportamento',
+    ],
   ],
   cost: [
     ['none', 'Sem custo'],
     ['consumeSelf', 'Consumir a carta'],
     ['spendVigor', 'Gastar vigor'],
+    ['payGold', 'Pagar ouro'],
+    ['donateLife', 'Doar vida'],
+    ['reducePeak', 'Reduzir o Pico'],
+    ['discardFromHand', 'Descartar cartas da mão'],
   ],
   activation: [
     ['none', 'Sem ativação'],
@@ -147,12 +170,34 @@ const basicParts = {
     ['restoreVigor', 'Recuperar vigor'],
     ['modifierFlat', 'Alterar modificador'],
     ['restrictPayment', 'Restringir pagamentos'],
+    ['loseGold', 'Perder ouro'],
+    ['loseLife', 'Perder vida'],
+    ['gainPeak', 'Ganhar Pico'],
+    ['drawCards', 'Comprar cartas de atributo'],
+    ['modifierPercent', 'Alterar modificadores em porcentagem'],
+    ['keepPeakOnKnockout', 'Preservar Pico no nocaute'],
+    ['removeBuffs', 'Remover bônus próprios'],
+    ['removeDebuffs', 'Remover penalidades próprias'],
+    ['loseMount', 'Perder a montaria'],
+    ['forbidTrade', 'Impedir comércio'],
+    ['fleeTargetOverride', 'Fixar alvo de fuga'],
+    ['fleeTargetModifier', 'Alterar alvo de fuga'],
+    ['diceResultModifier', 'Alterar resultado do dado'],
   ],
   duration: [
     ['immediate', 'Imediata'],
     ['whileSourceActive', 'Enquanto a carta estiver ativa'],
     ['forOwnTurns', 'Por turnos próprios'],
     ['forRounds', 'Por rodadas'],
+    ['infinite', 'Indefinida'],
+    ['untilEndOfTurn', 'Até o fim da vez'],
+    ['untilStartOfNextTurn', 'Até o início da próxima vez'],
+    ['untilEndOfRound', 'Até o fim da rodada'],
+    ['untilLeaveZone', 'Até sair da zona'],
+    ['untilPartyEnd', 'Até o fim da partida'],
+    ['untilKnockout', 'Até o nocaute'],
+    ['untilEventEnd', 'Até o fim do evento'],
+    ['untilEventPhaseEnd', 'Até o fim da fase do evento'],
   ],
 } as const
 
@@ -168,166 +213,188 @@ const partHelp: Record<Part, string> = {
     'Define por quanto tempo o efeito atua. Imediata aplica a ação uma vez. As demais opções mantêm o efeito enquanto a origem estiver ativa ou até a contagem terminar.',
 }
 
+const statusActivations = [
+  'modifierFlat',
+  'modifierPercent',
+  'keepPeakOnKnockout',
+  'fleeTargetOverride',
+  'fleeTargetModifier',
+  'diceResultModifier',
+  'restrictPayment',
+]
+
+type EffectControlProps = {
+  label: string
+  part: Part
+  value: unknown
+  onChange: (value: unknown) => void
+  source?: 'zone' | 'activated' | 'equipment' | 'mount' | 'dimension'
+  zoneDuration?: boolean
+  path: string
+  errors: Errors
+}
+
 export function EffectPartControl({
   label,
   part,
   value,
   onChange,
-  zoneDuration = false,
-  allowPaymentRestriction = false,
-}: {
-  label: string
-  part: Part
-  value: unknown
-  onChange: (value: unknown) => void
-  zoneDuration?: boolean
-  allowPaymentRestriction?: boolean
-}) {
+  source,
+  zoneDuration,
+  path,
+  errors,
+}: EffectControlProps) {
   const list = part === 'cost' || part === 'activation'
-  const data = Array.isArray(value) ? value[0] : value
-  const multiple = Array.isArray(value) && value.length > 1
-  const entry = data as {
-    kind?: string
-    turns?: number
-    rounds?: number
-    amount?: unknown
-    changes?: { modifier: string; amount: number }[]
-  } | null
-  const kind = entry?.kind ?? 'none'
-  const choices: readonly Choice<string>[] =
-    part === 'duration' && (zoneDuration || kind === 'whileInThisZone')
-      ? [
-          ...basicParts.duration,
-          ['whileInThisZone', 'Enquanto estiver nesta zona'],
-        ]
-      : (basicParts[part] as readonly Choice<string>[]).filter(
-          ([key]) =>
-            key !== 'restrictPayment' ||
-            allowPaymentRestriction ||
-            key === kind,
-        )
-  const amount =
-    entry?.amount ??
-    entry?.turns ??
-    entry?.rounds ??
-    entry?.changes?.[0]?.amount
-  const advanced =
-    multiple ||
-    (entry?.changes?.length ?? 1) !== 1 ||
-    (amount !== undefined && typeof amount !== 'number') ||
-    !choices.some(([key]) => key === kind)
-  const numeric = [
-    'heal',
-    'gainGold',
-    'restoreVigor',
-    'spendVigor',
-    'forOwnTurns',
-    'forRounds',
-    'modifierFlat',
-  ].includes(kind)
+  const entries: unknown[] = list && Array.isArray(value) ? value : [value]
+  const singular = part === 'cost' ? 'custo' : 'ativação'
 
-  function update(next: string, number = 1, modifier = 'attack') {
-    let data: object | null = { kind: next }
-    switch (next) {
-      case 'none':
-        data = null
-        break
-      case 'restrictPayment':
-        data = { kind: next, costKinds: [], attributes: [] }
-        break
-      case 'forOwnTurns':
-        data = { kind: next, turns: number }
-        break
-      case 'forRounds':
-        data = { kind: next, rounds: number }
-        break
-      case 'modifierFlat':
-        data = { kind: next, changes: [{ modifier, amount: number }] }
-        break
-      case 'heal':
-      case 'gainGold':
-      case 'restoreVigor':
-      case 'spendVigor':
-        data = { kind: next, amount: number }
-        break
+  function allowed(kind: string) {
+    if (kind === 'none' || kind === 'immediate') return true
+    const activated =
+      source === 'activated' || source === 'equipment' || source === 'mount'
+    if (part === 'trigger') return source !== undefined
+    if (part === 'cost')
+      return activated && (kind !== 'consumeSelf' || source === 'activated')
+    if (part === 'duration') {
+      if (kind === 'whileSourceActive')
+        return source === 'equipment' || source === 'mount' || source === 'zone'
+      if (kind === 'whileInThisZone') return zoneDuration
+      if (kind.startsWith('untilEvent')) return source === 'activated'
+      return activated
     }
-    onChange(list ? (data ? [data] : []) : data)
+    if (kind === 'forbidTrade') return source === 'zone'
+    if (kind === 'restrictPayment') return source === 'zone' || activated
+    if (kind === 'loseMount') return activated
+    if (source === 'zone' || source === 'dimension')
+      return (
+        kind === 'modifierFlat' ||
+        kind === 'modifierPercent' ||
+        kind === 'fleeTargetOverride' ||
+        kind === 'fleeTargetModifier' ||
+        kind === 'diceResultModifier'
+      )
+    if (
+      kind === 'fleeTargetOverride' ||
+      kind === 'fleeTargetModifier' ||
+      kind === 'diceResultModifier'
+    )
+      return source === 'activated'
+    return activated || kind === 'heal'
   }
 
   return (
     <fieldset>
       <legend>{label}</legend>
-      <Choices
-        label={`Tipo de ${label.toLowerCase()}`}
-        help={kind === 'whileInThisZone' ? zoneDurationHelp : partHelp[part]}
-        value={advanced ? 'advanced' : kind}
-        choices={
-          advanced
-            ? [['advanced', 'Configuração atual (do arquivo)'], ...choices]
-            : choices
+      {(entries.length ? entries : [null]).map((entry, index) => {
+        const kind = (entry as { kind?: string } | null)?.kind ?? 'none'
+        const entryPath = list ? `${path}.${index}` : path
+        const options: readonly Choice<string>[] =
+          part === 'duration'
+            ? [
+                ...basicParts.duration,
+                ['whileInThisZone', 'Enquanto estiver nesta zona'],
+              ]
+            : basicParts[part]
+        const choices = options.filter(([key]) => allowed(key) || key === kind)
+        const known = choices.some(([key]) => key === kind)
+        const schema =
+          part === 'cost'
+            ? costSchema
+            : part === 'activation'
+              ? activationSchema
+              : part === 'duration'
+                ? durationSchema
+                : triggerSchema
+        const option = schema?.options.find(
+          ({ shape }) => shape.kind.value === kind,
+        )
+        const update = (next: unknown) => {
+          if (!list) return onChange(next)
+          const updated = [...entries]
+          if (next === null) updated.splice(index, 1)
+          else updated[index] = next
+          onChange(updated)
         }
-        onChange={(choice) => {
-          if (choice !== 'advanced') update(choice)
-        }}
-      />
-      {advanced && (
-        <p>
-          Para editar esta configuração avançada, importe o item atualizado como
-          arquivo JSON.
-        </p>
-      )}
-      {part === 'activation' &&
-        Array.isArray(value) &&
-        value.map(
-          (activation: Activation, index) =>
-            activation.kind === 'restrictPayment' && (
-              <PaymentRestrictionFields
-                key={index}
-                value={activation}
-                onChange={(next) =>
-                  onChange(
-                    value.map((item: unknown, position) =>
-                      position === index ? next : item,
-                    ),
-                  )
-                }
-              />
-            ),
-        )}
-      {!advanced && numeric && (
-        <>
-          {kind === 'modifierFlat' && (
+        return (
+          <div key={index}>
             <Choices
-              label="Modificador"
-              help="Escolha qual valor do personagem muda. A quantidade indica quanto somar ou subtrair."
-              value={entry?.changes?.[0]?.modifier ?? 'attack'}
-              choices={modifierOrder.map((modifier) => [
-                modifier,
-                termCatalog[modifier].name,
-              ])}
-              onChange={(modifier) =>
-                update(kind, typeof amount === 'number' ? amount : 1, modifier)
+              label={`Tipo de ${label.toLowerCase()}${index ? ` ${index + 1}` : ''}`}
+              value={known ? kind : 'legacy'}
+              choices={
+                known
+                  ? choices
+                  : [
+                      ['legacy', `Configuração do arquivo (${kind})`],
+                      ...choices,
+                    ]
               }
-            />
-          )}
-          <label>
-            {label} · quantidade
-            <input
-              type="number"
-              value={typeof amount === 'number' ? amount : ''}
-              onChange={(event) => {
-                const number = event.target.valueAsNumber
-                if (Number.isFinite(number))
-                  update(kind, number, entry?.changes?.[0]?.modifier)
+              help={
+                kind === 'whileInThisZone'
+                  ? zoneDurationHelp
+                  : statusActivations.includes(kind)
+                    ? 'Para ativar com custo, escolha uma duração persistente e indique se é bônus ou penalidade.'
+                    : partHelp[part]
+              }
+              onChange={(next) => {
+                const selected = schema?.options.find(
+                  ({ shape }) => shape.kind.value === next,
+                )
+                if (next === 'none') update(null)
+                else if (next === 'forbidTrade') update({ kind: next })
+                else if (next === 'modifierFlat')
+                  update({
+                    kind: next,
+                    changes: [{ modifier: 'attack', amount: 1 }],
+                  })
+                else if (next === 'modifierPercent')
+                  update({
+                    kind: next,
+                    changes: [{ modifier: 'attack', percent: 1 }],
+                  })
+                else if (next === 'removeBuffs' || next === 'removeDebuffs')
+                  update({ kind: next, target: 'self' })
+                else if (selected) update(initialValue(selected))
               }}
             />
-          </label>
-        </>
-      )}
+            {!known && (
+              <p>Os dados desta entrada são preservados ao editar as demais.</p>
+            )}
+            {kind === 'restrictPayment' ? (
+              <PaymentRestrictionFields
+                value={entry as Restriction}
+                onChange={update}
+              />
+            ) : (
+              option &&
+              known &&
+              kind !== 'removeBuffs' &&
+              kind !== 'removeDebuffs' && (
+                <RuleField
+                  schema={option}
+                  omit={['kind']}
+                  fieldLabels={{ amount: label + ' · quantidade' }}
+                  value={entry}
+                  set={update}
+                  label={label}
+                  path={entryPath}
+                  errors={errors}
+                />
+              )
+            )}
+          </div>
+        )
+      })}
+      {list &&
+        entries.length > 0 &&
+        allowed(part === 'cost' ? 'spendVigor' : 'heal') &&
+        !entries.includes(null) && (
+          <button type="button" onClick={() => onChange([...entries, null])}>
+            Adicionar {singular}
+          </button>
+        )}
     </fieldset>
   )
 }
-
 export function AbilityControls({
   value,
   onChange,
