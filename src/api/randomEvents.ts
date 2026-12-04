@@ -33,22 +33,19 @@ const requirementCostKinds = new Set<string>([
   'offerResources',
   'manipulateAttributeCards',
 ])
-const requirementCost = z.union(
-  costSchema.options.filter((schema) =>
-    requirementCostKinds.has(schema.shape.kind.value),
-  ),
-)
-const requirement = z.object({ id: z.string(), text: z.string() }).and(
-  z.union([
-    attributes.extend({ kind: z.literal('attributes') }),
-    z.object({
-      kind: z.literal('minimum'),
-      stat: minimumStat,
-      value: z.number(),
-    }),
-    requirementCost,
-  ]),
-)
+const requirementFields = { id: z.string(), text: z.string() }
+export const eventRequirementSchema = z.discriminatedUnion('kind', [
+  attributes.extend({ ...requirementFields, kind: z.literal('attributes') }),
+  z.object({
+    ...requirementFields,
+    kind: z.literal('minimum'),
+    stat: minimumStat,
+    value: z.number(),
+  }),
+  ...costSchema.options
+    .filter((schema) => requirementCostKinds.has(schema.shape.kind.value))
+    .map((schema) => schema.extend(requirementFields)),
+])
 
 export const eventOutcomeSchema = z.object({
   text: z.string(),
@@ -66,7 +63,7 @@ export const eventOutcomeSchema = z.object({
 })
 
 export const randomEventRulesSchema = z.object({
-  requirements: z.array(requirement).min(1),
+  requirements: z.array(eventRequirementSchema).min(1),
   goodOutcome: eventOutcomeSchema,
   badOutcome: eventOutcomeSchema,
   escapeThreshold: z.number().nullable(),

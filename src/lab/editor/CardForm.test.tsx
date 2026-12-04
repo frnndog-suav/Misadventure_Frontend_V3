@@ -1,4 +1,5 @@
 import { executableCombatCardFixture } from '../../mocks/combatFixtures'
+import { executableEventFixture } from '../../mocks/catalogFixtures'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   act,
@@ -1240,6 +1241,154 @@ describe('REQ-21: item', () => {
 })
 
 describe('REQ-21: evento aleatório', () => {
+  it('REQ-190: orienta a edição dos requisitos descritivos existentes', async () => {
+    renderEditor()
+    await openCard('Viajante Ferido · Evento aleatório · Publicada')
+    const requirements = within(form()).getByRole('group', {
+      name: 'Requisitos',
+    })
+    expect(requirements).toHaveTextContent('Use Adicionar')
+    expect(within(requirements).getByLabelText('Requisito 1')).toHaveValue(
+      'Possuir uma Poção de Cura.',
+    )
+  })
+
+  it('REQ-190: compõe requisitos e passos ordenados pelos controles visuais', async () => {
+    const bodies = recordBodies()
+    renderEditor()
+    await newCard('Evento aleatório')
+    type('Identificador', 'pedagio')
+    type('Título', 'Pedágio')
+    type('Coisa boa', 'Passagem livre.')
+    type('Coisa ruim', 'Passagem fechada.')
+    fireEvent.click(
+      within(form()).getByRole('button', {
+        name: 'Configurar regras executáveis',
+      }),
+    )
+    const requirements = within(form()).getByRole('group', {
+      name: 'Requisitos executáveis',
+    })
+    fireEvent.click(
+      within(requirements).getByRole('button', { name: 'Adicionar' }),
+    )
+    fireEvent.change(
+      within(requirements).getByLabelText('Identificador do requisito'),
+      { target: { value: 'toll' } },
+    )
+    fireEvent.change(
+      within(requirements).getByLabelText('Texto do requisito'),
+      { target: { value: 'Pagar 5 de ouro.' } },
+    )
+    fireEvent.change(within(requirements).getByLabelText('Tipo de requisito'), {
+      target: { value: 'payGold' },
+    })
+    fireEvent.change(within(requirements).getByLabelText('Valor fixo'), {
+      target: { value: '5' },
+    })
+
+    const good = within(form()).getByRole('group', {
+      name: 'Passos da coisa boa',
+    })
+    fireEvent.click(within(good).getByRole('button', { name: 'Adicionar' }))
+    fireEvent.change(within(good).getByLabelText('Tipo de passo'), {
+      target: { value: 'drawRewards' },
+    })
+    fireEvent.change(within(good).getByLabelText('Quantidade'), {
+      target: { value: '2' },
+    })
+    fireEvent.click(within(good).getByRole('button', { name: 'Adicionar' }))
+    fireEvent.change(within(good).getAllByLabelText('Tipo de passo')[1], {
+      target: { value: 'grantReward' },
+    })
+    fireEvent.change(within(good).getByLabelText('ID da carta'), {
+      target: { value: 'fixture.healing-potion' },
+    })
+    fireEvent.change(within(good).getByLabelText('Cópias'), {
+      target: { value: '1' },
+    })
+    fireEvent.click(within(good).getAllByRole('button', { name: 'Subir' })[1])
+    const bad = within(form()).getByRole('group', {
+      name: 'Passos da coisa ruim',
+    })
+    fireEvent.click(within(bad).getByRole('button', { name: 'Adicionar' }))
+    fireEvent.change(within(bad).getByLabelText('Tipo de passo'), {
+      target: { value: 'effect' },
+    })
+    fireEvent.change(within(bad).getByLabelText('Descrição do efeito'), {
+      target: { value: 'Sem passagem.' },
+    })
+    const activations = within(bad).getByRole('group', { name: 'Ativações' })
+    fireEvent.click(
+      within(activations).getByRole('button', { name: 'Adicionar' }),
+    )
+    fireEvent.change(within(activations).getByLabelText('Tipo de ativação'), {
+      target: { value: 'loseGold' },
+    })
+    fireEvent.change(within(activations).getByLabelText('Valor'), {
+      target: { value: '3' },
+    })
+    fireEvent.click(saveButton())
+    await waitFor(() =>
+      expect(bodies[0]?.body).toMatchObject({
+        requirements: [
+          { id: 'toll', text: 'Pagar 5 de ouro.', kind: 'payGold', amount: 5 },
+        ],
+        goodOutcome: {
+          text: 'Passagem livre.',
+          steps: [
+            {
+              type: 'grantReward',
+              cardId: 'fixture.healing-potion',
+              copies: 1,
+            },
+            { type: 'drawRewards', count: 2 },
+          ],
+        },
+        badOutcome: {
+          text: 'Passagem fechada.',
+          steps: [
+            {
+              type: 'effect',
+              effect: {
+                text: 'Sem passagem.',
+                activation: [{ kind: 'loseGold', amount: 3 }],
+                duration: { kind: 'immediate' },
+                mark: null,
+              },
+            },
+          ],
+        },
+        escapeThreshold: null,
+      }),
+    )
+  })
+
+  it('REQ-190: abrir e salvar mantém os pagamentos, os desfechos vazios e o limiar padrão', async () => {
+    const bodies = recordBodies()
+    renderEditor()
+    await openCard('Carroça na estrada · Evento aleatório · Publicada')
+    const requirements = within(form()).getByRole('group', {
+      name: 'Requisitos executáveis',
+    })
+    expect(within(requirements).getByLabelText('Força')).toHaveValue('2')
+    expect(
+      within(requirements).getByLabelText('Símbolos quaisquer'),
+    ).toHaveValue('0')
+    type('Título', 'Carroça abandonada')
+    fireEvent.click(saveButton())
+    await waitFor(() =>
+      expect(bodies[0]?.body).toMatchObject({
+        title: 'Carroça abandonada',
+        requirements: executableEventFixture.requirements,
+        goodOutcome: executableEventFixture.goodOutcome,
+        badOutcome: executableEventFixture.badOutcome,
+        escapeThreshold: null,
+        noEscape: false,
+      }),
+    )
+  })
+
   it('REQ-21: evento aleatório da lista abre o formulário com os valores recebidos', async () => {
     renderEditor()
     await openCard('Viajante Ferido · Evento aleatório · Publicada')

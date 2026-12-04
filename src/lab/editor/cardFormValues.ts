@@ -34,7 +34,7 @@ import {
 } from '../../api/catalog'
 
 import type { CardInput } from '../../api/editor'
-import type { randomEventRulesSchema } from '../../api/randomEvents'
+import { randomEventRulesSchema } from '../../api/randomEvents'
 import {
   enemyTypeLabels,
   playerClassLabels,
@@ -318,9 +318,9 @@ export interface RandomEventForm {
   flavorText: string
   requirements: string[]
   rules?: {
-    requirements: string
-    goodSteps: string
-    badSteps: string
+    requirements: unknown[]
+    goodSteps: unknown[]
+    badSteps: unknown[]
     threshold: string
   }
   goodOutcome: string
@@ -969,9 +969,9 @@ function typeFormFromCard(card: Card): TypeForm {
           card.escapeThreshold === undefined
             ? undefined
             : {
-                requirements: JSON.stringify(card.requirements, null, 2),
-                goodSteps: JSON.stringify(card.goodOutcome.steps, null, 2),
-                badSteps: JSON.stringify(card.badOutcome.steps, null, 2),
+                requirements: card.requirements,
+                goodSteps: card.goodOutcome.steps,
+                badSteps: card.badOutcome.steps,
                 threshold:
                   card.escapeThreshold === null
                     ? ''
@@ -1415,21 +1415,30 @@ function typeInput(form: CardForm): CardInput | null {
       const { requirements, goodSteps, badSteps, threshold } = form.rules
       const escapeThreshold = parseNumber(threshold)
       if (filled(threshold) && escapeThreshold === null) return null
-      try {
-        const lists: unknown[] = [requirements, goodSteps, badSteps].map(
-          (value) => JSON.parse(value),
+      const rules = randomEventRulesSchema.safeParse({
+        requirements,
+        goodOutcome: { text: form.goodOutcome, steps: goodSteps },
+        badOutcome: { text: form.badOutcome, steps: badSteps },
+        escapeThreshold,
+      })
+      if (!rules.success) return null
+      const ids = new Set<string>()
+      for (const requirement of rules.data.requirements) {
+        if (
+          !filled(requirement.id) ||
+          !filled(requirement.text) ||
+          ids.has(requirement.id)
         )
-        if (!lists.every(Array.isArray)) return null
-        const rules = {
-          requirements: lists[0],
-          goodOutcome: { text: form.goodOutcome, steps: lists[1] },
-          badOutcome: { text: form.badOutcome, steps: lists[2] },
-          escapeThreshold,
-        } as z.infer<typeof randomEventRulesSchema>
-        return { ...base, ...rules }
-      } catch {
-        return null
+          return null
+        if (
+          requirement.kind === 'attributes' &&
+          requirement.any === 0 &&
+          Object.keys(requirement.specific).length === 0
+        )
+          return null
+        ids.add(requirement.id)
       }
+      return { ...base, ...rules.data }
     }
     case 'combatEvent': {
       const goodSteps = parseOptionalJson(form.goodSteps, jsonList)

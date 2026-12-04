@@ -58,6 +58,7 @@ import {
 import { termCatalog } from '../../ui/terms'
 import { ConfirmDialog } from './ConfirmDialog'
 import { GuidedList } from './GuidedList'
+import { EventRuleList } from './eventRuleControls'
 import {
   ZoneReference,
   type ZoneReferenceKind,
@@ -1711,31 +1712,35 @@ function RandomEventFields({
         multiline
       />
       {rules ? (
-        (
-          [
-            ['requirements', 'requirements', 'Requisitos executáveis (JSON)'],
-            ['goodSteps', 'goodOutcome.steps', 'Passos da coisa boa (JSON)'],
-            ['badSteps', 'badOutcome.steps', 'Passos da coisa ruim (JSON)'],
+        <>
+          {(
             [
-              'threshold',
-              'escapeThreshold',
-              'Limiar de fuga (vazio usa o padrão)',
-            ],
-          ] as const
-        ).map(([key, path, label]) => (
+              ['requirements', 'requirements', 'Requisitos executáveis'],
+              ['goodSteps', 'goodOutcome.steps', 'Passos da coisa boa'],
+              ['badSteps', 'badOutcome.steps', 'Passos da coisa ruim'],
+            ] as const
+          ).map(([key, path, label]) => (
+            <EventRuleList
+              key={path}
+              label={label}
+              path={path}
+              value={rules[key]}
+              onChange={(value) =>
+                set({ ...values, rules: { ...rules, [key]: value } })
+              }
+              errors={errors}
+            />
+          ))}
           <TextField
-            key={path}
-            label={label}
-            path={path}
-            value={rules[key]}
-            onChange={(value) =>
-              set({ ...values, rules: { ...rules, [key]: value } })
+            label="Limiar de fuga (vazio usa o padrão)"
+            path="escapeThreshold"
+            value={rules.threshold}
+            onChange={(threshold) =>
+              set({ ...values, rules: { ...rules, threshold } })
             }
             errors={errors}
-            multiline={key !== 'threshold'}
-            includeChildErrors
           />
-        ))
+        </>
       ) : (
         <>
           <TextListField
@@ -1745,6 +1750,7 @@ function RandomEventFields({
             items={values.requirements}
             onChange={(requirements) => set({ ...values, requirements })}
             errors={errors}
+            help="Use Adicionar para incluir um requisito. Edite o texto no campo correspondente e use Subir ou Descer para ajustar a ordem."
           />
           <button
             type="button"
@@ -1752,13 +1758,9 @@ function RandomEventFields({
               set({
                 ...values,
                 rules: {
-                  requirements: JSON.stringify(
-                    values.requirements.map((text) => ({ text })),
-                    null,
-                    2,
-                  ),
-                  goodSteps: '[]',
-                  badSteps: '[]',
+                  requirements: values.requirements.map((text) => ({ text })),
+                  goodSteps: [],
+                  badSteps: [],
                   threshold: '',
                 },
               })

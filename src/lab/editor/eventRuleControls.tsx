@@ -1,0 +1,572 @@
+import { z } from 'zod'
+import { activationSchema, durationSchema } from '../../api/effects'
+import {
+  eventOutcomeSchema,
+  eventRequirementSchema,
+} from '../../api/randomEvents'
+import { ListField, SelectField, TextField } from './CardForm'
+import type { Errors } from './formHelpers'
+
+const labels: Record<string, string> = {
+  head: 'Cabeça',
+  torso: 'Torso',
+  legs: 'Pernas',
+  feet: 'Pés',
+  cape: 'Capa',
+  weapon: 'Arma',
+  shield: 'Escudo',
+  accessory: 'Acessório',
+  attributes: 'Entregar símbolos de atributo',
+  minimum: 'Verificar um mínimo',
+  discardFromHand: 'Descartar cartas da mão',
+  discardHandDownTo: 'Reduzir a mão até um limite',
+  discardWholeHand: 'Descartar toda a mão',
+  donateLife: 'Doar vida',
+  payGold: 'Pagar ouro',
+  spendVigor: 'Gastar Vigor',
+  abandonEquipment: 'Abandonar equipamento',
+  offerResources: 'Oferecer recursos',
+  manipulateAttributeCards: 'Mover cartas de atributo',
+  drawRewards: 'Comprar recompensas',
+  searchReward: 'Buscar recompensa por ID',
+  grantReward: 'Conceder cópias de uma carta',
+  effect: 'Aplicar efeito',
+  id: 'Identificador do requisito',
+  cardId: 'ID da carta',
+  amount: 'Valor',
+  stat: 'Estatística',
+  value: 'Valor mínimo',
+  peak: 'Pico',
+  vigor: 'Vigor',
+  specific: 'Símbolos específicos',
+  any: 'Símbolos quaisquer',
+  count: 'Quantidade',
+  constraint: 'Combinação',
+  requirements: 'Cartas exigidas',
+  random: 'Seleção aleatória',
+  leave: 'Cartas que ficam na mão',
+  excludeAttributes: 'Atributos excluídos',
+  slots: 'Espaços elegíveis',
+  excludeSlots: 'Espaços excluídos',
+  exclude: 'Recursos excluídos',
+  attribute: 'Atributo',
+  resource: 'ID do recurso',
+  copies: 'Cópias',
+  activation: 'Ativações',
+  duration: 'Duração',
+  mark: 'Marcação',
+  mode: 'Operação',
+  base: 'Base de cálculo',
+  multiplier: 'Multiplicador',
+  phase: 'Fase do evento',
+  immediate: 'Imediata',
+  whileSourceActive: 'Enquanto a origem estiver ativa',
+  infinite: 'Indefinida',
+  forOwnTurns: 'Por vezes próprias',
+  forRounds: 'Por rodadas',
+  untilLeaveZone: 'Até sair da zona',
+  untilPartyEnd: 'Até o grupo se desfazer',
+  untilEndOfTurn: 'Até o fim da vez',
+  untilStartOfNextTurn: 'Até o início da próxima vez',
+  untilEndOfRound: 'Até o fim da rodada',
+  untilEventPhaseEnd: 'Até o fim da fase',
+  untilEventEnd: 'Até o fim do evento',
+  turns: 'Vezes',
+  rounds: 'Rodadas',
+  gainGold: 'Ganhar ouro',
+  loseGold: 'Perder ouro',
+  heal: 'Curar',
+  loseLife: 'Perder vida',
+  gainPeak: 'Ganhar Pico',
+  restoreVigor: 'Restaurar Vigor',
+  drawCards: 'Comprar cartas de atributo',
+  modifierFlat: 'Alterar modificadores em pontos',
+  modifierPercent: 'Alterar modificadores em porcentagem',
+  removeDebuffs: 'Remover penalidades',
+  removeBuffs: 'Remover bônus',
+  changes: 'Modificadores alterados',
+  modifier: 'Modificador',
+  percent: 'Porcentagem',
+  none: 'Sem restrição',
+  distinct: 'Diferentes',
+  same: 'Iguais',
+  self: 'Próprio jogador',
+  strength: 'Força',
+  dexterity: 'Destreza',
+  constitution: 'Constituição',
+  intelligence: 'Inteligência',
+  wisdom: 'Sabedoria',
+  charisma: 'Carisma',
+  attack: 'Ataque',
+  defense: 'Defesa',
+  dodge: 'Esquiva',
+  power: 'Poder',
+  celerity: 'Celeridade',
+  halfHealth: 'Metade da vida',
+  halfGold: 'Metade do ouro',
+  halfVigor: 'Metade do Vigor',
+  allVigor: 'Todo o Vigor',
+  highestModifier: 'Maior modificador',
+  lowestModifier: 'Menor modificador',
+  endurance: 'Resistência',
+  spirit: 'Espírito',
+  sanity: 'Sanidade',
+  luck: 'Sorte',
+  accuracy: 'Precisão',
+  evasion: 'Esquiva',
+  piercing: 'Perfuração',
+  reflection: 'Reflexão',
+  equipmentInUseCount: 'Equipamentos em uso',
+  equipmentInInventoryCount: 'Equipamentos no inventário',
+  resourcesInInventoryCount: 'Recursos no inventário',
+  relicsAndDocumentsInInventoryCount: 'Relíquias e documentos no inventário',
+  attributeDiscardCount: 'Cartas no descarte de atributos',
+  millTop: 'Descartar do topo',
+  millBottom: 'Descartar do fundo',
+  reshuffleDiscard: 'Reembaralhar o descarte',
+  reshuffleHand: 'Reembaralhar a mão',
+  handToTop: 'Mover da mão para o topo',
+  handToBottom: 'Mover da mão para o fundo',
+  target: 'Alvo',
+  allyInZone: 'Aliado na zona',
+  enemy: 'Inimigo',
+  buff: 'Bônus',
+  debuff: 'Penalidade',
+  anticipation: 'Antecipação',
+  encounter: 'Encontro',
+  success: 'Êxito',
+  setback: 'Revés',
+}
+
+const requirementHelp: Record<string, string> = {
+  attributes:
+    'Os símbolos específicos são alocados primeiro. Os restantes podem contar como símbolos quaisquer.',
+  minimum: 'Verifica o valor efetivo sem gastar a estatística.',
+  discardFromHand:
+    'Descarta cartas que atendem aos atributos e à combinação escolhidos.',
+  discardHandDownTo: 'Descarta até deixar a quantidade indicada na mão.',
+  discardWholeHand: 'Descarta toda a mão se ela atender ao mínimo.',
+  donateLife: 'Reduz os pontos de vida do jogador que paga.',
+  payGold: 'Desconta o valor da bolsa do jogador que paga.',
+  spendVigor: 'Desconta o valor do Vigor do jogador que paga.',
+  abandonEquipment: 'Entrega equipamentos dos espaços selecionados.',
+  offerResources: 'Entrega os recursos indicados no requisito.',
+  manipulateAttributeCards:
+    'Move cartas entre mão, baralho e descarte conforme a operação.',
+}
+
+const stepHelp: Record<string, string> = {
+  effect:
+    'Aplica as ativações na ordem indicada, com a duração e a marcação do efeito.',
+  drawRewards: 'Compra cartas do baralho de recompensas aplicável ao evento.',
+  searchReward: 'Busca a carta indicada no baralho de recompensas.',
+  grantReward: 'Concede a quantidade indicada da carta pelo ID.',
+}
+
+const eventActivations = new Set([
+  'gainGold',
+  'loseGold',
+  'heal',
+  'loseLife',
+  'gainPeak',
+  'restoreVigor',
+  'modifierFlat',
+  'modifierPercent',
+  'drawCards',
+  'removeDebuffs',
+  'removeBuffs',
+])
+const eventDurations = new Set([
+  'immediate',
+  'forOwnTurns',
+  'forRounds',
+  'untilLeaveZone',
+  'untilEventPhaseEnd',
+  'untilEventEnd',
+  'whileSourceActive',
+  'infinite',
+  'untilEndOfTurn',
+  'untilStartOfNextTurn',
+  'untilEndOfRound',
+  'untilPartyEnd',
+])
+
+function localized(key: string) {
+  return labels[key] ?? key.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()
+}
+
+function asFields(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {}
+}
+
+function variants(schema: z.ZodUnion): z.ZodType[] {
+  return schema.options.flatMap((option) => {
+    if (option instanceof z.ZodEnum)
+      return option.options.map((key) => z.literal(String(key)))
+    return option instanceof z.ZodType ? [option] : []
+  })
+}
+
+function variantKey(schema: z.ZodType, discriminator: string | undefined) {
+  if (schema instanceof z.ZodObject && discriminator)
+    return variantKey(schema.shape[discriminator], undefined)
+  if (schema instanceof z.ZodLiteral) return String(schema.value)
+  return schema.type
+}
+
+function initialValue(schema: z.ZodType): unknown {
+  if (schema instanceof z.ZodLiteral) return schema.value
+  if (schema instanceof z.ZodArray) return []
+  if (schema instanceof z.ZodObject)
+    return Object.fromEntries(
+      Object.entries<z.ZodType>(schema.shape).map(([key, field]) => [
+        key,
+        initialValue(field),
+      ]),
+    )
+  if (schema instanceof z.ZodRecord) return {}
+  if (schema instanceof z.ZodBoolean) return false
+  if (schema instanceof z.ZodString) return ''
+  if (schema instanceof z.ZodUnion) {
+    if (schema.options.some((option) => option instanceof z.ZodNull))
+      return null
+    if (schema === durationSchema) return { kind: 'immediate' }
+    if (schema.options[0] instanceof z.ZodNumber) return 0
+  }
+  return undefined
+}
+
+type FieldProps = {
+  schema: z.ZodType
+  value: unknown
+  set: (value: unknown) => void
+  label: string
+  path: string
+  errors: Errors
+}
+
+function UnionControl({
+  schema,
+  value,
+  set,
+  label,
+  path,
+  errors,
+}: FieldProps & { schema: z.ZodUnion }) {
+  const discriminator =
+    schema instanceof z.ZodDiscriminatedUnion
+      ? schema.def.discriminator
+      : undefined
+  const choices = variants(schema).map((option) => ({
+    option,
+    value: variantKey(option, discriminator),
+  }))
+  const current = discriminator
+    ? choices.find(({ value: key }) => asFields(value)[discriminator] === key)
+    : (choices.find(({ option }) => option.safeParse(value).success) ??
+      choices.find(
+        ({ option }) =>
+          (option instanceof z.ZodNumber &&
+            (typeof value === 'number' || typeof value === 'string')) ||
+          (option instanceof z.ZodObject &&
+            value !== null &&
+            typeof value === 'object'),
+      ))
+  function allowed(key: string) {
+    if (key === current?.value) return true
+    if (schema === activationSchema) return eventActivations.has(key)
+    if (schema === durationSchema) return eventDurations.has(key)
+    return true
+  }
+  const select = (
+    <SelectField
+      label={label}
+      errors={errors}
+      path={discriminator ? `${path}.${discriminator}` : path}
+      value={current?.value ?? ''}
+      options={choices
+        .filter(({ value }) => allowed(value))
+        .map(({ value }) => ({
+          value,
+          label:
+            { number: 'Valor fixo', object: 'Fórmula', null: 'Sem valor' }[
+              value
+            ] ?? localized(value),
+        }))}
+      onChange={(key) => {
+        const option = choices.find((choice) => choice.value === key)?.option
+        set(
+          option instanceof z.ZodNumber
+            ? 0
+            : option instanceof z.ZodNull
+              ? null
+              : option
+                ? initialValue(option)
+                : undefined,
+        )
+      }}
+      help={
+        current &&
+        (schema === eventRequirementSchema
+          ? requirementHelp[current.value]
+          : discriminator === 'type'
+            ? stepHelp[current.value]
+            : undefined)
+      }
+    />
+  )
+  if (
+    !current ||
+    current.option instanceof z.ZodLiteral ||
+    current.option instanceof z.ZodNull
+  )
+    return select
+  return (
+    <>
+      {select}
+      <RuleField
+        schema={current.option}
+        value={value}
+        set={set}
+        path={path}
+        errors={errors}
+        label={current.option instanceof z.ZodNumber ? 'Valor fixo' : label}
+        omit={
+          schema === eventRequirementSchema
+            ? ['kind', 'id', 'text']
+            : discriminator
+              ? [discriminator]
+              : []
+        }
+      />
+    </>
+  )
+}
+
+function RuleField({
+  schema,
+  value,
+  set,
+  label,
+  path,
+  errors,
+  omit = [],
+  allowBlank = false,
+}: FieldProps & { omit?: string[]; allowBlank?: boolean }) {
+  if (schema instanceof z.ZodUnion)
+    return (
+      <UnionControl
+        schema={schema}
+        value={value}
+        set={set}
+        label={label}
+        path={path}
+        errors={errors}
+      />
+    )
+  if (schema instanceof z.ZodObject || schema instanceof z.ZodRecord) {
+    const record = asFields(value)
+    const fields =
+      schema instanceof z.ZodObject
+        ? Object.entries<z.ZodType>(schema.shape)
+        : schema.keyType instanceof z.ZodEnum
+          ? schema.keyType.options.map((key): [string, z.ZodType] => [
+              String(key),
+              schema.valueType as z.ZodType,
+            ])
+          : []
+    return fields
+      .filter(([key]) => !omit.includes(key))
+      .map(([key, field]) => (
+        <RuleField
+          key={key}
+          schema={field}
+          value={record[key]}
+          set={(next) => {
+            const updated = { ...record, [key]: next }
+            if (schema instanceof z.ZodRecord && next === undefined)
+              delete updated[key]
+            set(updated)
+          }}
+          allowBlank={schema instanceof z.ZodRecord}
+          label={key === 'text' ? 'Descrição do efeito' : localized(key)}
+          path={`${path}.${key}`}
+          errors={errors}
+        />
+      ))
+  }
+  if (schema instanceof z.ZodArray)
+    return (
+      <ListField
+        label={label}
+        path={path}
+        errors={errors}
+        items={Array.isArray(value) ? (value as unknown[]) : []}
+        newItem={() =>
+          initialValue(schema.element as z.ZodType) ??
+          (schema.element instanceof z.ZodUnion ? {} : '')
+        }
+        onChange={set}
+        renderItem={(item, index, update) => (
+          <RuleField
+            schema={schema.element as z.ZodType}
+            value={item}
+            set={update}
+            label={
+              schema.element === activationSchema
+                ? 'Tipo de ativação'
+                : `${label} ${index + 1}`
+            }
+            path={`${path}.${index}`}
+            errors={errors}
+          />
+        )}
+      />
+    )
+  if (schema instanceof z.ZodEnum)
+    return (
+      <SelectField
+        label={label}
+        path={path}
+        errors={errors}
+        value={typeof value === 'string' ? value : ''}
+        options={schema.options
+          .map(String)
+          .filter((key) => key !== 'perEnemy' || key === value)
+          .map((key) => ({ value: key, label: localized(key) }))}
+        onChange={(next) => set(next || undefined)}
+      />
+    )
+  if (schema instanceof z.ZodBoolean)
+    return (
+      <div>
+        <label>
+          <input
+            type="checkbox"
+            checked={value === true}
+            aria-describedby={errors.describedBy(path)}
+            onChange={(event) => set(event.target.checked)}
+          />
+          {label}
+        </label>
+        {errors.errorText(path)}
+      </div>
+    )
+  if (schema instanceof z.ZodLiteral) return null
+  // O registro parcial dos atributos usa valores opcionais.
+  if (schema instanceof z.ZodOptional && schema.unwrap() instanceof z.ZodType)
+    return (
+      <RuleField
+        schema={schema.unwrap() as z.ZodType}
+        value={value}
+        set={set}
+        label={label}
+        path={path}
+        errors={errors}
+        allowBlank
+      />
+    )
+  return (
+    <TextField
+      label={label}
+      path={path}
+      errors={errors}
+      multiline={path.endsWith('.text')}
+      value={
+        typeof value === 'string' || typeof value === 'number'
+          ? String(value)
+          : ''
+      }
+      onChange={(next) => {
+        if (schema instanceof z.ZodNumber) {
+          // Mantenha a entrada inválida visível para correção.
+          const number = Number(next)
+          set(
+            next.trim() && Number.isFinite(number)
+              ? number
+              : allowBlank && next === ''
+                ? undefined
+                : next,
+          )
+        } else set(next)
+      }}
+    />
+  )
+}
+
+export function EventRuleList({
+  label,
+  path,
+  value,
+  onChange,
+  errors,
+}: {
+  label: string
+  path: string
+  value: unknown[]
+  onChange: (value: unknown[]) => void
+  errors: Errors
+}) {
+  const requirements = path === 'requirements'
+  const schema = requirements
+    ? eventRequirementSchema
+    : eventOutcomeSchema.shape.steps.element
+  return (
+    <ListField
+      label={label}
+      path={path}
+      errors={errors}
+      items={value}
+      help={
+        requirements
+          ? 'Adicione os requisitos na ordem da carta. Use um identificador único e descreva o que o jogador precisa fazer.'
+          : 'Adicione os passos na ordem em que devem acontecer. Uma lista vazia resolve sem aplicar passos.'
+      }
+      newItem={() => ({})}
+      onChange={onChange}
+      renderItem={(item, index, set) => {
+        const row = asFields(item)
+        const rowPath = `${path}.${index}`
+        return (
+          <>
+            {requirements && (
+              <>
+                <TextField
+                  label="Identificador do requisito"
+                  path={`${rowPath}.id`}
+                  value={String(row.id ?? '')}
+                  onChange={(id) => set({ ...row, id })}
+                  errors={errors}
+                />
+                <TextField
+                  label="Texto do requisito"
+                  path={`${rowPath}.text`}
+                  value={String(row.text ?? '')}
+                  onChange={(text) => set({ ...row, text })}
+                  errors={errors}
+                  multiline
+                />
+              </>
+            )}
+            <UnionControl
+              schema={schema}
+              value={row}
+              set={(next) =>
+                set(
+                  requirements
+                    ? { ...asFields(next), id: row.id, text: row.text }
+                    : (next ?? {}),
+                )
+              }
+              label={requirements ? 'Tipo de requisito' : 'Tipo de passo'}
+              path={rowPath}
+              errors={errors}
+            />
+          </>
+        )
+      }}
+    />
+  )
+}
