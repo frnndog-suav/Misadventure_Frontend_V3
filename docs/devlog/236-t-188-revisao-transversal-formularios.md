@@ -21,7 +21,17 @@ Use o Editor no Chromium com MSW e selecione a Coleção de Teste. Repita em 128
 - A configuração local iniciava com MSW desligado. A repetição ligou MSW por variável de ambiente do processo, com a API na mesma origem. A reabertura da missão passou nas duas resoluções após o cenário aguardar a carta na lista e abrir com Enter, sem recarregar a página do MSW. As instâncias do Vite iniciadas para a revisão foram encerradas e a porta 5173 foi liberada.
 - TypeScript, ESLint e Prettier do teste novo e `git diff --check` passaram. A etapa adicionou cobertura e registros da revisão.
 
-## Pendências
+## Validação integrada
 
-- A revisão transversal no Chromium foi feita com MSW. A validação com API real desta rodada permanece pendente. O devlog 233 registra a validação anterior do cadastro de missões em contexto.
-- Se a abertura de Poção de Cura voltar a exibir “Carta não encontrada.”, coletar a URL e a resposta da consulta de detalhe no momento da falha.
+Chromium com VITE_USE_MOCKS=false e VITE_API_URL=http://localhost:3335. GET /health retornou 200 com contractVersion 1.57, conforme a referência do CONTRATO v1.58 e do ROADMAP v1.50. A Coleção Base (base) foi selecionada pela interface.
+
+| Resolução | Formulários novos | Reaberturas pela mesa | Missão nova salva e reaberta |
+| --------- | ----------------- | --------------------- | ----------------------------- |
+| 1280×720 | 9/9 | 9/9 | 1/1, base.t188-integrada-1280-1796393424906 |
+| 2560×1440 | 9/9 | 9/9 | 1/1, base.t188-integrada-2560-1796393436057 |
+
+- Os 38 cenários passaram. Foram conferidos o identificador, o foco visível, a navegação por Tab, as ajudas de Salvar rascunho e Publicar e a ausência de rolagem horizontal. Nos oito tipos com seletor de arte deste roteiro, a imagem b78a28269a30bb868511ae366143b5b3e44ca9cdcdf49567b1e2702681f806c1.png carregou na miniatura, abriu inteira com Shift+F10 e devolveu o foco com Escape. A arte de Atributo segue os cenários específicos por tipo e classificação.
+- Em Item, Dimensão e Montaria, o editor de efeitos mostrou a ajuda do modificador fixo. Cancelar pelo teclado preservou a lista de efeitos.
+- Os dois POSTs retornaram 201 com status draft. O Editor manteve a Coleção Base selecionada, e Enter na mesa reabriu cada rascunho com o texto da etapa, o destino Caldeira de Cinzas e o evento base.abandoned-cart preservados. Os dois rascunhos ficaram na cópia descartável.
+- Poção Rubra abriu nas duas resoluções. GET http://localhost:3335/lab/content/cards/base.red-potion retornou 200 com status published e card.id base.red-potion em ambas, sem service worker. O erro intermitente do ensaio com MSW não se repetiu.
+- O teste temporário foi removido. A instância de Vite usada na validação foi encerrada e a porta 5173 foi liberada.

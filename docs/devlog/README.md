@@ -272,4 +272,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 233 | T-185 | [Zona, vínculos e serviços](233-t-185-zona-vinculos-servicos.md) | fluxo de missões validado na API real |
 | 234 | T-186 | [Atributos, equipamento e fluxo de efeitos](234-t-186-atributos-equipamento-efeitos.md) | implementada |
 | 235 | T-187 | [Requisitos e resultados de evento](235-t-187-requisitos-resultados-evento.md) | implementada |
-| 236 | T-188 | [Revisão transversal dos formulários de cartas](236-t-188-revisao-transversal-formularios.md) | revisão com MSW |
+| 236 | T-188 | [Revisão transversal dos formulários de cartas](236-t-188-revisao-transversal-formularios.md) | validado com API real |
