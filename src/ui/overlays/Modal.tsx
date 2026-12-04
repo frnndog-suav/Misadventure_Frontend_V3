@@ -13,6 +13,7 @@ export function Modal({
   onClose,
   backdropClassName,
   returnFocusRef,
+  inert,
   children,
 }: {
   open: boolean
@@ -20,6 +21,7 @@ export function Modal({
   onClose: () => void
   backdropClassName?: string
   returnFocusRef?: RefObject<HTMLElement | null>
+  inert?: boolean
   children: ReactNode
 }) {
   if (!open) return null
@@ -29,6 +31,7 @@ export function Modal({
       onClose={onClose}
       backdropClassName={backdropClassName}
       returnFocusRef={returnFocusRef}
+      inert={inert}
     >
       {children}
     </ModalContent>
@@ -40,12 +43,14 @@ function ModalContent({
   onClose,
   backdropClassName,
   returnFocusRef,
+  inert,
   children,
 }: {
   title: string
   onClose: () => void
   backdropClassName?: string
   returnFocusRef?: RefObject<HTMLElement | null>
+  inert?: boolean
   children: ReactNode
 }) {
   const titleId = useId()
@@ -70,6 +75,8 @@ function ModalContent({
     >
       <div
         ref={ref}
+        inert={inert}
+        aria-hidden={inert || undefined}
         className="overlay-modal"
         role="dialog"
         aria-modal="true"

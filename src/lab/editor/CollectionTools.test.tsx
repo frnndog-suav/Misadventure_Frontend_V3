@@ -502,7 +502,9 @@ describe('REQ-26: importar coleção', () => {
     await waitFor(() =>
       expect(status()).toHaveTextContent(importInvalidFixture.error.message),
     )
-    const list = within(section()).getByRole('list', { name: 'Problemas' })
+    const list = within(await importProblems()).getByRole('list', {
+      name: 'Problemas',
+    })
     expect(
       within(list)
         .getAllByRole('listitem')
@@ -595,7 +597,7 @@ describe('REQ-159: exportar e importar com imagens', () => {
         }),
       ),
     )
-    const list = await within(section()).findByRole('list', {
+    const list = within(await importProblems()).getByRole('list', {
       name: 'Problemas',
     })
     expect(
@@ -609,6 +611,15 @@ describe('REQ-159: exportar e importar com imagens', () => {
   })
 })
 
+function importProblems() {
+  return screen.findByRole('dialog', { name: 'Problemas na importação' })
+}
+
+async function closeImportProblems() {
+  const dialog = await importProblems()
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }))
+}
+
 it.each([
   ['arquivo ilegível', '{', 'O arquivo não é um JSON válido.'],
   ['envelope inválido', '{}', 'formatVersion'],
@@ -617,8 +628,11 @@ it.each([
   fireEvent.change(screen.getByLabelText('Arquivo do lote'), {
     target: { files: [jsonFile(body)] },
   })
-  const errors = await screen.findByRole('alert')
-  expect(within(errors).getByText(new RegExp(problem))).toBeVisible()
+  const errors =
+    body === '{}'
+      ? await importProblems()
+      : await screen.findByRole('dialog', { name: 'Importar lote' })
+  expect(await within(errors).findByText(new RegExp(problem))).toBeVisible()
   expect(
     screen.queryByRole('button', { name: 'Confirmar importação' }),
   ).toBeNull()
@@ -682,9 +696,10 @@ it('REQ-180: mostra conflitos e reenvia todas as posições na confirmação', a
   expect(await screen.findByText(/fixture\.novo.*Aceito/)).toBeVisible()
   expect(validate).toHaveBeenCalledExactlyOnceWith(expected)
   expect(write).not.toHaveBeenCalled()
+  await closeImportProblems()
   fireEvent.click(screen.getByRole('button', { name: 'Confirmar importação' }))
   expect(await screen.findByText(/fixture\.novo.*Recusado/)).toBeVisible()
-  expect(screen.getByText(/cards\.2/)).toBeVisible()
+  expect(within(await importProblems()).getByText(/cards\.2/)).toBeVisible()
   expect(write).toHaveBeenCalledExactlyOnceWith(expected)
   expect(screen.getByRole('combobox', { name: 'Coleção' })).toHaveValue(
     'Coleção de Teste',
@@ -728,6 +743,7 @@ it('REQ-180: importa a coleção válida do lote e preserva a coleção selecion
   expect(await screen.findByText(/fixture.*Recusado/)).toBeVisible()
   expect(screen.getByText(/bosque.*Aceito/)).toBeVisible()
   expect(collectionsReads).toBe(initialReads)
+  await closeImportProblems()
   fireEvent.click(screen.getByRole('button', { name: 'Confirmar importação' }))
   expect(await screen.findByText(/bosque.*Importado/)).toBeVisible()
   expect(collectionsReads).toBeGreaterThan(initialReads)
@@ -769,6 +785,7 @@ it('REQ-180: grava a carta válida do lote que contém um ID ocupado', async () 
     await screen.findByText(/fixture\.blade-of-dusk.*Recusado/),
   ).toBeVisible()
   expect(screen.getByText(/fixture\.carta-nova.*Aceito/)).toBeVisible()
+  await closeImportProblems()
   fireEvent.click(screen.getByRole('button', { name: 'Confirmar importação' }))
   expect(
     await screen.findByText(/fixture\.carta-nova.*Importado/),

@@ -722,12 +722,12 @@ describe('REQ-20: cartas da coleção', () => {
     await waitFor(() => expect(queries.at(-1)).toBe('?q=for'))
   })
 
-  it('REQ-20: lista vazia mostra "Nenhuma carta neste filtro."', async () => {
+  it('REQ-20 / REQ-191: lista vazia mostra "Nenhuma carta disponível"', async () => {
     server.use(http.get(cardsUrl, () => HttpResponse.json([])))
     renderEditor()
     await chooseFixture()
     expect(
-      await within(cards()).findByText('Nenhuma carta neste filtro.'),
+      await within(cards()).findByText('Nenhuma carta disponível'),
     ).toBeInTheDocument()
   })
 
@@ -1110,3 +1110,98 @@ describe('REQ-169: filtros customizáveis', () => {
     expect(filtersButton()).toHaveAccessibleName('Filtros')
   })
 })
+
+it('REQ-191: avisa uma vez por falha da consulta e recupera a lista', async () => {
+  const url = '*/lab/content/collections/fixture/cards'
+  const failure = http.get(url, () =>
+    HttpResponse.json(internalErrorFixture, { status: 500 }),
+  )
+  server.use(failure)
+  renderEditor('/lab/editor?colecao=fixture', true)
+  const notifications = () =>
+    screen.queryByRole('region', { name: 'Notificações do laboratório' })
+  const alert = await screen.findByRole('alert')
+  expect(alert).toHaveTextContent('Não foi possível consultar as cartas.')
+  expect(await screen.findByText('Nenhuma carta disponível')).toBeVisible()
+  fireEvent.click(
+    within(notifications()!).getByRole('button', {
+      name: 'Fechar notificação',
+    }),
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Ajuda da mesa' }))
+  expect(notifications()).toBeNull()
+
+  server.use(http.get(url, () => HttpResponse.json(fixtureEditorListFixture)))
+  fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+  const { card } = fixtureEditorListFixture[0]
+  const name = 'name' in card ? card.name : card.title
+  expect(
+    await screen.findByRole('button', {
+      name: (label) => label.startsWith(name + ' ·'),
+    }),
+  ).toBeVisible()
+  expect(screen.queryByText('Nenhuma carta disponível')).toBeNull()
+
+  server.use(failure)
+  await act(() =>
+    queryClient.invalidateQueries({ queryKey: ['editor', 'cards'] }),
+  )
+  expect(await screen.findByRole('alert')).toHaveTextContent(
+    'Não foi possível consultar as cartas.',
+  )
+})
+
+it.each([
+  ['coleção', 'Arquivo da coleção', ''],
+  ['lote', 'Arquivo do lote', '/batch/validate'],
+])(
+  'REQ-191: importação de %s abre problemas e restitui o foco',
+  async (kind, label, route) => {
+    server.use(
+      http.post('*/lab/content/import' + route, () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'CONTENT_INVALID',
+              message: 'Conteúdo recusado.',
+              details: {
+                fields: [
+                  { path: 'cards.0.slug', message: 'Slug inválido.' },
+                  { path: 'cards.1.title', message: 'Título obrigatório.' },
+                ],
+              },
+            },
+          },
+          { status: 400 },
+        ),
+      ),
+    )
+    renderEditor('/lab/editor', true)
+    const trigger = screen.getByRole('button', { name: 'Importar ' + kind })
+    fireEvent.click(trigger)
+    const input = screen.getByLabelText(label)
+    fireEvent.change(input, {
+      target: { files: [new File(['{}'], 'cartas.json')] },
+    })
+
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Problemas na importação',
+    })
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Conteúdo recusado.',
+    )
+    const close = within(dialog).getByRole('button', { name: 'Fechar' })
+    const scroll = within(dialog).getByRole('region', { name: 'Problemas' })
+    expect(scroll).toHaveTextContent('cards.0.slug: Slug inválido.')
+    expect(scroll).toHaveTextContent('cards.1.title: Título obrigatório.')
+    expect(close).toHaveFocus()
+    fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
+    expect(scroll).toHaveFocus()
+    fireEvent.keyDown(scroll, { key: 'Tab' })
+    expect(close).toHaveFocus()
+    if (kind === 'lote') fireEvent.click(close)
+    else fireEvent.keyDown(close, { key: 'Escape' })
+    expect(dialog).not.toBeInTheDocument()
+    expect(kind === 'lote' ? input : trigger).toHaveFocus()
+  },
+)

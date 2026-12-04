@@ -7,6 +7,10 @@
   pointer-events: none;
 }
 
+body:has(.editor-import-backdrop) .lab-toasts {
+  z-index: 101;
+}
+
 .lab-toasts ul {
   display: grid;
   gap: var(--space-2);

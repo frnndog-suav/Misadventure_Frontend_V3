@@ -64,7 +64,9 @@ it('REQ-179: soma as coleções inteiras e distingue erro de um total zero', asy
   expect(within(indicators).getByText('6')).toBeVisible()
   expect(within(indicators).getByText('2')).toBeVisible()
   expect(
-    await screen.findByText('Não foi possível consultar as imagens.'),
+    await within(indicators).findByText(
+      'Não foi possível consultar as imagens.',
+    ),
   ).toBeVisible()
   expect(within(indicators).queryByText('0')).toBeNull()
   expect(screen.getByRole('heading', { name: 'Linha do tempo' })).toBeVisible()

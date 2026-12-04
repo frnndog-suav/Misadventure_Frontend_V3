@@ -232,7 +232,7 @@ describe('REQ-165: barra da tela de coleções', () => {
     expect(help).toHaveFocus()
   })
 
-  it('REQ-165: "Problemas" da importação aparece logo abaixo da barra', async () => {
+  it('REQ-165: "Problemas" permanece abaixo da barra após fechar o modal (REQ-191)', async () => {
     server.use(
       http.post('*/lab/content/import', () =>
         HttpResponse.json(
@@ -255,7 +255,13 @@ describe('REQ-165: barra da tela de coleções', () => {
         files: [new File(['{}'], 'x.json', { type: 'application/json' })],
       },
     })
-    const heading = await screen.findByRole('heading', { name: 'Problemas' })
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Problemas na importação',
+    })
+    fireEvent.keyDown(within(dialog).getByRole('button', { name: 'Fechar' }), {
+      key: 'Escape',
+    })
+    const heading = screen.getByRole('heading', { name: 'Problemas' })
     expect(toolbar().nextElementSibling).toContainElement(heading)
   })
 })

@@ -11,6 +11,12 @@ import {
 } from '../../api/editor'
 import { Popover } from '../../ui/overlays/Popover'
 import { CardFiltersButton } from './CardFilters'
+import { useLabToast } from '../useLabToast'
+import {
+  ImportProblemList,
+  ImportProblems,
+  type ImportProblem,
+} from './ImportProblems'
 import { BatchImportButton } from './BatchImport'
 import type { CardTableHandle } from './CardTable'
 import { CardsSection } from './CardsSection'
@@ -53,6 +59,7 @@ export function CollectionsSection() {
   const collections = useEditorCollections()
   const selected = useEditorCollection(selectedId)
   const importCollection = useImportCollection()
+  const notify = useLabToast()
   const cardFilters = useCardFilters()
   const cards = useEditorCards(
     selectedId ?? '',
@@ -67,7 +74,8 @@ export function CollectionsSection() {
 
   const [pinned, setPinned] = useState<EditorCard | null>(null)
   const [preview, setPreview] = useState<EditorCard | null>(null)
-  const [problems, setProblems] = useState<string[]>([])
+  const [problems, setProblems] = useState<ImportProblem[]>([])
+  const [problemsOpen, setProblemsOpen] = useState(false)
   const [openPopover, setOpenPopover] = useState<
     'organize' | 'import' | 'help' | null
   >(null)
@@ -91,6 +99,7 @@ export function CollectionsSection() {
     if (id === selectedId) return
     setMessage('')
     setProblems([])
+    setProblemsOpen(false)
     setEnlarged(null)
     setPinned(null)
     setPreview(null)
@@ -110,11 +119,14 @@ export function CollectionsSection() {
   async function importFile(file: File): Promise<void> {
     setMessage('')
     setProblems([])
+    setProblemsOpen(false)
     let content: unknown
     try {
       content = JSON.parse(await file.text())
     } catch {
-      setMessage('O arquivo não é um JSON válido.')
+      const message = 'O arquivo não é um JSON válido.'
+      setMessage(message)
+      notify({ variant: 'error', message })
       return
     }
     importCollection.mutate(
@@ -128,15 +140,9 @@ export function CollectionsSection() {
         },
         onError: (error) => {
           setMessage(errorText(error))
-          if (
-            error instanceof ContentInvalidError &&
-            error.code === 'CONTENT_INVALID'
-          ) {
-            setProblems(
-              error.fields.map((f) =>
-                f.path === '' ? f.message : `${f.path}: ${f.message}`,
-              ),
-            )
+          if (error instanceof ContentInvalidError) {
+            setProblems(error.fields)
+            setProblemsOpen(error.fields.length > 0)
           }
         },
       },
@@ -310,22 +316,26 @@ export function CollectionsSection() {
           </ul>
         </Popover>
       </div>
-      {problems.length > 0 && (
+      {problems.length > 0 && !problemsOpen && (
         <div className="editor-import-problems">
-          <h3 id="editor-problems-title">Problemas</h3>
-          <ul aria-labelledby="editor-problems-title">
-            {problems.map((problem, index) => (
-              <li key={index}>{problem}</li>
-            ))}
-          </ul>
+          <h3>Problemas</h3>
+          <ImportProblemList problems={problems} />
         </div>
       )}
+      <ImportProblems
+        problems={problemsOpen ? problems : []}
+        returnFocusRef={importButton}
+        onClose={() => setProblemsOpen(false)}
+      />
       <p role="status">{status}</p>
       <EditorSplit
         viewerRef={viewerRef}
         table={
           collections.isSuccess && collections.data.length === 0 ? (
             <p>Nenhuma coleção ainda.</p>
+          ) : selected.isError ||
+            (selectedId === null && collections.isError) ? (
+            <p className="card-table__empty">Nenhuma carta disponível</p>
           ) : selectedId === null ? (
             <p>Escolha uma coleção para ver as cartas.</p>
           ) : (

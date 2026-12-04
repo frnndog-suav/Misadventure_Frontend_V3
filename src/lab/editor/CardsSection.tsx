@@ -47,6 +47,7 @@ export function CardsSection({
   overlay: ReactNode
 }) {
   const navigate = useNavigate()
+  const availableCards = cards.data ?? []
 
   let statusText = notice
   if (cards.isPending) statusText = 'Carregando cartas…'
@@ -54,27 +55,40 @@ export function CardsSection({
 
   return (
     <section aria-label="Cartas">
-      <p role="status">{statusText}</p>
-      {cards.isSuccess && cards.data.length > 0 ? (
+      <div>
+        <p role="status">{statusText}</p>
+        {cards.isError && (
+          <button
+            type="button"
+            disabled={cards.isFetching}
+            onClick={() => void cards.refetch()}
+          >
+            Tentar novamente
+          </button>
+        )}
+      </div>
+      {availableCards.length > 0 ? (
         <CardTable
           ref={tableRef}
           collectionId={collectionId}
-          cards={cards.data}
+          cards={availableCards}
           filters={filters}
           complete={Object.values(filters).every((v) => v === undefined)}
           onOpen={(cardId) => navigate(editorPaths.card(collectionId, cardId))}
           pinnedId={pinnedId}
-          onPin={(id) => onPin(find(cards.data, id))}
+          onPin={(id) => onPin(find(availableCards, id))}
           overlay={overlay}
           onViewerWheel={(id, delta, mode) => {
-            const card = find(cards.data, id)
+            const card = find(availableCards, id)
             if (card !== null) onViewerWheel(card, delta, mode)
           }}
-          onPreview={(id) => onPreview(find(cards.data, id))}
+          onPreview={(id) => onPreview(find(availableCards, id))}
         />
       ) : (
         <div className="card-table">
-          {cards.isSuccess && <p>Nenhuma carta neste filtro.</p>}
+          {!cards.isPending && (
+            <p className="card-table__empty">Nenhuma carta disponível</p>
+          )}
           {overlay}
         </div>
       )}

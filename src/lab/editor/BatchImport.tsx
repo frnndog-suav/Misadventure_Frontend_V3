@@ -7,6 +7,12 @@ import {
   type BatchPreview,
 } from '../../api/editor'
 import { Modal } from '../../ui/overlays/Modal'
+import { useLabToast } from '../useLabToast'
+import {
+  ImportProblemList,
+  ImportProblems,
+  type ImportProblem,
+} from './ImportProblems'
 import { errorText } from './editorPaths'
 
 const itemLabels = {
@@ -57,6 +63,8 @@ function BatchImportDialog({
 }) {
   const validate = useValidateImportBatch()
   const write = useImportBatch()
+  const notify = useLabToast()
+  const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState<'validate' | 'write' | null>(null)
   const [preview, setPreview] = useState<{
     content: unknown
@@ -64,17 +72,40 @@ function BatchImportDialog({
   } | null>(null)
   const [receipt, setReceipt] = useState<BatchImport | null>(null)
   const [fileName, setFileName] = useState('')
-  const [problems, setProblems] = useState<string[]>([])
+  const [problems, setProblems] = useState<ImportProblem[]>([])
+  const [message, setMessage] = useState('')
 
   function report(error: unknown) {
-    if (error instanceof ContentInvalidError) {
-      setProblems([
-        error.message,
-        ...error.fields.map(({ path, message }) => `${path} · ${message}`),
-      ])
-    } else {
-      setProblems([errorText(error instanceof Error ? error : new Error())])
+    setMessage(errorText(error instanceof Error ? error : new Error()))
+    if (error instanceof ContentInvalidError) setProblems(error.fields)
+  }
+
+  function reportFileError(message: string) {
+    setMessage(message)
+    notify({ variant: 'error', message })
+  }
+
+  function reportResult(result: BatchPreview | BatchImport, written: boolean) {
+    const rejected = result.items.filter((item) => item.status === 'rejected')
+    if (rejected.length === 0) {
+      if (written) notify({ variant: 'success', message: 'Lote importado.' })
+      return
     }
+
+    const count = rejected.length
+    notify({
+      variant: 'warning',
+      message:
+        count === 1
+          ? '1 item recusado no lote.'
+          : count + ' itens recusados no lote.',
+    })
+    setProblems(
+      rejected.flatMap(({ index, error }) => [
+        { path: '', message: 'Item ' + (index + 1) + ': ' + error.message },
+        ...error.fields,
+      ]),
+    )
   }
 
   async function validateFile(file: File) {
@@ -82,10 +113,11 @@ function BatchImportDialog({
     setPreview(null)
     setReceipt(null)
     setProblems([])
+    setMessage('')
     setFileName(file.name)
     try {
       if (file.size > 50 * 1024 * 1024) {
-        setProblems(['O arquivo de importação passa de 50 MiB.'])
+        reportFileError('O arquivo de importação passa de 50 MiB.')
         return
       }
 
@@ -93,7 +125,7 @@ function BatchImportDialog({
       try {
         content = JSON.parse(await file.text())
       } catch {
-        setProblems(['O arquivo não é um JSON válido.'])
+        reportFileError('O arquivo não é um JSON válido.')
         return
       }
 
@@ -104,7 +136,9 @@ function BatchImportDialog({
         content.mode === 'cards'
       ) {
         if (collection === null) {
-          setProblems(['Selecione uma coleção no Editor para importar cartas.'])
+          reportFileError(
+            'Selecione uma coleção no Editor para importar cartas.',
+          )
           return
         }
         content = { ...content, collectionId: collection.id }
@@ -112,6 +146,7 @@ function BatchImportDialog({
 
       const result = await validate.mutateAsync(content)
       setPreview({ content, result })
+      reportResult(result, false)
     } catch (error) {
       report(error)
     } finally {
@@ -123,9 +158,12 @@ function BatchImportDialog({
     if (preview === null || busy !== null) return
     setBusy('write')
     setProblems([])
+    setMessage('')
     setPreview(null)
     try {
-      setReceipt(await write.mutateAsync(preview.content))
+      const result = await write.mutateAsync(preview.content)
+      setReceipt(result)
+      reportResult(result, true)
     } catch (error) {
       report(error)
     } finally {
@@ -135,10 +173,12 @@ function BatchImportDialog({
 
   const result = receipt ?? preview?.result
 
-  return (
+  const importDialog = (
     <Modal
       open
+      inert={problems.length > 0}
       title="Importar lote"
+      backdropClassName="editor-import-backdrop"
       returnFocusRef={trigger}
       onClose={() => {
         if (busy === null) onClose()
@@ -182,6 +222,7 @@ function BatchImportDialog({
       <label>
         Arquivo do lote
         <input
+          ref={input}
           type="file"
           accept=".json,application/json"
           disabled={busy !== null}
@@ -198,13 +239,7 @@ function BatchImportDialog({
           {busy === 'validate' ? 'Validando lote…' : 'Importando lote…'}
         </p>
       )}
-      {problems.length > 0 && (
-        <ul role="alert">
-          {problems.map((problem, index) => (
-            <li key={index}>{problem}</li>
-          ))}
-        </ul>
-      )}
+      {message && <p>{message}</p>}
       {result && (
         <>
           <h3>
@@ -220,13 +255,7 @@ function BatchImportDialog({
                   <>
                     <p>{item.error.message}</p>
                     {item.error.fields.length > 0 && (
-                      <ul>
-                        {item.error.fields.map(({ path, message }, index) => (
-                          <li key={index}>
-                            {path} · {message}
-                          </li>
-                        ))}
-                      </ul>
+                      <ImportProblemList problems={item.error.fields} />
                     )}
                   </>
                 )}
@@ -241,5 +270,16 @@ function BatchImportDialog({
         </button>
       )}
     </Modal>
+  )
+
+  return (
+    <>
+      {importDialog}
+      <ImportProblems
+        problems={problems}
+        returnFocusRef={input}
+        onClose={() => setProblems([])}
+      />
+    </>
   )
 }

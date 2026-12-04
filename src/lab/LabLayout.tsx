@@ -10,16 +10,25 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { ApiError } from '../api/http'
 import type {} from '../api/labMutationMeta'
 import { Modal } from '../ui/overlays/Modal'
+import { LabToastContext, type LabToastNotice } from './useLabToast'
 import './LabToasts.css'
 import './LabHub.css'
 
 const toastDuration = 6000
 
-interface Toast {
+const editorQueryErrors: Record<string, string> = {
+  collections: 'Não foi possível consultar as coleções.',
+  collection: 'Não foi possível consultar a coleção.',
+  cards: 'Não foi possível consultar as cartas.',
+  card: 'Não foi possível consultar a carta.',
+  classes: 'Não foi possível consultar as classes.',
+  class: 'Não foi possível consultar a classe.',
+  assets: 'Não foi possível consultar as imagens.',
+  avatars: 'Não foi possível consultar os avatares.',
+}
+
+interface Toast extends LabToastNotice {
   id: number
-  variant: 'success' | 'error' | 'warning'
-  message: string
-  detail?: string
 }
 
 function LabToast({
@@ -65,8 +74,14 @@ export function LabLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuTrigger = useRef<HTMLButtonElement>(null)
   const closeMenu = () => setMenuOpen(false)
-  const cache = useQueryClient().getMutationCache()
+  const queryClient = useQueryClient()
+  const cache = queryClient.getMutationCache()
   const [toasts, setToasts] = useState<Toast[]>([])
+  const nextToastId = useRef(0)
+  const notify = useCallback((notice: LabToastNotice) => {
+    const toast = { ...notice, id: nextToastId.current++ }
+    setToasts((active) => [...active, toast])
+  }, [])
   const dismiss = useCallback((id: number) => {
     setToasts((active) => active.filter((toast) => toast.id !== id))
   }, [])
@@ -79,14 +94,14 @@ export function LabLayout() {
         const notification = mutation.meta?.labToast
         if (!notification) return
 
-        const id = mutation.mutationId
-        let toast: Toast
+        let toast: LabToastNotice
         if (action.type === 'success') {
           const warning = notification.warning?.(action.data)
+          const message = warning ?? notification.success
+          if (!message) return
           toast = {
-            id,
             variant: warning ? 'warning' : 'success',
-            message: warning ?? notification.success,
+            message,
             detail: warning
               ? distinctDetail(
                   warning,
@@ -96,7 +111,6 @@ export function LabLayout() {
           }
         } else if (action.type === 'error') {
           toast = {
-            id,
             variant: 'error',
             message:
               action.error instanceof ApiError
@@ -110,13 +124,46 @@ export function LabLayout() {
         } else {
           return
         }
-        setToasts((active) => [...active, toast])
+        notify(toast)
       }),
-    [cache],
+    [cache, notify],
+  )
+
+  useEffect(
+    () =>
+      queryClient.getQueryCache().subscribe((event) => {
+        if (event.type !== 'updated' || event.action.type !== 'error') return
+        const [area, resource] = event.query.queryKey
+        let message: string | undefined
+        if (area === 'editor' && typeof resource === 'string') {
+          message = editorQueryErrors[resource]
+        } else if (area === 'health') {
+          message = 'Não foi possível consultar o estado do servidor.'
+        } else if (area === 'lab' && resource === 'config') {
+          message = 'Não foi possível consultar as configurações.'
+        }
+        if (!message) return
+
+        const error = event.action.error
+        notify({
+          variant: 'error',
+          message,
+          detail:
+            error instanceof ApiError
+              ? [
+                  distinctDetail(message, error.message),
+                  distinctDetail(error.message, error.details),
+                ]
+                  .filter(Boolean)
+                  .join(' ') || undefined
+              : undefined,
+        })
+      }),
+    [queryClient, notify],
   )
 
   return (
-    <>
+    <LabToastContext.Provider value={notify}>
       <div className="lab-shell" inert={menuOpen}>
         <div className="lab-menu-bar">
           <button
@@ -168,6 +215,6 @@ export function LabLayout() {
           </ul>
         </section>
       )}
-    </>
+    </LabToastContext.Provider>
   )
 }

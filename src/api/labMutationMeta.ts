@@ -1,6 +1,6 @@
 interface LabMutationMeta extends Record<string, unknown> {
   labToast?: {
-    success: string
+    success?: string
     warningDetail?: (data: unknown) => string | undefined
     warning?: (data: unknown) => string | undefined
   }

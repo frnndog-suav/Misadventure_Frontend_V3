@@ -276,3 +276,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 237 | T-189 a T-194 | [Planejamento dos ajustes do Laboratório e Editor](237-planejamento-ajustes-laboratorio-editor.md) | planejado, REQ-195 depende de contrato |
 | 238 | T-194 | [Sincronização do contrato de restrições de pagamento](238-t-194-contrato-restricoes-pagamento.md) | contrato acordado |
 | 239 | T-194 | [Validação HTTP das restrições de pagamento](239-t-194-validacao-http-restricoes-pagamento.md) | partida e autoria validadas |
+| 240 | T-189 | [Toasts e modal de problemas do Laboratório](240-t-189-toasts-modal-problemas.md) | implementada com MSW, revisão integrada na T-193 |

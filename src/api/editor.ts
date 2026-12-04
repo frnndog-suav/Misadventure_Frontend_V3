@@ -449,6 +449,7 @@ export function useExportCollection(): UseMutationResult<
   string
 > {
   return useMutation({
+    meta: { labToast: { success: 'Coleção exportada.' } },
     mutationFn: (collectionId: string) =>
       contentRequest(
         collectionExportSchema,
@@ -484,6 +485,7 @@ export function useImportCollection(): UseMutationResult<
 
 export function useValidateImportBatch() {
   return useMutation({
+    meta: { labToast: {} },
     mutationFn: (content: unknown) =>
       contentRequest(
         batchPreviewSchema,
@@ -498,6 +500,7 @@ export function useValidateImportBatch() {
 export function useImportBatch() {
   const invalidate = useInvalidateEditor()
   return useMutation({
+    meta: { labToast: {} },
     mutationFn: (content: unknown) =>
       contentRequest(batchImportSchema, 'POST', batchPath, content),
     retry: false,
@@ -791,6 +794,7 @@ export function useEditorLinkedAssets() {
 export function useRenameAsset() {
   const invalidate = useInvalidateEditor()
   return useMutation({
+    meta: { labToast: { success: 'Nome da imagem salvo.' } },
     mutationFn: ({
       assetId,
       nickname,

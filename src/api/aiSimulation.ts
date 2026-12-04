@@ -112,5 +112,9 @@ export function useRunAiSimulation(): UseMutationResult<
   Error,
   AiSimulationRequest
 > {
-  return useMutation({ mutationFn: runAiSimulation, retry: false })
+  return useMutation({
+    meta: { labToast: {} },
+    mutationFn: runAiSimulation,
+    retry: false,
+  })
 }
