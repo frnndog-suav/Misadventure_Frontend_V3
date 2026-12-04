@@ -1860,7 +1860,7 @@ Ordem de execução após aprovação dos critérios. A primeira etapa entrega o
 - [ ] **T-185 — Zona, vínculos e serviços** (REQ-188). Conferir os filtros e as validações de referência com as consultas do Editor antes de implementar os seletores e o cadastro em contexto. Cobrir cancelamento, falha, referências incompatíveis, reordenação, setas, ações obrigatórias, Mercado e Ferreiro.
 - [ ] **T-186 — Atributos, equipamento e fluxo de efeitos** (REQ-189). Cobrir alternância de tipo, edição de conteúdo existente, etiquetas, modificadores, preço e ajuda dos seletores do fluxo de efeito.
 - [ ] **T-187 — Requisitos e resultados de evento** (REQ-190). Cobrir requisitos textuais e executáveis, passos de resultado e ida e volta dos dados existentes pelo formulário.
-- [ ] **T-188 — Revisão transversal dos formulários** (REQ-185 a REQ-190). Verificar os padrões nos demais tipos, criação e edição, teclado e tamanhos de tela usados pelo projeto. Registrar o roteiro e os resultados no devlog.
+- [x] **T-188 — Revisão transversal dos formulários** (REQ-185 a REQ-190). Padrões verificados em criação e edição, por teclado, em 1280×720 e 2560×1440 com MSW. Roteiro, resultados e pendências no devlog 236.
 
 **Dependência de API.** As etapas partem do contrato vigente. Se a conferência revelar uma referência que as consultas atuais não conseguem oferecer, uma validação divergente ou outro suporte de API em falta, documentar o cenário e aplicar o protocolo do ROADMAP §2 à parte afetada.
 
