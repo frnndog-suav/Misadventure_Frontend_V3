@@ -265,3 +265,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 226 | T-179 | [Face e detalhe das cartas de atributo](226-t-179-face-detalhe-atributo.md) | concluída com fixtures locais |
 | 227 | T-180 | [Editor e contrato das cartas de atributo](227-t-180-editor-cartas-atributo.md) | concluída com MSW |
 | 228 | T-181 | [Disponibilidade e aquisição na build](228-t-181-disponibilidade-aquisicao-build.md) | concluída com MSW |
+| 229 | T-182 | [Validação da FEAT-38 com API real](229-t-182-validacao-feat-38.md) | concluída |

@@ -177,6 +177,8 @@ Regras: Direcionada escolhe um alvo e rola acerto normalmente. Projétil escolhe
   - Ofertas: Mercado lista consumíveis, materiais básicos e ferramentas do estoque e indica se tem vitrine de singles. Estábulo lista montarias à venda. Ferreiro lista encantamentos (tipo e custo em materiais/relíquias).
   - Maioria com **2 setas**; poucas com 1 ("beco") ou 3 ("encruzilhada").
 
+Para eventos aleatórios e de combate, gere apenas a ilustração. A imagem deve vir sem texto de qualquer tipo, inclusive no cenário: sem título, descrição, legenda, letras ou números. Entregue a descrição e os demais campos da carta separadamente. O jogo adiciona esses textos à carta via código.
+
 #### Evento aleatório
 
 - **Ilustrar:** a situação em andamento (armadilha, viajante, fenômeno, dilema), com o aventureiro ou a figura central em destaque.
