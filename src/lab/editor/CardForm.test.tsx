@@ -211,17 +211,15 @@ function recordBodies(): { method: string; url: string; body: unknown }[] {
 afterEach(() => server.events.removeAllListeners())
 
 describe('REQ-188: zona, vínculos e serviços', () => {
-  it('mostra as quatro contagens e envia null ao sair de duas setas', async () => {
+  it('REQ-193: marca direções e salva três setas sem forma', async () => {
     const bodies = recordBodies()
     renderEditor()
     await openCard('Bosque Sussurrante · Zona · Publicada')
-    expect(
-      within(field('Setas de conexão'))
-        .getAllByRole('option')
-        .map((option) => option.getAttribute('value')),
-    ).toEqual(['', '1', '2', '3', '4'])
-    type('Setas de conexão', '3')
-    expect(within(form()).queryByLabelText('Forma das setas')).toBeNull()
+    fireEvent.click(
+      within(rulesGroup('Setas de conexão')).getByRole('button', {
+        name: 'Leste',
+      }),
+    )
     expect(field('Iniciar evento')).toBeChecked()
     expect(field('Iniciar evento')).toBeDisabled()
     fireEvent.click(saveButton())
@@ -236,7 +234,7 @@ describe('REQ-188: zona, vínculos e serviços', () => {
   it('filtra o estoque por elegibilidade e ID e mostra o nome do vínculo', async () => {
     renderEditor()
     await newCard('Zona')
-    fireEvent.click(field('Tem mercado'))
+    fireEvent.click(field('Ir ao Mercado'))
     const stock = rulesGroup('Estoque')
     fireEvent.click(within(stock).getByRole('button', { name: 'Adicionar' }))
     const input = within(stock).getByLabelText('Carta 1')
@@ -277,7 +275,7 @@ describe('REQ-188: zona, vínculos e serviços', () => {
     renderEditor()
     await newCard('Zona')
     type('Título', 'Zona em edição')
-    fireEvent.click(field('Tem mercado'))
+    fireEvent.click(field('Ir ao Mercado'))
     const stock = rulesGroup('Estoque')
     fireEvent.click(within(stock).getByRole('button', { name: 'Adicionar' }))
     fireEvent.focus(within(stock).getByLabelText('Carta 1'))
@@ -309,7 +307,7 @@ describe('REQ-188: zona, vínculos e serviços', () => {
     renderEditor()
     await newCard('Zona')
     type('Título', 'Zona em edição')
-    fireEvent.click(field('Tem mercado'))
+    fireEvent.click(field('Ir ao Mercado'))
     const stock = rulesGroup('Estoque')
     fireEvent.click(within(stock).getByRole('button', { name: 'Adicionar' }))
     fireEvent.focus(within(stock).getByLabelText('Carta 1'))
@@ -428,14 +426,16 @@ describe('REQ-21: abrir o formulário', () => {
     expect(field('Título')).toHaveValue('Bosque Sussurrante')
     expect(field('Tipo de zona')).toHaveValue('forest')
     expect(field('Local')).toHaveValue('Terras Selvagens')
-    expect(field('Setas de conexão')).toHaveValue('2')
-    const actions = within(form()).getByRole('group', { name: 'Ações de zona' })
+    expect(rulesGroup('Setas de conexão')).toHaveTextContent('2 setas')
+    const actions = within(form()).getByRole('group', {
+      name: 'Ações obrigatórias',
+    })
     expect(
       within(actions).getByRole('checkbox', { name: 'Iniciar evento' }),
     ).toBeChecked()
     expect(
       within(actions).getByRole('checkbox', { name: 'Movimentar' }),
-    ).not.toBeChecked()
+    ).toBeChecked()
   })
 
   it('REQ-21: "Nova carta" abre o formulário vazio, em rascunho, com "Identificador" editável', async () => {
@@ -447,14 +447,13 @@ describe('REQ-21: abrir o formulário', () => {
     expect(within(form()).getByText('Id: fixture.'))
     expect(field('Título')).toHaveValue('')
     expect(field('Local')).toHaveValue('')
-    expect(field('Setas de conexão')).toHaveValue('')
     type('Identificador', 'praca')
     expect(within(form()).getByText('Id: fixture.praca'))
   })
 })
 
 describe('REQ-21: conferência de formato', () => {
-  it('REQ-21: texto obrigatório vazio ou número inválido desabilitam "Salvar rascunho"', async () => {
+  it('REQ-21: texto obrigatório vazio desabilita "Salvar rascunho"', async () => {
     renderEditor()
     await newCard('Zona')
     expect(saveButton()).toBeDisabled()
@@ -462,11 +461,7 @@ describe('REQ-21: conferência de formato', () => {
     type('Título', 'Praça')
     fireEvent.change(field('Tipo de zona'), { target: { value: 'urban' } })
     type('Local', 'Cidade')
-    type('Setas de conexão', '4')
     expect(saveButton()).toBeEnabled()
-    type('Setas de conexão', 'quatro')
-    expect(saveButton()).toBeDisabled()
-    type('Setas de conexão', '4')
     type('Título', '  ')
     expect(saveButton()).toBeDisabled()
   })
@@ -613,13 +608,12 @@ describe('REQ-21: salvar', () => {
     type('Título', 'Praça')
     fireEvent.change(field('Tipo de zona'), { target: { value: 'urban' } })
     type('Local', 'Cidade')
-    type('Setas de conexão', '4')
     const actions = within(form()).getByRole('group', { name: 'Ações de zona' })
     fireEvent.click(
       within(actions).getByRole('checkbox', { name: 'Ir ao Mercado' }),
     )
     fireEvent.click(
-      within(actions).getByRole('checkbox', { name: 'Recuperar' }),
+      within(actions).getByRole('checkbox', { name: 'Vasculhar' }),
     )
     const effects = within(form()).getByRole('group', { name: 'Efeitos' })
     addRule(effects, 'Neblina.', undefined, () =>
@@ -637,8 +631,8 @@ describe('REQ-21: salvar', () => {
       connectionArrows: 4,
       arrowLayout: null,
       zoneActions: [
-        'recover',
         'startEvent',
+        'scavenge',
         'useVault',
         'visitMarket',
         'trainWithMentor',
@@ -654,7 +648,7 @@ describe('REQ-21: salvar', () => {
           polarity: 'negative',
         },
       ],
-      market: null,
+      market: { stock: [], singles: false, mounts: [] },
       blacksmith: null,
     })
   })
@@ -2030,21 +2024,31 @@ describe('REQ-31: Carta de Dimensão e forma das setas', () => {
     })
   })
 
-  it('REQ-31 e REQ-188: "Forma das setas" vem depois da contagem com as duas formas e o valor recebido', async () => {
-    renderEditor()
-    await openCard('Bosque Sussurrante · Zona · Publicada')
-    const layout = field('Forma das setas')
-    expect(
-      field('Setas de conexão').compareDocumentPosition(layout) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
-    expect(
-      within(layout)
-        .getAllByRole('option')
-        .map((o) => o.textContent),
-    ).toEqual(['Escolha…', 'Opostas', 'Vizinhas'])
-    expect(layout).toHaveValue('straight')
-  })
+  it.each(['forest', 'rural', 'inhabited', 'urban'])(
+    'REQ-193: sorteia setas válidas em %s e fixa quatro ao mudar para Urbana',
+    async (zoneType) => {
+      renderEditor()
+      await newCard('Zona')
+      type('Tipo de zona', zoneType)
+      const arrows = within(rulesGroup('Setas de conexão'))
+      const random = vi.spyOn(crypto, 'getRandomValues')
+      try {
+        for (const value of [0, 0.25, 0.5, 0.99]) {
+          random.mockReturnValue(Uint32Array.of(Math.floor(value * 2 ** 32)))
+          fireEvent.click(arrows.getByRole('button', { name: 'Sortear setas' }))
+          expect(arrows.getAllByRole('button', { pressed: true })).toHaveLength(
+            zoneType === 'urban' ? 4 : Math.floor(value * 4) + 1,
+          )
+        }
+        type('Tipo de zona', 'urban')
+        const active = arrows.getAllByRole('button', { pressed: true })
+        expect(active).toHaveLength(4)
+        active.forEach((button) => expect(button).toBeDisabled())
+      } finally {
+        random.mockRestore()
+      }
+    },
+  )
 
   it('REQ-31 e REQ-188: a forma escolhida para duas setas vai no corpo', async () => {
     const bodies = recordBodies()
@@ -2054,8 +2058,11 @@ describe('REQ-31: Carta de Dimensão e forma das setas', () => {
     type('Título', 'Praça')
     fireEvent.change(field('Tipo de zona'), { target: { value: 'forest' } })
     type('Local', 'Cidade')
-    type('Setas de conexão', '2')
-    fireEvent.change(field('Forma das setas'), { target: { value: 'corner' } })
+    fireEvent.click(
+      within(rulesGroup('Setas de conexão')).getByRole('button', {
+        name: 'Leste',
+      }),
+    )
     expect(saveButton()).toBeEnabled()
     fireEvent.click(saveButton())
     await waitFor(() => expect(bodies).toHaveLength(1))
@@ -2066,7 +2073,11 @@ describe('REQ-31: Carta de Dimensão e forma das setas', () => {
     const bodies = recordBodies()
     renderEditor()
     await openCard('Bosque Sussurrante · Zona · Publicada')
-    type('Setas de conexão', '1')
+    fireEvent.click(
+      within(rulesGroup('Setas de conexão')).getByRole('button', {
+        name: 'Sul',
+      }),
+    )
     fireEvent.click(saveButton())
     await waitFor(() => expect(bodies).toHaveLength(1))
     expect(bodies[0].body).toMatchObject({ arrowLayout: null })
@@ -2432,7 +2443,6 @@ describe('REQ-72: campos do mercado no editor', () => {
     type('Título', 'Praça')
     fireEvent.change(field('Tipo de zona'), { target: { value: 'urban' } })
     type('Local', 'Cidade')
-    type('Setas de conexão', '4')
   }
 
   function fillPocao(): void {
@@ -2540,19 +2550,14 @@ describe('REQ-72: campos do mercado no editor', () => {
     })
   })
 
-  it('REQ-72: zona nova não tem mercado; "Tem mercado" mostra "Estoque" e "Vende singles"', async () => {
+  it('REQ-72: zona nova não tem mercado; "Ir ao Mercado" mostra "Estoque" e "Vende singles"', async () => {
     const bodies = recordBodies()
     renderEditor()
     await newCard('Zona')
-    expect(field('Tem mercado')).not.toBeChecked()
-    expect(
-      within(group('Mercado')).queryByRole('group', { name: 'Estoque' }),
-    ).toBeNull()
-    expect(
-      within(group('Mercado')).queryByLabelText('Vende singles'),
-    ).toBeNull()
+    expect(field('Ir ao Mercado')).not.toBeChecked()
+    expect(within(form()).queryByRole('group', { name: 'Mercado' })).toBeNull()
     fillPraca()
-    fireEvent.click(field('Tem mercado'))
+    fireEvent.click(field('Ir ao Mercado'))
     const stock = within(group('Mercado')).getByRole('group', {
       name: 'Estoque',
     })
@@ -2576,16 +2581,39 @@ describe('REQ-72: campos do mercado no editor', () => {
     })
   })
 
-  it('REQ-72: desmarcar "Tem mercado" envia market null', async () => {
+  it('REQ-72: desmarcar "Ir ao Mercado" envia market null', async () => {
     const bodies = recordBodies()
     renderEditor()
     await openCard('Porto Cinzento · Zona · Publicada')
-    expect(field('Tem mercado')).toBeChecked()
+    expect(field('Ir ao Mercado')).toBeChecked()
     expect(field('Vende singles')).toBeChecked()
-    fireEvent.click(field('Tem mercado'))
+    fireEvent.click(field('Ir ao Mercado'))
     fireEvent.click(saveButton())
     await waitFor(() => expect(bodies).toHaveLength(1))
     expect(bodies[0].body).toMatchObject({ market: null })
+  })
+
+  it('REQ-193: reativar serviços descarta estoque, singles e encantamentos', async () => {
+    const bodies = recordBodies()
+    renderEditor()
+    await openCard('Porto Cinzento · Zona · Publicada')
+    for (const action of ['Ir ao Mercado', 'Ir ao Ferreiro']) {
+      fireEvent.click(field(action))
+      fireEvent.click(field(action))
+    }
+    expect(field('Vende singles')).not.toBeChecked()
+    expect(within(rulesGroup('Estoque')).queryByRole('listitem')).toBeNull()
+    expect(
+      within(rulesGroup('Encantamentos')).queryByRole('listitem'),
+    ).toBeNull()
+    fireEvent.click(saveButton())
+    await waitFor(() =>
+      expect(bodies[0]?.body).toMatchObject({
+        market: { stock: [], singles: false, mounts: [] },
+        blacksmith: { enchantments: [] },
+        zoneActions: expect.arrayContaining(['visitMarket', 'visitBlacksmith']),
+      }),
+    )
   })
 
   it('REQ-72: zona sem mercado envia market null', async () => {
@@ -2662,7 +2690,6 @@ describe('REQ-78: campos do ferreiro no editor', () => {
     type('Título', 'Praça')
     fireEvent.change(field('Tipo de zona'), { target: { value: 'urban' } })
     type('Local', 'Cidade')
-    type('Setas de conexão', '4')
   }
 
   function fillPocao(): void {
@@ -2949,7 +2976,7 @@ describe('REQ-78: campos do ferreiro no editor', () => {
       const bodies = recordBodies()
       renderEditor()
       await openCard('Porto Cinzento · Zona · Publicada')
-      expect(field('Tem ferreiro')).toBeChecked()
+      expect(field('Ir ao Ferreiro')).toBeChecked()
       const first = enchantment(1)
       expect(
         within(first).getByLabelText('Identificador do encantamento 1'),
@@ -2985,11 +3012,67 @@ describe('REQ-78: campos do ferreiro no editor', () => {
       })
     })
 
-    it('REQ-78: desmarcar "Tem ferreiro" envia blacksmith null e esconde "Encantamentos"', async () => {
+    it('REQ-193: reordena encantamentos e materiais no corpo salvo', async () => {
       const bodies = recordBodies()
       renderEditor()
       await openCard('Porto Cinzento · Zona · Publicada')
-      fireEvent.click(field('Tem ferreiro'))
+      const list = group('Encantamentos')
+      const materials = within(enchantment(1)).getByRole('group', {
+        name: 'Materiais',
+      })
+      add(materials)
+      await chooseZoneReference(materials, 'Material 2', 'fixture.iron-ore')
+      type('Quantidade 2', '2')
+      fireEvent.click(
+        within(within(materials).getAllByRole('listitem')[1]).getByRole(
+          'button',
+          { name: 'Subir' },
+        ),
+      )
+
+      fireEvent.click(
+        within(list).getAllByRole('button', { name: 'Adicionar' }).at(-1)!,
+      )
+      type('Identificador do encantamento 2', 'ice-edge')
+      const second = within(enchantment(2))
+      fireEvent.change(second.getByLabelText('Nome'), {
+        target: { value: 'Fio de Gelo' },
+      })
+      fireEvent.change(second.getByLabelText('Elemento'), {
+        target: { value: 'frost' },
+      })
+      fireEvent.change(second.getByLabelText('Bônus (%)'), {
+        target: { value: '5' },
+      })
+      const rows = within(list).getAllByRole('listitem')
+      fireEvent.click(
+        within(rows[rows.length - 1]).getByRole('button', { name: 'Subir' }),
+      )
+      fireEvent.click(saveButton())
+
+      await waitFor(() =>
+        expect(bodies[0]?.body).toMatchObject({
+          blacksmith: {
+            enchantments: [
+              { id: 'ice-edge' },
+              {
+                id: 'ember-edge',
+                materials: [
+                  { cardId: 'fixture.iron-ore', quantity: 2 },
+                  { cardId: 'fixture.ember-shard', quantity: 1 },
+                ],
+              },
+            ],
+          },
+        }),
+      )
+    })
+
+    it('REQ-78: desmarcar "Ir ao Ferreiro" envia blacksmith null e esconde "Encantamentos"', async () => {
+      const bodies = recordBodies()
+      renderEditor()
+      await openCard('Porto Cinzento · Zona · Publicada')
+      fireEvent.click(field('Ir ao Ferreiro'))
       expect(
         within(form()).queryByRole('group', { name: 'Encantamentos' }),
       ).toBeNull()
@@ -3002,7 +3085,7 @@ describe('REQ-78: campos do ferreiro no editor', () => {
       const bodies = recordBodies()
       renderEditor()
       await newCard('Zona')
-      expect(field('Tem ferreiro')).not.toBeChecked()
+      expect(field('Ir ao Ferreiro')).not.toBeChecked()
       fillPraca()
       fireEvent.click(saveButton())
       await waitFor(() => expect(bodies).toHaveLength(1))
@@ -3014,7 +3097,7 @@ describe('REQ-78: campos do ferreiro no editor', () => {
       renderEditor()
       await newCard('Zona')
       fillPraca()
-      fireEvent.click(field('Tem ferreiro'))
+      fireEvent.click(field('Ir ao Ferreiro'))
       add(group('Encantamentos'))
       const first = enchantment(1)
       expect(within(first).getByLabelText('Tipo')).toHaveValue('element')
@@ -3088,7 +3171,7 @@ describe('REQ-78: campos do ferreiro no editor', () => {
       renderEditor()
       await newCard('Zona')
       fillPraca()
-      fireEvent.click(field('Tem ferreiro'))
+      fireEvent.click(field('Ir ao Ferreiro'))
       expect(saveButton()).toBeEnabled()
       add(group('Encantamentos'))
       const first = enchantment(1)
@@ -3135,7 +3218,7 @@ describe('REQ-78: campos do ferreiro no editor', () => {
           ),
         ).toHaveAccessibleDescription('Identificador repetido.'),
       )
-      expect(field('Tem ferreiro')).toHaveAccessibleDescription(
+      expect(rulesGroup('Ferreiro')).toHaveAccessibleDescription(
         'A zona precisa de visitBlacksmith.',
       )
     })
@@ -3317,7 +3400,7 @@ describe('REQ-83: montaria no editor', () => {
     })
   })
 
-  it('REQ-83: zona nova com "Tem mercado" começa com o "Estábulo" vazio e envia mounts []', async () => {
+  it('REQ-83: zona nova com "Ir ao Mercado" começa com o "Estábulo" vazio e envia mounts []', async () => {
     const bodies = recordBodies()
     renderEditor()
     await newCard('Zona')
@@ -3325,11 +3408,8 @@ describe('REQ-83: montaria no editor', () => {
     type('Título', 'Praça')
     fireEvent.change(field('Tipo de zona'), { target: { value: 'urban' } })
     type('Local', 'Cidade')
-    type('Setas de conexão', '4')
-    expect(
-      within(group('Mercado')).queryByRole('group', { name: 'Estábulo' }),
-    ).toBeNull()
-    fireEvent.click(field('Tem mercado'))
+    expect(within(form()).queryByRole('group', { name: 'Mercado' })).toBeNull()
+    fireEvent.click(field('Ir ao Mercado'))
     const stable = within(group('Mercado')).getByRole('group', {
       name: 'Estábulo',
     })
@@ -3803,7 +3883,6 @@ it('REQ-195: envia custos e atributos bloqueados durante a permanência na zona'
   type('Título', 'Praça restrita')
   type('Tipo de zona', 'urban')
   type('Local', 'Cidade')
-  type('Setas de conexão', '4')
   addRule(rulesGroup('Efeitos'), 'Bloqueia pagamentos.', undefined, () => {
     type('Tipo de ativação', 'restrictPayment')
     fireEvent.click(field('Ouro'))

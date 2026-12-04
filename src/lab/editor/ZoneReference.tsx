@@ -25,6 +25,29 @@ function normalize(text: string): string {
     .toLowerCase()
 }
 
+export function ZoneReferenceSummary({
+  value,
+  cards,
+  placeholder,
+  detail,
+}: {
+  value: string
+  cards?: EditorCard[]
+  placeholder: string
+  detail?: string
+}) {
+  const card = cards?.find((entry) => entry.card.id === value)?.card
+  return (
+    <div className="lab-reference-summary">
+      {card?.imageUrl && <img src={card.imageUrl} loading="lazy" alt="" />}
+      <span>
+        {card ? name(card) : value || placeholder}
+        {detail && ' ' + detail}
+      </span>
+    </div>
+  )
+}
+
 export function ZoneReference({
   kind,
   label,
@@ -128,6 +151,14 @@ export function ZoneReference({
                       close()
                     }}
                   >
+                    {card.imageUrl && (
+                      <img
+                        className="lab-reference-option-art"
+                        src={card.imageUrl}
+                        loading="lazy"
+                        alt=""
+                      />
+                    )}
                     {name(card)} · {card.id}
                     {status === 'draft' && ' · Rascunho'}
                   </button>

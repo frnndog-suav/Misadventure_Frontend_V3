@@ -244,7 +244,7 @@ test('REQ-23 e REQ-187: publica carta nova, duplica e exclui uma carta (MSW)', a
   await expect(cards.getByRole('status').first()).toHaveText('Carta excluída.')
 })
 
-test('REQ-31: abre a Carta de Dimensão e escolhe a forma das setas da zona (MSW)', async ({
+test('REQ-31 e REQ-193: abre a Carta de Dimensão e escolhe a forma das setas pelo teclado (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
@@ -256,11 +256,80 @@ test('REQ-31: abre a Carta de Dimensão e escolhe a forma das setas da zona (MSW
   await expect(form.getByLabel('Zona de chegada')).toHaveValue('Porto Cinzento')
 
   await openCard(page, 'Bosque Sussurrante · Zona · Publicada')
-  const layout = form.getByLabel('Forma das setas')
-  await expect(layout).toHaveValue('straight')
-  await layout.selectOption({ label: 'Vizinhas' })
+  const arrows = form.getByRole('group', { name: 'Setas de conexão' })
+  await expect(arrows).toContainText('Opostas')
+  await arrows.getByRole('button', { name: 'Leste' }).press('Space')
+  await arrows.getByRole('button', { name: 'Sul' }).press('Space')
+  await expect(arrows).toContainText('Vizinhas')
   await form.getByRole('button', { name: 'Salvar rascunho' }).click()
   await expect(form.getByRole('status')).toHaveText('Carta salva.')
+})
+
+test('REQ-193: ajuda das ações e do Mercado por foco e hover (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await openCard(page, 'Porto Cinzento · Zona · Publicada')
+  const form = page.getByRole('region', { name: 'Carta', exact: true })
+  const mandatory = form.getByRole('group', { name: 'Ações obrigatórias' })
+  await expect(
+    mandatory.getByRole('checkbox', { name: 'Movimentar' }),
+  ).toBeDisabled()
+  await mandatory.locator('label').filter({ hasText: 'Movimentar' }).focus()
+  await expect(page.getByRole('tooltip')).toContainText('travessias')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+  await form.getByLabel('Vende singles').hover()
+  await expect(page.getByRole('tooltip')).toContainText('cartas avulsas')
+  await form.getByRole('button', { name: 'Ajuda sobre Estoque' }).focus()
+  await expect(
+    page.getByRole('tooltip', { name: /preço de estoque/ }),
+  ).toBeVisible()
+})
+
+test('REQ-193: reabre estoque reordenado e serviços reativados vazios (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  const title = 'Porto Cinzento · Zona · Publicada'
+  await openCard(page, title)
+  const form = page.getByRole('region', { name: 'Carta', exact: true })
+  const stock = form.getByRole('group', { name: 'Estoque', exact: true })
+  await stock
+    .getByRole('listitem')
+    .nth(1)
+    .getByRole('button', { name: 'Subir' })
+    .click()
+  const save = form.getByRole('button', { name: 'Salvar rascunho' })
+  const back = page.getByRole('link', { name: 'Voltar à coleção' })
+  await save.click()
+  await expect(form.getByRole('status').first()).toHaveText('Carta salva.')
+  await back.click()
+  await expect(
+    page.getByRole('list', { name: 'Cartas', exact: true }),
+  ).toBeVisible()
+  await openCard(page, title)
+  await expect(stock.getByLabel('Carta 1')).toHaveValue('Flechas')
+  await expect(stock.getByLabel('Carta 2')).toHaveValue('Poção de Cura')
+
+  for (const action of ['Ir ao Mercado', 'Ir ao Ferreiro']) {
+    await form.getByLabel(action).uncheck()
+    await form.getByLabel(action).check()
+  }
+  await save.click()
+  await expect(form.getByRole('status').first()).toHaveText('Carta salva.')
+  await back.click()
+  await expect(
+    page.getByRole('list', { name: 'Cartas', exact: true }),
+  ).toBeVisible()
+  await openCard(page, title)
+  await expect(form.getByLabel('Vende singles')).not.toBeChecked()
+  await expect(stock.getByRole('listitem')).toHaveCount(0)
+  await expect(
+    form.getByRole('group', { name: 'Encantamentos' }).getByRole('listitem'),
+  ).toHaveCount(0)
 })
 
 test('REQ-188: cadastra uma missão sem sair do formulário de zona (MSW)', async ({
@@ -387,10 +456,10 @@ test('REQ-72: item e zona têm os campos do mercado (MSW)', async ({ page }) => 
   await expect(form.getByLabel('Coleção do booster')).toBeVisible()
 
   await openCard(page, 'Porto Cinzento · Zona · Publicada')
-  await expect(form.getByLabel('Tem mercado')).toBeChecked()
+  await expect(form.getByLabel('Ir ao Mercado')).toBeChecked()
   await expect(form.getByLabel('Vende singles')).toBeChecked()
   await expect(form.getByLabel('Carta 1')).toHaveValue('Poção de Cura')
-  await form.getByLabel('Tem mercado').uncheck()
+  await form.getByLabel('Ir ao Mercado').uncheck()
   await expect(form.getByLabel('Vende singles')).toHaveCount(0)
 })
 
@@ -419,7 +488,7 @@ test('REQ-78: equipamento, item e zona têm os campos do ferreiro (MSW)', async 
   await expect(form.getByLabel('Ouro')).toHaveValue('15')
 
   await openCard(page, 'Porto Cinzento · Zona · Publicada')
-  await expect(form.getByLabel('Tem ferreiro')).toBeChecked()
+  await expect(form.getByLabel('Ir ao Ferreiro')).toBeChecked()
   const first = form.getByRole('group', {
     name: 'Encantamento 1 · Fio de Brasa',
   })
@@ -428,7 +497,7 @@ test('REQ-78: equipamento, item e zona têm os campos do ferreiro (MSW)', async 
   )
   await expect(first.getByLabel('Elemento')).toHaveValue('fire')
   await expect(first.getByLabel('Bônus (%)')).toHaveValue('10')
-  await form.getByLabel('Tem ferreiro').uncheck()
+  await form.getByLabel('Ir ao Ferreiro').uncheck()
   await expect(form.getByRole('group', { name: 'Encantamentos' })).toHaveCount(
     0,
   )

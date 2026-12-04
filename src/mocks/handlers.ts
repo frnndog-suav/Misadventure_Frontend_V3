@@ -1298,6 +1298,9 @@ const createdServiceCards = new Set<string>()
 export function resetCreatedServiceCards() {
   for (const id of createdServiceCards) delete editorCards[id]
   createdServiceCards.clear()
+  for (const entry of fixtureEditorCardsFixture) {
+    if (entry.card.type === 'zone') editorCards[entry.card.id] = entry
+  }
 }
 
 /** Classes que o editor conhece nos cenários (FEAT-06, D-40). */
@@ -1389,10 +1392,13 @@ function editorCardsScenario(collectionId: string, url: URL): Response {
         (!status || entry.status === status),
     )
     if (type === 'zoneQuest') return HttpResponse.json(quests)
+    const fixtures = fixtureEditorListFixture.map((entry) =>
+      entry.card.type === 'zone' ? editorCards[entry.card.id] : entry,
+    )
     return HttpResponse.json(
       type
-        ? [...fixtureEditorListFixture, ...registered]
-        : [...fixtureEditorListFixture, ...quests, ...registered],
+        ? [...fixtures, ...registered]
+        : [...fixtures, ...quests, ...registered],
     )
   }
   if (collectionId === 'bosque') {
@@ -1419,7 +1425,8 @@ async function createCardScenario(
   if (field(body, 'slug') === 'forca-sorte') {
     return HttpResponse.json(forcaSorteInvalidFixture, { status: 400 })
   }
-  if (field(body, 'type') === 'item' || field(body, 'type') === 'mount') {
+  const type = field(body, 'type')
+  if (type === 'item' || type === 'mount' || type === 'zone') {
     const id = `${collectionId}.${String(field(body, 'slug'))}`
     if (Object.hasOwn(editorCards, id) || questEditorCard(id))
       return HttpResponse.json(cardIdTakenFixture, { status: 409 })
@@ -1488,6 +1495,7 @@ async function saveCardScenario(
   if (
     current.card.type === 'dimension' ||
     current.card.type === 'item' ||
+    current.card.type === 'zone' ||
     createdServiceCards.has(cardId)
   ) {
     const updated = cardSchema.safeParse({
@@ -1498,7 +1506,8 @@ async function saveCardScenario(
     })
     if (updated.success) {
       const entry = { ...current, card: updated.data }
-      if (createdServiceCards.has(cardId)) editorCards[cardId] = entry
+      if (current.card.type === 'zone' || createdServiceCards.has(cardId))
+        editorCards[cardId] = entry
       return HttpResponse.json(entry)
     }
   }

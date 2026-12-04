@@ -62,6 +62,7 @@ import { GuidedList } from './GuidedList'
 import { EventRuleList } from './eventRuleControls'
 import {
   ZoneReference,
+  ZoneReferenceSummary,
   type ZoneReferenceKind,
   type ZoneReferences,
 } from './ZoneReference'
@@ -267,6 +268,7 @@ export function ListField<T>({
   errors,
   maxItems,
   help,
+  summary,
 }: {
   label: string
   path: string
@@ -277,7 +279,10 @@ export function ListField<T>({
   errors: Errors
   maxItems?: number
   help?: string
+  summary?: (item: T, index: number) => ReactNode
 }) {
+  const labelId = useId()
+
   function move(from: number, to: number): void {
     const next = [...items]
     const [item] = next.splice(from, 1)
@@ -285,39 +290,78 @@ export function ListField<T>({
     onChange(next)
   }
   return (
-    <fieldset aria-describedby={errors.describedBy(path)}>
-      <legend>{label}</legend>
-      {help && <p>{help}</p>}
+    <fieldset
+      aria-labelledby={labelId}
+      aria-describedby={errors.describedBy(path)}
+    >
+      <legend>
+        <span id={labelId}>{label}</span>
+        {help && summary && (
+          <Tooltip text={help}>
+            {(props) => (
+              <button
+                {...props}
+                className="lab-list-help"
+                type="button"
+                aria-label={'Ajuda sobre ' + label}
+              >
+                ?
+              </button>
+            )}
+          </Tooltip>
+        )}
+      </legend>
+      {help && !summary && <p>{help}</p>}
       {errors.errorText(path)}
       {items.length > 0 && (
-        <ol>
-          {items.map((item, index) => (
-            <li key={index}>
-              {renderItem(item, index, (value) =>
-                onChange(items.map((old, i) => (i === index ? value : old))),
-              )}
-              <button
-                type="button"
-                onClick={() => onChange(items.filter((_, i) => i !== index))}
-              >
-                Remover
-              </button>
-              <button
-                type="button"
-                disabled={index === 0}
-                onClick={() => move(index, index - 1)}
-              >
-                Subir
-              </button>
-              <button
-                type="button"
-                disabled={index === items.length - 1}
-                onClick={() => move(index, index + 1)}
-              >
-                Descer
-              </button>
-            </li>
-          ))}
+        <ol className={summary ? 'lab-editor-list' : undefined}>
+          {items.map((item, index) => {
+            const editor = renderItem(item, index, (value) =>
+              onChange(items.map((old, i) => (i === index ? value : old))),
+            )
+            const controls = (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onChange(items.filter((_, i) => i !== index))}
+                >
+                  Remover
+                </button>
+                <button
+                  type="button"
+                  disabled={index === 0}
+                  onClick={() => move(index, index - 1)}
+                >
+                  Subir
+                </button>
+                <button
+                  type="button"
+                  disabled={index === items.length - 1}
+                  onClick={() => move(index, index + 1)}
+                >
+                  Descer
+                </button>
+              </>
+            )
+            return (
+              <li key={index}>
+                {summary ? (
+                  <>
+                    <div className="lab-editor-list-entry">
+                      {summary(item, index)}
+                      <div className="lab-editor-list-controls">{controls}</div>
+                    </div>
+                    <div className="lab-editor-list-panel">{editor}</div>
+                  </>
+                ) : (
+                  <>
+                    {editor}
+                    {controls}
+                  </>
+                )}
+              </li>
+            )
+          })}
         </ol>
       )}
       <button
@@ -552,7 +596,15 @@ function MaterialsField({
       onChange={onChange}
       newItem={() => ({ cardId: '', quantity: '' })}
       errors={errors}
-      help={references && 'A ordem organiza a exibição dos materiais exigidos.'}
+      help="A ordem organiza a exibição dos materiais exigidos."
+      summary={(material, index) => (
+        <ZoneReferenceSummary
+          value={material.cardId}
+          cards={references?.cards}
+          placeholder={'Material ' + (index + 1)}
+          detail={material.quantity && '× ' + material.quantity}
+        />
+      )}
       renderItem={(material, index, setMaterial) => (
         <>
           {references ? (
@@ -614,6 +666,9 @@ function EnchantmentFields({
       items={items}
       onChange={onChange}
       newItem={emptyEnchantment}
+      summary={(enchantment, index) =>
+        enchantment.name || enchantment.id || 'Encantamento ' + (index + 1)
+      }
       errors={errors}
       help="Adicione um encantamento e preencha os campos da entrada. A ordem define como as ofertas aparecem."
       renderItem={(enchantment, index, set) => {
@@ -701,37 +756,157 @@ function EnchantmentFields({
 
 const rarityOptions = options(raritySchema.options, rarityLabels)
 const zoneTypeOptions = options(zoneTypeSchema.options, zoneTypeLabels)
-/** "Forma das setas" (REQ-31); a opção vazia é "Não se aplica" (`null`). */
-const arrowLayoutOptions = options(['straight', 'corner'] as const, {
-  straight: 'Opostas',
-  corner: 'Vizinhas',
-})
 const attributeKindOptions = options(
   Object.keys(attributeKindLabels) as AttributeCard['attributeKind'][],
   attributeKindLabels,
 )
 
-const arrowCountOptions = ['1', '2', '3', '4'].map((value) => ({
-  value,
-  label: value,
-}))
+const arrowDirections = [
+  { label: 'Norte', symbol: '↑' },
+  { label: 'Leste', symbol: '→' },
+  { label: 'Sul', symbol: '↓' },
+  { label: 'Oeste', symbol: '←' },
+]
+
+function ZoneArrows({
+  values,
+  set,
+  errors,
+}: {
+  values: ZoneForm
+  set: (values: ZoneForm) => void
+  errors: Errors
+}) {
+  const [positions, setPositions] = useState(() =>
+    values.connectionArrows === '2' && values.arrowLayout !== 'corner'
+      ? [0, 2]
+      : arrowDirections
+          .slice(0, Number(values.connectionArrows) || 1)
+          .map((_, index) => index),
+  )
+  const urban = values.zoneType === 'urban'
+  const active =
+    urban || values.connectionArrows === '4' ? [0, 1, 2, 3] : positions
+
+  function update(next: number[]) {
+    const arrowLayout =
+      next.length === 2
+        ? Math.abs(next[0] - next[1]) === 2
+          ? 'straight'
+          : 'corner'
+        : ''
+    setPositions(next)
+    set({ ...values, connectionArrows: String(next.length), arrowLayout })
+  }
+
+  function randomize() {
+    if (urban) return
+    // Sugestão local de autoria. O sorteio da partida é feito pela API.
+    const randomIndex = (length: number) =>
+      Math.floor(
+        (crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32) * length,
+      )
+    const count = 1 + randomIndex(arrowDirections.length)
+    const remaining = [0, 1, 2, 3]
+    const next = Array.from(
+      { length: count },
+      () => remaining.splice(randomIndex(remaining.length), 1)[0],
+    )
+    update(next)
+  }
+
+  return (
+    <fieldset
+      aria-describedby={
+        [
+          errors.describedBy('connectionArrows'),
+          errors.describedBy('arrowLayout'),
+        ]
+          .filter(Boolean)
+          .join(' ') || undefined
+      }
+    >
+      <legend>Setas de conexão</legend>
+      <div className="lab-zone-arrows">
+        {arrowDirections.map(({ label, symbol }, index) => {
+          const pressed = active.includes(index)
+          return (
+            <button
+              key={label}
+              type="button"
+              aria-label={label}
+              aria-pressed={pressed}
+              disabled={urban}
+              aria-disabled={pressed && active.length === 1 ? true : undefined}
+              onClick={() => {
+                if (pressed && active.length === 1) return
+                update(
+                  pressed
+                    ? active.filter((direction) => direction !== index)
+                    : [...active, index],
+                )
+              }}
+            >
+              {symbol}
+            </button>
+          )
+        })}
+        <div className="lab-zone-arrow-card" aria-hidden="true">
+          {values.title || 'Zona'}
+        </div>
+      </div>
+      <p aria-live="polite">
+        {active.length === 1 ? '1 seta' : active.length + ' setas'}
+        {active.length === 2 &&
+          (values.arrowLayout === 'corner' ? ' · Vizinhas' : ' · Opostas')}
+        {urban && ' · Zonas Urbanas têm quatro setas.'}
+      </p>
+      <button type="button" onClick={randomize}>
+        Sortear setas
+      </button>
+      {errors.errorText('connectionArrows')}
+      {errors.errorText('arrowLayout')}
+    </fieldset>
+  )
+}
+
+const universalZoneActions = [
+  'move',
+  'recover',
+  'prepare',
+  'adjustDeck',
+  'negotiate',
+] as const
+const contextualZoneActions = [
+  'takeQuest',
+  'continueQuest',
+  'finishQuest',
+  'takeTrialQuest',
+  'abandonQuest',
+  'artificerWorkshop',
+  'completeDimension',
+] as const
 
 const zoneActionHelp: Record<keyof typeof zoneActionLabels, string> = {
-  move: 'Permite ir a uma zona conectada.',
+  move: 'Ação universal. Na partida, as travessias disponíveis e a autorização da API determinam quando é possível movimentar.',
   recover: 'Permite recuperar recursos do personagem.',
   prepare: 'Permite organizar e usar os recursos do personagem.',
   adjustDeck: 'Permite alterar a composição do deck.',
   negotiate: 'Permite negociar com outro integrante do grupo.',
-  abandonQuest: 'Permite desistir de uma missão em andamento.',
+  abandonQuest:
+    'Disponível em qualquer zona, na própria vez, fora de combate, para quem tem uma missão em aberto.',
   artificerWorkshop:
     'Dá acesso aos serviços da Oficina quando Artífice está ativo.',
   startEvent: 'Revela um evento do deck da zona. Toda zona oferece esta ação.',
   scavenge: 'Permite procurar recursos na zona.',
   useVault: 'Dá acesso ao cofre. Obrigatória em zona Urbana.',
-  takeQuest: 'Permite aceitar uma missão disponível na zona.',
-  continueQuest: 'Permite prosseguir com uma etapa de missão.',
-  finishQuest: 'Permite concluir uma missão que cumpriu seus requisitos.',
-  takeTrialQuest: 'Permite aceitar a missão de provação.',
+  takeQuest: 'Disponível conforme as missões oferecidas pelo deck da zona.',
+  continueQuest:
+    'Disponível na zona indicada pela etapa de uma missão em aberto.',
+  finishQuest:
+    'Disponível ao cumprir os requisitos na zona indicada pela missão. Provação e mentor podem ser finalizadas em qualquer zona Urbana ou Habitada.',
+  takeTrialQuest:
+    'Disponível em qualquer zona Urbana ou Habitada quando o jogador cumpre os requisitos da provação.',
   completeDimension:
     'Permite concluir a dimensão quando o requisito é cumprido.',
   visitBlacksmith: 'Abre os serviços do Ferreiro configurado na zona.',
@@ -775,6 +950,13 @@ function ZoneReferenceList({
       help={help}
       maxItems={disabled ? 0 : undefined}
       newItem={() => ''}
+      summary={(value, index) => (
+        <ZoneReferenceSummary
+          value={value}
+          cards={references.cards}
+          placeholder={itemLabel + ' ' + (index + 1)}
+        />
+      )}
       renderItem={(value, index, update) => (
         <ZoneReference
           label={`${itemLabel} ${index + 1}`}
@@ -810,11 +992,13 @@ function ZoneFields({
   set,
   errors,
   context,
+  identifier,
 }: {
   values: ZoneForm
   set: (values: ZoneForm) => void
   errors: Errors
   context: ZoneContext
+  identifier: ReactNode
 }) {
   const { collectionId, cardId, status } = context
   const collections = useEditorCollections()
@@ -871,11 +1055,124 @@ function ZoneFields({
       }
     },
   }
-  const required = requiredZoneActions(values.zoneType)
+  const required = [
+    ...requiredZoneActions(values.zoneType),
+    ...universalZoneActions,
+  ]
+  const automatic = new Set<keyof typeof zoneActionLabels>(
+    contextualZoneActions,
+  )
+
+  function renderAction(action: keyof typeof zoneActionLabels) {
+    const mandatory = required.includes(action)
+    const path = `zoneActions.${action}`
+    return (
+      <div key={action}>
+        <CheckboxField
+          label={zoneActionLabels[action]}
+          checked={mandatory || values.zoneActions.includes(action)}
+          disabled={mandatory}
+          describedBy={errors.describedBy(path)}
+          help={zoneActionHelp[action]}
+          onChange={(checked) =>
+            set({
+              ...values,
+              zoneActions: zoneActionOrder.filter((entry) =>
+                entry === action ? checked : values.zoneActions.includes(entry),
+              ),
+              ...(!checked &&
+                action === 'visitMarket' && {
+                  marketStock: [],
+                  marketSingles: false,
+                  marketMounts: [],
+                }),
+              ...(!checked &&
+                action === 'visitBlacksmith' && {
+                  blacksmithEnchantments: [],
+                }),
+            })
+          }
+        />
+        {errors.errorText(path)}
+      </div>
+    )
+  }
   const stableAllowed =
     values.zoneType === 'rural' || values.zoneType === 'inhabited'
   return (
     <>
+      <fieldset>
+        <legend>Identificação da zona</legend>
+        <TextField
+          label="Título"
+          path="title"
+          value={values.title}
+          onChange={(title) => set({ ...values, title })}
+          errors={errors}
+        />
+        <SelectField
+          label="Tipo de zona"
+          path="zoneType"
+          value={values.zoneType}
+          options={zoneTypeOptions}
+          onChange={(zoneType) =>
+            set({
+              ...values,
+              zoneType,
+              ...(zoneType === 'urban' && {
+                connectionArrows: '4',
+                arrowLayout: '',
+              }),
+            })
+          }
+          errors={errors}
+        />
+        <TextField
+          label="Local"
+          path="location"
+          value={values.location}
+          onChange={(location) => set({ ...values, location })}
+          errors={errors}
+        />
+        {identifier}
+      </fieldset>
+      <ZoneArrows values={values} set={set} errors={errors} />
+      <fieldset>
+        <legend>Ações obrigatórias</legend>
+        {zoneActionOrder
+          .filter((action) => required.includes(action))
+          .map(renderAction)}
+      </fieldset>
+      <fieldset aria-describedby={errors.describedBy('zoneActions')}>
+        <legend>Ações de zona</legend>
+        {errors.errorText('zoneActions')}
+        {zoneActionOrder
+          .filter(
+            (action) =>
+              !required.includes(action) &&
+              !automatic.has(action) &&
+              action !== 'saveRespawnPoint',
+          )
+          .map(renderAction)}
+      </fieldset>
+      <fieldset>
+        <legend>Ações automáticas</legend>
+        <p>A disponibilidade destas ações depende do contexto da partida.</p>
+        <ul className="lab-zone-automatic">
+          {contextualZoneActions.map((action) => (
+            <li key={action}>
+              <Tooltip text={zoneActionHelp[action]}>
+                {(props) => (
+                  <span {...props} tabIndex={0}>
+                    {zoneActionLabels[action]}
+                  </span>
+                )}
+              </Tooltip>
+              {errors.errorText(`zoneActions.${action}`)}
+            </li>
+          ))}
+        </ul>
+      </fieldset>
       <ZoneReferenceList
         label="Deck de missões"
         itemLabel="Missão"
@@ -887,148 +1184,51 @@ function ZoneFields({
         references={references}
         help="A ordem define a sequência inicial do deck desta zona."
       />
-      <TextField
-        label="Título"
-        path="title"
-        value={values.title}
-        onChange={(title) => set({ ...values, title })}
-        errors={errors}
-      />
-      <SelectField
-        label="Tipo de zona"
-        path="zoneType"
-        value={values.zoneType}
-        options={zoneTypeOptions}
-        onChange={(zoneType) => set({ ...values, zoneType })}
-        errors={errors}
-      />
-      <TextField
-        label="Local"
-        path="location"
-        value={values.location}
-        onChange={(location) => set({ ...values, location })}
-        errors={errors}
-      />
-      <SelectField
-        label="Setas de conexão"
-        path="connectionArrows"
-        value={values.connectionArrows}
-        options={arrowCountOptions}
-        onChange={(connectionArrows) => set({ ...values, connectionArrows })}
-        errors={errors}
-      />
-      {values.connectionArrows === '2' && (
-        <SelectField
-          label="Forma das setas"
-          path="arrowLayout"
-          value={values.arrowLayout}
-          options={arrowLayoutOptions}
-          onChange={(arrowLayout) => set({ ...values, arrowLayout })}
-          errors={errors}
-        />
+      {values.zoneActions.includes('visitMarket') && (
+        <fieldset
+          className="lab-zone-service"
+          aria-describedby={errors.describedBy('market')}
+        >
+          <legend>Mercado</legend>
+          {errors.errorText('market')}
+          <CheckboxField
+            label="Vende singles"
+            checked={values.marketSingles}
+            onChange={(marketSingles) => set({ ...values, marketSingles })}
+            help="A vitrine de singles oferece cartas avulsas e repõe as ofertas conforme o estoque da partida."
+          />
+          <ZoneReferenceList
+            label="Estoque"
+            itemLabel="Carta"
+            kind="stock"
+            path="market.stock"
+            items={values.marketStock}
+            onChange={(marketStock) => set({ ...values, marketStock })}
+            errors={errors}
+            references={references}
+            help="Itens com preço de estoque ficam à venda sem limite de quantidade. A ordem define a sequência das ofertas."
+          />
+          <ZoneReferenceList
+            label="Estábulo"
+            itemLabel="Montaria"
+            kind="mount"
+            path="market.mounts"
+            items={stableAllowed ? values.marketMounts : []}
+            onChange={(marketMounts) => set({ ...values, marketMounts })}
+            errors={errors}
+            references={references}
+            help="Em zonas Rurais e Habitadas, as montarias ficam à venda sem limite de quantidade, na ordem da lista."
+            disabled={!stableAllowed}
+          />
+        </fieldset>
       )}
-      <fieldset aria-describedby={errors.describedBy('zoneActions')}>
-        <legend>Ações de zona</legend>
-        {errors.errorText('zoneActions')}
-        {zoneActionOrder.map((action) => {
-          const mandatory = required.includes(action)
-          const unavailable =
-            action === 'saveRespawnPoint' && values.zoneType !== 'urban'
-          return (
-            <div key={action}>
-              <Tooltip text={zoneActionHelp[action]}>
-                {(props) => (
-                  <label
-                    {...props}
-                    tabIndex={mandatory || unavailable ? 0 : undefined}
-                  >
-                    <input
-                      type="checkbox"
-                      aria-describedby={errors.describedBy(
-                        `zoneActions.${action}`,
-                      )}
-                      disabled={mandatory || unavailable}
-                      checked={
-                        mandatory ||
-                        (!unavailable && values.zoneActions.includes(action))
-                      }
-                      onChange={(event) =>
-                        set({
-                          ...values,
-                          zoneActions: zoneActionOrder.filter((a) =>
-                            a === action
-                              ? event.target.checked
-                              : values.zoneActions.includes(a),
-                          ),
-                        })
-                      }
-                    />
-                    {zoneActionLabels[action]}
-                  </label>
-                )}
-              </Tooltip>
-              {errors.errorText(`zoneActions.${action}`)}
-            </div>
-          )
-        })}
-      </fieldset>
-      <fieldset aria-describedby={errors.describedBy('market')}>
-        <legend>Mercado</legend>
-        {errors.errorText('market')}
-        <CheckboxField
-          label="Tem mercado"
-          checked={values.marketEnabled}
-          onChange={(marketEnabled) => set({ ...values, marketEnabled })}
-        />
-        {values.marketEnabled && (
-          <>
-            <ZoneReferenceList
-              label="Estoque"
-              itemLabel="Carta"
-              kind="stock"
-              path="market.stock"
-              items={values.marketStock}
-              onChange={(marketStock) => set({ ...values, marketStock })}
-              errors={errors}
-              references={references}
-              help="Itens com preço de estoque ficam à venda sem limite de quantidade. A ordem define a sequência das ofertas."
-            />
-            <CheckboxField
-              label="Vende singles"
-              checked={values.marketSingles}
-              onChange={(marketSingles) => set({ ...values, marketSingles })}
-            />
-            <p>
-              A vitrine de singles oferece cartas avulsas e repõe as ofertas
-              conforme o estoque da partida.
-            </p>
-            <ZoneReferenceList
-              label="Estábulo"
-              itemLabel="Montaria"
-              kind="mount"
-              path="market.mounts"
-              items={values.marketMounts}
-              onChange={(marketMounts) => set({ ...values, marketMounts })}
-              errors={errors}
-              references={references}
-              help="Em zonas Rurais e Habitadas, as montarias ficam à venda sem limite de quantidade, na ordem da lista."
-              disabled={!stableAllowed}
-            />
-          </>
-        )}
-      </fieldset>
-      <fieldset>
-        <legend>Ferreiro</legend>
-        <CheckboxField
-          label="Tem ferreiro"
-          checked={values.blacksmithEnabled}
-          onChange={(blacksmithEnabled) =>
-            set({ ...values, blacksmithEnabled })
-          }
-          describedBy={errors.describedBy('blacksmith')}
-        />
-        {errors.errorText('blacksmith')}
-        {values.blacksmithEnabled && (
+      {values.zoneActions.includes('visitBlacksmith') && (
+        <fieldset
+          className="lab-zone-service"
+          aria-describedby={errors.describedBy('blacksmith')}
+        >
+          <legend>Ferreiro</legend>
+          {errors.errorText('blacksmith')}
           <EnchantmentFields
             items={values.blacksmithEnchantments}
             onChange={(blacksmithEnchantments) =>
@@ -1037,8 +1237,8 @@ function ZoneFields({
             errors={errors}
             references={references}
           />
-        )}
-      </fieldset>
+        </fieldset>
+      )}
       {registering && (
         <ZoneRegistration
           kind={registering.kind}
@@ -1142,22 +1342,40 @@ function CheckboxField({
   checked,
   onChange,
   describedBy,
+  disabled = false,
+  help,
 }: {
   label: string
   checked: boolean
   onChange: (checked: boolean) => void
   describedBy?: string
+  disabled?: boolean
+  help?: string
 }) {
-  return (
-    <label>
+  const content = (helpId?: string) => (
+    <>
       <input
         type="checkbox"
         checked={checked}
-        aria-describedby={describedBy}
+        disabled={disabled}
+        aria-describedby={
+          [describedBy, helpId].filter(Boolean).join(' ') || undefined
+        }
         onChange={(event) => onChange(event.target.checked)}
       />
       {label}
-    </label>
+    </>
+  )
+  return help ? (
+    <Tooltip text={help}>
+      {(props) => (
+        <label {...props} tabIndex={disabled ? 0 : undefined}>
+          {content(props['aria-describedby'])}
+        </label>
+      )}
+    </Tooltip>
+  ) : (
+    <label>{content()}</label>
   )
 }
 
@@ -2603,12 +2821,14 @@ function TypeFields({
   errors,
   tags,
   context,
+  identifier,
 }: {
   values: CardFormValues
   set: (values: CardFormValues) => void
   errors: Errors
   tags: readonly string[]
   context: ZoneContext
+  identifier: ReactNode
 }) {
   const setType = (next: TypeForm): void =>
     set({ ...next, artAssetId: values.artAssetId })
@@ -2622,6 +2842,7 @@ function TypeFields({
           set={setType}
           errors={errors}
           context={context}
+          identifier={identifier}
         />
       )
     case 'attribute':
@@ -2943,22 +3164,28 @@ export function CardForm({
     }
   }
 
+  const identifier = (
+    <>
+      <TextField
+        label="Identificador"
+        path="slug"
+        value={values.slug}
+        onChange={(slug) => setValues({ ...values, slug })}
+        errors={errors}
+        readOnly={status === 'published'}
+      />
+      <p>{`Id: ${collectionId}.${values.slug}`}</p>
+      <p>{`Situação: ${statusLabels[status]}`}</p>
+    </>
+  )
+
   return (
     <section aria-labelledby={titleId}>
       <h2 id={titleId}>Carta</h2>
       <p role="status">{message}</p>
       <div className="lab-card-detail">
         <form className="lab-card-fields" noValidate onSubmit={onSubmit}>
-          <TextField
-            label="Identificador"
-            path="slug"
-            value={values.slug}
-            onChange={(slug) => setValues({ ...values, slug })}
-            errors={errors}
-            readOnly={status === 'published'}
-          />
-          <p>{`Id: ${collectionId}.${values.slug}`}</p>
-          <p>{`Situação: ${statusLabels[status]}`}</p>
+          {values.type !== 'zone' && identifier}
           {values.type === 'attribute' && (
             <SelectField
               label="Tipo"
@@ -2983,6 +3210,7 @@ export function CardForm({
             set={setValues}
             errors={errors}
             tags={tags}
+            identifier={identifier}
             context={{ collectionId, cardId, status }}
           />
           <div className="lab-actions">

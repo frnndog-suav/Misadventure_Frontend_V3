@@ -942,3 +942,125 @@
     transition: none;
   }
 }
+
+.lab-editor fieldset.lab-zone-service:not(.lab-filters fieldset) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lab-editor fieldset > .lab-zone-arrows:not(.lab-actions) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template: auto 1fr auto / auto minmax(0, 7rem) auto;
+  gap: 0.3rem;
+  align-items: center;
+  justify-content: start;
+}
+
+.lab-zone-arrows button {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+}
+
+.lab-zone-arrows button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-bg);
+  opacity: 1;
+}
+
+.lab-zone-arrows button:nth-child(1) {
+  grid-area: 1 / 2;
+  justify-self: center;
+}
+
+.lab-zone-arrows button:nth-child(2) {
+  grid-area: 2 / 3;
+}
+
+.lab-zone-arrows button:nth-child(3) {
+  grid-area: 3 / 2;
+  justify-self: center;
+}
+
+.lab-zone-arrows button:nth-child(4) {
+  grid-area: 2 / 1;
+}
+
+.lab-zone-arrow-card {
+  grid-area: 2 / 2;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4;
+  padding: 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 0.4rem;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.lab-zone-automatic {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.lab-list-help {
+  margin-inline-start: 0.45rem;
+}
+
+.lab-editor-list {
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.lab-editor .lab-editor-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 0.75rem;
+  align-items: start;
+  padding-block: 0.6rem;
+  border-block-end: 1px solid #7776;
+}
+
+.lab-editor-list-entry,
+.lab-editor-list-panel {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.lab-editor-list-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-block-start: 0.4rem;
+}
+
+.lab-reference-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lab-reference-summary img,
+.lab-reference-option-art {
+  inline-size: 2rem;
+  block-size: 2.5rem;
+  object-fit: contain;
+}
+
+.lab-reference-option-art {
+  margin-inline-end: 0.4rem;
+  vertical-align: middle;
+}
+
+@media (max-width: 72rem) {
+  .lab-editor .lab-editor-list-panel .lab-editor-list > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 42rem) {
+  .lab-editor .lab-editor-list > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

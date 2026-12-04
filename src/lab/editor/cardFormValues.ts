@@ -124,14 +124,12 @@ export interface ZoneForm {
   questDeck?: string[]
   zoneActions: ZoneAction[]
   effects: EffectForm[]
-  /** FEAT-16 (REQ-72): desmarcado = `market: null`; o que foi digitado fica guardado. */
-  marketEnabled: boolean
+  /** Configuração de Mercado enquanto visitMarket está ativa (REQ-193). */
   marketStock: string[]
   marketSingles: boolean
   /** FEAT-18 (REQ-83): Estábulo, ids das montarias na ordem da lista. */
   marketMounts: string[]
-  /** FEAT-17 (REQ-78): desmarcado = `blacksmith: null`; o que foi digitado fica guardado. */
-  blacksmithEnabled: boolean
+  /** Configuração de Ferreiro enquanto visitBlacksmith está ativa (REQ-193). */
   blacksmithEnchantments: EnchantmentForm[]
 }
 
@@ -666,13 +664,11 @@ function emptyTypeForm(type: FormCardType): TypeForm {
         title: '',
         zoneType: '',
         location: '',
-        connectionArrows: '',
+        connectionArrows: '1',
         arrowLayout: '',
         zoneActions: [],
         effects: [],
-        blacksmithEnabled: false,
         blacksmithEnchantments: [],
-        marketEnabled: false,
         marketStock: [],
         marketSingles: false,
         marketMounts: [],
@@ -862,18 +858,20 @@ function typeFormFromCard(card: Card): TypeForm {
         title: card.title,
         zoneType: card.zoneType,
         location: card.location,
-        connectionArrows: String(card.connectionArrows),
-        arrowLayout: card.arrowLayout ?? '',
+        connectionArrows:
+          card.zoneType === 'urban' ? '4' : String(card.connectionArrows),
+        arrowLayout:
+          card.zoneType !== 'urban' && card.connectionArrows === 2
+            ? (card.arrowLayout ?? 'straight')
+            : '',
         questDeck: card.questDeck.length ? card.questDeck : undefined,
         zoneActions: zoneActionOrder.filter((a) =>
           card.zoneActions.includes(a),
         ),
         effects: card.effects.map(effectToForm),
-        marketEnabled: card.market !== null,
         marketStock: card.market?.stock ?? [],
         marketSingles: card.market?.singles ?? false,
         marketMounts: card.market?.mounts ?? [],
-        blacksmithEnabled: card.blacksmith !== null,
         blacksmithEnchantments:
           card.blacksmith?.enchantments.map(enchantmentToForm) ?? [],
       }
@@ -1181,14 +1179,18 @@ function typeInput(form: CardForm): CardInput | null {
       const effects = toEffects(form.effects, zoneEffectSchema)
       if (effects === undefined) return null
       const arrows = parseNumber(form.connectionArrows)
-      const enchantments = toEnchantments(form.blacksmithEnchantments)
+      const marketEnabled = form.zoneActions.includes('visitMarket')
+      const blacksmithEnabled = form.zoneActions.includes('visitBlacksmith')
+      const enchantments = blacksmithEnabled
+        ? toEnchantments(form.blacksmithEnchantments)
+        : null
       if (
         !filled(form.slug) ||
         !filled(form.title) ||
         !filled(form.location) ||
         form.zoneType === '' ||
         arrows === null ||
-        (form.blacksmithEnabled && enchantments === null)
+        (blacksmithEnabled && enchantments === null)
       )
         return null
       return {
@@ -1208,17 +1210,18 @@ function typeInput(form: CardForm): CardInput | null {
               form.zoneActions.includes(action)),
         ),
         effects,
-        market: form.marketEnabled
+        market: marketEnabled
           ? {
               stock: form.marketStock,
               singles: form.marketSingles,
-              mounts: form.marketMounts,
+              mounts:
+                form.zoneType === 'rural' || form.zoneType === 'inhabited'
+                  ? form.marketMounts
+                  : [],
             }
           : null,
         blacksmith:
-          form.blacksmithEnabled && enchantments !== null
-            ? { enchantments }
-            : null,
+          blacksmithEnabled && enchantments !== null ? { enchantments } : null,
       }
     }
     case 'mount': {
