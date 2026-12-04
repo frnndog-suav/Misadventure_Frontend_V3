@@ -1899,7 +1899,7 @@ Ordem de execução após aprovação dos critérios. A primeira etapa entrega o
 - [x] **T-190 — Formulário, arte e miniaturas** (REQ-192). Cobrir criação, edição, retorno com alterações, larguras de desktop e estreita, ausência de arte e preservação da posição das cartas.
 - [x] **T-191 — Zona e formulários de serviços** (REQ-193). Cobrir setas manuais e aleatórias por tipo, dados existentes, descarte ao desmarcar, reativação vazia, persistência, reordenação e ajudas.
 - [ ] **T-192 — Modal e auditoria dos efeitos** (REQ-194). Inventariar variantes, ampliar o modal e cobrir opções com execução comprovada, ida e volta de dados e navegação por teclado.
-- [ ] **T-193 — Revisão integrada dos ajustes** (REQ-191 a REQ-194). Verificar com MSW e API real os fluxos afetados nas resoluções do devlog 236 e registrar resultados.
+- [x] **T-193 — Revisão integrada dos ajustes** (REQ-191 a REQ-194). Fluxos verificados com MSW e API real nas resoluções do devlog 236. Resultados e pendências no devlog 244.
 - [x] **T-194 — Restrições de pagamentos** (REQ-195). Autoria, persistência, elegibilidade e recusas validadas contra a API real do CONTRATO v1.62. Evidências no devlog 239.
 
 **Dependência de API.** As etapas partem do contrato vigente. Se a conferência revelar uma referência que as consultas atuais não conseguem oferecer, uma validação divergente ou outro suporte de API em falta, documentar o cenário e aplicar o protocolo do ROADMAP §2 à parte afetada.

@@ -184,7 +184,7 @@ test('REQ-26: exporta a coleção para {id}.json (MSW)', async ({ page }) => {
   ).toHaveText('Coleção exportada.')
 })
 
-test('REQ-26 e REQ-171: importa coleção; erros de arquivo e de conteúdo (MSW)', async ({
+test('REQ-26, REQ-171 e REQ-191: importa coleção e fecha os problemas pelo teclado (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
@@ -213,9 +213,14 @@ test('REQ-26 e REQ-171: importa coleção; erros de arquivo e de conteúdo (MSW)
     mimeType: 'application/json',
     buffer: Buffer.from('{}'),
   })
+  const problems = page.getByRole('dialog', { name: 'Problemas na importação' })
   await expect(
-    section.getByRole('list', { name: 'Problemas' }).getByRole('listitem'),
+    problems.getByRole('list', { name: 'Problemas' }).getByRole('listitem'),
   ).toHaveText(['formatVersion: Versão do arquivo não suportada.'])
+  await expect(problems.getByRole('button', { name: 'Fechar' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(problems).toHaveCount(0)
+  await expect(trigger).toBeFocused()
 
   await trigger.click()
   await input.setInputFiles({

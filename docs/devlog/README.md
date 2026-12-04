@@ -280,3 +280,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 241 | T-190 | [Formulário, arte e miniaturas](241-t-190-formulario-arte-miniaturas.md) | implementada com MSW, revisão integrada na T-193 |
 | 242 | T-191 | [Zona e formulários de serviços](242-t-191-zona-formularios-servicos.md) | implementada com MSW, revisão integrada na T-193 |
 | 243 | T-192 | [Modal e auditoria dos efeitos](243-t-192-modal-auditoria-efeitos.md) | editor verificado com MSW, revisão integrada na T-193 |
+| 244 | T-193 | [Revisão integrada do Laboratório e Editor](244-t-193-revisao-integrada-laboratorio-editor.md) | validada com MSW e API real |

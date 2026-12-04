@@ -25,6 +25,11 @@ test('REQ-159: exporta com imagens e mostra assets.0 em "Problemas" (MSW)', asyn
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(file)),
   })
+  const problems = page.getByRole('dialog', { name: 'Problemas na importação' })
+  await expect(
+    problems.getByRole('list', { name: 'Problemas' }).getByRole('listitem'),
+  ).toHaveText(['assets.0: Imagem inválida ou corrompida.'])
+  await problems.getByRole('button', { name: 'Fechar' }).click()
   await expect(
     section.getByRole('list', { name: 'Problemas' }).getByRole('listitem'),
   ).toHaveText(['assets.0: Imagem inválida ou corrompida.'])
