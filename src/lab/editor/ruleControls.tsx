@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { elementSchema } from '../../api/catalog'
 import { elementLabels } from '../../ui/labels'
 import { termCatalog } from '../../ui/terms'
@@ -10,16 +11,21 @@ function Choices<T extends string>({
   choices,
   value,
   onChange,
+  help,
 }: {
   label: string
   choices: readonly Choice<T>[]
   value: string
   onChange: (value: T) => void
+  help?: string
 }) {
+  const id = useId()
   return (
-    <label>
-      {label}
+    <div>
+      <label htmlFor={id}>{label}</label>
       <select
+        id={id}
+        aria-describedby={help ? `${id}-help` : undefined}
         value={value}
         onChange={(event) => {
           const choice = choices.find(([key]) => key === event.target.value)
@@ -32,7 +38,12 @@ function Choices<T extends string>({
           </option>
         ))}
       </select>
-    </label>
+      {help && (
+        <p id={`${id}-help`} className="lab-field-help">
+          {help}
+        </p>
+      )}
+    </div>
   )
 }
 
@@ -62,6 +73,16 @@ const basicParts = {
 } as const
 
 type Part = keyof typeof basicParts
+
+const partHelp: Record<Part, string> = {
+  trigger:
+    'Define o acontecimento que dispara o efeito. Sem gatilho, o efeito não depende de um acontecimento específico.',
+  cost: 'Define o que o jogador gasta para usar o efeito, como vigor ou a própria carta. Sem custo, o efeito é gratuito.',
+  activation:
+    'Define o que acontece quando o efeito é aplicado. Escolha a ação e informe sua quantidade quando o campo aparecer.',
+  duration:
+    'Define por quanto tempo o efeito atua. Imediata aplica a ação uma vez. As demais opções mantêm o efeito enquanto a origem estiver ativa ou até a contagem terminar.',
+}
 
 export function EffectPartControl({
   label,
@@ -136,6 +157,7 @@ export function EffectPartControl({
       <legend>{label}</legend>
       <Choices
         label={`Tipo de ${label.toLowerCase()}`}
+        help={partHelp[part]}
         value={advanced ? 'advanced' : kind}
         choices={
           advanced
@@ -157,6 +179,7 @@ export function EffectPartControl({
           {kind === 'modifierFlat' && (
             <Choices
               label="Modificador"
+              help="Escolha qual valor do personagem muda. A quantidade indica quanto somar ou subtrair."
               value={entry?.changes?.[0]?.modifier ?? 'attack'}
               choices={modifierOrder.map((modifier) => [
                 modifier,

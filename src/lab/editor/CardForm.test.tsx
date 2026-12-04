@@ -513,6 +513,7 @@ describe('REQ-55: efeitos estruturados', () => {
   it('REQ-178: usa os controles guiados para compor o efeito', async () => {
     renderEditor()
     await openCard('Força · Atributo · Publicada')
+    type('Tipo', 'enhanced')
     addRule(rulesGroup('Efeitos'), 'Texto do autor.', undefined, () => {
       expect(field('Tipo de gatilho')).toHaveValue('none')
       expect(field('Tipo de custo')).toHaveValue('none')
@@ -530,6 +531,7 @@ describe('REQ-21: listas', () => {
   it('REQ-21: "Adicionar", "Remover", "Subir" e "Descer"', async () => {
     renderEditor()
     await newCard('Atributo')
+    type('Tipo', 'enhanced')
     const effects = within(form()).getByRole('group', { name: 'Efeitos' })
     for (const text of ['A', 'B', 'C']) addRule(effects, text)
     const items = () => within(effects).getAllByRole('listitem')
@@ -717,6 +719,7 @@ describe('REQ-21: salvar', () => {
     )
     renderEditor()
     await openCard('Força · Atributo · Publicada')
+    type('Tipo', 'enhanced')
     const effects = within(form()).getByRole('group', { name: 'Efeitos' })
     addRule(effects, 'A')
     addRule(effects, 'B')
@@ -1141,7 +1144,9 @@ describe('REQ-21: equipamento', () => {
     expect(field('Valor do modificador 2')).toHaveAccessibleDescription(
       'O valor do modificador deve ser inteiro.',
     )
-    expect(field('Valor do modificador 1')).not.toHaveAccessibleDescription()
+    expect(field('Valor do modificador 1')).toHaveAccessibleDescription(
+      /refino/,
+    )
     expect(field('Valor do modificador 2')).toHaveValue('1')
   })
 })
@@ -3530,6 +3535,103 @@ describe('REQ-186 e REQ-187', () => {
       fireEvent.keyDown(dialog, { key: 'Escape' })
       expect(dialog).not.toBeVisible()
       expect(target).toHaveFocus()
+    },
+  )
+})
+
+describe('REQ-189: atributos, equipamento e fluxo de efeitos', () => {
+  it('alterna o tipo de uma carta existente e conserva o efeito até salvar', async () => {
+    const bodies = recordBodies()
+    renderEditor()
+    await openCard('Força · Atributo · Publicada')
+    const effects = rulesGroup('Efeitos')
+    const add = within(effects).getByRole('button', { name: 'Adicionar' })
+    expect(add).toBeDisabled()
+    expect(field('Atributo 1')).toHaveValue('strength')
+    expect(field('Ajuste de preço')).toHaveAccessibleDescription(/Mercado/)
+    type('Tipo', 'enhanced')
+    expect(add).toBeEnabled()
+    const attributes = within(rulesGroup('Atributos'))
+    fireEvent.click(attributes.getByRole('button', { name: 'Adicionar' }))
+    type('Atributo 2', 'luck')
+    addRule(effects, 'Recupera vida.')
+    type('Tipo', 'basic')
+    expect(field('Atributo 2')).toHaveValue('luck')
+    expect(saveButton()).toBeDisabled()
+    type('Tipo', 'synergy')
+    const secondAttribute = attributes.getAllByRole('listitem')[1]
+    fireEvent.click(
+      within(secondAttribute).getByRole('button', { name: 'Remover' }),
+    )
+    expect(add).toBeDisabled()
+    type('Tipo', 'enhanced')
+    expect(effects).toHaveTextContent('Recupera vida.')
+    type('Tipo', 'synergy')
+    type('Ajuste de preço', '1.2')
+    fireEvent.click(saveButton())
+    await waitFor(() =>
+      expect(bodies[0]?.body).toMatchObject({
+        attributeKind: 'synergy',
+        attributes: ['strength'],
+        priceMultiplier: 1.2,
+        effects: [],
+      }),
+    )
+  })
+
+  it('edita etiquetas e identifica o valor principal após reordenar', async () => {
+    const bodies = recordBodies()
+    renderEditor()
+    await openCard('Lâmina do Crepúsculo · Equipamento · Publicada')
+    const tags = rulesGroup('Etiquetas')
+    expect(tags).toHaveTextContent(/edite/i)
+    type('Etiqueta 1', 'lâmina')
+    fireEvent.click(within(tags).getByRole('button', { name: 'Adicionar' }))
+    type('Etiqueta 3', 'aço')
+    const [first] = within(rulesGroup('Modificadores')).getAllByRole('listitem')
+    fireEvent.click(within(first).getByRole('button', { name: 'Descer' }))
+    expect(field('Valor do modificador 1')).toHaveAccessibleDescription(
+      /refino/i,
+    )
+    type('Valor do modificador 1', '2')
+    fireEvent.click(saveButton())
+    await waitFor(() =>
+      expect(bodies[0]?.body).toMatchObject({
+        tags: ['lâmina', 'duas mãos', 'aço'],
+        modifiers: [
+          { modifier: 'accuracy', value: 2 },
+          { modifier: 'attack', value: 3 },
+        ],
+      }),
+    )
+  })
+
+  it.each(['Item', 'Zona'])(
+    'explica cada seletor do efeito em %s',
+    async (cardType) => {
+      renderEditor()
+      await newCard(cardType)
+      fireEvent.click(
+        within(rulesGroup('Efeitos')).getByRole('button', {
+          name: 'Adicionar',
+        }),
+      )
+      const dialog = within(screen.getByRole('dialog'))
+      expect(dialog.getByRole('heading', { name: /Descrição/ })).toBeVisible()
+      expect(field('Texto').tagName).toBe('TEXTAREA')
+      expect(dialogButton('Cancelar').parentElement).toBe(
+        dialogButton('Avançar').parentElement,
+      )
+      type('Texto', 'Altera o ataque.')
+      fireEvent.click(dialogButton('Avançar'))
+      type('Tipo de ativação', 'modifierFlat')
+      for (const select of dialog.getAllByRole('combobox')) {
+        expect(select).toHaveAccessibleDescription(/\S/)
+      }
+      expect(field('Modificador')).toHaveAccessibleDescription(/valor/i)
+      expect(
+        field(cardType === 'Zona' ? 'Polaridade' : 'Marcação'),
+      ).toHaveAccessibleDescription(/efeito/i)
     },
   )
 })

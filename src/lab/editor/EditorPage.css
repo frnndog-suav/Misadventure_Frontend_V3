@@ -463,6 +463,20 @@
   background: color-mix(in srgb, var(--color-bg) 80%, transparent);
 }
 
+.lab-guided-step {
+  margin-block: var(--space-4) var(--space-2);
+}
+
+.lab-guided-dialog textarea {
+  inline-size: 100%;
+  min-block-size: 6rem;
+}
+
+.lab-field-help {
+  grid-column: 1 / -1;
+  margin-block: var(--space-1) var(--space-2);
+}
+
 .lab-guided-list > :is(details, label, dialog) {
   grid-column: 1 / -1;
   min-inline-size: 0;

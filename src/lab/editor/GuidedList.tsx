@@ -25,11 +25,13 @@ function Modal({
   onCancel,
   children,
   returnFocus,
+  actions,
 }: {
   title: string
   onCancel: () => void
   children: ReactNode
   returnFocus?: RefObject<HTMLElement | null>
+  actions: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
@@ -60,9 +62,12 @@ function Modal({
     >
       <h3 id={id}>{title}</h3>
       {children}
-      <button type="button" onClick={onCancel}>
-        Cancelar
-      </button>
+      <div className="lab-actions">
+        <button type="button" onClick={onCancel}>
+          Cancelar
+        </button>
+        {actions}
+      </div>
     </dialog>
   )
 }
@@ -81,6 +86,8 @@ export function GuidedList<Item, Data>({
   schema,
   fromData,
   examples,
+  disabled = false,
+  help,
 }: {
   label: string
   singular: string
@@ -100,6 +107,8 @@ export function GuidedList<Item, Data>({
   schema: z.ZodType<Data>
   fromData: (data: Data) => Item
   examples: Data[]
+  disabled?: boolean
+  help?: string
 }) {
   const [draft, setDraft] = useState<{
     index: number
@@ -168,9 +177,11 @@ export function GuidedList<Item, Data>({
   return (
     <fieldset
       className="lab-guided-list"
+      disabled={disabled}
       aria-describedby={errors.describedBy(path)}
     >
       <legend>{label}</legend>
+      {help && <p className="lab-field-help">{help}</p>}
       {errors.errorText(path)}
       {items.length > 0 && (
         <ol>
@@ -223,15 +234,17 @@ export function GuidedList<Item, Data>({
       >
         Adicionar
       </button>
-      <details>
-        <summary>Ajuda para importar {label.toLowerCase()}</summary>
-        <p>
-          Use um arquivo .json com uma lista de objetos como no exemplo. Os
-          itens são acrescentados na ordem do arquivo após a confirmação. O
-          servidor valida as regras da carta ao salvar.
-        </p>
-        <pre>{JSON.stringify(examples, null, 2)}</pre>
-      </details>
+      {!disabled && (
+        <details>
+          <summary>Ajuda para importar {label.toLowerCase()}</summary>
+          <p>
+            Use um arquivo .json com uma lista de objetos como no exemplo. Os
+            itens são acrescentados na ordem do arquivo após a confirmação. O
+            servidor valida as regras da carta ao salvar.
+          </p>
+          <pre>{JSON.stringify(examples, null, 2)}</pre>
+        </details>
+      )}
       <label>
         Importar JSON
         <input
@@ -249,29 +262,12 @@ export function GuidedList<Item, Data>({
       </label>
       {reading && <p role="status">Lendo arquivo…</p>}
       {issue && <p role="alert">{issue}</p>}
-      {draft && (
+      {!disabled && draft && (
         <Modal
           title={`${draft.index < items.length ? 'Editar' : 'Adicionar'} ${singular}`}
           onCancel={() => setDraft(null)}
-        >
-          <p>
-            Etapa {draft.step} de 2 ·{' '}
-            {draft.step === 1 ? 'Descrição' : 'Configuração'}
-          </p>
-          {fields(
-            draft.item,
-            (item) => setDraft({ ...draft, item }),
-            `${path}.${draft.index}`,
-            draft.step,
-          )}
-          {draft.step === 2 && !ready(draft.item, 2) && (
-            <p role="status">
-              Revise os campos obrigatórios e os valores numéricos antes de
-              aplicar.
-            </p>
-          )}
-          <div className="lab-actions">
-            {draft.step === 1 ? (
+          actions={
+            draft.step === 1 ? (
               <button
                 type="button"
                 disabled={!ready(draft.item, 1)}
@@ -300,15 +296,43 @@ export function GuidedList<Item, Data>({
                   Aplicar
                 </button>
               </>
-            )}
-          </div>
+            )
+          }
+        >
+          <h4 className="lab-guided-step">
+            {draft.step === 1 ? 'Descrição' : 'Configuração'} · Etapa{' '}
+            {draft.step} de 2
+          </h4>
+          {fields(
+            draft.item,
+            (item) => setDraft({ ...draft, item }),
+            `${path}.${draft.index}`,
+            draft.step,
+          )}
+          {draft.step === 2 && !ready(draft.item, 2) && (
+            <p role="status">
+              Revise os campos obrigatórios e os valores numéricos antes de
+              aplicar.
+            </p>
+          )}
         </Modal>
       )}
-      {pending && (
+      {!disabled && pending && (
         <Modal
           title={`Importar ${label.toLowerCase()}`}
           onCancel={() => setPending(null)}
           returnFocus={uploadRef}
+          actions={
+            <button
+              type="button"
+              onClick={() => {
+                onChange([...items, ...pending])
+                setPending(null)
+              }}
+            >
+              Importar
+            </button>
+          }
         >
           <p>Confira os itens que serão acrescentados à lista.</p>
           <ul>
@@ -316,15 +340,6 @@ export function GuidedList<Item, Data>({
               <li key={index}>{summary(item)}</li>
             ))}
           </ul>
-          <button
-            type="button"
-            onClick={() => {
-              onChange([...items, ...pending])
-              setPending(null)
-            }}
-          >
-            Importar
-          </button>
         </Modal>
       )}
     </fieldset>

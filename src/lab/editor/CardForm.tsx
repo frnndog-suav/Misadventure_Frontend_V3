@@ -129,6 +129,7 @@ export function TextField({
   includeChildErrors = false,
   list,
   labelAction,
+  help,
 }: {
   label: string
   path: string
@@ -141,14 +142,19 @@ export function TextField({
   /** `id` de um `datalist` com sugestões. */
   list?: string
   labelAction?: ReactNode
+  help?: string
 }) {
   const id = useId()
+  const helpId = help ? `${id}-help` : undefined
   const props = {
     id,
     value,
     readOnly,
     list,
-    'aria-describedby': errors.describedBy(path, includeChildErrors),
+    'aria-describedby':
+      [helpId, errors.describedBy(path, includeChildErrors)]
+        .filter(Boolean)
+        .join(' ') || undefined,
     onChange: (event: { target: { value: string } }) =>
       onChange(event.target.value),
   }
@@ -157,6 +163,11 @@ export function TextField({
       <label htmlFor={id}>{label}</label>
       {labelAction}
       {multiline ? <textarea {...props} /> : <input type="text" {...props} />}
+      {help && (
+        <p id={helpId} className="lab-field-help">
+          {help}
+        </p>
+      )}
       {errors.errorText(path, includeChildErrors)}
     </div>
   )
@@ -194,6 +205,7 @@ export function SelectField<T extends string>({
   errors,
   emptyLabel = 'Escolha…',
   disabled = false,
+  help,
 }: {
   label: string
   path: string
@@ -205,8 +217,10 @@ export function SelectField<T extends string>({
   emptyLabel?: string | null
   /** Seleção somente leitura (o `select` não tem `readOnly`). */
   disabled?: boolean
+  help?: string
 }) {
   const id = useId()
+  const helpId = help ? `${id}-help` : undefined
   return (
     <div>
       <label htmlFor={id}>{label}</label>
@@ -214,7 +228,10 @@ export function SelectField<T extends string>({
         id={id}
         value={value}
         disabled={disabled}
-        aria-describedby={errors.describedBy(path)}
+        aria-describedby={
+          [helpId, errors.describedBy(path)].filter(Boolean).join(' ') ||
+          undefined
+        }
         onChange={(event) => {
           const next = options.find((o) => o.value === event.target.value)
           onChange(next ? next.value : '')
@@ -227,6 +244,11 @@ export function SelectField<T extends string>({
           </option>
         ))}
       </select>
+      {help && (
+        <p id={helpId} className="lab-field-help">
+          {help}
+        </p>
+      )}
       {errors.errorText(path)}
     </div>
   )
@@ -316,12 +338,14 @@ function EffectFields({
   polarized = false,
   errors,
   listPath = 'effects',
+  disabled = false,
 }: {
   items: EffectForm[]
   onChange: (effects: EffectForm[]) => void
   polarized?: boolean
   errors: Errors
   listPath?: string
+  disabled?: boolean
 }) {
   const schema = polarized ? zoneEffectSchema : effectSchema
   const { trigger, cost, duration, mark, polarity } = emptyEffect()
@@ -337,6 +361,12 @@ function EffectFields({
   return (
     <GuidedList
       label="Efeitos"
+      disabled={disabled}
+      help={
+        disabled
+          ? 'Selecione o tipo Aprimorada para configurar efeitos. Cartas dos demais tipos são salvas sem efeitos.'
+          : undefined
+      }
       singular="efeito"
       path={listPath}
       items={items}
@@ -360,6 +390,8 @@ function EffectFields({
         step === 1 ? (
           <TextField
             label="Texto"
+            multiline
+            help="Descreva o efeito como ele deve aparecer para o jogador."
             path={`${path}.text`}
             value={effect.text}
             onChange={(text) => set({ ...effect, text })}
@@ -381,6 +413,7 @@ function EffectFields({
             {polarized ? (
               <SelectField
                 label="Polaridade"
+                help="Classifica o efeito da zona como positivo ou negativo."
                 path={`${path}.polarity`}
                 value={effect.polarity}
                 options={polarityOptions}
@@ -393,6 +426,7 @@ function EffectFields({
             ) : (
               <SelectField
                 label="Marcação"
+                help="Identifica um efeito que permanece ativo como bônus ou penalidade. Deixe sem marcação para um efeito imediato."
                 path={`${path}.mark`}
                 value={effect.mark ?? ''}
                 options={markOptions}
@@ -1049,6 +1083,11 @@ function AttributeFields({
       />
       <ListField
         label="Atributos"
+        help={
+          values.attributeKind === 'basic'
+            ? 'A carta Básica aceita um atributo. Use Remover nas escolhas excedentes antes de salvar.'
+            : 'Use Adicionar para incluir um atributo. Altere a escolha no seletor ou use Remover para retirá-la.'
+        }
         path="attributes"
         items={values.attributes}
         maxItems={values.attributeKind === 'basic' ? 1 : undefined}
@@ -1068,12 +1107,14 @@ function AttributeFields({
       />
       <TextField
         label="Ajuste de preço"
+        help="Multiplica o preço base da raridade na compra avulsa e no cálculo do valor de venda no Mercado. Use 1 para manter o preço base ou 1.2 para aumentá-lo em 20% antes dos demais fatores."
         path="priceMultiplier"
         value={values.priceMultiplier}
         onChange={(priceMultiplier) => set({ ...values, priceMultiplier })}
         errors={errors}
       />
       <EffectFields
+        disabled={values.attributeKind !== 'enhanced'}
         items={values.effects}
         onChange={(effects) => set({ ...values, effects })}
         errors={errors}
@@ -1118,6 +1159,7 @@ function TextListField({
   onChange,
   errors,
   list,
+  help,
 }: {
   label: string
   itemLabel: string
@@ -1126,10 +1168,12 @@ function TextListField({
   onChange: (items: string[]) => void
   errors: Errors
   list?: string
+  help?: string
 }) {
   return (
     <ListField
       label={label}
+      help={help}
       path={path}
       items={items}
       onChange={onChange}
@@ -1171,6 +1215,7 @@ function TagsField({
       </datalist>
       <TextListField
         label="Etiquetas"
+        help="Use Adicionar para incluir uma etiqueta e edite as existentes nos campos. Digite para ver sugestões da coleção."
         itemLabel="Etiqueta"
         path="tags"
         items={values}
@@ -1253,6 +1298,7 @@ function EquipmentFields({
       />
       <ListField
         label="Modificadores"
+        help="Escolha o modificador e informe seu valor. Use Subir ou Descer para definir qual fica em primeiro lugar e recebe o refino."
         path="modifiers"
         items={values.modifiers}
         onChange={(modifiers) => set({ ...values, modifiers })}
@@ -1271,6 +1317,11 @@ function EquipmentFields({
             />
             <TextField
               label={`Valor do modificador ${index + 1}`}
+              help={
+                index === 0
+                  ? 'Valor base do modificador principal, usado no refino.'
+                  : undefined
+              }
               path={`modifiers.${index}.value`}
               value={entry.value}
               onChange={(value) => setEntry({ ...entry, value })}
@@ -2907,10 +2958,6 @@ export function CardForm({
                     attributeKind === 'basic' || attributeKind === ''
                       ? values.attributeArt
                       : 'exclusive',
-                  attributes:
-                    attributeKind === 'basic'
-                      ? values.attributes.slice(0, 1)
-                      : values.attributes,
                 })
               }
               errors={errors}

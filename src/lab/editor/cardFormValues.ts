@@ -1245,7 +1245,10 @@ function typeInput(form: CardForm): CardInput | null {
       }
     }
     case 'attribute': {
-      const effects = toEffects(form.effects, effectSchema)
+      const effects =
+        form.attributeKind === 'enhanced'
+          ? toEffects(form.effects, effectSchema)
+          : []
       if (effects === undefined) return null
       const attributes = chosen(form.attributes)
       const price = parseNumber(form.priceMultiplier)
