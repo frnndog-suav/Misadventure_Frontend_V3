@@ -273,3 +273,6 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 234 | T-186 | [Atributos, equipamento e fluxo de efeitos](234-t-186-atributos-equipamento-efeitos.md) | implementada |
 | 235 | T-187 | [Requisitos e resultados de evento](235-t-187-requisitos-resultados-evento.md) | implementada |
 | 236 | T-188 | [Revisão transversal dos formulários de cartas](236-t-188-revisao-transversal-formularios.md) | validado com API real |
+| 237 | T-189 a T-194 | [Planejamento dos ajustes do Laboratório e Editor](237-planejamento-ajustes-laboratorio-editor.md) | planejado, REQ-195 depende de contrato |
+| 238 | T-194 | [Sincronização do contrato de restrições de pagamento](238-t-194-contrato-restricoes-pagamento.md) | contrato acordado |
+| 239 | T-194 | [Validação HTTP das restrições de pagamento](239-t-194-validacao-http-restricoes-pagamento.md) | validação parcial |

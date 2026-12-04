@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.75 · **Data:** 2026-12-04
+> **Versão da spec:** 1.76 · **Data:** 2026-12-04
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1400,6 +1400,37 @@ Critérios aprovados pelo autor em 2026-12-04. Conforme cada etapa é entregue, 
 - **Dado** um evento com requisitos descritivos, **então** a lista explica como adicionar e editar cada requisito e apresenta claramente os textos existentes.
 - **Dado** um evento aleatório com requisitos executáveis ou passos de coisa boa e coisa ruim, **então** o autor pode montar as estruturas com controles visuais, opções e campos condicionais do contrato e ajuda sobre seu efeito. Ao abrir e salvar dados existentes, o formulário preserva o formato e o significado das regras gravadas.
 
+#### REQ-191 — Erros e avisos do Laboratório
+
+- **Dado** um erro ou aviso no Laboratório, inclusive no Editor de conteúdo, **quando** a ocorrência é apresentada, **então** usa o toast do REQ-186. A validação por campo mantém indicação junto ao controle para orientar a correção. Uma falha persistente de consulta gera um aviso por ocorrência, sem repetir o mesmo toast a cada renderização.
+- **Dado** Importar coleção ou Importar lote, **quando** a resposta contém problemas detalhados, **então** o toast resume a falha e um modal abre automaticamente com a lista rolável dos caminhos e mensagens recebidos. É possível fechar pelo teclado e o foco retorna ao controle de origem quando disponível.
+- **Dado** que a área da mesa está sem cartas após a consulta, **então** mostra “Nenhuma carta disponível” centralizado em tom suave e legível. Em caso de falha, o toast identifica o problema.
+
+#### REQ-192 — Formulário de carta e miniaturas da mesa
+
+- **Dada** a criação ou edição de carta, **então** “Voltar à coleção” fica no cabeçalho e mantém a confirmação de saída com alterações. Em largura de desktop, os campos ficam à esquerda e a arte à direita, em duas colunas iguais. Em largura insuficiente, as colunas empilham. A arte aparece ampliada e inteira, com os controles de ampliação do REQ-187. Sem arte vinculada, o painel tem fundo escuro e a mensagem centralizada “Esta carta não tem arte vinculada”.
+- **Dado** um tipo de carta que permite escolher ou enviar arte, **então** os controles ficam no card “Arte”. O campo separado “Buscar arte” é removido. As condições de vínculo de cada tipo continuam aplicáveis.
+- **Dada** uma miniatura arrastável na mesa, **então** a arte fica centralizada dentro do contorno da carta. O título fica no topo com desfoque suave no fundo da faixa. Uma borda preta mais espessa e levemente arredondada contorna a carta. Sem arte, a miniatura mantém o fundo e o título. Seleção, posições, persistência, arrasto e detalhes no visualizador lateral seguem o fluxo da mesa.
+
+#### REQ-193 — Seções e ações da Zona
+
+- **Dado** o formulário de Zona, **então** o primeiro card agrupa título, tipo, local e identificador. “Setas de conexão” tem card próprio com uma representação da carta e quatro controles ao redor, identificados por direção e operáveis pelo teclado.
+- **Dada** uma configuração válida de setas, **quando** o autor marca as posições ou solicita uma combinação aleatória, **então** o editor representa e salva somente quantidade e forma. Com duas setas, a forma é oposta ou vizinha. Com uma, três ou quatro, a forma enviada é `null`. O sorteio respeita o tipo de zona e nunca deixa uma zona sem setas. Zona Urbana permanece com quatro setas, inclusive ao trocar o tipo.
+- **Dadas** as ações da zona, **então** as obrigatórias ficam marcadas e bloqueadas em grupo próprio, incluindo Movimentar e Iniciar evento, com ajuda contextual. Movimentar é universal e sua disponibilidade na partida segue as travessias e a autorização da API. As ações de missão seguem as regras atuais do README §§12.1, 12.2 e 21.1, inclusive Abandonar missão em qualquer zona quando elegível. O editor explica a disponibilidade automática dessas ações sem exigir configuração individual na carta.
+- **Dada** uma zona nova, **então** Mercado e Ferreiro começam ocultos. Marcar a respectiva ação de visita revela a seção e habilita sua configuração. Ao desmarcar, os dados da seção são descartados imediatamente. Remarcar inicia uma configuração vazia. Ao salvar com a ação desmarcada, a configuração correspondente é enviada como `null`. Ao editar uma zona com serviço ativo, a seção já abre preenchida.
+- **Dado** um serviço ativo, **então** há lista legível à esquerda e painel de seleção ou edição à direita, com arte da referência quando disponível e controles de inclusão, remoção e ordem. O Mercado agrupa a opção Vende singles e sua ajuda perto do título, com listas de Estoque e Estábulo conforme elegibilidade. O Ferreiro usa o arranjo para encantamentos e seus materiais. O padrão se aplica a listas equivalentes de outros formulários, preservando elegibilidade e cadastro em contexto do REQ-188. As ajudas funcionam por foco e hover.
+
+#### REQ-194 — Modal e cobertura dos efeitos
+
+- **Dado** o modal de efeito, **então** sua largura aumenta no desktop e se adapta à janela, mantendo navegação e ações acessíveis pelo teclado.
+- **Dada** uma variante já executada pela API e válida para o contexto da carta, **então** o fluxo oferece a opção e seus campos estruturados, com ajuda contextual. A auditoria cruza o README §§13.1 a 13.4, contrato, schemas, opções do editor e evidência de execução no backend. Registra separadamente variantes ausentes do editor, variantes sem execução comprovada e lacunas de contrato. A edição preserva estruturas legadas, inclusive efeitos com múltiplas entradas.
+
+#### REQ-195 — Restrição de pagamentos por efeito (depende de contrato)
+
+- **Dado** um efeito ativo que bloqueia um ou mais custos ou atributos, **quando** o jogador tenta pagar em qualquer contexto aplicável, inclusive evento, missão, combate, efeito ou habilidade, **então** o backend impede o uso dos custos bloqueados. Uma carta que contenha qualquer atributo bloqueado fica inelegível para o pagamento inteiro, inclusive se também contiver um atributo permitido.
+- **Dado** um efeito com essa restrição cuja duração é “Enquanto estiver nesta zona”, **então** a restrição vale durante a permanência e deixa de se aplicar ao sair. Depois de acordado o contrato, o editor oferece seleção de múltiplos custos ou atributos e explica a duração. Na partida, a interface apresenta a elegibilidade e as recusas conforme a API.
+- A forma dos dados, a classificação dos custos, a elegibilidade por contexto e os retornos da API serão definidos no acordo com o backend antes da implementação.
+
 ## Decisões
 
 - **D-83 — Apresentação e origem das cartas de atributo (FEAT-38):** o frontend usa a classificação acordada com a API para distinguir básicas padrão e exclusivas. Para desenvolver o componente visual, a classificação pode vir de fixtures locais com os dois casos. O formulário reutiliza a configuração de atributos e o vínculo de arte existentes. Dados de posse e validações da build seguem as regras do README §4.3 e a proposta do CONTRATO §3.38.
@@ -1862,6 +1893,15 @@ Ordem de execução após aprovação dos critérios. A primeira etapa entrega o
 - [ ] **T-187 — Requisitos e resultados de evento** (REQ-190). Cobrir requisitos textuais e executáveis, passos de resultado e ida e volta dos dados existentes pelo formulário.
 - [x] **T-188 — Revisão transversal dos formulários** (REQ-185 a REQ-190). Padrões verificados em criação e edição, por teclado, em 1280×720 e 2560×1440 com MSW. Roteiro, resultados e pendências no devlog 236.
 
+**Ajustes da revisão do Laboratório e Editor (FEAT-37, com dependência da FEAT-11 para pagamentos).** Retomada no devlog 237.
+
+- [ ] **T-189 — Toasts e modal de problemas** (REQ-191). Cobrir importação de coleção e lote, falha de consulta, dispensa, teclado e recuperação da lista.
+- [ ] **T-190 — Formulário, arte e miniaturas** (REQ-192). Cobrir criação, edição, retorno com alterações, larguras de desktop e estreita, ausência de arte e preservação da posição das cartas.
+- [ ] **T-191 — Zona e formulários de serviços** (REQ-193). Cobrir setas manuais e aleatórias por tipo, dados existentes, descarte ao desmarcar, reativação vazia, persistência, reordenação e ajudas.
+- [ ] **T-192 — Modal e auditoria dos efeitos** (REQ-194). Inventariar variantes, ampliar o modal e cobrir opções com execução comprovada, ida e volta de dados e navegação por teclado.
+- [ ] **T-193 — Revisão integrada dos ajustes** (REQ-191 a REQ-194). Verificar com MSW e API real os fluxos afetados nas resoluções do devlog 236 e registrar resultados.
+- [ ] **T-194 — Restrições de pagamentos** (REQ-195). Aguardar acordo de contrato antes de implementar. Validar autoria, persistência, elegibilidade e recusa em partida após a entrega do backend.
+
 **Dependência de API.** As etapas partem do contrato vigente. Se a conferência revelar uma referência que as consultas atuais não conseguem oferecer, uma validação divergente ou outro suporte de API em falta, documentar o cenário e aplicar o protocolo do ROADMAP §2 à parte afetada.
 
 ## 8. Histórico
@@ -2042,4 +2082,5 @@ Ordem de execução após aprovação dos critérios. A primeira etapa entrega o
 | 1.73 | 2026-12-03 | Proposta de revisão do guia de geração e dos formulários de cartas, REQ-185 a REQ-190 e T-183 a T-188. |
 | 1.74 | 2026-12-04 | Revisão aprovada pelo autor. T-183 concluída com referência autossuficiente e exemplos JSON verificados localmente. |
 | 1.75 | 2026-12-04 | T-184 concluída com REQ-186 e REQ-187. Registro no devlog 232. |
+| 1.76 | 2026-12-04 | Planejamento dos ajustes do Laboratório e Editor após revisão do autor. REQ-191 a REQ-195, T-189 a T-194 e devlog 237. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |
