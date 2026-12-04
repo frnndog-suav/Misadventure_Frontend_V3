@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.74 · **Data:** 2026-12-04
+> **Versão da spec:** 1.75 · **Data:** 2026-12-04
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -272,16 +272,17 @@ Campos e formatos são os do `Card` do CONTRATO §3 FEAT-04 (mais os da FEAT-31)
   - **Evento de combate:** "Título", "Texto de ambientação", "Inimigos" (lista; cada um com "Nome", "Texto de ambientação", "Quantidade", "Tipos" (caixas de marcar), "Criatura", "Categoria", "Elemento" (vazio = sem elemento), "Vida", os 7 modificadores, "Vigor" (vazio = sem Vigor), "Habilidades", "Comportamento"), "Coisa boa", "Coisa ruim", "Sem fuga".
 - **Dado** uma lista do formulário, **então** há "Adicionar" no fim e, em cada item, "Remover", "Subir" e "Descer" (a ordem é enviada como está; em "Modificadores", o primeiro é o principal).
 - **Dado** um campo numérico com texto que não é número, ou um campo de texto obrigatório vazio, **então** "Salvar rascunho" fica desabilitado (formato, não regra, como a D-23).
-- **Dado** "Salvar rascunho", **quando** clicado, **então** o app cria (carta nova) ou salva (carta existente) com os valores do formulário; com sucesso, o formulário mostra a carta devolvida, a lista é consultada de novo e a área de status mostra "Rascunho salvo." (ou "Carta salva." numa carta publicada, D-39).
+- **Dado** "Salvar rascunho", **quando** clicado, **então** o app cria (carta nova) ou salva (carta existente) com os valores do formulário; com sucesso, a lista é consultada de novo. Para uma carta nova, vale o retorno à coleção do REQ-187. Em uma edição, o formulário mostra a carta devolvida e a área de status mostra "Rascunho salvo." (ou "Carta salva." numa carta publicada, D-39).
 - **Dado** `400` `CONTENT_INVALID` ou `409` `CONTENT_ID_TAKEN`, **então** a área de status mostra a `message`, o que foi digitado continua e cada campo de `details.fields` (inclusive dentro de listas, ex.: o valor do 2º modificador) mostra o texto recebido (D-38), ligado ao campo por `aria-describedby`, até o próximo envio.
 - **Dado** uma carta publicada, **então** "Identificador" fica somente leitura (Apêndice B, T1).
 
 ### REQ-22 — Pré-visualização
 
-- **Dado** o formulário aberto, **então** ao lado aparece a seção "Pré-visualização" com a carta montada dos valores atuais, pelos mesmos componentes do catálogo (REQ-09 a REQ-13), atualizada a cada mudança.
-- **Dado** valores que ainda não formam uma carta no formato do contrato (ex.: campo obrigatório vazio), **então** a seção mostra "Preencha os campos obrigatórios para ver a carta." (conferência de formato, D-39).
+O REQ-187 substitui a pré-visualização da carta montada no formulário pela imagem da arte selecionada.
 
 ### REQ-23 — Publicar, duplicar e excluir carta
+
+A publicação de uma carta nova segue o REQ-187. Os critérios abaixo se aplicam às cartas já salvas.
 
 - **Dado** uma carta em rascunho, salva e sem alterações pendentes, **então** o botão "Publicar" fica habilitado; **quando** clicado, abre um diálogo "Publicar “{nome}”?" com o texto "Depois de publicada, a carta entra no catálogo e nas partidas, e o identificador não pode mais mudar." e os botões "Publicar" e "Cancelar"; confirmado com sucesso, a situação passa a "Publicada" e a área de status mostra "Carta publicada.".
 - **Dado** `CONTENT_INVALID` ao publicar, **então** os erros aparecem como no REQ-21 e a carta continua em rascunho.
@@ -344,7 +345,7 @@ Alinha o REQ-16: sai o texto "A partida começa na próxima etapa do jogo." e en
 Alinha o REQ-20 ao REQ-22. Regras comuns do editor (acima) valem.
 
 - **Dado** os filtros e o "Nova carta" do REQ-20 e as contagens do REQ-19, **então** o tipo "Dimensão" aparece depois de "Evento de combate".
-- **Dado** o formulário de uma carta `dimension`, **então** tem "Nome", "Texto de ambientação", "Ordem de lançamento" (número), "Zona de chegada" (título de zona; vazio = `null`, sorteada) e "Efeitos" (lista de textos); a pré-visualização usa o componente do REQ-28.
+- **Dado** o formulário de uma carta `dimension`, **então** tem "Nome", "Texto de ambientação", "Ordem de lançamento" (número), "Zona de chegada" (título de zona; vazio = `null`, sorteada) e "Efeitos" (lista de textos).
 - **Dado** o formulário de zona, **então** depois de "Setas de conexão" há a seleção "Forma das setas" com "Não se aplica" (`null`), "Opostas" (`straight`) e "Vizinhas" (`corner`); o formulário não confere a combinação com o número de setas (o backend confere, D-38).
 - **Dado** "Validar como dimensão" (REQ-25), **então** o comportamento não muda: os problemas da Carta de Dimensão chegam prontos na mesma lista.
 
@@ -506,7 +507,6 @@ Alinha os REQ-21 e REQ-31. Regras comuns do editor valem; o formulário não con
 - **Dado** o formulário de item, **então** depois de "Efeitos" há "Tipo de ferramenta" (texto; vazio = `null`), "Vasculha em" (caixas de marcar dos 16 tipos de zona, rótulos §2.7) e "Coletada com" (texto; vazio = `null`).
 - **Dado** o formulário de equipamento, **então** depois de "Ajuste de preço" há "Coletada com" (texto; vazio = `null`).
 - **Dado** o formulário de Carta de Dimensão, **então** depois de "Efeitos" há a lista "Decks de recompensas" (regras de lista do REQ-21); cada item tem "Tipo de zona" (seleção) e a lista "Cartas", cada uma com "Carta" (id, texto) e "Cópias" (número). Os erros chegam pelo caminho (`rewardDecks.0.cards.1.copies`, `scavengeZoneTypes`, `toolKind`…).
-- **Dado** a pré-visualização (REQ-22), **então** usa o componente com os campos do REQ-48.
 
 ### REQ-50 — Cofre na tela do grupo
 
@@ -771,7 +771,7 @@ Alinha os REQ-04, REQ-08, REQ-12, REQ-21, REQ-22 e REQ-72. Regras comuns do edit
 
 - **Dado** uma carta `mount` no catálogo, **então** no lugar da categoria aparece "Montaria" (README 26: montaria não tem categoria), seguido de "{rótulo da raridade}", "Tipos: {rótulos de `mountTypes`, na ordem recebida, separados por vírgula}", "Criatura: {creature}", os efeitos (REQ-53) e as habilidades (REQ-60). O filtro de tipo do catálogo ganha "Montaria".
 - **Dado** uma carta `zone` com `market.mounts` não vazio, **então** o bloco "Mercado" (REQ-72) ganha a lista "Estábulo" com o nome de cada montaria, na ordem recebida; com `mounts` vazio, nada.
-- **Dado** o editor, **então** "Nova carta" oferece o tipo "Montaria"; o formulário tem "Raridade", "Tipos" (caixas de marcar dos tipos de inimigo, rótulos §2), "Criatura" (texto), "Efeitos" (REQ-55) e "Habilidades" (REQ-60). No formulário de zona, o bloco "Mercado" ganha a lista "Estábulo" (regras de lista do REQ-21; cada item "Montaria {n}", id em texto). A pré-visualização (REQ-22) usa o componente do catálogo. Os erros `CONTENT_INVALID` chegam pelo caminho (`mountTypes`, `creature`, `market.mounts`, `market.mounts.0`); `CONTENT_REFERENCED` ao excluir mostra a `message` recebida.
+- **Dado** o editor, **então** "Nova carta" oferece o tipo "Montaria"; o formulário tem "Raridade", "Tipos" (caixas de marcar dos tipos de inimigo, rótulos §2), "Criatura" (texto), "Efeitos" (REQ-55) e "Habilidades" (REQ-60). No formulário de zona, o bloco "Mercado" ganha a lista "Estábulo" (regras de lista do REQ-21; cada item "Montaria {n}", id em texto). Os erros `CONTENT_INVALID` chegam pelo caminho (`mountTypes`, `creature`, `market.mounts`, `market.mounts.0`); `CONTENT_REFERENCED` ao excluir mostra a `message` recebida.
 
 ### REQ-84 — Montaria na tela do grupo
 
@@ -1163,7 +1163,7 @@ Alinha o REQ-152 e o REQ-154 (D-79). **Dado** uma carta recebida com `imageUrl`,
 
 #### REQ-157 — Arte no formulário de carta
 
-Alinha o REQ-21 e o REQ-22. **Dado** o formulário de qualquer tipo de carta, **então** há o campo "Arte" com a opção "Sem arte" e uma opção por imagem da lista do REQ-156 (rótulo = `id`, com a miniatura da escolhida ao lado). Uma carta recebida mostra o `artAssetId` dela escolhido; uma carta nova começa em "Sem arte". **Quando** salva, **então** o pedido leva `artAssetId` (o `id` escolhido, ou `null`) e nunca `imageUrl`. **Dado** `CONTENT_INVALID` com path `artAssetId`, **então** o campo "Arte" mostra o texto recebido (D-38). **Dado** a pré-visualização (REQ-22), **então** ela mostra a imagem pela `url` da imagem escolhida, ou a moldura pendente com "Sem arte".
+Alinha o REQ-21 e o REQ-22. **Dado** o formulário de qualquer tipo de carta, **então** há o campo "Arte" com a opção "Sem arte" e uma opção por imagem da lista do REQ-156 (rótulo = `id`, com a miniatura da escolhida ao lado). Uma carta recebida mostra o `artAssetId` dela escolhido; uma carta nova começa em "Sem arte". **Quando** salva, **então** o pedido leva `artAssetId` (o `id` escolhido, ou `null`) e nunca `imageUrl`. **Dado** `CONTENT_INVALID` com path `artAssetId`, **então** o campo "Arte" mostra o texto recebido (D-38). A exibição da imagem escolhida segue o REQ-187.
 
 #### REQ-158 — Avatares no editor
 
@@ -1211,11 +1211,11 @@ Alinha o REQ-18 a REQ-26, REQ-31 a REQ-33 e REQ-156 a REQ-158: os textos, campos
 - Páginas de edição, cada uma com o link "Voltar à coleção" (ou "Voltar às coleções" sem coleção), que volta a `/lab/editor?colecao={id}`:
   - `/lab/editor/colecoes/nova`: formulário "Nova coleção" do REQ-19; com sucesso, volta à mesa com a coleção nova escolhida e "Coleção criada.".
   - `/lab/editor/colecoes/:collectionId`: formulário "Editar coleção" do REQ-19, "Excluir coleção", "Validar como dimensão" (REQ-25), "Exportar" (REQ-26) e as classes (REQ-32). Salvar mostra "Coleção salva." na própria página; excluir com sucesso volta à mesa sem coleção e com "Coleção excluída.".
-  - `/lab/editor/colecoes/:collectionId/cartas/nova`: escolha do tipo e formulário vazio (REQ-20, REQ-21), com a pré-visualização (REQ-22) e a arte (REQ-157). Salvar com sucesso troca a URL para a da carta criada (sem nova entrada no histórico).
-  - `/lab/editor/colecoes/:collectionId/cartas/:cardId`: formulário da carta (REQ-21 a REQ-23, REQ-31, REQ-157). Salvar, publicar e duplicar ficam na página (duplicar abre a página da cópia); excluir com sucesso volta à mesa com "Carta excluída.".
+  - `/lab/editor/colecoes/:collectionId/cartas/nova`: escolha do tipo e formulário vazio (REQ-20, REQ-21), com a arte (REQ-157 e REQ-187). Salvar como rascunho ou publicar com sucesso volta à coleção selecionada (REQ-187), substituindo a entrada da carta nova no histórico.
+  - `/lab/editor/colecoes/:collectionId/cartas/:cardId`: formulário da carta (REQ-21 a REQ-23, REQ-31, REQ-157). Salvar e publicar uma carta existente ficam na página, duplicar abre a página da cópia e excluir com sucesso volta à mesa com "Carta excluída.".
 - **Dado** uma página de edição com id que o backend não encontra, **então** a área de status mostra a `message` recebida e o link de volta.
 - **Dado** alterações não salvas numa página de edição, **quando** o autor sai por qualquer link ou rota, **então** vale o REQ-24.
-- Detalhes fixados na T-156: "Nova carta" usa o id de rota `nova` na mesma rota da carta salva (ids de carta são `{coleção}.{slug}`, sem colisão), então salvar troca só a URL e o formulário fica com o status; "Cancelar" nos formulários de coleção volta à aba "Coleções" (com a guarda do REQ-24); os avisos "Coleção criada.", "Coleção excluída." e "Carta excluída." chegam pelo estado da navegação; trocar de aba descarta `colecao`; na página da coleção o formulário "Editar coleção" já vem aberto. Até a T-157, a aba "Coleções" mantém a lista, o painel de contagens (com o link "Editar coleção") e a lista de cartas com filtros; as classes ficam na página da coleção. Os e2e do REQ-153 que mediam o formulário de carta ao lado da lista passam a medir a página da carta.
+- Detalhes fixados na T-156: "Nova carta" usa o id de rota `nova` na mesma rota da carta salva (ids de carta são `{coleção}.{slug}`, sem colisão), com navegação após salvar atualizada pelo REQ-187; "Cancelar" nos formulários de coleção volta à aba "Coleções" (com a guarda do REQ-24); os avisos "Coleção criada.", "Coleção excluída." e "Carta excluída." chegam pelo estado da navegação; trocar de aba descarta `colecao`; na página da coleção o formulário "Editar coleção" já vem aberto. Até a T-157, a aba "Coleções" mantém a lista, o painel de contagens (com o link "Editar coleção") e a lista de cartas com filtros; as classes ficam na página da coleção. Os e2e do REQ-153 que mediam o formulário de carta ao lado da lista passam a medir a página da carta.
 
 #### REQ-165 — Barra e divisão da tela de coleções
 
@@ -1314,7 +1314,7 @@ A T-170 já entregou o REQ-174. Os requisitos abaixo especificam as etapas resta
 
 #### REQ-177 — Formulário de carta e arte
 
-- **Dado** um formulário de criação ou edição, **quando** uma arte está selecionada, **então** um painel ao lado dos campos exibe a imagem original ampliada, sem corte. “Sem arte” continua disponível. O suporte à pré-visualização da carta do REQ-22 permanece.
+- **Dado** um formulário de criação ou edição, **quando** uma arte está selecionada, **então** o formulário exibe a imagem conforme o REQ-187. “Sem arte” continua disponível.
 - **Dado** o controle de Arte, **quando** o autor envia um arquivo aceito pelo REQ-156, **então** o formulário seleciona a imagem devolvida. A imagem fica na biblioteca mesmo se a carta for cancelada. Falhas preservam a seleção anterior e não apagam os demais campos.
 - **Dado** o seletor pesquisável, **quando** o autor digita, **então** a busca aceita nomes de cartas vinculadas, apelido opcional da imagem, ID ou URL. O resultado exibe um nome reconhecível, quando disponível, e o ID no formato “Nome | ID …”. Imagens com múltiplas cartas vinculadas são encontradas por qualquer um desses nomes. Imagens antigas continuam selecionáveis por ID ou URL. A persistência de apelidos e a disponibilidade dos vínculos necessários para a busca seguem o contrato da FEAT-37.
 - **Dado** um formulário com o campo “Criatura”, **então** um botão “?” explica seu uso conforme as regras vigentes. **Dado** uma nova carta, **então** a barra de tipos fica visível durante o preenchimento. Trocar de tipo ou de aba, ou sair com alterações não salvas, exige confirmação. Confirmar descarta o formulário anterior. Cancelar mantém os valores e a página.
@@ -1352,7 +1352,7 @@ A T-170 já entregou o REQ-174. Os requisitos abaixo especificam as etapas resta
 
 #### REQ-183 — Configurar cartas de atributo no Editor
 
-- **Dado** o formulário de carta de uma coleção, **quando** o autor cria ou edita uma carta de atributo, **então** pode configurar seu tipo, selecionar os atributos, configurar os efeitos aplicáveis e vincular a arte pelo fluxo existente de imagens. A prévia aplica o REQ-182. Uma básica fornece 1 do atributo selecionado.
+- **Dado** o formulário de carta de uma coleção, **quando** o autor cria ou edita uma carta de atributo, **então** pode configurar seu tipo, selecionar os atributos, configurar os efeitos aplicáveis e vincular a arte pelo fluxo existente de imagens. A exibição da arte no formulário segue o REQ-187. Uma básica fornece 1 do atributo selecionado.
 - **Dado** uma carta exclusiva sem arte, **quando** o autor tenta publicá-la, **então** o Editor apresenta a validação da API acordada para a FEAT-38.
 
 #### REQ-184 — Disponibilidade de atributos na build
@@ -1856,7 +1856,7 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 Ordem de execução após aprovação dos critérios. A primeira etapa entrega o guia de forma independente. As etapas de interface começam pela navegação e pelas apresentações comuns, que os formulários específicos reutilizam. Para cada etapa com mudança de comportamento, registrar a falha esperada antes da implementação e executar os testes afetados.
 
 - [x] **T-183 — Guia autossuficiente de geração de cartas** (REQ-185). Referência JSON incorporada ao guia e exemplos dos nove tipos e dos três fluxos verificados localmente. Registro no devlog 231.
-- [ ] **T-184 — Notificações, arte e retorno à coleção** (REQ-186 e REQ-187). Cobrir erros com e sem detalhe, mensagens por campo, falhas de criação ou publicação, retorno à coleção, ampliação por ponteiro e teclado e ajuda dos controles.
+- [x] **T-184 — Notificações, arte e retorno à coleção** (REQ-186 e REQ-187). Notificações com detalhe, arte única com ampliação, ajuda dos controles e retorno da carta nova à coleção. Registro no devlog 232.
 - [ ] **T-185 — Zona, vínculos e serviços** (REQ-188). Conferir os filtros e as validações de referência com as consultas do Editor antes de implementar os seletores e o cadastro em contexto. Cobrir cancelamento, falha, referências incompatíveis, reordenação, setas, ações obrigatórias, Mercado e Ferreiro.
 - [ ] **T-186 — Atributos, equipamento e fluxo de efeitos** (REQ-189). Cobrir alternância de tipo, edição de conteúdo existente, etiquetas, modificadores, preço e ajuda dos seletores do fluxo de efeito.
 - [ ] **T-187 — Requisitos e resultados de evento** (REQ-190). Cobrir requisitos textuais e executáveis, passos de resultado e ida e volta dos dados existentes pelo formulário.
@@ -2041,4 +2041,5 @@ Ordem de execução após aprovação dos critérios. A primeira etapa entrega o
 | 1.72 | 2026-12-03 | FEAT-38 planejada com REQ-182 a REQ-184 e T-179 a T-182. |
 | 1.73 | 2026-12-03 | Proposta de revisão do guia de geração e dos formulários de cartas, REQ-185 a REQ-190 e T-183 a T-188. |
 | 1.74 | 2026-12-04 | Revisão aprovada pelo autor. T-183 concluída com referência autossuficiente e exemplos JSON verificados localmente. |
+| 1.75 | 2026-12-04 | T-184 concluída com REQ-186 e REQ-187. Registro no devlog 232. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |

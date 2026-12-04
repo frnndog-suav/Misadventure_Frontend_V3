@@ -677,7 +677,7 @@ describe('REQ-46: useLabGrant (POST /lab/parties/:partyId/members/:memberId/gran
     })
   })
 
-  it('REQ-46: 409 LAB_GRANT_NO_SPACE vira LabGrantNoSpaceError com o reason', async () => {
+  it('REQ-46 e REQ-186: LAB_GRANT_NO_SPACE preserva motivo e detalhe', async () => {
     for (const reason of ['inventoryFull', 'tcgFolderFull']) {
       queryClient.clear()
       server.use(
@@ -687,7 +687,10 @@ describe('REQ-46: useLabGrant (POST /lab/parties/:partyId/members/:memberId/gran
               error: {
                 code: 'LAB_GRANT_NO_SPACE',
                 message: 'Não há espaço para essa doação.',
-                details: { reason },
+                details: {
+                  reason,
+                  message: 'Libere espaço e tente novamente.',
+                },
               },
             },
             { status: 409 },
@@ -696,7 +699,11 @@ describe('REQ-46: useLabGrant (POST /lab/parties/:partyId/members/:memberId/gran
       )
       const state = await grant({ type: 'card', cardId: K, quantity: 1 })
       expect(state.error).toBeInstanceOf(LabGrantNoSpaceError)
-      expect(state.error).toMatchObject({ code: 'LAB_GRANT_NO_SPACE', reason })
+      expect(state.error).toMatchObject({
+        code: 'LAB_GRANT_NO_SPACE',
+        reason,
+        details: { message: 'Libere espaço e tente novamente.' },
+      })
     }
   })
 

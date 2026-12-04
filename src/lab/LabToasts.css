@@ -1,7 +1,7 @@
 .lab-toasts {
   position: fixed;
   z-index: 20;
-  inset-block-end: var(--space-6);
+  inset-block-start: var(--space-6);
   inset-inline-end: var(--space-4);
   width: min(24rem, calc(100% - 2 * var(--space-4)));
   pointer-events: none;

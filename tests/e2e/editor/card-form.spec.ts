@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { chooseCollection, newCard, openCard } from './helpers'
 
-test('REQ-21, REQ-22: cria uma carta de atributo com pré-visualização (MSW)', async ({
+test('REQ-21 e REQ-187: cria um rascunho de atributo e volta à coleção (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
@@ -9,12 +9,8 @@ test('REQ-21, REQ-22: cria uma carta de atributo com pré-visualização (MSW)',
   await newCard(page, 'Atributo')
 
   const form = page.getByRole('region', { name: 'Carta', exact: true })
-  const preview = page.getByRole('region', { name: 'Pré-visualização' })
   const save = form.getByRole('button', { name: 'Salvar rascunho' })
   await expect(form.getByText('Situação: Rascunho')).toBeVisible()
-  await expect(preview).toContainText(
-    'Preencha os campos obrigatórios para ver a carta.',
-  )
   await expect(save).toBeDisabled()
 
   await form.getByLabel('Identificador').fill('forca')
@@ -27,10 +23,18 @@ test('REQ-21, REQ-22: cria uma carta de atributo com pré-visualização (MSW)',
   await attributes.getByRole('button', { name: 'Adicionar' }).click()
   await attributes.getByLabel('Atributo 1').selectOption({ label: 'Força' })
   await expect(form.getByText('Id: fixture.forca')).toBeVisible()
-  await expect(preview.getByRole('article', { name: 'Força' })).toBeVisible()
 
+  await save.focus()
+  await expect(page.getByRole('tooltip')).toContainText('Editor')
   await save.click()
-  await expect(form.getByRole('status')).toHaveText('Rascunho salvo.')
+  await expect(page).toHaveURL(/lab\/editor\?colecao=fixture$/)
+  const toast = page.getByRole('region', {
+    name: 'Notificações do laboratório',
+  })
+  await expect(toast.getByRole('status')).toHaveText('Rascunho salvo.')
+  const { x, y, width } = (await toast.boundingBox())!
+  expect(y).toBeLessThan(40)
+  expect(page.viewportSize()!.width - x - width).toBeLessThan(40)
 })
 
 test('REQ-21: CONTENT_INVALID liga o texto ao campo (MSW)', async ({
@@ -79,15 +83,12 @@ test('REQ-24 e REQ-164: carta com alterações pergunta antes de voltar à cole�
   ).toBeVisible()
 })
 
-test('REQ-21: cria um equipamento com refino e pré-visualização (MSW)', async ({
-  page,
-}) => {
+test('REQ-21: cria um equipamento com refino (MSW)', async ({ page }) => {
   await page.goto('/lab/editor')
   await chooseCollection(page, /Coleção de Teste/)
   await newCard(page, 'Equipamento')
 
   const form = page.getByRole('region', { name: 'Carta', exact: true })
-  const preview = page.getByRole('region', { name: 'Pré-visualização' })
   const save = form.getByRole('button', { name: 'Salvar rascunho' })
   await expect(save).toBeDisabled()
 
@@ -95,7 +96,6 @@ test('REQ-21: cria um equipamento com refino e pré-visualização (MSW)', async
   await form.getByLabel('Nome', { exact: true }).fill('Espada')
   await form.getByLabel('Raridade').selectOption({ label: 'Comum' })
   await form.getByLabel('Slot').selectOption({ label: 'Arma' })
-  await expect(preview.getByRole('article', { name: 'Espada' })).toBeVisible()
 
   await form.getByLabel('Refino').check()
   await expect(save).toBeDisabled()
@@ -103,7 +103,12 @@ test('REQ-21: cria um equipamento com refino e pré-visualização (MSW)', async
   await expect(save).toBeEnabled()
 
   await save.click()
-  await expect(form.getByRole('status')).toHaveText('Rascunho salvo.')
+  await expect(page).toHaveURL(/lab\/editor\?colecao=fixture$/)
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByRole('status'),
+  ).toHaveText('Rascunho salvo.')
 })
 
 test('REQ-21: abre um item da lista com os valores recebidos (MSW)', async ({
@@ -132,7 +137,6 @@ test('REQ-21: cria um evento de combate com um inimigo (MSW)', async ({
   await newCard(page, 'Evento de combate')
 
   const form = page.getByRole('region', { name: 'Carta', exact: true })
-  const preview = page.getByRole('region', { name: 'Pré-visualização' })
   const save = form.getByRole('button', { name: 'Salvar rascunho' })
   await form.getByLabel('Identificador').fill('emboscada')
   await form.getByLabel('Título').fill('Emboscada')
@@ -158,11 +162,13 @@ test('REQ-21: cria um evento de combate com um inimigo (MSW)', async ({
     .getByLabel('Comportamento do inimigo 1')
     .selectOption({ label: 'Caçador' })
   await expect(save).toBeEnabled()
-  await expect(
-    preview.getByRole('article', { name: 'Emboscada' }),
-  ).toBeVisible()
   await save.click()
-  await expect(form.getByRole('status')).toHaveText('Rascunho salvo.')
+  await expect(page).toHaveURL(/lab\/editor\?colecao=fixture$/)
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByRole('status'),
+  ).toHaveText('Rascunho salvo.')
 })
 
 test('REQ-21: abre um evento aleatório da lista com os valores recebidos (MSW)', async ({
@@ -184,7 +190,9 @@ test('REQ-21: abre um evento aleatório da lista com os valores recebidos (MSW)'
   await expect(form.getByLabel('Sem fuga')).not.toBeChecked()
 })
 
-test('REQ-23: publica, duplica e exclui uma carta (MSW)', async ({ page }) => {
+test('REQ-23 e REQ-187: publica carta nova, duplica e exclui uma carta (MSW)', async ({
+  page,
+}) => {
   await page.goto('/lab/editor')
   await chooseCollection(page, /Coleção de Teste/)
   const cards = page.getByRole('region', { name: 'Cartas' })
@@ -201,18 +209,21 @@ test('REQ-23: publica, duplica e exclui uma carta (MSW)', async ({ page }) => {
   const attributes = form.getByRole('group', { name: 'Atributos' })
   await attributes.getByRole('button', { name: 'Adicionar' }).click()
   await attributes.getByLabel('Atributo 1').selectOption({ label: 'Força' })
-  await form.getByRole('button', { name: 'Salvar rascunho' }).click()
-  await expect(form.getByRole('status')).toHaveText('Rascunho salvo.')
-
+  await publish.hover()
+  await expect(page.getByRole('tooltip')).toContainText('catálogo e no jogo')
   await publish.click()
   const publishDialog = page.getByRole('dialog', { name: 'Publicar “Força”?' })
   await expect(
     publishDialog.getByRole('button', { name: 'Cancelar' }),
   ).toBeFocused()
   await publishDialog.getByRole('button', { name: 'Publicar' }).click()
-  await expect(form.getByRole('status')).toHaveText('Carta publicada.')
-  await expect(form.getByText('Situação: Publicada')).toBeVisible()
-  await expect(form.getByLabel('Identificador')).toHaveAttribute('readonly', '')
+  await expect(page).toHaveURL(/lab\/editor\?colecao=fixture$/)
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByRole('status'),
+  ).toHaveText('Carta publicada.')
+  await openCard(page, 'Força · Atributo · Publicada')
 
   await form.getByRole('button', { name: 'Duplicar' }).click()
   await expect(form.getByRole('status')).toHaveText('Cópia criada.')
@@ -239,14 +250,10 @@ test('REQ-31: abre a Carta de Dimensão e escolhe a forma das setas da zona (MSW
   await page.goto('/lab/editor')
   await chooseCollection(page, /Coleção de Teste/)
   const form = page.getByRole('region', { name: 'Carta', exact: true })
-  const preview = page.getByRole('region', { name: 'Pré-visualização' })
 
   await openCard(page, 'Dimensão de Teste · Dimensão · Publicada')
   await expect(form.getByLabel('Ordem de lançamento')).toHaveValue('1')
   await expect(form.getByLabel('Zona de chegada')).toHaveValue('Porto Cinzento')
-  await expect(
-    preview.getByRole('article', { name: 'Dimensão de Teste' }),
-  ).toBeVisible()
 
   await openCard(page, 'Bosque Sussurrante · Zona · Publicada')
   const layout = form.getByLabel('Forma das setas')
@@ -263,12 +270,8 @@ test('REQ-55: edita e salva o efeito estruturado (MSW)', async ({ page }) => {
     .getByRole('button', { name: 'Tônico de Força · Item · Publicada' })
     .dblclick()
   const form = page.getByRole('region', { name: 'Carta', exact: true })
-  const preview = page.getByRole('region', { name: 'Pré-visualização' })
   const save = form.getByRole('button', { name: 'Salvar rascunho' })
   const effects = form.getByRole('group', { name: 'Efeitos', exact: true })
-  await expect(
-    preview.getByText('Buff: +3 de Ataque durante 2 vezes suas.'),
-  ).toBeVisible()
 
   await effects.getByRole('button', { name: 'Editar' }).click()
   const dialog = page.getByRole('dialog')
@@ -280,9 +283,6 @@ test('REQ-55: edita e salva o efeito estruturado (MSW)', async ({ page }) => {
   await expect(dialog.getByLabel('Tipo de custo')).toHaveValue('consumeSelf')
   await dialog.getByLabel('Ativação · quantidade').fill('4')
   await dialog.getByRole('button', { name: 'Aplicar' }).click()
-  await expect(
-    preview.getByText('Buff: +4 de Ataque durante 2 vezes suas.'),
-  ).toBeVisible()
   const request = page.waitForRequest(
     (request) =>
       request.method() === 'PUT' &&
@@ -316,7 +316,6 @@ test('REQ-49: ferramenta do item e decks de recompensas da dimensão (MSW)', asy
   await page.goto('/lab/editor')
   await chooseCollection(page, /Coleção de Teste/)
   const form = page.getByRole('region', { name: 'Carta', exact: true })
-  const preview = page.getByRole('region', { name: 'Pré-visualização' })
 
   await openCard(page, 'Vara de Pesca · Item · Publicada')
   await expect(form.getByLabel('Tipo de ferramenta')).toHaveValue('fishing-rod')
@@ -324,7 +323,6 @@ test('REQ-49: ferramenta do item e decks de recompensas da dimensão (MSW)', asy
   await expect(zones.getByLabel('Costeira')).toBeChecked()
   await expect(zones.getByLabel('Montanhosa')).not.toBeChecked()
   await expect(form.getByLabel('Coletada com')).toHaveValue('')
-  await expect(preview.getByText('Ferramenta: fishing-rod')).toBeVisible()
 
   await openCard(page, 'Dimensão de Teste · Dimensão · Publicada')
   const decks = form.getByRole('group', { name: 'Decks de recompensas' })
@@ -399,7 +397,6 @@ test('REQ-83: cria uma montaria e edita o Estábulo da zona (MSW)', async ({
   await page.goto('/lab/editor')
   await chooseCollection(page, /Coleção de Teste/)
   const form = page.getByRole('region', { name: 'Carta', exact: true })
-  const preview = page.getByRole('region', { name: 'Pré-visualização' })
 
   await openCard(page, 'Mina Velha · Zona · Publicada')
   const stable = form
@@ -415,12 +412,14 @@ test('REQ-83: cria uma montaria e edita o Estábulo da zona (MSW)', async ({
   await form.getByLabel('Raridade').selectOption({ label: 'Comum' })
   await form.getByRole('group', { name: 'Tipos' }).getByLabel('Fera').check()
   await form.getByLabel('Criatura', { exact: true }).fill('Pônei')
-  const card = preview.getByRole('article', { name: 'Pônei' })
-  await expect(card.getByText('Tipos: Fera')).toBeVisible()
-  await expect(card.getByText('Criatura: Pônei')).toBeVisible()
 
   await form.getByRole('button', { name: 'Salvar rascunho' }).click()
-  await expect(form.getByRole('status')).toHaveText('Rascunho salvo.')
+  await expect(page).toHaveURL(/lab\/editor\?colecao=fixture$/)
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByRole('status'),
+  ).toHaveText('Rascunho salvo.')
 })
 
 test('REQ-91: edita a conclusão e o chefe final', async ({ page }) => {
@@ -488,16 +487,12 @@ test('REQ-157 e REQ-177: escolhe a arte da carta, vê ampliada e salva (MSW)', a
     })
     .dblclick()
   const form = page.getByRole('region', { name: 'Carta', exact: true })
-  const preview = page.getByRole('region', { name: 'Pré-visualização' })
   const art = form.getByLabel('Arte', { exact: true })
   await expect(art).toHaveValue('')
-  await expect(preview.getByText('Sem arte')).toBeVisible()
 
   await form.getByRole('searchbox', { name: 'Buscar arte' }).fill('lamina')
   await art.selectOption({ label: `Lâmina do Crepúsculo | ID ${red}` })
-  const image = page
-    .getByRole('region', { name: 'Arte ampliada' })
-    .getByRole('img')
+  const image = page.getByRole('img', { name: 'Arte da carta' })
   await expect(image).toHaveAttribute('src', `/test-assets/${red}`)
   await expect(image).toHaveCSS('object-fit', 'contain')
   await expect
@@ -508,7 +503,20 @@ test('REQ-157 e REQ-177: escolhe a arte da carta, vê ampliada e salva (MSW)', a
   expect((await image.boundingBox())!.x).toBeGreaterThan(
     (await form.boundingBox())!.x,
   )
-  await expect(preview.getByText('Sem arte')).toHaveCount(0)
+
+  const trigger = page.getByRole('button', { name: 'Ampliar arte da carta' })
+  const dialog = page.getByRole('dialog', {
+    name: 'Carta ampliada: Lâmina do Crepúsculo',
+  })
+  await image.click({ button: 'right' })
+  await expect(dialog.getByRole('img')).toHaveCSS('object-fit', 'contain')
+  await page.keyboard.press('Escape')
+  await expect(trigger).toBeFocused()
+  await trigger.press('Shift+F10')
+  await expect(dialog).toBeVisible()
+  await dialog.click()
+  await expect(dialog).toBeHidden()
+  await expect(trigger).toBeFocused()
 
   await form.getByRole('button', { name: 'Salvar rascunho' }).click()
   await expect(form.getByRole('status')).toHaveText('Carta salva.')
@@ -537,9 +545,7 @@ test('REQ-177: envia arte, consulta Criatura e confirma troca de tipo e aba (MSW
     buffer: Buffer.from('x'),
   })
   await expect(art).toHaveValue(red)
-  await expect(
-    page.getByRole('region', { name: 'Arte ampliada' }).getByRole('img'),
-  ).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Arte da carta' })).toBeVisible()
   await upload.setInputFiles({
     name: 'big.png',
     mimeType: 'image/png',
@@ -554,7 +560,7 @@ test('REQ-177: envia arte, consulta Criatura e confirma troca de tipo e aba (MSW
   await dialog.getByRole('button', { name: 'Descartar' }).click()
   await expect(attribute).toHaveAttribute('aria-pressed', 'true')
   await expect(slug).toHaveValue('')
-  await expect(art).toHaveValue('')
+  await expect(art).toHaveCount(0)
 
   await slug.fill('outro')
   const images = page.getByRole('tab', { name: 'Imagens' })

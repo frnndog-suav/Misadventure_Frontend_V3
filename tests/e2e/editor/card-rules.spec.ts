@@ -97,7 +97,7 @@ for (const section of ['Efeitos', 'Habilidades']) {
           '/lab/content/collections/fixture/cards',
     )
     await form.getByRole('button', { name: 'Salvar rascunho' }).click()
-    await expect(form.getByRole('status')).toHaveText('Rascunho salvo.')
+    await expect(page).toHaveURL(/lab\/editor\?colecao=fixture$/)
     const payload = (await saved).postDataJSON()
     const persisted =
       section === 'Efeitos' ? payload.effects : payload.abilities

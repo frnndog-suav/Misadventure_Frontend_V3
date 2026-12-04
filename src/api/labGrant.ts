@@ -48,8 +48,12 @@ export type LabGrantInvalidDetails = z.infer<
 export class LabGrantInvalidError extends ApiError {
   readonly fields: LabGrantInvalidDetails['fields']
 
-  constructor(message: string, details: LabGrantInvalidDetails) {
-    super('LAB_GRANT_INVALID', message, details)
+  constructor(
+    message: string,
+    details: LabGrantInvalidDetails,
+    receivedDetails: unknown = details,
+  ) {
+    super('LAB_GRANT_INVALID', message, receivedDetails)
     this.name = 'LabGrantInvalidError'
     this.fields = details.fields
   }
@@ -66,8 +70,12 @@ export type LabGrantNoSpaceDetails = z.infer<
 export class LabGrantNoSpaceError extends ApiError {
   readonly reason: LabGrantNoSpaceDetails['reason']
 
-  constructor(message: string, details: LabGrantNoSpaceDetails) {
-    super('LAB_GRANT_NO_SPACE', message, details)
+  constructor(
+    message: string,
+    details: LabGrantNoSpaceDetails,
+    receivedDetails: unknown = details,
+  ) {
+    super('LAB_GRANT_NO_SPACE', message, receivedDetails)
     this.name = 'LabGrantNoSpaceError'
     this.reason = details.reason
   }
@@ -86,12 +94,14 @@ async function grantToMember({
       throw new LabGrantInvalidError(
         error.message,
         parseDetails(error, labGrantInvalidDetailsSchema),
+        error.details,
       )
     }
     if (error instanceof ApiError && error.code === 'LAB_GRANT_NO_SPACE') {
       throw new LabGrantNoSpaceError(
         error.message,
         parseDetails(error, labGrantNoSpaceDetailsSchema),
+        error.details,
       )
     }
     throw error

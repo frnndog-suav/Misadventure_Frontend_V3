@@ -241,10 +241,21 @@ describe('REQ-06: useUpdateLabConfig (PATCH /lab/config)', () => {
     )
   })
 
-  it('REQ-06: 400 LAB_CONFIG_INVALID vira LabConfigInvalidError com message e fields', async () => {
+  it('REQ-06 e REQ-186: LAB_CONFIG_INVALID preserva mensagem, detalhe e campos', async () => {
     server.use(
       http.patch('*/lab/config', () =>
-        HttpResponse.json(labConfigInvalidFixture, { status: 400 }),
+        HttpResponse.json(
+          {
+            error: {
+              ...labConfigInvalidFixture.error,
+              details: {
+                ...labConfigInvalidFixture.error.details,
+                message: 'Confira as regras da sessão.',
+              },
+            },
+          },
+          { status: 400 },
+        ),
       ),
     )
     const { result } = renderHook(() => useUpdateLabConfig(), { wrapper })
@@ -255,6 +266,9 @@ describe('REQ-06: useUpdateLabConfig (PATCH /lab/config)', () => {
     expect(error).toBeInstanceOf(LabConfigInvalidError)
     expect(error).toBeInstanceOf(ApiError)
     expect(error?.message).toBe('Configuração do laboratório inválida.')
+    expect(error).toMatchObject({
+      details: { message: 'Confira as regras da sessão.' },
+    })
     expect((error as LabConfigInvalidError).fields).toEqual([
       { field: 'actionPointsPerTurn', reason: 'outOfRange' },
       { field: 'foo', reason: 'unknownKey' },

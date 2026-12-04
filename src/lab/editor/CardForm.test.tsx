@@ -1,6 +1,7 @@
 import { executableCombatCardFixture } from '../../mocks/combatFixtures'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -26,9 +27,11 @@ import {
   fixtureEditorListFixture,
   redAssetFixture,
   forcaSorteInvalidFixture,
+  forcaDraftFixture,
 } from '../../mocks/editorFixtures'
 import { handlers } from '../../mocks/handlers'
 import { circulationDimension } from '../../mocks/collectionCirculationFixtures'
+import { LabLayout } from '../LabLayout'
 import { EditorPage } from './EditorPage'
 import { chooseCollection } from './collectionPickerTesting'
 
@@ -49,6 +52,8 @@ let queryClient: QueryClient
 beforeEach(() => {
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true
+    this.tabIndex = -1
+    this.focus()
   }
   HTMLDialogElement.prototype.close = function () {
     this.open = false
@@ -61,7 +66,10 @@ beforeEach(() => {
 function renderEditor() {
   const router = createMemoryRouter(
     [
-      { path: '/lab/editor/*', element: <EditorPage /> },
+      {
+        element: <LabLayout />,
+        children: [{ path: '/lab/editor/*', element: <EditorPage /> }],
+      },
       { path: '/lab', element: <h1>Laboratório</h1> },
     ],
     { initialEntries: ['/lab', '/lab/editor'], initialIndex: 1 },
@@ -80,7 +88,6 @@ const cardUrl = '*/lab/content/cards/:cardId'
 const cards = () => screen.getByRole('region', { name: 'Cartas' })
 const form = () => screen.getByRole('region', { name: 'Carta' })
 const formStatus = () => within(form()).getByRole('status')
-const preview = () => screen.getByRole('region', { name: 'Pré-visualização' })
 const field = (label: string) => within(form()).getByLabelText(label)
 const publishButton = () =>
   within(form()).getByRole('button', { name: 'Publicar' })
@@ -292,7 +299,7 @@ describe('REQ-55: efeitos estruturados', () => {
     ])
   })
 
-  it('REQ-178: usa os controles guiados para compor a prévia do efeito', async () => {
+  it('REQ-178: usa os controles guiados para compor o efeito', async () => {
     renderEditor()
     await openCard('Força · Atributo · Publicada')
     addRule(rulesGroup('Efeitos'), 'Texto do autor.', undefined, () => {
@@ -304,10 +311,7 @@ describe('REQ-55: efeitos estruturados', () => {
       type('Ativação · quantidade', '5')
     })
     expect(saveButton()).toBeEnabled()
-    fireEvent.contextMenu(within(preview()).getByRole('group'))
-    expect(
-      screen.getByRole('dialog', { name: 'Detalhe: Força' }),
-    ).toHaveTextContent('Texto do autor.')
+    expect(rulesGroup('Efeitos')).toHaveTextContent('Texto do autor.')
   })
 })
 
@@ -338,7 +342,7 @@ describe('REQ-21: listas', () => {
 })
 
 describe('REQ-21: salvar', () => {
-  it('REQ-21 e REQ-164: carta nova é criada com os valores; status "Rascunho salvo." e a URL troca para a da carta sem nova entrada', async () => {
+  it('REQ-21 e REQ-187: carta nova é criada com os valores e retorna à coleção', async () => {
     const bodies = recordBodies()
     const router = renderEditor()
     await newCard('Atributo')
@@ -348,7 +352,9 @@ describe('REQ-21: salvar', () => {
     fillForca('forca')
     fireEvent.click(saveButton())
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
+      expect(within(notifications()).getByRole('status')).toHaveTextContent(
+        'Rascunho salvo.',
+      ),
     )
     expect(bodies).toEqual([
       {
@@ -370,14 +376,9 @@ describe('REQ-21: salvar', () => {
       },
     ])
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe(
-        '/lab/editor/colecoes/fixture/cartas/bosque.forca',
-      ),
+      expect(router.state.location.search).toBe('?colecao=fixture'),
     )
     expect(router.state.historyAction).toBe('REPLACE')
-    // o formulário continua, com a carta devolvida e o status
-    expect(field('Identificador')).toHaveValue('forca')
-    expect(formStatus()).toHaveTextContent('Rascunho salvo.')
   })
 
   it('REQ-21: zona nova vai com as ações na ordem do glossário, número e efeitos com polaridade', async () => {
@@ -509,43 +510,12 @@ describe('REQ-21: salvar', () => {
   })
 })
 
-describe('REQ-22: pré-visualização', () => {
-  it('REQ-182 e REQ-183: atualiza a face ao escolher arte exclusiva na prévia', async () => {
-    const art = () => field('Arte')
-    renderEditor()
-    await openCard('Força · Atributo · Publicada')
-    const face = () =>
-      within(preview()).getByRole('article', { name: 'Atributo Básico' })
-    expect(face().querySelector('.attribute-card-icon')).toHaveAttribute(
-      'src',
-      expect.stringContaining('strength.webp'),
-    )
-    expect(
-      screen.queryByLabelText('Arte', { exact: true }),
-    ).not.toBeInTheDocument()
-    type('Classificação da arte', 'exclusive')
-    expect(face().querySelector('.game-card-art--pending')).toBeInTheDocument()
-    await waitFor(() =>
-      expect(within(art()).getAllByRole('option')).toHaveLength(3),
-    )
-    fireEvent.change(art(), { target: { value: redAssetFixture.id } })
-    expect(face().querySelector('img')).toHaveAttribute(
-      'src',
-      redAssetFixture.url,
-    )
-    fireEvent.error(face().querySelector('img')!)
-    expect(face().querySelector('.game-card-art--pending')).toBeInTheDocument()
-    expect(face()).toHaveTextContent(/^Atributo Básico$/)
-    type('Classificação da arte', 'standard')
-    expect(face().querySelector('.attribute-card-icon')).toBeInTheDocument()
-    type('Classificação da arte', 'exclusive')
-    expect(art()).toHaveValue('')
-  })
-
+describe('REQ-182 e REQ-183: arte exclusiva', () => {
   it('REQ-182 e REQ-183: cria e edita uma exclusiva e mostra a recusa da API sem arte', async () => {
     const id = 'fixture.forca-exclusiva'
     const validation =
       'Vincule uma imagem para publicar esta carta de atributo exclusiva.'
+    let saved: Record<string, unknown>
     const response = async (request: Request, status: number) => {
       const { slug, ...input } = await request.json()
       expect(slug).toBe('forca-exclusiva')
@@ -555,20 +525,19 @@ describe('REQ-22: pré-visualização', () => {
         attributes: ['strength'],
         artAssetId: status === 201 ? redAssetFixture.id : null,
       })
-      return HttpResponse.json(
-        {
-          status: 'draft',
-          card: {
-            ...input,
-            id,
-            collectionId: 'fixture',
-            imageUrl: input.artAssetId ? redAssetFixture.url : null,
-          },
+      saved = {
+        status: 'draft',
+        card: {
+          ...input,
+          id,
+          collectionId: 'fixture',
+          imageUrl: input.artAssetId ? redAssetFixture.url : null,
         },
-        { status },
-      )
+      }
+      return HttpResponse.json(saved, { status })
     }
     server.use(
+      http.get(`*/lab/content/cards/${id}`, () => HttpResponse.json(saved)),
       http.post('*/lab/content/collections/fixture/cards', ({ request }) =>
         response(request, 201),
       ),
@@ -591,7 +560,7 @@ describe('REQ-22: pré-visualização', () => {
       ),
     )
 
-    renderEditor()
+    const router = renderEditor()
     await newCard('Atributo')
     fillForca('forca-exclusiva')
     expect(
@@ -606,50 +575,38 @@ describe('REQ-22: pré-visualização', () => {
     type('Arte', redAssetFixture.id)
     fireEvent.click(saveButton())
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
+      expect(within(notifications()).getByRole('status')).toHaveTextContent(
+        'Rascunho salvo.',
+      ),
     )
-    expect(field('Classificação da arte')).toHaveValue('exclusive')
-    expect(
-      within(preview())
-        .getByRole('article', { name: 'Atributo Básico' })
-        .querySelector('img'),
-    ).toHaveAttribute('src', redAssetFixture.url)
+    await waitFor(() =>
+      expect(router.state.location.search).toBe('?colecao=fixture'),
+    )
+    await screen.findByRole('region', { name: 'Cartas' })
+    await act(() =>
+      router.navigate('/lab/editor/colecoes/fixture/cartas/' + id),
+    )
+    expect(await screen.findByLabelText('Classificação da arte')).toHaveValue(
+      'exclusive',
+    )
+    expect(screen.getByRole('img', { name: 'Arte da carta' })).toHaveAttribute(
+      'src',
+      redAssetFixture.url,
+    )
 
+    await waitFor(() =>
+      expect(within(field('Arte')).getAllByRole('option')).toHaveLength(3),
+    )
     type('Arte', '')
     fireEvent.click(saveButton())
     await waitFor(() => expect(publishButton()).toBeEnabled())
     expect(field('Classificação da arte')).toHaveValue('exclusive')
-    expect(
-      within(preview())
-        .getByRole('article', { name: 'Atributo Básico' })
-        .querySelector('.game-card-art--pending'),
-    ).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'Arte da carta' })).toBeNull()
     fireEvent.click(publishButton())
     fireEvent.click(dialogButton('Publicar'))
     expect(await within(form()).findByText(validation)).toBeInTheDocument()
     expect(field('Arte')).toHaveAccessibleDescription(validation)
     expect(within(form()).getByText('Situação: Rascunho')).toBeInTheDocument()
-  })
-
-  it('REQ-22: valores incompletos mostram o aviso', async () => {
-    renderEditor()
-    await newCard('Zona')
-    expect(preview()).toHaveTextContent(
-      'Preencha os campos obrigatórios para ver a carta.',
-    )
-    type('Identificador', 'praca')
-    type('Título', 'Praça')
-    fireEvent.change(field('Tipo de zona'), { target: { value: 'urban' } })
-    type('Local', 'Cidade')
-    type('Setas de conexão', '4')
-    expect(
-      within(preview()).getByRole('article', { name: 'Praça' }),
-    ).toBeInTheDocument()
-    // fora do formato do contrato (setas de 1 a 4)
-    type('Setas de conexão', '9')
-    expect(preview()).toHaveTextContent(
-      'Preencha os campos obrigatórios para ver a carta.',
-    )
   })
 })
 
@@ -865,7 +822,9 @@ describe('REQ-21: equipamento', () => {
     fillEspada()
     fireEvent.click(saveButton())
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
+      expect(within(notifications()).getByRole('status')).toHaveTextContent(
+        'Rascunho salvo.',
+      ),
     )
     expect(bodies).toHaveLength(1)
     expect(bodies[0].method).toBe('POST')
@@ -918,7 +877,9 @@ describe('REQ-21: equipamento', () => {
     type('Valor do modificador 1', '2')
     fireEvent.click(saveButton())
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
+      expect(within(notifications()).getByRole('status')).toHaveTextContent(
+        'Rascunho salvo.',
+      ),
     )
     expect(bodies[0].body).toMatchObject({
       peakRequirement: 2,
@@ -929,17 +890,6 @@ describe('REQ-21: equipamento', () => {
       priceMultiplier: 1.5,
       modifiers: [{ modifier: 'defense', value: 2 }],
     })
-  })
-
-  it('REQ-22: a pré-visualização mostra o equipamento quando o formato fecha', async () => {
-    await newEquipment()
-    expect(preview()).toHaveTextContent(
-      'Preencha os campos obrigatórios para ver a carta.',
-    )
-    fillEspada()
-    expect(
-      within(preview()).getByRole('article', { name: 'Espada' }),
-    ).toBeInTheDocument()
   })
 
   it('REQ-21: erro em item de lista aparece no campo certo (2º modificador)', async () => {
@@ -1005,12 +955,11 @@ describe('REQ-21: item', () => {
     expect(saveButton()).toBeDisabled()
     fireEvent.change(field('Categoria'), { target: { value: 'consumable' } })
     expect(saveButton()).toBeEnabled()
-    expect(
-      within(preview()).getByRole('article', { name: 'Poção' }),
-    ).toBeInTheDocument()
     fireEvent.click(saveButton())
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
+      expect(within(notifications()).getByRole('status')).toHaveTextContent(
+        'Rascunho salvo.',
+      ),
     )
     expect(bodies[0].body).toEqual({
       artAssetId: null,
@@ -1107,12 +1056,11 @@ describe('REQ-21: evento aleatório', () => {
     type('Requisito 1', 'Ter uma corda.')
     fireEvent.click(field('Sem fuga'))
     expect(saveButton()).toBeEnabled()
-    expect(
-      within(preview()).getByRole('article', { name: 'Ponte Quebrada' }),
-    ).toBeInTheDocument()
     fireEvent.click(saveButton())
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
+      expect(within(notifications()).getByRole('status')).toHaveTextContent(
+        'Rascunho salvo.',
+      ),
     )
     expect(bodies[0].body).toEqual({
       artAssetId: null,
@@ -1271,12 +1219,11 @@ describe('REQ-21: evento de combate', () => {
     fireEvent.change(field('Comportamento do inimigo 1'), {
       target: { value: 'defensive' },
     })
-    expect(
-      within(preview()).getByRole('article', { name: 'Emboscada' }),
-    ).toBeInTheDocument()
     fireEvent.click(saveButton())
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
+      expect(within(notifications()).getByRole('status')).toHaveTextContent(
+        'Rascunho salvo.',
+      ),
     )
     expect(bodies[0].body).toEqual({
       artAssetId: null,
@@ -1382,28 +1329,21 @@ describe('REQ-23: publicar, duplicar e excluir', () => {
     within(form()).getByRole('button', { name: 'Excluir carta' })
 
   async function savedDraft(): Promise<void> {
-    renderEditor()
-    await newCard('Atributo')
-    fillForca('forca')
-    fireEvent.click(saveButton())
-    await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
-    )
+    const router = renderEditor()
+    await router.navigate('/lab/editor/colecoes/fixture/cartas/bosque.forca')
+    await waitFor(() => expect(publishButton()).toBeEnabled())
   }
 
-  it('REQ-23: "Publicar" só fica habilitado num rascunho salvo e sem alterações pendentes', async () => {
+  it('REQ-23 e REQ-187: publicação direta exige uma carta nova completa', async () => {
     renderEditor()
     await newCard('Atributo')
     expect(publishButton()).toBeDisabled()
     expect(duplicateButton()).toBeDisabled()
     expect(deleteButton()).toBeDisabled()
     fillForca('forca')
-    fireEvent.click(saveButton())
-    await waitFor(() => expect(publishButton()).toBeEnabled())
-    expect(duplicateButton()).toBeEnabled()
-    expect(deleteButton()).toBeEnabled()
-    type('Nome', 'Mudou')
-    expect(publishButton()).toBeDisabled()
+    expect(publishButton()).toBeEnabled()
+    expect(duplicateButton()).toBeDisabled()
+    expect(deleteButton()).toBeDisabled()
   })
 
   it('REQ-23: carta publicada não tem "Publicar" habilitado', async () => {
@@ -1666,9 +1606,6 @@ describe('REQ-31: Carta de Dimensão e forma das setas', () => {
     expect(field('Zona de chegada')).toHaveValue('Porto Cinzento')
     expect(
       within(form()).getByRole('group', { name: 'Efeitos' }),
-    ).toBeInTheDocument()
-    expect(
-      within(preview()).getByRole('article', { name: 'Dimensão de Teste' }),
     ).toBeInTheDocument()
   })
 
@@ -1976,16 +1913,6 @@ describe('REQ-49: ferramentas e decks de recompensas no editor', () => {
       within(form()).getByRole('group', { name: 'Vasculha em' }),
     ).toHaveAccessibleDescription('Ferramenta sem tipo de zona.')
   })
-
-  it('REQ-49: a pré-visualização acompanha a ferramenta (REQ-48)', async () => {
-    renderEditor()
-    await openCard('Vara de Pesca · Item · Publicada')
-    expect(
-      within(preview()).getByText('Ferramenta: fishing-rod'),
-    ).toBeInTheDocument()
-    type('Tipo de ferramenta', 'net')
-    expect(within(preview()).getByText('Ferramenta: net')).toBeInTheDocument()
-  })
 })
 
 it('REQ-56: links MSW publication rejection to the legacy card reference in the zone deck', async () => {
@@ -2144,7 +2071,9 @@ describe('REQ-72: campos do mercado no editor', () => {
     type('Ajuste de preço', '1.2')
     fireEvent.click(saveButton())
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
+      expect(within(notifications()).getByRole('status')).toHaveTextContent(
+        'Rascunho salvo.',
+      ),
     )
     expect(bodies[0].body).toMatchObject({
       type: 'attribute',
@@ -2180,7 +2109,9 @@ describe('REQ-72: campos do mercado no editor', () => {
     expect(saveButton()).toBeEnabled()
     fireEvent.click(saveButton())
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
+      expect(within(notifications()).getByRole('status')).toHaveTextContent(
+        'Rascunho salvo.',
+      ),
     )
     expect(bodies[0].body).toMatchObject({
       type: 'item',
@@ -2198,7 +2129,9 @@ describe('REQ-72: campos do mercado no editor', () => {
     fillPocao()
     fireEvent.click(saveButton())
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
+      expect(within(notifications()).getByRole('status')).toHaveTextContent(
+        'Rascunho salvo.',
+      ),
     )
     expect(bodies[0].body).toMatchObject({
       priceMultiplier: 1,
@@ -2251,7 +2184,9 @@ describe('REQ-72: campos do mercado no editor', () => {
     fireEvent.click(field('Vende singles'))
     fireEvent.click(saveButton())
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
+      expect(within(notifications()).getByRole('status')).toHaveTextContent(
+        'Rascunho salvo.',
+      ),
     )
     expect(bodies[0].body).toMatchObject({
       type: 'zone',
@@ -2445,7 +2380,9 @@ describe('REQ-78: campos do ferreiro no editor', () => {
       })
       fireEvent.click(saveButton())
       await waitFor(() =>
-        expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
+        expect(within(notifications()).getByRole('status')).toHaveTextContent(
+          'Rascunho salvo.',
+        ),
       )
       expect(bodies[0].body).toMatchObject({
         refinement: {
@@ -2580,7 +2517,9 @@ describe('REQ-78: campos do ferreiro no editor', () => {
       expect(saveButton()).toBeEnabled()
       fireEvent.click(saveButton())
       await waitFor(() =>
-        expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
+        expect(within(notifications()).getByRole('status')).toHaveTextContent(
+          'Rascunho salvo.',
+        ),
       )
       expect(bodies[0].body).toMatchObject({
         recipe: {
@@ -2735,7 +2674,9 @@ describe('REQ-78: campos do ferreiro no editor', () => {
       })
       fireEvent.click(saveButton())
       await waitFor(() =>
-        expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
+        expect(within(notifications()).getByRole('status')).toHaveTextContent(
+          'Rascunho salvo.',
+        ),
       )
       expect(bodies[0].body).toMatchObject({
         blacksmith: {
@@ -2882,7 +2823,9 @@ describe('REQ-83: montaria no editor', () => {
     type('Criatura', 'Pônei')
     fireEvent.click(saveButton())
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('Rascunho salvo.'),
+      expect(within(notifications()).getByRole('status')).toHaveTextContent(
+        'Rascunho salvo.',
+      ),
     )
     expect(bodies[0].body).toEqual({
       artAssetId: null,
@@ -2898,7 +2841,7 @@ describe('REQ-83: montaria no editor', () => {
     })
   })
 
-  it('REQ-83: montaria existente abre com os valores, a pré-visualização usa a carta do catálogo e salvar não os apaga', async () => {
+  it('REQ-83: montaria existente abre com os valores e salvar não os apaga', async () => {
     const bodies = recordBodies()
     renderEditor()
     await openCard('Pônei de Guerra · Montaria · Publicada')
@@ -2908,12 +2851,6 @@ describe('REQ-83: montaria no editor', () => {
     expect(field('Criatura')).toHaveValue('Pônei')
     expect(group('Efeitos')).toHaveTextContent('Ganha 2 de ouro.')
     expect(group('Habilidades')).toHaveTextContent('Trote')
-    const card = within(preview()).getByRole('article', {
-      name: 'Pônei de Guerra',
-    })
-    expect(within(card).getByText('Montaria')).toBeVisible()
-    expect(within(card).getByText('Tipos: Fera')).toBeVisible()
-    expect(within(card).getByText('Criatura: Pônei')).toBeVisible()
 
     type('Criatura', 'Pônei velho')
     fireEvent.click(saveButton())
@@ -3065,12 +3002,9 @@ describe('REQ-157: arte no formulário de carta', () => {
       'Lâmina do Crepúsculo | ID ' + redAssetFixture.id,
       blueAssetFixture.id,
     ])
-    expect(
-      preview().querySelector('.game-card-art--pending'),
-    ).toBeInTheDocument()
   })
 
-  it('REQ-157 e REQ-177: a arte escolhida aparece ampliada, na prévia e no pedido como artAssetId', async () => {
+  it('REQ-157 e REQ-177: a arte escolhida aparece no formulário e no pedido como artAssetId', async () => {
     const bodies = recordBodies()
     renderEditor()
     await openCard('Lâmina do Crepúsculo · Equipamento · Publicada')
@@ -3079,16 +3013,10 @@ describe('REQ-157: arte no formulário de carta', () => {
     )
     expect(art()).toHaveValue('')
     fireEvent.change(art(), { target: { value: redAssetFixture.id } })
-    const panel = screen.getByRole('region', { name: 'Arte ampliada' })
-    expect(within(panel).getByRole('img')).toHaveAttribute(
+    expect(screen.getByRole('img', { name: 'Arte da carta' })).toHaveAttribute(
       'src',
       redAssetFixture.url,
     )
-    expect(preview().querySelector('img')).toHaveAttribute(
-      'src',
-      redAssetFixture.url,
-    )
-    expect(within(preview()).queryByText('Sem arte')).toBeNull()
     fireEvent.click(saveButton())
     await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
     expect(bodies).toHaveLength(1)
@@ -3186,7 +3114,7 @@ describe('REQ-177: edição de carta', () => {
     upload()
     await waitFor(() => expect(field('Arte')).toHaveValue(asset.id))
     upload()
-    expect(await screen.findByRole('alert')).toHaveTextContent(
+    expect(await within(form()).findByRole('alert')).toHaveTextContent(
       'Imagem inválida.',
     )
     expect(field('Arte')).toHaveValue(asset.id)
@@ -3236,4 +3164,156 @@ it('REQ-177: encontra a mesma arte por qualquer vínculo, apelido, ID ou URL', a
   expect(
     within(field('Arte')).getByRole('option', { name: blueAssetFixture.id }),
   ).toBeVisible()
+})
+
+const notifications = () =>
+  screen.getByRole('region', { name: 'Notificações do laboratório' })
+
+describe('REQ-186 e REQ-187', () => {
+  it.each(['Salvar rascunho', 'Publicar'])(
+    'volta à coleção com toast ao usar %s numa carta nova',
+    async (action) => {
+      const router = renderEditor()
+      await newCard('Atributo')
+      fillForca('forca')
+      fireEvent.click(within(form()).getByRole('button', { name: action }))
+      if (action === 'Publicar') fireEvent.click(dialogButton('Publicar'))
+      await waitFor(() =>
+        expect(router.state.location.search).toBe('?colecao=fixture'),
+      )
+      expect(
+        await screen.findByRole('region', { name: 'Cartas' }),
+      ).toBeInTheDocument()
+      expect(
+        within(notifications())
+          .getAllByRole('status')
+          .map((item) => item.textContent),
+      ).toEqual([
+        action === 'Publicar' ? 'Carta publicada.' : 'Rascunho salvo.',
+      ])
+    },
+  )
+
+  it.each(['create', 'publish', 'publish after editing'])(
+    'mantém os dados e o erro por campo após falha em %s',
+    async (step) => {
+      const failure = () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'CONTENT_INVALID',
+              message: 'Conteúdo inválido.',
+              details: {
+                message: 'Confira o atributo.',
+                fields: [{ path: 'slug', message: 'Identificador recusado.' }],
+              },
+            },
+          },
+          { status: 400 },
+        )
+      server.use(
+        http.post(step === 'create' ? cardsUrl : cardUrl + '/publish', failure),
+      )
+      const router = renderEditor()
+      await newCard('Atributo')
+      fillForca('forca')
+      fireEvent.click(step === 'create' ? saveButton() : publishButton())
+      if (step !== 'create') fireEvent.click(dialogButton('Publicar'))
+      await waitFor(() =>
+        expect(within(notifications()).getByRole('alert')).toHaveTextContent(
+          'Confira o atributo.',
+        ),
+      )
+      expect(within(notifications()).getByRole('alert')).toHaveTextContent(
+        'Conteúdo inválido.',
+      )
+      expect(field('Identificador')).toHaveAccessibleDescription(
+        'Identificador recusado.',
+      )
+      expect(field('Identificador')).toHaveValue('forca')
+      expect(field('Nome')).toHaveValue('Força')
+      expect(router.state.location.pathname.endsWith('/cartas/nova')).toBe(true)
+      if (step !== 'create') {
+        server.resetHandlers()
+        const createAgain = vi.fn()
+        const saveDraft = vi.fn()
+        server.use(
+          http.post(cardsUrl, () => {
+            createAgain()
+            return HttpResponse.error()
+          }),
+          http.put(cardUrl, async ({ request }) => {
+            saveDraft(await request.json())
+            return HttpResponse.json(forcaDraftFixture)
+          }),
+        )
+        if (step === 'publish after editing') type('Nome', 'Força revisada')
+        fireEvent.click(publishButton())
+        fireEvent.click(dialogButton('Publicar'))
+        await waitFor(() =>
+          expect(router.state.location.search).toBe('?colecao=fixture'),
+        )
+        expect(createAgain).not.toHaveBeenCalled()
+        if (step === 'publish after editing') {
+          expect(saveDraft).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ name: 'Força revisada' }),
+          )
+        } else {
+          expect(saveDraft).not.toHaveBeenCalled()
+        }
+      }
+    },
+  )
+
+  it('mostra a ajuda de salvar por foco e a de publicar por hover', async () => {
+    renderEditor()
+    await newCard('Atributo')
+    fillForca('forca')
+    fireEvent.focus(saveButton())
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/rascunho.*editor/i)
+    fireEvent.blur(saveButton())
+    fireEvent.mouseEnter(publishButton())
+    expect(screen.getByRole('tooltip')).toHaveTextContent(
+      /api.*catálogo.*jogo/i,
+    )
+  })
+
+  it.each(['pointer', 'keyboard', 'menu'])(
+    'exibe uma única arte e amplia por %s com retorno de foco',
+    async (trigger) => {
+      renderEditor()
+      await openCard('Lâmina do Crepúsculo · Equipamento · Publicada')
+      await waitFor(() =>
+        expect(within(field('Arte')).getAllByRole('option')).toHaveLength(3),
+      )
+      type('Arte', redAssetFixture.id)
+      const image = screen.getByRole('img', { name: 'Arte da carta' })
+      expect(screen.getAllByRole('img')).toEqual([image])
+      expect(
+        screen.queryByRole('heading', {
+          name: /Arte ampliada|Pré-visualização/,
+        }),
+      ).toBeNull()
+      const target = screen.getByRole('button', {
+        name: 'Ampliar arte da carta',
+      })
+      if (trigger === 'pointer') fireEvent.contextMenu(image)
+      else
+        fireEvent.keyDown(
+          target,
+          trigger === 'keyboard'
+            ? { key: 'F10', shiftKey: true }
+            : { key: 'ContextMenu' },
+        )
+      const dialog = screen.getByRole('dialog', { name: /Carta ampliada/ })
+      expect(within(dialog).getByRole('img')).toHaveAttribute(
+        'src',
+        redAssetFixture.url,
+      )
+      expect(dialog).toHaveFocus()
+      fireEvent.keyDown(dialog, { key: 'Escape' })
+      expect(dialog).not.toBeVisible()
+      expect(target).toHaveFocus()
+    },
+  )
 })

@@ -1,13 +1,13 @@
 import {
   useEffect,
   useId,
+  useRef,
   useState,
   type FormEvent,
   type ReactNode,
 } from 'react'
 import {
   abilitySchema,
-  cardSchema,
   elementSchema,
   enemyBehaviorSchema,
   enemyCategorySchema,
@@ -30,6 +30,7 @@ import {
   useEditorCollection,
   useEditorCollections,
   usePublishCard,
+  usePublishNewCard,
   useSaveCard,
   type ContentStatus,
   type Asset,
@@ -38,8 +39,7 @@ import {
 import { effectSchema, zoneEffectSchema } from '../../api/effects'
 import { ApiError } from '../../api/http'
 import { effectMarkLabels, effectPolarityLabels } from '../../ui/labels'
-import { FullCard } from '../../ui/cards/FullCard'
-import { DetailCard } from '../../ui/cards/DetailCard'
+import { Tooltip } from '../../ui/overlays/Tooltip'
 import { categoryCatalog } from '../../ui/categories'
 import {
   attributeKindLabels,
@@ -76,7 +76,6 @@ import {
   emptyEnemy,
   enemyTypeOrder,
   formFromCard,
-  inputToCard,
   modifierOrder,
   parseEffectPart,
   sameForm,
@@ -2381,8 +2380,8 @@ function cardName(values: CardFormValues): string {
 type Confirming = null | 'publish' | 'delete'
 
 /**
- * Formulário de carta (REQ-21) com a pré-visualização (REQ-22). O estado é
- * próprio: depois de salvar, mostra a carta devolvida sem recarregar.
+ * Formulário de carta (REQ-21 e REQ-187). Depois de salvar uma
+ * edição, mostra a carta devolvida sem recarregar.
  * `onDirtyChange` leva as alterações não salvas à guarda do editor (REQ-24,
  * D-43).
  */
@@ -2403,6 +2402,7 @@ export function CardForm({
   onDeleted: () => void
   onDirtyChange: (dirty: boolean) => void
 }) {
+  const isNew = opened.cardId === null
   const [cardId, setCardId] = useState(opened.cardId)
   const [status, setStatus] = useState(opened.status)
   const [initial, setInitial] = useState(opened.values)
@@ -2412,8 +2412,11 @@ export function CardForm({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>([])
   const [confirming, setConfirming] = useState<Confirming>(null)
   const create = useCreateCard()
-  const save = useSaveCard()
+  const save = useSaveCard(isNew)
   const publish = usePublishCard()
+  const publishNew = usePublishNewCard()
+  const artTrigger = useRef<HTMLButtonElement>(null)
+  const artDialog = useRef<HTMLDialogElement>(null)
   const duplicate = useDuplicateCard()
   const remove = useDeleteCard()
   const upload = useUploadAsset()
@@ -2423,6 +2426,7 @@ export function CardForm({
     create.isPending ||
     save.isPending ||
     publish.isPending ||
+    publishNew.isPending ||
     duplicate.isPending ||
     remove.isPending
   const errors = useFieldErrors(fieldErrors)
@@ -2468,20 +2472,24 @@ export function CardForm({
   })
 
   const input = toInput(values)
-  const previewImageUrl =
-    values.type === 'attribute' &&
-    usesLinkedArt &&
-    values.artAssetId === initial.artAssetId
-      ? savedImageUrl
-      : (art?.url ?? null)
-  // a pré-visualização mostra a imagem escolhida pela `url` dela (REQ-157)
-  const previewCard =
-    input === null
-      ? undefined
-      : cardSchema.safeParse({
-          ...(inputToCard(input, collectionId) as object),
-          imageUrl: previewImageUrl,
-        }).data
+  const imageUrl = usesLinkedArt
+    ? (art?.url ??
+      (values.artAssetId === initial.artAssetId ? savedImageUrl : null))
+    : null
+  const saveDisabled = input === null || busy
+  const publishDisabled =
+    busy ||
+    status !== 'draft' ||
+    (isNew ? input === null : cardId === null || dirty)
+
+  function openArt(): void {
+    artDialog.current?.showModal()
+  }
+
+  function closeArt(): void {
+    artDialog.current?.close()
+    artTrigger.current?.focus()
+  }
 
   function show(result: EditorCard, text: string): void {
     const next = formFromCard(result.card)
@@ -2511,14 +2519,32 @@ export function CardForm({
   function onConfirm(): void {
     const action = confirming
     setConfirming(null)
-    if (cardId === null || action === null) return
+    if (action === null) return
     startRequest()
-    if (action === 'publish') {
+    if (action === 'publish' && isNew && input !== null) {
+      publishNew.mutate(
+        {
+          collectionId,
+          cardId,
+          input: cardId === null || dirty ? input : null,
+          onDraft: (draft) => {
+            setCardId(draft.card.id)
+            setInitial(values)
+            setSavedImageUrl(draft.card.imageUrl)
+            onDirtyChange(false)
+          },
+        },
+        {
+          onSuccess: (result) => show(result, 'Carta publicada.'),
+          onError,
+        },
+      )
+    } else if (action === 'publish' && cardId !== null) {
       publish.mutate(cardId, {
         onSuccess: (result) => show(result, 'Carta publicada.'),
         onError,
       })
-    } else {
+    } else if (action === 'delete' && cardId !== null) {
       remove.mutate(cardId, { onSuccess: onDeleted, onError })
     }
   }
@@ -2546,7 +2572,7 @@ export function CardForm({
   }
 
   return (
-    <div className="lab-card-detail">
+    <div className="lab-card-detail" data-has-art={imageUrl !== null}>
       <section aria-labelledby="editor-card-title">
         <h2 id="editor-card-title">Carta</h2>
         <p role="status">{message}</p>
@@ -2682,19 +2708,52 @@ export function CardForm({
             tags={tags}
           />
           <div className="lab-actions">
-            <button type="submit" disabled={input === null || busy}>
-              Salvar rascunho
-            </button>
+            <Tooltip text="O rascunho fica disponível no Editor.">
+              {(props) => (
+                <span
+                  {...props}
+                  className="lab-action-help"
+                  tabIndex={saveDisabled ? 0 : undefined}
+                  role={saveDisabled ? 'group' : undefined}
+                  aria-label={
+                    saveDisabled ? 'Ajuda para salvar rascunho' : undefined
+                  }
+                >
+                  <button
+                    type="submit"
+                    disabled={saveDisabled}
+                    aria-describedby={props['aria-describedby']}
+                  >
+                    Salvar rascunho
+                  </button>
+                </span>
+              )}
+            </Tooltip>
+            <Tooltip text="A API valida a publicação. Se aprovada, a carta fica disponível no catálogo e no jogo.">
+              {(props) => (
+                <span
+                  {...props}
+                  className="lab-action-help"
+                  tabIndex={publishDisabled ? 0 : undefined}
+                  role={publishDisabled ? 'group' : undefined}
+                  aria-label={
+                    publishDisabled ? 'Ajuda para publicar' : undefined
+                  }
+                >
+                  <button
+                    type="button"
+                    disabled={publishDisabled}
+                    aria-describedby={props['aria-describedby']}
+                    onClick={() => setConfirming('publish')}
+                  >
+                    Publicar
+                  </button>
+                </span>
+              )}
+            </Tooltip>
             <button
               type="button"
-              disabled={cardId === null || status !== 'draft' || dirty || busy}
-              onClick={() => setConfirming('publish')}
-            >
-              Publicar
-            </button>
-            <button
-              type="button"
-              disabled={cardId === null || busy}
+              disabled={isNew || cardId === null || busy}
               onClick={onDuplicate}
             >
               Duplicar
@@ -2702,7 +2761,7 @@ export function CardForm({
             <button
               type="button"
               className="lab-danger"
-              disabled={cardId === null || busy}
+              disabled={isNew || cardId === null || busy}
               onClick={() => setConfirming('delete')}
             >
               Excluir carta
@@ -2711,7 +2770,7 @@ export function CardForm({
         </form>
         {confirming === 'publish' && (
           <ConfirmDialog
-            title={`Publicar “${cardName(initial)}”?`}
+            title={`Publicar “${cardName(isNew ? values : initial)}”?`}
             text="Depois de publicada, a carta entra no catálogo e nas partidas, e o identificador não pode mais mudar."
             confirmLabel="Publicar"
             cancelLabel="Cancelar"
@@ -2730,30 +2789,55 @@ export function CardForm({
           />
         )}
       </section>
-      <div className="lab-card-previews">
-        {art !== undefined && (
-          <section
-            className="lab-art-preview"
-            aria-labelledby="editor-art-title"
+      {imageUrl !== null && (
+        <div className="lab-art-preview">
+          <button
+            type="button"
+            ref={artTrigger}
+            aria-label="Ampliar arte da carta"
+            aria-haspopup="dialog"
+            onClick={openArt}
+            onContextMenu={(event) => {
+              event.preventDefault()
+              openArt()
+            }}
+            onKeyDown={(event) => {
+              if (
+                event.key === 'ContextMenu' ||
+                (event.shiftKey && event.key === 'F10')
+              ) {
+                event.preventDefault()
+                openArt()
+              }
+            }}
           >
-            <h2 id="editor-art-title">Arte ampliada</h2>
-            <img src={art.url} alt="Arte da carta" />
-          </section>
-        )}
-        <section aria-labelledby="editor-preview-title">
-          <h2 id="editor-preview-title">Pré-visualização</h2>
-          {previewCard === undefined ? (
-            <p>Preencha os campos obrigatórios para ver a carta.</p>
-          ) : previewCard.type === 'attribute' ? (
-            <DetailCard card={previewCard} />
-          ) : (
-            <>
-              {art === undefined && <p>Sem arte</p>}
-              <FullCard card={previewCard} />
-            </>
-          )}
-        </section>
-      </div>
+            <img src={imageUrl} alt="Arte da carta" />
+          </button>
+          <dialog
+            ref={artDialog}
+            className="lab-art-dialog"
+            aria-label={`Carta ampliada: ${cardName(values)}`}
+            onClick={closeArt}
+            onContextMenu={(event) => {
+              event.preventDefault()
+              closeArt()
+            }}
+            onCancel={(event) => {
+              event.preventDefault()
+              closeArt()
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.preventDefault()
+                event.stopPropagation()
+                closeArt()
+              }
+            }}
+          >
+            <img src={imageUrl} alt="Arte da carta" />
+          </dialog>
+        </div>
+      )}
     </div>
   )
 }

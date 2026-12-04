@@ -97,11 +97,11 @@ function openedFor(cardId: string): Opened | null {
 /** Navegação pedida pela página, feita depois que a guarda já vê o formulário salvo. */
 type Leave =
   | { kind: 'card'; cardId: string; replace: boolean }
-  | { kind: 'home'; notice: EditorNotice }
+  | { kind: 'home'; notice?: EditorNotice }
 
 /**
  * Página da carta (REQ-21 a REQ-23, REQ-31, REQ-157, REQ-164). A carta nova e
- * a salva usam a mesma rota: salvar troca só o id na URL e o formulário fica.
+ * a salva usam a mesma rota. Ao concluir a criação, volta à coleção.
  */
 export function CardPage() {
   const { collectionId = '', cardId = '' } = useParams()
@@ -135,6 +135,7 @@ export function CardPage() {
       })
     } else {
       navigate(editorPaths.home(collectionId), {
+        replace: leave.notice === undefined,
         state: { notice: leave.notice },
       })
     }
@@ -176,6 +177,10 @@ export function CardPage() {
           collectionId={collectionId}
           onDirtyChange={setDirty}
           onSaved={(id) => {
+            if (opened.kind === 'new') {
+              setLeave({ kind: 'home' })
+              return
+            }
             if (id === cardId) return
             setExpectedId(id)
             setLeave({ kind: 'card', cardId: id, replace: true })

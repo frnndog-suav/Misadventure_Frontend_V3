@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { expect, it, vi } from 'vitest'
+import { ApiError } from '../api/http'
 import { LabLayout } from './LabLayout'
 
 it('REQ-175: expira cada notificação a partir da conclusão da sua operação', async () => {
@@ -50,4 +51,35 @@ it('REQ-175: expira cada notificação a partir da conclusão da sua operação'
     client.clear()
     vi.useRealTimers()
   }
+})
+
+it.each([
+  [undefined, 'Operação recusada.'],
+  ['Operação recusada.', 'Operação recusada.'],
+  ['Detalhe do servidor.', 'Operação recusada.Detalhe do servidor.'],
+])('REQ-186: apresenta detalhe distinto (%s)', async (detail, expected) => {
+  const client = new QueryClient()
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <LabLayout />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  const error = new ApiError('TEST_ERROR', 'Operação recusada.', detail)
+  await act(async () => {
+    await expect(
+      client
+        .getMutationCache()
+        .build(client, {
+          mutationFn: async () => {
+            throw error
+          },
+          meta: { labToast: { success: 'Operação concluída.' } },
+        })
+        .execute(undefined),
+    ).rejects.toBe(error)
+  })
+  expect(screen.getByRole('alert').textContent).toBe(expected)
+  client.clear()
 })

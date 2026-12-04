@@ -227,8 +227,9 @@ export class ContentInvalidError extends ApiError {
     code: 'CONTENT_INVALID' | 'CONTENT_ID_TAKEN',
     message: string,
     details: ContentInvalidDetails,
+    receivedDetails: unknown = details,
   ) {
-    super(code, message, details)
+    super(code, message, receivedDetails)
     this.name = 'ContentInvalidError'
     this.fields = details.fields
   }
@@ -294,7 +295,12 @@ async function readContent<T>(
           cause: error,
         })
       }
-      throw new ContentInvalidError(error.code, error.message, details.data)
+      throw new ContentInvalidError(
+        error.code,
+        error.message,
+        details.data,
+        error.details,
+      )
     }
     throw error
   }
@@ -414,6 +420,8 @@ export function useValidateDimension(): UseMutationResult<
     meta: {
       labToast: {
         success: 'A coleção forma uma dimensão válida.',
+        warningDetail: (data) =>
+          dimensionValidationSchema.safeParse(data).data?.problems.join(' '),
         warning: (data) =>
           typeof data === 'object' &&
           data !== null &&
@@ -539,30 +547,23 @@ export function useCreateCard(): UseMutationResult<
 > {
   const invalidate = useInvalidateEditor()
   return useMutation({
-    meta: { labToast: { success: 'Carta criada.' } },
-    mutationFn: ({ collectionId, input }) =>
-      contentRequest(
-        editorCardSchema,
-        'POST',
-        `${collectionPath(collectionId)}/cards`,
-        input,
-      ),
+    meta: { labToast: { success: 'Rascunho salvo.' } },
+    mutationFn: ({ collectionId, input }) => createCard(collectionId, input),
     retry: false,
     onSuccess: invalidate,
   })
 }
 
 /** Substitui a carta inteira; outro `slug` num rascunho a renomeia. */
-export function useSaveCard(): UseMutationResult<
-  EditorCard,
-  Error,
-  { cardId: string; input: CardInput }
-> {
+export function useSaveCard(
+  newDraft = false,
+): UseMutationResult<EditorCard, Error, { cardId: string; input: CardInput }> {
   const invalidate = useInvalidateEditor()
   return useMutation({
-    meta: { labToast: { success: 'Carta salva.' } },
-    mutationFn: ({ cardId, input }) =>
-      contentRequest(editorCardSchema, 'PUT', cardPath(cardId), input),
+    meta: {
+      labToast: { success: newDraft ? 'Rascunho salvo.' : 'Carta salva.' },
+    },
+    mutationFn: ({ cardId, input }) => saveCard(cardId, input),
     retry: false,
     onSuccess: invalidate,
   })
@@ -572,10 +573,58 @@ export function usePublishCard(): UseMutationResult<EditorCard, Error, string> {
   const invalidate = useInvalidateEditor()
   return useMutation({
     meta: { labToast: { success: 'Carta publicada.' } },
-    mutationFn: (cardId: string) =>
-      contentRequest(editorCardSchema, 'POST', `${cardPath(cardId)}/publish`),
+    mutationFn: publishCard,
     retry: false,
     onSuccess: invalidate,
+  })
+}
+
+function createCard(
+  collectionId: string,
+  input: CardInput,
+): Promise<EditorCard> {
+  return contentRequest(
+    editorCardSchema,
+    'POST',
+    `${collectionPath(collectionId)}/cards`,
+    input,
+  )
+}
+
+function saveCard(cardId: string, input: CardInput): Promise<EditorCard> {
+  return contentRequest(editorCardSchema, 'PUT', cardPath(cardId), input)
+}
+
+function publishCard(cardId: string): Promise<EditorCard> {
+  return contentRequest(editorCardSchema, 'POST', `${cardPath(cardId)}/publish`)
+}
+
+export function usePublishNewCard() {
+  const invalidate = useInvalidateEditor()
+  return useMutation({
+    meta: { labToast: { success: 'Carta publicada.' } },
+    mutationFn: async ({
+      collectionId,
+      cardId,
+      input,
+      onDraft,
+    }: {
+      collectionId: string
+      cardId: string | null
+      input: CardInput | null
+      onDraft: (draft: EditorCard) => void
+    }) => {
+      if (input === null && cardId !== null) return publishCard(cardId)
+      if (input === null) throw new Error('Dados da nova carta ausentes.')
+      const draft =
+        cardId === null
+          ? await createCard(collectionId, input)
+          : await saveCard(cardId, input)
+      onDraft(draft)
+      return publishCard(draft.card.id)
+    },
+    retry: false,
+    onSettled: invalidate,
   })
 }
 

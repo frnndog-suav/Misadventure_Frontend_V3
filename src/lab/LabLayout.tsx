@@ -19,6 +19,7 @@ interface Toast {
   id: number
   variant: 'success' | 'error' | 'warning'
   message: string
+  detail?: string
 }
 
 function LabToast({
@@ -35,9 +36,10 @@ function LabToast({
 
   return (
     <li className="lab-toast" data-variant={toast.variant}>
-      <span role={toast.variant === 'error' ? 'alert' : 'status'}>
-        {toast.message}
-      </span>
+      <div role={toast.variant === 'error' ? 'alert' : 'status'}>
+        <strong>{toast.message}</strong>
+        {toast.detail && <div>{toast.detail}</div>}
+      </div>
       <button
         type="button"
         aria-label="Fechar notificação"
@@ -48,6 +50,15 @@ function LabToast({
       <div className="lab-toast__time" aria-hidden="true" />
     </li>
   )
+}
+
+function distinctDetail(title: string, value: unknown): string | undefined {
+  if (typeof value === 'object' && value !== null && 'message' in value) {
+    value = value.message
+  }
+  if (typeof value !== 'string') return undefined
+  const detail = value.trim()
+  return detail && detail !== title.trim() ? detail : undefined
 }
 
 export function LabLayout() {
@@ -76,6 +87,12 @@ export function LabLayout() {
             id,
             variant: warning ? 'warning' : 'success',
             message: warning ?? notification.success,
+            detail: warning
+              ? distinctDetail(
+                  warning,
+                  notification.warningDetail?.(action.data),
+                )
+              : undefined,
           }
         } else if (action.type === 'error') {
           toast = {
@@ -85,6 +102,10 @@ export function LabLayout() {
               action.error instanceof ApiError
                 ? action.error.message
                 : 'Servidor indisponível. Tente novamente.',
+            detail:
+              action.error instanceof ApiError
+                ? distinctDetail(action.error.message, action.error.details)
+                : undefined,
           }
         } else {
           return

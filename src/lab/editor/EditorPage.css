@@ -361,7 +361,7 @@
   background: var(--color-bg);
 }
 
-/* Carta aberta: formulário e pré-visualização lado a lado quando há espaço. */
+/* Carta aberta: formulário e arte lado a lado quando há espaço. */
 .lab-card-detail {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -379,7 +379,40 @@
   border-color: var(--color-accent);
 }
 
-.lab-art-preview img {
+.lab-action-help > button:disabled {
+  pointer-events: none;
+}
+
+.lab-art-preview > button {
+  display: block;
+  inline-size: 100%;
+  padding: 0;
+  cursor: zoom-in;
+}
+
+.lab-art-dialog {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--space-4);
+  border: 0;
+  background: var(--color-surface);
+  cursor: zoom-out;
+}
+
+.lab-art-dialog img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.lab-art-preview > button img {
   display: block;
   inline-size: 100%;
   max-block-size: 24rem;
@@ -387,12 +420,12 @@
 }
 
 @media (min-width: 60rem) {
-  .lab-card-detail {
+  .lab-card-detail[data-has-art='true'] {
     grid-template-columns: minmax(0, 1fr) minmax(18rem, 32%);
     align-items: start;
   }
 
-  .lab-card-previews {
+  .lab-art-preview {
     position: sticky;
     inset-block-start: var(--space-4);
     margin-block-start: 0;

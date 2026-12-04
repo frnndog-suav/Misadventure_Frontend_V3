@@ -855,8 +855,12 @@ export type LabConfigInvalidDetails = z.infer<
 export class LabConfigInvalidError extends ApiError {
   readonly fields: LabConfigInvalidDetails['fields']
 
-  constructor(message: string, details: LabConfigInvalidDetails) {
-    super('LAB_CONFIG_INVALID', message, details)
+  constructor(
+    message: string,
+    details: LabConfigInvalidDetails,
+    receivedDetails: unknown = details,
+  ) {
+    super('LAB_CONFIG_INVALID', message, receivedDetails)
     this.name = 'LabConfigInvalidError'
     this.fields = details.fields
   }
@@ -881,7 +885,11 @@ async function patchLabConfig(patch: LabConfigPatch): Promise<LabConfig> {
           cause: error,
         })
       }
-      throw new LabConfigInvalidError(error.message, details.data)
+      throw new LabConfigInvalidError(
+        error.message,
+        details.data,
+        error.details,
+      )
     }
     throw error
   }

@@ -31,7 +31,7 @@ async function openFirstCard(page: Page): Promise<void> {
     .getByRole('list', { name: 'Cartas' })
     .getByRole('button')
     .first()
-    .click()
+    .dblclick()
   await expect(
     page.getByRole('textbox', { name: 'Identificador' }),
   ).toBeVisible()
@@ -105,7 +105,10 @@ for (const viewport of viewports) {
       const others = ['Validar como dimensão', 'Exportar']
       const removeBox = await box(page, remove)
       for (const name of others) {
-        const other = await box(page, page.getByRole('button', { name }))
+        const other = await box(
+          page,
+          page.getByRole('button', { name, exact: true }),
+        )
         expect(removeBox.x).toBeGreaterThanOrEqual(other.x + other.width + 8)
       }
       const color = await remove.evaluate((el) => getComputedStyle(el).color)
@@ -173,14 +176,22 @@ for (const viewport of viewports) {
       page,
     }) => {
       await openCollectionPage(page)
-      const buttons = ['Validar como dimensão', 'Exportar', 'Excluir coleção']
-      await page.getByRole('button', { name: buttons[0] }).focus()
+      const buttons = [
+        'Validar como dimensão',
+        'Ajuda de Validar como dimensão',
+        'Exportar',
+        'Ajuda de Exportar',
+        'Excluir coleção',
+      ]
+      await page.getByRole('button', { name: buttons[0], exact: true }).focus()
       for (const name of buttons.slice(1)) {
         await page.keyboard.press('Tab')
-        await expect(page.getByRole('button', { name })).toBeFocused()
+        await expect(
+          page.getByRole('button', { name, exact: true }),
+        ).toBeFocused()
       }
       const outline = await page
-        .getByRole('button', { name: buttons[2] })
+        .getByRole('button', { name: buttons.at(-1), exact: true })
         .evaluate((el) => getComputedStyle(el).outlineStyle)
       expect(outline).not.toBe('none')
     })
