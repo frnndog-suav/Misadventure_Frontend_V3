@@ -1896,7 +1896,7 @@ Ordem de execução após aprovação dos critérios. A primeira etapa entrega o
 **Ajustes da revisão do Laboratório e Editor (FEAT-37, com dependência da FEAT-11 para pagamentos).** Retomada no devlog 237.
 
 - [x] **T-189 — Toasts e modal de problemas** (REQ-191). Cobrir importação de coleção e lote, falha de consulta, dispensa, teclado e recuperação da lista.
-- [ ] **T-190 — Formulário, arte e miniaturas** (REQ-192). Cobrir criação, edição, retorno com alterações, larguras de desktop e estreita, ausência de arte e preservação da posição das cartas.
+- [x] **T-190 — Formulário, arte e miniaturas** (REQ-192). Cobrir criação, edição, retorno com alterações, larguras de desktop e estreita, ausência de arte e preservação da posição das cartas.
 - [ ] **T-191 — Zona e formulários de serviços** (REQ-193). Cobrir setas manuais e aleatórias por tipo, dados existentes, descarte ao desmarcar, reativação vazia, persistência, reordenação e ajudas.
 - [ ] **T-192 — Modal e auditoria dos efeitos** (REQ-194). Inventariar variantes, ampliar o modal e cobrir opções com execução comprovada, ida e volta de dados e navegação por teclado.
 - [ ] **T-193 — Revisão integrada dos ajustes** (REQ-191 a REQ-194). Verificar com MSW e API real os fluxos afetados nas resoluções do devlog 236 e registrar resultados.

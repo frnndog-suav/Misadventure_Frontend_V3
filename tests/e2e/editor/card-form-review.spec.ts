@@ -41,13 +41,17 @@ async function checkForm(page: Page, isNew: boolean) {
         .and(page.locator(':enabled')),
     )
   await publish.focus()
-  await expect(page.getByRole('tooltip')).toContainText('catálogo e no jogo')
+  await expect(
+    page.getByRole('tooltip').filter({ hasText: 'catálogo e no jogo' }),
+  ).toBeVisible()
   const save = form.getByRole('button', { name: 'Salvar rascunho' })
   const saveHelp = form.getByRole('group', {
     name: 'Ajuda para salvar rascunho',
   })
   await saveHelp.or(save.and(page.locator(':enabled'))).focus()
-  await expect(page.getByRole('tooltip')).toContainText('disponível no Editor')
+  await expect(
+    page.getByRole('tooltip').filter({ hasText: 'disponível no Editor' }),
+  ).toBeVisible()
   const overflow = await page.evaluate(
     () =>
       document.documentElement.scrollWidth -
@@ -59,7 +63,8 @@ async function checkForm(page: Page, isNew: boolean) {
 async function checkLinkedArt(page: Page) {
   const art = cardForm(page).getByLabel('Arte', { exact: true })
   const previous = await art.inputValue()
-  await art.selectOption('1'.repeat(64) + '.png')
+  await art.fill('1'.repeat(64) + '.png')
+  await art.press('Enter')
   await expect(page.getByRole('img', { name: 'Arte da carta' })).toHaveCount(1)
   const trigger = page.getByRole('button', { name: 'Ampliar arte da carta' })
   await trigger.press('Shift+F10')
@@ -68,7 +73,8 @@ async function checkLinkedArt(page: Page) {
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
   await expect(trigger).toBeFocused()
-  await art.selectOption(previous)
+  await art.fill(previous)
+  await art.press('Enter')
 }
 
 async function checkEffectHelp(page: Page) {
@@ -89,6 +95,54 @@ async function checkEffectHelp(page: Page) {
   ).toHaveAccessibleDescription(/valor/i)
   await dialog.getByRole('button', { name: 'Cancelar' }).press('Enter')
   await expect(dialog).toBeHidden()
+}
+
+for (const width of [390, 1280, 2560]) {
+  test(`REQ-192: formulário e arte em ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 2560 ? 1440 : 720 })
+    await page.goto('/lab/editor?colecao=fixture')
+    await page
+      .getByRole('toolbar', { name: 'Ações da coleção' })
+      .getByRole('button', { name: 'Nova carta' })
+      .click()
+    await page
+      .getByRole('group', { name: 'Tipo da nova carta' })
+      .getByRole('button', { name: 'Item', exact: true })
+      .click()
+    const form = cardForm(page)
+    const art = form.getByRole('group', { name: 'Arte', exact: true })
+    const back = page.locator('header').getByRole('link', {
+      name: 'Voltar à coleção',
+    })
+    await expect(back).toBeVisible()
+    await expect(
+      art.getByText('Esta carta não tem arte vinculada'),
+    ).toBeVisible()
+    await expect(art.getByLabel('Enviar imagem')).toBeVisible()
+    await expect(form.getByLabel('Buscar arte')).toHaveCount(0)
+    const fields = await form.locator('.lab-card-fields').boundingBox()
+    const panel = await art.boundingBox()
+    expect(fields).not.toBeNull()
+    expect(panel).not.toBeNull()
+    if (width < 960) {
+      expect(panel!.x).toBeCloseTo(fields!.x, 0)
+      expect(panel!.y).toBeGreaterThan(fields!.y)
+    } else {
+      expect(panel!.width).toBeCloseTo(fields!.width, 0)
+      expect(panel!.x).toBeGreaterThan(fields!.x)
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width)
+    await form.getByLabel('Identificador').fill('pendente')
+    const discard = page.getByRole('dialog', { name: 'Descartar alterações?' })
+    await back.click()
+    await discard.getByRole('button', { name: 'Continuar editando' }).click()
+    await expect(form.getByLabel('Identificador')).toHaveValue('pendente')
+    await back.click()
+    await discard.getByRole('button', { name: 'Descartar' }).click()
+    await expect(page).toHaveURL(/\/lab\/editor\?colecao=fixture$/)
+  })
 }
 
 for (const viewport of [

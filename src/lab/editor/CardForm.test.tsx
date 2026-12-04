@@ -93,6 +93,16 @@ const cards = () => screen.getByRole('region', { name: 'Cartas' })
 const form = () => screen.getByRole('region', { name: 'Carta' })
 const formStatus = () => within(form()).getByRole('status')
 const field = (label: string) => within(form()).getByLabelText(label)
+const artOptions = () => {
+  fireEvent.click(field('Arte'))
+  return within(screen.getByRole('listbox', { name: 'Artes disponíveis' }))
+}
+const chooseArt = (id: string) =>
+  fireEvent.click(
+    artOptions().getByRole('option', {
+      name: (name) => (id === '' ? name === 'Sem arte' : name.endsWith(id)),
+    }),
+  )
 const publishButton = () =>
   within(form()).getByRole('button', { name: 'Publicar' })
 const rulesGroup = (name: string) => within(form()).getByRole('group', { name })
@@ -792,9 +802,9 @@ describe('REQ-182 e REQ-183: arte exclusiva', () => {
     ).toBeDisabled()
     type('Classificação da arte', 'exclusive')
     await waitFor(() =>
-      expect(within(field('Arte')).getAllByRole('option')).toHaveLength(3),
+      expect(artOptions().getAllByRole('option')).toHaveLength(3),
     )
-    type('Arte', redAssetFixture.id)
+    chooseArt(redAssetFixture.id)
     fireEvent.click(saveButton())
     await waitFor(() =>
       expect(within(notifications()).getByRole('status')).toHaveTextContent(
@@ -817,9 +827,9 @@ describe('REQ-182 e REQ-183: arte exclusiva', () => {
     )
 
     await waitFor(() =>
-      expect(within(field('Arte')).getAllByRole('option')).toHaveLength(3),
+      expect(artOptions().getAllByRole('option')).toHaveLength(3),
     )
-    type('Arte', '')
+    chooseArt('')
     fireEvent.click(saveButton())
     await waitFor(() => expect(publishButton()).toBeEnabled())
     expect(field('Classificação da arte')).toHaveValue('exclusive')
@@ -3360,11 +3370,11 @@ describe('REQ-157: arte no formulário de carta', () => {
     fillForca('forca')
     type('Classificação da arte', 'exclusive')
     await waitFor(() =>
-      expect(within(art()).getAllByRole('option')).toHaveLength(3),
+      expect(artOptions().getAllByRole('option')).toHaveLength(3),
     )
-    expect(art()).toHaveValue('')
+    expect(art()).toHaveValue('Sem arte')
     expect(
-      within(art())
+      artOptions()
         .getAllByRole('option')
         .map((o) => o.textContent),
     ).toEqual([
@@ -3379,10 +3389,10 @@ describe('REQ-157: arte no formulário de carta', () => {
     renderEditor()
     await openCard('Lâmina do Crepúsculo · Equipamento · Publicada')
     await waitFor(() =>
-      expect(within(art()).getAllByRole('option')).toHaveLength(3),
+      expect(artOptions().getAllByRole('option')).toHaveLength(3),
     )
-    expect(art()).toHaveValue('')
-    fireEvent.change(art(), { target: { value: redAssetFixture.id } })
+    expect(art()).toHaveValue('Sem arte')
+    chooseArt(redAssetFixture.id)
     expect(screen.getByRole('img', { name: 'Arte da carta' })).toHaveAttribute(
       'src',
       redAssetFixture.url,
@@ -3394,7 +3404,7 @@ describe('REQ-157: arte no formulário de carta', () => {
     expect(body.artAssetId).toBe(redAssetFixture.id)
     expect('imageUrl' in body).toBe(false)
     // a carta devolvida mantém a arte escolhida
-    expect(art()).toHaveValue(redAssetFixture.id)
+    expect(art()).toHaveValue('Lâmina do Crepúsculo')
   })
 
   it('REQ-157: CONTENT_INVALID em artAssetId mostra o texto no campo "Arte"', async () => {
@@ -3406,14 +3416,14 @@ describe('REQ-157: arte no formulário de carta', () => {
     renderEditor()
     await openCard('Lâmina do Crepúsculo · Equipamento · Publicada')
     await waitFor(() =>
-      expect(within(art()).getAllByRole('option')).toHaveLength(3),
+      expect(artOptions().getAllByRole('option')).toHaveLength(3),
     )
-    fireEvent.change(art(), { target: { value: redAssetFixture.id } })
+    chooseArt(redAssetFixture.id)
     fireEvent.click(saveButton())
     await waitFor(() =>
       expect(art()).toHaveAccessibleDescription('Imagem não encontrada.'),
     )
-    expect(art()).toHaveValue(redAssetFixture.id)
+    expect(art()).toHaveValue('Lâmina do Crepúsculo')
   })
 })
 
@@ -3514,7 +3524,7 @@ it('REQ-177: encontra a mesma arte por qualquer vínculo, apelido, ID ou URL', a
   renderEditor()
   await newCard('Atributo')
   type('Tipo', 'enhanced')
-  const search = screen.getByRole('searchbox', { name: 'Buscar arte' })
+  const search = screen.getByRole('combobox', { name: 'Arte' })
   for (const query of [
     'LAMINA',
     'guardiao',
@@ -3524,15 +3534,15 @@ it('REQ-177: encontra a mesma arte por qualquer vínculo, apelido, ID ou URL', a
   ]) {
     fireEvent.change(search, { target: { value: query } })
     expect(
-      await within(field('Arte')).findByRole('option', {
+      await artOptions().findByRole('option', {
         name: /^Pôr do sol \| ID /,
       }),
     ).toBeVisible()
-    expect(within(field('Arte')).getAllByRole('option')).toHaveLength(2)
+    expect(artOptions().getAllByRole('option')).toHaveLength(1)
   }
   fireEvent.change(search, { target: { value: blueAssetFixture.url } })
   expect(
-    within(field('Arte')).getByRole('option', { name: blueAssetFixture.id }),
+    artOptions().getByRole('option', { name: blueAssetFixture.id }),
   ).toBeVisible()
 })
 
@@ -3654,9 +3664,9 @@ describe('REQ-186 e REQ-187', () => {
       renderEditor()
       await openCard('Lâmina do Crepúsculo · Equipamento · Publicada')
       await waitFor(() =>
-        expect(within(field('Arte')).getAllByRole('option')).toHaveLength(3),
+        expect(artOptions().getAllByRole('option')).toHaveLength(3),
       )
-      type('Arte', redAssetFixture.id)
+      chooseArt(redAssetFixture.id)
       const image = screen.getByRole('img', { name: 'Arte da carta' })
       expect(screen.getAllByRole('img')).toEqual([image])
       expect(

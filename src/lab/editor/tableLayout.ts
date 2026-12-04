@@ -13,7 +13,7 @@ export type TableState = {
 }
 
 /** Tamanho reduzido fixo da carta na mesa (zoom 100%) e espaço da grade. */
-export const cardSize = { width: 176, height: 264, gap: 16, scale: 0.5 }
+export const cardSize = { width: 176, height: 264, gap: 16 }
 
 export const zoomLimits = { min: 25, max: 200, step: 10 }
 

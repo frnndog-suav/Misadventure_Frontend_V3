@@ -54,7 +54,7 @@ const slotOf = (name: RegExp) =>
   screen.getByRole('button', { name }).parentElement as HTMLElement
 
 describe('CardTable', () => {
-  it('REQ-166: cada carta é focável, com o nome "{nome} · {tipo} · {situação}" e a carta do catálogo', () => {
+  it('REQ-166 e REQ-192: a miniatura sem arte tem título e mantém o nome acessível', () => {
     renderTable()
     const list = screen.getByRole('list', { name: 'Cartas' })
     expect(list.querySelectorAll('[data-card-id]')).toHaveLength(3)
@@ -62,7 +62,8 @@ describe('CardTable', () => {
       name: 'Força · Atributo · Publicada',
     })
     expect(card).toHaveAttribute('tabindex', '0')
-    expect(card.querySelector('article.game-card')).not.toBeNull()
+    expect(within(card).getByText('Força')).toBeVisible()
+    expect(card.querySelector('img')).toBeNull()
   })
 
   it('REQ-166: grade inicial na ordem recebida, e as posições ficam guardadas', () => {

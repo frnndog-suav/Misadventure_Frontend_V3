@@ -529,10 +529,12 @@ test('REQ-157 e REQ-177: escolhe a arte da carta, vê ampliada e salva (MSW)', a
     .dblclick()
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   const art = form.getByLabel('Arte', { exact: true })
-  await expect(art).toHaveValue('')
+  await expect(art).toHaveValue('Sem arte')
 
-  await form.getByRole('searchbox', { name: 'Buscar arte' }).fill('lamina')
-  await art.selectOption({ label: `Lâmina do Crepúsculo | ID ${red}` })
+  await art.fill('lamina')
+  await form
+    .getByRole('option', { name: `Lâmina do Crepúsculo | ID ${red}` })
+    .click()
   const image = page.getByRole('img', { name: 'Arte da carta' })
   await expect(image).toHaveAttribute('src', `/test-assets/${red}`)
   await expect(image).toHaveCSS('object-fit', 'contain')
@@ -542,7 +544,7 @@ test('REQ-157 e REQ-177: escolhe a arte da carta, vê ampliada e salva (MSW)', a
     )
     .toBe(4)
   expect((await image.boundingBox())!.x).toBeGreaterThan(
-    (await form.boundingBox())!.x,
+    (await form.locator('.lab-card-fields').boundingBox())!.x,
   )
 
   const trigger = page.getByRole('button', { name: 'Ampliar arte da carta' })
@@ -561,7 +563,7 @@ test('REQ-157 e REQ-177: escolhe a arte da carta, vê ampliada e salva (MSW)', a
 
   await form.getByRole('button', { name: 'Salvar rascunho' }).click()
   await expect(form.getByRole('status')).toHaveText('Carta salva.')
-  await expect(art).toHaveValue(red)
+  await expect(art).toHaveValue('Lâmina do Crepúsculo')
 })
 
 test('REQ-177: envia arte, consulta Criatura e confirma troca de tipo e aba (MSW)', async ({
@@ -585,7 +587,7 @@ test('REQ-177: envia arte, consulta Criatura e confirma troca de tipo e aba (MSW
     mimeType: 'image/png',
     buffer: Buffer.from('x'),
   })
-  await expect(art).toHaveValue(red)
+  await expect(art).toHaveValue('Lâmina do Crepúsculo')
   await expect(page.getByRole('img', { name: 'Arte da carta' })).toBeVisible()
   await upload.setInputFiles({
     name: 'big.png',
@@ -593,7 +595,7 @@ test('REQ-177: envia arte, consulta Criatura e confirma troca de tipo e aba (MSW
     buffer: Buffer.from('x'),
   })
   await expect(form.getByRole('alert')).toHaveText('A imagem passa de 2 MB.')
-  await expect(art).toHaveValue(red)
+  await expect(art).toHaveValue('Lâmina do Crepúsculo')
 
   const types = page.getByRole('group', { name: 'Tipo da nova carta' })
   const attribute = types.getByRole('button', { name: 'Atributo' })

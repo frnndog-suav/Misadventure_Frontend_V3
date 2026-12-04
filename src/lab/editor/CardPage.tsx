@@ -143,9 +143,11 @@ export function CardPage() {
 
   return (
     <>
-      <nav aria-label="Carta">
-        <Link to={editorPaths.home(collectionId)}>Voltar à coleção</Link>
-      </nav>
+      <header className="lab-card-header">
+        <nav aria-label="Carta">
+          <Link to={editorPaths.home(collectionId)}>Voltar à coleção</Link>
+        </nav>
+      </header>
       {cardId === newCardId && (
         <div
           role="group"

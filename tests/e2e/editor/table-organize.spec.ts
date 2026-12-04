@@ -72,7 +72,7 @@ test('REQ-172: organiza a mesa, persiste o arranjo e descarta os rótulos ao mov
   await expect(labels).toHaveCount(0)
   await expect(cards.first()).toBeVisible()
   await filters.getByRole('radio', { name: 'Missão de zona' }).check()
-  await expect(page.getByText('Nenhuma carta neste filtro.')).toBeVisible()
+  await expect(page.getByText('Nenhuma carta disponível')).toBeVisible()
   await expect(cards).toHaveCount(0)
   await expect(organize).toBeDisabled()
 })

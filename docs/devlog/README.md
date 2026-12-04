@@ -277,3 +277,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 238 | T-194 | [Sincronização do contrato de restrições de pagamento](238-t-194-contrato-restricoes-pagamento.md) | contrato acordado |
 | 239 | T-194 | [Validação HTTP das restrições de pagamento](239-t-194-validacao-http-restricoes-pagamento.md) | partida e autoria validadas |
 | 240 | T-189 | [Toasts e modal de problemas do Laboratório](240-t-189-toasts-modal-problemas.md) | implementada com MSW, revisão integrada na T-193 |
+| 241 | T-190 | [Formulário, arte e miniaturas](241-t-190-formulario-arte-miniaturas.md) | implementada com MSW, revisão integrada na T-193 |

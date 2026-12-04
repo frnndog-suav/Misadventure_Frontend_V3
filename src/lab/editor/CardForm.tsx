@@ -57,6 +57,7 @@ import {
 } from '../../ui/labels'
 import { termCatalog } from '../../ui/terms'
 import { ConfirmDialog } from './ConfirmDialog'
+import { EditorPicker } from './EditorPicker'
 import { GuidedList } from './GuidedList'
 import { EventRuleList } from './eventRuleControls'
 import {
@@ -2817,8 +2818,6 @@ export function CardForm({
     values.type !== 'attribute' ||
     (values.attributeKind !== '' &&
       (values.attributeKind !== 'basic' || values.attributeArt === 'exclusive'))
-  const [artSearch, setArtSearch] = useState('')
-  const needle = normalizeArtSearch(artSearch.trim())
   const assets =
     uploadedArt !== null && !library.some(({ id }) => id === uploadedArt.id)
       ? [...library, uploadedArt]
@@ -2836,11 +2835,10 @@ export function CardForm({
     const names = linkedNames.get(asset.id) ?? []
     const name = asset.nickname ?? names[0]
     return {
-      value: asset.id,
+      id: asset.id,
+      value: name ?? asset.id,
       label: name ? `${name} | ID ${asset.id}` : asset.id,
-      matches: [asset.id, asset.url, asset.nickname ?? '', ...names].some(
-        (text) => normalizeArtSearch(text).includes(needle),
-      ),
+      keywords: [asset.id, asset.url, asset.nickname ?? '', ...names],
     }
   })
 
@@ -2946,11 +2944,11 @@ export function CardForm({
   }
 
   return (
-    <div className="lab-card-detail" data-has-art={imageUrl !== null}>
-      <section aria-labelledby={titleId}>
-        <h2 id={titleId}>Carta</h2>
-        <p role="status">{message}</p>
-        <form noValidate onSubmit={onSubmit}>
+    <section aria-labelledby={titleId}>
+      <h2 id={titleId}>Carta</h2>
+      <p role="status">{message}</p>
+      <div className="lab-card-detail">
+        <form className="lab-card-fields" noValidate onSubmit={onSubmit}>
           <TextField
             label="Identificador"
             path="slug"
@@ -2979,97 +2977,6 @@ export function CardForm({
               }
               errors={errors}
             />
-          )}
-          {values.type === 'attribute' && values.attributeKind === 'basic' && (
-            <SelectField
-              label="Classificação da arte"
-              path="attributeArt"
-              value={values.attributeArt}
-              options={[
-                { value: 'standard', label: 'Padrão' },
-                { value: 'exclusive', label: 'Exclusiva' },
-              ]}
-              onChange={(attributeArt) => {
-                if (attributeArt === '') return
-                setValues({
-                  ...values,
-                  attributeArt,
-                  artAssetId:
-                    attributeArt === 'standard' ? '' : values.artAssetId,
-                })
-              }}
-              errors={errors}
-              emptyLabel={null}
-            />
-          )}
-          {usesLinkedArt && (
-            <div className="lab-art-field">
-              <label>
-                Buscar arte
-                <input
-                  type="search"
-                  value={artSearch}
-                  onChange={(event) => setArtSearch(event.target.value)}
-                />
-              </label>
-              {linkedLibrary.isPending && (
-                <p role="status">Carregando artes…</p>
-              )}
-              {legacyLibrary.isError && (
-                <p role="status">Não foi possível carregar as artes.</p>
-              )}
-              {needle &&
-                (linkedLibrary.isSuccess || legacyLibrary.isSuccess) &&
-                !artOptions.some(({ matches }) => matches) && (
-                  <p role="status">Nenhuma arte encontrada.</p>
-                )}
-              <SelectField
-                label="Arte"
-                path="artAssetId"
-                value={values.artAssetId}
-                options={artOptions.filter(
-                  ({ value, matches }) =>
-                    matches || value === values.artAssetId,
-                )}
-                onChange={(artAssetId) => setValues({ ...values, artAssetId })}
-                errors={errors}
-                emptyLabel="Sem arte"
-              />
-              <label>
-                Enviar imagem
-                <input
-                  type="file"
-                  accept=".png,.jpg,.jpeg,.webp"
-                  disabled={busy}
-                  onChange={(event) => {
-                    const file = event.target.files?.[0]
-                    event.target.value = ''
-                    if (file === undefined) return
-                    upload.mutate(file, {
-                      onSuccess: (asset) => {
-                        setUploadedArt(asset)
-                        setValues((current) => ({
-                          ...current,
-                          artAssetId:
-                            current.type === 'attribute' &&
-                            current.attributeArt === 'standard'
-                              ? current.artAssetId
-                              : asset.id,
-                        }))
-                      },
-                    })
-                  }}
-                />
-              </label>
-              {upload.isPending && <p aria-live="polite">Enviando imagem…</p>}
-              {upload.isError && (
-                <p role="alert">
-                  {upload.error instanceof ApiError
-                    ? upload.error.message
-                    : unavailable}
-                </p>
-              )}
-            </div>
           )}
           <TypeFields
             values={values}
@@ -3171,60 +3078,147 @@ export function CardForm({
             onCancel={() => setConfirming(null)}
           />
         )}
-      </section>
-      {imageUrl !== null && (
-        <div className="lab-art-preview">
-          <button
-            type="button"
-            ref={artTrigger}
-            aria-label="Ampliar arte da carta"
-            aria-haspopup="dialog"
-            onClick={openArt}
-            onContextMenu={(event) => {
-              event.preventDefault()
-              openArt()
-            }}
-            onKeyDown={(event) => {
-              if (
-                event.key === 'ContextMenu' ||
-                (event.shiftKey && event.key === 'F10')
-              ) {
-                event.preventDefault()
-                openArt()
-              }
-            }}
-          >
-            <img src={imageUrl} alt="Arte da carta" />
-          </button>
-          <dialog
-            ref={artDialog}
-            className="lab-art-dialog"
-            aria-label={`Carta ampliada: ${cardName(values)}`}
-            onClick={closeArt}
-            onContextMenu={(event) => {
-              event.preventDefault()
-              closeArt()
-            }}
-            onCancel={(event) => {
-              event.preventDefault()
-              closeArt()
-            }}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                event.preventDefault()
-                event.stopPropagation()
-                closeArt()
-              }
-            }}
-          >
-            <img src={imageUrl} alt="Arte da carta" />
-          </dialog>
-        </div>
-      )}
-    </div>
+        <fieldset className="lab-card-art">
+          <legend>Arte</legend>
+          {values.type === 'attribute' && values.attributeKind === 'basic' && (
+            <SelectField
+              label="Classificação da arte"
+              path="attributeArt"
+              value={values.attributeArt}
+              options={[
+                { value: 'standard', label: 'Padrão' },
+                { value: 'exclusive', label: 'Exclusiva' },
+              ]}
+              onChange={(attributeArt) => {
+                if (attributeArt === '') return
+                setValues({
+                  ...values,
+                  attributeArt,
+                  artAssetId:
+                    attributeArt === 'standard' ? '' : values.artAssetId,
+                })
+              }}
+              errors={errors}
+              emptyLabel={null}
+            />
+          )}
+          {usesLinkedArt && (
+            <div className="lab-art-field">
+              {linkedLibrary.isPending && (
+                <p role="status">Carregando artes…</p>
+              )}
+              {legacyLibrary.isError && (
+                <p role="status">Não foi possível carregar as artes.</p>
+              )}
+              <EditorPicker
+                label="Arte"
+                listLabel="Artes disponíveis"
+                selectedId={values.artAssetId}
+                options={[
+                  {
+                    id: '',
+                    value: 'Sem arte',
+                    label: 'Sem arte',
+                    keywords: ['Sem arte'],
+                  },
+                  ...artOptions,
+                ]}
+                onChoose={(artAssetId) =>
+                  setValues((current) => ({ ...current, artAssetId }))
+                }
+                emptyMessage="Nenhuma arte encontrada."
+                describedBy={errors.describedBy('artAssetId')}
+              />
+              {errors.errorText('artAssetId')}
+              <label>
+                Enviar imagem
+                <input
+                  type="file"
+                  accept=".png,.jpg,.jpeg,.webp"
+                  disabled={busy}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0]
+                    event.target.value = ''
+                    if (file === undefined) return
+                    upload.mutate(file, {
+                      onSuccess: (asset) => {
+                        setUploadedArt(asset)
+                        setValues((current) => ({
+                          ...current,
+                          artAssetId:
+                            current.type === 'attribute' &&
+                            current.attributeArt === 'standard'
+                              ? current.artAssetId
+                              : asset.id,
+                        }))
+                      },
+                    })
+                  }}
+                />
+              </label>
+              {upload.isPending && <p aria-live="polite">Enviando imagem…</p>}
+              {upload.isError && (
+                <p role="alert">
+                  {upload.error instanceof ApiError
+                    ? upload.error.message
+                    : unavailable}
+                </p>
+              )}
+            </div>
+          )}
+          {imageUrl === null ? (
+            <p className="lab-art-empty">Esta carta não tem arte vinculada</p>
+          ) : (
+            <div className="lab-art-preview">
+              <button
+                type="button"
+                ref={artTrigger}
+                aria-label="Ampliar arte da carta"
+                aria-haspopup="dialog"
+                onClick={openArt}
+                onContextMenu={(event) => {
+                  event.preventDefault()
+                  openArt()
+                }}
+                onKeyDown={(event) => {
+                  if (
+                    event.key === 'ContextMenu' ||
+                    (event.shiftKey && event.key === 'F10')
+                  ) {
+                    event.preventDefault()
+                    openArt()
+                  }
+                }}
+              >
+                <img src={imageUrl} alt="Arte da carta" />
+              </button>
+              <dialog
+                ref={artDialog}
+                className="lab-art-dialog"
+                aria-label={`Carta ampliada: ${cardName(values)}`}
+                onClick={closeArt}
+                onContextMenu={(event) => {
+                  event.preventDefault()
+                  closeArt()
+                }}
+                onCancel={(event) => {
+                  event.preventDefault()
+                  closeArt()
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    closeArt()
+                  }
+                }}
+              >
+                <img src={imageUrl} alt="Arte da carta" />
+              </dialog>
+            </div>
+          )}
+        </fieldset>
+      </div>
+    </section>
   )
-}
-
-function normalizeArtSearch(text: string): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 }

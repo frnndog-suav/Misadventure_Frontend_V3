@@ -11,7 +11,6 @@ import {
   type Ref,
 } from 'react'
 import type { EditorCard, EditorCardFilters } from '../../api/editor'
-import { FullCard } from '../../ui/cards/FullCard'
 import { cardTypeLabels } from '../../ui/labels'
 import {
   cardSize,
@@ -405,15 +404,17 @@ export function CardTable({
                     })
                   }}
                 >
-                  {/* Miniatura: o conteúdo não recebe foco nem ponteiro. */}
-                  <div
-                    inert
-                    aria-hidden
-                    className="card-table__face"
-                    style={{ transform: `scale(${cardSize.scale})` }}
-                  >
-                    <FullCard card={card} />
-                  </div>
+                  {card.imageUrl && (
+                    <img
+                      className="card-table__art"
+                      src={card.imageUrl}
+                      alt=""
+                      draggable={false}
+                    />
+                  )}
+                  <span className="card-table__title" aria-hidden>
+                    {name}
+                  </span>
                 </div>
               </li>
             )
