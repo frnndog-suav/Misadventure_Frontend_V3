@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.72 · **Data:** 2026-12-03
+> **Versão da spec:** 1.74 · **Data:** 2026-12-04
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1361,6 +1361,45 @@ A T-170 já entregou o REQ-174. Os requisitos abaixo especificam as etapas resta
 - **Dado** uma básica exclusiva com 7 cópias possuídas, **quando** o jogador monta a build, **então** pode usar até 7 e a API impede a oitava. Sinérgicas e aprimoradas também dependem de cópias adquiridas e respeitam o limite vigente do tipo.
 - **Dado** um jogo novo, **quando** a build inicial é criada, **então** o jogador começa sem sinérgicas ou aprimoradas. Ao abrir um booster, somente cartas de atributo com arte exclusiva podem aparecer entre os resultados de atributo.
 
+### Revisão dos formulários de cartas e do guia de geração
+
+Critérios aprovados pelo autor em 2026-12-04. Conforme cada etapa é entregue, estes critérios substituem os trechos correspondentes dos REQ-21, REQ-22, REQ-31, REQ-54, REQ-72, REQ-157, REQ-164, REQ-175 e REQ-181. A revisão cobre todos os tipos de carta na criação e na edição, com as regras vigentes e o CONTRATO v1.58 como base.
+
+#### REQ-185 — Guia autossuficiente
+
+- **Dado** apenas o guia e os dados do pedido, **quando** uma IA gera cartas, **então** o guia fornece as regras de autoria, os campos e enums de cada tipo, as estruturas aninhadas, as restrições e as regras de referências necessárias para produzir fichas e JSON. Se faltarem dados específicos da coleção ou de uma arte existente, a IA solicita esses dados.
+- **Dado** um pedido de JSON, **então** o guia tem instruções e exemplos válidos para lote de cartas, lote de coleções e importação individual de coleção exportada, incluindo versões, status, IDs, referências, arte e limites. Exemplos de todos os tipos são conferidos com os schemas vigentes e os formatos de importação aplicáveis.
+- **Dado** um evento aleatório ou de combate, **então** o prompt de imagem pede somente a ilustração, sem texto nem elementos da interface, inclusive dentro da cena. Título, descrição e demais textos são fornecidos nos dados da carta para renderização pelo jogo.
+
+#### REQ-186 — Notificações do Laboratório
+
+- **Dado** um toast do Laboratório, inclusive no Editor, **então** ele aparece por padrão no canto superior direito. Sucessos exibem o título. Resultados sem sucesso exibem também o texto adicional da API quando recebido e distinto do título. Mensagens de validação continuam junto aos campos correspondentes.
+
+#### REQ-187 — Arte, navegação e ajuda ao salvar
+
+- **Dado** um formulário de criação ou edição, **então** ele mostra uma única imagem quando há arte selecionada, sem a seção de pré-visualização da carta montada e sem o título “Arte ampliada”. Clique direito sobre a imagem abre uma sobreposição com a arte ampliada e sem corte. A ampliação também pode ser aberta pelo teclado, seguindo o REQ-168.
+- **Dado** uma carta nova, **quando** salvar como rascunho ou publicar termina com sucesso, **então** o Editor retorna à lista de cartas com a coleção de origem selecionada e apresenta o toast. Em caso de falha, o formulário mantém os dados preenchidos e mostra os erros.
+- **Dado** os controles de salvar e publicar, **então** a ajuda disponível por foco e hover explica que o rascunho fica no Editor e que a publicação passa pela validação da API e disponibiliza a carta no catálogo e no jogo.
+
+#### REQ-188 — Seletores e listas de Zona
+
+- **Dado** um seletor de referência em Missões, Mercado ou Ferreiro, **quando** o campo recebe foco ou clique, **então** oferece referências já cadastradas e elegíveis para aquele campo, filtráveis por nome ou ID. A lista de vínculos mostra os nomes, permite remover e reordenar, inclusive quando a ordem só afeta a exibição, e preserva as restrições de tipo, coleção e status previstas para cada referência.
+- **Dado** que falta uma referência compatível, **quando** o autor escolhe criá-la a partir do seletor, **então** pode cadastrá-la sem sair do formulário principal. Depois do sucesso, a referência fica disponível para vínculo conforme sua elegibilidade. Cancelamento e falha preservam os dados da zona.
+- **Dado** uma zona em configuração, **então** Setas de conexão oferece 1, 2, 3 ou 4. Forma das setas aparece apenas com 2, com opções opostas e vizinhas. Para 1, 3 ou 4, o valor enviado é `null`, conforme o contrato.
+- **Dado** as ações da zona, **então** cada ação tem ajuda contextual. As ações obrigatórias para o tipo de zona aparecem marcadas e bloqueadas. A obrigatoriedade segue o manual e as validações vigentes, incluindo Iniciar evento em todos os tipos.
+- **Dado** Mercado ou Ferreiro habilitado, **então** os controles apresentam de forma legível o que foi cadastrado e como editar cada entrada. O Mercado explica Estoque, Estábulo e Vende singles e usa seletores para as cartas elegíveis. O Ferreiro permite cadastrar encantamentos na própria zona, com campos conforme o tipo e seleção de materiais cadastrados. Controles de ordenação explicam seu efeito no contexto.
+
+#### REQ-189 — Atributos, equipamento e fluxo de efeitos
+
+- **Dado** uma carta de atributo, **então** a seleção de atributos deixa visíveis as escolhas atuais e como adicionar ou retirar cada uma. A ajuda de Ajuste de preço explica o multiplicador e onde ele afeta o preço. A seção Efeitos fica habilitada apenas quando Tipo é Aprimorada.
+- **Dado** uma carta de equipamento, **então** etiquetas e modificadores têm controles para adicionar, visualizar e editar entradas com clareza, incluindo identificação do modificador principal e seu valor.
+- **Dado** o fluxo de adicionar efeito, **então** a primeira etapa oferece uma área de descrição com hierarquia clara e ações agrupadas. Todos os seletores do fluxo, inclusive os condicionais, têm ajuda contextual sobre o valor e seu efeito no jogo. Os mesmos padrões se aplicam aos demais formulários conforme o papel de cada campo.
+
+#### REQ-190 — Requisitos e resultados de evento
+
+- **Dado** um evento com requisitos descritivos, **então** a lista explica como adicionar e editar cada requisito e apresenta claramente os textos existentes.
+- **Dado** um evento aleatório com requisitos executáveis ou passos de coisa boa e coisa ruim, **então** o autor pode montar as estruturas com controles visuais, opções e campos condicionais do contrato e ajuda sobre seu efeito. Ao abrir e salvar dados existentes, o formulário preserva o formato e o significado das regras gravadas.
+
 ## Decisões
 
 - **D-83 — Apresentação e origem das cartas de atributo (FEAT-38):** o frontend usa a classificação acordada com a API para distinguir básicas padrão e exclusivas. Para desenvolver o componente visual, a classificação pode vir de fixtures locais com os dois casos. O formulário reutiliza a configuração de atributos e o vínculo de arte existentes. Dados de posse e validações da build seguem as regras do README §4.3 e a proposta do CONTRATO §3.38.
@@ -1812,6 +1851,19 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 - [x] **T-181 — Aquisição e edição da build** (REQ-184). Oferta ilimitada e disponibilidade por posse integradas a Ajustar deck e Editar build, com oferta de básicas padrão, 7/8 cópias exclusivas e resultado de booster cobertos com MSW no devlog 228.
 - [x] **T-182 — Validar FEAT-38 com API real** (REQ-182 a REQ-184). Editor, catálogo, decks, builds, boosters e conteúdo legado verificados com MSW desligado e CONTRATO v1.57 no devlog 229.
 
+### Revisão dos formulários de cartas e do guia de geração
+
+Ordem de execução após aprovação dos critérios. A primeira etapa entrega o guia de forma independente. As etapas de interface começam pela navegação e pelas apresentações comuns, que os formulários específicos reutilizam. Para cada etapa com mudança de comportamento, registrar a falha esperada antes da implementação e executar os testes afetados.
+
+- [x] **T-183 — Guia autossuficiente de geração de cartas** (REQ-185). Referência JSON incorporada ao guia e exemplos dos nove tipos e dos três fluxos verificados localmente. Registro no devlog 231.
+- [ ] **T-184 — Notificações, arte e retorno à coleção** (REQ-186 e REQ-187). Cobrir erros com e sem detalhe, mensagens por campo, falhas de criação ou publicação, retorno à coleção, ampliação por ponteiro e teclado e ajuda dos controles.
+- [ ] **T-185 — Zona, vínculos e serviços** (REQ-188). Conferir os filtros e as validações de referência com as consultas do Editor antes de implementar os seletores e o cadastro em contexto. Cobrir cancelamento, falha, referências incompatíveis, reordenação, setas, ações obrigatórias, Mercado e Ferreiro.
+- [ ] **T-186 — Atributos, equipamento e fluxo de efeitos** (REQ-189). Cobrir alternância de tipo, edição de conteúdo existente, etiquetas, modificadores, preço e ajuda dos seletores do fluxo de efeito.
+- [ ] **T-187 — Requisitos e resultados de evento** (REQ-190). Cobrir requisitos textuais e executáveis, passos de resultado e ida e volta dos dados existentes pelo formulário.
+- [ ] **T-188 — Revisão transversal dos formulários** (REQ-185 a REQ-190). Verificar os padrões nos demais tipos, criação e edição, teclado e tamanhos de tela usados pelo projeto. Registrar o roteiro e os resultados no devlog.
+
+**Dependência de API.** As etapas partem do contrato vigente. Se a conferência revelar uma referência que as consultas atuais não conseguem oferecer, uma validação divergente ou outro suporte de API em falta, documentar o cenário e aplicar o protocolo do ROADMAP §2 à parte afetada.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -1987,4 +2039,6 @@ Contrato a propor (`/contrato FEAT-36`). Valores do Apêndice A: nenhum. Ordem: 
 | 1.70 | 2026-12-03 | T-176 concluída com CONTRATO v1.51 e ROADMAP v1.43. T-177 liberada com MSW. Validação da T-178 com API real aguarda a entrega do backend. |
 | 1.71 | 2026-12-03 | T-178 concluída com CONTRATO v1.52, ROADMAP v1.44 e validação real da FEAT-37 registrada no devlog 223. |
 | 1.72 | 2026-12-03 | FEAT-38 planejada com REQ-182 a REQ-184 e T-179 a T-182. |
+| 1.73 | 2026-12-03 | Proposta de revisão do guia de geração e dos formulários de cartas, REQ-185 a REQ-190 e T-183 a T-188. |
+| 1.74 | 2026-12-04 | Revisão aprovada pelo autor. T-183 concluída com referência autossuficiente e exemplos JSON verificados localmente. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |

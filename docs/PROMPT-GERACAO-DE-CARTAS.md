@@ -1,6 +1,6 @@
 # Prompt de referência: geração de cartas do Misadventures
 
-> Use este documento como instrução para criar fichas e arte de cartas do Misadventures. Leia as regras gerais, a ficha de cada tipo solicitado e o formato de saída. Para regras além das descritas aqui, consulte [o manual](README.md). Para JSON importável, use também o contrato indicado na seção 7.1.
+> Use este guia para gerar fichas, arte e JSON importável de cartas do Misadventures. Leia as regras gerais, a ficha de cada tipo solicitado e o formato de saída. A seção 7 inclui os formatos de importação e a referência dos campos JSON.
 
 ---
 
@@ -41,7 +41,7 @@ Separe quantidade, tipos de carta, tema, faixa de Pico e referências existentes
 
 ### Como as cartas entram no jogo
 
-- **Mapa e decks.** Zonas do mesmo tipo compartilham os decks de eventos e recompensas na dimensão. Um evento pode estar associado a vários tipos de zona. O deck de recompensas contém atributos, equipamentos e itens, inclusive boosters. Missões de zona pertencem a uma zona específica, identificada pelo título.
+- **Mapa e decks.** Zonas do mesmo tipo compartilham os decks de eventos e recompensas na dimensão. Um evento pode estar associado a vários tipos de zona. O deck de recompensas aceita atributos, equipamentos, itens, inclusive boosters, e montarias. O deck de missões pertence à zona que contém os IDs das missões.
 - **Desafios e combate.** O jogador usa cartas da mão e outros recursos para resolver eventos aleatórios. Um evento de combate é resolvido com vitória. Os inimigos ficam na própria carta de evento, de missão ou de dimensão. As habilidades ofensivas somam seu Poder ao Ataque e são ações adicionais ao ataque padrão.
 - **Tempo.** Fora do combate, uma **vez** é a oportunidade de um jogador agir e uma **rodada** passa quando todos jogam sua vez. Em combate, um **turno de combate** pertence a um participante e um **ciclo de combate** passa quando todos os participantes agem. Use essas unidades nas durações e use turnos do usuário ou vezes do usuário para recarga, conforme o contexto.
 - **Progressão.** O Pico afeta a escala de vida e modificadores e pode liberar o uso de equipamentos. Vigor é um recurso gasto em habilidades. Use a faixa de Pico pretendida para dimensionar recompensa, penalidade e custo, especialmente em conteúdo inicial.
@@ -168,7 +168,7 @@ Regras: Direcionada escolhe um alvo e rola acerto normalmente. Projétil escolhe
   - **Clima e partículas:** neblina, chuva, neve, vaga-lumes, cinzas, folhas ao vento, quando combinar com o lugar.
   - **Paleta harmoniosa** de 3 a 4 cores dominantes, coerente com o tema e com as outras zonas da dimensão.
   - **Sensação de escala e profundidade:** caminho ou rio que leva o olhar ao fundo, horizonte amplo.
-- **Campos:** Título (nome próprio, **único na dimensão**) · Tipo de zona · Local · Setas de conexão (liste 1 a 4 direções distintas: Norte, Leste, Sul, Oeste) · Ações locais · Efeitos (com marca positivo/negativo) · Ofertas dos serviços (se houver) · Tem missões? (sim/não)
+- **Campos:** Título (nome próprio, **único na dimensão**) · Tipo de zona · Local · Setas de conexão (1 a 4; com 2, indique se são opostas ou vizinhas) · Ações locais · Efeitos (com marca positivo/negativo) · Ofertas dos serviços (se houver) · Tem missões? (sim/não)
 - **Regras:**
   - Toda zona tem **Iniciar evento** (universal, não precisa listar). Ações locais só as da seção 4.
   - **Urbana:** sempre **4 setas** e sempre **Usar cofre**, **Salvar ponto de respawn** e **Treinar com mentor**; costuma ter Mercado e/ou Ferreiro.
@@ -177,7 +177,7 @@ Regras: Direcionada escolhe um alvo e rola acerto normalmente. Projétil escolhe
   - Ofertas: Mercado lista consumíveis, materiais básicos e ferramentas do estoque e indica se tem vitrine de singles. Estábulo lista montarias à venda. Ferreiro lista encantamentos (tipo e custo em materiais/relíquias).
   - Maioria com **2 setas**; poucas com 1 ("beco") ou 3 ("encruzilhada").
 
-Para eventos aleatórios e de combate, gere apenas a ilustração. A imagem deve vir sem texto de qualquer tipo, inclusive no cenário: sem título, descrição, legenda, letras ou números. Entregue a descrição e os demais campos da carta separadamente. O jogo adiciona esses textos à carta via código.
+Para eventos aleatórios e de combate, gere apenas a ilustração. A imagem deve vir sem texto de qualquer tipo, inclusive em placas, objetos ou no fundo. Exclua título, descrição, legenda, letras, números, moldura e interface. Entregue a descrição e os demais campos da carta separadamente. O jogo adiciona esses textos à carta via código.
 
 #### Evento aleatório
 
@@ -197,7 +197,7 @@ Para eventos aleatórios e de combate, gere apenas a ilustração. A imagem deve
 #### Atributo
 
 - **Ilustrar:** cena simbólica do atributo (Força = guerreiro erguendo uma rocha; Sorte = moeda caindo de pé entre dados). Sinérgico mistura os temas.
-- **Campos:** Nome · Tipo (Básico / Sinérgico / Aprimorado) · Atributo(s) e valores · Efeito (só Aprimorado, com o próprio gatilho)
+- **Campos:** Nome · Tipo (Básico / Sinérgico / Aprimorado) · Classificação da arte (Padrão / Exclusiva) · Raridade · Atributo(s) · Ajuste de preço · Efeito (só Aprimorado, com o próprio gatilho)
 - **Regras:** Básico vale 1 do atributo. Sinérgico vale 2 a 4 atributos **diferentes**, 1 de cada. Todos são fornecidos no mesmo pagamento. Para requisitos que contam cartas, um Sinérgico conta como uma carta. Aprimorado vale 1 e tem efeito.
 
 #### Equipamento
@@ -222,7 +222,7 @@ Para eventos aleatórios e de combate, gere apenas a ilustração. A imagem deve
 #### Missão (de zona)
 
 - **Ilustrar:** quem pede e o que buscar (ancião da vila pedindo um amuleto perdido numa caverna).
-- **Campos:** Título · Zona de origem (título) · Objetivo · Etapas (cada uma num tipo de zona ou numa zona pelo título) · Recompensa (ouro, recursos, "compre N recompensas da zona", Pico) · Inimigo/chefe (bloco de inimigo, se houver)
+- **Campos:** Título · Zona de origem (título) · Objetivo · Etapas (cada uma num tipo de zona ou numa zona pelo título) · Recompensa (ouro, recursos ou cartas do deck de recompensas) · Inimigo/chefe (bloco de inimigo, se houver)
 - **Regras:** missão é individual e não se repete por jogador. Só cita tipos de zona e títulos que existem na dimensão. NPCs são só flavor text: "falar com X na zona Y" = ação Continuar missão na zona Y.
 
 #### Dimensão (Carta de Dimensão)
@@ -268,38 +268,255 @@ Entregue JSON importável somente quando o usuário o pedir expressamente. Siga 
 
 ### 7.1 JSON para importar no Editor
 
-Escolha o formato conforme o destino solicitado. Use [CONTRATO.md](CONTRATO.md) §3, FEAT-31, FEAT-35 e FEAT-37, e os tipos de carta da FEAT-04 e suas extensões. Se você não tiver acesso ao contrato vigente ou a uma exportação representativa fornecida pelo usuário, peça essa referência antes de produzir um arquivo importável.
+Use as regras das seções 2, 4, 5 e 6, a referência de tipos da seção 7.2 e o envelope abaixo correspondente ao destino. Campos em português nas fichas viram as chaves e os valores técnicos da seção 7.2. Peça apenas os dados do pedido que estiverem faltando, como o ID da coleção de destino, as referências existentes ou o ID real da arte. Use IDs e slugs em kebab-case, sem hífens nas pontas nem repetidos.
 
 #### Importar uma coleção
 
-No fluxo de importação de coleção, entregue um `CollectionExport` por arquivo.
+Entregue um objeto `CollectionExport` por arquivo. Para novos arquivos, use a versão 2. A versão 1 continua válida, sem `assets`. O ID de cada carta deve ser `<collectionId>.<slug>` e seu `collectionId` deve ser igual a `collection.id`. Use `draft` para rascunhos e `published` só quando solicitado e quando a carta cumprir as regras de publicação. Publicações ficam disponíveis no catálogo e no jogo. Use `classes: []` e `assets: []` quando uma coleção v2 não incluir classes ou imagens.
 
-- Use `formatVersion: 2` para novos arquivos. O Editor aceita também arquivos legados da versão 1. `collection` contém `id`, `name` e `description`. Use o identificador de coleção confirmado pelo usuário.
-- `cards` contém objetos `{ "status": "...", "card": { ... } }`. Use `draft` ou `published` conforme o pedido e os critérios de publicação. O objeto `card` segue o tipo correspondente do contrato, com `id` no formato `<collectionId>.<slug>` e `collectionId` igual a `collection.id`. Preserve as referências entre cartas, classes e zonas. Use `classes: []` quando não houver classes.
-- Para arte, use `artAssetId` de uma imagem já cadastrada ou incluída em `assets`. Sem arte, use `null`. Para empacotar imagens, `assets` usa entradas com `id`, `contentType` e `base64` (sem prefixo `data:`). O ID corresponde ao hash do arquivo e à extensão. Nunca invente um hash, URL ou bytes. Siga o formato de `Card` para `imageUrl`; a URL pública é resolvida pelo backend.
-- O limite do corpo é 50 MB. A importação padrão recusa uma coleção com o mesmo ID. Substituir uma coleção é uma opção explícita do Editor.
+O Editor recusa um ID de coleção ocupado por padrão. A substituição é uma opção explícita do fluxo individual e segue as proteções de conteúdo em uso. Um erro invalida a coleção inteira.
+
+```json
+{
+  "formatVersion": 2,
+  "collection": {
+    "id": "vale-exemplo",
+    "name": "Vale das Lanternas",
+    "description": ""
+  },
+  "cards": [
+    {
+      "status": "draft",
+      "card": {
+        "id": "vale-exemplo.forca",
+        "collectionId": "vale-exemplo",
+        "artAssetId": null,
+        "imageUrl": null,
+        "type": "attribute",
+        "name": "Força",
+        "flavorText": null,
+        "rarity": "common",
+        "attributeKind": "basic",
+        "attributeArt": "standard",
+        "attributes": ["strength"],
+        "effects": [],
+        "priceMultiplier": 1
+      }
+    }
+  ],
+  "classes": [],
+  "assets": []
+}
+```
 
 #### Acrescentar cartas à coleção aberta
 
-Em **Importar lote**, use `formatVersion: 1`, `mode: "cards"`, `collectionId` e `cards` com 1 a 500 objetos `CardInput`. O Editor usa a coleção selecionada como destino. Envie `slug` e os campos do tipo da carta, sem `id` e `collectionId` em cada carta. A importação cria rascunhos com ID `<collectionId>.<slug>`. Para usar arte, informe um `artAssetId` já cadastrado.
+Em **Importar lote**, use `formatVersion: 1`, `mode: "cards"`, o `collectionId` da coleção selecionada e 1 a 500 objetos `CardInput` em `cards`. Cada carta usa os campos de seu tipo, mais `slug`. Omita `id`, `collectionId` e `imageUrl` de cada carta. A API cria rascunhos com ID `<collectionId>.<slug>`. A arte, se usada, já deve estar cadastrada.
 
-Exemplo para uma coleção existente `t155-seed` em que o slug `atributo-exemplo` esteja livre.
+Este lote exemplifica os nove tipos em rascunho. A coleção `vale-exemplo` precisa existir e os slugs precisam estar livres. São exemplos de autoria parcial. A Dimensão não configura uma campanha completa.
 
 ```json
 {
   "formatVersion": 1,
   "mode": "cards",
-  "collectionId": "t155-seed",
+  "collectionId": "vale-exemplo",
   "cards": [
     {
-      "slug": "atributo-exemplo",
-      "name": "Força",
+      "slug": "forca",
       "type": "attribute",
+      "name": "Força",
       "flavorText": null,
       "rarity": "common",
       "attributeKind": "basic",
+      "attributeArt": "standard",
       "attributes": ["strength"],
-      "effects": []
+      "effects": [],
+      "priceMultiplier": 1
+    },
+    {
+      "slug": "lanterna",
+      "type": "item",
+      "name": "Lanterna",
+      "flavorText": null,
+      "rarity": "common",
+      "itemCategory": "tool",
+      "tags": [],
+      "effects": [],
+      "toolKind": "lanterna",
+      "scavengeZoneTypes": ["rural"],
+      "scavengeTool": null,
+      "stockPrice": 10,
+      "stockQuantity": 1,
+      "priceMultiplier": 1,
+      "boosterCollectionId": null,
+      "recipe": null,
+      "completionItem": false
+    },
+    {
+      "slug": "faca",
+      "type": "equipment",
+      "name": "Faca de Campo",
+      "flavorText": null,
+      "rarity": "common",
+      "slot": "weapon",
+      "tags": ["Faca"],
+      "modifiers": [{ "modifier": "attack", "value": 4 }],
+      "peakRequirement": null,
+      "classRestriction": [],
+      "blocksShield": false,
+      "abilities": [],
+      "effects": [],
+      "refinement": null,
+      "enchantment": null,
+      "priceMultiplier": 1,
+      "scavengeTool": null
+    },
+    {
+      "slug": "poni",
+      "type": "mount",
+      "name": "Pônei da Serra",
+      "flavorText": null,
+      "rarity": "common",
+      "mountTypes": ["beast"],
+      "creature": "Pônei",
+      "effects": [],
+      "abilities": []
+    },
+    {
+      "slug": "vila",
+      "type": "zone",
+      "title": "Vila das Lanternas",
+      "zoneType": "urban",
+      "location": "Vila",
+      "connectionArrows": 4,
+      "arrowLayout": null,
+      "zoneActions": [
+        "startEvent",
+        "useVault",
+        "saveRespawnPoint",
+        "trainWithMentor"
+      ],
+      "questDeck": [],
+      "effects": [],
+      "market": null,
+      "blacksmith": null
+    },
+    {
+      "slug": "percurso",
+      "type": "randomEvent",
+      "title": "A Ponte Bamba",
+      "flavorText": "As cordas rangem.",
+      "noEscape": false,
+      "escapeThreshold": null,
+      "requirements": [
+        {
+          "id": "equilibrio",
+          "text": "Pague 1 de Destreza.",
+          "kind": "attributes",
+          "specific": { "dexterity": 1 },
+          "any": 0
+        }
+      ],
+      "goodOutcome": {
+        "text": "Ganhe 5 de ouro.",
+        "steps": [
+          {
+            "type": "effect",
+            "effect": {
+              "text": "Ganhe 5 de ouro.",
+              "activation": [{ "kind": "gainGold", "amount": 5 }],
+              "duration": { "kind": "immediate" },
+              "mark": null
+            }
+          }
+        ]
+      },
+      "badOutcome": { "text": "Nada acontece.", "steps": [] }
+    },
+    {
+      "slug": "lobos",
+      "type": "combatEvent",
+      "title": "Lobo na Trilha",
+      "flavorText": null,
+      "noEscape": false,
+      "escapeThreshold": null,
+      "enemies": [
+        {
+          "name": "Lobo",
+          "flavorText": null,
+          "count": 1,
+          "enemyTypes": ["beast"],
+          "creature": "Lobo",
+          "enemyCategory": "common",
+          "element": null,
+          "health": 20,
+          "modifiers": {
+            "attack": 6,
+            "defense": 2,
+            "accuracy": 1,
+            "evasion": 1,
+            "celerity": 1,
+            "piercing": 0,
+            "reflection": 0
+          },
+          "vigor": null,
+          "abilities": [],
+          "behavior": "aggressive"
+        }
+      ],
+      "goodOutcome": {
+        "text": "Ganhe 5 de ouro.",
+        "steps": [
+          {
+            "type": "effect",
+            "effect": {
+              "text": "Ganhe 5 de ouro.",
+              "activation": [{ "kind": "gainGold", "amount": 5 }],
+              "duration": { "kind": "immediate" },
+              "mark": null
+            }
+          }
+        ]
+      },
+      "badOutcome": { "text": "Nada acontece.", "steps": [] }
+    },
+    {
+      "slug": "recado",
+      "type": "zoneQuest",
+      "title": "Recado na Vila",
+      "summary": "Leve um recado à zeladora.",
+      "stages": [
+        {
+          "type": "interaction",
+          "text": "Entregue o recado.",
+          "location": { "type": "zoneTitle", "title": "Vila das Lanternas" }
+        }
+      ],
+      "rewards": [
+        {
+          "type": "effect",
+          "effect": {
+            "text": "Ganhe 5 de ouro.",
+            "activation": [{ "kind": "gainGold", "amount": 5 }],
+            "duration": { "kind": "immediate" },
+            "mark": null
+          }
+        }
+      ]
+    },
+    {
+      "slug": "vale",
+      "type": "dimension",
+      "name": "Vale das Lanternas",
+      "flavorText": null,
+      "releaseOrder": 1,
+      "arrivalZoneTitle": "Vila das Lanternas",
+      "extendedCollectionIds": [],
+      "reprintCollectionIds": [],
+      "completion": null,
+      "effects": [],
+      "rewardDecks": [],
+      "eventDecks": []
     }
   ]
 }
@@ -307,9 +524,7 @@ Exemplo para uma coleção existente `t155-seed` em que o slug `atributo-exemplo
 
 #### Importar várias coleções
 
-Em **Importar lote**, use `formatVersion: 1`, `mode: "collections"` e `collections` com 1 a 20 objetos `CollectionExport` v1 ou v2. Some todas as posições dos arrays internos `cards`, inclusive entradas inválidas e posições de coleções que serão recusadas. O total pode chegar a 500. Cada coleção é uma unidade de importação. Um erro em uma carta, classe ou imagem recusa a coleção inteira. Use export v2 para arte embutida. Uma imagem inédita entra sem apelido. Reutilizar o mesmo hash preserva o apelido cadastrado.
-
-Exemplo com uma coleção nova que contém um rascunho sem arte.
+Em **Importar lote**, use `formatVersion: 1`, `mode: "collections"` e 1 a 20 objetos `CollectionExport` v1 ou v2 em `collections`. Para incluir os nove tipos neste formato, use as mesmas cartas do lote acima e faça a conversão descrita após o exemplo.
 
 ```json
 {
@@ -319,25 +534,27 @@ Exemplo com uma coleção nova que contém um rascunho sem arte.
     {
       "formatVersion": 2,
       "collection": {
-        "id": "colecao-exemplo",
-        "name": "Coleção de exemplo",
+        "id": "vale-exemplo",
+        "name": "Vale das Lanternas",
         "description": ""
       },
       "cards": [
         {
           "status": "draft",
           "card": {
-            "id": "colecao-exemplo.atributo-exemplo",
-            "collectionId": "colecao-exemplo",
-            "name": "Força",
+            "id": "vale-exemplo.forca",
+            "collectionId": "vale-exemplo",
+            "artAssetId": null,
+            "imageUrl": null,
             "type": "attribute",
+            "name": "Força",
             "flavorText": null,
             "rarity": "common",
             "attributeKind": "basic",
+            "attributeArt": "standard",
             "attributes": ["strength"],
             "effects": [],
-            "artAssetId": null,
-            "imageUrl": null
+            "priceMultiplier": 1
           }
         }
       ],
@@ -348,14 +565,936 @@ Exemplo com uma coleção nova que contém um rascunho sem arte.
 }
 ```
 
-#### Ordem e validação dos lotes
+Para converter qualquer exemplo do lote de cartas em uma entrada de `CollectionExport.cards`, retire `slug`, preencha `id`, `collectionId`, `artAssetId` e `imageUrl`, e envolva a carta em `{ "status": "draft", "card": ... }`. Use `null` nos campos de arte sem imagem. Se trocar o ID da coleção, ajuste também as referências afetadas. O exemplo individual e o exemplo do lote de coleções são alternativas para importar a mesma coleção nova.
 
-- O corpo pode ter até 50 MiB de JSON, incluindo base64. Cada imagem pode ter até 2 MB e deve ser PNG, JPEG ou WebP.
-- O servidor processa as posições na ordem do arquivo. Uma referência precisa apontar para conteúdo existente ou aceito em uma posição anterior que satisfaça a regra da referência, inclusive o estado de publicação quando exigido.
-- IDs ocupados são recusados sem sobrescrita. Uma falha recuperável desfaz a unidade afetada e o processamento continua com o estado efetivamente gravado.
-- A prévia é informativa e não grava. Ao confirmar, o Editor envia o lote completo para revalidação. Confira o resultado efetivo por posição e use os caminhos retornados para corrigir os itens recusados. Erros no envelope ou nos limites encerram o pedido inteiro.
+#### Arte, ordem e validação
 
-Entregue o conteúdo como JSON válido, sem comentários ou marcadores de template no arquivo. Valide o tipo de cada carta, os identificadores, as referências e a estrutura do envelope usando o contrato antes de entregar.
+- Use `artAssetId` para ligar arte existente ou, em coleção v2, incluída em `assets`. Uma entrada de `assets` tem `id`, `contentType` e os bytes em `base64` sem o prefixo `data:`. O ID é o SHA-256 em hexadecimal minúsculo dos bytes, seguido de `.png`, `.jpg` ou `.webp`, conforme o tipo. Use os valores reais do arquivo. A URL pública é resolvida pelo backend. Preserve uma URL conhecida de uma exportação ou use `null`.
+- Um asset existente é reutilizado pelo hash e mantém seu apelido. Um asset novo entra sem apelido. Cada imagem pode ter até 2 MB e deve ser PNG, JPEG ou WebP. O limite dos lotes é 50 MiB de JSON, incluindo base64. No lote de coleções, some até 500 posições internas de `cards`, incluindo entradas inválidas e coleções recusadas.
+- As referências precisam respeitar tipo, coleção e estado exigidos para o campo. No lote, ordene as dependências antes dos itens que as usam. Uma coleção resolve também as referências entre seus itens internos; um erro em uma carta, classe ou imagem recusa aquela coleção inteira.
+- IDs ocupados são recusados no lote. Uma falha recuperável desfaz a unidade afetada. Itens seguintes podem usar apenas conteúdo existente ou aceito em posições anteriores. A prévia simula os aceites sem gravar. Ao confirmar, o Editor revalida o lote completo e mostra o resultado por posição. Corrija os caminhos apontados no recibo efetivo.
+- Entregue JSON válido, sem comentários nem marcadores de template. Confira os tipos da seção 7.2, as regras de autoria e a presença de todas as dependências antes de entregar.
+
+### 7.2 Referência dos campos e valores JSON
+
+Esta referência corresponde aos formatos do Editor até o contrato v1.58. A notação abaixo descreve os dados. Entregue objetos e listas em JSON. `?` indica campo que pode ser omitido, `null` é um valor explícito, `|` indica alternativas, `&` exige os campos dos dois lados e `Int` é um inteiro. `T['campo']` significa usar o tipo desse campo. Os comentários de mínimo e máximo valem para o número ou para o tamanho da lista que precedem.
+
+- As formas `Card` incluem o ID completo e a coleção. Para `CardInput`, aplique a conversão da seção 7.1. Campos da ficha que descrevem arte, tema ou contexto só entram no JSON se tiverem chave definida.
+- Prefira requisitos, resultados e habilidades executáveis em conteúdo novo. A forma somente textual existe para conteúdo legado. Para um resultado executável sem ação, use `steps: []`. Para efeitos de resultado e de missão, use o formato de `EventOutcome.steps`, sem gatilho nem custo no efeito.
+- Cada requisito executável tem ID único na carta e texto em pt-BR. Em `specific`, as chaves são atributos e os valores são quantidades positivas. `any` conta os atributos livres adicionais. O requisito de atributos pede ao menos um símbolo. `minimum` verifica o valor sem consumir recurso. Use `null` para o limiar de fuga padrão. Em combate, um limiar explícito é inteiro de 0 a 20.
+- Use `attributeArt: "standard"` somente para Básica sem arte vinculada. Básicas com arte, Sinérgicas e Aprimoradas são `exclusive`, e precisam de arte para publicação. Ajuste de preço padrão `1`. Básicas e Sinérgicas têm `effects: []`; Aprimoradas têm ao menos um efeito.
+- Em Zona, use `arrowLayout: "straight"` para setas opostas e `"corner"` para vizinhas quando houver duas. Use `null` com 1, 3 ou 4. Inclua `startEvent` em `zoneActions`. `market` e `blacksmith` devem existir quando suas ações locais estiverem presentes e ficar `null` nos demais casos. Estoque usa IDs de consumíveis, materiais ou ferramentas com `stockPrice`; Estábulo usa IDs de montarias. Encantamentos têm IDs únicos na zona. Encantamento de efeito exige pelo menos um efeito ou habilidade.
+- A missão é ligada pela zona em `questDeck`, em ordem inicial. Evite repetir o ID da missão no mapa. Use títulos de zona únicos nas referências de chegada, etapas ou conclusão. Etapa de evento aleatório exige uma carta executável da mesma coleção. Para publicar ou editar conteúdo publicado, use dependências publicadas quando a regra exigir.
+- A associação de eventos aos tipos de zona fica em `DimensionCard.eventDecks`. Use as listas da Dimensão para compor os decks por tipo e os IDs completos para suas cartas. Itens de conclusão usam `completionItem: true` e referências com quantidades em `completion.requirement`. `completion.finalBoss` tem o bloco de inimigos, sem desfechos próprios da carta de evento.
+- Habilidades canalizadas exigem `channel` e as demais usam `null`. IDs de habilidades preferidas em `combatRules` devem existir naquele inimigo. Campos legados opcionais da referência podem ser omitidos quando se deseja o padrão vigente.
+
+#### Vocabulário do JSON
+
+```ts
+type CardType =
+  | 'zone'
+  | 'attribute'
+  | 'equipment'
+  | 'item'
+  | 'randomEvent'
+  | 'combatEvent'
+  | 'zoneQuest'
+  | 'dimension'
+  | 'mount'
+
+type ReceiveSpace = 'inventory' | 'tcgFolder' | 'mountInventory' | 'mountTcgFolder'
+
+type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary'
+
+type ZoneType =
+  | 'mountainous'
+  | 'forest'
+  | 'coastal'
+  | 'lacustrine'
+  | 'swamp'
+  | 'grassland'
+  | 'desert'
+  | 'volcanic'
+  | 'fluvial'
+  | 'underground'
+  | 'urban'
+  | 'rural'
+  | 'inhabited'
+  | 'fortified'
+  | 'religious'
+  | 'industrial'
+
+type EquipmentSlot = 'head' | 'torso' | 'legs' | 'feet' | 'cape' | 'weapon' | 'shield' | 'accessory'
+
+type ItemCategory =
+  'consumable' | 'material' | 'relic' | 'tool' | 'treasure' | 'document' | 'booster' | 'special'
+
+type Element =
+  | 'earth'
+  | 'water'
+  | 'fire'
+  | 'air'
+  | 'frost'
+  | 'electric'
+  | 'organic'
+  | 'toxic'
+  | 'arcane'
+  | 'dark'
+  | 'celestial'
+  | 'draconic'
+  | 'cosmic'
+  | 'sonic'
+  | 'psychic'
+  | 'blood'
+  | 'spiritual'
+
+type EnemyType =
+  | 'beast'
+  | 'humanoid'
+  | 'undead'
+  | 'spirit'
+  | 'demon'
+  | 'celestial'
+  | 'elemental'
+  | 'construct'
+  | 'draconic'
+  | 'aberration'
+  | 'plant'
+
+type EnemyCategory = 'common' | 'elite' | 'boss'
+
+type EnemyBehavior = 'aggressive' | 'defensive' | 'support' | 'hunter'
+
+type PlayerClass =
+  | 'warrior'
+  | 'mage'
+  | 'rogue'
+  | 'cleric'
+  | 'ranger'
+  | 'druid'
+  | 'monk'
+  | 'bard'
+  | 'alchemist'
+  | 'artificer'
+  | 'warlock'
+  | 'sorcerer'
+
+type Attribute =
+  | 'strength'
+  | 'dexterity'
+  | 'endurance'
+  | 'intelligence'
+  | 'wisdom'
+  | 'charisma'
+  | 'spirit'
+  | 'sanity'
+  | 'luck'
+
+type Modifier = 'attack' | 'defense' | 'accuracy' | 'evasion' | 'celerity' | 'piercing' | 'reflection'
+
+type ZoneAction =
+  | 'move'
+  | 'recover'
+  | 'prepare'
+  | 'adjustDeck'
+  | 'negotiate'
+  | 'abandonQuest'
+  | 'artificerWorkshop'
+  | 'startEvent'
+  | 'scavenge'
+  | 'useVault'
+  | 'takeQuest'
+  | 'continueQuest'
+  | 'finishQuest'
+  | 'takeTrialQuest'
+  | 'completeDimension'
+  | 'visitBlacksmith'
+  | 'visitMarket'
+  | 'trainWithMentor'
+  | 'saveRespawnPoint'
+```
+
+#### Efeitos, requisitos e resultados
+
+```ts
+type EventPhase = 'anticipation' | 'encounter' | 'success' | 'setback'
+
+type Comparison = 'eq' | 'lt' | 'lte' | 'gt' | 'gte'
+
+type ModifierComparison = {
+  left: Array<Modifier>
+  op: Comparison
+  right: Array<Modifier> | null
+  value: number | null
+}
+
+type Trigger =
+  | { kind: 'onEnterThisZone' }
+  | { kind: 'onEnterZoneTitle'; zoneTitle: string }
+  | {
+      kind: 'onEnterZoneFilter'
+      zoneTypes: Array<ZoneType>
+      excludeZoneTypes: Array<ZoneType>
+      locations: Array<string>
+      excludeLocations: Array<string>
+    }
+  | { kind: 'onZoneActionUsed'; action: ZoneAction; times: number; consecutive: boolean }
+  | { kind: 'onZoneActionSkipped'; action: ZoneAction; zones: number }
+  | { kind: 'whileZoneActionCountBelow'; action: ZoneAction; max: number }
+  | { kind: 'onQuestCompleted' }
+  | { kind: 'onZoneQuestsCompleted' }
+  | { kind: 'onQuestCountReached'; count: number; perZone: boolean }
+  | { kind: 'onQuestAbandoned' }
+  | { kind: 'onEventPhase'; phases: Array<EventPhase>; exclude: boolean }
+  | { kind: 'onEnemyDefeated'; count: number; distinct: boolean }
+  | { kind: 'onCombatFleeAttempt' }
+  | {
+      kind: 'onAbilityUsed'
+      slots: Array<EquipmentSlot>
+      excludeSlots: Array<EquipmentSlot>
+      tags: Array<string>
+      cardId: string | null
+    }
+  | {
+      kind: 'onResourceEffectActivated'
+      source: 'any' | 'inventory' | 'equipment'
+      count: number
+      distinct: boolean
+    }
+  | { kind: 'whileResourceActivationCountBelow'; max: number; distinct: boolean }
+  | { kind: 'whileInventoryResourceCount'; count: number; op: Comparison; distinct: boolean }
+  | {
+      kind: 'whileEffectUseCount'
+      source: 'any' | 'inventory' | 'equipment'
+      slots: Array<EquipmentSlot>
+      excludeSlots: Array<EquipmentSlot>
+      itemCategories: Array<ItemCategory>
+      count: number
+      op: Comparison
+      distinct: boolean
+    }
+  | { kind: 'whileClassIs'; classes: Array<PlayerClass>; mode: 'anyOf' | 'allOf' }
+  | { kind: 'whileSpecializationOf'; classes: Array<PlayerClass> }
+  | { kind: 'whilePrimaryClassCount'; min: number; max: number | null }
+  | { kind: 'whileSpecializationCount'; min: number; max: number | null }
+  | { kind: 'whileHighestModifier'; modifiers: Array<Modifier> }
+  | { kind: 'whileLowestModifier'; modifiers: Array<Modifier> }
+  | {
+      kind: 'whileModifierComparison'
+      left: Array<Modifier>
+      op: Comparison
+      right: Array<Modifier> | null
+      value: number | null
+    }
+  | {
+      kind: 'whileHandAttributeCount'
+      attributes: Array<Attribute>
+      mode: 'each' | 'any'
+      count: number
+      op: Comparison
+    }
+  | { kind: 'whileHandDistinctAttributes'; count: number; op: Comparison }
+  | { kind: 'whileHandCount'; count: number; op: Comparison }
+  | { kind: 'whileAttributeDiscardCount'; count: number; op: Comparison }
+  | { kind: 'whileAttributeDeckCount'; count: number; op: Comparison }
+  | { kind: 'whileHealth'; value: number; op: Comparison }
+  | { kind: 'whileGold'; value: number; op: Comparison }
+  | { kind: 'whileVigorRatio'; percent: number; op: Comparison }
+  | { kind: 'onVigorReached'; value: number }
+  | { kind: 'whilePeak'; value: number; op: Comparison }
+  | { kind: 'onVigorSpent'; amount: number }
+  | { kind: 'onPeakLost' }
+  | { kind: 'onElementAbilityUsed'; element: Element }
+  | { kind: 'onElementalAdvantageHit' }
+  | { kind: 'onElementDamageTaken'; element: Element | null }
+  | { kind: 'whileUsedAbilitiesSameElement' }
+  | { kind: 'onEngageEnemyElement'; element: Element }
+  | { kind: 'onEngageEnemyType'; enemyTypes: Array<EnemyType> }
+  | { kind: 'onEnemyCategoryDefeated'; category: EnemyCategory }
+  | { kind: 'whileEnemyCount'; count: number; op: Comparison }
+  | { kind: 'onAttackedByEnemyBehavior'; behavior: EnemyBehavior }
+
+type HandRequirement = {
+  requirements: Array<{ attribute: Attribute | 'any'; count: number }>
+  excludeAttributes: Array<Attribute>
+  constraint: 'none' | 'distinct' | 'same'
+  random: boolean
+}
+
+type Quantity =
+  | number
+  | {
+      base:
+        | 'equipmentInUseCount'
+        | 'equipmentInInventoryCount'
+        | 'resourcesInInventoryCount'
+        | 'relicsAndDocumentsInInventoryCount'
+        | 'attributeDiscardCount'
+        | 'halfHealth'
+        | 'halfGold'
+        | 'halfVigor'
+        | 'allVigor'
+        | 'highestModifier'
+        | 'lowestModifier'
+        | 'perEnemy'
+      multiplier: number
+      minimum: number
+    }
+
+type EquipmentSelection = {
+  slots: Array<EquipmentSlot>
+  excludeSlots: Array<EquipmentSlot>
+  count: number
+  random: boolean
+}
+
+type ResourceOffer = {
+  requirements: Array<{ resource: string; count: number }>
+  constraint: 'none' | 'distinct' | 'same'
+  exclude: Array<string>
+}
+
+type Cost =
+  | { kind: 'consumeSelf' }
+  | {
+      kind: 'discardFromHand'
+      requirements: Array<{ attribute: Attribute | 'any'; count: number }>
+      excludeAttributes: Array<Attribute>
+      constraint: 'none' | 'distinct' | 'same'
+      random: boolean
+    }
+  | { kind: 'discardHandDownTo'; leave: number; minimum: number }
+  | { kind: 'discardWholeHand'; minimum: number }
+  | { kind: 'donateLife'; amount: Quantity }
+  | { kind: 'payGold'; amount: Quantity }
+  | {
+      kind: 'abandonEquipment'
+      slots: Array<EquipmentSlot>
+      excludeSlots: Array<EquipmentSlot>
+      count: number
+      random: boolean
+    }
+  | {
+      kind: 'offerResources'
+      requirements: Array<{ resource: string; count: number }>
+      constraint: 'none' | 'distinct' | 'same'
+      exclude: Array<string>
+    }
+  | {
+      kind: 'manipulateAttributeCards'
+      mode: 'millTop' | 'millBottom' | 'reshuffleDiscard' | 'reshuffleHand' | 'handToTop' | 'handToBottom'
+      count: number
+      minimum: number | null
+    }
+  | { kind: 'spendVigor'; amount: Quantity }
+  | { kind: 'reducePeak'; amount: number | null; percent: number | null }
+
+type Activation =
+  | { kind: 'gainGold'; amount: number }
+  | { kind: 'loseGold'; amount: number }
+  | { kind: 'heal'; amount: number }
+  | { kind: 'loseLife'; amount: number | 'halfHealth' }
+  | { kind: 'gainPeak'; amount: number }
+  | { kind: 'restoreVigor'; amount: number }
+  | { kind: 'modifierFlat'; changes: Array<{ modifier: Modifier; amount: number }> }
+  | { kind: 'modifierPercent'; changes: Array<{ modifier: Modifier; percent: number }> }
+  | { kind: 'zeroModifiers'; modifiers: Array<Modifier> }
+  | { kind: 'attributeValueMultiplier'; attribute: Attribute; factor: number }
+  | { kind: 'effectDamage'; amount: number }
+  | { kind: 'enemyModifierFlat'; changes: Array<{ modifier: Modifier; amount: number }> }
+  | { kind: 'gainBaseHealth'; amount: number }
+  | { kind: 'drawCards'; count: number }
+  | {
+      kind: 'discardHandCards'
+      requirements: Array<{ attribute: Attribute | 'any'; count: number }>
+      excludeAttributes: Array<Attribute>
+      constraint: 'none' | 'distinct' | 'same'
+      random: boolean
+    }
+  | { kind: 'returnDiscardToDeckTop'; count: number }
+  | { kind: 'millDeck'; count: number; from: 'top' | 'bottom' }
+  | {
+      kind: 'searchAttribute'
+      attribute: Attribute
+      count: number
+      source: 'deck' | 'discardPile'
+      shuffle: boolean
+    }
+  | { kind: 'handToDeckTop'; count: number }
+  | {
+      kind: 'nullifyEffects'
+      target: 'equipment' | 'item' | 'attributeCard'
+      slots: Array<EquipmentSlot>
+      itemCategories: Array<ItemCategory>
+    }
+  | { kind: 'nullifyAbilities'; slots: Array<EquipmentSlot>; tags: Array<string> }
+  | { kind: 'keepPeakOnKnockout' }
+  | { kind: 'actionPointsOverride'; value: number }
+  | { kind: 'actionPointsBonus'; amount: number }
+  | { kind: 'moveDistanceBonus'; zones: number }
+  | { kind: 'recoverHealPercentOverride'; percent: number }
+  | { kind: 'skipEventBackfire' }
+  | { kind: 'handLimit'; max: number }
+  | { kind: 'fleeTargetOverride'; value: number }
+  | { kind: 'fleeTargetModifier'; amount: number | 'minusHandCount' }
+  | { kind: 'marketShowcaseModifier'; mode: 'add' | 'set'; value: number }
+  | { kind: 'diceChooseResult' }
+  | { kind: 'diceResultModifier'; amount: number | 'minusHandCount' }
+  | { kind: 'breakEquipment'; slots: Array<EquipmentSlot> }
+  | {
+      kind: 'abandonOwnEquipment'
+      slots: Array<EquipmentSlot>
+      excludeSlots: Array<EquipmentSlot>
+      count: number
+      random: boolean
+    }
+  | { kind: 'repairEquipment'; target: 'self' | 'allyInZone' }
+  | {
+      kind: 'offerResourcesAsEffect'
+      requirements: Array<{ resource: string; count: number }>
+      constraint: 'none' | 'distinct' | 'same'
+      exclude: Array<string>
+    }
+  | { kind: 'changeNextAbilityElement'; element: Element }
+  | { kind: 'grantElementToAbility'; element: Element }
+  | { kind: 'removeEnemyElement' }
+  | { kind: 'ignoreElementalDisadvantage' }
+  | { kind: 'elementalAdvantageOverride'; percent: number }
+  | { kind: 'invertElementalRelations' }
+  | { kind: 'elementResistance'; element: Element }
+  | { kind: 'elementImmunity'; element: Element }
+  | { kind: 'elementVulnerability'; element: Element }
+  | { kind: 'elementVigorCostModifier'; element: Element; percent: number }
+  | { kind: 'defeatEnemy' }
+  | { kind: 'extraAttack'; count: number }
+  | { kind: 'skipEnemyTurn'; count: number }
+  | { kind: 'swapCombatOrder' }
+  | { kind: 'reviveAlly'; healthPercent: number }
+  | { kind: 'teleportToRespawn' }
+  | { kind: 'moveToZoneOfType'; zoneType: ZoneType | 'sameAsCurrent' }
+  | { kind: 'removeDebuffs'; target: 'self' | 'allyInZone' | 'enemy' }
+  | { kind: 'removeBuffs'; target: 'self' | 'allyInZone' | 'enemy' }
+  | { kind: 'loseMount' }
+
+type Duration =
+  | { kind: 'immediate' }
+  | { kind: 'whileSourceActive' }
+  | { kind: 'infinite' }
+  | { kind: 'untilThisCardDiscarded' }
+  | { kind: 'untilCardDiscarded'; cardId: string }
+  | { kind: 'untilHandCount'; count: number; op: Comparison }
+  | { kind: 'untilResourcesInLimbo'; count: number }
+  | { kind: 'untilEndOfTurn' }
+  | { kind: 'untilStartOfNextTurn' }
+  | { kind: 'forOwnTurns'; turns: number }
+  | { kind: 'untilEndOfNextPlayerTurn' }
+  | { kind: 'untilEndOfRound' }
+  | { kind: 'forRounds'; rounds: number }
+  | { kind: 'untilStartOfNextRound' }
+  | { kind: 'whileInThisZone' }
+  | { kind: 'untilLeaveZone' }
+  | { kind: 'untilEnterZoneType'; zoneTypes: Array<ZoneType> }
+  | { kind: 'forZonesPassed'; count: number }
+  | { kind: 'untilEventEnd' }
+  | { kind: 'forEvents'; count: number }
+  | { kind: 'untilEventSuccess' }
+  | { kind: 'untilEventFailure' }
+  | { kind: 'untilNextCombatEnd' }
+  | { kind: 'forCombats'; count: number }
+  | { kind: 'untilCombatWon' }
+  | { kind: 'untilEventPhaseEnd'; phase: EventPhase }
+  | { kind: 'duringEventPhases'; phases: Array<EventPhase> }
+  | { kind: 'untilZoneActionUsed'; action: ZoneAction; count: number }
+  | { kind: 'forZoneActions'; count: number }
+  | { kind: 'untilOwnCombatTurnEnd' }
+  | { kind: 'forOwnCombatTurns'; turns: number }
+  | { kind: 'forCombatCycles'; cycles: number }
+  | { kind: 'untilDamageTaken' }
+  | { kind: 'untilAttackMade' }
+  | { kind: 'untilAttackMissed' }
+  | { kind: 'untilAbilityUsed'; element: Element | null }
+  | { kind: 'forAbilitiesUsed'; count: number }
+  | { kind: 'whileAbilityActive'; cardId: string }
+  | { kind: 'untilOtherResourceEffectActivated' }
+  | { kind: 'untilAnyEffectNullified' }
+  | { kind: 'whileEffectActive'; cardId: string; effectIndex: number }
+  | { kind: 'whileAttributeInHand'; attribute: Attribute; count: number }
+  | { kind: 'untilAttributeDiscarded'; attribute: Attribute }
+  | { kind: 'untilAttributeInDiscard'; attribute: Attribute; count: number }
+  | { kind: 'untilKnockout' }
+  | { kind: 'whileHealthThreshold'; value: number; op: Comparison }
+  | { kind: 'untilHandEmpty' }
+  | { kind: 'untilGoldSpent'; amount: number }
+  | { kind: 'whileResourceInInventory'; cardId: string }
+  | { kind: 'untilInventoryFull' }
+  | { kind: 'untilResourceOffered' }
+  | { kind: 'whileHighestModifierIs'; modifiers: Array<Modifier> }
+  | { kind: 'untilVigorBelow'; value: number }
+  | {
+      kind: 'whileModifierComparison'
+      left: Array<Modifier>
+      op: Comparison
+      right: Array<Modifier> | null
+      value: number | null
+    }
+  | { kind: 'whileHasClass'; classes: Array<PlayerClass> }
+  | { kind: 'untilSpecializationGained' }
+  | { kind: 'whileSinglePrimaryClass' }
+  | { kind: 'untilPartyEnd' }
+  | { kind: 'untilLeaveDimension' }
+
+type Effect = {
+  text: string
+  trigger: Trigger | null
+  cost: Array<Cost>
+  activation: Array<Activation>
+  duration: Duration
+  mark: 'buff' | 'debuff' | null
+}
+
+type ZoneEffect = {
+  text: string
+  trigger: Trigger | null
+  cost: Array<Cost>
+  activation: Array<Activation | { kind: 'forbidTrade' }>
+  duration: Duration
+  polarity: 'positive' | 'negative'
+}
+
+type EventOutcome = {
+  text: string
+  steps: Array<
+    | {
+        type: 'effect'
+        effect: {
+          text: string
+          activation: Array<Activation>
+          duration: Duration
+          mark: 'buff' | 'debuff' | null
+        }
+      }
+    | { type: 'drawRewards'; count: Int /* mín 1 */ }
+    | { type: 'searchReward'; cardId: string }
+    | { cardId: string; copies: Int /* mín 1 */; type: 'grantReward' }
+  >
+}
+
+type RandomEventRules = {
+  requirements: Array<
+    { id: string; text: string } & (
+      | { specific: Partial<Record<Attribute, Int /* mín 1 */>>; any: Int /* mín 0 */; kind: 'attributes' }
+      | { kind: 'minimum'; stat: 'peak' | 'vigor' | Modifier; value: number }
+      | {
+          kind: 'discardFromHand'
+          requirements: Array<{ attribute: Attribute | 'any'; count: number }>
+          excludeAttributes: Array<Attribute>
+          constraint: 'none' | 'distinct' | 'same'
+          random: boolean
+        }
+      | { kind: 'discardHandDownTo'; leave: number; minimum: number }
+      | { kind: 'discardWholeHand'; minimum: number }
+      | { kind: 'donateLife'; amount: Quantity }
+      | { kind: 'payGold'; amount: Quantity }
+      | {
+          kind: 'abandonEquipment'
+          slots: Array<EquipmentSlot>
+          excludeSlots: Array<EquipmentSlot>
+          count: number
+          random: boolean
+        }
+      | {
+          kind: 'offerResources'
+          requirements: Array<{ resource: string; count: number }>
+          constraint: 'none' | 'distinct' | 'same'
+          exclude: Array<string>
+        }
+      | {
+          kind: 'manipulateAttributeCards'
+          mode: 'millTop' | 'millBottom' | 'reshuffleDiscard' | 'reshuffleHand' | 'handToTop' | 'handToBottom'
+          count: number
+          minimum: number | null
+        }
+      | { kind: 'spendVigor'; amount: Quantity }
+    )
+  > /* mín 1 */
+  goodOutcome: EventOutcome
+  badOutcome: EventOutcome
+  escapeThreshold: number | null
+}
+```
+
+#### Cartas, classes e coleção
+
+```ts
+type RuleText = { text: string }
+
+type ExecutableAbility = {
+  name: string
+  text: string
+  id: string /* mínimo 1 caracteres */
+  form: 'targeted' | 'projectile' | 'area' | 'continuous' | 'channeled' | 'passive'
+  element: Element | null
+  cost: Array<Cost>
+  power: Int /* mín 0 */ | null
+  effects: Array<Effect>
+  cooldown: Int /* mín 0 */
+  timing: 'combat' | 'outsideCombat' | 'both'
+  classRestriction: Array<PlayerClass>
+  usesPerTurn: Int
+  target: 'self' | 'opponent' | 'ally' | 'allOpponents'
+  duration: Duration | null
+  channel: { chargesRequired: Int; releaseForm: 'targeted' | 'projectile' | 'area' } | null
+}
+
+type Ability = ExecutableAbility | { name: string; text: string }
+
+type EnemyAbilityPriority =
+  'selfBuff' | 'continuous' | 'selfBuffOrContinuous' | 'supportWoundedAlly' | 'highestPower'
+
+type EnemyAbilityPriorities = Array<EnemyAbilityPriority> /* mín 1 */
+
+type MaterialRequirement = { cardId: string /* mínimo 1 caracteres */; quantity: Int /* mín 1 */ }
+
+type BlacksmithEnchantment =
+  | {
+      id: string /* mínimo 1 caracteres */
+      name: string
+      kind: 'element'
+      element: Element
+      bonusPercent: Int /* mín 1, máx 100 */
+      materials: Array<MaterialRequirement>
+    }
+  | {
+      id: string /* mínimo 1 caracteres */
+      name: string
+      kind: 'effect'
+      effects: Array<Effect>
+      abilities: Array<Ability>
+      materials: Array<MaterialRequirement>
+    }
+
+type ModifierValues = {
+  attack: Int /* mín 0 */
+  defense: Int /* mín 0 */
+  accuracy: Int /* mín 0 */
+  evasion: Int /* mín 0 */
+  celerity: Int /* mín 0 */
+  piercing: Int /* mín 0 */
+  reflection: Int /* mín 0 */
+}
+
+type ZoneCard = {
+  type: 'zone'
+  id: string
+  collectionId: string
+  artAssetId?: string | null
+  imageUrl?: string | null
+  title: string
+  zoneType: ZoneType
+  location: string
+  connectionArrows: Int /* mín 1, máx 4 */
+  arrowLayout: 'straight' | 'corner' | null
+  zoneActions: Array<ZoneAction>
+  questDeck?: Array<string>
+  effects: Array<ZoneEffect>
+  market?: { stock: Array<string>; singles: boolean; mounts?: Array<string> } | null
+  blacksmith?: { enchantments: Array<BlacksmithEnchantment> } | null
+}
+
+type AttributeCard = {
+  type: 'attribute'
+  id: string
+  collectionId: string
+  artAssetId?: string | null
+  imageUrl?: string | null
+  name: string
+  flavorText: string | null
+  rarity: Rarity
+  attributeKind: 'basic' | 'synergy' | 'enhanced'
+  attributeArt?: 'standard' | 'exclusive'
+  attributes: Array<Attribute> /* mín 1 */
+  effects: Array<Effect>
+  priceMultiplier?: number /* mín 0.8, máx 1.5 */
+}
+
+type EquipmentCard = {
+  type: 'equipment'
+  id: string
+  collectionId: string
+  artAssetId?: string | null
+  imageUrl?: string | null
+  name: string
+  flavorText: string | null
+  rarity: Rarity
+  slot: EquipmentSlot
+  tags: Array<string>
+  modifiers: Array<{ modifier: Modifier; value: number }>
+  peakRequirement: number | null
+  classRestriction: Array<PlayerClass>
+  blocksShield: boolean
+  abilities: Array<Ability>
+  effects: Array<Effect>
+  refinement: { maxLevel: Int /* mín 1, máx 10 */; materials: Array<MaterialRequirement> } | null
+  enchantment: {
+    slots: Array<{ kind: 'element' | 'effect'; minRefinement: Int /* mín 0, máx 10 */ }> /* mín 1 */
+  } | null
+  priceMultiplier: number /* mín 0.8, máx 1.5 */
+  scavengeTool: string | null
+}
+
+type ItemCard = {
+  type: 'item'
+  id: string
+  collectionId: string
+  artAssetId?: string | null
+  imageUrl?: string | null
+  name: string
+  flavorText: string | null
+  rarity: Rarity
+  completionItem?: boolean
+  itemCategory: ItemCategory
+  tags: Array<string>
+  effects: Array<Effect>
+  toolKind: string | null
+  scavengeZoneTypes: Array<ZoneType>
+  scavengeTool: string | null
+  priceMultiplier?: number /* mín 0.8, máx 1.5 */
+  stockPrice?: Int /* mín 1 */ | null
+  stockQuantity?: Int /* mín 1 */
+  boosterCollectionId?: string | null
+  recipe?: {
+    equipmentId: string /* mínimo 1 caracteres */
+    materials: Array<MaterialRequirement>
+    gold: Int /* mín 0 */
+    consumed: boolean
+  } | null
+}
+
+type ExecutableRandomEventCard = {
+  type: 'randomEvent'
+  id: string
+  collectionId: string
+  artAssetId?: string | null
+  imageUrl?: string | null
+  title: string
+  flavorText: string | null
+  noEscape: boolean
+} & RandomEventRules
+
+type RandomEventCard =
+  | ExecutableRandomEventCard
+  | {
+      type: 'randomEvent'
+      id: string
+      collectionId: string
+      artAssetId?: string | null
+      imageUrl?: string | null
+      title: string
+      flavorText: string | null
+      requirements: Array<RuleText> /* mín 1 */
+      goodOutcome: RuleText
+      badOutcome: RuleText
+      noEscape: boolean
+      escapeThreshold?: never
+    }
+
+type Enemy = {
+  name: string
+  flavorText: string | null
+  count: Int /* mín 1 */
+  enemyTypes: Array<EnemyType> /* mín 1 */
+  creature: string
+  enemyCategory: EnemyCategory
+  element: Element | null
+  health: Int /* mín 1 */
+  modifiers: ModifierValues
+  vigor: number | null
+  abilities: Array<Ability>
+  behavior: EnemyBehavior
+  combatRules?: {
+    abilityUsesPerTurn?: Int
+    abilityPriority?: EnemyAbilityPriorities
+    preferredAbilityIds?: Array<string>
+  }
+}
+
+type CombatEventCard = {
+  type: 'combatEvent'
+  id: string
+  collectionId: string
+  artAssetId?: string | null
+  imageUrl?: string | null
+  title: string
+  flavorText: string | null
+  enemies: Array<Enemy> /* mín 1 */
+  goodOutcome: EventOutcome | { text: string }
+  badOutcome: EventOutcome | { text: string }
+  escapeThreshold?: Int /* mín 0, máx 20 */ | null
+  noEscape: boolean
+}
+
+type FinalBoss = {
+  enemies: Array<Enemy> /* mín 1 */
+  escapeThreshold?: Int /* mín 0, máx 20 */ | null
+  title: string
+  flavorText: string | null
+  noEscape: boolean
+}
+
+type DimensionCompletion = {
+  zoneTitle: string
+  requirement: Array<{ cardId: string; count: Int /* mín 1 */ }> /* mín 1 */
+  grandPrize: { cards: Array<{ cardId: string; copies: Int /* mín 1 */ }>; gold: Int /* mín 0 */ }
+  finalBoss: FinalBoss | null
+}
+
+type DimensionCard = {
+  type: 'dimension'
+  id: string
+  collectionId: string
+  artAssetId?: string | null
+  imageUrl?: string | null
+  name: string
+  flavorText: string | null
+  releaseOrder: Int /* mín 1 */
+  extendedCollectionIds?: Array<string>
+  reprintCollectionIds?: Array<string>
+  completion?: DimensionCompletion | null
+  arrivalZoneTitle: string | null
+  effects: Array<ZoneEffect>
+  rewardDecks: Array<{
+    zoneType: ZoneType
+    cards: Array<{ cardId: string; copies: Int /* mín 1 */ }> /* mín 1 */
+  }>
+  eventDecks?: Array<{
+    zoneType: ZoneType
+    cards: Array<{ cardId: string; copies: Int /* mín 1 */ }> /* mín 1 */
+  }>
+}
+
+type ZoneQuestCard = {
+  type: 'zoneQuest'
+  id: string
+  collectionId: string
+  artAssetId?: string | null
+  imageUrl?: string | null
+  title: string
+  summary: string
+  stages: Array<
+    | {
+        location:
+          | { type: 'zoneType'; zoneType: ZoneType }
+          | { type: 'zoneTitle'; title: string /* mínimo 1 caracteres */ }
+        text: string
+        type: 'interaction'
+      }
+    | {
+        location:
+          | { type: 'zoneType'; zoneType: ZoneType }
+          | { type: 'zoneTitle'; title: string /* mínimo 1 caracteres */ }
+        text: string
+        type: 'objectives'
+        randomEventSuccesses: Int /* mín 0 */
+        combatVictories: Int /* mín 0 */
+      }
+    | {
+        location:
+          | { type: 'zoneType'; zoneType: ZoneType }
+          | { type: 'zoneTitle'; title: string /* mínimo 1 caracteres */ }
+        text: string
+        type: 'randomEvent'
+        eventCardId: string
+      }
+    | {
+        location:
+          | { type: 'zoneType'; zoneType: ZoneType }
+          | { type: 'zoneTitle'; title: string /* mínimo 1 caracteres */ }
+        text: string
+        type: 'combatEvent'
+        combat: {
+          enemies: Array<Enemy> /* mín 1 */
+          goodOutcome: EventOutcome | { text: string }
+          badOutcome: EventOutcome | { text: string }
+          noEscape: boolean
+          escapeThreshold?: Int /* mín 0, máx 20 */ | null
+        }
+      }
+  > /* mín 1 */
+  rewards: Array<
+    | {
+        type: 'effect'
+        effect: {
+          text: string
+          activation: Array<Activation>
+          duration: Duration
+          mark: 'buff' | 'debuff' | null
+        }
+      }
+    | { type: 'drawRewards'; count: Int /* mín 1 */ }
+    | { type: 'searchReward'; cardId: string }
+    | { cardId: string; copies: Int /* mín 1 */; type: 'grantReward' }
+  >
+}
+
+type MountCard = {
+  type: 'mount'
+  id: string
+  collectionId: string
+  artAssetId?: string | null
+  imageUrl?: string | null
+  name: string
+  flavorText: string | null
+  rarity: Rarity
+  mountTypes: Array<EnemyType> /* mín 1 */
+  creature: string
+  effects: Array<Effect>
+  abilities: Array<Ability>
+}
+
+type Card =
+  | ZoneCard
+  | AttributeCard
+  | EquipmentCard
+  | ItemCard
+  | RandomEventCard
+  | CombatEventCard
+  | DimensionCard
+  | ZoneQuestCard
+  | MountCard
+
+type ClassDefinition = {
+  specializations?: Array<{
+    id: string
+    name: string
+    additionalAttributes: Array<Attribute> /* máx 2 */
+    reinforcedAttributes: Array<Attribute>
+    effects: Array<Effect>
+  }>
+  playerClass: PlayerClass
+  collectionId: string
+  name: string
+  essentialAttributes: Array<Attribute> /* mín 1, máx 2 */
+  baseModifiers: ModifierValues
+  starterDeck: Array<{ cardId: string; copies: Int /* mín 1 */ }>
+}
+
+type ContentStatus = 'draft' | 'published'
+
+type EditorCard = { status: ContentStatus; card: Card }
+
+type EditorClass = { status: ContentStatus; classDefinition: ClassDefinition }
+
+type AssetFile = { id: string; contentType: 'image/png' | 'image/jpeg' | 'image/webp'; base64: string }
+
+type CollectionExport = {
+  formatVersion: 1 | 2
+  collection: { id: string; name: string; description: string }
+  cards: Array<EditorCard>
+  classes?: Array<EditorClass>
+  assets?: Array<AssetFile>
+}
+```
+
 
 ### Exemplo de ficha Markdown
 

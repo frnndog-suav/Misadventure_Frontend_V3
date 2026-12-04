@@ -266,3 +266,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 227 | T-180 | [Editor e contrato das cartas de atributo](227-t-180-editor-cartas-atributo.md) | concluída com MSW |
 | 228 | T-181 | [Disponibilidade e aquisição na build](228-t-181-disponibilidade-aquisicao-build.md) | concluída com MSW |
 | 229 | T-182 | [Validação da FEAT-38 com API real](229-t-182-validacao-feat-38.md) | concluída |
+| 230 | T-183 a T-188 | [Planejamento da revisão dos formulários e do guia de cartas](230-planejamento-formularios-guia-cartas.md) | aprovado |
+| 231 | T-183 | [Guia autossuficiente de geração de cartas](231-t-183-guia-autossuficiente.md) | concluída |
