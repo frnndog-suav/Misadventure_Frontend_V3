@@ -370,7 +370,33 @@ export const costSchema = z.discriminatedUnion('kind', [
 ])
 export type Cost = z.infer<typeof costSchema>
 
+export const paymentCostKindSchema = z.enum([
+  ...costSchema.options.map((cost) => cost.shape.kind.value),
+  'attributes',
+  'actionPoints',
+])
+
 export const activationSchema = z.discriminatedUnion('kind', [
+  z
+    .object({
+      kind: z.literal('restrictPayment'),
+      costKinds: z
+        .array(paymentCostKindSchema)
+        .refine(
+          (values) => new Set(values).size === values.length,
+          'Valor repetido.',
+        ),
+      attributes: z
+        .array(attributeSchema)
+        .refine(
+          (values) => new Set(values).size === values.length,
+          'Valor repetido.',
+        ),
+    })
+    .refine(
+      ({ costKinds, attributes }) => costKinds.length + attributes.length > 0,
+      'Informe pelo menos um filtro.',
+    ),
   z.object({
     kind: z.literal('gainGold'),
     amount: z.number(),
@@ -878,7 +904,20 @@ export const activatableEffectSchema = z.object({
   /** FEAT-18: `mount` = efeito da carta de montaria. */
   source: z.enum(['inventory', 'equipment', 'mount']),
   handPayment: z
-    .object({ count: z.number().int().min(1), text: z.string() })
+    .object({
+      count: z.number().int().min(1),
+      text: z.string(),
+      choices: z
+        .array(
+          z.object({
+            costIndex: z.number().int().min(0),
+            count: z.number().int().min(1),
+            text: z.string(),
+            eligibleCardIds: z.array(z.string()),
+          }),
+        )
+        .optional(),
+    })
     .nullable(),
 })
 export type ActivatableEffect = z.infer<typeof activatableEffectSchema>

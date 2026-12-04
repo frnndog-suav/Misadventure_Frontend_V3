@@ -273,3 +273,21 @@ describe('REQ-54: estado autoritativo e motivos da ativação', () => {
     expect(actionNotAllowedDetailsSchema.parse({ reason })).toEqual({ reason })
   })
 })
+
+describe('REQ-195: validação de listas na autoria', () => {
+  it.each([
+    [['payGold', 'payGold'], [], ['costKinds']],
+    [[], ['sanity', 'sanity'], ['attributes']],
+    [[], [], []],
+  ])(
+    'aponta a lista inválida em restrictPayment',
+    (costKinds, attributes, path) => {
+      const result = activationSchema.safeParse({
+        kind: 'restrictPayment',
+        costKinds,
+        attributes,
+      })
+      expect(result.error?.issues.map((issue) => issue.path)).toEqual([path])
+    },
+  )
+})

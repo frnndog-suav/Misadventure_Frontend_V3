@@ -340,6 +340,7 @@ function EffectFields({
   errors,
   listPath = 'effects',
   disabled = false,
+  paymentSource,
 }: {
   items: EffectForm[]
   onChange: (effects: EffectForm[]) => void
@@ -347,6 +348,7 @@ function EffectFields({
   errors: Errors
   listPath?: string
   disabled?: boolean
+  paymentSource?: 'zone' | 'activated'
 }) {
   const schema = polarized ? zoneEffectSchema : effectSchema
   const { trigger, cost, duration, mark, polarity } = emptyEffect()
@@ -387,8 +389,15 @@ function EffectFields({
                 .success,
           ))
       }
-      fields={(effect, set, path, step) =>
-        step === 1 ? (
+      fields={(effect, set, path, step) => {
+        const cost = parseEffectPart(effect.cost)
+        const noTrigger = parseEffectPart(effect.trigger) === null
+        const zoneDuration =
+          noTrigger &&
+          Array.isArray(cost) &&
+          ((paymentSource === 'zone' && cost.length === 0) ||
+            (paymentSource === 'activated' && cost.length > 0))
+        return step === 1 ? (
           <TextField
             label="Texto"
             multiline
@@ -406,6 +415,8 @@ function EffectFields({
                 label={effectPartLabels[part]}
                 part={part}
                 value={parseEffectPart(effect[part])}
+                allowPaymentRestriction={paymentSource !== undefined}
+                zoneDuration={zoneDuration}
                 onChange={(value) =>
                   set({ ...effect, [part]: JSON.stringify(value) })
                 }
@@ -438,7 +449,7 @@ function EffectFields({
             )}
           </>
         )
-      }
+      }}
     />
   )
 }
@@ -1043,6 +1054,7 @@ function ZoneFields({
         onChange={(effects) => set({ ...values, effects })}
         errors={errors}
         polarized
+        paymentSource="zone"
       />
     </>
   )
@@ -1373,6 +1385,7 @@ function EquipmentFields({
         items={values.effects}
         onChange={(effects) => set({ ...values, effects })}
         errors={errors}
+        paymentSource="activated"
       />
       <CheckboxField
         label="Refino"
@@ -1525,6 +1538,7 @@ function ItemFields({
         items={values.effects}
         onChange={(effects) => set({ ...values, effects })}
         errors={errors}
+        paymentSource="activated"
       />
       <TextField
         label="Tipo de ferramenta"
@@ -2350,6 +2364,7 @@ function MountFields({
         items={values.effects}
         onChange={(effects) => set({ ...values, effects })}
         errors={errors}
+        paymentSource="activated"
       />
       <AbilityFields
         items={values.abilities}

@@ -45,3 +45,62 @@ Os 16 saves do devlog 170 foram abertos no Chromium. Nos 13 com uma restrição 
 Os GETs ao redor das recusas iniciais foram idênticos, incluindo `savedAt`. A comprovação do RNG e do ledger internos vem da inspeção do backend no devlog 170. As ações aceitas avançaram os saves descartáveis correspondentes.
 
 Arquivo desta etapa: este devlog. A T-194 segue aberta e o aditivo permanece em `implementado (BE)`. A próxima etapa no frontend é consumir `restrictPayment` na sessão e apresentar `handPayment.choices` por custo. Para revalidar, usar saves restaurados e verificar como caso de borda que uma única cópia elegível para os dois custos continua sem oferecer ativação.
+
+## Correções no frontend
+
+- **Data** 2026-12-04
+- **Horas da sessão** `null`
+- **Referências** T-194, REQ-195 e CONTRATO v1.62, complemento FEAT-11 / FEAT-37.
+
+`src/api/effects.ts` passou a aceitar `restrictPayment` no schema compartilhado de ativações e a preservar as escolhas de mão recebidas. Em `src/features/party/EffectsPanel.tsx`, Preparar exibe uma instrução e as candidatas da API para cada custo. Cada cópia só pode ser selecionada em um custo. O envio segue a ordem de `costIndex` e preserva IDs repetidos quando representam cópias distintas. Respostas antigas sem `choices` continuam usando a seleção agregada.
+
+Os testes de regressão em `src/api/parties.test.tsx` e `src/features/party/EffectsPanel.test.tsx` foram escritos primeiro. Os três casos falharam pelo discriminador ausente e pela falta dos grupos por custo. Após a correção, os 367 testes das quatro suítes afetadas passaram (efeitos, API de partidas, painel de efeitos e sessão). Typecheck, ESLint e Prettier dos arquivos afetados e `git diff --check` passaram.
+
+**Revalidação pendente.** No Chromium, abrir os saves restaurados do devlog 170 com MSW desligado e API v1.62. Conferir a abertura dos 13 saves com restrição ativa, a exibição dos status e as opções disponíveis conforme os cenários do aditivo. Em Preparar, o save com duas cópias deve exibir os custos 0 e 2 com suas instruções e candidatas, impedir o uso da mesma cópia nos dois custos e aceitar o pagamento com dois IDs iguais de cópias distintas. No save com uma única cópia, a ativação deve continuar ausente. A T-194 segue aberta e o aditivo permanece em `implementado (BE)` até a revalidação com a API real.
+
+## Revalidação dos saves restaurados
+
+- **Data** 2026-12-04
+- **Horas da sessão** `null`
+- **Ambiente** Chromium, Vite em `http://localhost:5173`, `VITE_USE_MOCKS=false`, API real em `http://localhost:3333` com CONTRATO v1.62 confirmado em `/health`.
+- **Abertura** 16 de 16 saves do devlog 170 abriram pela interface, incluindo os 13 com `restrictPayment` ativo.
+
+| Cenário | Resultado observado |
+| --- | --- |
+| 1. Símbolos | Apenas Força pura apareceu. A mista recebeu 409 `paymentRestricted` com `sanity`. A Força pura pagou pela interface com 200. |
+| 2. Mentor, combate e dois atributos | Os três saves projetaram Ouro, Vigor, Sanidade e Destreza. A opção de treino ficou indisponível, a fuga exibiu `paymentRestricted` e o evento omitiu o pagamento. Os POSTs diretos retornaram 409 `paymentRestricted`, respectivamente com `payGold`, `spendVigor` e `sanity` + `dexterity`. |
+| 3. Descarte integral e sorteio | Com bloqueio, a interface omitiu o pagamento integral e a API retornou 409 com `sanity`. O controle pagou pela interface com 200 sem campo `payment` e o recibo registrou `t194-h1` e `t194-h2`. O sorteio por Preparar gastou duas Forças puras e preservou a mista. |
+| 4. Saída bloqueada por PA | Evidência HTTP da primeira etapa. Com 3 PA, `paymentRestricted` com `actionPoints`. Com 0 PA, `noActionPoints`. Os saves desses dois casos estavam fora da tabela de reentrega. |
+| 5. Saída sem PA | Ativar `respawn` pela ficha retornou 200 em Vila do Porto. O bloqueio local de PA expirou e `payGold` permaneceu. |
+| 6. Preparar | Com uma cópia, a ativação ficou ausente. Com duas, a projeção trouxe os índices 0 e 2, e a ficha mostrou “Escolha 1 carta de Força.” e “Escolha 1 carta de Destreza.” com as candidatas em grupos separados. Selecionar uma cópia em Destreza a desabilitou em Força. A ativação exigiu uma cópia por grupo, enviou dois `base.valor-and-guile`, recebeu 200 e deixou a mão vazia. O teste de componente com IDs distintos confirmou a ordem 0 → 2 ao selecionar primeiro o custo 2. |
+| 7. Sorteio impagável e parte aceita | Preparar omitiu as duas ativações. Os POSTs diretos devolveram 409 `paymentInvalid` quando já faltava uma cópia e 409 `paymentRestricted` com `sanity` quando o filtro retirou a segunda candidata. No evento em partes, a interface mostrou o recibo anterior e omitiu a próxima cobrança. A recusa veio com `sanity` e o GET preservou o recibo. |
+| 8. Classificação | As duas restrições ocultaram apenas seu requisito. Os POSTs bloqueados receberam 409 `paymentRestricted` com `attributes` ou `discardFromHand` em `costKinds`. O requisito livre aceitou `t194-h1` pela interface com 200 em cada save. |
+| 9. Reabertura e expiração | A mista ficou fora da lista após abrir a sessão. Desistir, mover para Profundezas Anãs, iniciar e revelar pela interface retornaram 200. A mista voltou à lista, Sanidade expirou e Ouro permaneceu bloqueado. |
+
+As recusas desta rodada preservaram os GETs integrais, incluindo `savedAt`. O RNG interno está coberto pelo devlog 170 do backend. As ações aceitas avançaram oito saves descartáveis. As instâncias de Vite usadas na rodada foram encerradas e a porta 5173 foi liberada. Os 41 testes de sessão e painel de efeitos nas duas suítes focadas passaram.
+
+Arquivo alterado nesta rodada: este devlog. Os 16 cenários de reentrega passaram. A autoria de restrições no Editor, prevista no REQ-195, ficou fora da rodada de saves e segue pendente na T-194.
+
+## Autoria no Editor
+
+- **Data** 2026-12-04
+- **Horas da sessão** `null`
+- **Ambiente** Chromium em `http://localhost:5173`, Vite com `VITE_USE_MOCKS=false`, API real em `http://localhost:3333`, versão 1.62 confirmada em `/health`.
+
+O Editor oferece a ativação Restringir pagamentos com seleção múltipla de custos e atributos. O formulário guiado exige pelo menos um filtro. A duração “Enquanto estiver nesta zona” explica quando o bloqueio termina. O formulário de efeitos oferece a duração para a própria zona sem gatilho ou custo e para item, equipamento e montaria com ativação por custo. Os desfechos guiados de evento também oferecem a ativação e a duração.
+
+| Cenário | Resultado observado |
+| --- | --- |
+| Criação | Zona sem custo nem gatilho salva pelo Editor com HTTP 201. A API devolveu `whileInThisZone`, Ouro e PA em `costKinds` e Sanidade em `attributes`. Com ambas as listas vazias, Aplicar ficou desabilitado. |
+| Edição e reabertura | A reabertura exibiu as seleções e a duração. Remover Ouro e selecionar Destreza retornou HTTP 200. A nova reabertura exibiu Destreza marcada e Ouro desmarcado. |
+| Catálogo e exportação | A publicação por HTTP retornou 200. O catálogo e o JSON baixado pelo Editor preservaram PA, Sanidade, Destreza e a duração. |
+| Prévia de cartas válidas | A API aceitou a zona com ambos os filtros, a zona só com custos, a zona só com atributos e a montaria com custo executável. |
+| Prévia de listas inválidas | As duas listas vazias apontaram `activation.0`. A ausência ou duplicação apontou `costKinds` ou `attributes`. Valores desconhecidos apontaram o índice inválido da lista correspondente. |
+| Prévia de efeitos incompatíveis | Zona obrigatória com custo apontou `cost`. Zona com gatilho incompatível apontou `trigger`. Montaria sem custo apontou `cost`. Duração imediata ou vinculada à origem foi recusada em `duration` tanto para zona quanto para montaria. |
+| Prévia de coleções | Aceitou a cópia do export válido e recusou a cópia com duração imediata, com caminho `collections.1.cards.0.card.effects.0.duration`. O Editor exibiu os caminhos retornados. As prévias ficaram sem gravação. |
+
+A coleção descartável foi removida com HTTP 204, e o Vite da rodada foi encerrado. A T-194 está validada no frontend. O retorno deste registro e do CONTRATO v1.62, seção Autoria do complemento FEAT-11 / FEAT-37, segue para o backend para fechar a situação do aditivo.
+
+Arquivos da etapa: `src/api/effects.ts`, `src/api/effects.test.ts`, `src/lab/editor/CardForm.tsx`, `src/lab/editor/CardForm.test.tsx`, `src/lab/editor/ruleControls.tsx`, `src/lab/editor/eventRuleControls.tsx`, `tests/e2e/editor/card-rules.spec.ts`, SPEC-FRONTEND e índice do devlog. Os testes escritos primeiro acusaram ausência dos controles e dos caminhos de lista em erros de duplicação.
+
+Passaram 574 testes em sete suítes de API, Editor e sessão, três testes de navegador com MSW, typecheck, ESLint e Prettier dos arquivos de código alterados e `git diff --check`. As portas 5173 e 5184 ficaram liberadas.

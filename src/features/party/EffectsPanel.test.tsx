@@ -279,4 +279,76 @@ describe('REQ-54: status e ativação em Preparar', () => {
       expect(control).toBeDisabled()
     }
   })
+
+  it.each([true, false])(
+    'REQ-195: aloca cópias por custo (IDs repetidos: %s)',
+    (repeated) => {
+      const onActivate = vi.fn()
+      const strength = strengthBasicFixture.id
+      const endurance = enduranceBasicFixture.id
+      const handPayment = {
+        count: 2,
+        text: 'Escolha duas cartas.',
+        choices: [
+          {
+            costIndex: 2,
+            count: 1,
+            text: 'Segundo custo.',
+            eligibleCardIds: [strength],
+          },
+          {
+            costIndex: 0,
+            count: 1,
+            text: 'Primeiro custo.',
+            eligibleCardIds: repeated ? [strength] : [endurance],
+          },
+        ],
+      }
+      render(
+        <EffectsPanel
+          player={player({
+            hand: [strength, strength, endurance],
+            activatableEffects: [
+              {
+                cardId: potion.id,
+                effectIndex: 0,
+                source: 'inventory',
+                handPayment,
+              },
+            ],
+          })}
+          cards={cards}
+          pending={false}
+          onActivate={onActivate}
+        />,
+      )
+      const first = within(
+        screen.getByRole('group', { name: 'Primeiro custo.' }),
+      ).getAllByRole('checkbox')
+      const second = within(
+        screen.getByRole('group', { name: 'Segundo custo.' }),
+      ).getAllByRole('checkbox')
+      expect(first).toHaveLength(repeated ? 2 : 1)
+      expect(first[0]).toHaveAccessibleName(repeated ? /Força/ : /Resistência/)
+      expect(second).toHaveLength(2)
+      expect(second[0]).toHaveAccessibleName(/Força/)
+      fireEvent.click(second[0]!)
+      const activate = screen.getByRole('button', { name: activateName })
+      expect(activate).toBeDisabled()
+      if (repeated) expect(first[0]).toBeDisabled()
+      fireEvent.click(first[repeated ? 1 : 0]!)
+      expect(activate).toBeEnabled()
+      fireEvent.click(activate)
+      expect(onActivate).toHaveBeenCalledExactlyOnceWith(
+        {
+          type: 'prepare',
+          operation: 'activate',
+          cardId: potion.id,
+          effectIndex: 0,
+          payment: { handCards: [repeated ? strength : endurance, strength] },
+        },
+        expect.any(Function),
+      )
+    },
+  )
 })

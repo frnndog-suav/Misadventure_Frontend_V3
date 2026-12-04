@@ -1,10 +1,93 @@
 import { useId } from 'react'
 import { elementSchema } from '../../api/catalog'
+import { paymentCostKindSchema } from '../../api/effects'
+import type { Activation } from '../../api/effects'
+import { attributeSchema } from '../../api/vocabulary'
 import { elementLabels } from '../../ui/labels'
 import { termCatalog } from '../../ui/terms'
 import { defaultAbilityConfig, modifierOrder } from './cardFormValues'
 
 type Choice<T extends string> = readonly [T, string]
+type Restriction = Extract<Activation, { kind: 'restrictPayment' }>
+
+const paymentCostLabels: Record<Restriction['costKinds'][number], string> = {
+  attributes: 'Símbolos de atributo',
+  actionPoints: 'Pontos de ação',
+  payGold: 'Ouro',
+  spendVigor: 'Vigor',
+  donateLife: 'Vida',
+  reducePeak: 'Pico',
+  consumeSelf: 'Consumo da própria carta',
+  offerResources: 'Entrega de recursos',
+  abandonEquipment: 'Abandono de equipamento',
+  discardFromHand: 'Descarte da mão',
+  discardHandDownTo: 'Redução da mão até um limite',
+  discardWholeHand: 'Descarte da mão inteira',
+  manipulateAttributeCards: 'Movimentação de cartas de atributo',
+}
+
+export const zoneDurationHelp =
+  'A restrição vale na zona em que o efeito é aplicado e termina ao sair dela.'
+
+export function PaymentRestrictionFields({
+  value,
+  onChange,
+}: {
+  value: Restriction
+  onChange: (value: Restriction) => void
+}) {
+  function group<T extends string>(
+    label: string,
+    choices: readonly T[],
+    selected: readonly T[],
+    name: (choice: T) => string,
+    update: (next: T[]) => void,
+  ) {
+    return (
+      <fieldset>
+        <legend>{label}</legend>
+        {choices.map((choice) => (
+          <label key={choice}>
+            <input
+              type="checkbox"
+              checked={selected.includes(choice)}
+              onChange={(event) =>
+                update(
+                  event.target.checked
+                    ? [...selected, choice]
+                    : selected.filter((item) => item !== choice),
+                )
+              }
+            />
+            {name(choice)}
+          </label>
+        ))}
+      </fieldset>
+    )
+  }
+  return (
+    <>
+      <p className="lab-field-help">
+        Selecione pelo menos um custo ou atributo. Qualquer correspondência
+        impede o pagamento.
+      </p>
+      {group(
+        'Custos bloqueados',
+        paymentCostKindSchema.options,
+        value.costKinds,
+        (choice) => paymentCostLabels[choice],
+        (costKinds) => onChange({ ...value, costKinds }),
+      )}
+      {group(
+        'Atributos bloqueados',
+        attributeSchema.options,
+        value.attributes,
+        (choice) => termCatalog[choice].name,
+        (attributes) => onChange({ ...value, attributes }),
+      )}
+    </>
+  )
+}
 
 function Choices<T extends string>({
   label,
@@ -63,6 +146,7 @@ const basicParts = {
     ['gainGold', 'Ganhar ouro'],
     ['restoreVigor', 'Recuperar vigor'],
     ['modifierFlat', 'Alterar modificador'],
+    ['restrictPayment', 'Restringir pagamentos'],
   ],
   duration: [
     ['immediate', 'Imediata'],
@@ -89,11 +173,15 @@ export function EffectPartControl({
   part,
   value,
   onChange,
+  zoneDuration = false,
+  allowPaymentRestriction = false,
 }: {
   label: string
   part: Part
   value: unknown
   onChange: (value: unknown) => void
+  zoneDuration?: boolean
+  allowPaymentRestriction?: boolean
 }) {
   const list = part === 'cost' || part === 'activation'
   const data = Array.isArray(value) ? value[0] : value
@@ -106,7 +194,18 @@ export function EffectPartControl({
     changes?: { modifier: string; amount: number }[]
   } | null
   const kind = entry?.kind ?? 'none'
-  const choices: readonly Choice<string>[] = basicParts[part]
+  const choices: readonly Choice<string>[] =
+    part === 'duration' && (zoneDuration || kind === 'whileInThisZone')
+      ? [
+          ...basicParts.duration,
+          ['whileInThisZone', 'Enquanto estiver nesta zona'],
+        ]
+      : (basicParts[part] as readonly Choice<string>[]).filter(
+          ([key]) =>
+            key !== 'restrictPayment' ||
+            allowPaymentRestriction ||
+            key === kind,
+        )
   const amount =
     entry?.amount ??
     entry?.turns ??
@@ -133,6 +232,9 @@ export function EffectPartControl({
       case 'none':
         data = null
         break
+      case 'restrictPayment':
+        data = { kind: next, costKinds: [], attributes: [] }
+        break
       case 'forOwnTurns':
         data = { kind: next, turns: number }
         break
@@ -157,7 +259,7 @@ export function EffectPartControl({
       <legend>{label}</legend>
       <Choices
         label={`Tipo de ${label.toLowerCase()}`}
-        help={partHelp[part]}
+        help={kind === 'whileInThisZone' ? zoneDurationHelp : partHelp[part]}
         value={advanced ? 'advanced' : kind}
         choices={
           advanced
@@ -174,6 +276,24 @@ export function EffectPartControl({
           arquivo JSON.
         </p>
       )}
+      {part === 'activation' &&
+        Array.isArray(value) &&
+        value.map(
+          (activation: Activation, index) =>
+            activation.kind === 'restrictPayment' && (
+              <PaymentRestrictionFields
+                key={index}
+                value={activation}
+                onChange={(next) =>
+                  onChange(
+                    value.map((item: unknown, position) =>
+                      position === index ? next : item,
+                    ),
+                  )
+                }
+              />
+            ),
+        )}
       {!advanced && numeric && (
         <>
           {kind === 'modifierFlat' && (

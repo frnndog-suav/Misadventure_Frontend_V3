@@ -390,6 +390,71 @@ describe('REQ-15: useCreateParty (POST /parties)', () => {
 })
 
 describe('REQ-16: useStartSession e useEndSession', () => {
+  it('REQ-195: abre sessão com restrictPayment e preserva as escolhas de Preparar', async () => {
+    const member = partyInSessionFixture.members[0]!
+    const status = {
+      statusId: 'restriction',
+      sourceCardId: 'fixture.restriction',
+      effectIndex: 0,
+      text: 'Sanidade bloqueada nesta zona.',
+      mark: 'debuff',
+      activation: [
+        {
+          kind: 'restrictPayment',
+          costKinds: ['actionPoints'],
+          attributes: ['sanity'],
+        },
+      ],
+      duration: { kind: 'whileInThisZone' },
+      remaining: null,
+    }
+    const handPayment = {
+      count: 1,
+      text: 'Escolha uma carta.',
+      choices: [
+        {
+          costIndex: 2,
+          count: 1,
+          text: 'Escolha Força.',
+          eligibleCardIds: ['fixture.strength'],
+        },
+      ],
+    }
+    server.use(
+      http.post('*/parties/:partyId/session', () =>
+        HttpResponse.json({
+          ...partyInSessionFixture,
+          members: [
+            {
+              ...member,
+              player: {
+                ...member.player,
+                statuses: [status],
+                activatableEffects: [
+                  {
+                    cardId: 'fixture.effect',
+                    effectIndex: 0,
+                    source: 'inventory',
+                    handPayment,
+                  },
+                ],
+              },
+            },
+            ...partyInSessionFixture.members.slice(1),
+          ],
+        }),
+      ),
+    )
+    const { result } = renderHook(() => useStartSession(partyId), { wrapper })
+    await act(async () => {
+      const session = await result.current.mutateAsync()
+      expect(session.members[0]?.player.statuses).toEqual([status])
+      expect(
+        session.members[0]?.player.activatableEffects[0]?.handPayment,
+      ).toEqual(handPayment)
+    })
+  })
+
   it('REQ-16: Continuar envia POST …/session e entrega o Party em sessão', async () => {
     const { result } = renderHook(() => useStartSession(partyId), { wrapper })
     act(() => result.current.mutate())

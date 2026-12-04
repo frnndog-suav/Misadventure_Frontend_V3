@@ -104,3 +104,35 @@ for (const section of ['Efeitos', 'Habilidades']) {
     expect(persisted).toMatchObject([entry('Segundo'), { text: 'Editado' }])
   })
 }
+
+test('REQ-195: configura e reabre restrições de pagamento no efeito', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await newCard(page, 'Montaria')
+  const list = page.getByRole('group', { name: 'Efeitos', exact: true })
+  const dialog = page.getByRole('dialog')
+  await list.getByRole('button', { name: 'Adicionar' }).click()
+  await dialog.getByLabel('Texto', { exact: true }).fill('Bloqueia pagamentos.')
+  await dialog.getByRole('button', { name: 'Avançar' }).click()
+  await dialog.getByLabel('Tipo de custo').selectOption('spendVigor')
+  await dialog.getByLabel('Tipo de ativação').selectOption('restrictPayment')
+  const apply = dialog.getByRole('button', { name: 'Aplicar' })
+  await expect(apply).toBeDisabled()
+  await dialog.getByLabel('Ouro', { exact: true }).check()
+  await dialog.getByLabel('Pontos de ação', { exact: true }).check()
+  await dialog.getByLabel('Sanidade', { exact: true }).check()
+  await dialog.getByLabel('Tipo de duração').selectOption('whileInThisZone')
+  await apply.click()
+  await list.getByRole('button', { name: 'Editar' }).click()
+  await dialog.getByRole('button', { name: 'Avançar' }).click()
+  await expect(dialog.getByLabel('Ouro', { exact: true })).toBeChecked()
+  await expect(
+    dialog.getByLabel('Pontos de ação', { exact: true }),
+  ).toBeChecked()
+  await expect(dialog.getByLabel('Sanidade', { exact: true })).toBeChecked()
+  await expect(dialog.getByLabel('Tipo de duração')).toHaveValue(
+    'whileInThisZone',
+  )
+})

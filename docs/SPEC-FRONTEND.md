@@ -1900,7 +1900,7 @@ Ordem de execução após aprovação dos critérios. A primeira etapa entrega o
 - [ ] **T-191 — Zona e formulários de serviços** (REQ-193). Cobrir setas manuais e aleatórias por tipo, dados existentes, descarte ao desmarcar, reativação vazia, persistência, reordenação e ajudas.
 - [ ] **T-192 — Modal e auditoria dos efeitos** (REQ-194). Inventariar variantes, ampliar o modal e cobrir opções com execução comprovada, ida e volta de dados e navegação por teclado.
 - [ ] **T-193 — Revisão integrada dos ajustes** (REQ-191 a REQ-194). Verificar com MSW e API real os fluxos afetados nas resoluções do devlog 236 e registrar resultados.
-- [ ] **T-194 — Restrições de pagamentos** (REQ-195). Aguardar acordo de contrato antes de implementar. Validar autoria, persistência, elegibilidade e recusa em partida após a entrega do backend.
+- [x] **T-194 — Restrições de pagamentos** (REQ-195). Autoria, persistência, elegibilidade e recusas validadas contra a API real do CONTRATO v1.62. Evidências no devlog 239.
 
 **Dependência de API.** As etapas partem do contrato vigente. Se a conferência revelar uma referência que as consultas atuais não conseguem oferecer, uma validação divergente ou outro suporte de API em falta, documentar o cenário e aplicar o protocolo do ROADMAP §2 à parte afetada.
 

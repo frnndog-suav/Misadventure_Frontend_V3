@@ -1,11 +1,13 @@
 import { z } from 'zod'
 import { activationSchema, durationSchema } from '../../api/effects'
+import type { Activation } from '../../api/effects'
 import {
   eventOutcomeSchema,
   eventRequirementSchema,
 } from '../../api/randomEvents'
 import { ListField, SelectField, TextField } from './CardForm'
 import type { Errors } from './formHelpers'
+import { PaymentRestrictionFields, zoneDurationHelp } from './ruleControls'
 
 const labels: Record<string, string> = {
   head: 'Cabeça',
@@ -65,6 +67,8 @@ const labels: Record<string, string> = {
   forOwnTurns: 'Por vezes próprias',
   forRounds: 'Por rodadas',
   untilLeaveZone: 'Até sair da zona',
+  whileInThisZone: 'Enquanto estiver nesta zona',
+  restrictPayment: 'Restringir pagamentos',
   untilPartyEnd: 'Até o grupo se desfazer',
   untilEndOfTurn: 'Até o fim da vez',
   untilStartOfNextTurn: 'Até o início da próxima vez',
@@ -164,6 +168,7 @@ const stepHelp: Record<string, string> = {
 }
 
 const eventActivations = new Set([
+  'restrictPayment',
   'gainGold',
   'loseGold',
   'heal',
@@ -177,6 +182,7 @@ const eventActivations = new Set([
   'removeBuffs',
 ])
 const eventDurations = new Set([
+  'whileInThisZone',
   'immediate',
   'forOwnTurns',
   'forRounds',
@@ -311,9 +317,11 @@ function UnionControl({
         current &&
         (schema === eventRequirementSchema
           ? requirementHelp[current.value]
-          : discriminator === 'type'
-            ? stepHelp[current.value]
-            : undefined)
+          : schema === durationSchema && current.value === 'whileInThisZone'
+            ? zoneDurationHelp
+            : discriminator === 'type'
+              ? stepHelp[current.value]
+              : undefined)
       }
     />
   )
@@ -326,21 +334,33 @@ function UnionControl({
   return (
     <>
       {select}
-      <RuleField
-        schema={current.option}
-        value={value}
-        set={set}
-        path={path}
-        errors={errors}
-        label={current.option instanceof z.ZodNumber ? 'Valor fixo' : label}
-        omit={
-          schema === eventRequirementSchema
-            ? ['kind', 'id', 'text']
-            : discriminator
-              ? [discriminator]
-              : []
-        }
-      />
+      {schema === activationSchema && current.value === 'restrictPayment' ? (
+        <>
+          <PaymentRestrictionFields
+            value={value as Extract<Activation, { kind: 'restrictPayment' }>}
+            onChange={set}
+          />
+          {errors.errorText(path)}
+          {errors.errorText(`${path}.costKinds`)}
+          {errors.errorText(`${path}.attributes`)}
+        </>
+      ) : (
+        <RuleField
+          schema={current.option}
+          value={value}
+          set={set}
+          path={path}
+          errors={errors}
+          label={current.option instanceof z.ZodNumber ? 'Valor fixo' : label}
+          omit={
+            schema === eventRequirementSchema
+              ? ['kind', 'id', 'text']
+              : discriminator
+                ? [discriminator]
+                : []
+          }
+        />
+      )}
     </>
   )
 }

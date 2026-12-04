@@ -3784,3 +3784,37 @@ describe('REQ-189: atributos, equipamento e fluxo de efeitos', () => {
     },
   )
 })
+
+it('REQ-195: envia custos e atributos bloqueados durante a permanência na zona', async () => {
+  const bodies = recordBodies()
+  renderEditor()
+  await newCard('Zona')
+  type('Identificador', 'praca-restrita')
+  type('Título', 'Praça restrita')
+  type('Tipo de zona', 'urban')
+  type('Local', 'Cidade')
+  type('Setas de conexão', '4')
+  addRule(rulesGroup('Efeitos'), 'Bloqueia pagamentos.', undefined, () => {
+    type('Tipo de ativação', 'restrictPayment')
+    fireEvent.click(field('Ouro'))
+    fireEvent.click(field('Pontos de ação'))
+    fireEvent.click(field('Sanidade'))
+    type('Tipo de duração', 'whileInThisZone')
+  })
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(bodies).toHaveLength(1))
+  expect(bodies[0].body).toMatchObject({
+    effects: [
+      {
+        activation: [
+          {
+            kind: 'restrictPayment',
+            costKinds: ['payGold', 'actionPoints'],
+            attributes: ['sanity'],
+          },
+        ],
+        duration: { kind: 'whileInThisZone' },
+      },
+    ],
+  })
+})

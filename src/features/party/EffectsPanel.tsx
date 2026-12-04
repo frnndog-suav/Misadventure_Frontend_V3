@@ -30,8 +30,31 @@ function EffectActivation({
   onActivate: ActivateEffect
 }) {
   const { cardId, effectIndex, source, handPayment } = activation
-  const [selected, setSelected] = useState<number[]>([])
+  const [selected, setSelected] = useState<Record<number, number[]>>({})
   const copies = new Map<string, number>()
+  const handCopies = hand.map((id, index) => {
+    const copy = (copies.get(id) ?? 0) + 1
+    copies.set(id, copy)
+    return { id, index, copy }
+  })
+  const choices =
+    handPayment === null
+      ? []
+      : (handPayment.choices?.toSorted((a, b) => a.costIndex - b.costIndex) ?? [
+          { ...handPayment, costIndex: 0, eligibleCardIds: hand },
+        ])
+  const usedCopies = new Set(Object.values(selected).flat())
+  const handCards = choices.flatMap(({ costIndex }) =>
+    handCopies
+      .filter(({ index }) => selected[costIndex]?.includes(index))
+      .map(({ id }) => id),
+  )
+  const paymentReady =
+    handPayment === null ||
+    (handCards.length === handPayment.count &&
+      choices.every(
+        ({ costIndex, count }) => selected[costIndex]?.length === count,
+      ))
   const name = nameOf(cards, cardId, cardId)
   const card = cards.get(cardId)
   const effect =
@@ -43,40 +66,44 @@ function EffectActivation({
         {sourceLabels[source]} · {name}
       </p>
       {effect && <p>{effect.text}</p>}
-      {handPayment !== null && (
-        <fieldset disabled={pending}>
-          <legend>{handPayment.text}</legend>
-          {hand.map((id, index) => {
-            const copy = (copies.get(id) ?? 0) + 1
-            copies.set(id, copy)
-            const checked = selected.includes(index)
-            return (
-              <label key={index}>
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  disabled={!checked && selected.length >= handPayment.count}
-                  onChange={() =>
-                    setSelected(
-                      checked
-                        ? selected.filter((i) => i !== index)
-                        : [...selected, index],
-                    )
-                  }
-                />
-                {nameOf(cards, id, id)} (cópia {copy})
-              </label>
-            )
-          })}
-        </fieldset>
-      )}
+      {choices.map(({ costIndex, count, text, eligibleCardIds }) => {
+        const selectedForCost = selected[costIndex] ?? []
+        return (
+          <fieldset key={costIndex} disabled={pending}>
+            <legend>{text}</legend>
+            {handCopies
+              .filter(({ id }) => eligibleCardIds.includes(id))
+              .map(({ id, index, copy }) => {
+                const checked = selectedForCost.includes(index)
+                return (
+                  <label key={index}>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={
+                        !checked &&
+                        (selectedForCost.length >= count ||
+                          usedCopies.has(index))
+                      }
+                      onChange={() =>
+                        setSelected({
+                          ...selected,
+                          [costIndex]: checked
+                            ? selectedForCost.filter((i) => i !== index)
+                            : [...selectedForCost, index],
+                        })
+                      }
+                    />
+                    {nameOf(cards, id, id)} (cópia {copy})
+                  </label>
+                )
+              })}
+          </fieldset>
+        )
+      })}
       <button
         type="button"
-        disabled={
-          pending ||
-          effect === undefined ||
-          (handPayment !== null && selected.length !== handPayment.count)
-        }
+        disabled={pending || effect === undefined || !paymentReady}
         onClick={() =>
           onActivate(
             {
@@ -84,17 +111,9 @@ function EffectActivation({
               operation: 'activate',
               cardId,
               effectIndex,
-              ...(handPayment === null
-                ? {}
-                : {
-                    payment: {
-                      handCards: hand.filter((_, index) =>
-                        selected.includes(index),
-                      ),
-                    },
-                  }),
+              ...(handPayment === null ? {} : { payment: { handCards } }),
             },
-            () => setSelected([]),
+            () => setSelected({}),
           )
         }
       >
