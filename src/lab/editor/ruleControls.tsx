@@ -7,7 +7,7 @@ import {
   triggerSchema,
   paymentCostKindSchema,
 } from '../../api/effects'
-import type { Activation } from '../../api/effects'
+import type { Activation, Effect } from '../../api/effects'
 import { attributeSchema } from '../../api/vocabulary'
 import { elementLabels } from '../../ui/labels'
 import { termCatalog } from '../../ui/terms'
@@ -395,12 +395,81 @@ export function EffectPartControl({
     </fieldset>
   )
 }
+function MountHealingFields({
+  effects,
+  onChange,
+}: {
+  effects: Effect[]
+  onChange: (effects: Effect[]) => void
+}) {
+  const helpId = useId()
+  return (
+    <fieldset aria-describedby={helpId}>
+      <legend>Cura em Preparar</legend>
+      <p id={helpId}>
+        Recupera vida do próprio usuário fora de combate, até o máximo de vida.
+        A cura é imediata e sem marca.
+      </p>
+      {effects.map((effect, index) => (
+        <div key={index}>
+          <p>{effect.text}</p>
+          {effect.trigger === null &&
+            effect.duration.kind === 'immediate' &&
+            effect.mark === null &&
+            effect.activation.map((activation, activationIndex) =>
+              activation.kind === 'heal' ? (
+                <label key={activationIndex}>
+                  Pontos de vida da cura {index + 1}.{activationIndex + 1}
+                  <input
+                    type="number"
+                    step="any"
+                    value={activation.amount ?? ''}
+                    onChange={(event) => {
+                      const updated = [...effects]
+                      const activations = [...effect.activation]
+                      activations[activationIndex] = {
+                        ...activation,
+                        amount: event.target.valueAsNumber,
+                      }
+                      updated[index] = { ...effect, activation: activations }
+                      onChange(updated)
+                    }}
+                  />
+                </label>
+              ) : null,
+            )}
+        </div>
+      ))}
+      <button
+        type="button"
+        onClick={() =>
+          onChange([
+            ...effects,
+            {
+              text: 'Recupera pontos de vida.',
+              trigger: null,
+              cost: [],
+              activation: [{ kind: 'heal', amount: 1 }],
+              duration: { kind: 'immediate' },
+              mark: null,
+            },
+          ])
+        }
+      >
+        Adicionar cura imediata
+      </button>
+    </fieldset>
+  )
+}
+
 export function AbilityControls({
   value,
   onChange,
+  mount = false,
 }: {
   value: typeof defaultAbilityConfig | null
   onChange: (value: typeof defaultAbilityConfig | null) => void
+  mount?: boolean
 }) {
   return (
     <>
@@ -468,6 +537,15 @@ export function AbilityControls({
             ]}
             onChange={(timing) => onChange({ ...value, timing })}
           />
+          {mount &&
+            value.form === 'targeted' &&
+            value.target === 'self' &&
+            value.timing === 'outsideCombat' && (
+              <MountHealingFields
+                effects={value.effects}
+                onChange={(effects) => onChange({ ...value, effects })}
+              />
+            )}
           <Choices
             label="Elemento"
             value={value.element ?? ''}

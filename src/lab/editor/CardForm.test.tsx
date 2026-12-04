@@ -1,5 +1,10 @@
 import { executableCombatCardFixture } from '../../mocks/combatFixtures'
-import { executableEventFixture } from '../../mocks/catalogFixtures'
+import {
+  executableEventFixture,
+  warPonyFixture,
+} from '../../mocks/catalogFixtures'
+import type { Effect } from '../../api/effects'
+import { cardSchema } from '../../api/catalog'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   act,
@@ -3933,4 +3938,252 @@ it('REQ-194: oferece perda de ouro e conserva as demais ativações ao adicionar
       },
     ],
   })
+})
+
+it('REQ-194: adiciona cura em Preparar e preserva o efeito importado da montaria no PUT e na reabertura', async () => {
+  const bodies = recordBodies()
+  const imported: Effect[] = [
+    {
+      text: 'Cura e ganha ouro.',
+      trigger: null,
+      cost: [],
+      activation: [
+        { kind: 'heal', amount: 2 },
+        { kind: 'gainGold', amount: 1 },
+      ],
+      duration: { kind: 'immediate' },
+      mark: null,
+    },
+    {
+      text: 'Remove penalidades.',
+      trigger: null,
+      cost: [],
+      activation: [{ kind: 'removeDebuffs', target: 'self' }],
+      duration: { kind: 'immediate' },
+      mark: null,
+    },
+  ]
+  if (warPonyFixture.type !== 'mount') throw new Error('Fixture de montaria')
+  let card = cardSchema.parse({
+    ...warPonyFixture,
+    abilities: [{ ...warPonyFixture.abilities[0], effects: imported }],
+  })
+  let reads = 0
+  const url = '*/lab/content/cards/fixture.war-pony'
+  server.use(
+    http.get(url, () => {
+      reads += 1
+      return HttpResponse.json({ status: 'published', card })
+    }),
+    http.put(url, async ({ request }) => {
+      const draft = (await request.json()) as Record<string, unknown>
+      card = cardSchema.parse({ ...card, ...draft })
+      return HttpResponse.json({ status: 'published', card })
+    }),
+  )
+  renderEditor()
+  const name = 'Pônei de Guerra · Montaria · Publicada'
+  await openCard(name)
+  editRule(rulesGroup('Habilidades'))
+  const dialog = within(screen.getByRole('dialog'))
+  fireEvent.click(
+    dialog.getByRole('button', { name: 'Adicionar cura imediata' }),
+  )
+  fireEvent.change(dialog.getByLabelText('Pontos de vida da cura 1.1'), {
+    target: { value: '5' },
+  })
+  fireEvent.change(dialog.getByLabelText('Pontos de vida da cura 3.1'), {
+    target: { value: '4' },
+  })
+  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  expect(bodies[0].method).toBe('PUT')
+  expect(bodies[0].body).toHaveProperty('abilities.0.effects', [
+    {
+      ...imported[0],
+      activation: [{ kind: 'heal', amount: 5 }, imported[0].activation[1]],
+    },
+    imported[1],
+    {
+      text: 'Recupera pontos de vida.',
+      trigger: null,
+      cost: [],
+      activation: [{ kind: 'heal', amount: 4 }],
+      duration: { kind: 'immediate' },
+      mark: null,
+    },
+  ])
+  const readsBeforeReopen = reads
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+  await openCard(name)
+  await waitFor(() => expect(reads).toBeGreaterThan(readsBeforeReopen))
+  editRule(rulesGroup('Habilidades'))
+  expect(
+    within(screen.getByRole('dialog')).getByLabelText(
+      'Pontos de vida da cura 1.1',
+    ),
+  ).toHaveValue(5)
+  expect(
+    within(screen.getByRole('dialog')).getByText(imported[1].text),
+  ).toBeVisible()
+  expect(
+    within(screen.getByRole('dialog')).getByLabelText(
+      'Pontos de vida da cura 3.1',
+    ),
+  ).toHaveValue(4)
+})
+
+it('REQ-194: fixa cura sem marca nos desfechos de êxito e revés do evento aleatório', async () => {
+  const bodies = recordBodies()
+  const imported = {
+    type: 'effect',
+    effect: {
+      text: 'Cura e ganha ouro.',
+      activation: [
+        { kind: 'heal', amount: 2 },
+        { kind: 'gainGold', amount: 1 },
+      ],
+      duration: { kind: 'immediate' },
+      mark: null,
+    },
+  }
+  let card = cardSchema.parse({
+    ...executableEventFixture,
+    goodOutcome: { ...executableEventFixture.goodOutcome, steps: [imported] },
+  })
+  const url = '*/lab/content/cards/fixture.event-cart-test'
+  server.use(
+    http.get(url, () => HttpResponse.json({ status: 'published', card })),
+    http.put(url, async ({ request }) => {
+      const draft = (await request.json()) as Record<string, unknown>
+      card = cardSchema.parse({ ...card, ...draft })
+      return HttpResponse.json({ status: 'published', card })
+    }),
+  )
+  renderEditor()
+  const cardName = 'Carroça na estrada · Evento aleatório · Publicada'
+  await openCard(cardName)
+  const good = within(rulesGroup('Passos da coisa boa'))
+  fireEvent.change(good.getAllByLabelText('Valor')[0], {
+    target: { value: '6' },
+  })
+  for (const name of ['Passos da coisa boa', 'Passos da coisa ruim']) {
+    const steps = within(rulesGroup(name))
+    fireEvent.click(steps.getAllByRole('button', { name: 'Adicionar' }).at(-1)!)
+    fireEvent.change(steps.getAllByLabelText('Tipo de passo').at(-1)!, {
+      target: { value: 'effect' },
+    })
+    fireEvent.change(steps.getAllByLabelText('Descrição do efeito').at(-1)!, {
+      target: { value: 'Recupera vida.' },
+    })
+    fireEvent.click(
+      within(
+        steps.getAllByRole('group', { name: 'Ativações' }).at(-1)!,
+      ).getByRole('button', { name: 'Adicionar' }),
+    )
+    fireEvent.change(steps.getAllByLabelText('Tipo de ativação').at(-1)!, {
+      target: { value: 'heal' },
+    })
+    fireEvent.change(steps.getAllByLabelText('Valor').at(-1)!, {
+      target: { value: '3' },
+    })
+    expect(steps.queryByRole('combobox', { name: 'Duração' })).toBeNull()
+    expect(steps.getAllByText(/cura imediata, sem marca/i).at(-1)).toBeVisible()
+  }
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  const steps = [
+    {
+      type: 'effect',
+      effect: {
+        text: 'Recupera vida.',
+        activation: [{ kind: 'heal', amount: 3 }],
+        duration: { kind: 'immediate' },
+        mark: null,
+      },
+    },
+  ]
+  expect(bodies[0].body).toMatchObject({
+    goodOutcome: {
+      steps: [
+        {
+          ...imported,
+          effect: {
+            ...imported.effect,
+            activation: [
+              { kind: 'heal', amount: 6 },
+              imported.effect.activation[1],
+            ],
+          },
+        },
+        ...steps,
+      ],
+    },
+    badOutcome: { steps },
+  })
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+  await openCard(cardName)
+  expect(
+    within(rulesGroup('Passos da coisa boa'))
+      .getAllByLabelText('Valor')
+      .map((input) => (input as HTMLInputElement).value),
+  ).toEqual(['6', '1', '3'])
+  expect(
+    within(rulesGroup('Passos da coisa ruim')).getByLabelText('Valor'),
+  ).toHaveValue('3')
+})
+
+it('REQ-194: mantém cura importada nos desfechos de combate em JSON', async () => {
+  const bodies = recordBodies()
+  const steps = [
+    {
+      type: 'effect',
+      effect: {
+        text: 'Cura importada.',
+        activation: [{ kind: 'heal', amount: 2 }],
+        duration: { kind: 'immediate' },
+        mark: null,
+      },
+    },
+  ]
+  let card = cardSchema.parse({
+    ...executableCombatCardFixture,
+    id: 'fixture.howling-wolves',
+    goodOutcome: { text: 'Vitória.', steps },
+    badOutcome: { text: 'Derrota.', steps },
+  })
+  server.use(
+    http.get(cardUrl, () => HttpResponse.json({ status: 'published', card })),
+    http.put(cardUrl, async ({ request }) => {
+      const draft = (await request.json()) as Record<string, unknown>
+      card = cardSchema.parse({ ...card, ...draft })
+      return HttpResponse.json({ status: 'published', card })
+    }),
+  )
+  renderEditor()
+  const cardName = 'Lobos Uivantes · Evento de combate · Publicada'
+  await openCard(cardName)
+  expect(field('Passos da coisa boa (JSON)')).toBeVisible()
+  expect(field('Passos da coisa ruim (JSON)')).toBeVisible()
+  expect(
+    within(form()).queryByRole('combobox', { name: 'Tipo de ativação' }),
+  ).toBeNull()
+  type('Título', 'Lobos da estrada')
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  expect(bodies[0].body).toMatchObject({
+    goodOutcome: { steps },
+    badOutcome: { steps },
+  })
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+  await openCard(cardName)
+  for (const label of [
+    'Passos da coisa boa (JSON)',
+    'Passos da coisa ruim (JSON)',
+  ]) {
+    expect(JSON.parse((field(label) as HTMLTextAreaElement).value)).toEqual(
+      steps,
+    )
+  }
 })

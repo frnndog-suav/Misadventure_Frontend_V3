@@ -511,12 +511,14 @@ function AbilityFields({
   errors,
   listPath = 'abilities',
   label = 'Habilidades',
+  mount = false,
 }: {
   items: AbilityForm[]
   onChange: (abilities: AbilityForm[]) => void
   errors: Errors
   listPath?: string
   label?: string
+  mount?: boolean
 }) {
   return (
     <GuidedList
@@ -567,6 +569,7 @@ function AbilityFields({
           </>
         ) : (
           <AbilityControls
+            mount={mount}
             value={ability.executable ? JSON.parse(ability.executable) : null}
             onChange={(config) =>
               set({
@@ -2593,6 +2596,7 @@ function MountFields({
         paymentSource="mount"
       />
       <AbilityFields
+        mount
         items={values.abilities}
         onChange={(abilities) => set({ ...values, abilities })}
         errors={errors}

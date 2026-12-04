@@ -200,6 +200,8 @@ const eventDurations = new Set([
   'untilEndOfRound',
   'untilPartyEnd',
 ])
+const outcomeEffectSchema =
+  eventOutcomeSchema.shape.steps.element.options[0].shape.effect
 
 function localized(key: string) {
   return labels[key] ?? key.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()
@@ -233,6 +235,7 @@ type FieldProps = {
   label: string
   path: string
   errors: Errors
+  allowHeal?: boolean
 }
 
 function UnionControl({
@@ -242,6 +245,7 @@ function UnionControl({
   label,
   path,
   errors,
+  allowHeal,
 }: FieldProps & { schema: z.ZodUnion }) {
   const discriminator =
     schema instanceof z.ZodDiscriminatedUnion
@@ -264,7 +268,8 @@ function UnionControl({
       ))
   function allowed(key: string) {
     if (key === current?.value) return true
-    if (schema === activationSchema) return eventActivations.has(key)
+    if (schema === activationSchema)
+      return eventActivations.has(key) && (key !== 'heal' || allowHeal)
     if (schema === durationSchema) return eventDurations.has(key)
     return true
   }
@@ -357,6 +362,7 @@ export function RuleField({
   omit = [],
   allowBlank = false,
   fieldLabels,
+  allowHeal,
 }: FieldProps & {
   omit?: string[]
   allowBlank?: boolean
@@ -371,10 +377,21 @@ export function RuleField({
         label={label}
         path={path}
         errors={errors}
+        allowHeal={allowHeal}
       />
     )
   if (schema instanceof z.ZodObject || schema instanceof z.ZodRecord) {
     const record = asFields(value)
+    const immediateOutcome =
+      schema === outcomeEffectSchema &&
+      asFields(record.duration).kind === 'immediate' &&
+      record.mark === null
+    const immediateHeal =
+      immediateOutcome &&
+      Array.isArray(record.activation) &&
+      record.activation.some(
+        (activation: unknown) => asFields(activation).kind === 'heal',
+      )
     const fields =
       schema instanceof z.ZodObject
         ? Object.entries<z.ZodType>(schema.shape)
@@ -384,29 +401,44 @@ export function RuleField({
               schema.valueType as z.ZodType,
             ])
           : []
-    return fields
-      .filter(([key]) => !omit.includes(key))
-      .map(([key, field]) => (
-        <RuleField
-          key={key}
-          schema={field}
-          value={record[key]}
-          set={(next) => {
-            const updated = { ...record, [key]: next }
-            if (schema instanceof z.ZodRecord && next === undefined)
-              delete updated[key]
-            set(updated)
-          }}
-          fieldLabels={fieldLabels}
-          allowBlank={schema instanceof z.ZodRecord}
-          label={
-            fieldLabels?.[key] ??
-            (key === 'text' ? 'Descrição do efeito' : localized(key))
-          }
-          path={`${path}.${key}`}
-          errors={errors}
-        />
-      ))
+    return (
+      <>
+        {immediateHeal && (
+          <p>
+            Cura imediata, sem marca, para o participante quando este passo é
+            executado.
+          </p>
+        )}
+        {fields
+          .filter(
+            ([key]) =>
+              !omit.includes(key) &&
+              !(immediateHeal && (key === 'duration' || key === 'mark')),
+          )
+          .map(([key, field]) => (
+            <RuleField
+              key={key}
+              schema={field}
+              value={record[key]}
+              set={(next) => {
+                const updated = { ...record, [key]: next }
+                if (schema instanceof z.ZodRecord && next === undefined)
+                  delete updated[key]
+                set(updated)
+              }}
+              fieldLabels={fieldLabels}
+              allowHeal={key === 'activation' && immediateOutcome}
+              allowBlank={schema instanceof z.ZodRecord}
+              label={
+                fieldLabels?.[key] ??
+                (key === 'text' ? 'Descrição do efeito' : localized(key))
+              }
+              path={`${path}.${key}`}
+              errors={errors}
+            />
+          ))}
+      </>
+    )
   }
   if (schema instanceof z.ZodArray)
     return (
@@ -426,6 +458,7 @@ export function RuleField({
             value={item}
             set={update}
             fieldLabels={fieldLabels}
+            allowHeal={allowHeal}
             label={
               schema.element === activationSchema
                 ? 'Tipo de ativação'

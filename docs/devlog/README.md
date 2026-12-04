@@ -282,3 +282,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 243 | T-192 | [Modal e auditoria dos efeitos](243-t-192-modal-auditoria-efeitos.md) | editor verificado com MSW, revisão integrada na T-193 |
 | 244 | T-193 | [Revisão integrada do Laboratório e Editor](244-t-193-revisao-integrada-laboratorio-editor.md) | validada com MSW e API real |
 | 245 | T-192 | [Auditoria dos efeitos embutidos](245-t-192-auditoria-efeitos-embutidos.md) | auditoria registrada, cobertura guiada pendente |
+| 246 | T-192 | [Cura imediata na autoria guiada](246-t-192-cura-imediata-autoria-guiada.md) | autoria e reabertura verificadas com MSW |
