@@ -132,6 +132,7 @@ import {
   bosqueRenamedFixture,
   cardNotFoundFixture,
   collectionIdTakenFixture,
+  cardIdTakenFixture,
   collectionInvalidFixture,
   contentLockedFixture,
   editorCollectionsFixture,
@@ -1292,6 +1293,12 @@ const editorCards: Record<string, EditorCard> = Object.fromEntries(
     forcaBrutaCopyFixture,
   ].map((entry) => [entry.card.id, entry]),
 )
+const createdServiceCards = new Set<string>()
+
+export function resetCreatedServiceCards() {
+  for (const id of createdServiceCards) delete editorCards[id]
+  createdServiceCards.clear()
+}
 
 /** Classes que o editor conhece nos cenários (FEAT-06, D-40). */
 const editorClasses: Record<string, EditorClass> = Object.fromEntries(
@@ -1360,14 +1367,22 @@ async function createCollectionScenario(request: Request): Promise<Response> {
 /** GET …/:collectionId/cards: listas prontas pelo pedido, sem filtrar. */
 function editorCardsScenario(collectionId: string, url: URL): Response {
   const type = url.searchParams.get('type')
+  const status = url.searchParams.get('status')
   if (type !== null && !cardTypeSchema.safeParse(type).success) {
     return HttpResponse.json(unknownCardTypeFixture, { status: 400 })
   }
   if (url.searchParams.get('rarity') === 'mythic') {
     return HttpResponse.json(unknownFilterValueFixture, { status: 400 })
   }
+  const registered = [...createdServiceCards]
+    .map((id) => editorCards[id])
+    .filter(
+      ({ card, status: cardStatus }) =>
+        card.collectionId === collectionId &&
+        (type === null || card.type === type) &&
+        (status === null || cardStatus === status),
+    )
   if (collectionId === 'fixture') {
-    const status = url.searchParams.get('status')
     const quests = questEditorCards().filter(
       (entry) =>
         entry.card.collectionId === collectionId &&
@@ -1376,16 +1391,17 @@ function editorCardsScenario(collectionId: string, url: URL): Response {
     if (type === 'zoneQuest') return HttpResponse.json(quests)
     return HttpResponse.json(
       type
-        ? fixtureEditorListFixture
-        : [...fixtureEditorListFixture, ...quests],
+        ? [...fixtureEditorListFixture, ...registered]
+        : [...fixtureEditorListFixture, ...quests, ...registered],
     )
   }
   if (collectionId === 'bosque') {
-    return HttpResponse.json(
-      url.searchParams.get('status') === 'draft'
+    return HttpResponse.json([
+      ...(status === 'draft'
         ? bosqueCardsDraftFixture
-        : bosqueCardsSearchFixture,
-    )
+        : bosqueCardsSearchFixture),
+      ...registered,
+    ])
   }
   return notFound.collection()
 }
@@ -1402,6 +1418,22 @@ async function createCardScenario(
     return saveQuestEditorCard(collectionId, body)
   if (field(body, 'slug') === 'forca-sorte') {
     return HttpResponse.json(forcaSorteInvalidFixture, { status: 400 })
+  }
+  if (field(body, 'type') === 'item' || field(body, 'type') === 'mount') {
+    const id = `${collectionId}.${String(field(body, 'slug'))}`
+    if (Object.hasOwn(editorCards, id) || questEditorCard(id))
+      return HttpResponse.json(cardIdTakenFixture, { status: 409 })
+    const card = cardSchema.safeParse({
+      ...(typeof body === 'object' && body !== null ? body : {}),
+      id,
+      collectionId,
+    })
+    if (card.success) {
+      const entry = { status: 'draft', card: card.data } as const
+      editorCards[id] = entry
+      createdServiceCards.add(id)
+      return HttpResponse.json(entry, { status: 201 })
+    }
   }
   return HttpResponse.json(forcaDraftFixture, { status: 201 })
 }
@@ -1453,15 +1485,22 @@ async function saveCardScenario(
       { status: 400 },
     )
   }
-  if (current.card.type === 'dimension' || current.card.type === 'item') {
+  if (
+    current.card.type === 'dimension' ||
+    current.card.type === 'item' ||
+    createdServiceCards.has(cardId)
+  ) {
     const updated = cardSchema.safeParse({
       ...current.card,
       ...(typeof body === 'object' && body !== null ? body : {}),
       id: current.card.id,
       collectionId: current.card.collectionId,
     })
-    if (updated.success)
-      return HttpResponse.json({ ...current, card: updated.data })
+    if (updated.success) {
+      const entry = { ...current, card: updated.data }
+      if (createdServiceCards.has(cardId)) editorCards[cardId] = entry
+      return HttpResponse.json(entry)
+    }
   }
   if (cardId === 'bosque.forca')
     return HttpResponse.json(forcaBrutaDraftFixture)
@@ -1702,6 +1741,11 @@ const editorHandlers: RequestHandler[] = [
     ({ params }) =>
       publishQuestEditorCard(String(params.cardId)) ??
       knownCard(params.cardId, (id) => {
+        if (createdServiceCards.has(id)) {
+          const published = { ...editorCards[id], status: 'published' } as const
+          editorCards[id] = published
+          return HttpResponse.json(published)
+        }
         if (id === legacyEventDeckDraftFixture.card.id) {
           return HttpResponse.json(legacyEventDeckInvalidFixture, {
             status: 400,
@@ -1720,12 +1764,13 @@ const editorHandlers: RequestHandler[] = [
     ),
   ),
   http.delete('*/lab/content/cards/:cardId', ({ params }) =>
-    knownCard(params.cardId, (id) =>
+    knownCard(params.cardId, (id) => {
+      if (createdServiceCards.delete(id)) delete editorCards[id]
       // Cenário do contrato: carta de atributo no deck pré-pronto de uma classe.
-      id === 'fixture.dexterity-basic'
+      return id === 'fixture.dexterity-basic'
         ? HttpResponse.json(contentReferencedFixture, { status: 409 })
-        : new HttpResponse(null, { status: 204 }),
-    ),
+        : new HttpResponse(null, { status: 204 })
+    }),
   ),
   http.get('*/lab/content/collections/:collectionId/classes', ({ params }) =>
     knownCollection(params.collectionId, (id) =>

@@ -269,3 +269,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 230 | T-183 a T-188 | [Planejamento da revisão dos formulários e do guia de cartas](230-planejamento-formularios-guia-cartas.md) | aprovado |
 | 231 | T-183 | [Guia autossuficiente de geração de cartas](231-t-183-guia-autossuficiente.md) | concluída |
 | 232 | T-184 | [Notificações, arte e retorno à coleção](232-t-184-notificacoes-arte-retorno.md) | concluída com MSW |
+| 233 | T-185 | [Zona, vínculos e serviços](233-t-185-zona-vinculos-servicos.md) | fluxo de missões validado na API real |

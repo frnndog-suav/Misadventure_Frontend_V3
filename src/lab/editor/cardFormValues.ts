@@ -792,6 +792,16 @@ function emptyTypeForm(type: FormCardType): TypeForm {
 /** Ações na ordem do glossário (CONTRATO §2.5). */
 export const zoneActionOrder = Object.keys(zoneActionLabels) as ZoneAction[]
 
+export function requiredZoneActions(
+  zoneType: ZoneForm['zoneType'],
+): ZoneAction[] {
+  const actions: ZoneAction[] = ['startEvent']
+  if (zoneType === 'urban') actions.push('useVault', 'saveRespawnPoint')
+  if (zoneType === 'urban' || zoneType === 'inhabited')
+    actions.push('trainWithMentor')
+  return actions
+}
+
 /** Classes na ordem do glossário (CONTRATO §2.4). */
 export const classOrder = Object.keys(playerClassLabels) as PlayerClass[]
 
@@ -1157,7 +1167,7 @@ function typeInput(form: CardForm): CardInput | null {
         }
       })
       const result = zoneQuestCardSchema
-        .omit({ id: true, collectionId: true })
+        .omit({ id: true, collectionId: true, imageUrl: true })
         .safeParse({
           type: form.type,
           title: form.title,
@@ -1188,9 +1198,15 @@ function typeInput(form: CardForm): CardInput | null {
         zoneType: form.zoneType,
         location: form.location,
         connectionArrows: arrows,
-        arrowLayout: form.arrowLayout === '' ? null : form.arrowLayout,
+        arrowLayout:
+          arrows === 2 && form.arrowLayout !== '' ? form.arrowLayout : null,
         ...(form.questDeck !== undefined ? { questDeck: form.questDeck } : {}),
-        zoneActions: form.zoneActions,
+        zoneActions: zoneActionOrder.filter(
+          (action) =>
+            requiredZoneActions(form.zoneType).includes(action) ||
+            (action !== 'saveRespawnPoint' &&
+              form.zoneActions.includes(action)),
+        ),
         effects,
         market: form.marketEnabled
           ? {

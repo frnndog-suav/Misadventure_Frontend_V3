@@ -21,7 +21,18 @@ describe('REQ-49: campos da FEAT-32 no CardInput do editor', () => {
         expect(cardSchema.parse(inputToCard(input, 'fixture'))).toEqual(
           card.type === 'attribute'
             ? { ...card, attributeArt: attributeArtOf(card) }
-            : card,
+            : card.type === 'zone' && card.zoneType === 'urban'
+              ? {
+                  ...card,
+                  zoneActions: [
+                    ...card.zoneActions.filter(
+                      (action) => action !== 'saveRespawnPoint',
+                    ),
+                    'trainWithMentor',
+                    'saveRespawnPoint',
+                  ],
+                }
+              : card,
         )
     }
     expect(toInput(formFromCard(pickaxeFixture))).toMatchObject({

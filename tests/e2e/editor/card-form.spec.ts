@@ -263,6 +263,47 @@ test('REQ-31: abre a Carta de Dimensão e escolhe a forma das setas da zona (MSW
   await expect(form.getByRole('status')).toHaveText('Carta salva.')
 })
 
+test('REQ-188: cadastra uma missão sem sair do formulário de zona (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await newCard(page, 'Zona')
+  const zone = page.getByRole('region', { name: 'Carta', exact: true })
+  await zone.getByLabel('Título', { exact: true }).fill('Zona em edição')
+  const deck = zone.getByRole('group', { name: 'Deck de missões' })
+  await deck.getByRole('button', { name: 'Adicionar' }).click()
+  await deck.getByLabel('Missão 1').click()
+  await deck.getByRole('button', { name: 'Cadastrar missão' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Cadastrar missão' })
+  await dialog.getByLabel('Identificador').fill('ajuda-t185')
+  await dialog.getByLabel('Título', { exact: true }).fill('Ajuda no Porto')
+  await dialog.getByLabel('Resumo').fill('Socorra o viajante')
+  await dialog
+    .getByRole('group', { name: 'Etapas da missão' })
+    .getByRole('button', { name: 'Adicionar' })
+    .click()
+  await dialog.getByLabel('Tipo de etapa').selectOption('randomEvent')
+  await dialog.getByLabel('Texto da etapa').fill('Ajude o viajante')
+  await dialog.getByLabel('Identificar destino por').selectOption('zoneTitle')
+  await dialog.getByLabel('Título da zona de destino').fill('Porto')
+  await dialog
+    .getByLabel('ID do evento da coleção')
+    .fill('fixture.wounded-traveler')
+  await dialog.getByRole('button', { name: 'Salvar rascunho' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(zone.getByLabel('Título', { exact: true })).toHaveValue(
+    'Zona em edição',
+  )
+  await deck
+    .getByRole('textbox', { name: 'Missão 1', exact: true })
+    .fill('fixture.ajuda-t185')
+  await deck
+    .getByRole('button', { name: /Ajuda no Porto.*fixture\.ajuda-t185/ })
+    .click()
+  await expect(deck.getByLabel('Missão 1')).toHaveValue('Ajuda no Porto')
+})
+
 test('REQ-55: edita e salva o efeito estruturado (MSW)', async ({ page }) => {
   await page.goto('/lab/editor')
   await chooseCollection(page, /Coleção de Teste/)
@@ -348,7 +389,7 @@ test('REQ-72: item e zona têm os campos do mercado (MSW)', async ({ page }) => 
   await openCard(page, 'Porto Cinzento · Zona · Publicada')
   await expect(form.getByLabel('Tem mercado')).toBeChecked()
   await expect(form.getByLabel('Vende singles')).toBeChecked()
-  await expect(form.getByLabel('Carta 1')).toHaveValue('fixture.healing-potion')
+  await expect(form.getByLabel('Carta 1')).toHaveValue('Poção de Cura')
   await form.getByLabel('Tem mercado').uncheck()
   await expect(form.getByLabel('Vende singles')).toHaveCount(0)
 })
@@ -379,7 +420,9 @@ test('REQ-78: equipamento, item e zona têm os campos do ferreiro (MSW)', async 
 
   await openCard(page, 'Porto Cinzento · Zona · Publicada')
   await expect(form.getByLabel('Tem ferreiro')).toBeChecked()
-  const first = form.getByRole('group', { name: 'Encantamento 1' })
+  const first = form.getByRole('group', {
+    name: 'Encantamento 1 · Fio de Brasa',
+  })
   await expect(first.getByLabel('Identificador do encantamento 1')).toHaveValue(
     'ember-edge',
   )
@@ -402,9 +445,7 @@ test('REQ-83: cria uma montaria e edita o Estábulo da zona (MSW)', async ({
   const stable = form
     .getByRole('group', { name: 'Mercado' })
     .getByRole('group', { name: 'Estábulo' })
-  await expect(stable.getByLabel('Montaria 1')).toHaveValue(
-    'fixture.plow-horse',
-  )
+  await expect(stable.getByLabel('Montaria 1')).toHaveValue('Cavalo de Arado')
 
   await newCard(page, 'Montaria')
   await form.getByLabel('Identificador').fill('ponei')

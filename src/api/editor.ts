@@ -1,5 +1,6 @@
 import {
   useMutation,
+  useQueries,
   useQuery,
   useQueryClient,
   type UseMutationResult,
@@ -511,23 +512,32 @@ export function useEditorCards(
   filters: EditorCardFilters,
   enabled = true,
 ): UseQueryResult<EditorCard[], Error> {
+  return useQuery({ ...editorCardsQuery(collectionId, filters), enabled })
+}
+
+export function useEditorCardsByCollection(collectionIds: string[]) {
+  return useQueries({
+    queries: collectionIds.map((id) => editorCardsQuery(id, {})),
+  })
+}
+
+function editorCardsQuery(collectionId: string, filters: EditorCardFilters) {
   const params = new URLSearchParams()
   for (const key of filterOrder) {
     const value = filters[key]
     if (value !== undefined && value !== '') params.set(key, String(value))
   }
   const query = params.size === 0 ? '' : `?${params.toString()}`
-  return useQuery({
+  return {
     queryKey: [...editorKey, 'cards', collectionId, query],
-    enabled,
     queryFn: () =>
       contentRequest(
         z.array(editorCardSchema),
         'GET',
         `${collectionPath(collectionId)}/cards${query}`,
       ),
-    retry: false,
-  })
+    retry: false as const,
+  }
 }
 
 export function useEditorCard(

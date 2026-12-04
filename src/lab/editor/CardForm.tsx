@@ -6,6 +6,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from 'react'
+import { createPortal } from 'react-dom'
 import {
   abilitySchema,
   elementSchema,
@@ -25,6 +26,7 @@ import {
   useDeleteCard,
   useDuplicateCard,
   useEditorAssets,
+  useEditorCardsByCollection,
   useEditorLinkedAssets,
   useUploadAsset,
   useEditorCollection,
@@ -56,6 +58,11 @@ import {
 import { termCatalog } from '../../ui/terms'
 import { ConfirmDialog } from './ConfirmDialog'
 import { GuidedList } from './GuidedList'
+import {
+  ZoneReference,
+  type ZoneReferenceKind,
+  type ZoneReferences,
+} from './ZoneReference'
 import { AbilityControls, EffectPartControl } from './ruleControls'
 import {
   attributeOptions,
@@ -74,10 +81,12 @@ import {
   emptyEffect,
   emptyEnchantment,
   emptyEnemy,
+  emptyForm,
   enemyTypeOrder,
   formFromCard,
   modifierOrder,
   parseEffectPart,
+  requiredZoneActions,
   sameForm,
   toAbilities,
   toInput,
@@ -233,6 +242,7 @@ export function ListField<T>({
   renderItem,
   errors,
   maxItems,
+  help,
 }: {
   label: string
   path: string
@@ -242,6 +252,7 @@ export function ListField<T>({
   renderItem: (item: T, index: number, set: (item: T) => void) => ReactNode
   errors: Errors
   maxItems?: number
+  help?: string
 }) {
   function move(from: number, to: number): void {
     const next = [...items]
@@ -252,6 +263,7 @@ export function ListField<T>({
   return (
     <fieldset aria-describedby={errors.describedBy(path)}>
       <legend>{label}</legend>
+      {help && <p>{help}</p>}
       {errors.errorText(path)}
       {items.length > 0 && (
         <ol>
@@ -477,11 +489,13 @@ function MaterialsField({
   items,
   onChange,
   errors,
+  references,
 }: {
   path: string
   items: MaterialForm[]
   onChange: (items: MaterialForm[]) => void
   errors: Errors
+  references?: ZoneReferences
 }) {
   return (
     <ListField<MaterialForm>
@@ -491,15 +505,31 @@ function MaterialsField({
       onChange={onChange}
       newItem={() => ({ cardId: '', quantity: '' })}
       errors={errors}
+      help={references && 'A ordem organiza a exibição dos materiais exigidos.'}
       renderItem={(material, index, setMaterial) => (
         <>
-          <TextField
-            label={`Material ${index + 1}`}
-            path={`${path}.${index}.cardId`}
-            value={material.cardId}
-            onChange={(cardId) => setMaterial({ ...material, cardId })}
-            errors={errors}
-          />
+          {references ? (
+            <ZoneReference
+              kind="material"
+              label={`Material ${index + 1}`}
+              path={`${path}.${index}.cardId`}
+              value={material.cardId}
+              excluded={items
+                .filter((_, i) => i !== index)
+                .map(({ cardId }) => cardId)}
+              onChange={(cardId) => setMaterial({ ...material, cardId })}
+              references={references}
+              errors={errors}
+            />
+          ) : (
+            <TextField
+              label={`Material ${index + 1}`}
+              path={`${path}.${index}.cardId`}
+              value={material.cardId}
+              onChange={(cardId) => setMaterial({ ...material, cardId })}
+              errors={errors}
+            />
+          )}
           <TextField
             label={`Quantidade ${index + 1}`}
             path={`${path}.${index}.quantity`}
@@ -523,10 +553,12 @@ function EnchantmentFields({
   items,
   onChange,
   errors,
+  references,
 }: {
   items: EnchantmentForm[]
   onChange: (items: EnchantmentForm[]) => void
   errors: Errors
+  references: ZoneReferences
 }) {
   return (
     <ListField<EnchantmentForm>
@@ -536,11 +568,15 @@ function EnchantmentFields({
       onChange={onChange}
       newItem={emptyEnchantment}
       errors={errors}
+      help="Adicione um encantamento e preencha os campos da entrada. A ordem define como as ofertas aparecem."
       renderItem={(enchantment, index, set) => {
         const path = `blacksmith.enchantments.${index}`
         return (
           <fieldset>
-            <legend>Encantamento {index + 1}</legend>
+            <legend>
+              Encantamento {index + 1}
+              {enchantment.name && ` · ${enchantment.name}`}
+            </legend>
             <TextField
               label={`Identificador do encantamento ${index + 1}`}
               path={`${path}.id`}
@@ -607,6 +643,7 @@ function EnchantmentFields({
               items={enchantment.materials}
               onChange={(materials) => set({ ...enchantment, materials })}
               errors={errors}
+              references={references}
             />
           </fieldset>
         )
@@ -627,33 +664,181 @@ const attributeKindOptions = options(
   attributeKindLabels,
 )
 
+const arrowCountOptions = ['1', '2', '3', '4'].map((value) => ({
+  value,
+  label: value,
+}))
+
+const zoneActionHelp: Record<keyof typeof zoneActionLabels, string> = {
+  move: 'Permite ir a uma zona conectada.',
+  recover: 'Permite recuperar recursos do personagem.',
+  prepare: 'Permite organizar e usar os recursos do personagem.',
+  adjustDeck: 'Permite alterar a composição do deck.',
+  negotiate: 'Permite negociar com outro integrante do grupo.',
+  abandonQuest: 'Permite desistir de uma missão em andamento.',
+  artificerWorkshop:
+    'Dá acesso aos serviços da Oficina quando Artífice está ativo.',
+  startEvent: 'Revela um evento do deck da zona. Toda zona oferece esta ação.',
+  scavenge: 'Permite procurar recursos na zona.',
+  useVault: 'Dá acesso ao cofre. Obrigatória em zona Urbana.',
+  takeQuest: 'Permite aceitar uma missão disponível na zona.',
+  continueQuest: 'Permite prosseguir com uma etapa de missão.',
+  finishQuest: 'Permite concluir uma missão que cumpriu seus requisitos.',
+  takeTrialQuest: 'Permite aceitar a missão de provação.',
+  completeDimension:
+    'Permite concluir a dimensão quando o requisito é cumprido.',
+  visitBlacksmith: 'Abre os serviços do Ferreiro configurado na zona.',
+  visitMarket: 'Abre o Mercado configurado na zona.',
+  trainWithMentor:
+    'Dá acesso à missão do mentor. Obrigatória em zonas Urbanas e Habitadas.',
+  saveRespawnPoint:
+    'Define onde o personagem volta após cair. Exclusiva e obrigatória em zona Urbana.',
+}
+
+function ZoneReferenceList({
+  label,
+  itemLabel,
+  kind,
+  path,
+  items,
+  onChange,
+  errors,
+  references,
+  help,
+  disabled,
+}: {
+  label: string
+  itemLabel: string
+  kind: ZoneReferenceKind
+  path: string
+  items: string[]
+  onChange: (items: string[]) => void
+  errors: Errors
+  references: ZoneReferences
+  help: string
+  disabled?: boolean
+}) {
+  return (
+    <ListField
+      label={label}
+      path={path}
+      items={items}
+      onChange={onChange}
+      errors={errors}
+      help={help}
+      maxItems={disabled ? 0 : undefined}
+      newItem={() => ''}
+      renderItem={(value, index, update) => (
+        <ZoneReference
+          label={`${itemLabel} ${index + 1}`}
+          path={`${path}.${index}`}
+          kind={kind}
+          value={value}
+          excluded={items.filter((_, i) => i !== index)}
+          onChange={update}
+          references={references}
+          errors={errors}
+          disabled={disabled}
+        />
+      )}
+    />
+  )
+}
+
+interface ZoneContext {
+  collectionId: string
+  cardId: string | null
+  status: ContentStatus
+}
+
+const registration = {
+  quest: { label: 'Cadastrar missão', type: 'zoneQuest' },
+  stock: { label: 'Cadastrar item', type: 'item' },
+  mount: { label: 'Cadastrar montaria', type: 'mount' },
+  material: { label: 'Cadastrar material', type: 'item' },
+} as const
+
 function ZoneFields({
   values,
   set,
   errors,
+  context,
 }: {
   values: ZoneForm
   set: (values: ZoneForm) => void
   errors: Errors
+  context: ZoneContext
 }) {
+  const { collectionId, cardId, status } = context
+  const collections = useEditorCollections()
+  const collectionIds = [
+    collectionId,
+    ...(collections.data ?? [])
+      .map(({ id }) => id)
+      .filter((id) => id !== collectionId),
+  ]
+  const queries = useEditorCardsByCollection(collectionIds)
+  const cards = queries.flatMap(({ data }) => data ?? [])
+  const assignedQuests = new Set(
+    cards.flatMap(({ status, card }) =>
+      status === 'published' &&
+      card.type === 'zone' &&
+      card.collectionId === collectionId &&
+      card.id !== cardId
+        ? (card.questDeck ?? [])
+        : [],
+    ),
+  )
+  const [registering, setRegistering] = useState<{
+    kind: ZoneReferenceKind
+    trigger: HTMLInputElement | null
+  } | null>(null)
+  const references: ZoneReferences = {
+    cards,
+    loading:
+      collections.isPending || queries.some(({ isPending }) => isPending),
+    failed: collections.isError || queries.some(({ isError }) => isError),
+    registrationLabel: (kind) => registration[kind].label,
+    register: (kind, trigger) => setRegistering({ kind, trigger }),
+    eligible: ({ card, status: referenceStatus }, kind) => {
+      switch (kind) {
+        case 'quest':
+          return (
+            card.type === 'zoneQuest' &&
+            card.collectionId === collectionId &&
+            (status === 'draft' ||
+              (referenceStatus === 'published' && !assignedQuests.has(card.id)))
+          )
+        case 'stock':
+          return (
+            card.type === 'item' &&
+            card.stockPrice !== null &&
+            (card.itemCategory === 'consumable' ||
+              card.itemCategory === 'material' ||
+              card.itemCategory === 'tool')
+          )
+        case 'mount':
+          return card.type === 'mount'
+        case 'material':
+          return card.type === 'item' && card.itemCategory === 'material'
+      }
+    },
+  }
+  const required = requiredZoneActions(values.zoneType)
+  const stableAllowed =
+    values.zoneType === 'rural' || values.zoneType === 'inhabited'
   return (
     <>
-      <ListField
+      <ZoneReferenceList
         label="Deck de missões"
+        itemLabel="Missão"
+        kind="quest"
         path="questDeck"
         items={values.questDeck ?? []}
         onChange={(questDeck) => set({ ...values, questDeck })}
-        newItem={() => ''}
         errors={errors}
-        renderItem={(item, index, update) => (
-          <TextField
-            label={`ID da missão ${index + 1}`}
-            path={`questDeck.${index}`}
-            value={item}
-            onChange={update}
-            errors={errors}
-          />
-        )}
+        references={references}
+        help="A ordem define a sequência inicial do deck desta zona."
       />
       <TextField
         label="Título"
@@ -677,47 +862,72 @@ function ZoneFields({
         onChange={(location) => set({ ...values, location })}
         errors={errors}
       />
-      <TextField
+      <SelectField
         label="Setas de conexão"
         path="connectionArrows"
         value={values.connectionArrows}
+        options={arrowCountOptions}
         onChange={(connectionArrows) => set({ ...values, connectionArrows })}
         errors={errors}
       />
-      <SelectField
-        label="Forma das setas"
-        path="arrowLayout"
-        value={values.arrowLayout}
-        options={arrowLayoutOptions}
-        onChange={(arrowLayout) => set({ ...values, arrowLayout })}
-        errors={errors}
-        emptyLabel="Não se aplica"
-      />
+      {values.connectionArrows === '2' && (
+        <SelectField
+          label="Forma das setas"
+          path="arrowLayout"
+          value={values.arrowLayout}
+          options={arrowLayoutOptions}
+          onChange={(arrowLayout) => set({ ...values, arrowLayout })}
+          errors={errors}
+        />
+      )}
       <fieldset aria-describedby={errors.describedBy('zoneActions')}>
         <legend>Ações de zona</legend>
         {errors.errorText('zoneActions')}
-        {zoneActionOrder.map((action) => (
-          <label key={action}>
-            <input
-              type="checkbox"
-              checked={values.zoneActions.includes(action)}
-              onChange={(event) =>
-                set({
-                  ...values,
-                  zoneActions: zoneActionOrder.filter((a) =>
-                    a === action
-                      ? event.target.checked
-                      : values.zoneActions.includes(a),
-                  ),
-                })
-              }
-            />
-            {zoneActionLabels[action]}
-          </label>
-        ))}
+        {zoneActionOrder.map((action) => {
+          const mandatory = required.includes(action)
+          const unavailable =
+            action === 'saveRespawnPoint' && values.zoneType !== 'urban'
+          return (
+            <div key={action}>
+              <Tooltip text={zoneActionHelp[action]}>
+                {(props) => (
+                  <label
+                    {...props}
+                    tabIndex={mandatory || unavailable ? 0 : undefined}
+                  >
+                    <input
+                      type="checkbox"
+                      aria-describedby={errors.describedBy(
+                        `zoneActions.${action}`,
+                      )}
+                      disabled={mandatory || unavailable}
+                      checked={
+                        mandatory ||
+                        (!unavailable && values.zoneActions.includes(action))
+                      }
+                      onChange={(event) =>
+                        set({
+                          ...values,
+                          zoneActions: zoneActionOrder.filter((a) =>
+                            a === action
+                              ? event.target.checked
+                              : values.zoneActions.includes(a),
+                          ),
+                        })
+                      }
+                    />
+                    {zoneActionLabels[action]}
+                  </label>
+                )}
+              </Tooltip>
+              {errors.errorText(`zoneActions.${action}`)}
+            </div>
+          )
+        })}
       </fieldset>
-      <fieldset>
+      <fieldset aria-describedby={errors.describedBy('market')}>
         <legend>Mercado</legend>
+        {errors.errorText('market')}
         <CheckboxField
           label="Tem mercado"
           checked={values.marketEnabled}
@@ -725,44 +935,37 @@ function ZoneFields({
         />
         {values.marketEnabled && (
           <>
-            <ListField
+            <ZoneReferenceList
               label="Estoque"
+              itemLabel="Carta"
+              kind="stock"
               path="market.stock"
               items={values.marketStock}
               onChange={(marketStock) => set({ ...values, marketStock })}
-              newItem={() => ''}
               errors={errors}
-              renderItem={(item, index, update) => (
-                <TextField
-                  label={`Carta ${index + 1}`}
-                  path={`market.stock.${index}`}
-                  value={item}
-                  onChange={update}
-                  errors={errors}
-                />
-              )}
+              references={references}
+              help="Itens com preço de estoque ficam à venda sem limite de quantidade. A ordem define a sequência das ofertas."
             />
             <CheckboxField
               label="Vende singles"
               checked={values.marketSingles}
               onChange={(marketSingles) => set({ ...values, marketSingles })}
             />
-            <ListField
+            <p>
+              A vitrine de singles oferece cartas avulsas e repõe as ofertas
+              conforme o estoque da partida.
+            </p>
+            <ZoneReferenceList
               label="Estábulo"
+              itemLabel="Montaria"
+              kind="mount"
               path="market.mounts"
               items={values.marketMounts}
               onChange={(marketMounts) => set({ ...values, marketMounts })}
-              newItem={() => ''}
               errors={errors}
-              renderItem={(item, index, update) => (
-                <TextField
-                  label={`Montaria ${index + 1}`}
-                  path={`market.mounts.${index}`}
-                  value={item}
-                  onChange={update}
-                  errors={errors}
-                />
-              )}
+              references={references}
+              help="Em zonas Rurais e Habitadas, as montarias ficam à venda sem limite de quantidade, na ordem da lista."
+              disabled={!stableAllowed}
             />
           </>
         )}
@@ -785,9 +988,21 @@ function ZoneFields({
               set({ ...values, blacksmithEnchantments })
             }
             errors={errors}
+            references={references}
           />
         )}
       </fieldset>
+      {registering && (
+        <ZoneRegistration
+          kind={registering.kind}
+          trigger={registering.trigger}
+          collectionId={collectionId}
+          onClose={() => setRegistering(null)}
+          publishedQuest={
+            status === 'published' && registering.kind === 'quest'
+          }
+        />
+      )}
       <EffectFields
         items={values.effects}
         onChange={(effects) => set({ ...values, effects })}
@@ -2318,11 +2533,13 @@ function TypeFields({
   set,
   errors,
   tags,
+  context,
 }: {
   values: CardFormValues
   set: (values: CardFormValues) => void
   errors: Errors
   tags: readonly string[]
+  context: ZoneContext
 }) {
   const setType = (next: TypeForm): void =>
     set({ ...next, artAssetId: values.artAssetId })
@@ -2330,7 +2547,14 @@ function TypeFields({
     case 'zoneQuest':
       return <QuestFields values={values} set={setType} errors={errors} />
     case 'zone':
-      return <ZoneFields values={values} set={setType} errors={errors} />
+      return (
+        <ZoneFields
+          values={values}
+          set={setType}
+          errors={errors}
+          context={context}
+        />
+      )
     case 'attribute':
       return <AttributeFields values={values} set={setType} errors={errors} />
     case 'equipment':
@@ -2379,6 +2603,84 @@ function cardName(values: CardFormValues): string {
 /** Diálogo aberto pelos botões do REQ-23. */
 type Confirming = null | 'publish' | 'delete'
 
+function ZoneRegistration({
+  kind,
+  collectionId,
+  onClose,
+  publishedQuest,
+  trigger,
+}: {
+  kind: ZoneReferenceKind
+  collectionId: string
+  onClose: () => void
+  publishedQuest: boolean
+  trigger: HTMLInputElement | null
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const headingId = useId()
+  const { label, type } = registration[kind]
+  const [savedDraft, setSavedDraft] = useState(false)
+  const [initial] = useState(() => {
+    const values = emptyForm(type)
+    return kind === 'material' && values.type === 'item'
+      ? { ...values, itemCategory: 'material' as const }
+      : values
+  })
+  useEffect(() => {
+    const dialog = ref.current
+    dialog?.showModal()
+    return () => {
+      dialog?.close()
+      trigger?.focus()
+    }
+  }, [trigger])
+  return createPortal(
+    <dialog
+      ref={ref}
+      className="lab-guided-dialog lab-zone-registration"
+      aria-labelledby={headingId}
+      onCancel={(event) => {
+        event.preventDefault()
+        if (event.target === event.currentTarget) {
+          ref.current
+            ?.querySelector<HTMLButtonElement>('[data-cancel-registration]')
+            ?.click()
+        }
+      }}
+    >
+      <h3 id={headingId}>{label}</h3>
+      {kind === 'quest' && (
+        <p>A etapa deve apontar para uma zona já cadastrada nesta coleção.</p>
+      )}
+      {kind === 'stock' && (
+        <p>
+          Para aparecer no Estoque, o item precisa ser consumível, material ou
+          ferramenta e ter preço de estoque.
+        </p>
+      )}
+      {kind === 'material' && (
+        <p>O Ferreiro aceita apenas itens da categoria Material.</p>
+      )}
+      {publishedQuest && (
+        <p>Publique a missão para vinculá-la a esta zona publicada.</p>
+      )}
+      <CardForm
+        collectionId={collectionId}
+        opened={{ cardId: null, status: 'draft', values: initial }}
+        onSaved={(_, status) => {
+          if (publishedQuest && status === 'draft') setSavedDraft(true)
+          else onClose()
+        }}
+        onDuplicated={() => {}}
+        onDeleted={() => {}}
+        onDirtyChange={() => {}}
+        registrationCancel={{ onClose, savedDraft }}
+      />
+    </dialog>,
+    trigger?.closest('.lab-editor') ?? document.body,
+  )
+}
+
 /**
  * Formulário de carta (REQ-21 e REQ-187). Depois de salvar uma
  * edição, mostra a carta devolvida sem recarregar.
@@ -2392,17 +2694,20 @@ export function CardForm({
   onDuplicated,
   onDeleted,
   onDirtyChange,
+  registrationCancel,
 }: {
   collectionId: string
   opened: OpenedCard
-  onSaved: (cardId: string) => void
+  onSaved: (cardId: string, status: ContentStatus) => void
   /** O backend criou a cópia; quem abriu o formulário abre a cópia. */
   onDuplicated: (copy: EditorCard) => void
   /** A carta foi apagada; quem abriu o formulário o fecha. */
   onDeleted: () => void
   onDirtyChange: (dirty: boolean) => void
+  registrationCancel?: { onClose: () => void; savedDraft: boolean }
 }) {
   const isNew = opened.cardId === null
+  const titleId = useId()
   const [cardId, setCardId] = useState(opened.cardId)
   const [status, setStatus] = useState(opened.status)
   const [initial, setInitial] = useState(opened.values)
@@ -2500,7 +2805,7 @@ export function CardForm({
     setStatus(result.status)
     setMessage(text)
     onDirtyChange(false)
-    onSaved(result.card.id)
+    onSaved(result.card.id, result.status)
   }
 
   function onSuccess(result: EditorCard): void {
@@ -2562,6 +2867,7 @@ export function CardForm({
 
   function onSubmit(event: FormEvent): void {
     event.preventDefault()
+    if (registrationCancel) event.stopPropagation()
     if (input === null || busy) return
     startRequest()
     if (cardId === null) {
@@ -2573,8 +2879,8 @@ export function CardForm({
 
   return (
     <div className="lab-card-detail" data-has-art={imageUrl !== null}>
-      <section aria-labelledby="editor-card-title">
-        <h2 id="editor-card-title">Carta</h2>
+      <section aria-labelledby={titleId}>
+        <h2 id={titleId}>Carta</h2>
         <p role="status">{message}</p>
         <form noValidate onSubmit={onSubmit}>
           <TextField
@@ -2706,6 +3012,7 @@ export function CardForm({
             set={setValues}
             errors={errors}
             tags={tags}
+            context={{ collectionId, cardId, status }}
           />
           <div className="lab-actions">
             <Tooltip text="O rascunho fica disponível no Editor.">
@@ -2767,6 +3074,18 @@ export function CardForm({
               Excluir carta
             </button>
           </div>
+          {registrationCancel && (
+            <button
+              type="button"
+              data-cancel-registration
+              disabled={busy}
+              onClick={registrationCancel.onClose}
+            >
+              {registrationCancel.savedDraft || cardId !== null
+                ? 'Voltar à zona'
+                : 'Cancelar'}
+            </button>
+          )}
         </form>
         {confirming === 'publish' && (
           <ConfirmDialog

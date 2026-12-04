@@ -29,7 +29,7 @@ import {
   forcaSorteInvalidFixture,
   forcaDraftFixture,
 } from '../../mocks/editorFixtures'
-import { handlers } from '../../mocks/handlers'
+import { handlers, resetCreatedServiceCards } from '../../mocks/handlers'
 import { circulationDimension } from '../../mocks/collectionCirculationFixtures'
 import { LabLayout } from '../LabLayout'
 import { EditorPage } from './EditorPage'
@@ -41,7 +41,10 @@ beforeAll(() => {
   vi.stubEnv('VITE_API_URL', 'http://localhost:3000')
   server.listen({ onUnhandledFrame: 'error' })
 })
-afterEach(() => server.resetHandlers())
+afterEach(() => {
+  server.resetHandlers()
+  resetCreatedServiceCards()
+})
 afterAll(() => {
   server.close()
   vi.unstubAllEnvs()
@@ -97,6 +100,20 @@ const saveButton = () =>
 
 function type(label: string, value: string): void {
   fireEvent.change(field(label), { target: { value } })
+}
+
+async function chooseZoneReference(
+  group: HTMLElement,
+  label: string,
+  id: string,
+) {
+  const input = within(group).getByLabelText(label)
+  fireEvent.change(input, { target: { value: id } })
+  fireEvent.click(
+    await within(group).findByRole('button', {
+      name: (name) => name.includes(id),
+    }),
+  )
 }
 
 function dialogButton(name: string) {
@@ -181,6 +198,200 @@ function recordBodies(): { method: string; url: string; body: unknown }[] {
 }
 
 afterEach(() => server.events.removeAllListeners())
+
+describe('REQ-188: zona, vínculos e serviços', () => {
+  it('mostra as quatro contagens e envia null ao sair de duas setas', async () => {
+    const bodies = recordBodies()
+    renderEditor()
+    await openCard('Bosque Sussurrante · Zona · Publicada')
+    expect(
+      within(field('Setas de conexão'))
+        .getAllByRole('option')
+        .map((option) => option.getAttribute('value')),
+    ).toEqual(['', '1', '2', '3', '4'])
+    type('Setas de conexão', '3')
+    expect(within(form()).queryByLabelText('Forma das setas')).toBeNull()
+    expect(field('Iniciar evento')).toBeChecked()
+    expect(field('Iniciar evento')).toBeDisabled()
+    fireEvent.click(saveButton())
+    await waitFor(() =>
+      expect(bodies[0]?.body).toMatchObject({
+        connectionArrows: 3,
+        arrowLayout: null,
+      }),
+    )
+  })
+
+  it('filtra o estoque por elegibilidade e ID e mostra o nome do vínculo', async () => {
+    renderEditor()
+    await newCard('Zona')
+    fireEvent.click(field('Tem mercado'))
+    const stock = rulesGroup('Estoque')
+    fireEvent.click(within(stock).getByRole('button', { name: 'Adicionar' }))
+    const input = within(stock).getByLabelText('Carta 1')
+    fireEvent.focus(input)
+    await within(stock).findByRole('button', { name: /fixture.healing-potion/ })
+    expect(
+      within(stock).queryByRole('button', { name: /fixture.plow-horse/ }),
+    ).toBeNull()
+    fireEvent.change(input, { target: { value: 'fixture.arrows' } })
+    expect(
+      within(stock).queryByRole('button', { name: /fixture.healing-potion/ }),
+    ).toBeNull()
+    fireEvent.click(
+      within(stock).getByRole('button', { name: /fixture.arrows/ }),
+    )
+    expect(input).toHaveValue('Flechas')
+  })
+
+  it('preserva a zona se o cadastro em contexto falhar ou for cancelado', async () => {
+    server.use(
+      http.post(cardsUrl, () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'CONTENT_ID_TAKEN',
+              message: 'Identificador em uso.',
+              details: {
+                fields: [
+                  { path: 'slug', message: 'Escolha outro identificador.' },
+                ],
+              },
+            },
+          },
+          { status: 409 },
+        ),
+      ),
+    )
+    renderEditor()
+    await newCard('Zona')
+    type('Título', 'Zona em edição')
+    fireEvent.click(field('Tem mercado'))
+    const stock = rulesGroup('Estoque')
+    fireEvent.click(within(stock).getByRole('button', { name: 'Adicionar' }))
+    fireEvent.focus(within(stock).getByLabelText('Carta 1'))
+    fireEvent.click(
+      within(stock).getByRole('button', { name: 'Cadastrar item' }),
+    )
+    const dialog = screen.getByRole('dialog', { name: 'Cadastrar item' })
+    const fields = within(dialog)
+    fireEvent.change(fields.getByLabelText('Identificador'), {
+      target: { value: 'novo-item' },
+    })
+    fireEvent.change(fields.getByLabelText('Nome'), {
+      target: { value: 'Novo item' },
+    })
+    fireEvent.change(fields.getByLabelText('Categoria'), {
+      target: { value: 'material' },
+    })
+    fireEvent.change(fields.getByLabelText('Raridade'), {
+      target: { value: 'common' },
+    })
+    fireEvent.click(fields.getByRole('button', { name: 'Salvar rascunho' }))
+    await fields.findByText('Identificador em uso.')
+    fireEvent.click(fields.getByRole('button', { name: 'Cancelar' }))
+    expect(field('Título')).toHaveValue('Zona em edição')
+    expect(within(stock).getByLabelText('Carta 1')).toHaveValue('')
+  })
+
+  it('mantém a zona e oferece o item criado quando a consulta é atualizada', async () => {
+    renderEditor()
+    await newCard('Zona')
+    type('Título', 'Zona em edição')
+    fireEvent.click(field('Tem mercado'))
+    const stock = rulesGroup('Estoque')
+    fireEvent.click(within(stock).getByRole('button', { name: 'Adicionar' }))
+    fireEvent.focus(within(stock).getByLabelText('Carta 1'))
+    fireEvent.click(
+      within(stock).getByRole('button', { name: 'Cadastrar item' }),
+    )
+    const fields = within(
+      screen.getByRole('dialog', { name: 'Cadastrar item' }),
+    )
+    for (const [label, value] of [
+      ['Identificador', 'novo-item'],
+      ['Nome', 'Novo item'],
+      ['Categoria', 'material'],
+      ['Raridade', 'common'],
+      ['Preço de estoque', '3'],
+    ]) {
+      fireEvent.change(fields.getByLabelText(label), { target: { value } })
+    }
+    fireEvent.click(fields.getByRole('button', { name: 'Salvar rascunho' }))
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'Cadastrar item' }),
+      ).toBeNull(),
+    )
+    expect(field('Título')).toHaveValue('Zona em edição')
+    await chooseZoneReference(stock, 'Carta 1', 'fixture.novo-item')
+    expect(within(stock).getByLabelText('Carta 1')).toHaveValue('Novo item')
+  })
+
+  it('uma zona publicada só oferece missões publicadas e livres na própria coleção', async () => {
+    const mission = (
+      slug: string,
+      status: 'draft' | 'published',
+      collectionId = 'fixture',
+    ) => ({
+      status,
+      card: {
+        type: 'zoneQuest',
+        id: `${collectionId}.${slug}`,
+        collectionId,
+        title: slug,
+        summary: 'Ajude o viajante',
+        stages: [
+          {
+            type: 'randomEvent',
+            text: 'Ajude o viajante',
+            location: { type: 'zoneTitle', title: 'Porto' },
+            eventCardId: 'fixture.wounded-traveler',
+          },
+        ],
+        rewards: [],
+      },
+    })
+    server.use(
+      http.get(cardsUrl, ({ params }) =>
+        HttpResponse.json(
+          params.collectionId === 'fixture'
+            ? [
+                ...fixtureEditorListFixture.map((entry) =>
+                  entry.card.type === 'zone' &&
+                  entry.card.id === 'fixture.gray-harbor'
+                    ? {
+                        ...entry,
+                        card: {
+                          ...entry.card,
+                          questDeck: ['fixture.atribuida'],
+                        },
+                      }
+                    : entry,
+                ),
+                mission('livre', 'published'),
+                mission('rascunho', 'draft'),
+                mission('atribuida', 'published'),
+              ]
+            : [mission('de-fora', 'published', 'bosque')],
+        ),
+      ),
+    )
+    renderEditor()
+    await openCard('Bosque Sussurrante · Zona · Publicada')
+    const deck = rulesGroup('Deck de missões')
+    fireEvent.click(within(deck).getByRole('button', { name: 'Adicionar' }))
+    fireEvent.focus(within(deck).getByLabelText('Missão 1'))
+    expect(
+      await within(deck).findByRole('button', { name: /fixture.livre/ }),
+    ).toBeVisible()
+    expect(
+      within(deck).queryByRole('button', {
+        name: /fixture.rascunho|fixture.atribuida|bosque.de-fora/,
+      }),
+    ).toBeNull()
+  })
+})
 
 describe('REQ-21: abrir o formulário', () => {
   it('REQ-21: carta da lista abre o formulário com os valores recebidos; publicada tem "Identificador" somente leitura', async () => {
@@ -412,7 +623,14 @@ describe('REQ-21: salvar', () => {
       location: 'Cidade',
       connectionArrows: 4,
       arrowLayout: null,
-      zoneActions: ['recover', 'visitMarket'],
+      zoneActions: [
+        'recover',
+        'startEvent',
+        'useVault',
+        'visitMarket',
+        'trainWithMentor',
+        'saveRespawnPoint',
+      ],
       effects: [
         {
           trigger: null,
@@ -1648,7 +1866,7 @@ describe('REQ-31: Carta de Dimensão e forma das setas', () => {
     })
   })
 
-  it('REQ-31: "Forma das setas" vem depois de "Setas de conexão" com as 3 opções e o valor recebido', async () => {
+  it('REQ-31 e REQ-188: "Forma das setas" vem depois da contagem com as duas formas e o valor recebido', async () => {
     renderEditor()
     await openCard('Bosque Sussurrante · Zona · Publicada')
     const layout = field('Forma das setas')
@@ -1660,32 +1878,31 @@ describe('REQ-31: Carta de Dimensão e forma das setas', () => {
       within(layout)
         .getAllByRole('option')
         .map((o) => o.textContent),
-    ).toEqual(['Não se aplica', 'Opostas', 'Vizinhas'])
+    ).toEqual(['Escolha…', 'Opostas', 'Vizinhas'])
     expect(layout).toHaveValue('straight')
   })
 
-  it('REQ-31: a forma escolhida vai no corpo; "Não se aplica" vai como null, sem conferir as setas', async () => {
+  it('REQ-31 e REQ-188: a forma escolhida para duas setas vai no corpo', async () => {
     const bodies = recordBodies()
     renderEditor()
     await newCard('Zona')
     type('Identificador', 'praca')
     type('Título', 'Praça')
-    fireEvent.change(field('Tipo de zona'), { target: { value: 'urban' } })
+    fireEvent.change(field('Tipo de zona'), { target: { value: 'forest' } })
     type('Local', 'Cidade')
-    type('Setas de conexão', '4')
+    type('Setas de conexão', '2')
     fireEvent.change(field('Forma das setas'), { target: { value: 'corner' } })
-    // 4 setas com "Vizinhas": quem confere é o backend (D-38)
     expect(saveButton()).toBeEnabled()
     fireEvent.click(saveButton())
     await waitFor(() => expect(bodies).toHaveLength(1))
     expect(bodies[0].body).toMatchObject({ arrowLayout: 'corner' })
   })
 
-  it('REQ-31: voltar para "Não se aplica" envia arrowLayout null', async () => {
+  it('REQ-31 e REQ-188: mudar para uma seta envia arrowLayout null', async () => {
     const bodies = recordBodies()
     renderEditor()
     await openCard('Bosque Sussurrante · Zona · Publicada')
-    fireEvent.change(field('Forma das setas'), { target: { value: '' } })
+    type('Setas de conexão', '1')
     fireEvent.click(saveButton())
     await waitFor(() => expect(bodies).toHaveLength(1))
     expect(bodies[0].body).toMatchObject({ arrowLayout: null })
@@ -1997,6 +2214,7 @@ it('REQ-60: sends executable combat content and links an indexed MSW refusal', a
 })
 
 it('REQ-70 opens a zone quest draft with editable stages', async () => {
+  const bodies = recordBodies()
   renderEditor()
   await newCard('Missão de zona')
   type('Identificador', 'help-at-the-port-ui')
@@ -2013,6 +2231,7 @@ it('REQ-70 opens a zone quest draft with editable stages', async () => {
   const error = await screen.findByText(
     /deve ser um evento aleatório executável/,
   )
+  expect(bodies[0].body).not.toHaveProperty('imageUrl')
   expect(field('ID do evento da coleção')).toHaveAccessibleDescription(
     error.textContent,
   )
@@ -2175,12 +2394,8 @@ describe('REQ-72: campos do mercado no editor', () => {
     })
     fireEvent.click(within(stock).getByRole('button', { name: 'Adicionar' }))
     fireEvent.click(within(stock).getByRole('button', { name: 'Adicionar' }))
-    fireEvent.change(within(stock).getByLabelText('Carta 1'), {
-      target: { value: 'fixture.healing-potion' },
-    })
-    fireEvent.change(within(stock).getByLabelText('Carta 2'), {
-      target: { value: 'fixture.arrows' },
-    })
+    await chooseZoneReference(stock, 'Carta 1', 'fixture.healing-potion')
+    await chooseZoneReference(stock, 'Carta 2', 'fixture.arrows')
     fireEvent.click(field('Vende singles'))
     fireEvent.click(saveButton())
     await waitFor(() =>
@@ -2563,7 +2778,7 @@ describe('REQ-78: campos do ferreiro no editor', () => {
   describe('zona: "Ferreiro"', () => {
     const enchantment = (n: number) =>
       within(group('Encantamentos')).getByRole('group', {
-        name: `Encantamento ${n}`,
+        name: new RegExp(`^Encantamento ${n}( · |$)`),
       })
 
     it('REQ-78: zona com ferreiro abre com o encantamento de elemento e salvar não o apaga', async () => {
@@ -2581,7 +2796,7 @@ describe('REQ-78: campos do ferreiro no editor', () => {
       expect(within(first).getByLabelText('Bônus (%)')).toHaveValue('10')
       const materials = within(first).getByRole('group', { name: 'Materiais' })
       expect(within(materials).getByLabelText('Material 1')).toHaveValue(
-        'fixture.ember-shard',
+        'Fragmento de Brasa',
       )
       expect(within(materials).getByLabelText('Quantidade 1')).toHaveValue('1')
       expect(within(first).queryByRole('group', { name: 'Efeitos' })).toBeNull()
@@ -2666,9 +2881,7 @@ describe('REQ-78: campos do ferreiro no editor', () => {
       )
       const materials = within(first).getByRole('group', { name: 'Materiais' })
       add(materials)
-      fireEvent.change(within(materials).getByLabelText('Material 1'), {
-        target: { value: 'fixture.ember-shard' },
-      })
+      await chooseZoneReference(materials, 'Material 1', 'fixture.ember-shard')
       fireEvent.change(within(materials).getByLabelText('Quantidade 1'), {
         target: { value: '3' },
       })
@@ -2912,7 +3125,7 @@ describe('REQ-83: montaria no editor', () => {
     expect(field('Nome')).toHaveValue('Cavalo de Arado')
   })
 
-  it('REQ-83: o "Mercado" da zona tem a lista "Estábulo" ("Montaria {n}"); salvar envia market.mounts', async () => {
+  it('REQ-83 e REQ-188: Estábulo mostra os nomes e envia montarias na ordem escolhida', async () => {
     const bodies = recordBodies()
     renderEditor()
     await openCard('Mina Velha · Zona · Publicada')
@@ -2920,19 +3133,22 @@ describe('REQ-83: montaria no editor', () => {
       name: 'Estábulo',
     })
     expect(within(stable).getByLabelText('Montaria 1')).toHaveValue(
-      'fixture.plow-horse',
+      'Cavalo de Arado',
     )
     fireEvent.click(within(stable).getByRole('button', { name: 'Adicionar' }))
-    fireEvent.change(within(stable).getByLabelText('Montaria 2'), {
-      target: { value: 'fixture.war-pony' },
-    })
+    await chooseZoneReference(stable, 'Montaria 2', 'fixture.war-pony')
+    fireEvent.click(
+      within(within(stable).getAllByRole('listitem')[1]).getByRole('button', {
+        name: 'Subir',
+      }),
+    )
     fireEvent.click(saveButton())
     await waitFor(() => expect(bodies).toHaveLength(1))
     expect(bodies[0].body).toMatchObject({
       market: {
         stock: [],
         singles: false,
-        mounts: ['fixture.plow-horse', 'fixture.war-pony'],
+        mounts: ['fixture.war-pony', 'fixture.plow-horse'],
       },
     })
   })
