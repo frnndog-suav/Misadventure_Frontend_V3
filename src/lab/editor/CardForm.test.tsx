@@ -4387,6 +4387,93 @@ it('REQ-194: cria cura reativa de Água e reabre gatilhos sem alterar o efeito i
   ).toHaveValue('water')
 })
 
+it('REQ-194: cria dano por vantagem elemental em área e preserva o efeito legado', async () => {
+  const bodies = recordBodies()
+  if (warPonyFixture.type !== 'mount') throw new Error('Fixture de montaria')
+  const imported: Effect = {
+    text: 'Dano adicional importado.',
+    trigger: { kind: 'onEnterThisZone' },
+    cost: [],
+    activation: [
+      { kind: 'effectDamage', amount: 2 },
+      { kind: 'gainGold', amount: 1 },
+    ],
+    duration: { kind: 'immediate' },
+    mark: null,
+  }
+  const ability = {
+    ...warPonyFixture.abilities[0],
+    form: 'area',
+    target: 'allOpponents',
+    timing: 'combat',
+    element: 'water',
+    power: 16,
+    effects: [imported],
+  }
+  let card = cardSchema.parse({ ...warPonyFixture, abilities: [ability] })
+  const url = '*/lab/content/cards/fixture.war-pony'
+  const read = vi.fn(() => HttpResponse.json({ status: 'published', card }))
+  server.use(
+    http.get(url, read),
+    http.put(url, async ({ request }) => {
+      const draft = (await request.json()) as Record<string, unknown>
+      card = cardSchema.parse({ ...card, ...draft })
+      return HttpResponse.json({ status: 'published', card })
+    }),
+  )
+  renderEditor()
+  const name = 'Pônei de Guerra · Montaria · Publicada'
+  await openCard(name)
+  editRule(rulesGroup('Habilidades'))
+  const dialog = within(screen.getByRole('dialog'))
+  const action = 'Adicionar dano ao acertar com vantagem elemental'
+  for (const [label, excluded, eligible] of [
+    ['Forma', 'targeted', 'area'],
+    ['Alvo', 'opponent', 'allOpponents'],
+    ['Momento de uso', 'outsideCombat', 'combat'],
+    ['Elemento', '', 'water'],
+    ['Poder', '', '16'],
+  ]) {
+    const field = dialog.getByLabelText(label, { exact: true })
+    fireEvent.change(field, { target: { value: excluded } })
+    expect(dialog.queryByRole('button', { name: action })).toBeNull()
+    fireEvent.change(field, { target: { value: eligible } })
+  }
+  fireEvent.click(dialog.getByRole('button', { name: action }))
+  const amountLabel = 'Quantidade de dano de efeito 2.1'
+  expect(dialog.getByLabelText(amountLabel)).toHaveValue(1)
+  fireEvent.change(dialog.getByLabelText(amountLabel), {
+    target: { value: '4' },
+  })
+  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  expect(bodies[0].body).toHaveProperty('abilities.0', {
+    ...ability,
+    effects: [
+      imported,
+      {
+        text: 'Causa dano de efeito ao acertar com vantagem elemental.',
+        trigger: { kind: 'onElementalAdvantageHit' },
+        cost: [],
+        activation: [{ kind: 'effectDamage', amount: 4 }],
+        duration: { kind: 'immediate' },
+        mark: null,
+      },
+    ],
+  })
+  const reads = read.mock.calls.length
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+  await openCard(name)
+  await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
+  editRule(rulesGroup('Habilidades'))
+  const reopened = within(screen.getByRole('dialog'))
+  expect(reopened.getByLabelText(amountLabel)).toHaveValue(4)
+  expect(reopened.getByLabelText('Tipo de gatilho do efeito 2')).toHaveValue(
+    'onElementalAdvantageHit',
+  )
+})
+
 it('REQ-194: fixa cura sem marca nos desfechos de êxito e revés do evento aleatório', async () => {
   const bodies = recordBodies()
   const imported = {

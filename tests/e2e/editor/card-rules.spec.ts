@@ -192,6 +192,25 @@ test('REQ-194: configura gatilho e ativação de habilidade pelo teclado', async
   await edit.press('Enter')
   await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
   await expect(amount).toHaveValue('2')
+
+  await dialog.getByLabel('Forma', { exact: true }).selectOption('area')
+  await target.selectOption('allOpponents')
+  await dialog.getByLabel('Elemento', { exact: true }).selectOption('water')
+  await dialog.getByLabel('Poder', { exact: true }).fill('16')
+  await addDamage.focus()
+  await page.keyboard.press('Tab')
+  const addAdvantageDamage = dialog.getByRole('button', {
+    name: 'Adicionar dano ao acertar com vantagem elemental',
+  })
+  await expect(addAdvantageDamage).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  await expect(amount).toBeFocused()
+  await page.keyboard.press('Tab')
+  const advantageAmount = dialog.getByLabel('Quantidade de dano de efeito 3.1')
+  await expect(advantageAmount).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await expect(advantageAmount).toHaveValue('2')
 })
 
 test('REQ-195: configura e reabre restrições de pagamento no efeito', async ({

@@ -442,6 +442,7 @@ function AbilityActivationFields({
   reactiveHealing,
   canAddReactiveHealing,
   advantageDamage,
+  canAddAdvantageDamage,
   preparing,
   path,
   errors,
@@ -452,6 +453,7 @@ function AbilityActivationFields({
   reactiveHealing: boolean
   canAddReactiveHealing: boolean
   advantageDamage: boolean
+  canAddAdvantageDamage: boolean
   preparing: boolean
   path: string
   errors: Errors
@@ -517,6 +519,32 @@ function AbilityActivationFields({
             }
           >
             Adicionar cura ao receber dano de Água
+          </button>
+        </div>
+      )}
+      {canAddAdvantageDamage && (
+        <div>
+          <p>
+            Aplica dano de efeito com o elemento da habilidade aos oponentes
+            acertados com vantagem elemental.
+          </p>
+          <button
+            type="button"
+            onClick={() =>
+              onChange([
+                ...effects,
+                {
+                  text: 'Causa dano de efeito ao acertar com vantagem elemental.',
+                  trigger: { kind: 'onElementalAdvantageHit' },
+                  cost: [],
+                  activation: [abilityActivations.effectDamage.initial],
+                  duration: { kind: 'immediate' },
+                  mark: null,
+                },
+              ])
+            }
+          >
+            Adicionar dano ao acertar com vantagem elemental
           </button>
         </div>
       )}
@@ -952,6 +980,9 @@ export function AbilityControls({
   ) {
     reactionKinds.push('onElementalAdvantageHit')
   }
+  const advantageDamage =
+    activationKinds.includes('effectDamage') &&
+    reactionKinds.includes('onElementalAdvantageHit')
   return (
     <>
       <label>
@@ -1026,9 +1057,11 @@ export function AbilityControls({
               kinds={activationKinds}
               reactiveHealing={reactiveHealing}
               canAddReactiveHealing={canAddReactiveHealing}
-              advantageDamage={
-                activationKinds.includes('effectDamage') &&
-                reactionKinds.includes('onElementalAdvantageHit')
+              advantageDamage={advantageDamage}
+              canAddAdvantageDamage={
+                advantageDamage &&
+                value.form === 'area' &&
+                value.target === 'allOpponents'
               }
               preparing={preparing}
               path={`${path}.effects`}
