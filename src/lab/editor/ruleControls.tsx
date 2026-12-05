@@ -396,69 +396,156 @@ export function EffectPartControl({
     </fieldset>
   )
 }
-function MountHealingFields({
+type GuidedAbilityActivation = Extract<
+  Activation,
+  { kind: 'heal' | 'effectDamage' | 'repairEquipment' }
+>
+
+const abilityActivations = {
+  heal: {
+    label: 'Adicionar cura imediata',
+    text: 'Recupera pontos de vida.',
+    help: 'Recupera vida do próprio usuário até o máximo de vida.',
+    initial: { kind: 'heal', amount: 1 },
+  },
+  effectDamage: {
+    label: 'Adicionar dano de efeito',
+    text: 'Causa dano de efeito.',
+    help: 'Causa dano aos oponentes atingidos, usando o elemento da habilidade.',
+    initial: { kind: 'effectDamage', amount: 1 },
+  },
+  repairEquipment: {
+    label: 'Adicionar conserto próprio',
+    text: 'Conserta os próprios equipamentos em uso.',
+    help: 'Conserta os equipamentos em uso e acrescenta uma marca de reparo a cada equipamento consertado.',
+    initial: { kind: 'repairEquipment', target: 'self' },
+  },
+} satisfies Record<
+  GuidedAbilityActivation['kind'],
+  {
+    label: string
+    text: string
+    help: string
+    initial: GuidedAbilityActivation
+  }
+>
+
+function AbilityActivationFields({
   effects,
+  kinds,
+  reactiveHealing,
+  advantageDamage,
+  preparing,
+  path,
+  errors,
   onChange,
 }: {
   effects: Effect[]
+  kinds: GuidedAbilityActivation['kind'][]
+  reactiveHealing: boolean
+  advantageDamage: boolean
+  preparing: boolean
+  path: string
+  errors: Errors
   onChange: (effects: Effect[]) => void
 }) {
   const helpId = useId()
   return (
     <fieldset aria-describedby={helpId}>
-      <legend>Cura em Preparar</legend>
+      <legend>
+        {preparing ? 'Cura em Preparar' : 'Ativações da habilidade'}
+      </legend>
       <p id={helpId}>
-        Recupera vida do próprio usuário fora de combate, até o máximo de vida.
-        A cura é imediata e sem marca.
+        {kinds.length > 0
+          ? 'Os novos efeitos são imediatos e entram no fim da lista.'
+          : 'A cura recupera vida até o máximo ao receber dano do elemento do gatilho.'}
       </p>
+      {kinds.map((kind) => {
+        const { label, text, help, initial } = abilityActivations[kind]
+        return (
+          <div key={kind}>
+            <p>{help}</p>
+            <button
+              type="button"
+              onClick={() =>
+                onChange([
+                  ...effects,
+                  {
+                    text,
+                    trigger: null,
+                    cost: [],
+                    activation: [initial],
+                    duration: { kind: 'immediate' },
+                    mark: null,
+                  },
+                ])
+              }
+            >
+              {label}
+            </button>
+          </div>
+        )
+      })}
       {effects.map((effect, index) => (
         <div key={index}>
-          <p>{effect.text}</p>
-          {effect.trigger === null &&
-            effect.duration.kind === 'immediate' &&
+          {effect.text && <p>{effect.text}</p>}
+          {effect.duration.kind === 'immediate' &&
             effect.mark === null &&
-            effect.activation.map((activation, activationIndex) =>
-              activation.kind === 'heal' ? (
-                <label key={activationIndex}>
-                  Pontos de vida da cura {index + 1}.{activationIndex + 1}
-                  <input
-                    type="number"
-                    step="any"
-                    value={activation.amount ?? ''}
-                    onChange={(event) => {
-                      const updated = [...effects]
-                      const activations = [...effect.activation]
-                      activations[activationIndex] = {
-                        ...activation,
-                        amount: event.target.valueAsNumber,
+            effect.activation.map((activation, activationIndex) => {
+              const guided =
+                (effect.trigger === null &&
+                  kinds.some((kind) => kind === activation.kind)) ||
+                (reactiveHealing &&
+                  effect.trigger?.kind === 'onElementDamageTaken' &&
+                  activation.kind === 'heal') ||
+                (advantageDamage &&
+                  effect.trigger?.kind === 'onElementalAdvantageHit' &&
+                  activation.kind === 'effectDamage')
+              if (!guided) return null
+              if (activation.kind === 'repairEquipment')
+                return activation.target === 'self' ? (
+                  <p key={activationIndex}>Equipamentos do próprio usuário</p>
+                ) : null
+              if (
+                activation.kind !== 'heal' &&
+                activation.kind !== 'effectDamage'
+              )
+                return null
+
+              const label =
+                activation.kind === 'heal'
+                  ? 'Pontos de vida da cura'
+                  : 'Quantidade de dano de efeito'
+              const amountPath = `${path}.${index}.activation.${activationIndex}.amount`
+              return (
+                <div key={activationIndex}>
+                  <label>
+                    {label} {index + 1}.{activationIndex + 1}
+                    <input
+                      type="number"
+                      step="any"
+                      aria-describedby={errors.describedBy(amountPath)}
+                      value={
+                        Number.isNaN(activation.amount) ? '' : activation.amount
                       }
-                      updated[index] = { ...effect, activation: activations }
-                      onChange(updated)
-                    }}
-                  />
-                </label>
-              ) : null,
-            )}
+                      onChange={(event) => {
+                        const activations = [...effect.activation]
+                        activations[activationIndex] = {
+                          ...activation,
+                          amount: event.target.valueAsNumber,
+                        }
+                        const updated = [...effects]
+                        updated[index] = { ...effect, activation: activations }
+                        onChange(updated)
+                      }}
+                    />
+                  </label>
+                  {errors.errorText(amountPath)}
+                </div>
+              )
+            })}
         </div>
       ))}
-      <button
-        type="button"
-        onClick={() =>
-          onChange([
-            ...effects,
-            {
-              text: 'Recupera pontos de vida.',
-              trigger: null,
-              cost: [],
-              activation: [{ kind: 'heal', amount: 1 }],
-              duration: { kind: 'immediate' },
-              mark: null,
-            },
-          ])
-        }
-      >
-        Adicionar cura imediata
-      </button>
     </fieldset>
   )
 }
@@ -774,6 +861,40 @@ export function AbilityControls({
         value.form !== 'channeled'))
   const combat = value?.timing !== 'outsideCombat'
   const passive = value?.form === 'passive'
+  const preparing = Boolean(
+    value &&
+    mount &&
+    value.form === 'targeted' &&
+    value.target === 'self' &&
+    value.timing === 'outsideCombat',
+  )
+  const activationKinds: GuidedAbilityActivation['kind'][] = []
+  if (
+    value &&
+    direct &&
+    (value.form !== 'continuous' ||
+      value.duration === null ||
+      value.duration.kind === 'immediate')
+  ) {
+    if (value.target === 'self') {
+      activationKinds.push('heal', 'repairEquipment')
+    } else if (
+      combat &&
+      (value.target === 'opponent' || value.target === 'allOpponents')
+    ) {
+      activationKinds.push('effectDamage')
+    }
+  }
+  const reactiveHealing =
+    !enemy &&
+    passive &&
+    combat &&
+    value?.target === 'self' &&
+    value.effects.some(
+      ({ trigger, activation }) =>
+        trigger?.kind === 'onElementDamageTaken' &&
+        activation.some(({ kind }) => kind === 'heal'),
+    )
   const selfReaction =
     value?.target === 'self' &&
     (passive || (value.form === 'continuous' && combat))
@@ -860,15 +981,21 @@ export function AbilityControls({
             ]}
             onChange={(timing) => onChange({ ...value, timing })}
           />
-          {mount &&
-            value.form === 'targeted' &&
-            value.target === 'self' &&
-            value.timing === 'outsideCombat' && (
-              <MountHealingFields
-                effects={value.effects}
-                onChange={(effects) => onChange({ ...value, effects })}
-              />
-            )}
+          {(activationKinds.length > 0 || reactiveHealing) && (
+            <AbilityActivationFields
+              effects={value.effects}
+              kinds={activationKinds}
+              reactiveHealing={reactiveHealing}
+              advantageDamage={
+                activationKinds.includes('effectDamage') &&
+                reactionKinds.includes('onElementalAdvantageHit')
+              }
+              preparing={preparing}
+              path={`${path}.effects`}
+              errors={errors}
+              onChange={(effects) => onChange({ ...value, effects })}
+            />
+          )}
           <Choices
             label="Elemento"
             value={value.element ?? ''}

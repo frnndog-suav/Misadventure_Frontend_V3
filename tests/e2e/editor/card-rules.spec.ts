@@ -105,9 +105,11 @@ for (const section of ['Efeitos', 'Habilidades']) {
   })
 }
 
-test('REQ-194: configura gatilho de habilidade pelo teclado', async ({
+test('REQ-194: configura gatilho e ativação de habilidade pelo teclado', async ({
   page,
 }) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
   await newCard(page, 'Montaria')
   const list = page.getByRole('group', { name: 'Habilidades', exact: true })
   const dialog = page.getByRole('dialog')
@@ -161,6 +163,35 @@ test('REQ-194: configura gatilho de habilidade pelo teclado', async ({
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
   await expect(edit).toBeFocused()
+
+  await edit.press('Enter')
+  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  const addDamage = dialog.getByRole('button', {
+    name: 'Adicionar dano de efeito',
+  })
+  await expect(addDamage).toHaveCount(0)
+  await dialog.getByLabel('Forma', { exact: true }).press('Home')
+  const target = dialog.getByLabel('Alvo', { exact: true })
+  await target.press('Home')
+  await expect(addDamage).toHaveCount(0)
+  await target.press('ArrowDown')
+  await expect(target).toHaveValue('opponent')
+  await expect(
+    dialog.getByRole('button', { name: 'Adicionar cura imediata' }),
+  ).toHaveCount(0)
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await expect(addDamage).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  const amount = dialog.getByLabel('Quantidade de dano de efeito 2.1')
+  await expect(amount).toBeFocused()
+  await amount.press('ArrowUp')
+  await dialog.getByRole('button', { name: 'Aplicar' }).press('Enter')
+  await expect(edit).toBeFocused()
+  await edit.press('Enter')
+  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await expect(amount).toHaveValue('2')
 })
 
 test('REQ-195: configura e reabre restrições de pagamento no efeito', async ({

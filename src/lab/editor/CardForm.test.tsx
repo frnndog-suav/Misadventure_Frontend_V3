@@ -4022,11 +4022,14 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
   fireEvent.change(reopened.getByLabelText('Pontos de vida da cura 3.1'), {
     target: { value: '4' },
   })
+  fireEvent.click(
+    reopened.getByRole('button', { name: 'Adicionar conserto próprio' }),
+  )
   fireEvent.click(dialogButton('Aplicar'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(bodies).toHaveLength(2))
   expect(bodies[1].method).toBe('PUT')
-  expect(bodies[1].body).toHaveProperty('abilities.0.effects', [
+  const effectsWithRepair: Effect[] = [
     ...editedEffects,
     {
       text: 'Recupera pontos de vida.',
@@ -4036,7 +4039,63 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
       duration: { kind: 'immediate' },
       mark: null,
     },
+    {
+      text: 'Conserta os próprios equipamentos em uso.',
+      trigger: null,
+      cost: [],
+      activation: [{ kind: 'repairEquipment', target: 'self' }],
+      duration: { kind: 'immediate' },
+      mark: null,
+    },
+  ]
+  expect(bodies[1].body).toHaveProperty(
+    'abilities.0.effects',
+    effectsWithRepair,
+  )
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+  await openCard(name)
+  editRule(rulesGroup('Habilidades'))
+  const finalDialog = within(screen.getByRole('dialog'))
+  expect(
+    finalDialog.getByRole('group', { name: 'Cura em Preparar' }),
+  ).toHaveTextContent('Equipamentos do próprio usuário')
+  const target = finalDialog.getByLabelText('Alvo', { exact: true })
+  const timing = finalDialog.getByLabelText('Momento de uso')
+  fireEvent.change(target, { target: { value: 'opponent' } })
+  expect(
+    finalDialog.queryByRole('button', { name: 'Adicionar dano de efeito' }),
+  ).toBeNull()
+  fireEvent.change(timing, { target: { value: 'combat' } })
+  fireEvent.click(
+    finalDialog.getByRole('button', { name: 'Adicionar dano de efeito' }),
+  )
+  fireEvent.change(
+    finalDialog.getByLabelText('Quantidade de dano de efeito 5.1'),
+    {
+      target: { value: '6' },
+    },
+  )
+  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(bodies).toHaveLength(3))
+  expect(bodies[2].body).toHaveProperty('abilities.0.effects', [
+    ...effectsWithRepair,
+    {
+      text: 'Causa dano de efeito.',
+      trigger: null,
+      cost: [],
+      activation: [{ kind: 'effectDamage', amount: 6 }],
+      duration: { kind: 'immediate' },
+      mark: null,
+    },
   ])
+  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+  await openCard(name)
+  editRule(rulesGroup('Habilidades'))
+  expect(screen.getByLabelText('Quantidade de dano de efeito 5.1')).toHaveValue(
+    6,
+  )
 })
 
 it('REQ-194: edita custos de efeitos diretos e preserva a habilidade legada na reabertura', async () => {
@@ -4222,6 +4281,10 @@ it('REQ-194: salva e reabre gatilhos guiados sem alterar o efeito importado', as
   fireEvent.change(group.getByLabelText('Elemento'), {
     target: { value: 'water' },
   })
+  fireEvent.change(dialog.getByLabelText('Pontos de vida da cura 1.1'), {
+    target: { value: '3' },
+  })
+  expect(dialog.queryByLabelText('Pontos de vida da cura 2.1')).toBeNull()
   expect(dialog.getByLabelText('Tipo de gatilho do efeito 2')).toHaveValue(
     'legacy',
   )
@@ -4251,7 +4314,11 @@ it('REQ-194: salva e reabre gatilhos guiados sem alterar o efeito importado', as
   expect(bodies[0].body).toHaveProperty('abilities.0', {
     ...ability,
     effects: [
-      { ...heal, trigger: { kind: 'onElementDamageTaken', element: 'water' } },
+      {
+        ...heal,
+        trigger: { kind: 'onElementDamageTaken', element: 'water' },
+        activation: [{ kind: 'heal', amount: 3 }],
+      },
       imported,
       {
         ...modifier,
@@ -4268,6 +4335,7 @@ it('REQ-194: salva e reabre gatilhos guiados sem alterar o efeito importado', as
   expect(reopened.getByLabelText('Tipo de gatilho do efeito 1')).toHaveValue(
     'onElementDamageTaken',
   )
+  expect(reopened.getByLabelText('Pontos de vida da cura 1.1')).toHaveValue(3)
   expect(
     within(
       reopened.getByRole('group', { name: 'Gatilho do efeito 1' }),
