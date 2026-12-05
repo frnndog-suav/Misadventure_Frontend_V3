@@ -4010,10 +4010,14 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
   editRule(rulesGroup('Habilidades'))
   const reopened = within(screen.getByRole('dialog'))
   expect(reopened.getByLabelText('Pontos de vida da cura 1.1')).toHaveValue(5)
+  expect(reopened.getByLabelText('Quantidade de ouro ganho 1.2')).toHaveValue(1)
+  fireEvent.change(reopened.getByLabelText('Quantidade de ouro ganho 1.2'), {
+    target: { value: '2' },
+  })
   expect(
-    within(reopened.getByRole('group', { name: 'Cura em Preparar' })).getByText(
-      imported[1].text,
-    ),
+    within(
+      reopened.getByRole('group', { name: 'Ativações em Preparar' }),
+    ).getByText(imported[1].text),
   ).toBeVisible()
 
   fireEvent.click(
@@ -4025,12 +4029,25 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
   fireEvent.click(
     reopened.getByRole('button', { name: 'Adicionar conserto próprio' }),
   )
+  fireEvent.click(
+    reopened.getByRole('button', { name: 'Adicionar ganho de ouro' }),
+  )
+  fireEvent.change(reopened.getByLabelText('Quantidade de ouro ganho 5.1'), {
+    target: { value: '3' },
+  })
   fireEvent.click(dialogButton('Aplicar'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(bodies).toHaveLength(2))
   expect(bodies[1].method).toBe('PUT')
   const effectsWithRepair: Effect[] = [
-    ...editedEffects,
+    {
+      ...editedEffects[0],
+      activation: [
+        editedEffects[0].activation[0],
+        { kind: 'gainGold', amount: 2 },
+      ],
+    },
+    editedEffects[1],
     {
       text: 'Recupera pontos de vida.',
       trigger: null,
@@ -4047,6 +4064,14 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
       duration: { kind: 'immediate' },
       mark: null,
     },
+    {
+      text: 'Concede moedas de ouro.',
+      trigger: null,
+      cost: [],
+      activation: [{ kind: 'gainGold', amount: 3 }],
+      duration: { kind: 'immediate' },
+      mark: null,
+    },
   ]
   expect(bodies[1].body).toHaveProperty(
     'abilities.0.effects',
@@ -4057,11 +4082,17 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
   editRule(rulesGroup('Habilidades'))
   const finalDialog = within(screen.getByRole('dialog'))
   expect(
-    finalDialog.getByRole('group', { name: 'Cura em Preparar' }),
+    finalDialog.getByLabelText('Quantidade de ouro ganho 5.1'),
+  ).toHaveValue(3)
+  expect(
+    finalDialog.getByRole('group', { name: 'Ativações em Preparar' }),
   ).toHaveTextContent('Equipamentos do próprio usuário')
   const target = finalDialog.getByLabelText('Alvo', { exact: true })
   const timing = finalDialog.getByLabelText('Momento de uso')
   fireEvent.change(target, { target: { value: 'opponent' } })
+  expect(
+    finalDialog.queryByRole('button', { name: 'Adicionar ganho de ouro' }),
+  ).toBeNull()
   expect(
     finalDialog.queryByRole('button', { name: 'Adicionar dano de efeito' }),
   ).toBeNull()
@@ -4070,7 +4101,7 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
     finalDialog.getByRole('button', { name: 'Adicionar dano de efeito' }),
   )
   fireEvent.change(
-    finalDialog.getByLabelText('Quantidade de dano de efeito 5.1'),
+    finalDialog.getByLabelText('Quantidade de dano de efeito 6.1'),
     {
       target: { value: '6' },
     },
@@ -4093,7 +4124,7 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   editRule(rulesGroup('Habilidades'))
-  expect(screen.getByLabelText('Quantidade de dano de efeito 5.1')).toHaveValue(
+  expect(screen.getByLabelText('Quantidade de dano de efeito 6.1')).toHaveValue(
     6,
   )
 })

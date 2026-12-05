@@ -398,10 +398,16 @@ export function EffectPartControl({
 }
 type GuidedAbilityActivation = Extract<
   Activation,
-  { kind: 'heal' | 'effectDamage' | 'repairEquipment' }
+  { kind: 'heal' | 'effectDamage' | 'repairEquipment' | 'gainGold' }
 >
 
 const abilityActivations = {
+  gainGold: {
+    label: 'Adicionar ganho de ouro',
+    text: 'Concede moedas de ouro.',
+    help: 'Adiciona moedas de ouro ao próprio usuário ao usar a habilidade em Preparar.',
+    initial: { kind: 'gainGold', amount: 1 },
+  },
   heal: {
     label: 'Adicionar cura imediata',
     text: 'Recupera pontos de vida.',
@@ -453,7 +459,7 @@ function AbilityActivationFields({
   return (
     <fieldset aria-describedby={helpId}>
       <legend>
-        {preparing ? 'Cura em Preparar' : 'Ativações da habilidade'}
+        {preparing ? 'Ativações em Preparar' : 'Ativações da habilidade'}
       </legend>
       <p id={helpId}>
         {kinds.length > 0
@@ -508,14 +514,16 @@ function AbilityActivationFields({
                 ) : null
               if (
                 activation.kind !== 'heal' &&
-                activation.kind !== 'effectDamage'
+                activation.kind !== 'effectDamage' &&
+                activation.kind !== 'gainGold'
               )
                 return null
 
-              const label =
-                activation.kind === 'heal'
-                  ? 'Pontos de vida da cura'
-                  : 'Quantidade de dano de efeito'
+              const label = {
+                heal: 'Pontos de vida da cura',
+                effectDamage: 'Quantidade de dano de efeito',
+                gainGold: 'Quantidade de ouro ganho',
+              }[activation.kind]
               const amountPath = `${path}.${index}.activation.${activationIndex}.amount`
               return (
                 <div key={activationIndex}>
@@ -878,6 +886,7 @@ export function AbilityControls({
   ) {
     if (value.target === 'self') {
       activationKinds.push('heal', 'repairEquipment')
+      if (preparing) activationKinds.push('gainGold')
     } else if (
       combat &&
       (value.target === 'opponent' || value.target === 'allOpponents')
