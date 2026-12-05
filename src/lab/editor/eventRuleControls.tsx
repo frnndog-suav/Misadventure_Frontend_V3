@@ -200,6 +200,22 @@ const eventDurations = new Set([
   'untilEndOfRound',
   'untilPartyEnd',
 ])
+const combatDurations = new Set([
+  'immediate',
+  'whileInThisZone',
+  'untilEndOfTurn',
+  'untilStartOfNextTurn',
+  'forOwnTurns',
+  'untilEndOfRound',
+  'forRounds',
+  'untilLeaveZone',
+  'untilPartyEnd',
+])
+const persistentActivations = new Set([
+  'restrictPayment',
+  'modifierFlat',
+  'modifierPercent',
+])
 const outcomeEffectSchema =
   eventOutcomeSchema.shape.steps.element.options[0].shape.effect
 
@@ -236,6 +252,8 @@ type FieldProps = {
   path: string
   errors: Errors
   allowHeal?: boolean
+  combat?: boolean
+  combatEffect?: Record<string, unknown>
 }
 
 function UnionControl({
@@ -246,6 +264,8 @@ function UnionControl({
   path,
   errors,
   allowHeal,
+  combat,
+  combatEffect,
 }: FieldProps & { schema: z.ZodUnion }) {
   const discriminator =
     schema instanceof z.ZodDiscriminatedUnion
@@ -267,10 +287,30 @@ function UnionControl({
             typeof value === 'object'),
       ))
   function allowed(key: string) {
-    if (key === current?.value) return true
-    if (schema === activationSchema)
-      return eventActivations.has(key) && (key !== 'heal' || allowHeal)
-    if (schema === durationSchema) return eventDurations.has(key)
+    if (schema === activationSchema) {
+      if (!eventActivations.has(key) || (key === 'heal' && !allowHeal))
+        return false
+      if (combat && persistentActivations.has(key)) {
+        const duration = asFields(combatEffect?.duration).kind
+        return key === 'restrictPayment'
+          ? duration === 'whileInThisZone'
+          : typeof duration === 'string' &&
+              duration !== 'immediate' &&
+              combatDurations.has(duration)
+      }
+    }
+    if (combat && path.endsWith('.mark') && key === 'null') return false
+    if (schema === durationSchema) {
+      if (!combat) return eventDurations.has(key)
+      if (!combatDurations.has(key)) return false
+      const activations: unknown[] = Array.isArray(combatEffect?.activation)
+        ? combatEffect.activation
+        : []
+      const kinds = activations.map((item) => String(asFields(item).kind))
+      if (kinds.includes('restrictPayment')) return key === 'whileInThisZone'
+      if (key === 'immediate')
+        return !kinds.some((kind) => persistentActivations.has(kind))
+    }
     return true
   }
   const select = (
@@ -279,8 +319,15 @@ function UnionControl({
       errors={errors}
       path={discriminator ? `${path}.${discriminator}` : path}
       value={current?.value ?? ''}
+      emptyLabel={
+        combat &&
+        current &&
+        (schema === durationSchema || path.endsWith('.mark'))
+          ? null
+          : undefined
+      }
       options={choices
-        .filter(({ value }) => allowed(value))
+        .filter(({ value }) => allowed(value) || value === current?.value)
         .map(({ value }) => ({
           value,
           label:
@@ -306,12 +353,25 @@ function UnionControl({
           ? requirementHelp[current.value]
           : schema === durationSchema && current.value === 'whileInThisZone'
             ? zoneDurationHelp
-            : discriminator === 'type'
-              ? stepHelp[current.value]
-              : undefined)
+            : combat && schema === durationSchema
+              ? 'A duração determina a marca e as ativações disponíveis neste efeito.'
+              : discriminator === 'type'
+                ? stepHelp[current.value]
+                : undefined)
       }
     />
   )
+  if (combat && current && !allowed(current.value))
+    return (
+      <>
+        {select}
+        <p>
+          Configuração legada preservada. Selecione outra opção para
+          substituí-la.
+        </p>
+        {errors.errorText(path, true)}
+      </>
+    )
   if (
     !current ||
     current.option instanceof z.ZodLiteral ||
@@ -339,6 +399,7 @@ function UnionControl({
           path={path}
           errors={errors}
           label={current.option instanceof z.ZodNumber ? 'Valor fixo' : label}
+          combat={combat}
           omit={
             schema === eventRequirementSchema
               ? ['kind', 'id', 'text']
@@ -363,6 +424,8 @@ export function RuleField({
   allowBlank = false,
   fieldLabels,
   allowHeal,
+  combat,
+  combatEffect,
 }: FieldProps & {
   omit?: string[]
   allowBlank?: boolean
@@ -378,6 +441,8 @@ export function RuleField({
         path={path}
         errors={errors}
         allowHeal={allowHeal}
+        combat={combat}
+        combatEffect={combatEffect}
       />
     )
   if (schema instanceof z.ZodObject || schema instanceof z.ZodRecord) {
@@ -387,6 +452,7 @@ export function RuleField({
       asFields(record.duration).kind === 'immediate' &&
       record.mark === null
     const immediateHeal =
+      !combat &&
       immediateOutcome &&
       Array.isArray(record.activation) &&
       record.activation.some(
@@ -413,7 +479,14 @@ export function RuleField({
           .filter(
             ([key]) =>
               !omit.includes(key) &&
-              !(immediateHeal && (key === 'duration' || key === 'mark')),
+              !(immediateHeal && (key === 'duration' || key === 'mark')) &&
+              !(
+                combat &&
+                schema === outcomeEffectSchema &&
+                key === 'mark' &&
+                asFields(record.duration).kind === 'immediate' &&
+                record.mark === null
+              ),
           )
           .map(([key, field]) => (
             <RuleField
@@ -424,10 +497,24 @@ export function RuleField({
                 const updated = { ...record, [key]: next }
                 if (schema instanceof z.ZodRecord && next === undefined)
                   delete updated[key]
+                if (
+                  combat &&
+                  schema === outcomeEffectSchema &&
+                  key === 'duration'
+                ) {
+                  updated.mark =
+                    asFields(next).kind === 'immediate'
+                      ? null
+                      : (record.mark ?? 'buff')
+                }
                 set(updated)
               }}
               fieldLabels={fieldLabels}
-              allowHeal={key === 'activation' && immediateOutcome}
+              allowHeal={key === 'activation' && immediateOutcome && !combat}
+              combat={combat}
+              combatEffect={
+                schema === outcomeEffectSchema ? record : combatEffect
+              }
               allowBlank={schema instanceof z.ZodRecord}
               label={
                 fieldLabels?.[key] ??
@@ -459,6 +546,8 @@ export function RuleField({
             set={update}
             fieldLabels={fieldLabels}
             allowHeal={allowHeal}
+            combat={combat}
+            combatEffect={combatEffect}
             label={
               schema.element === activationSchema
                 ? 'Tipo de ativação'
@@ -480,6 +569,13 @@ export function RuleField({
         options={schema.options
           .map(String)
           .filter((key) => key !== 'perEnemy' || key === value)
+          .filter(
+            (key) =>
+              !combat ||
+              !path.endsWith('.target') ||
+              key === 'self' ||
+              key === value,
+          )
           .map((key) => ({ value: key, label: localized(key) }))}
         help={
           label === 'Modificador'
@@ -552,12 +648,14 @@ export function EventRuleList({
   value,
   onChange,
   errors,
+  combat,
 }: {
   label: string
   path: string
   value: unknown[]
   onChange: (value: unknown[]) => void
   errors: Errors
+  combat?: boolean
 }) {
   const requirements = path === 'requirements'
   const schema = requirements
@@ -601,6 +699,7 @@ export function EventRuleList({
               </>
             )}
             <UnionControl
+              combat={combat}
               schema={schema}
               value={row}
               set={(next) =>

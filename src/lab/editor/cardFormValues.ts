@@ -34,7 +34,10 @@ import {
 } from '../../api/catalog'
 
 import type { CardInput } from '../../api/editor'
-import { randomEventRulesSchema } from '../../api/randomEvents'
+import {
+  eventOutcomeSchema,
+  randomEventRulesSchema,
+} from '../../api/randomEvents'
 import {
   enemyTypeLabels,
   playerClassLabels,
@@ -382,7 +385,6 @@ export function abilityFromCard({
 }
 
 const jsonObject = z.record(z.string(), z.unknown())
-const jsonList = z.array(z.unknown())
 
 function parseOptionalJson<T>(value: string | undefined, schema: z.ZodType<T>) {
   if (!value?.trim()) return undefined
@@ -414,8 +416,8 @@ export interface CombatEventForm {
   badOutcome: string
   noEscape: boolean
   escapeThreshold?: string
-  goodSteps?: string
-  badSteps?: string
+  goodSteps?: unknown[]
+  badSteps?: unknown[]
 }
 
 export interface DimensionForm {
@@ -994,13 +996,9 @@ function typeFormFromCard(card: Card): TypeForm {
             ? undefined
             : numberText(card.escapeThreshold),
         goodSteps:
-          'steps' in card.goodOutcome
-            ? JSON.stringify(card.goodOutcome.steps, null, 2)
-            : undefined,
+          'steps' in card.goodOutcome ? card.goodOutcome.steps : undefined,
         badSteps:
-          'steps' in card.badOutcome
-            ? JSON.stringify(card.badOutcome.steps, null, 2)
-            : undefined,
+          'steps' in card.badOutcome ? card.badOutcome.steps : undefined,
       }
     case 'dimension':
       return {
@@ -1444,12 +1442,14 @@ function typeInput(form: CardForm): CardInput | null {
       return { ...base, ...rules.data }
     }
     case 'combatEvent': {
-      const goodSteps = parseOptionalJson(form.goodSteps, jsonList)
-      const badSteps = parseOptionalJson(form.badSteps, jsonList)
+      const goodSteps = form.goodSteps
+      const badSteps = form.badSteps
       const threshold = parseNumber(form.escapeThreshold ?? '')
       if (
-        goodSteps === null ||
-        badSteps === null ||
+        (goodSteps !== undefined &&
+          !eventOutcomeSchema.shape.steps.safeParse(goodSteps).success) ||
+        (badSteps !== undefined &&
+          !eventOutcomeSchema.shape.steps.safeParse(badSteps).success) ||
         (form.escapeThreshold?.trim() && threshold === null)
       )
         return null

@@ -4135,14 +4135,17 @@ it('REQ-194: fixa cura sem marca nos desfechos de êxito e revés do evento alea
   ).toHaveValue('3')
 })
 
-it('REQ-194: mantém cura importada nos desfechos de combate em JSON', async () => {
+it('REQ-194: edita desfechos de combate e preserva cura legada', async () => {
   const bodies = recordBodies()
   const steps = [
     {
       type: 'effect',
       effect: {
         text: 'Cura importada.',
-        activation: [{ kind: 'heal', amount: 2 }],
+        activation: [
+          { kind: 'heal', amount: 2 },
+          { kind: 'gainGold', amount: 4 },
+        ],
         duration: { kind: 'immediate' },
         mark: null,
       },
@@ -4165,26 +4168,42 @@ it('REQ-194: mantém cura importada nos desfechos de combate em JSON', async () 
   renderEditor()
   const cardName = 'Lobos Uivantes · Evento de combate · Publicada'
   await openCard(cardName)
-  expect(field('Passos da coisa boa (JSON)')).toBeVisible()
-  expect(field('Passos da coisa ruim (JSON)')).toBeVisible()
-  expect(
-    within(form()).queryByRole('combobox', { name: 'Tipo de ativação' }),
-  ).toBeNull()
-  type('Título', 'Lobos da estrada')
+  for (const label of ['Passos da vitória', 'Passos da derrota']) {
+    const group = within(rulesGroup(label))
+    const [legacy, gold] = group.getAllByLabelText('Tipo de ativação')
+    expect(legacy).toHaveValue('heal')
+    expect(gold.querySelector('option[value="heal"]')).toBeNull()
+    const duration = group.getByLabelText('Duração')
+    expect(
+      duration.querySelector('option[value="untilEventPhaseEnd"]'),
+    ).toBeNull()
+    expect(duration.querySelector('option[value="untilEventEnd"]')).toBeNull()
+    fireEvent.change(group.getAllByLabelText('Valor').at(-1)!, {
+      target: { value: '7' },
+    })
+  }
+  const victory = within(rulesGroup('Passos da vitória'))
+  fireEvent.click(victory.getAllByRole('button', { name: 'Adicionar' }).at(-1)!)
+  fireEvent.change(victory.getAllByLabelText('Tipo de passo')[1], {
+    target: { value: 'drawRewards' },
+  })
+  steps[0].effect.activation[1].amount = 7
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toMatchObject({
-    goodOutcome: { steps },
+    goodOutcome: { steps: [...steps, { type: 'drawRewards', count: 1 }] },
     badOutcome: { steps },
   })
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(cardName)
-  for (const label of [
-    'Passos da coisa boa (JSON)',
-    'Passos da coisa ruim (JSON)',
-  ]) {
-    expect(JSON.parse((field(label) as HTMLTextAreaElement).value)).toEqual(
-      steps,
-    )
+  for (const label of ['Passos da vitória', 'Passos da derrota']) {
+    const group = within(rulesGroup(label))
+    expect(group.getAllByLabelText('Tipo de ativação')[0]).toHaveValue('heal')
+    expect(group.getAllByLabelText('Valor').at(-1)).toHaveValue('7')
   }
+  expect(
+    within(rulesGroup('Passos da vitória')).getAllByLabelText(
+      'Tipo de passo',
+    )[1],
+  ).toHaveValue('drawRewards')
 })

@@ -2209,23 +2209,31 @@ function CombatEventFields({
         onChange={(escapeThreshold) => set({ ...values, escapeThreshold })}
         errors={errors}
       />
-      <TextField
-        label="Passos da coisa boa (JSON)"
+      {values.goodSteps === undefined && (
+        <button type="button" onClick={() => set({ ...values, goodSteps: [] })}>
+          Definir vitória sem passos
+        </button>
+      )}
+      <EventRuleList
+        label="Passos da vitória"
         path="goodOutcome.steps"
-        value={values.goodSteps ?? ''}
+        value={values.goodSteps ?? []}
         onChange={(goodSteps) => set({ ...values, goodSteps })}
         errors={errors}
-        multiline
-        includeChildErrors
+        combat
       />
-      <TextField
-        label="Passos da coisa ruim (JSON)"
+      {values.badSteps === undefined && (
+        <button type="button" onClick={() => set({ ...values, badSteps: [] })}>
+          Definir derrota sem passos
+        </button>
+      )}
+      <EventRuleList
+        label="Passos da derrota"
         path="badOutcome.steps"
-        value={values.badSteps ?? ''}
+        value={values.badSteps ?? []}
         onChange={(badSteps) => set({ ...values, badSteps })}
         errors={errors}
-        multiline
-        includeChildErrors
+        combat
       />
       <OutcomeFields values={values} set={set} errors={errors} />
     </>
