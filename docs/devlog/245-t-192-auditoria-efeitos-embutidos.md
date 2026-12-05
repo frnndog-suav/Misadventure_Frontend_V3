@@ -25,6 +25,14 @@ O validador compartilhado `checkEventOutcomeEffect` limita as ativações a `res
 
 Em evento aleatório, a cura continua pontual. `untilEventPhaseEnd` vincula-se à fase executada e, assim como `untilEventEnd`, expira ao concluir o encontro. O fechamento de combate solo não faz essa limpeza de evento aleatório. A expiração dessas durações em desfechos de combate segue pendente. O devlog 170 comprova `restrictPayment` com `whileInThisZone` e expiração ao sair da zona nos contextos do aditivo FEAT-11/37. As demais combinações cuja execução ou expiração carece de evidência seguem pendentes.
 
+## Reprodução da expiração em desfechos de combate
+
+A revisão complementar do backend no devlog 171 registrou cinco testes temporários aprovados, um de aceitação e quatro reproduções com asserções de status. Em vitória e derrota, tanto no combate solo quanto em grupo, os status de `untilEventPhaseEnd` e `untilEventEnd` sobreviveram ao fechamento do combate. A inspeção do executor indica que um evento aleatório posterior do mesmo participante pode removê-los. Essa remoção posterior ainda carece de reprodução.
+
+A FEAT-12 prevê ambas as durações para evento aleatório. A FEAT-13 reutiliza a estrutura de passos e o fluxo de recompensa, com a expiração no combate solo em aberto. A FEAT-22 também deixa em aberto a expiração e o destinatário de modificadores genéricos na vitória em grupo. Aplicar ao combate a semântica da FEAT-12 implicaria manter os status durante a pausa de recompensa e removê-los ao fechar a fase e o evento correspondentes. Essa semântica ainda depende de decisão de contrato para combate.
+
+As duas durações seguem pendentes na autoria guiada de desfechos de combate. Esta atualização alterou apenas este devlog, com evidência relatada pelo backend. Horas da sessão `null`.
+
 ## Lacunas
 
 - **Variantes ausentes da autoria guiada.** Custos, gatilhos, ativações e durações executáveis dentro de habilidades ainda dependem de JSON. Cura num efeito de habilidade da montaria é um caso comprovado de opção ausente. Os passos de desfecho de combate e de recompensa de missão também dependem de JSON, inclusive operações de recompensa com execução no backend. O modal de efeito de carta auditado no devlog 243 não é chamado nesses formulários.
@@ -36,3 +44,10 @@ Em evento aleatório, a cura continua pontual. `untilEventPhaseEnd` vincula-se �
 Os devlogs 243 e 244 sustentam o critério de largura e teclado e o PUT/GET/reabertura de um efeito composto de item. O REQ-194 também exige opção guiada com campos e ajuda para variantes executadas e válidas no contexto. A ausência dessa opção para efeitos de habilidade com execução comprovada impede marcar a T-192 como concluída. A validação integrada da T-193 permanece registrada no devlog 244.
 
 Esta etapa alterou somente este registro e o índice do devlog. Foram inspecionados código, schemas, cenários de teste existentes e registros de execução do backend. Nenhum teste ou cenário de API foi executado nesta etapa. Para a futura verificação de autoria, o caso de borda é reabrir uma habilidade de montaria com dois efeitos importados, alterar apenas o valor de cura e conferir no GET e na reabertura que a segunda entrada preservou seus dados. Em partida, a habilidade fora de combate deve aplicar a cura configurada.
+
+
+## Acordo sobre durações de desfecho
+
+O CONTRATO v1.65 limita a nova recusa aos passos `effect` de desfechos de combate em vitória e derrota, solo e em grupo. O backend informou quatro cartas publicadas, um rascunho e 657 saves consultados, sem ocorrências afetadas. O ambiente consultado dispensa migração.
+
+A revisão atualizou o contrato compartilhado e este registro. Foram conferidos o aditivo v1.64, o protocolo do roadmap e o formulário de combate, cuja edição de passos ainda é por JSON. O próximo trabalho do Editor pode usar MSW. Para validar a API real após a entrega do backend, a prévia e a gravação de um lote com uma carta inválida e uma unidade independente devem recusar só a unidade afetada, com o caminho da duração. Horas da sessão `null`.

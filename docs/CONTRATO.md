@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.63 · **Data:** 2026-12-04
+> **Versão do contrato:** 1.67 · **Data:** 2026-12-04
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -4140,6 +4140,19 @@ Propor transições públicas `combatInviteOpened`, `combatInviteAnswered`, `com
 
 Preparar URL, IDs de saves, catálogo, sementes, estado inicial e resultados por participante. T-109 começa após o acordo. T-112 usa API real, MSW desligado e os cenários acima.
 
+#### Aditivo FEAT-12 / FEAT-13 / FEAT-22 / FEAT-37 — Durações de desfecho — `validado`
+
+Na T-192 do frontend, a restrição deste aditivo aplica-se somente a passos `effect` de desfechos de cartas de combate. Em desfechos de eventos aleatórios, `untilEventPhaseEnd` e `untilEventEnd` continuam admitidas. O passo cria o status marcado ao executar. `untilEventPhaseEnd` usa a fase efetivamente executada (`success` ou `setback`). Durante uma pausa para escolha de recompensa, os status já criados permanecem. O fechamento do encontro remove ambos.
+
+Em cartas de combate, a restrição vale para vitória e derrota, em solo e em grupo. O Editor omite as duas durações na autoria guiada de desfechos de combate. Na criação, edição, publicação ou importação de uma carta de combate, o backend recusa essas durações com `CONTENT_INVALID` e aponta `goodOutcome.steps.<índice>.effect.duration` ou `badOutcome.steps.<índice>.effect.duration` em `details.fields[].path`. Na prévia e na gravação da importação em lote, a unidade afetada retorna `rejected` com `CONTENT_INVALID` e o caminho em `error.fields[].path`, conforme o modo da FEAT-37. No modo `collections`, o caminho absoluto identifica a carta dentro da coleção.
+
+| Cenário | Resultado esperado |
+| --- | --- |
+| Evento aleatório em êxito ou revés, com um passo marcado de cada duração antes de uma recompensa pendente | Carta aceita. Ambos os status aparecem durante a pausa e são removidos quando o encontro termina. |
+| Cada duração em vitória ou derrota de carta de combate | Opção ausente na autoria guiada. Entrada JSON recusada com `CONTENT_INVALID` no caminho do passo, inclusive na importação. |
+
+O inventário informado pelo backend abrangeu quatro cartas de combate publicadas, um rascunho e 657 saves, sem ocorrências afetadas. Esse ambiente dispensa migração. O frontend confirmou na API real v1.66, com MSW desligado, a recusa de publicação e a preservação dos quatro rascunhos descartáveis. Confirmou também os dois status durante a escolha de recompensa e a expiração ao fechar o encontro, no êxito e no revés. Evidências nos devlogs 171 do backend e 248 do frontend.
+
 ### FEAT-23 — Negociação — `validado`
 
 Base: README §§11.3–11.4, 23, 28.1 e II.7, ROADMAP v1.16 e SPEC-BACKEND v1.20 (REQ-192 a REQ-195, T-118). O escopo é a campanha com um humano e ajudantes de IA.
@@ -4954,3 +4967,7 @@ Se o filtro torna um sorteio impagável, projetar a indisponibilidade pelos camp
 | 1.61 | 2026-12-04 | BE | Aditivo FEAT-11 / FEAT-37 `acordado` após aceite do frontend da v1.60 para o REQ-195 e a T-194 do FE. |
 | 1.62 | 2026-12-04 | Aditivo FEAT-11 / FEAT-37 `implementado (BE)`. Critérios do REQ-195 e da T-194 do FE verificados no domínio, no mapper e em HTTP com PostgreSQL. Resultados no devlog 170. Aguarda validação do frontend. |
 | 1.63 | 2026-12-04 | BE | Aditivo FEAT-11 / FEAT-37 `validado`. A T-194 do FE confirmou o fluxo em partida e a autoria no Editor no Chromium, com MSW desligado e API real v1.62. Evidências nos devlogs 170 do BE e 239 do FE. |
+| 1.64 | 2026-12-04 | BE | Aditivo proposto para a T-192 do FE. Restringe as duas durações de desfecho aos eventos aleatórios e define a recusa em cartas de combate nas FEATs 12, 13, 22 e 37. |
+| 1.65 | 2026-12-04 | FE | Aditivo de durações da T-192 acordado. Restrição limitada aos passos de efeito de desfechos de combate, com inventário sem ocorrências e validação real pendente. |
+| 1.66 | 2026-12-04 | BE | Aditivo de durações da T-192 implementado e verificado no backend. Aguarda validação do frontend com a API real. |
+| 1.67 | 2026-12-04 | BE | Aditivo de durações da T-192 validado pelo frontend na API real v1.66, conforme devlog 248 do FE. |
