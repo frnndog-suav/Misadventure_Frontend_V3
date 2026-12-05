@@ -440,6 +440,7 @@ function AbilityActivationFields({
   effects,
   kinds,
   reactiveHealing,
+  canAddReactiveHealing,
   advantageDamage,
   preparing,
   path,
@@ -449,6 +450,7 @@ function AbilityActivationFields({
   effects: Effect[]
   kinds: GuidedAbilityActivation['kind'][]
   reactiveHealing: boolean
+  canAddReactiveHealing: boolean
   advantageDamage: boolean
   preparing: boolean
   path: string
@@ -462,7 +464,7 @@ function AbilityActivationFields({
         {preparing ? 'Ativações em Preparar' : 'Ativações da habilidade'}
       </legend>
       <p id={helpId}>
-        {kinds.length > 0
+        {kinds.length > 0 || canAddReactiveHealing
           ? 'Os novos efeitos são imediatos e entram no fim da lista.'
           : 'A cura recupera vida até o máximo ao receber dano do elemento do gatilho.'}
       </p>
@@ -492,6 +494,32 @@ function AbilityActivationFields({
           </div>
         )
       })}
+      {canAddReactiveHealing && (
+        <div>
+          <p>
+            Em combate, recupera vida do próprio usuário ao receber dano de
+            Água, até o máximo de vida.
+          </p>
+          <button
+            type="button"
+            onClick={() =>
+              onChange([
+                ...effects,
+                {
+                  text: abilityActivations.heal.text,
+                  trigger: { kind: 'onElementDamageTaken', element: 'water' },
+                  cost: [],
+                  activation: [abilityActivations.heal.initial],
+                  duration: { kind: 'immediate' },
+                  mark: null,
+                },
+              ])
+            }
+          >
+            Adicionar cura ao receber dano de Água
+          </button>
+        </div>
+      )}
       {effects.map((effect, index) => (
         <div key={index}>
           {effect.text && <p>{effect.text}</p>}
@@ -894,11 +922,11 @@ export function AbilityControls({
       activationKinds.push('effectDamage')
     }
   }
+  const selfPassiveInCombat =
+    !enemy && passive && combat && value?.target === 'self'
+  const canAddReactiveHealing = mount && selfPassiveInCombat
   const reactiveHealing =
-    !enemy &&
-    passive &&
-    combat &&
-    value?.target === 'self' &&
+    selfPassiveInCombat &&
     value.effects.some(
       ({ trigger, activation }) =>
         trigger?.kind === 'onElementDamageTaken' &&
@@ -990,11 +1018,14 @@ export function AbilityControls({
             ]}
             onChange={(timing) => onChange({ ...value, timing })}
           />
-          {(activationKinds.length > 0 || reactiveHealing) && (
+          {(activationKinds.length > 0 ||
+            reactiveHealing ||
+            canAddReactiveHealing) && (
             <AbilityActivationFields
               effects={value.effects}
               kinds={activationKinds}
               reactiveHealing={reactiveHealing}
+              canAddReactiveHealing={canAddReactiveHealing}
               advantageDamage={
                 activationKinds.includes('effectDamage') &&
                 reactionKinds.includes('onElementalAdvantageHit')

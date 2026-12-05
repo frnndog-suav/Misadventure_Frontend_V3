@@ -292,3 +292,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 253 | T-192 | [Edição guiada dos gatilhos de habilidade](253-t-192-gatilhos-de-habilidade.md) | salvamento e reabertura com MSW, teclado no Chromium |
 | 254 | T-192 | [Autoria guiada das ativações de habilidade](254-t-192-ativacoes-de-habilidade.md) | teclado no Chromium e dois cenários validados na API real |
 | 255 | T-192 | [Autoria guiada do ganho de ouro em Preparar](255-t-192-ganho-de-ouro-em-preparar.md) | salvamento, reabertura e execução verificados na API real |
+| 256 | T-192 | [Autoria guiada da cura reativa a Água](256-t-192-autoria-cura-reativa-agua.md) | salvamento e reabertura verificados com MSW |

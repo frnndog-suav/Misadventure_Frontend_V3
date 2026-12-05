@@ -4248,7 +4248,7 @@ it('REQ-194: edita custos de efeitos diretos e preserva a habilidade legada na r
   expect(reopenedCosts.getByLabelText('Mínimo para descartar')).toHaveValue('1')
 })
 
-it('REQ-194: salva e reabre gatilhos guiados sem alterar o efeito importado', async () => {
+it('REQ-194: cria cura reativa de Água e reabre gatilhos sem alterar o efeito importado', async () => {
   const bodies = recordBodies()
   if (warPonyFixture.type !== 'mount') throw new Error('Fixture de montaria')
   const heal: Effect = {
@@ -4295,13 +4295,19 @@ it('REQ-194: salva e reabre gatilhos guiados sem alterar o efeito importado', as
   editRule(rulesGroup('Habilidades'))
   const dialog = within(screen.getByRole('dialog'))
   const timing = dialog.getByLabelText('Momento de uso')
+  const addReactiveHealing = 'Adicionar cura ao receber dano de Água'
   fireEvent.change(timing, { target: { value: 'outsideCombat' } })
+  expect(dialog.queryByRole('button', { name: addReactiveHealing })).toBeNull()
   expect(
     dialog
       .getByLabelText('Tipo de gatilho do efeito 1')
       .querySelector('option[value="onElementDamageTaken"]'),
   ).toBeNull()
   fireEvent.change(timing, { target: { value: 'both' } })
+  fireEvent.click(dialog.getByRole('button', { name: addReactiveHealing }))
+  fireEvent.change(dialog.getByLabelText('Pontos de vida da cura 4.1'), {
+    target: { value: '4' },
+  })
   const trigger = dialog.getByLabelText('Tipo de gatilho do efeito 1')
   trigger.focus()
   expect(trigger).toHaveFocus()
@@ -4355,6 +4361,12 @@ it('REQ-194: salva e reabre gatilhos guiados sem alterar o efeito importado', as
         ...modifier,
         trigger: { kind: 'whileEnemyCount', count: 2, op: 'gte' },
       },
+      {
+        ...heal,
+        text: 'Recupera pontos de vida.',
+        trigger: { kind: 'onElementDamageTaken', element: 'water' },
+        activation: [{ kind: 'heal', amount: 4 }],
+      },
     ],
   })
   const reads = read.mock.calls.length
@@ -4367,6 +4379,7 @@ it('REQ-194: salva e reabre gatilhos guiados sem alterar o efeito importado', as
     'onElementDamageTaken',
   )
   expect(reopened.getByLabelText('Pontos de vida da cura 1.1')).toHaveValue(3)
+  expect(reopened.getByLabelText('Pontos de vida da cura 4.1')).toHaveValue(4)
   expect(
     within(
       reopened.getByRole('group', { name: 'Gatilho do efeito 1' }),
