@@ -15,3 +15,14 @@ A autoria segue o subconjunto do resolvedor registrado no devlog 245. A remoçã
 **Cenário e caso de borda.** Abra um combate com cura importada e ganho de ouro no mesmo passo de cada desfecho. Mude o valor do ouro em ambos, acrescente uma compra de recompensa à vitória, salve e reabra. A cura deve manter os dados originais, o novo valor do ouro deve aparecer nos dois desfechos e a recompensa deve ficar depois do efeito na vitória. Os seletores de duração devem omitir as duas opções de fim de fase e fim de evento.
 
 A verificação desta interface foi feita com MSW. A validação real do aditivo permanece documentada no devlog 248. A cobertura mais ampla de efeitos embutidos da T-192 continua aberta.
+
+## Validação na API real em 2026-12-05
+
+O `GET /health` informou `contractVersion: "1.66"`. O Chromium rodou com MSW desligado e service workers bloqueados. O Editor enviou o PUT e fez um novo GET diretamente à API. Ambos retornaram HTTP 200 e `status: draft`. O payload enviado, a resposta do salvamento e a resposta da reabertura coincidiram.
+
+| Desfecho | Ordem e valores confirmados na reabertura |
+| --- | --- |
+| Vitória | Efeito imediato com cura legada de 2 PV e ganho de 7 de ouro, nessa ordem. Em seguida, compra de 2 cartas de recompensa. |
+| Derrota | Efeito imediato com cura legada de 3 PV e ganho de 9 de ouro, nessa ordem. |
+
+O backend permitia a origem `http://localhost:5173`. A tentativa inicial na porta 5192 parou antes da edição por CORS. O rascunho `t192-durations.guided-roundtrip-1ccae528` dessa tentativa e o rascunho `t192-durations.guided-roundtrip-9fecd6be` da validação foram excluídos por ID, com HTTP 204 e GET posterior 404. Os quatro rascunhos preexistentes e os metadados da coleção retornaram os mesmos dados antes e depois. Sem divergência no cenário de salvamento e reabertura. Horas da sessão `null`.
