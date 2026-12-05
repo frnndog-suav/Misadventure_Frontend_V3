@@ -26,3 +26,7 @@ O `GET /health` informou `contractVersion: "1.66"`. O Chromium rodou com MSW des
 | Derrota | Efeito imediato com cura legada de 3 PV e ganho de 9 de ouro, nessa ordem. |
 
 O backend permitia a origem `http://localhost:5173`. A tentativa inicial na porta 5192 parou antes da edição por CORS. O rascunho `t192-durations.guided-roundtrip-1ccae528` dessa tentativa e o rascunho `t192-durations.guided-roundtrip-9fecd6be` da validação foram excluídos por ID, com HTTP 204 e GET posterior 404. Os quatro rascunhos preexistentes e os metadados da coleção retornaram os mesmos dados antes e depois. Sem divergência no cenário de salvamento e reabertura. Horas da sessão `null`.
+
+## Revalidação em 2026-12-05
+
+O Chromium, com MSW desligado, repetiu o cenário contra a API v1.66 no rascunho `t192-durations.guided-roundtrip-f1cc502f-e376-4b89-8a37-caee845fdacc`. O PUT e o novo GET retornaram HTTP 200 e `status: draft`. Os dois desfechos coincidiram com a tabela acima, incluindo a ordem e os dados da cura legada. Os dois seletores de duração omitiram as opções de fim de fase e fim de evento. A exclusão por ID retornou HTTP 204 e o GET seguinte retornou 404. Os quatro rascunhos preexistentes e os metadados da coleção foram preservados. A instância do Vite foi encerrada e a porta 5173 ficou livre. Horas da sessão `null`.

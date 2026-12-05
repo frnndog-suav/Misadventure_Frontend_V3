@@ -21,4 +21,17 @@ A inspeção de `Party.prepareAbilityEffects` confirmou o pagamento sequencial c
 
 **Cenário e caso de borda.** Em uma montaria de teste com habilidade própria em Preparar, configure um custo fixo de ouro na habilidade e um custo de vigor no primeiro efeito, que recupera vida. Mantenha um segundo efeito direto sem custo. Salve e reabra. O custo de ouro e o segundo efeito devem permanecer iguais. Em partida, com ouro e vigor suficientes, ambos os efeitos são processados. Com ouro suficiente e vigor insuficiente, o ouro é pago, a cura é omitida e o segundo efeito ainda é processado.
 
-**Pendências.** O cenário de execução e reabertura com a API real permanece pendente. A cobertura mais ampla da T-192 continua aberta.
+## Validação com API real em 2026-12-05
+
+Chromium com MSW desligado, API em `http://localhost:3333` e `GET /health` na versão 1.66. No Editor, os dois PUTs de `t192-healing.ponei` retornaram HTTP 200 com status `published`. Cada reabertura fez um novo GET HTTP 200 e mostrou o valor salvo. O custo ficou em `abilities[0].effects[0].cost`, com cura de 2 PV e `abilities[0].cost` vazio. Como a carta já estava publicada, o botão Publicar ficou desabilitado e o catálogo confirmou cada edição após o PUT.
+
+Na partida `4db80e65-e0d8-4d1f-b1f7-288cfde466ad`, os dois usos de Descanso do Pônei em Preparar retornaram HTTP 200. Um novo GET da partida confirmou os valores abaixo.
+
+| Rodada | Custo do efeito | PV antes → depois | Vigor antes → depois | PA antes → depois |
+| --- | --- | --- | --- | --- |
+| 2 | 11 Vigor | 17 → 17 | 10 → 10 | 3 → 3 |
+| 3 | 3 Vigor | 17 → 19 | 10 → 7 | 3 → 3 |
+
+O primeiro uso consumiu a disponibilidade da habilidade na rodada mesmo sem executar a cura. Encerrar a vez liberou a habilidade na rodada 3 com os mesmos PV, Vigor e PA. O segundo uso consumiu a disponibilidade da rodada e aplicou a cura e o débito esperados. A carta ficou publicada com custo de 3 Vigor. O Vite foi encerrado e a porta 5173 ficou livre. Horas da sessão `null`.
+
+A cobertura mais ampla da T-192 continua aberta.
