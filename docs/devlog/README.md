@@ -294,3 +294,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 255 | T-192 | [Autoria guiada do ganho de ouro em Preparar](255-t-192-ganho-de-ouro-em-preparar.md) | salvamento, reabertura e execução verificados na API real |
 | 256 | T-192 | [Autoria guiada da cura reativa a Água](256-t-192-autoria-cura-reativa-agua.md) | salvamento e reabertura verificados com MSW e API real |
 | 257 | T-192 | [Autoria guiada do dano por vantagem elemental](257-t-192-dano-por-vantagem-elemental.md) | salvamento, reabertura e combate verificados na API real |
+| 258 | T-192 | [Autoria guiada da cura reativa a Fogo com ouro opcional](258-t-192-cura-reativa-fogo-com-ouro.md) | salvamento e reabertura verificados com MSW, API real pendente |

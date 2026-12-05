@@ -440,7 +440,7 @@ function AbilityActivationFields({
   effects,
   kinds,
   reactiveHealing,
-  canAddReactiveHealing,
+  reactiveHealingElement,
   advantageDamage,
   canAddAdvantageDamage,
   preparing,
@@ -451,7 +451,7 @@ function AbilityActivationFields({
   effects: Effect[]
   kinds: GuidedAbilityActivation['kind'][]
   reactiveHealing: boolean
-  canAddReactiveHealing: boolean
+  reactiveHealingElement: 'water' | 'fire' | null
   advantageDamage: boolean
   canAddAdvantageDamage: boolean
   preparing: boolean
@@ -466,7 +466,7 @@ function AbilityActivationFields({
         {preparing ? 'Ativações em Preparar' : 'Ativações da habilidade'}
       </legend>
       <p id={helpId}>
-        {kinds.length > 0 || canAddReactiveHealing
+        {kinds.length > 0 || reactiveHealingElement
           ? 'Os novos efeitos são imediatos e entram no fim da lista.'
           : 'A cura recupera vida até o máximo ao receber dano do elemento do gatilho.'}
       </p>
@@ -496,11 +496,11 @@ function AbilityActivationFields({
           </div>
         )
       })}
-      {canAddReactiveHealing && (
+      {reactiveHealingElement && (
         <div>
           <p>
             Em combate, recupera vida do próprio usuário ao receber dano de
-            Água, até o máximo de vida.
+            {elementLabels[reactiveHealingElement]}, até o máximo de vida.
           </p>
           <button
             type="button"
@@ -509,7 +509,10 @@ function AbilityActivationFields({
                 ...effects,
                 {
                   text: abilityActivations.heal.text,
-                  trigger: { kind: 'onElementDamageTaken', element: 'water' },
+                  trigger: {
+                    kind: 'onElementDamageTaken',
+                    element: reactiveHealingElement,
+                  },
                   cost: [],
                   activation: [abilityActivations.heal.initial],
                   duration: { kind: 'immediate' },
@@ -518,7 +521,8 @@ function AbilityActivationFields({
               ])
             }
           >
-            Adicionar cura ao receber dano de Água
+            Adicionar cura ao receber dano de{' '}
+            {elementLabels[reactiveHealingElement]}
           </button>
         </div>
       )}
@@ -608,6 +612,30 @@ function AbilityActivationFields({
                 </div>
               )
             })}
+          {reactiveHealingElement === 'fire' &&
+            effect.trigger?.kind === 'onElementDamageTaken' &&
+            effect.trigger.element === 'fire' &&
+            effect.duration.kind === 'immediate' &&
+            effect.mark === null &&
+            effect.activation.length === 1 &&
+            effect.activation[0].kind === 'heal' &&
+            effect.cost.length <= 1 &&
+            effect.cost.every(({ kind }) => kind === 'payGold') && (
+              <AbilityEffectCosts
+                goldOnly
+                effect={effect}
+                index={index}
+                path={`${path}.${index}.cost`}
+                errors={errors}
+                onChange={(cost) =>
+                  onChange(
+                    effects.map((entry, i) =>
+                      i === index ? { ...entry, cost } : entry,
+                    ),
+                  )
+                }
+              />
+            )}
         </div>
       ))}
     </fieldset>
@@ -686,13 +714,15 @@ const automaticCardModes = z.enum([
   'reshuffleHand',
 ])
 
-function DirectEffectCosts({
+function AbilityEffectCosts({
+  goldOnly = false,
   effect,
   index,
   onChange,
   path,
   errors,
 }: {
+  goldOnly?: boolean
   effect: Effect
   index: number
   onChange: (cost: Cost[]) => void
@@ -700,13 +730,20 @@ function DirectEffectCosts({
   errors: Errors
 }) {
   const [newKind, setNewKind] = useState('')
-  const newCost = directCostOptions.find(
-    ({ initial }) => initial.kind === newKind,
-  )
+  const options = goldOnly
+    ? directCostOptions.filter(({ initial }) => initial.kind === 'payGold')
+    : directCostOptions
+  const newCost = options.find(({ initial }) => initial.kind === newKind)
   return (
     <fieldset>
       <legend>Custos do efeito {index + 1}</legend>
       <p>{effect.text}</p>
+      {goldOnly && (
+        <p className="lab-field-help">
+          Sem custo, a cura é automática. Com custo em ouro, o jogador escolhe
+          se paga para curar antes que o turno inimigo continue.
+        </p>
+      )}
       {effect.cost.map((cost, costIndex) => {
         const option = directCostOptions.find(
           ({ initial }) => initial.kind === cost.kind,
@@ -771,29 +808,33 @@ function DirectEffectCosts({
           </fieldset>
         )
       })}
-      <Choices
-        label="Novo custo"
-        value={newKind}
-        choices={[
-          ['', 'Selecione para adicionar'],
-          ...directCostOptions.map(({ label, initial }): Choice<string> => [
-            initial.kind,
-            label,
-          ]),
-        ]}
-        onChange={setNewKind}
-      />
-      <button
-        type="button"
-        disabled={!newCost}
-        onClick={() => {
-          if (!newCost) return
-          onChange([...effect.cost, newCost.initial])
-          setNewKind('')
-        }}
-      >
-        Adicionar custo
-      </button>
+      {(!goldOnly || effect.cost.length === 0) && (
+        <>
+          <Choices
+            label="Novo custo"
+            value={newKind}
+            choices={[
+              ['', 'Selecione para adicionar'],
+              ...options.map(({ label, initial }): Choice<string> => [
+                initial.kind,
+                label,
+              ]),
+            ]}
+            onChange={setNewKind}
+          />
+          <button
+            type="button"
+            disabled={!newCost}
+            onClick={() => {
+              if (!newCost) return
+              onChange([...effect.cost, newCost.initial])
+              setNewKind('')
+            }}
+          >
+            Adicionar custo
+          </button>
+        </>
+      )}
     </fieldset>
   )
 }
@@ -904,6 +945,7 @@ export function AbilityControls({
   value,
   onChange,
   mount = false,
+  equipment = false,
   enemy = false,
   path,
   errors,
@@ -911,6 +953,7 @@ export function AbilityControls({
   value: typeof defaultAbilityConfig | null
   onChange: (value: typeof defaultAbilityConfig | null) => void
   mount?: boolean
+  equipment?: boolean
   enemy?: boolean
   path: string
   errors: Errors
@@ -952,7 +995,13 @@ export function AbilityControls({
   }
   const selfPassiveInCombat =
     !enemy && passive && combat && value?.target === 'self'
-  const canAddReactiveHealing = mount && selfPassiveInCombat
+  const reactiveHealingElement = selfPassiveInCombat
+    ? equipment
+      ? 'fire'
+      : mount
+        ? 'water'
+        : null
+    : null
   const reactiveHealing =
     selfPassiveInCombat &&
     value.effects.some(
@@ -1051,12 +1100,12 @@ export function AbilityControls({
           />
           {(activationKinds.length > 0 ||
             reactiveHealing ||
-            canAddReactiveHealing) && (
+            reactiveHealingElement) && (
             <AbilityActivationFields
               effects={value.effects}
               kinds={activationKinds}
               reactiveHealing={reactiveHealing}
-              canAddReactiveHealing={canAddReactiveHealing}
+              reactiveHealingElement={reactiveHealingElement}
               advantageDamage={advantageDamage}
               canAddAdvantageDamage={
                 advantageDamage &&
@@ -1169,7 +1218,7 @@ export function AbilityControls({
               {value.effects.map(
                 (effect, index) =>
                   effect.trigger === null && (
-                    <DirectEffectCosts
+                    <AbilityEffectCosts
                       key={index}
                       effect={effect}
                       index={index}

@@ -512,6 +512,7 @@ function AbilityFields({
   listPath = 'abilities',
   label = 'Habilidades',
   mount = false,
+  equipment = false,
   enemy = false,
 }: {
   items: AbilityForm[]
@@ -520,6 +521,7 @@ function AbilityFields({
   listPath?: string
   label?: string
   mount?: boolean
+  equipment?: boolean
   enemy?: boolean
 }) {
   return (
@@ -572,6 +574,7 @@ function AbilityFields({
         ) : (
           <AbilityControls
             mount={mount}
+            equipment={equipment}
             enemy={enemy}
             path={path}
             errors={errors}
@@ -1610,6 +1613,7 @@ function EquipmentFields({
         onChange={(blocksShield) => set({ ...values, blocksShield })}
       />
       <AbilityFields
+        equipment
         items={values.abilities}
         onChange={(abilities) => set({ ...values, abilities })}
         errors={errors}

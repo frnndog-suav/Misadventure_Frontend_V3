@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { chooseCollection, newCard } from './helpers'
+import { chooseCollection, newCard, openCard } from './helpers'
 
 for (const section of ['Efeitos', 'Habilidades']) {
   test(`REQ-178: edita, cancela, reordena e importa ${section}`, async ({
@@ -211,6 +211,82 @@ test('REQ-194: configura gatilho e ativação de habilidade pelo teclado', async
   await expect(advantageAmount).toBeFocused()
   await page.keyboard.press('ArrowUp')
   await expect(advantageAmount).toHaveValue('2')
+})
+
+test('REQ-194: cria cura de Fogo e custo em ouro pelo teclado', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  const card = 'Espada Curta · Equipamento · Publicada'
+  await openCard(page, card)
+  const list = page.getByRole('group', { name: 'Habilidades', exact: true })
+  const dialog = page.getByRole('dialog')
+  await list.getByRole('button', { name: 'Adicionar' }).press('Enter')
+  await dialog.getByLabel('Nome', { exact: true }).fill('Cura de Fogo')
+  await dialog
+    .getByLabel('Texto', { exact: true })
+    .fill('Cura ao receber dano de Fogo.')
+  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await dialog.getByLabel('Habilidade executável').press('Space')
+  await dialog.getByLabel('Identificador da habilidade').fill('cura-fogo')
+  await dialog.getByLabel('Forma', { exact: true }).press('End')
+  await dialog.getByLabel('Alvo', { exact: true }).press('Home')
+  const timing = dialog.getByLabel('Momento de uso')
+  await timing.press('Home')
+  await expect(timing).toHaveValue('combat')
+  await page.keyboard.press('Tab')
+  const add = dialog.getByRole('button', {
+    name: 'Adicionar cura ao receber dano de Fogo',
+  })
+  await expect(add).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  const heal = dialog.getByLabel(/Pontos de vida da cura/)
+  await expect(heal).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await page.keyboard.press('Tab')
+  const cost = dialog.getByLabel('Novo custo')
+  await expect(cost).toBeFocused()
+  await page.keyboard.press('End')
+  await expect(cost).toHaveValue('payGold')
+  await page.keyboard.press('Tab')
+  await expect(
+    dialog.getByRole('button', { name: 'Adicionar custo' }),
+  ).toBeFocused()
+  await page.keyboard.press('Enter')
+  const gold = dialog.getByLabel('Valor fixo')
+  await gold.press('Control+a')
+  await gold.press('2')
+  await expect(gold).toHaveValue('2')
+  await dialog.getByRole('button', { name: 'Aplicar' }).press('Enter')
+  const saved = page.waitForRequest(
+    (request) =>
+      request.method() === 'PUT' &&
+      new URL(request.url()).pathname ===
+        '/lab/content/cards/fixture.short-sword',
+  )
+  await page.getByRole('button', { name: 'Salvar rascunho' }).press('Enter')
+  await expect(
+    page
+      .getByRole('tabpanel', { name: 'Coleções' })
+      .getByText('Carta salva.', { exact: true }),
+  ).toBeVisible()
+  expect((await saved).postDataJSON().abilities).toContainEqual(
+    expect.objectContaining({
+      id: 'cura-fogo',
+      effects: [
+        {
+          text: 'Recupera pontos de vida.',
+          trigger: { kind: 'onElementDamageTaken', element: 'fire' },
+          cost: [{ kind: 'payGold', amount: 2 }],
+          activation: [{ kind: 'heal', amount: 2 }],
+          duration: { kind: 'immediate' },
+          mark: null,
+        },
+      ],
+    }),
+  )
 })
 
 test('REQ-195: configura e reabre restrições de pagamento no efeito', async ({

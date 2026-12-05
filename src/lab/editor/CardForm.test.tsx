@@ -1,6 +1,7 @@
 import { executableCombatCardFixture } from '../../mocks/combatFixtures'
 import {
   executableEventFixture,
+  shortSwordFixture,
   warPonyFixture,
 } from '../../mocks/catalogFixtures'
 import type { Effect } from '../../api/effects'
@@ -4471,6 +4472,112 @@ it('REQ-194: cria dano por vantagem elemental em área e preserva o efeito legad
   expect(reopened.getByLabelText(amountLabel)).toHaveValue(4)
   expect(reopened.getByLabelText('Tipo de gatilho do efeito 2')).toHaveValue(
     'onElementalAdvantageHit',
+  )
+})
+
+it('REQ-194: cria cura reativa a Fogo com pagamento opcional e preserva o efeito legado', async () => {
+  const bodies = recordBodies()
+  if (warPonyFixture.type !== 'mount') throw new Error('Fixture de montaria')
+  const imported: Effect = {
+    text: 'Dano adicional importado.',
+    trigger: { kind: 'onEnterThisZone' },
+    cost: [],
+    activation: [
+      { kind: 'effectDamage', amount: 2 },
+      { kind: 'gainGold', amount: 1 },
+    ],
+    duration: { kind: 'immediate' },
+    mark: null,
+  }
+  const ability = {
+    ...warPonyFixture.abilities[0],
+    form: 'passive',
+    target: 'self',
+    timing: 'combat',
+    element: null,
+    power: null,
+    effects: [imported],
+  }
+  let card = cardSchema.parse({ ...shortSwordFixture, abilities: [ability] })
+  const url = '*/lab/content/cards/fixture.short-sword'
+  const read = vi.fn(() => HttpResponse.json({ status: 'published', card }))
+  server.use(
+    http.get(url, read),
+    http.put(url, async ({ request }) => {
+      const draft = (await request.json()) as Record<string, unknown>
+      card = cardSchema.parse({ ...card, ...draft })
+      return HttpResponse.json({ status: 'published', card })
+    }),
+  )
+  renderEditor()
+  const name = 'Espada Curta · Equipamento · Publicada'
+  await openCard(name)
+  editRule(rulesGroup('Habilidades'))
+  const dialog = within(screen.getByRole('dialog'))
+  const action = 'Adicionar cura ao receber dano de Fogo'
+  for (const [label, excluded, eligible] of [
+    ['Forma', 'targeted', 'passive'],
+    ['Alvo', 'opponent', 'self'],
+    ['Momento de uso', 'outsideCombat', 'combat'],
+  ]) {
+    const field = dialog.getByLabelText(label, { exact: true })
+    fireEvent.change(field, { target: { value: excluded } })
+    expect(dialog.queryByRole('button', { name: action })).toBeNull()
+    fireEvent.change(field, { target: { value: eligible } })
+  }
+  fireEvent.click(dialog.getByRole('button', { name: action }))
+  const amountLabel = 'Pontos de vida da cura 2.1'
+  expect(dialog.getByLabelText(amountLabel)).toHaveValue(1)
+  fireEvent.change(dialog.getByLabelText(amountLabel), {
+    target: { value: '4' },
+  })
+  const costs = within(
+    dialog.getByRole('group', { name: 'Custos do efeito 2' }),
+  )
+  const addGold = () => {
+    fireEvent.change(costs.getByLabelText('Novo custo'), {
+      target: { value: 'payGold' },
+    })
+    fireEvent.click(costs.getByRole('button', { name: 'Adicionar custo' }))
+  }
+  addGold()
+  fireEvent.click(costs.getByRole('button', { name: 'Remover custo 1' }))
+  expect(costs.queryByRole('group', { name: 'Custo 1' })).toBeNull()
+  addGold()
+  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  expect(bodies[0].body).toHaveProperty('abilities.0', {
+    ...ability,
+    effects: [
+      imported,
+      {
+        text: 'Recupera pontos de vida.',
+        trigger: { kind: 'onElementDamageTaken', element: 'fire' },
+        cost: [{ kind: 'payGold', amount: 1 }],
+        activation: [{ kind: 'heal', amount: 4 }],
+        duration: { kind: 'immediate' },
+        mark: null,
+      },
+    ],
+  })
+  const reads = read.mock.calls.length
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+  await openCard(name)
+  await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
+  editRule(rulesGroup('Habilidades'))
+  const reopened = within(screen.getByRole('dialog'))
+  expect(reopened.getByLabelText(amountLabel)).toHaveValue(4)
+  expect(
+    reopened.getByRole('group', { name: 'Custos do efeito 2' }),
+  ).toHaveTextContent('Pagar ouro')
+  expect(
+    within(
+      reopened.getByRole('group', { name: 'Gatilho do efeito 2' }),
+    ).getByLabelText('Elemento'),
+  ).toHaveValue('fire')
+  expect(reopened.getByLabelText('Tipo de gatilho do efeito 2')).toHaveValue(
+    'onElementDamageTaken',
   )
 })
 
