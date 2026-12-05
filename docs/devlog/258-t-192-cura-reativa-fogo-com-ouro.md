@@ -14,7 +14,7 @@ O recorte usa o CONTRATO v1.67 §2.16 e a seção «Escolha de efeitos disparado
 
 No Chromium com MSW, passaram os dois cenários REQ-194 de `card-rules.spec.ts`. O novo cenário verificou Tab, Enter, a edição de PV e ouro por teclado e o corpo do PUT. O mock padrão da Espada Curta devolve a fixture original no GET. Por isso, a reabertura foi verificada pelo handler persistente da suíte do formulário. A instância Vite usada nos testes foi encerrada e a porta 5173 ficou livre.
 
-## Validação pendente na API real
+## Roteiro de validação na API real
 
 No Chromium, com MSW desligado, salvar e reabrir uma carta de equipamento de teste com a passiva criada pelo modal. Conferir no GET o custo no efeito, o gatilho de Fogo, a cura imediata sem marca e o efeito legado idêntico. Publicar a carta caso ainda esteja em rascunho.
 
@@ -22,4 +22,20 @@ Preparar saves solo independentes com o equipamento em uso, 20 PV, 10 de ouro e 
 
 No caso de borda, repetir com zero ouro. A escolha deve indicar `canPay: false`, permitir recusar e retomar o turno sem cura ou débito. Em uma variante sem custo, esperar cura automática e nenhuma pausa se for o único efeito elegível. Com dano de outro elemento, a passiva de Fogo não deve disparar.
 
-A cobertura mais ampla da T-192 continua aberta.
+## Resultado no Chromium com a API real
+
+Em 2026-12-05, com MSW desligado e a API em `http://localhost:3333`, o health anunciou contrato 1.66. O roteiro baseado no CONTRATO v1.67 §2.16 e na escolha de efeitos disparados da FEAT-13 passou neste recorte.
+
+No Editor, o PUT de `t192-healing.espada-cura-fogo` retornou 200. Ao reabrir, o GET confirmou a carta publicada e a passiva Cura reativa com cura imediata de Fogo de 1 PV, marca nula e custo de 1 ouro no próprio efeito. A comparação dos GETs anterior e posterior confirmou igualdade integral do efeito legado de Terra, com cura de 2 PV e ganho de 1 ouro.
+
+| Save | Pausa observada | Resultado observado |
+| --- | --- | --- |
+| Pagar | 18 PV, 10 ouro | 17 PV, 9 ouro |
+| Recusar | 18 PV, 10 ouro | 16 PV, 10 ouro |
+| Ouro insuficiente | 18 PV, 0 ouro, `canPay: false`, apenas Recusar no painel | 16 PV, 0 ouro |
+| Sem custo | Cura automática, sem pausa | 17 PV, 10 ouro |
+| Outro elemento | Pulso de Água, sem cura ou pausa | 16 PV, 10 ouro |
+
+Os cinco saves começaram em Preparar com 20 PV. Nas três pausas, `resolveTriggeredEffect` era a única ação disponível na API. A recarga preservou `choiceId`, `effectId`, PV e ouro. Os POSTs de decisão retornaram 200 e consumiram a escolha. Nos cinco cenários, a interface voltou a oferecer os controles do turno do jogador em Preparar.
+
+As instâncias do Vite usadas na verificação foram encerradas e as portas 5173 e 5192 ficaram livres. A cobertura mais ampla da T-192 continua aberta.
