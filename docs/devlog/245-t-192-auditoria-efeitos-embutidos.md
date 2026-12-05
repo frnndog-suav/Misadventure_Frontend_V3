@@ -4,6 +4,8 @@
 - **Retomada** Devlogs 243 e 244.
 - **Horas da sessão** `null`.
 
+O inventário e as lacunas abaixo registram o diagnóstico original. A seção «Cobertura até o devlog 258» consolida a situação atual.
+
 A auditoria cruza as categorias do README §§13.1–13.4, o CONTRATO v1.63 (§2.16, FEATs 11, 12, 13, 17, 18, 19, 22 e complemento FEAT-11/37), os schemas do editor e do backend e os caminhos de execução. As categorias do README admitem exemplos abertos. A presença de uma variante no schema comprova sua representação. A coluna de execução identifica as condições em que o código a consome e indica os cenários existentes quando localizados.
 
 | Contexto | Opções do editor e forma contratual | Evidência de execução e limites |
@@ -51,3 +53,27 @@ Esta etapa alterou somente este registro e o índice do devlog. Foram inspeciona
 O CONTRATO v1.65 limita a nova recusa aos passos `effect` de desfechos de combate em vitória e derrota, solo e em grupo. O backend informou quatro cartas publicadas, um rascunho e 657 saves consultados, sem ocorrências afetadas. O ambiente consultado dispensa migração.
 
 A revisão atualizou o contrato compartilhado e este registro. Foram conferidos o aditivo v1.64, o protocolo do roadmap e o formulário de combate, cuja edição de passos ainda é por JSON. O próximo trabalho do Editor pode usar MSW. Para validar a API real após a entrega do backend, a prévia e a gravação de um lote com uma carta inválida e uma unidade independente devem recusar só a unidade afetada, com o caminho da duração. Horas da sessão `null`.
+
+## Cobertura até o devlog 258
+
+| Lacuna original | Cobertura entregue e limite da evidência |
+| --- | --- |
+| Cura imediata em habilidade e evento aleatório | Os devlogs [246](246-t-192-cura-imediata-autoria-guiada.md) e [249](249-t-192-reabertura-habilidade-legada-montaria.md) cobrem autoria e reabertura com MSW, incluindo a preservação da habilidade legada de montaria com dois efeitos. O [247](247-t-192-cura-imediata-api-real.md) confirma a cura em Preparar fora de combate e em êxito e revés na API real. |
+| Durações de desfecho | O aditivo registrado no CONTRATO v1.67 resolve o caso de `untilEventPhaseEnd` e `untilEventEnd`. O [248](248-t-192-duracoes-api-real.md) confirma a recusa dessas durações em passos de efeito de vitória e derrota e, em evento aleatório, a permanência durante a pausa de recompensa e a expiração no fechamento em êxito e revés. |
+| Passos de vitória e derrota em combate | O [250](250-t-192-edicao-guiada-desfechos-combate.md) cobre autoria, ordem, PUT e reabertura com MSW e API real. As duas durações recusadas ficam fora do seletor. A cura legada é preservada na edição e segue ignorada em partida. O ensaio do editor verificou persistência. |
+| Passos de recompensa de missão de zona | O [251](251-t-192-edicao-guiada-recompensas-missao.md) cobre ouro e Pico imediatos e os três passos de recompensa de carta, com PUT e reabertura na API real. O Pico explícito é aplicado por `finishQuest` uma vez em substituição ao padrão. A rodada confirmou a recusa de cura e duração persistente e deixou a entrega em partida do rascunho editado em aberto. |
+| Custos no efeito de habilidade | O [252](252-t-192-custos-por-efeito-de-habilidade.md) oferece custos nos efeitos diretos sem gatilho de equipamento, encantamento e montaria, incluindo os modos automáticos de descarte, abdicação e manipulação de cartas documentados na entrega. O caso real verificou custo de Vigor numa cura em Preparar, com pagamento suficiente e com omissão da cura por saldo insuficiente. O [258](258-t-192-cura-reativa-fogo-com-ouro.md) acrescenta ouro opcional no efeito reativo de Fogo e confirma pausa, recarga, pagamento, recusa, saldo insuficiente, cura automática sem custo e ausência de disparo com outro elemento. |
+| Gatilhos em efeitos existentes | O [253](253-t-192-gatilhos-de-habilidade.md) oferece campos estruturados para uso de habilidade, uso elemental, dano elemental recebido, vantagem elemental, contagem de inimigos e histórico elemental, conforme o contexto. A contagem já tem edição de operador e quantidade em modificadores elegíveis sem custo, com ida e volta em MSW. A prova em partida desse devlog cobre a cura reativa a Água. |
+| Criação e edição de ativações em habilidades | O [254](254-t-192-ativacoes-de-habilidade.md) oferece cura própria, conserto próprio e dano de efeito ofensivo nos contextos elegíveis. Os cenários reais confirmam cura e conserto em Preparar e dano direto em combate. O [255](255-t-192-ganho-de-ouro-em-preparar.md) cobre ganho de ouro próprio em Preparar. Os devlogs [256](256-t-192-autoria-cura-reativa-agua.md), [257](257-t-192-dano-por-vantagem-elemental.md) e [258](258-t-192-cura-reativa-fogo-com-ouro.md) confirmam a criação guiada e a execução real da cura de Água em montaria, do dano por vantagem elemental em Área contra todos os oponentes e da cura de Fogo em equipamento. |
+
+A T-192 segue aberta. Entre as lacunas de autoria estão a criação de modificadores condicionais em passivas e a edição geral de durações embutidas. Custos manuais e outras famílias de gatilhos seguem pelo fluxo de importação onde aplicáveis. Combinações de origem, alvo, ativação e duração ainda exigem evidência do executor e, nos casos sem semântica definida, decisão contratual antes de entrar no editor. As verificações de teclado e preservação de efeitos legados dos devlogs 243–244, 249, 253–254 e 257–258 sustentam os recortes que cobriram.
+
+### Próximo recorte da T-192
+
+Criar pelo modal uma entrada na lista de efeitos de uma **passiva inimiga de combate** que conceda **+4 de Defesa ao próprio inimigo enquanto houver exatamente um inimigo vivo**. O caso usa `whileEnemyCount` com `op: eq` e `count: 1`, uma única ativação `modifierFlat` em `defense` e custo vazio. A ação deve permitir ajustar a quantidade de Defesa e reaproveitar os campos existentes de operador e contagem. A ajuda deve explicar que a contagem inclui o próprio inimigo enquanto vivo. A nova entrada deve ficar no fim e preservar integralmente as entradas já presentes.
+
+O CONTRATO v1.67 §2.16 representa a combinação. O devlog 056 do backend registra a execução aprovada do REQ-119. Em `random-event.test.ts`, o alvo neutro com 30 PV termina com 21 PV após o ataque de Água em área com a passiva de +4 de Defesa e com 19 PV no controle sem o efeito. O executor em `combat/index.ts` conta inimigos vivos e recalcula os modificadores após derrotas. Essa evidência é de teste de domínio. A autoria de uma nova entrada e a execução da carta criada pelo modal ainda aguardam a validação do recorte.
+
+Para a futura verificação, conferir o PUT, um novo GET e a reabertura pelo teclado, preservando um efeito importado com múltiplas ativações. Em combate na API real, usar o ataque do REQ-119 com um inimigo vivo e o controle com mais de um vivo, incluindo a transição para exatamente um após a derrota de outro. Conferir que a Defesa se aplica somente enquanto a comparação for satisfeita.
+
+**Revisão em 2026-12-05.** Atualizados este registro e o índice do devlog. Conferidos os devlogs 246–258, o REQ-194, o contrato, os controles do editor e a evidência existente no backend. Nenhum teste ou cenário de API foi executado nesta revisão documental. Horas da sessão `null`.
