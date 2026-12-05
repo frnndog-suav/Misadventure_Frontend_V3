@@ -3940,7 +3940,7 @@ it('REQ-194: oferece perda de ouro e conserva as demais ativações ao adicionar
   })
 })
 
-it('REQ-194: adiciona cura em Preparar e preserva o efeito importado da montaria no PUT e na reabertura', async () => {
+it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o segundo efeito na reabertura', async () => {
   const bodies = recordBodies()
   const imported: Effect[] = [
     {
@@ -3985,26 +3985,45 @@ it('REQ-194: adiciona cura em Preparar e preserva o efeito importado da montaria
   const name = 'Pônei de Guerra · Montaria · Publicada'
   await openCard(name)
   editRule(rulesGroup('Habilidades'))
-  const dialog = within(screen.getByRole('dialog'))
-  fireEvent.click(
-    dialog.getByRole('button', { name: 'Adicionar cura imediata' }),
+  fireEvent.change(
+    within(screen.getByRole('dialog')).getByLabelText(
+      'Pontos de vida da cura 1.1',
+    ),
+    { target: { value: '5' } },
   )
-  fireEvent.change(dialog.getByLabelText('Pontos de vida da cura 1.1'), {
-    target: { value: '5' },
-  })
-  fireEvent.change(dialog.getByLabelText('Pontos de vida da cura 3.1'), {
-    target: { value: '4' },
-  })
   fireEvent.click(dialogButton('Aplicar'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].method).toBe('PUT')
-  expect(bodies[0].body).toHaveProperty('abilities.0.effects', [
+  const editedEffects: Effect[] = [
     {
       ...imported[0],
       activation: [{ kind: 'heal', amount: 5 }, imported[0].activation[1]],
     },
     imported[1],
+  ]
+  expect(bodies[0].body).toHaveProperty('abilities.0.effects', editedEffects)
+  const readsBeforeReopen = reads
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+  await openCard(name)
+  await waitFor(() => expect(reads).toBeGreaterThan(readsBeforeReopen))
+  editRule(rulesGroup('Habilidades'))
+  const reopened = within(screen.getByRole('dialog'))
+  expect(reopened.getByLabelText('Pontos de vida da cura 1.1')).toHaveValue(5)
+  expect(reopened.getByText(imported[1].text)).toBeVisible()
+
+  fireEvent.click(
+    reopened.getByRole('button', { name: 'Adicionar cura imediata' }),
+  )
+  fireEvent.change(reopened.getByLabelText('Pontos de vida da cura 3.1'), {
+    target: { value: '4' },
+  })
+  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(bodies).toHaveLength(2))
+  expect(bodies[1].method).toBe('PUT')
+  expect(bodies[1].body).toHaveProperty('abilities.0.effects', [
+    ...editedEffects,
     {
       text: 'Recupera pontos de vida.',
       trigger: null,
@@ -4014,24 +4033,6 @@ it('REQ-194: adiciona cura em Preparar e preserva o efeito importado da montaria
       mark: null,
     },
   ])
-  const readsBeforeReopen = reads
-  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
-  await openCard(name)
-  await waitFor(() => expect(reads).toBeGreaterThan(readsBeforeReopen))
-  editRule(rulesGroup('Habilidades'))
-  expect(
-    within(screen.getByRole('dialog')).getByLabelText(
-      'Pontos de vida da cura 1.1',
-    ),
-  ).toHaveValue(5)
-  expect(
-    within(screen.getByRole('dialog')).getByText(imported[1].text),
-  ).toBeVisible()
-  expect(
-    within(screen.getByRole('dialog')).getByLabelText(
-      'Pontos de vida da cura 3.1',
-    ),
-  ).toHaveValue(4)
 })
 
 it('REQ-194: fixa cura sem marca nos desfechos de êxito e revés do evento aleatório', async () => {

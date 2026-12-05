@@ -285,3 +285,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 246 | T-192 | [Cura imediata na autoria guiada](246-t-192-cura-imediata-autoria-guiada.md) | autoria e reabertura verificadas com MSW |
 | 247 | T-192 | [Cura imediata em partida com a API real](247-t-192-cura-imediata-api-real.md) | três curas confirmadas e máximo de PV do revés conferido |
 | 248 | T-192 | [Durações de desfecho na API real](248-t-192-duracoes-api-real.md) | aditivo de durações validado na API real |
+| 249 | T-192 | [Reabertura de habilidade legada de montaria](249-t-192-reabertura-habilidade-legada-montaria.md) | regressão verificada com MSW |
