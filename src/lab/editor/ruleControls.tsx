@@ -8,7 +8,7 @@ import {
   triggerSchema,
   paymentCostKindSchema,
 } from '../../api/effects'
-import type { Activation, Cost, Effect } from '../../api/effects'
+import type { Activation, Cost, Effect, Trigger } from '../../api/effects'
 import { attributeSchema } from '../../api/vocabulary'
 import { elementLabels } from '../../ui/labels'
 import { termCatalog } from '../../ui/terms'
@@ -647,6 +647,108 @@ function DirectEffectCosts({
   )
 }
 
+const abilityTriggers = {
+  onAbilityUsed: [
+    'Ao usar habilidade',
+    'Dispara quando o personagem usa uma habilidade que corresponde aos filtros. Preencha pelo menos um filtro.',
+  ],
+  onElementAbilityUsed: [
+    'Ao usar habilidade de um elemento',
+    'Dispara quando o usuário desta habilidade usa outra habilidade do elemento escolhido.',
+  ],
+  onElementDamageTaken: [
+    'Ao receber dano elemental',
+    'Dispara ao receber dano elemental em combate. Deixe o elemento vazio para aceitar qualquer elemento.',
+  ],
+  onElementalAdvantageHit: [
+    'Ao acertar com vantagem elemental',
+    'Aplica o efeito aos oponentes acertados com vantagem elemental por esta habilidade.',
+  ],
+  whileEnemyCount: [
+    'Enquanto a quantidade de inimigos corresponder',
+    'O modificador vale enquanto o número de inimigos vivos satisfizer a comparação.',
+  ],
+  whileUsedAbilitiesSameElement: [
+    'Enquanto os usos tiverem o mesmo elemento',
+    'O modificador vale após o primeiro uso elemental, enquanto todos os usos do personagem neste combate tiverem o mesmo elemento.',
+  ],
+} as const
+
+function AbilityEffectTrigger({
+  effect,
+  index,
+  kinds,
+  path,
+  errors,
+  onChange,
+}: {
+  effect: Effect
+  index: number
+  kinds: (keyof typeof abilityTriggers)[]
+  path: string
+  errors: Errors
+  onChange: (trigger: Trigger | null) => void
+}) {
+  const label = `Gatilho do efeito ${index + 1}`
+  const kind = effect.trigger?.kind ?? 'none'
+  const guided = kinds.find((entry) => entry === kind)
+  const schema = triggerSchema.options.find(
+    ({ shape }) => shape.kind.value === guided,
+  )
+  const choices: Choice<string>[] = [
+    ['none', 'Sem gatilho'],
+    ...kinds.map((entry): Choice<string> => [entry, abilityTriggers[entry][0]]),
+  ]
+  if (!guided && kind !== 'none')
+    choices.unshift(['legacy', `Configuração importada (${kind})`])
+
+  return (
+    <fieldset>
+      <legend>{label}</legend>
+      {effect.text && <p>{effect.text}</p>}
+      <Choices
+        label={`Tipo de gatilho do efeito ${index + 1}`}
+        value={guided ?? (kind === 'none' ? 'none' : 'legacy')}
+        choices={choices}
+        help={
+          guided
+            ? abilityTriggers[guided][1]
+            : 'O gatilho determina quando este efeito da habilidade é aplicado.'
+        }
+        onChange={(next) => {
+          if (next === 'none') {
+            onChange(null)
+            return
+          }
+          const option = triggerSchema.options.find(
+            ({ shape }) => shape.kind.value === next,
+          )
+          if (option) {
+            const initial = triggerSchema.parse(initialValue(option))
+            onChange(
+              initial.kind === 'onAbilityUsed'
+                ? { ...initial, slots: ['weapon'] }
+                : initial,
+            )
+          }
+        }}
+      />
+      {schema && (
+        <RuleField
+          schema={schema}
+          omit={['kind']}
+          value={effect.trigger}
+          set={(next) => onChange(next as Trigger)}
+          label={label}
+          path={path}
+          errors={errors}
+          fieldLabels={{ count: 'Inimigos vivos', op: 'Comparação' }}
+        />
+      )}
+    </fieldset>
+  )
+}
+
 export function AbilityControls({
   value,
   onChange,
@@ -670,6 +772,28 @@ export function AbilityControls({
       (value.target === 'self' &&
         value.power === null &&
         value.form !== 'channeled'))
+  const combat = value?.timing !== 'outsideCombat'
+  const passive = value?.form === 'passive'
+  const selfReaction =
+    value?.target === 'self' &&
+    (passive || (value.form === 'continuous' && combat))
+  const reactionKinds: (keyof typeof abilityTriggers)[] = []
+  if (selfReaction) {
+    if (!enemy) reactionKinds.push('onAbilityUsed')
+    if (combat) reactionKinds.push('onElementDamageTaken')
+    if (combat || !enemy) reactionKinds.push('onElementAbilityUsed')
+  }
+  if (
+    value &&
+    !enemy &&
+    !passive &&
+    combat &&
+    value.element !== null &&
+    value.power !== null &&
+    (value.target === 'opponent' || value.target === 'allOpponents')
+  ) {
+    reactionKinds.push('onElementalAdvantageHit')
+  }
   return (
     <>
       <label>
@@ -864,6 +988,41 @@ export function AbilityControls({
               )}
             </fieldset>
           )}
+          {value.effects.map((effect, index) => {
+            const kinds = [...reactionKinds]
+            if (
+              combat &&
+              (enemy ? passive : selfReaction) &&
+              effect.cost.length === 0 &&
+              effect.activation.some(
+                ({ kind }) =>
+                  kind === 'modifierFlat' ||
+                  kind === 'modifierPercent' ||
+                  (enemy && kind === 'enemyModifierFlat'),
+              )
+            ) {
+              kinds.push('whileEnemyCount', 'whileUsedAbilitiesSameElement')
+            }
+            if (kinds.length === 0 && effect.trigger === null) return null
+            return (
+              <AbilityEffectTrigger
+                key={index}
+                effect={effect}
+                index={index}
+                kinds={kinds}
+                path={`${path}.effects.${index}.trigger`}
+                errors={errors}
+                onChange={(trigger) =>
+                  onChange({
+                    ...value,
+                    effects: value.effects.map((entry, i) =>
+                      i === index ? { ...entry, trigger } : entry,
+                    ),
+                  })
+                }
+              />
+            )
+          })}
           <p>
             Use a importação JSON para configurar o custo da habilidade, outros
             dados de efeitos, duração e restrições de classe.

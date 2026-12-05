@@ -4158,6 +4158,123 @@ it('REQ-194: edita custos de efeitos diretos e preserva a habilidade legada na r
   expect(reopenedCosts.getByLabelText('Mínimo para descartar')).toHaveValue('1')
 })
 
+it('REQ-194: salva e reabre gatilhos guiados sem alterar o efeito importado', async () => {
+  const bodies = recordBodies()
+  if (warPonyFixture.type !== 'mount') throw new Error('Fixture de montaria')
+  const heal: Effect = {
+    text: 'Recupera vida.',
+    trigger: null,
+    cost: [],
+    activation: [{ kind: 'heal', amount: 2 }],
+    duration: { kind: 'immediate' },
+    mark: null,
+  }
+  const imported: Effect = {
+    ...heal,
+    trigger: { kind: 'onEnterThisZone' },
+    activation: [...heal.activation, { kind: 'restoreVigor', amount: 1 }],
+  }
+  const modifier: Effect = {
+    ...heal,
+    text: 'Aumenta a Defesa.',
+    activation: [
+      { kind: 'modifierFlat', changes: [{ modifier: 'defense', amount: 1 }] },
+    ],
+  }
+  const ability = {
+    ...warPonyFixture.abilities[0],
+    form: 'passive',
+    target: 'self',
+    timing: 'both',
+    effects: [heal, imported, modifier],
+  }
+  let card = cardSchema.parse({ ...warPonyFixture, abilities: [ability] })
+  const url = '*/lab/content/cards/fixture.war-pony'
+  const read = vi.fn(() => HttpResponse.json({ status: 'published', card }))
+  server.use(
+    http.get(url, read),
+    http.put(url, async ({ request }) => {
+      const draft = (await request.json()) as Record<string, unknown>
+      card = cardSchema.parse({ ...card, ...draft })
+      return HttpResponse.json({ status: 'published', card })
+    }),
+  )
+  renderEditor()
+  const name = 'Pônei de Guerra · Montaria · Publicada'
+  await openCard(name)
+  editRule(rulesGroup('Habilidades'))
+  const dialog = within(screen.getByRole('dialog'))
+  const timing = dialog.getByLabelText('Momento de uso')
+  fireEvent.change(timing, { target: { value: 'outsideCombat' } })
+  expect(
+    dialog
+      .getByLabelText('Tipo de gatilho do efeito 1')
+      .querySelector('option[value="onElementDamageTaken"]'),
+  ).toBeNull()
+  fireEvent.change(timing, { target: { value: 'both' } })
+  const trigger = dialog.getByLabelText('Tipo de gatilho do efeito 1')
+  trigger.focus()
+  expect(trigger).toHaveFocus()
+  fireEvent.change(trigger, { target: { value: 'onElementDamageTaken' } })
+  const group = within(
+    dialog.getByRole('group', { name: 'Gatilho do efeito 1' }),
+  )
+  fireEvent.change(group.getByLabelText('Elemento'), {
+    target: { value: 'water' },
+  })
+  expect(dialog.getByLabelText('Tipo de gatilho do efeito 2')).toHaveValue(
+    'legacy',
+  )
+  expect(trigger.querySelector('option[value="onEnterThisZone"]')).toBeNull()
+  expect(trigger.querySelector('option[value="whileEnemyCount"]')).toBeNull()
+  const modifierGroup = within(
+    dialog.getByRole('group', { name: 'Gatilho do efeito 3' }),
+  )
+  const modifierTrigger = modifierGroup.getByLabelText(
+    'Tipo de gatilho do efeito 3',
+  )
+  fireEvent.change(modifierTrigger, {
+    target: { value: 'whileUsedAbilitiesSameElement' },
+  })
+  expect(modifierTrigger).toHaveValue('whileUsedAbilitiesSameElement')
+  fireEvent.change(modifierTrigger, { target: { value: 'whileEnemyCount' } })
+  fireEvent.change(modifierGroup.getByLabelText('Inimigos vivos'), {
+    target: { value: '2' },
+  })
+  fireEvent.change(modifierGroup.getByLabelText('Comparação'), {
+    target: { value: 'gte' },
+  })
+  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  expect(bodies[0].method).toBe('PUT')
+  expect(bodies[0].body).toHaveProperty('abilities.0', {
+    ...ability,
+    effects: [
+      { ...heal, trigger: { kind: 'onElementDamageTaken', element: 'water' } },
+      imported,
+      {
+        ...modifier,
+        trigger: { kind: 'whileEnemyCount', count: 2, op: 'gte' },
+      },
+    ],
+  })
+  const reads = read.mock.calls.length
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+  await openCard(name)
+  await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
+  editRule(rulesGroup('Habilidades'))
+  const reopened = within(screen.getByRole('dialog'))
+  expect(reopened.getByLabelText('Tipo de gatilho do efeito 1')).toHaveValue(
+    'onElementDamageTaken',
+  )
+  expect(
+    within(
+      reopened.getByRole('group', { name: 'Gatilho do efeito 1' }),
+    ).getByLabelText('Elemento'),
+  ).toHaveValue('water')
+})
+
 it('REQ-194: fixa cura sem marca nos desfechos de êxito e revés do evento aleatório', async () => {
   const bodies = recordBodies()
   const imported = {

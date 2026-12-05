@@ -289,3 +289,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 250 | T-192 | [Edição guiada dos desfechos de combate](250-t-192-edicao-guiada-desfechos-combate.md) | salvamento e reabertura verificados com MSW e API real |
 | 251 | T-192 | [Edição guiada das recompensas de missão](251-t-192-edicao-guiada-recompensas-missao.md) | salvamento e reabertura verificados com MSW e API real |
 | 252 | T-192 | [Edição guiada dos custos por efeito de habilidade](252-t-192-custos-por-efeito-de-habilidade.md) | salvamento, reabertura e execução verificados com API real |
+| 253 | T-192 | [Edição guiada dos gatilhos de habilidade](253-t-192-gatilhos-de-habilidade.md) | salvamento e reabertura com MSW, teclado no Chromium |

@@ -105,6 +105,64 @@ for (const section of ['Efeitos', 'Habilidades']) {
   })
 }
 
+test('REQ-194: configura gatilho de habilidade pelo teclado', async ({
+  page,
+}) => {
+  await newCard(page, 'Montaria')
+  const list = page.getByRole('group', { name: 'Habilidades', exact: true })
+  const dialog = page.getByRole('dialog')
+  await list.getByLabel('Importar JSON').setInputFiles({
+    name: 'habilidades.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify([
+        {
+          id: 'reacao',
+          name: 'Reação',
+          text: 'Reage em combate.',
+          form: 'passive',
+          element: null,
+          cost: [],
+          power: null,
+          effects: [
+            {
+              text: 'Recupera vida.',
+              trigger: null,
+              cost: [],
+              activation: [{ kind: 'heal', amount: 2 }],
+              duration: { kind: 'immediate' },
+              mark: null,
+            },
+          ],
+          cooldown: 0,
+          timing: 'combat',
+          classRestriction: [],
+          usesPerTurn: 1,
+          target: 'self',
+          duration: null,
+          channel: null,
+        },
+      ]),
+    ),
+  })
+  await dialog.getByRole('button', { name: 'Importar', exact: true }).click()
+  const edit = list.getByRole('button', { name: 'Editar' })
+  await edit.press('Enter')
+  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  const trigger = dialog.getByLabel('Tipo de gatilho do efeito 1')
+  await trigger.press('End')
+  await expect(trigger).toHaveValue('onElementAbilityUsed')
+  await page.keyboard.press('Tab')
+  await expect(
+    dialog
+      .getByRole('group', { name: 'Gatilho do efeito 1' })
+      .getByLabel('Elemento'),
+  ).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(edit).toBeFocused()
+})
+
 test('REQ-195: configura e reabre restrições de pagamento no efeito', async ({
   page,
 }) => {
