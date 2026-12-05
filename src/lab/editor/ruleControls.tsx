@@ -867,6 +867,10 @@ const abilityTriggers = {
 } as const
 
 type EnemyCountTrigger = Extract<Trigger, { kind: 'whileEnemyCount' }>
+type DefenseTrigger = Extract<
+  Trigger,
+  { kind: 'whileEnemyCount' | 'whileUsedAbilitiesSameElement' }
+>
 
 function enemyCountDefenseText(
   amount: number,
@@ -887,13 +891,22 @@ function enemyCountDefenseText(
   return `Defesa ${bonus} enquanto houver ${comparison} ${enemies}.`
 }
 
-function enemyCountDefense(effect: Effect) {
+function guidedDefenseText(amount: number, trigger: DefenseTrigger) {
+  if (trigger.kind === 'whileEnemyCount')
+    return enemyCountDefenseText(amount, trigger)
+
+  const bonus = Number.isNaN(amount) ? '…' : amount >= 0 ? `+${amount}` : amount
+  return `Defesa ${bonus} após o primeiro uso elemental, enquanto todos os usos de habilidade deste inimigo no combate tiverem o mesmo elemento.`
+}
+
+function guidedDefense(effect: Effect) {
   const {
     trigger,
     activation: [activation],
   } = effect
   if (
-    trigger?.kind !== 'whileEnemyCount' ||
+    (trigger?.kind !== 'whileEnemyCount' &&
+      trigger?.kind !== 'whileUsedAbilitiesSameElement') ||
     effect.cost.length !== 0 ||
     effect.duration.kind !== 'immediate' ||
     effect.mark !== null ||
@@ -907,56 +920,53 @@ function enemyCountDefense(effect: Effect) {
   return { trigger, activation, change: activation.changes[0] }
 }
 
-function syncEnemyCountDefenseText(previous: Effect, next: Effect): Effect {
-  const before = enemyCountDefense(previous)
-  const after = enemyCountDefense(next)
+function syncGuidedDefenseText(previous: Effect, next: Effect): Effect {
+  const before = guidedDefense(previous)
+  const after = guidedDefense(next)
   // O texto anterior identifica a autoria guiada após reabrir a carta.
   if (
     before &&
     after &&
-    previous.text ===
-      enemyCountDefenseText(before.change.amount, before.trigger)
+    previous.text === guidedDefenseText(before.change.amount, before.trigger)
   ) {
     return {
       ...next,
-      text: enemyCountDefenseText(after.change.amount, after.trigger),
+      text: guidedDefenseText(after.change.amount, after.trigger),
     }
   }
   return next
 }
 
-function EnemyCountDefenseFields({
+function GuidedDefenseFields({
+  initialTrigger,
+  title,
+  help,
   effects,
   path,
   errors,
   onChange,
 }: {
+  initialTrigger: DefenseTrigger
+  title: string
+  help: string
   effects: Effect[]
   path: string
   errors: Errors
   onChange: (effects: Effect[]) => void
 }) {
   const helpId = useId()
-  const initialTrigger: EnemyCountTrigger = {
-    kind: 'whileEnemyCount',
-    count: 1,
-    op: 'eq',
-  }
   const initialAmount = 4
   return (
     <fieldset aria-describedby={helpId}>
-      <legend>Defesa por contagem de inimigos vivos</legend>
-      <p id={helpId}>
-        O bônus vale enquanto a contagem satisfizer a comparação. O próprio
-        inimigo conta enquanto estiver vivo.
-      </p>
+      <legend>{title}</legend>
+      <p id={helpId}>{help}</p>
       <button
         type="button"
         onClick={() =>
           onChange([
             ...effects,
             {
-              text: enemyCountDefenseText(initialAmount, initialTrigger),
+              text: guidedDefenseText(initialAmount, initialTrigger),
               trigger: initialTrigger,
               cost: [],
               activation: [
@@ -971,11 +981,11 @@ function EnemyCountDefenseFields({
           ])
         }
       >
-        Adicionar Defesa por contagem de inimigos vivos
+        Adicionar {title}
       </button>
       {effects.map((effect, index) => {
-        const defense = enemyCountDefense(effect)
-        if (!defense) return null
+        const defense = guidedDefense(effect)
+        if (defense?.trigger.kind !== initialTrigger.kind) return null
 
         const { activation, change } = defense
         const amountPath = `${path}.${index}.activation.0.changes.0.amount`
@@ -989,7 +999,7 @@ function EnemyCountDefenseFields({
                 value={Number.isNaN(change.amount) ? '' : change.amount}
                 onChange={(event) => {
                   const updated = [...effects]
-                  updated[index] = syncEnemyCountDefenseText(effect, {
+                  updated[index] = syncGuidedDefenseText(effect, {
                     ...effect,
                     activation: [
                       {
@@ -1265,12 +1275,26 @@ export function AbilityControls({
             />
           )}
           {enemy && passive && combat && value.target === 'self' && (
-            <EnemyCountDefenseFields
-              effects={value.effects}
-              path={`${path}.effects`}
-              errors={errors}
-              onChange={(effects) => onChange({ ...value, effects })}
-            />
+            <>
+              <GuidedDefenseFields
+                initialTrigger={{ kind: 'whileEnemyCount', count: 1, op: 'eq' }}
+                title="Defesa por contagem de inimigos vivos"
+                help="O bônus vale enquanto a contagem satisfizer a comparação. O próprio inimigo conta enquanto estiver vivo."
+                effects={value.effects}
+                path={`${path}.effects`}
+                errors={errors}
+                onChange={(effects) => onChange({ ...value, effects })}
+              />
+              <GuidedDefenseFields
+                initialTrigger={{ kind: 'whileUsedAbilitiesSameElement' }}
+                title="Defesa por histórico elemental"
+                help="O bônus começa após o primeiro uso elemental deste inimigo no combate. Um uso sem elemento ou de outro elemento desativa a condição."
+                effects={value.effects}
+                path={`${path}.effects`}
+                errors={errors}
+                onChange={(effects) => onChange({ ...value, effects })}
+              />
+            </>
           )}
           <Choices
             label="Elemento"
@@ -1420,7 +1444,7 @@ export function AbilityControls({
                     ...value,
                     effects: value.effects.map((entry, i) =>
                       i === index
-                        ? syncEnemyCountDefenseText(entry, {
+                        ? syncGuidedDefenseText(entry, {
                             ...entry,
                             trigger,
                           })

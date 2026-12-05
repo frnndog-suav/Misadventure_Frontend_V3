@@ -78,3 +78,5 @@ O CONTRATO v1.67 §2.16 e a FEAT-11 documentam a estrutura de `Effect`, incluind
 Na retomada, verificar a criação pelo teclado, PUT, novo GET e reabertura com preservação de um efeito legado com múltiplas ativações. Validar em seguida a carta criada pelo modal na API real com os casos de Fogo e uso sem elemento. Como caso de borda, confirmar que o bônus deixa de valer se o mesmo inimigo usar outro elemento no mesmo combate.
 
 **Revisão em 2026-12-05.** Atualizados este registro e o índice do devlog. Conferidos o resultado do devlog 259, o REQ-194, o contrato, o editor e a evidência registrada no backend. Nenhum teste ou cenário de API foi executado nesta revisão documental. Horas da sessão `null`.
+
+**Implementação em 2026-12-05.** O [devlog 260](260-t-192-defesa-passiva-historico-elemental.md) registra a autoria por teclado e o PUT, novo GET e reabertura com MSW, incluindo preservação do efeito legado. A retomada deste recorte é a validação em combate com a API real.
