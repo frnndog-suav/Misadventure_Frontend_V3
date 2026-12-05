@@ -295,3 +295,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 256 | T-192 | [Autoria guiada da cura reativa a Água](256-t-192-autoria-cura-reativa-agua.md) | salvamento e reabertura verificados com MSW e API real |
 | 257 | T-192 | [Autoria guiada do dano por vantagem elemental](257-t-192-dano-por-vantagem-elemental.md) | salvamento, reabertura e combate verificados na API real |
 | 258 | T-192 | [Autoria guiada da cura reativa a Fogo com ouro opcional](258-t-192-cura-reativa-fogo-com-ouro.md) | Editor e cinco cenários verificados no Chromium com API real |
+| 259 | T-192 | [Autoria guiada da Defesa por contagem de inimigos vivos](259-t-192-defesa-passiva-contagem-de-inimigos.md) | Três combates e texto inicial da autoria guiada conferidos na API real |

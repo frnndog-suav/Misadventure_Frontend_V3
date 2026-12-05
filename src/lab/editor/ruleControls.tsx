@@ -866,6 +866,152 @@ const abilityTriggers = {
   ],
 } as const
 
+type EnemyCountTrigger = Extract<Trigger, { kind: 'whileEnemyCount' }>
+
+function enemyCountDefenseText(
+  amount: number,
+  { count, op }: EnemyCountTrigger,
+) {
+  const comparison = {
+    eq: 'exatamente',
+    lt: 'menos de',
+    lte: 'no máximo',
+    gt: 'mais de',
+    gte: 'pelo menos',
+  }[op]
+  const enemies =
+    count === 1
+      ? 'um inimigo vivo'
+      : `${Number.isNaN(count) ? '…' : count} inimigos vivos`
+  const bonus = Number.isNaN(amount) ? '…' : amount >= 0 ? `+${amount}` : amount
+  return `Defesa ${bonus} enquanto houver ${comparison} ${enemies}.`
+}
+
+function enemyCountDefense(effect: Effect) {
+  const {
+    trigger,
+    activation: [activation],
+  } = effect
+  if (
+    trigger?.kind !== 'whileEnemyCount' ||
+    effect.cost.length !== 0 ||
+    effect.duration.kind !== 'immediate' ||
+    effect.mark !== null ||
+    effect.activation.length !== 1 ||
+    activation?.kind !== 'modifierFlat' ||
+    activation.changes.length !== 1 ||
+    activation.changes[0].modifier !== 'defense'
+  )
+    return null
+
+  return { trigger, activation, change: activation.changes[0] }
+}
+
+function syncEnemyCountDefenseText(previous: Effect, next: Effect): Effect {
+  const before = enemyCountDefense(previous)
+  const after = enemyCountDefense(next)
+  // O texto anterior identifica a autoria guiada após reabrir a carta.
+  if (
+    before &&
+    after &&
+    previous.text ===
+      enemyCountDefenseText(before.change.amount, before.trigger)
+  ) {
+    return {
+      ...next,
+      text: enemyCountDefenseText(after.change.amount, after.trigger),
+    }
+  }
+  return next
+}
+
+function EnemyCountDefenseFields({
+  effects,
+  path,
+  errors,
+  onChange,
+}: {
+  effects: Effect[]
+  path: string
+  errors: Errors
+  onChange: (effects: Effect[]) => void
+}) {
+  const helpId = useId()
+  const initialTrigger: EnemyCountTrigger = {
+    kind: 'whileEnemyCount',
+    count: 1,
+    op: 'eq',
+  }
+  const initialAmount = 4
+  return (
+    <fieldset aria-describedby={helpId}>
+      <legend>Defesa por contagem de inimigos vivos</legend>
+      <p id={helpId}>
+        O bônus vale enquanto a contagem satisfizer a comparação. O próprio
+        inimigo conta enquanto estiver vivo.
+      </p>
+      <button
+        type="button"
+        onClick={() =>
+          onChange([
+            ...effects,
+            {
+              text: enemyCountDefenseText(initialAmount, initialTrigger),
+              trigger: initialTrigger,
+              cost: [],
+              activation: [
+                {
+                  kind: 'modifierFlat',
+                  changes: [{ modifier: 'defense', amount: initialAmount }],
+                },
+              ],
+              duration: { kind: 'immediate' },
+              mark: null,
+            },
+          ])
+        }
+      >
+        Adicionar Defesa por contagem de inimigos vivos
+      </button>
+      {effects.map((effect, index) => {
+        const defense = enemyCountDefense(effect)
+        if (!defense) return null
+
+        const { activation, change } = defense
+        const amountPath = `${path}.${index}.activation.0.changes.0.amount`
+        return (
+          <div key={index}>
+            <label>
+              Bônus de Defesa do efeito {index + 1}
+              <input
+                type="number"
+                aria-describedby={errors.describedBy(amountPath)}
+                value={Number.isNaN(change.amount) ? '' : change.amount}
+                onChange={(event) => {
+                  const updated = [...effects]
+                  updated[index] = syncEnemyCountDefenseText(effect, {
+                    ...effect,
+                    activation: [
+                      {
+                        ...activation,
+                        changes: [
+                          { ...change, amount: event.target.valueAsNumber },
+                        ],
+                      },
+                    ],
+                  })
+                  onChange(updated)
+                }}
+              />
+            </label>
+            {errors.errorText(amountPath)}
+          </div>
+        )
+      })}
+    </fieldset>
+  )
+}
+
 function AbilityEffectTrigger({
   effect,
   index,
@@ -1118,6 +1264,14 @@ export function AbilityControls({
               onChange={(effects) => onChange({ ...value, effects })}
             />
           )}
+          {enemy && passive && combat && value.target === 'self' && (
+            <EnemyCountDefenseFields
+              effects={value.effects}
+              path={`${path}.effects`}
+              errors={errors}
+              onChange={(effects) => onChange({ ...value, effects })}
+            />
+          )}
           <Choices
             label="Elemento"
             value={value.element ?? ''}
@@ -1265,7 +1419,12 @@ export function AbilityControls({
                   onChange({
                     ...value,
                     effects: value.effects.map((entry, i) =>
-                      i === index ? { ...entry, trigger } : entry,
+                      i === index
+                        ? syncEnemyCountDefenseText(entry, {
+                            ...entry,
+                            trigger,
+                          })
+                        : entry,
                     ),
                   })
                 }

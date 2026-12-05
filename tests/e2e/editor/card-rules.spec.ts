@@ -289,6 +289,47 @@ test('REQ-194: cria cura de Fogo e custo em ouro pelo teclado', async ({
   )
 })
 
+test('REQ-194: cria Defesa por contagem de inimigos vivos pelo teclado', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await openCard(page, 'Lobos Uivantes · Evento de combate · Publicada')
+  const list = page.getByRole('group', { name: 'Habilidades do inimigo 1' })
+  const dialog = page.getByRole('dialog')
+  await list.getByRole('button', { name: 'Adicionar' }).press('Enter')
+  await dialog.getByLabel('Nome', { exact: true }).fill('Defesa solitária')
+  await dialog
+    .getByLabel('Texto', { exact: true })
+    .fill('Ganha Defesa sozinho.')
+  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await dialog.getByLabel('Habilidade executável').press('Space')
+  await dialog
+    .getByLabel('Identificador da habilidade')
+    .fill('defesa-solitaria')
+  await dialog.getByLabel('Forma', { exact: true }).press('End')
+  await dialog.getByLabel('Alvo', { exact: true }).press('Home')
+  await dialog.getByLabel('Momento de uso').press('Home')
+  await page.keyboard.press('Tab')
+  const add = dialog.getByRole('button', {
+    name: 'Adicionar Defesa por contagem de inimigos vivos',
+  })
+  await expect(add).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  const amount = dialog.getByLabel('Bônus de Defesa do efeito 1')
+  await expect(amount).toBeFocused()
+  await amount.press('ArrowUp')
+  await expect(amount).toHaveValue('5')
+  await dialog.getByRole('button', { name: 'Aplicar' }).press('Enter')
+  const edit = list.getByRole('button', { name: 'Editar' }).last()
+  await edit.press('Enter')
+  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await expect(amount).toHaveValue('5')
+  await expect(dialog.getByLabel('Comparação')).toHaveValue('eq')
+  await expect(dialog.getByLabel('Inimigos vivos')).toHaveValue('1')
+})
+
 test('REQ-195: configura e reabre restrições de pagamento no efeito', async ({
   page,
 }) => {

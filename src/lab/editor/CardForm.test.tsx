@@ -4681,6 +4681,142 @@ it('REQ-194: fixa cura sem marca nos desfechos de êxito e revés do evento alea
   ).toHaveValue('3')
 })
 
+it('REQ-194: cria Defesa de passiva inimiga por contagem de vivos e reabre o efeito', async () => {
+  const bodies = recordBodies()
+  const combat = executableCombatCardFixture
+  const enemy = combat.enemies[0]
+  const imported: Effect = {
+    text: 'Efeito importado.',
+    trigger: { kind: 'onElementDamageTaken', element: 'water' },
+    cost: [],
+    activation: [
+      { kind: 'heal', amount: 2 },
+      { kind: 'restoreVigor', amount: 1 },
+    ],
+    duration: { kind: 'immediate' },
+    mark: null,
+  }
+  const ability = {
+    ...enemy.abilities[0],
+    form: 'passive',
+    target: 'self',
+    timing: 'combat',
+    power: null,
+    effects: [imported],
+  }
+  let card = cardSchema.parse({
+    ...combat,
+    id: 'fixture.howling-wolves',
+    enemies: [{ ...enemy, abilities: [ability] }, ...combat.enemies.slice(1)],
+  })
+  const read = vi.fn(() => HttpResponse.json({ status: 'published', card }))
+  server.use(
+    http.get(cardUrl, read),
+    http.put(cardUrl, async ({ request }) => {
+      const draft = (await request.json()) as Record<string, unknown>
+      card = cardSchema.parse({ ...card, ...draft })
+      return HttpResponse.json({ status: 'published', card })
+    }),
+  )
+  renderEditor()
+  const name = 'Lobos Uivantes · Evento de combate · Publicada'
+  await openCard(name)
+  editRule(rulesGroup('Habilidades do inimigo 1'))
+  const dialog = within(screen.getByRole('dialog'))
+  const action = 'Adicionar Defesa por contagem de inimigos vivos'
+  for (const [label, excluded, eligible] of [
+    ['Forma', 'targeted', 'passive'],
+    ['Alvo', 'opponent', 'self'],
+    ['Momento de uso', 'outsideCombat', 'combat'],
+  ]) {
+    const field = dialog.getByLabelText(label, { exact: true })
+    fireEvent.change(field, { target: { value: excluded } })
+    expect(dialog.queryByRole('button', { name: action })).toBeNull()
+    fireEvent.change(field, { target: { value: eligible } })
+  }
+  fireEvent.click(dialog.getByRole('button', { name: action }))
+  expect(
+    dialog.getByText('Defesa +4 enquanto houver exatamente um inimigo vivo.'),
+  ).toBeVisible()
+  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  expect(bodies[0].body).toHaveProperty('enemies.0.abilities.0.effects', [
+    imported,
+    {
+      text: 'Defesa +4 enquanto houver exatamente um inimigo vivo.',
+      trigger: { kind: 'whileEnemyCount', count: 1, op: 'eq' },
+      cost: [],
+      activation: [
+        { kind: 'modifierFlat', changes: [{ modifier: 'defense', amount: 4 }] },
+      ],
+      duration: { kind: 'immediate' },
+      mark: null,
+    },
+  ])
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+  await openCard(name)
+  editRule(rulesGroup('Habilidades do inimigo 1'))
+  const editing = within(screen.getByRole('dialog'))
+  expect(
+    editing.getByText('Defesa +4 enquanto houver exatamente um inimigo vivo.'),
+  ).toBeVisible()
+  const amountLabel = 'Bônus de Defesa do efeito 2'
+  const amount = editing.getByLabelText(amountLabel)
+  expect(amount).toHaveValue(4)
+  fireEvent.change(amount, { target: { value: '5' } })
+  const trigger = within(
+    editing.getByRole('group', { name: 'Gatilho do efeito 2' }),
+  )
+  expect(
+    trigger.getByText('Defesa +5 enquanto houver exatamente um inimigo vivo.'),
+  ).toBeVisible()
+  expect(trigger.getByLabelText('Comparação')).toHaveValue('eq')
+  expect(trigger.getByLabelText('Inimigos vivos')).toHaveValue('1')
+  fireEvent.change(trigger.getByLabelText('Comparação'), {
+    target: { value: 'gte' },
+  })
+  expect(
+    trigger.getByText('Defesa +5 enquanto houver pelo menos um inimigo vivo.'),
+  ).toBeVisible()
+  fireEvent.change(trigger.getByLabelText('Inimigos vivos'), {
+    target: { value: '2' },
+  })
+  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  expect(bodies[1].body).toHaveProperty('enemies.0.abilities.0.effects', [
+    imported,
+    {
+      text: 'Defesa +5 enquanto houver pelo menos 2 inimigos vivos.',
+      trigger: { kind: 'whileEnemyCount', count: 2, op: 'gte' },
+      cost: [],
+      activation: [
+        { kind: 'modifierFlat', changes: [{ modifier: 'defense', amount: 5 }] },
+      ],
+      duration: { kind: 'immediate' },
+      mark: null,
+    },
+  ])
+  const reads = read.mock.calls.length
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+  await openCard(name)
+  await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
+  editRule(rulesGroup('Habilidades do inimigo 1'))
+  const reopened = within(screen.getByRole('dialog'))
+  expect(reopened.getByLabelText(amountLabel)).toHaveValue(5)
+  const reopenedTrigger = within(
+    reopened.getByRole('group', { name: 'Gatilho do efeito 2' }),
+  )
+  expect(reopenedTrigger.getByLabelText('Comparação')).toHaveValue('gte')
+  expect(reopenedTrigger.getByLabelText('Inimigos vivos')).toHaveValue('2')
+  expect(
+    reopenedTrigger.getByText(
+      'Defesa +5 enquanto houver pelo menos 2 inimigos vivos.',
+    ),
+  ).toBeVisible()
+})
+
 it('REQ-194: edita desfechos de combate e preserva cura legada', async () => {
   const bodies = recordBodies()
   const steps = [
