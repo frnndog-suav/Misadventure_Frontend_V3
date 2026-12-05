@@ -1,4 +1,5 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
+import { z } from 'zod'
 import { elementSchema } from '../../api/catalog'
 import {
   activationSchema,
@@ -7,7 +8,7 @@ import {
   triggerSchema,
   paymentCostKindSchema,
 } from '../../api/effects'
-import type { Activation, Effect } from '../../api/effects'
+import type { Activation, Cost, Effect } from '../../api/effects'
 import { attributeSchema } from '../../api/vocabulary'
 import { elementLabels } from '../../ui/labels'
 import { termCatalog } from '../../ui/terms'
@@ -462,15 +463,213 @@ function MountHealingFields({
   )
 }
 
+const directCostOptions: { label: string; initial: Cost; help: string }[] = [
+  {
+    label: 'Gastar vigor',
+    initial: { kind: 'spendVigor', amount: 1 },
+    help: 'Desconta vigor do usuário.',
+  },
+  {
+    label: 'Pagar ouro',
+    initial: { kind: 'payGold', amount: 1 },
+    help: 'Desconta ouro do usuário.',
+  },
+  {
+    label: 'Doar vida',
+    initial: { kind: 'donateLife', amount: 1 },
+    help: 'Desconta pontos de vida do usuário.',
+  },
+  {
+    label: 'Reduzir o Pico',
+    initial: { kind: 'reducePeak', amount: 1, percent: null },
+    help: 'O valor fixo tem prioridade. Deixe-o sem valor para usar a porcentagem do Pico atual.',
+  },
+  {
+    label: 'Descartar cartas aleatórias da mão',
+    initial: {
+      kind: 'discardFromHand',
+      requirements: [{ attribute: 'any', count: 1 }],
+      excludeAttributes: [],
+      constraint: 'none',
+      random: true,
+    },
+    help: 'O servidor sorteia as cartas elegíveis conforme os requisitos.',
+  },
+  {
+    label: 'Descartar toda a mão',
+    initial: { kind: 'discardWholeHand', minimum: 1 },
+    help: 'Exige pelo menos a quantidade indicada na mão.',
+  },
+  {
+    label: 'Descartar até o limite da mão',
+    initial: { kind: 'discardHandDownTo', leave: 1, minimum: 1 },
+    help: 'Sorteia os descartes até restar a quantidade indicada, respeitando o mínimo de descartes.',
+  },
+  {
+    label: 'Abdicar de equipamento aleatório',
+    initial: {
+      kind: 'abandonEquipment',
+      slots: [],
+      excludeSlots: [],
+      count: 1,
+      random: true,
+    },
+    help: 'O servidor sorteia entre os espaços de equipamento elegíveis.',
+  },
+  {
+    label: 'Mover cartas de atributo automaticamente',
+    initial: {
+      kind: 'manipulateAttributeCards',
+      mode: 'millTop',
+      count: 1,
+      minimum: null,
+    },
+    help: 'O mínimo se refere à quantidade de cartas na pilha de origem antes da operação.',
+  },
+]
+
+const automaticCardModes = z.enum([
+  'millTop',
+  'millBottom',
+  'reshuffleDiscard',
+  'reshuffleHand',
+])
+
+function DirectEffectCosts({
+  effect,
+  index,
+  onChange,
+  path,
+  errors,
+}: {
+  effect: Effect
+  index: number
+  onChange: (cost: Cost[]) => void
+  path: string
+  errors: Errors
+}) {
+  const [newKind, setNewKind] = useState('')
+  const newCost = directCostOptions.find(
+    ({ initial }) => initial.kind === newKind,
+  )
+  return (
+    <fieldset>
+      <legend>Custos do efeito {index + 1}</legend>
+      <p>{effect.text}</p>
+      {effect.cost.map((cost, costIndex) => {
+        const option = directCostOptions.find(
+          ({ initial }) => initial.kind === cost.kind,
+        )
+        const schema = costSchema.options.find(
+          ({ shape }) => shape.kind.value === cost.kind,
+        )
+        const guided =
+          option &&
+          schema &&
+          (!('random' in cost) || cost.random) &&
+          (cost.kind !== 'manipulateAttributeCards' ||
+            automaticCardModes.safeParse(cost.mode).success)
+        const costPath = `${path}.${costIndex}`
+        return (
+          <fieldset key={costIndex}>
+            <legend>Custo {costIndex + 1}</legend>
+            {guided ? (
+              <>
+                <p>{option.label}</p>
+                <p className="lab-field-help">{option.help}</p>
+                <RuleField
+                  schema={
+                    cost.kind === 'manipulateAttributeCards'
+                      ? schema.extend({ mode: automaticCardModes })
+                      : schema
+                  }
+                  omit={['kind', 'random']}
+                  fieldLabels={{
+                    amount: 'Quantidade',
+                    minimum:
+                      cost.kind === 'discardWholeHand' ||
+                      cost.kind === 'discardHandDownTo'
+                        ? 'Mínimo para descartar'
+                        : 'Mínimo',
+                  }}
+                  label={option.label}
+                  value={cost}
+                  set={(next) =>
+                    onChange(
+                      effect.cost.map((entry, i) =>
+                        i === costIndex ? (next as Cost) : entry,
+                      ),
+                    )
+                  }
+                  path={costPath}
+                  errors={errors}
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    onChange(effect.cost.filter((_, i) => i !== costIndex))
+                  }
+                >
+                  Remover custo {costIndex + 1}
+                </button>
+              </>
+            ) : (
+              <p>Configuração importada ({cost.kind})</p>
+            )}
+            {errors.errorText(costPath, true)}
+          </fieldset>
+        )
+      })}
+      <Choices
+        label="Novo custo"
+        value={newKind}
+        choices={[
+          ['', 'Selecione para adicionar'],
+          ...directCostOptions.map(({ label, initial }): Choice<string> => [
+            initial.kind,
+            label,
+          ]),
+        ]}
+        onChange={setNewKind}
+      />
+      <button
+        type="button"
+        disabled={!newCost}
+        onClick={() => {
+          if (!newCost) return
+          onChange([...effect.cost, newCost.initial])
+          setNewKind('')
+        }}
+      >
+        Adicionar custo
+      </button>
+    </fieldset>
+  )
+}
+
 export function AbilityControls({
   value,
   onChange,
   mount = false,
+  enemy = false,
+  path,
+  errors,
 }: {
   value: typeof defaultAbilityConfig | null
   onChange: (value: typeof defaultAbilityConfig | null) => void
   mount?: boolean
+  enemy?: boolean
+  path: string
+  errors: Errors
 }) {
+  const direct =
+    value &&
+    !enemy &&
+    value.form !== 'passive' &&
+    (value.timing !== 'outsideCombat' ||
+      (value.target === 'self' &&
+        value.power === null &&
+        value.form !== 'channeled'))
   return (
     <>
       <label>
@@ -636,9 +835,38 @@ export function AbilityControls({
               />
             </>
           )}
+          {direct && value.effects.some(({ trigger }) => trigger === null) && (
+            <fieldset>
+              <legend>Custos por efeito</legend>
+              <p className="lab-field-help">
+                Estes custos são pagos separadamente do custo da habilidade. Se
+                o pagamento falhar, o efeito correspondente é omitido.
+              </p>
+              {value.effects.map(
+                (effect, index) =>
+                  effect.trigger === null && (
+                    <DirectEffectCosts
+                      key={index}
+                      effect={effect}
+                      index={index}
+                      path={`${path}.effects.${index}.cost`}
+                      errors={errors}
+                      onChange={(cost) =>
+                        onChange({
+                          ...value,
+                          effects: value.effects.map((entry, i) =>
+                            i === index ? { ...entry, cost } : entry,
+                          ),
+                        })
+                      }
+                    />
+                  ),
+              )}
+            </fieldset>
+          )}
           <p>
-            Use a importação JSON para configurar custos, efeitos, duração e
-            restrições de classe.
+            Use a importação JSON para configurar o custo da habilidade, outros
+            dados de efeitos, duração e restrições de classe.
           </p>
         </>
       )}

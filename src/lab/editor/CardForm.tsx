@@ -512,6 +512,7 @@ function AbilityFields({
   listPath = 'abilities',
   label = 'Habilidades',
   mount = false,
+  enemy = false,
 }: {
   items: AbilityForm[]
   onChange: (abilities: AbilityForm[]) => void
@@ -519,6 +520,7 @@ function AbilityFields({
   listPath?: string
   label?: string
   mount?: boolean
+  enemy?: boolean
 }) {
   return (
     <GuidedList
@@ -570,6 +572,9 @@ function AbilityFields({
         ) : (
           <AbilityControls
             mount={mount}
+            enemy={enemy}
+            path={path}
+            errors={errors}
             value={ability.executable ? JSON.parse(ability.executable) : null}
             onChange={(config) =>
               set({
@@ -2133,6 +2138,7 @@ function EnemyFields({
         errors={errors}
       />
       <AbilityFields
+        enemy
         label={`Habilidades${suffix}`}
         listPath={path('abilities')}
         items={enemy.abilities}

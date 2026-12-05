@@ -4010,7 +4010,11 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
   editRule(rulesGroup('Habilidades'))
   const reopened = within(screen.getByRole('dialog'))
   expect(reopened.getByLabelText('Pontos de vida da cura 1.1')).toHaveValue(5)
-  expect(reopened.getByText(imported[1].text)).toBeVisible()
+  expect(
+    within(reopened.getByRole('group', { name: 'Cura em Preparar' })).getByText(
+      imported[1].text,
+    ),
+  ).toBeVisible()
 
   fireEvent.click(
     reopened.getByRole('button', { name: 'Adicionar cura imediata' }),
@@ -4033,6 +4037,125 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
       mark: null,
     },
   ])
+})
+
+it('REQ-194: edita custos de efeitos diretos e preserva a habilidade legada na reabertura', async () => {
+  const bodies = recordBodies()
+  if (warPonyFixture.type !== 'mount') throw new Error('Fixture de montaria')
+  const direct: Effect = {
+    text: 'Recupera vida.',
+    trigger: null,
+    cost: [
+      { kind: 'spendVigor', amount: 2 },
+      {
+        kind: 'offerResources',
+        requirements: [],
+        constraint: 'none',
+        exclude: [],
+      },
+    ],
+    activation: [{ kind: 'heal', amount: 2 }],
+    duration: { kind: 'immediate' },
+    mark: null,
+  }
+  const triggered: Effect = {
+    ...direct,
+    trigger: {
+      kind: 'onAbilityUsed',
+      slots: [],
+      excludeSlots: [],
+      tags: [],
+      cardId: null,
+    },
+    text: 'Efeito disparado.',
+  }
+  const ability = {
+    ...warPonyFixture.abilities[0],
+    cost: [{ kind: 'payGold', amount: 7 }],
+    cooldown: 2,
+    usesPerTurn: 3,
+    effects: [direct, triggered],
+  }
+  let card = cardSchema.parse({ ...warPonyFixture, abilities: [ability] })
+  let reads = 0
+  const url = '*/lab/content/cards/fixture.war-pony'
+  server.use(
+    http.get(url, () => {
+      reads += 1
+      return HttpResponse.json({ status: 'published', card })
+    }),
+    http.put(url, async ({ request }) => {
+      const draft = (await request.json()) as Record<string, unknown>
+      card = cardSchema.parse({ ...card, ...draft })
+      return HttpResponse.json({ status: 'published', card })
+    }),
+  )
+  renderEditor()
+  const name = 'Pônei de Guerra · Montaria · Publicada'
+  await openCard(name)
+  editRule(rulesGroup('Habilidades'))
+  const form = within(screen.getByRole('dialog')).getByLabelText('Forma')
+  fireEvent.change(form, { target: { value: 'passive' } })
+  expect(
+    screen.queryByRole('group', { name: 'Custos por efeito' }),
+  ).not.toBeInTheDocument()
+  fireEvent.change(form, { target: { value: 'targeted' } })
+  const costs = within(
+    screen.getByRole('group', { name: 'Custos do efeito 1' }),
+  )
+  expect(
+    screen.queryByRole('group', { name: 'Custos do efeito 2' }),
+  ).not.toBeInTheDocument()
+  fireEvent.change(costs.getByLabelText('Valor fixo'), {
+    target: { value: '5' },
+  })
+  const add = costs.getByLabelText('Novo custo')
+  expect(
+    within(add).queryByRole('option', { name: 'Oferecer recursos' }),
+  ).not.toBeInTheDocument()
+  fireEvent.change(add, { target: { value: 'discardWholeHand' } })
+  fireEvent.click(costs.getByRole('button', { name: 'Adicionar custo' }))
+  fireEvent.change(add, { target: { value: 'manipulateAttributeCards' } })
+  fireEvent.click(costs.getByRole('button', { name: 'Adicionar custo' }))
+  const modes = within(costs.getByLabelText('Operação'))
+  expect(
+    modes
+      .getAllByRole('option')
+      .map((option) => option.getAttribute('value'))
+      .filter(Boolean),
+  ).toEqual(['millTop', 'millBottom', 'reshuffleDiscard', 'reshuffleHand'])
+  fireEvent.click(costs.getByRole('button', { name: 'Remover custo 4' }))
+  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  expect(bodies[0].method).toBe('PUT')
+  expect(bodies[0].body).toHaveProperty('abilities.0', {
+    ...ability,
+    effects: [
+      {
+        ...direct,
+        cost: [
+          { kind: 'spendVigor', amount: 5 },
+          direct.cost[1],
+          { kind: 'discardWholeHand', minimum: 1 },
+        ],
+      },
+      triggered,
+    ],
+  })
+  const readsBeforeReopen = reads
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+  await openCard(name)
+  await waitFor(() => expect(reads).toBeGreaterThan(readsBeforeReopen))
+  editRule(rulesGroup('Habilidades'))
+  const reopenedCosts = within(
+    screen.getByRole('group', { name: 'Custos do efeito 1' }),
+  )
+  expect(reopenedCosts.getByLabelText('Valor fixo')).toHaveValue('5')
+  expect(
+    reopenedCosts.getByText('Configuração importada (offerResources)'),
+  ).toBeVisible()
+  expect(reopenedCosts.getByLabelText('Mínimo para descartar')).toHaveValue('1')
 })
 
 it('REQ-194: fixa cura sem marca nos desfechos de êxito e revés do evento aleatório', async () => {

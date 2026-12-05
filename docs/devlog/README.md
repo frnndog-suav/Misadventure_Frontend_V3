@@ -288,3 +288,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 249 | T-192 | [Reabertura de habilidade legada de montaria](249-t-192-reabertura-habilidade-legada-montaria.md) | regressão verificada com MSW |
 | 250 | T-192 | [Edição guiada dos desfechos de combate](250-t-192-edicao-guiada-desfechos-combate.md) | salvamento e reabertura verificados com MSW e API real |
 | 251 | T-192 | [Edição guiada das recompensas de missão](251-t-192-edicao-guiada-recompensas-missao.md) | salvamento e reabertura verificados com MSW e API real |
+| 252 | T-192 | [Edição guiada dos custos por efeito de habilidade](252-t-192-custos-por-efeito-de-habilidade.md) | salvamento e reabertura verificados com MSW |
