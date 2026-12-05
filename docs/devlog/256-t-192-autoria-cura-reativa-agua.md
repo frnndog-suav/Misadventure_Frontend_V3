@@ -12,4 +12,12 @@ Em `CardForm.test.tsx`, a regressão falhou primeiro pela ausência do botão. C
 
 **Verificação.** Os 135 testes do formulário passaram. ESLint e Prettier dos arquivos de código alterados passaram. O build passou com aviso de tamanho de chunk.
 
-**Cenário e caso de borda.** Em uma passiva própria de montaria com um efeito importado, acrescente a cura reativa, ajuste os PV, salve e reabra. O efeito acrescentado deve aparecer no fim, com Água e a quantidade gravada. Em combate, dano de Água deve disparar a cura até o máximo de PV e dano de Fogo deve deixar os PV no valor após o dano. A gravação e execução da carta criada pelo novo botão seguem pendentes na API real. A T-192 continua aberta para as demais variantes.
+**Cenário e caso de borda.** Em uma passiva própria de montaria com um efeito importado, acrescente a cura reativa, ajuste os PV, salve e reabra. O efeito acrescentado deve aparecer no fim, com Água e a quantidade gravada. Em combate, dano de Água deve disparar a cura até o máximo de PV e dano de Fogo deve deixar os PV no valor após o dano.
+
+## Salvamento e reabertura com API real em 2026-12-05
+
+No Chromium com MSW desligado, a API em `http://localhost:3333` respondeu ao `GET /health` com HTTP 200 e contrato 1.66. Para preservar a montaria publicada e equipada nos saves, o Editor duplicou `t192-healing.ponei-cura-agua` para o rascunho `t192-healing.ponei-cura-agua-copia`. O botão **Adicionar cura ao receber dano de Água** acrescentou um segundo efeito à passiva com 1 PV de cura. A quantidade foi ajustada para 4 PV e **Salvar rascunho** retornou HTTP 200 no PUT, com “Carta salva.”.
+
+Em nova página, o GET retornou HTTP 200 sem service worker. O modal reabriu com **Ao receber dano elemental**, **Água** e **4 PV** no segundo efeito. O JSON confirmou cura imediata, custo vazio, ausência de marca e o primeiro efeito íntegro. O rascunho ficou gravado na API.
+
+Os GETs dos três saves do devlog 253 retornaram HTTP 200, todos no turno 2 com a montaria original equipada e PV atuais de 14, 22 e 12, respectivamente. Esses estados são compatíveis com a execução já observada no devlog 253. Nesta rodada, os saves foram apenas consultados e a execução em combate do efeito acrescentado pelo botão segue pendente. A T-192 continua aberta. O Vite foi encerrado, a porta 5173 foi liberada e o backend permaneceu disponível. Horas da sessão `null`.
