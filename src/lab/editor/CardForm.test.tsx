@@ -165,7 +165,7 @@ async function chooseFixture(): Promise<void> {
   await screen.findByRole('region', { name: 'Cartas' })
 }
 
-async function openCard(name: string): Promise<void> {
+async function openCard(name: string | RegExp): Promise<void> {
   await chooseFixture()
   fireEvent.doubleClick(await within(cards()).findByRole('button', { name }))
   await screen.findByRole('region', { name: 'Carta' })
@@ -4206,4 +4206,105 @@ it('REQ-194: edita desfechos de combate e preserva cura legada', async () => {
       'Tipo de passo',
     )[1],
   ).toHaveValue('drawRewards')
+})
+
+it('REQ-194 edita recompensas de missão e preserva passos legados ao reabrir', async () => {
+  const bodies = recordBodies()
+  const legacy = { kind: 'heal', amount: 2 }
+  const effect = {
+    text: 'Pagamento da entrega.',
+    activation: [legacy, { kind: 'gainGold', amount: 4 }],
+    duration: { kind: 'immediate' },
+    mark: null,
+  }
+  const legacyStep = {
+    type: 'effect',
+    effect: {
+      ...effect,
+      activation: [legacy],
+      duration: { kind: 'infinite' },
+      mark: 'buff',
+    },
+  }
+  let card = cardSchema.parse({
+    type: 'zoneQuest',
+    id: 'fixture.reward-quest',
+    collectionId: 'fixture',
+    title: 'Entrega guiada',
+    summary: 'Ajude o viajante.',
+    stages: [
+      {
+        type: 'randomEvent',
+        text: 'Ajude o viajante.',
+        location: { type: 'zoneTitle', title: 'Porto' },
+        eventCardId: 'fixture.wounded-traveler',
+      },
+    ],
+    rewards: [{ type: 'effect', effect }, legacyStep],
+  })
+  server.use(
+    http.get(cardsUrl, () => HttpResponse.json([{ status: 'draft', card }])),
+    http.get(cardUrl, () => HttpResponse.json({ status: 'draft', card })),
+    http.put(cardUrl, async ({ request }) => {
+      card = cardSchema.parse({
+        ...card,
+        ...((await request.json()) as object),
+      })
+      return HttpResponse.json({ status: 'draft', card })
+    }),
+  )
+  renderEditor()
+  const name = /Entrega guiada.*Rascunho/
+  await openCard(name)
+  const rewards = within(rulesGroup('Recompensas'))
+  const [heal, gold] = rewards.getAllByLabelText('Tipo de ativação')
+  expect(heal).toHaveValue('heal')
+  expect(
+    Array.from(
+      (gold as HTMLSelectElement).options,
+      (option) => option.value,
+    ).filter(Boolean),
+  ).toEqual(['gainGold', 'gainPeak'])
+  fireEvent.change(rewards.getByLabelText('Valor'), { target: { value: '7' } })
+  fireEvent.click(rewards.getAllByRole('button', { name: 'Adicionar' })[0])
+  const activation = rewards.getAllByLabelText('Tipo de ativação')[2]
+  fireEvent.change(activation, { target: { value: 'gainPeak' } })
+  fireEvent.click(rewards.getAllByRole('button', { name: 'Adicionar' }).at(-1)!)
+  const step = rewards.getAllByLabelText(
+    'Tipo de passo',
+  )[2] as HTMLSelectElement
+  expect(
+    Array.from(step.options, (option) => option.value).filter(Boolean),
+  ).toEqual(['effect', 'drawRewards', 'searchReward', 'grantReward'])
+  fireEvent.change(step, { target: { value: 'drawRewards' } })
+  const expected = [
+    {
+      type: 'effect',
+      effect: {
+        ...effect,
+        activation: [
+          legacy,
+          { kind: 'gainGold', amount: 7 },
+          { kind: 'gainPeak', amount: 1 },
+        ],
+      },
+    },
+    legacyStep,
+    { type: 'drawRewards', count: 1 },
+  ]
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(formStatus()).toHaveTextContent('Rascunho salvo.'))
+  expect(bodies[0].body).toHaveProperty('rewards', expected)
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+  await openCard(name)
+  const reopened = within(rulesGroup('Recompensas'))
+  expect(
+    reopened
+      .getAllByLabelText('Tipo de ativação')
+      .map((input) => (input as HTMLSelectElement).value),
+  ).toEqual(['heal', 'gainGold', 'gainPeak'])
+  expect(reopened.getAllByLabelText('Valor')[0]).toHaveValue('7')
+  expect(reopened.getAllByLabelText('Tipo de passo')[2]).toHaveValue(
+    'drawRewards',
+  )
 })

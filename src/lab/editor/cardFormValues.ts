@@ -585,7 +585,7 @@ export type QuestForm = {
   title: string
   summary: string
   stages: QuestStageForm[]
-  rewards: string
+  rewards: unknown[]
 }
 
 /** FEAT-18 (REQ-83, README 26): montaria, sem categoria. */
@@ -657,7 +657,7 @@ function emptyTypeForm(type: FormCardType): TypeForm {
         title: '',
         summary: '',
         stages: [],
-        rewards: '[]',
+        rewards: [],
       }
     case 'zone':
       return {
@@ -851,7 +851,7 @@ function typeFormFromCard(card: Card): TypeForm {
             ? { combat: JSON.stringify(stage.combat, null, 2) }
             : {}),
         })),
-        rewards: JSON.stringify(card.rewards, null, 2),
+        rewards: card.rewards,
       }
     case 'zone':
       return {
@@ -1169,7 +1169,7 @@ function typeInput(form: CardForm): CardInput | null {
           title: form.title,
           summary: form.summary,
           stages,
-          rewards: parseEffectPart(form.rewards),
+          rewards: form.rewards,
         })
       return result.success ? { ...result.data, slug: form.slug } : null
     }

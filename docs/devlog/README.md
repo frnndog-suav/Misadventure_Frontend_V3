@@ -287,3 +287,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 248 | T-192 | [Durações de desfecho na API real](248-t-192-duracoes-api-real.md) | aditivo de durações validado na API real |
 | 249 | T-192 | [Reabertura de habilidade legada de montaria](249-t-192-reabertura-habilidade-legada-montaria.md) | regressão verificada com MSW |
 | 250 | T-192 | [Edição guiada dos desfechos de combate](250-t-192-edicao-guiada-desfechos-combate.md) | salvamento e reabertura verificados com MSW e API real |
+| 251 | T-192 | [Edição guiada das recompensas de missão](251-t-192-edicao-guiada-recompensas-missao.md) | salvamento e reabertura com MSW |

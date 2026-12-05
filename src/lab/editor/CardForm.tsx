@@ -2821,14 +2821,13 @@ function QuestFields({
           )
         }}
       />
-      <TextField
-        label="Recompensas (JSON)"
+      <EventRuleList
+        label="Recompensas"
         path="rewards"
         value={values.rewards}
         onChange={(rewards) => set({ ...values, rewards })}
         errors={errors}
-        multiline
-        includeChildErrors
+        quest
       />
     </>
   )

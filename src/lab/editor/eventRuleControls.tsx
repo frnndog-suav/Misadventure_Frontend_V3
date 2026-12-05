@@ -218,6 +218,13 @@ const persistentActivations = new Set([
 ])
 const outcomeEffectSchema =
   eventOutcomeSchema.shape.steps.element.options[0].shape.effect
+const outcomeStepSchema = eventOutcomeSchema.shape.steps.element
+const questRewardHelp: Record<string, string> = {
+  effect: 'Concede ouro ou Pico com duração imediata e sem marca.',
+  gainGold: 'Concede ouro ao finalizar a missão, até o limite da bolsa.',
+  gainPeak:
+    'A soma dos ganhos explícitos de Pico substitui o ganho padrão da missão.',
+}
 
 function localized(key: string) {
   return labels[key] ?? key.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()
@@ -253,6 +260,7 @@ type FieldProps = {
   errors: Errors
   allowHeal?: boolean
   combat?: boolean
+  quest?: boolean
   combatEffect?: Record<string, unknown>
 }
 
@@ -265,6 +273,7 @@ function UnionControl({
   errors,
   allowHeal,
   combat,
+  quest,
   combatEffect,
 }: FieldProps & { schema: z.ZodUnion }) {
   const discriminator =
@@ -288,6 +297,7 @@ function UnionControl({
       ))
   function allowed(key: string) {
     if (schema === activationSchema) {
+      if (quest) return key === 'gainGold' || key === 'gainPeak'
       if (!eventActivations.has(key) || (key === 'heal' && !allowHeal))
         return false
       if (combat && persistentActivations.has(key)) {
@@ -313,6 +323,16 @@ function UnionControl({
     }
     return true
   }
+  const effect = asFields(asFields(value).effect)
+  const legacyQuestEffect =
+    quest &&
+    schema === outcomeStepSchema &&
+    current?.value === 'effect' &&
+    (asFields(effect.duration).kind !== 'immediate' || effect.mark !== null)
+  const questHelp =
+    quest && current && !legacyQuestEffect
+      ? questRewardHelp[current.value]
+      : undefined
   const select = (
     <SelectField
       label={label}
@@ -355,13 +375,17 @@ function UnionControl({
             ? zoneDurationHelp
             : combat && schema === durationSchema
               ? 'A duração determina a marca e as ativações disponíveis neste efeito.'
-              : discriminator === 'type'
-                ? stepHelp[current.value]
-                : undefined)
+              : (questHelp ??
+                (discriminator === 'type' && !legacyQuestEffect
+                  ? stepHelp[current.value]
+                  : undefined)))
       }
     />
   )
-  if (combat && current && !allowed(current.value))
+  if (
+    legacyQuestEffect ||
+    ((combat || quest) && current && !allowed(current.value))
+  )
     return (
       <>
         {select}
@@ -400,6 +424,7 @@ function UnionControl({
           errors={errors}
           label={current.option instanceof z.ZodNumber ? 'Valor fixo' : label}
           combat={combat}
+          quest={quest}
           omit={
             schema === eventRequirementSchema
               ? ['kind', 'id', 'text']
@@ -425,6 +450,7 @@ export function RuleField({
   fieldLabels,
   allowHeal,
   combat,
+  quest,
   combatEffect,
 }: FieldProps & {
   omit?: string[]
@@ -442,6 +468,7 @@ export function RuleField({
         errors={errors}
         allowHeal={allowHeal}
         combat={combat}
+        quest={quest}
         combatEffect={combatEffect}
       />
     )
@@ -453,6 +480,7 @@ export function RuleField({
       record.mark === null
     const immediateHeal =
       !combat &&
+      !quest &&
       immediateOutcome &&
       Array.isArray(record.activation) &&
       record.activation.some(
@@ -479,6 +507,11 @@ export function RuleField({
           .filter(
             ([key]) =>
               !omit.includes(key) &&
+              !(
+                quest &&
+                schema === outcomeEffectSchema &&
+                (key === 'duration' || key === 'mark')
+              ) &&
               !(immediateHeal && (key === 'duration' || key === 'mark')) &&
               !(
                 combat &&
@@ -512,6 +545,7 @@ export function RuleField({
               fieldLabels={fieldLabels}
               allowHeal={key === 'activation' && immediateOutcome && !combat}
               combat={combat}
+              quest={quest}
               combatEffect={
                 schema === outcomeEffectSchema ? record : combatEffect
               }
@@ -547,6 +581,7 @@ export function RuleField({
             fieldLabels={fieldLabels}
             allowHeal={allowHeal}
             combat={combat}
+            quest={quest}
             combatEffect={combatEffect}
             label={
               schema.element === activationSchema
@@ -649,6 +684,7 @@ export function EventRuleList({
   onChange,
   errors,
   combat,
+  quest,
 }: {
   label: string
   path: string
@@ -656,11 +692,10 @@ export function EventRuleList({
   onChange: (value: unknown[]) => void
   errors: Errors
   combat?: boolean
+  quest?: boolean
 }) {
   const requirements = path === 'requirements'
-  const schema = requirements
-    ? eventRequirementSchema
-    : eventOutcomeSchema.shape.steps.element
+  const schema = requirements ? eventRequirementSchema : outcomeStepSchema
   return (
     <ListField
       label={label}
@@ -670,7 +705,9 @@ export function EventRuleList({
       help={
         requirements
           ? 'Adicione os requisitos na ordem da carta. Use um identificador único e descreva o que o jogador precisa fazer.'
-          : 'Adicione os passos na ordem em que devem acontecer. Uma lista vazia resolve sem aplicar passos.'
+          : quest
+            ? 'Ordene os passos da entrega. Sem ganho explícito de Pico, a missão usa o padrão de zona.'
+            : 'Adicione os passos na ordem em que devem acontecer. Uma lista vazia resolve sem aplicar passos.'
       }
       newItem={() => ({})}
       onChange={onChange}
@@ -700,6 +737,7 @@ export function EventRuleList({
             )}
             <UnionControl
               combat={combat}
+              quest={quest}
               schema={schema}
               value={row}
               set={(next) =>
