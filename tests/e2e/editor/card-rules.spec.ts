@@ -426,6 +426,8 @@ test('REQ-194: cria modificador por turnos de combate próprios pelo teclado', a
     'untilAttackMissed',
     'untilDamageTaken',
     'untilCombatWon',
+    'untilNextCombatEnd',
+    'forCombats',
   ]) {
     await duration.press('ArrowDown')
     await expect(duration).toHaveValue(kind)
@@ -436,7 +438,7 @@ test('REQ-194: cria modificador por turnos de combate próprios pelo teclado', a
   await dialog.getByRole('button', { name: 'Aplicar' }).press('Enter')
   await list.getByRole('button', { name: 'Editar' }).last().press('Enter')
   await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
-  await expect(duration).toHaveValue('untilCombatWon')
+  await expect(duration).toHaveValue('forCombats')
 })
 
 test('REQ-195: configura e reabre restrições de pagamento no efeito', async ({

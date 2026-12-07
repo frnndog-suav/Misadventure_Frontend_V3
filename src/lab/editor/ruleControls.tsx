@@ -1037,6 +1037,8 @@ type GuidedBuffDuration = Extract<
       | 'untilAttackMissed'
       | 'untilDamageTaken'
       | 'untilCombatWon'
+      | 'untilNextCombatEnd'
+      | 'forCombats'
   }
 >
 
@@ -1048,6 +1050,8 @@ const guidedBuffDurations = {
   untilAttackMissed: 'Até errar um ataque',
   untilDamageTaken: 'Até receber dano',
   untilCombatWon: 'Até vencer o combate',
+  untilNextCombatEnd: 'Até o fim do combate',
+  forCombats: 'Combates (contando este)',
 } as const
 
 function guidedBuffCount(duration: GuidedBuffDuration) {
@@ -1056,11 +1060,14 @@ function guidedBuffCount(duration: GuidedBuffDuration) {
       return duration.turns
     case 'forCombatCycles':
       return duration.cycles
+    case 'forCombats':
+      return duration.count
     case 'untilOwnCombatTurnEnd':
     case 'untilAttackMade':
     case 'untilAttackMissed':
     case 'untilDamageTaken':
     case 'untilCombatWon':
+    case 'untilNextCombatEnd':
       return null
     default: {
       const _exhaustive: never = duration
@@ -1078,11 +1085,14 @@ function guidedBuffDuration(
       return { kind, turns: count }
     case 'forCombatCycles':
       return { kind, cycles: count }
+    case 'forCombats':
+      return { kind, count }
     case 'untilOwnCombatTurnEnd':
     case 'untilAttackMade':
     case 'untilAttackMissed':
     case 'untilDamageTaken':
     case 'untilCombatWon':
+    case 'untilNextCombatEnd':
       return { kind }
     default: {
       const _exhaustive: never = kind
@@ -1110,13 +1120,19 @@ function guidedBuffText(
             ? 'até receber dano'
             : duration.kind === 'untilCombatWon'
               ? 'até vencer o combate'
-              : duration.kind === 'forCombatCycles'
-                ? count === 1
-                  ? 'por 1 ciclo de combate'
-                  : `por ${shown} ciclos de combate`
-                : count === 1
-                  ? 'por 1 turno de combate próprio'
-                  : `por ${shown} turnos de combate próprios`
+              : duration.kind === 'untilNextCombatEnd'
+                ? 'até o fim do combate'
+                : duration.kind === 'forCombats'
+                  ? count === 1
+                    ? 'por 1 combate, contando este'
+                    : `por ${shown} combates, contando este`
+                  : duration.kind === 'forCombatCycles'
+                    ? count === 1
+                      ? 'por 1 ciclo de combate'
+                      : `por ${shown} ciclos de combate`
+                    : count === 1
+                      ? 'por 1 turno de combate próprio'
+                      : `por ${shown} turnos de combate próprios`
   return `${termCatalog[modifier].name} ${bonus} ${span}.`
 }
 
@@ -1170,8 +1186,8 @@ function syncGuidedBuffText(previous: Effect, next: Effect): Effect {
 }
 
 /**
- * Evidência nos devlogs 172 a 178 do backend: arma, direcionada, própria,
- * em combate, com qualquer um dos 7 modificadores e as sete durações.
+ * Evidência nos devlogs 172 a 179 do backend: arma, direcionada, própria,
+ * em combate, com qualquer um dos 7 modificadores e as nove durações.
  */
 function GuidedBuffFields({
   effects,
@@ -1202,10 +1218,12 @@ function GuidedBuffFields({
         indicado (contando o do uso), ao fim do turno de combate próprio do uso,
         depois do próximo ataque do usuário (que usa o bônus), no primeiro
         ataque que ele errar, no primeiro golpe que lhe causar dano ou na
-        vitória do combate, conforme a duração. Todas terminam junto com o
-        combate, exceto «Até vencer o combate»: ela só termina na vitória e
-        continua depois de uma fuga, de uma derrota ou do limite de ciclos. Fica
-        marcado como bônus no usuário.
+        vitória do combate, conforme a duração. «Até o fim do combate» termina
+        no fim do combate do uso. Todas terminam junto com o combate, exceto
+        «Até vencer o combate», que só termina na vitória e continua depois de
+        uma fuga, de uma derrota ou do limite de ciclos, e «Combates (contando
+        este)», que termina no fim do último combate indicado, contando o do
+        uso, qualquer que seja o desfecho. Fica marcado como bônus no usuário.
       </p>
       <button
         type="button"
@@ -1240,11 +1258,13 @@ function GuidedBuffFields({
         const { activation, change, duration } = buff
         const amountPath = `${path}.${index}.activation.0.changes.0.amount`
         const count = guidedBuffCount(duration)
-        const countPath = `${path}.${index}.duration.${duration.kind === 'forCombatCycles' ? 'cycles' : 'turns'}`
+        const countPath = `${path}.${index}.duration.${duration.kind === 'forCombatCycles' ? 'cycles' : duration.kind === 'forCombats' ? 'count' : 'turns'}`
         const countLabel =
           duration.kind === 'forCombatCycles'
             ? 'Ciclos de combate'
-            : 'Turnos de combate próprios'
+            : duration.kind === 'forCombats'
+              ? 'Combates'
+              : 'Turnos de combate próprios'
         return (
           <div key={index}>
             <label>

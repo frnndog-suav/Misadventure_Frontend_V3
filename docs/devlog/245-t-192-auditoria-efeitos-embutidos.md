@@ -250,3 +250,5 @@ O autor escolheu as durações entre combates (README §13.4, «De evento de com
 4. O backend deve confirmar que `members[].player.statuses` (com `remaining` de `forCombats` e nulo no outro) e `effectiveModifiers` continuam expondo o estado entre combates.
 
 Até essa evidência e a resposta sobre a leitura chegarem, nenhuma das duas durações entra no modal. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado. Horas da sessão `null`.
+
+**Evidência do backend e implementação em 2026-12-07.** O devlog 179 do backend (commit `8b50450`, conferido aqui por leitura) acrescentou só testes: 10 no REQ-194 de `random-event.test.ts`, 121 de 121, sem mudar o código de produção nem o CONTRATO v1.67. `untilNextCombatEnd` sai em qualquer fim do combate do uso. `forCombats` 2 passa a `remaining` 1 no fim do combate do uso, vale fora dele e no seguinte, e sai no fim desse segundo combate. Decisão do autor: o combate do uso conta, e o texto diz «contando este». As duas entraram no modal e foram validadas na API real (devlog [268](268-t-192-duracoes-entre-combates-no-modificador.md)).
