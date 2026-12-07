@@ -4,7 +4,7 @@
 - **Retomada** Devlogs 243 e 244.
 - **Horas da sessão** `null`.
 
-O inventário e as lacunas abaixo registram o diagnóstico original. A seção «Cobertura até o devlog 260» consolida a situação atual.
+O inventário e as lacunas abaixo registram o diagnóstico original. A seção «Cobertura até o devlog 261» consolida a situação atual.
 
 A auditoria cruza as categorias do README §§13.1–13.4, o CONTRATO v1.63 (§2.16, FEATs 11, 12, 13, 17, 18, 19, 22 e complemento FEAT-11/37), os schemas do editor e do backend e os caminhos de execução. As categorias do README admitem exemplos abertos. A presença de uma variante no schema comprova sua representação. A coluna de execução identifica as condições em que o código a consome e indica os cenários existentes quando localizados.
 
@@ -54,7 +54,7 @@ O CONTRATO v1.65 limita a nova recusa aos passos `effect` de desfechos de combat
 
 A revisão atualizou o contrato compartilhado e este registro. Foram conferidos o aditivo v1.64, o protocolo do roadmap e o formulário de combate, cuja edição de passos ainda é por JSON. O próximo trabalho do Editor pode usar MSW. Para validar a API real após a entrega do backend, a prévia e a gravação de um lote com uma carta inválida e uma unidade independente devem recusar só a unidade afetada, com o caminho da duração. Horas da sessão `null`.
 
-## Cobertura até o devlog 260
+## Cobertura até o devlog 261
 
 | Lacuna original | Cobertura entregue e limite da evidência |
 | --- | --- |
@@ -67,6 +67,7 @@ A revisão atualizou o contrato compartilhado e este registro. Foram conferidos 
 | Criação e edição de ativações em habilidades | O [254](254-t-192-ativacoes-de-habilidade.md) oferece cura própria, conserto próprio e dano de efeito ofensivo nos contextos elegíveis. Os cenários reais confirmam cura e conserto em Preparar e dano direto em combate. O [255](255-t-192-ganho-de-ouro-em-preparar.md) cobre ganho de ouro próprio em Preparar. Os devlogs [256](256-t-192-autoria-cura-reativa-agua.md), [257](257-t-192-dano-por-vantagem-elemental.md) e [258](258-t-192-cura-reativa-fogo-com-ouro.md) confirmam a criação guiada e a execução real da cura de Água em montaria, do dano por vantagem elemental em Área contra todos os oponentes e da cura de Fogo em equipamento. |
 | Defesa de passiva inimiga por contagem de vivos | O [259](259-t-192-defesa-passiva-contagem-de-inimigos.md) confirma autoria guiada, navegação por teclado com MSW e PUT/GET com reabertura no Chromium com a API real v1.66. A edição preservou o efeito legado com duas ativações. Com +4 de Defesa e contagem igual a um, o alvo ficou com 21/30 PV, contra 19/30 no controle. Com dois inimigos, a Defesa do sobrevivente passou de 0 para 4 após a derrota do auxiliar e a onda seguinte deixou 10/30 PV. A frase inicial «Defesa +4 enquanto houver exatamente um inimigo vivo.» foi corrigida e reconferida em PUT, GET e reabertura na API real. A atualização da frase após mudar os valores foi verificada com MSW. |
 | Defesa de passiva inimiga por histórico elemental | O [260](260-t-192-defesa-passiva-historico-elemental.md) confirma autoria guiada com MSW e, no Chromium com a API real v1.66, PUT/GET com reabertura e preservação do efeito legado. Com +4 de Defesa, a Defesa efetiva passou a 4 após o uso de Fogo pelo próprio inimigo e o golpe deixou 12/30 PV, contra 8/30 no controle com uso sem elemento. Com Fogo e depois Água no mesmo combate, a Defesa caiu de 4 para 0. |
+| Ataque por turnos de combate próprios na arma | O [261](261-t-192-ataque-por-turnos-de-combate.md) confirma autoria guiada com MSW e, no Chromium com a API real v1.66, PUT/GET com reabertura e preservação de efeito importado. Com +2 por 2 turnos, o Ataque efetivo foi 6 → 8 (`remaining` 2) → 8 (`remaining` 1) → 6 sem status, com o combate aberto. Uma vitória antes da expiração removeu o status. |
 
 A T-192 segue aberta. A criação de outros modificadores condicionais em passivas e a edição geral de durações embutidas ainda têm lacunas de autoria. Custos manuais e outras famílias de gatilhos seguem pelo fluxo de importação onde aplicáveis.
 
@@ -108,3 +109,13 @@ O presenter do backend expõe `members[].player.statuses` e `effectiveModifiers`
 A evidência é de domínio. A próxima etapa é a autoria guiada desse efeito no modal, verificada com MSW. Em seguida, a validação na API real deve gravar a arma pelo modal e conferir `remaining` 2 → 1 → ausente e o Ataque efetivo base + 2 → base + 2 → base. Esta revisão alterou somente este registro. Horas da sessão `null`.
 
 **Implementação em 2026-12-06.** O [devlog 261](261-t-192-ataque-por-turnos-de-combate.md) registra a autoria por teclado e o PUT, novo GET e reabertura com MSW, incluindo a preservação de efeito importado. O próximo passo deste recorte é a validação em combate com a API real.
+
+### Próximo recorte da T-192 (2026-12-06, depois do devlog 261)
+
+O recorte estende o efeito do devlog 261 aos demais modificadores, no mesmo contexto: habilidade de arma direcionada, alvo próprio, em combate, efeito sem gatilho e sem custo, `modifierFlat` positivo, `forOwnCombatTurns` e marca `buff`. O modal passaria a oferecer a escolha do modificador entre Ataque, Defesa, Acerto, Evasão, Celeridade, Perfuração e Reflexão. O texto gerado acompanharia o nome escolhido.
+
+**Evidência no código do backend** (`05a2e13`, inspeção somente leitura). Em `entities/party/index.ts`, `combatPlayerModifiers` e `combatPlayerModifierBreakdown` compõem os modificadores do jogador em combate pelo mesmo `combatModifierInput`, que inclui os status condicionais. O código não diferencia os modificadores nesse caminho. Os testes do devlog 172 do backend cobrem só `attack`, e o REQ-194 só admite no modal o que tem execução comprovada.
+
+**Evidência pedida ao backend.** O teste do devlog 172 pode ser parametrizado para cada modificador do jogador (`defense`, `accuracy`, `evasion`, `celerity`, `piercing` e `reflection`). Para cada um, deve mostrar o modificador efetivo em base + 2 com `remaining` 2 e 1 e a volta à base depois do segundo `endCombatTurn`. O backend deve dizer também se algum desses modificadores tem limite, arredondamento ou faixa que impeça o valor de chegar a base + 2.
+
+Até essa evidência chegar, o seletor fica fora do modal. Esta revisão alterou somente este registro. Nenhum teste ou cenário de API foi executado. Horas da sessão `null`.
