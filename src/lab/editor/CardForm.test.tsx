@@ -5095,6 +5095,7 @@ it('REQ-194: troca a duração do modificador para ciclos de combate e fim do tu
     'Até fazer um ataque',
     'Até errar um ataque',
     'Até receber dano',
+    'Até vencer o combate',
   ])
   fireEvent.change(dialog.getByLabelText(durationLabel(1)), {
     target: { value: 'forCombatCycles' },
@@ -5254,6 +5255,7 @@ it('REQ-194: grava a duração até fazer um ataque sem quantidade e reabre', as
 it.each([
   ['untilAttackMissed', 'Ataque +2 até errar um ataque.'],
   ['untilDamageTaken', 'Ataque +2 até receber dano.'],
+  ['untilCombatWon', 'Ataque +2 até vencer o combate.'],
 ] as const)(
   'REQ-194: grava a duração %s sem quantidade e reabre',
   async (kind, text) => {

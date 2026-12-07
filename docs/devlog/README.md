@@ -303,3 +303,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 264 | T-192 | [«Até fazer um ataque» no modificador temporário](264-t-192-ate-fazer-um-ataque-no-modificador.md) | `untilAttackMade` com MSW e validado na API real |
 | 265 | T-192 | [«Até errar» e «até receber dano» terminam com o combate](265-t-192-duracoes-ate-errar-e-ate-dano-terminam-no-combate.md) | decisão do autor (README B.24); backend confirmou no 266 |
 | 266 | T-192 | [«Até errar um ataque» e «Até receber dano» no modificador temporário](266-t-192-ate-errar-e-ate-receber-dano-no-modificador.md) | duas durações com MSW e validadas na API real |
+| 267 | T-192 | [«Até vencer o combate» no modificador temporário](267-t-192-ate-vencer-o-combate-no-modificador.md) | `untilCombatWon` com MSW; validação na API real pendente |
