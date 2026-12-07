@@ -276,3 +276,14 @@ O autor escolheu as durações por habilidade (README §13.4, «De habilidade»)
 5. O backend deve confirmar que `members[].player.statuses` expõe o `remaining` de `forAbilitiesUsed` e `effectiveModifiers` o bônus.
 
 Até essa evidência chegar, nenhuma das duas durações entra no modal. Esta revisão alterou somente este registro. Nenhum teste ou cenário de API foi executado. Horas da sessão `null`.
+
+**Evidência do backend em 2026-12-07.** O devlog 180 do backend, commit `78a8459` («test/prove ability use durations (t-192)», conferido aqui por leitura: só `random-event.test.ts` e o devlog), acrescentou 12 testes no REQ-194 de `random-event.test.ts`, 133 de 133, sem mudar o código de produção nem o CONTRATO v1.67. Para o segundo uso, a arma ganhou três habilidades sem efeito: sem elemento, de Água e de Fogo.
+
+1. O `useAbility` que cria o status não o consome: `remaining` nulo (`untilAbilityUsed`) ou 2 (`forAbilitiesUsed` 2), Ataque base + 2. O fim do turno próprio mantém o status.
+2. `untilAbilityUsed` sem elemento: outra habilidade no mesmo turno remove o status e o Ataque volta à base. A mesma habilidade no turno seguinte (recarga 0) consome o status antigo e cria um novo, com outro `statusId`.
+3. `untilAbilityUsed` com `element: 'fire'`: os usos sem elemento e de Água mantêm o status; o de Fogo o remove.
+4. `forAbilitiesUsed` 2: o primeiro uso seguinte deixa `remaining` 1 com o +2; o segundo remove o status.
+5. Vitória, fuga, derrota e limite de ciclos mantêm as duas durações sem mudar `remaining`. O +2 vale fora do combate (`effectiveModifiers`) e no combate seguinte, até ser consumido. **Decisão do autor (2026-12-07): manter assim.** O README §13.4 não amarra essas durações ao combate (diferente da B.24), e o texto do modal não deve dizer que elas terminam com o combate.
+6. `members[].player.statuses` expõe o `remaining` (2 → 1; nulo em `untilAbilityUsed`) e `effectiveModifiers` inclui o bônus fora do combate.
+
+Sem teste e fora do recorte: o consumo em Preparar fora do combate e `changeNextAbilityElement`. **Liberadas para o modal:** `untilAbilityUsed` (com `element` opcional) e `forAbilitiesUsed` (com `count`), no mesmo formato de efeito do devlog 261. A próxima etapa é a autoria guiada com MSW e, em seguida, a validação na API real. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado aqui. Horas da sessão `null`.
