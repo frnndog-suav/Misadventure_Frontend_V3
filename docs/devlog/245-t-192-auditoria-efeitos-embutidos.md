@@ -147,3 +147,11 @@ O autor escolheu seguir pelas durações embutidas. Os devlogs 261 e 262 cobrem 
 3. nas duas, uma vitória antes da expiração remove o status.
 
 Até essa evidência chegar, nenhuma das duas durações entra no modal. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado. Horas da sessão `null`.
+
+**Evidência do backend em 2026-12-06.** O devlog 174 do backend, commit `1876583` («test/prove combat cycles and own turn end ability durations (t-192)»), acrescentou só testes ao bloco REQ-194 de `random-event.test.ts`, sem mudar código de produção nem o CONTRATO v1.67. Neste repositório, o bloco foi reexecutado no backend: 12 passaram (89 no arquivo). Os testes cobrem a arma de alvo próprio em combate solo com efeito sem custo e sem gatilho, `modifierFlat` +2 em `attack` e marca `buff`:
+
+1. `forCombatCycles` 2: `remaining` 2 e Ataque base + 2 depois de `useAbility`; `remaining` 1 e base + 2 no fim do 1º ciclo; sem status e Ataque na base no fim do 2º, com o combate aberto;
+2. `untilOwnCombatTurnEnd`: `remaining` nulo e base + 2; sem status e Ataque na base depois de `endCombatTurn`, com o combate aberto;
+3. nas duas durações, a vitória antes da expiração remove o status.
+
+O backend observou que, no solo com um inimigo, cada `endCombatTurn` também fecha o ciclo; com mais participantes, `forCombatCycles` só desconta quando o ciclo inteiro termina. Os limites de cálculo são os do devlog 173 do backend. A projeção continua expondo `members[].player.statuses` e `effectiveModifiers`. As duas durações ficam liberadas para o modal, no mesmo formato de efeito do devlog 261. A próxima etapa é a autoria guiada com MSW. Esta revisão alterou somente este registro e o índice. Horas da sessão `null`.
