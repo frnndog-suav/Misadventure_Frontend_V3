@@ -160,3 +160,26 @@ O backend observou que, no solo com um inimigo, cada `endCombatTurn` também fec
 **Implementação em 2026-12-06.** O [devlog 263](263-t-192-duracoes-de-combate-no-modificador.md) registra a lista **Duração do efeito N** no modal, com `forCombatCycles` e `untilOwnCombatTurnEnd`, verificada com MSW (PUT, novo GET, reabertura e teclado).
 
 **Validação real em 2026-12-06.** No Chromium com a API isolada (health 1.66), o modal gravou as duas durações: PUT 200 e reabertura por GET 200, com a duração e o valor 2 nos ciclos e sem campo de quantidade no fim do turno próprio. Em combate solo, `forCombatCycles` 2 levou o Ataque de 6 a 8 com `remaining` 2, 8 com `remaining` 1 e 6 sem status, com o combate aberto. `untilOwnCombatTurnEnd` levou de 6 a 8 com `remaining` nulo e de volta a 6 sem status após `endCombatTurn`. Contra o inimigo de 1 PV, a vitória fechou o combate e removeu o status. Saves e detalhes no [devlog 263](263-t-192-duracoes-de-combate-no-modificador.md). A Fúria, o deck urbano da Costa Velha e o Pico inicial 10 foram restaurados.
+
+### Próximo recorte da T-192: durações por ataque (2026-12-06)
+
+O autor escolheu as durações ligadas ao ataque. O recorte usa a mesma habilidade dos devlogs 261 a 263: arma de alvo próprio em combate, efeito sem custo e sem gatilho, `modifierFlat` +2 em `attack` e marca `buff`. As durações são três:
+
+- `untilAttackMade`;
+- `untilAttackMissed`;
+- `untilDamageTaken`.
+
+Os candidatos descartados por enquanto foram `untilAbilityUsed` e `forAbilitiesUsed` (por habilidade), `untilNextCombatEnd`, `untilCombatWon` e `forCombats` (entre combates) e `Ability.duration` (habilidade contínua). Nenhum deles tem evidência de execução como efeito de habilidade.
+
+**Evidência atual.** O inventário acima registra que `abilityEffectStatus` cria status com marca para durações de ataque, acerto e dano, mas que o registro do status ainda não foi cruzado com o consumidor. O código do backend não foi reinspecionado nesta revisão. Não há teste que execute essas durações num efeito de habilidade. A validade do esquema não comprova consumo.
+
+**Evidência pedida ao backend.** Cenários de domínio em combate solo, no molde dos devlogs 172 a 174 do backend, com o RNG fixado para o acerto e a falha:
+
+1. `untilAttackMade`: depois de `useAbility`, o status aparece com a marca e o Ataque fica em base + 2. O próximo ataque básico do jogador usa o bônus, e depois dele o status sai e o Ataque volta à base, com o combate aberto. O backend deve dizer se o bônus entra no ataque que consome o status.
+2. `untilAttackMissed`: num ataque que acerta, o status continua. Num ataque que erra, o status sai, com o combate aberto.
+3. `untilDamageTaken`: o status continua até o inimigo causar dano ao jogador e sai logo depois. O backend deve dizer se um golpe com dano zero (por Defesa ou evasão) conta como dano recebido.
+4. Nas três durações, uma vitória antes da expiração remove o status.
+
+O backend também deve confirmar que `members[].player.statuses` (com `remaining` nulo) e `effectiveModifiers` continuam expondo o estado.
+
+Até essa evidência chegar, nenhuma das três durações entra no modal. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado. Horas da sessão `null`.
