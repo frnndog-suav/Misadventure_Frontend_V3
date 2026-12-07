@@ -34,6 +34,13 @@ export const attributeKindLabels = {
   enhanced: 'Aprimorada',
 } satisfies Record<AttributeCard['attributeKind'], string>
 
+/** Tipo da carta de atributo, como aparece na face (REQ-197). */
+export const attributeCardTypeLabels = {
+  basic: 'Atributo básico',
+  synergy: 'Atributo sinérgico',
+  enhanced: 'Atributo aprimorado',
+} satisfies Record<AttributeCard['attributeKind'], string>
+
 export const rarityLabels = {
   common: 'Comum',
   uncommon: 'Incomum',

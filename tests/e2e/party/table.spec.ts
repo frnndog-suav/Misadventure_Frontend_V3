@@ -58,6 +58,57 @@ for (const viewport of [
       ).toBeVisible()
     })
 
+    test('REQ-198: a carta ampliada da mão aparece inteira, sem corte, e as vizinhas continuam visíveis', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-os-teimosos')
+      const hand = page.getByRole('region', { name: 'Mão (7)' })
+      const cards = hand.getByRole('group')
+      await expect(cards).toHaveCount(7)
+      for (const index of [0, 3, 6]) {
+        const card = cards.nth(index)
+        const before = (await card.boundingBox())!
+        await card.hover()
+        await expect
+          .poll(async () => (await card.boundingBox())?.width ?? 0)
+          .toBeGreaterThan(before.width * 1.5)
+        // A carta cabe na tela e nenhum contêiner esconde um canto dela.
+        const clipped = await card.evaluate((node) => {
+          const box = node.getBoundingClientRect()
+          const inside =
+            box.left >= 0 &&
+            box.top >= 0 &&
+            box.right <= innerWidth &&
+            box.bottom <= innerHeight
+          const corners = [
+            [box.left + 3, box.top + 3],
+            [box.right - 3, box.top + 3],
+            [box.left + 3, box.bottom - 3],
+            [box.right - 3, box.bottom - 3],
+          ] as const
+          const covered = corners.some(
+            ([x, y]) =>
+              document.elementFromPoint(x, y)?.closest('[role=group]') !== node,
+          )
+          return { inside, covered }
+        })
+        expect(clipped).toEqual({ inside: true, covered: false })
+        // O conteúdo do frame cabe e aparece: título legível e sub-linha com largura.
+        const title = await card.getByRole('heading').boundingBox()
+        expect(title!.height).toBeGreaterThan(10)
+        expect(title!.width).toBeGreaterThan(20)
+        const subtitle = await card
+          .locator('.ma-subtitle-viewport')
+          .boundingBox()
+        expect(subtitle!.width).toBeGreaterThan(20)
+        for (const other of [index - 1, index + 1]) {
+          if (other < 0 || other > 6) continue
+          await expect(cards.nth(other)).toBeVisible()
+        }
+      }
+      await expectNoOverflow(page)
+    })
+
     test('REQ-129: clique direito abre o detalhe, sem o menu do navegador; Esc devolve o foco', async ({
       page,
     }) => {

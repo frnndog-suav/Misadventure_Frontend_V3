@@ -8,7 +8,7 @@ import type {
 import type { Effect, ZoneEffect } from '../../api/effects'
 import { categoryCatalog } from '../categories'
 import {
-  attributeKindLabels,
+  attributeCardTypeLabels,
   behaviorLabels,
   effectMarkLabels,
   effectPolarityLabels,
@@ -246,7 +246,7 @@ export function cardFace(card: Card): CardFaceData {
     case 'attribute':
       return {
         title: card.name,
-        subtitle: `Atributo · ${attributeKindLabels[card.attributeKind]}`,
+        subtitle: attributeCardTypeLabels[card.attributeKind],
         rarity: card.rarity,
         peak: 0,
         modifiersLine: `Fornece: ${card.attributes.map((a) => termCatalog[a].name).join(', ')}`,

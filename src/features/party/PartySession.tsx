@@ -8,6 +8,7 @@ import {
   type ComponentProps,
   type CSSProperties,
   type ReactNode,
+  type SyntheticEvent,
 } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -700,6 +701,29 @@ function PileCounters({ player }: { player: PartyMember['player'] }) {
   )
 }
 
+/** Distância mínima entre a carta ampliada da mão e a borda da tela. */
+const handScreenMargin = 8
+
+/**
+ * A carta ampliada da mão (REQ-198) é centrada na vaga; perto de uma borda da
+ * tela, desliza o que for preciso para aparecer inteira. Só mede e posiciona.
+ */
+function keepInScreen(event: SyntheticEvent<HTMLElement>): void {
+  const slot = event.currentTarget
+  const card = slot.firstElementChild
+  if (card === null) return
+  slot.style.setProperty('--hand-shift', '0px')
+  const { left, right } = card.getBoundingClientRect()
+  const width = document.documentElement.clientWidth
+  const shift =
+    left < handScreenMargin
+      ? handScreenMargin - left
+      : right > width - handScreenMargin
+        ? width - handScreenMargin - right
+        : 0
+  slot.style.setProperty('--hand-shift', `${shift}px`)
+}
+
 /** Mão em leque na borda inferior; a carta sob o ponteiro ou o foco aumenta (REQ-128). */
 function MemberHand({ member, cards }: { member: PartyMember; cards: Cards }) {
   const { player } = member
@@ -721,6 +745,8 @@ function MemberHand({ member, cards }: { member: PartyMember; cards: Cards }) {
               key={i}
               className="table-hand__card"
               style={{ '--hand-index': i } as CSSProperties}
+              onPointerEnter={keepInScreen}
+              onFocus={keepInScreen}
             >
               <DetailCard card={card} framed />
             </div>

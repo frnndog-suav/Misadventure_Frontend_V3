@@ -128,3 +128,63 @@ test('REQ-176: roda no fundo muda o zoom e roda na carta troca e rola o visualiz
   expect(await table.evaluate((node) => node.scrollTop)).toBe(0)
   expect(await page.evaluate(() => window.scrollY)).toBe(pageScroll)
 })
+
+test('REQ-197: "Visualizar arte" mostra só a arte sobre a mesa; Esc e clique fecham e devolvem o foco (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor?colecao=fixture')
+  const table = page.getByRole('region', { name: 'Mesa de cartas' })
+  const card = table
+    .getByRole('list', { name: 'Cartas' })
+    .getByRole('button', { name: /· Atributo ·/ })
+    .first()
+  await expect(card).toBeVisible()
+  const name = (await card.getAttribute('aria-label'))!.split(' · ')[0]
+  const dialog = page.getByRole('dialog', { name: `Carta ampliada: ${name}` })
+
+  await card.click({ button: 'right' })
+  const menu = page.getByRole('menu')
+  await expect(
+    menu.getByRole('menuitem', { name: `Editar carta ${name}` }),
+  ).toBeFocused()
+  await menu.getByRole('menuitem', { name: 'Visualizar arte' }).click()
+  await expect(menu).toBeHidden()
+  await expect(dialog).toBeFocused()
+  const viewport = await table.getByTestId('card-table-viewport').boundingBox()
+  const box = await dialog.boundingBox()
+  expect(box!.width).toBeCloseTo(viewport!.width, 0)
+  expect(box!.height).toBeCloseTo(viewport!.height, 0)
+  // Só a arte: sem moldura, ícone nem lista de atributos.
+  await expect(dialog.locator('img')).toHaveCount(1)
+  await expect(
+    dialog.locator('.ma-card-root, .attribute-card-icon'),
+  ).toHaveCount(0)
+
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(card).toBeFocused()
+
+  await card.click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Visualizar arte' }).click()
+  await dialog.click()
+  await expect(dialog).toBeHidden()
+  await expect(card).toBeFocused()
+})
+
+test('REQ-197: o visualizador mostra o nome da carta de atributo e o tipo abaixo da arte (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor?colecao=fixture')
+  const card = page
+    .getByRole('region', { name: 'Mesa de cartas' })
+    .getByRole('list', { name: 'Cartas' })
+    .getByRole('button', { name: /· Atributo ·/ })
+    .first()
+  await card.click()
+  const name = (await card.getAttribute('aria-label'))!.split(' · ')[0]!
+  const viewer = page.getByRole('region', { name: 'Visualizador' })
+  const framed = viewer.getByLabel(`${name}, ampliar com o botão direito`)
+  const label = await framed.getByRole('article').getAttribute('aria-label')
+  expect(label!.startsWith(`${name}. `)).toBe(true)
+  expect(label).toMatch(/\. Atributo (básico|sinérgico|aprimorado)$/)
+})

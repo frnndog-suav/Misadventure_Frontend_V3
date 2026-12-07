@@ -30,6 +30,7 @@ export function CardsSection({
   onPin,
   onPreview,
   onViewerWheel,
+  onViewArt,
   overlay,
 }: {
   collectionId: string
@@ -44,6 +45,8 @@ export function CardsSection({
   onPin: (card: EditorCard | null) => void
   onPreview: (card: EditorCard | null) => void
   onViewerWheel: (card: EditorCard, delta: number, mode: number) => void
+  /** "Visualizar arte" do menu da mesa (REQ-197). */
+  onViewArt: (card: EditorCard['card'], from: HTMLElement) => void
   overlay: ReactNode
 }) {
   const navigate = useNavigate()
@@ -75,6 +78,7 @@ export function CardsSection({
           filters={filters}
           complete={Object.values(filters).every((v) => v === undefined)}
           onOpen={(cardId) => navigate(editorPaths.card(collectionId, cardId))}
+          onViewArt={onViewArt}
           pinnedId={pinnedId}
           onPin={(id) => onPin(find(availableCards, id))}
           overlay={overlay}

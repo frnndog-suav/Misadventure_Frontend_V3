@@ -51,6 +51,7 @@ export function CardTable({
   filters,
   complete,
   onOpen,
+  onViewArt = () => {},
   pinnedId = null,
   onPin = () => {},
   onPreview = () => {},
@@ -64,6 +65,8 @@ export function CardTable({
   /** A lista veio sem filtro: carta ausente não existe mais no backend. */
   complete: boolean
   onOpen: (cardId: string) => void
+  /** "Visualizar arte" do menu de ações rápidas (REQ-197). */
+  onViewArt?: (card: EditorCard['card'], from: HTMLElement) => void
   /** Carta fixada no visualizador (REQ-167). */
   pinnedId?: string | null
   /** Fixa uma carta, ou solta com `null`. */
@@ -87,6 +90,7 @@ export function CardTable({
   if (stacks !== null && stacks.filters !== filters) setStacks(null)
   const [menu, setMenu] = useState<{
     id: string
+    card: EditorCard['card']
     name: string
     from: HTMLElement
     point: Point
@@ -102,6 +106,7 @@ export function CardTable({
   ): void {
     setMenu({
       id: card.id,
+      card,
       name: 'name' in card ? card.name : card.title,
       from,
       point,
@@ -442,6 +447,16 @@ export function CardTable({
             }}
           >
             Editar carta <strong>{activeMenu.name}</strong>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setMenu(null)
+              onViewArt(activeMenu.card, activeMenu.from)
+            }}
+          >
+            Visualizar arte
           </button>
         </div>
       )}

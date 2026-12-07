@@ -320,3 +320,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 281 | — | [Planejamento da revisão do autor (FIXES)](281-planejamento-revisao-fixes.md) | REQ-196 a REQ-217, T-195 a T-212; FEAT-39 e FEAT-40 propostas (CONTRATO v1.76) |
 | 282 | T-195 | [Fundação da revisão](282-t-195-fundacao.md) | libs React Spring e dnd-kit, imagens da D-89, 6 componentes de `src/ui/` com testes; tarefa [x] |
 | 283 | T-196 | [Frame de carta PSX](283-t-196-frame-de-carta.md) | `CardFrame`, adaptador `cardFace`, aplicado no Editor e na mão; D-92 |
+| 284 | T-197 | [Carta de atributo e mão](284-t-197-carta-de-atributo-e-mao.md) | ampliação só com a arte, "Visualizar arte" no menu da mesa, tipo do atributo; mão ampliada inteira; D-93 |

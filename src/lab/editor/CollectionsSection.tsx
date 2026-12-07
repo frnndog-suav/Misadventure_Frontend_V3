@@ -351,6 +351,7 @@ export function CollectionsSection() {
                 pinnedId={pinned?.card.id ?? null}
                 onPin={setPinned}
                 onPreview={setPreview}
+                onViewArt={(card, from) => setEnlarged({ card, from })}
                 onViewerWheel={(card, delta, mode) => {
                   const viewer = viewerRef.current
                   if (viewer === null) return

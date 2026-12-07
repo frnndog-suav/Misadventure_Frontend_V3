@@ -136,11 +136,25 @@ describe('cardFace', () => {
   it('REQ-196: atributo — tipo no subtítulo, "Fornece" e carta básica sem efeito', () => {
     const face = cardFace(strengthBasicFixture)
     expect(face.title).toBe('Força')
-    expect(face.subtitle).toBe('Atributo · Básica')
+    expect(face.subtitle).toBe('Atributo básico')
     expect(face.modifiersLine).toBe('Fornece: Força')
     expect(face.effectText).toBeUndefined()
     expect(face.rarity).toBe('common')
   })
+
+  it.each([
+    ['basic', 'Atributo básico'],
+    ['synergy', 'Atributo sinérgico'],
+    ['enhanced', 'Atributo aprimorado'],
+  ] as const)(
+    'REQ-197: atributo %s — o tipo abaixo da arte é "%s"',
+    (attributeKind, subtitle) => {
+      if (strengthBasicFixture.type !== 'attribute') throw new Error('fixture')
+      const face = cardFace({ ...strengthBasicFixture, attributeKind })
+      expect(face.title).toBe('Força')
+      expect(face.subtitle).toBe(subtitle)
+    },
+  )
 
   it('REQ-196: item — categoria e etiquetas', () => {
     const face = cardFace(healingPotionFixture)

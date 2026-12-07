@@ -249,17 +249,32 @@ describe('CardTable · visualizador', () => {
 })
 
 describe('CardTable — ações rápidas', () => {
-  it('REQ-173: botão direito abre somente a opção de editar a carta', () => {
+  it('REQ-173 e REQ-197: botão direito abre o menu com "Editar carta" e "Visualizar arte"', () => {
     const onOpen = renderTable()
     const card = screen.getByRole('button', { name: /^Força ·/ })
     expect(fireEvent.contextMenu(card)).toBe(false)
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(screen.getAllByRole('menuitem')).toHaveLength(1)
+    expect(
+      screen.getAllByRole('menuitem').map((item) => item.textContent),
+    ).toEqual(['Editar carta Força', 'Visualizar arte'])
     const action = screen.getByRole('menuitem', { name: 'Editar carta Força' })
     expect(action).toHaveFocus()
     expect(action.querySelector('strong')).toHaveTextContent('Força')
     fireEvent.click(action)
     expect(onOpen).toHaveBeenCalledWith(first)
+  })
+
+  it('REQ-197: "Visualizar arte" entrega a carta e o elemento de origem e fecha o menu', () => {
+    const onViewArt = vi.fn()
+    const onOpen = renderTable({ onViewArt })
+    const card = screen.getByRole('button', { name: /^Força ·/ })
+    fireEvent.contextMenu(card)
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Visualizar arte' }))
+    expect(onViewArt).toHaveBeenCalledTimes(1)
+    expect(onViewArt.mock.calls[0]![0]).toMatchObject({ id: first })
+    expect(onViewArt.mock.calls[0]![1]).toBe(card)
+    expect(onOpen).not.toHaveBeenCalled()
+    expect(screen.queryByRole('menu')).toBeNull()
   })
 })
 
@@ -336,20 +351,17 @@ const viewerCard = () =>
   screen.getByRole('group', { name: 'Força, ampliar com o botão direito' })
 
 describe('Visualizador — ampliar a carta', () => {
-  it('REQ-168 e REQ-182: botão direito abre a carta ampliada com fundo, ícone e atributos', () => {
+  it('REQ-168 e REQ-197: botão direito abre só a arte da carta de atributo, sem moldura', () => {
     renderViewer()
     const event = fireEvent.contextMenu(viewerCard())
     expect(event).toBe(false)
     const dialog = screen.getByRole('dialog', {
       name: 'Carta ampliada: Força',
     })
-    const img = dialog.querySelector('img')
-    expect(img).not.toBeNull()
-    expect(img?.getAttribute('src')).toMatch(/attribute_background_image/)
-    expect(dialog.querySelector('.attribute-card-icon')).toBeInTheDocument()
-    expect(
-      within(dialog).getByRole('list', { name: 'Atributos' }),
-    ).toHaveTextContent('1 Força')
+    expect(dialog.querySelectorAll('img')).toHaveLength(1)
+    expect(dialog.querySelector('.attribute-card-icon')).toBeNull()
+    expect(within(dialog).queryByRole('list')).toBeNull()
+    expect(dialog.querySelector('article')).toBeNull()
     expect(dialog).toHaveFocus()
   })
 

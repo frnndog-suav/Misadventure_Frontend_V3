@@ -495,7 +495,7 @@ h1 {
   pointer-events: auto;
 }
 
-.table-hand h3 {
+.table-hand > h3 {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -518,6 +518,7 @@ h1 {
 }
 
 .table-hand__card {
+  position: relative;
   flex: none;
   inline-size: 8rem;
   block-size: 6rem;
@@ -532,13 +533,25 @@ h1 {
   border: 1px solid var(--color-border);
 }
 
+/* REQ-198: a carta sob o ponteiro ou o foco sai da vaga (que não muda de
+   tamanho, então as vizinhas ficam onde estão) e abre numa largura em que o
+   frame cabe inteiro; `--hand-shift` a mantém dentro da tela. */
 .table-hand__card:hover,
 .table-hand__card:focus-within {
   z-index: 5;
-  block-size: auto;
   overflow: visible;
-  transform: translateY(-1rem) scale(1.35);
+  transform: translateY(-1rem);
   transform-origin: 50% 100%;
+}
+
+.table-hand__card:hover > .detail-card,
+.table-hand__card:focus-within > .detail-card {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 50%;
+  inline-size: 16rem;
+  font-size: 1rem;
+  transform: translateX(calc(-50% + var(--hand-shift, 0px)));
 }
 
 /* Carta ampliada no modal de detalhe (REQ-138). */
