@@ -233,3 +233,20 @@ Até essa evidência chegar, a duração não entra no modal. Esta revisão alte
 Respostas do backend: fora do combate, o presenter calcula `effectiveModifiers` com `player.statuses`, e `members[].player.statuses` expõe o status entre combates, sem filtro. **Liberada para o modal:** `untilCombatWon`, no mesmo formato de efeito do devlog 261 e sem campo de quantidade. A próxima etapa é a autoria guiada com MSW e, em seguida, a validação na API real com vitória e com fuga seguida de vitória. Esta revisão alterou somente este registro e o índice. Horas da sessão `null`.
 
 **Implementação em 2026-12-07.** `untilCombatWon` entrou no modal, verificada com MSW (devlog [267](267-t-192-ate-vencer-o-combate-no-modificador.md)) e validada na API real: a vitória remove o status; depois de uma fuga, ele continua fora do combate e no combate seguinte, e a vitória nesse combate o remove.
+
+### Próximo recorte da T-192: durações entre combates (2026-12-07)
+
+O autor escolheu as durações entre combates (README §13.4, «De evento de combate»): `untilNextCombatEnd` («até o fim do próximo combate») e `forCombats` («durante os próximos N combates»). O recorte usa a mesma habilidade dos devlogs 261 a 267: arma de alvo próprio em combate solo, efeito sem custo e sem gatilho, `modifierFlat` +2 em `attack` e marca `buff`. `untilNextCombatEnd` não tem quantidade; `forCombats` tem `count`. Ficam fora o combate em grupo e as durações por habilidade (`untilAbilityUsed`, `forAbilitiesUsed`).
+
+**Evidência no código do backend** (`7e1f709`, inspeção somente leitura). Em `combat/abilities.ts`, `abilityEffectStatus` cria o status com marca para as duas, com `remaining` igual a `count` em `forCombats` e nulo em `untilNextCombatEnd`. Em `player-status/index.ts`, `combatStatusesAfterTurn` as mantém durante o combate. `combatStatusesAfterEnd` remove `untilNextCombatEnd` ao fechar qualquer combate (vitória, derrota, fuga ou limite de ciclos, sem olhar `won`) e desconta 1 de `forCombats` em cada fechamento, removendo quando chega a zero. Em `entities/party/index.ts`, o combate solo (linha 3133) e o em grupo (linha 5714) chamam essa função. O único teste encontrado com as duas durações é de esquema (`effect-schemas.test.ts`). A validade do esquema não comprova consumo.
+
+**Dúvida de semântica, sem escolha feita aqui.** O efeito é aplicado **dentro** de um combate. Pelo código, o fechamento desse mesmo combate já conta: `untilNextCombatEnd` sai nele e `forCombats` com `count: 2` fica com `remaining` 1 ao fim do combate em que foi usado, valendo só mais um combate. O README §13.4 diz «até o fim do próximo combate» e «durante os próximos N combates», o que pode ser lido como o combate seguinte ao da ativação. O README não define a leitura para um efeito aplicado já em combate. O backend deve dizer qual das duas leituras o código implementa de propósito; se for a do código, o texto gerado no modal precisa dizer «N combates, contando este».
+
+**Evidência pedida ao backend.** Cenários de domínio em combate solo, no molde dos devlogs 172 a 178 do backend:
+
+1. `untilNextCombatEnd`: depois de `useAbility`, status com a marca, `remaining` nulo e Ataque base + 2. O fim do turno próprio e do ciclo mantêm o status. A vitória o remove, e o Ataque volta à base. Fuga, derrota e limite de ciclos também o removem (confirmar).
+2. `forCombats` com `count: 2`: depois de `useAbility`, `remaining` 2 e base + 2. No fim do combate atual (vitória e fuga), `remaining` 1 e o +2 continua valendo fora do combate (em `effectiveModifiers`) e no combate seguinte. No fim do segundo combate, o status sai e o Ataque volta à base.
+3. O fim de um combate por derrota e por limite de ciclos desconta 1 de `forCombats`? (o código sugere que sim).
+4. O backend deve confirmar que `members[].player.statuses` (com `remaining` de `forCombats` e nulo no outro) e `effectiveModifiers` continuam expondo o estado entre combates.
+
+Até essa evidência e a resposta sobre a leitura chegarem, nenhuma das duas durações entra no modal. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado. Horas da sessão `null`.
