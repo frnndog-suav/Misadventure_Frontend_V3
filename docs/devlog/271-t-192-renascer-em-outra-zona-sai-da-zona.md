@@ -14,3 +14,7 @@ O devlog 182 do backend (commit `df09262`) mostrou que o renascimento do nocaute
 **Testes.** Nenhum executado: só documentação. O devlog 245 recebeu a nota da decisão.
 
 **Commit sugerido.** `docs/t-192 respawn in another zone leaves the zone`
+
+## Volta do backend (2026-12-07)
+
+O devlog 183 do backend aplicou a B.25 no nocaute (ver o devlog 245). `untilLeaveZone` entra no modal junto com `infinite` e `untilPartyEnd`.
