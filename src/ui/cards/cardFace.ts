@@ -1,0 +1,320 @@
+import type {
+  Ability,
+  Card,
+  Enemy,
+  EquipmentCard,
+  Rarity,
+} from '../../api/catalog'
+import type { Effect, ZoneEffect } from '../../api/effects'
+import { categoryCatalog } from '../categories'
+import {
+  attributeKindLabels,
+  behaviorLabels,
+  effectMarkLabels,
+  effectPolarityLabels,
+  enchantmentKindLabels,
+  enemyCategoryLabels,
+  enemyTypeLabels,
+  playerClassLabels,
+  zoneActionLabels,
+  zoneTypeLabels,
+} from '../labels'
+import { termCatalog } from '../terms'
+import { formatNumber, formatSigned } from './format'
+
+/**
+ * Campos da face da carta no frame PSX (D-84, docs/referencias/frame-de-carta-psx.md §3).
+ * Só texto montado com o que o backend mandou: nenhuma conta, nenhuma regra.
+ */
+export type CardFaceData = {
+  title: string
+  /** Sub-linha: tipo e etiquetas, separados por " · ". */
+  subtitle: string
+  /** Zona e eventos não têm raridade no contrato: sem ela, sem losangos. */
+  rarity?: Rarity
+  /** Pico exigido; 0 quando a carta não exige. */
+  peak: number
+  modifiersLine?: string
+  effectText?: string
+  flavorText?: string
+  zoneArrows?: { top: boolean; right: boolean; bottom: boolean; left: boolean }
+  imageUrl: string | null
+}
+
+const modifierOrder = [
+  'attack',
+  'defense',
+  'accuracy',
+  'evasion',
+  'celerity',
+  'piercing',
+  'reflection',
+] as const
+
+const abilityFormLabels = {
+  targeted: 'Direcionada',
+  projectile: 'Projétil',
+  area: 'Área',
+  continuous: 'Contínua',
+  channeled: 'Canalizada',
+  passive: 'Passiva',
+} as const
+
+function join(
+  parts: readonly (string | false | null | undefined)[],
+  sep: string,
+) {
+  return parts
+    .filter((p): p is string => typeof p === 'string' && p !== '')
+    .join(sep)
+}
+
+/** Vazio vira `undefined`: a janela de vidro só aparece com texto. */
+function lines(parts: readonly (string | false | null | undefined)[]) {
+  return join(parts, '\n') || undefined
+}
+
+function abilityLine(ability: Ability): string {
+  if (!('id' in ability)) return `${ability.name}: ${ability.text}`
+  const meta = join(
+    [
+      abilityFormLabels[ability.form],
+      ability.power !== null && `Poder ${formatNumber(ability.power)}`,
+    ],
+    ' · ',
+  )
+  return `${ability.name} (${meta}): ${ability.text}`
+}
+
+function effectLine(effect: Effect | ZoneEffect): string {
+  const label =
+    'polarity' in effect
+      ? effectPolarityLabels[effect.polarity]
+      : effect.mark && effectMarkLabels[effect.mark]
+  return label ? `[${label}] ${effect.text}` : effect.text
+}
+
+function arrowsOf(
+  count: number,
+  layout: 'straight' | 'corner' | null,
+): NonNullable<CardFaceData['zoneArrows']> {
+  // Orientação da carta sem girar; o contrato só informa quantidade e forma.
+  const sides = (
+    top: boolean,
+    right: boolean,
+    bottom: boolean,
+    left: boolean,
+  ) => ({
+    top,
+    right,
+    bottom,
+    left,
+  })
+  if (count >= 4) return sides(true, true, true, true)
+  if (count === 3) return sides(true, true, false, true)
+  if (count === 2)
+    return layout === 'corner'
+      ? sides(true, true, false, false)
+      : sides(true, false, true, false)
+  return sides(true, false, false, false)
+}
+
+function equipmentRules(card: EquipmentCard): string[] {
+  return [
+    ...card.abilities.map(abilityLine),
+    ...card.effects.map(effectLine),
+    card.classRestriction.length > 0 &&
+      `Classes: ${card.classRestriction.map((c) => playerClassLabels[c]).join(', ')}`,
+    card.blocksShield && 'Bloqueia escudo',
+    card.scavengeTool !== null && `Coletada com: ${card.scavengeTool}`,
+    card.refinement !== null && `Refino: até +${card.refinement.maxLevel}`,
+    ...(card.enchantment?.slots.map(
+      (slot, i) =>
+        `Encantamento, slot ${i + 1}: ${enchantmentKindLabels[slot.kind].toLowerCase()}${
+          slot.minRefinement > 0 ? ` (refino +${slot.minRefinement})` : ''
+        }`,
+    ) ?? []),
+  ].filter((l): l is string => typeof l === 'string')
+}
+
+function enemyStats(enemy: Enemy): string {
+  return join(
+    [
+      enemy.count > 1 ? `${enemy.count}× ${enemy.name}` : enemy.name,
+      `Vida ${formatNumber(enemy.health)}`,
+      ...modifierOrder
+        .filter((m) => enemy.modifiers[m] > 0)
+        .map(
+          (m) => `${termCatalog[m].name} ${formatNumber(enemy.modifiers[m])}`,
+        ),
+    ],
+    ' · ',
+  )
+}
+
+/** Face da carta por tipo (D-84): `switch` exaustivo sobre `Card['type']`. */
+export function cardFace(card: Card): CardFaceData {
+  switch (card.type) {
+    case 'equipment':
+      return {
+        title: card.name,
+        subtitle: join([categoryCatalog[card.slot].label, ...card.tags], ' · '),
+        rarity: card.rarity,
+        peak: card.peakRequirement ?? 0,
+        modifiersLine:
+          join(
+            card.modifiers.map(
+              (m) => `${formatSigned(m.value)} ${termCatalog[m.modifier].name}`,
+            ),
+            ' · ',
+          ) || undefined,
+        effectText: lines(equipmentRules(card)),
+        flavorText: card.flavorText ?? undefined,
+        imageUrl: card.imageUrl,
+      }
+    case 'zone':
+      return {
+        title: card.title,
+        subtitle: `Zona ${zoneTypeLabels[card.zoneType]} · ${card.location}`,
+        peak: 0,
+        modifiersLine:
+          card.zoneActions.length > 0
+            ? `Ações: ${card.zoneActions.map((a) => zoneActionLabels[a]).join(', ')}`
+            : undefined,
+        effectText: lines([
+          ...card.effects.map(effectLine),
+          card.market !== null && 'Mercado',
+          card.blacksmith !== null && 'Ferreiro',
+        ]),
+        zoneArrows: arrowsOf(card.connectionArrows, card.arrowLayout),
+        imageUrl: card.imageUrl,
+      }
+    case 'combatEvent':
+      return {
+        title: card.title,
+        subtitle: join(
+          [
+            'Combate',
+            [...new Set(card.enemies.map((e) => e.creature))].join(', '),
+            [
+              ...new Set(
+                card.enemies.map((e) => enemyCategoryLabels[e.enemyCategory]),
+              ),
+            ].join(', '),
+          ],
+          ' · ',
+        ),
+        peak: 0,
+        modifiersLine:
+          card.enemies.length === 1 && card.enemies[0] !== undefined
+            ? enemyStats(card.enemies[0])
+            : undefined,
+        effectText: lines([
+          ...card.enemies.flatMap((enemy) => [
+            card.enemies.length > 1 && enemyStats(enemy),
+            `Comportamento: ${behaviorLabels[enemy.behavior]}`,
+            enemy.enemyTypes.length > 0 &&
+              `Tipos: ${enemy.enemyTypes.map((t) => enemyTypeLabels[t]).join(', ')}`,
+            ...enemy.abilities.map(abilityLine),
+          ]),
+          `Coisa boa: ${card.goodOutcome.text}`,
+          `Coisa ruim: ${card.badOutcome.text}`,
+          card.noEscape && 'Sem fuga',
+          card.escapeThreshold != null &&
+            `Limiar de fuga: ${card.escapeThreshold}`,
+        ]),
+        flavorText: card.flavorText ?? undefined,
+        imageUrl: card.imageUrl,
+      }
+    case 'randomEvent':
+      return {
+        title: card.title,
+        subtitle: 'Evento aleatório',
+        peak: 0,
+        modifiersLine: `Requisito: ${card.requirements.map((r) => r.text).join('; ')}`,
+        effectText: lines([
+          `Coisa boa: ${card.goodOutcome.text}`,
+          `Coisa ruim: ${card.badOutcome.text}`,
+          card.noEscape && 'Sem fuga',
+          !card.noEscape &&
+            card.escapeThreshold != null &&
+            `Limiar de fuga: ${card.escapeThreshold}`,
+        ]),
+        flavorText: card.flavorText ?? undefined,
+        imageUrl: card.imageUrl,
+      }
+    case 'attribute':
+      return {
+        title: card.name,
+        subtitle: `Atributo · ${attributeKindLabels[card.attributeKind]}`,
+        rarity: card.rarity,
+        peak: 0,
+        modifiersLine: `Fornece: ${card.attributes.map((a) => termCatalog[a].name).join(', ')}`,
+        effectText: lines(card.effects.map(effectLine)),
+        flavorText: card.flavorText ?? undefined,
+        imageUrl: card.imageUrl,
+      }
+    case 'item': {
+      const category = categoryCatalog[card.itemCategory].label
+      return {
+        title: card.name,
+        subtitle: join(['Item', category, ...card.tags], ' · '),
+        rarity: card.rarity,
+        peak: 0,
+        modifiersLine: `Categoria: ${category}`,
+        effectText: lines([
+          ...card.effects.map(effectLine),
+          card.scavengeTool !== null && `Coletada com: ${card.scavengeTool}`,
+        ]),
+        flavorText: card.flavorText ?? undefined,
+        imageUrl: card.imageUrl,
+      }
+    }
+    case 'mount':
+      return {
+        title: card.name,
+        subtitle: join(
+          [
+            'Montaria',
+            card.creature,
+            card.mountTypes.map((t) => enemyTypeLabels[t]).join(', '),
+          ],
+          ' · ',
+        ),
+        rarity: card.rarity,
+        peak: 0,
+        effectText: lines([
+          ...card.effects.map(effectLine),
+          ...card.abilities.map(abilityLine),
+        ]),
+        flavorText: card.flavorText ?? undefined,
+        imageUrl: card.imageUrl,
+      }
+    case 'zoneQuest':
+      return {
+        title: card.title,
+        subtitle: 'Missão de zona',
+        peak: 0,
+        modifiersLine: `Etapas: ${card.stages.length}`,
+        effectText: card.summary || undefined,
+        imageUrl: card.imageUrl,
+      }
+    case 'dimension':
+      return {
+        title: card.name,
+        subtitle: `Dimensão · Ordem #${card.releaseOrder}`,
+        peak: 0,
+        modifiersLine:
+          card.completion !== null
+            ? `Conclusão: ${card.completion.zoneTitle}`
+            : undefined,
+        effectText: lines(card.effects.map(effectLine)),
+        flavorText: card.flavorText ?? undefined,
+        imageUrl: card.imageUrl,
+      }
+    default: {
+      const _exhaustive: never = card
+      return _exhaustive
+    }
+  }
+}

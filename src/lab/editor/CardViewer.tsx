@@ -41,8 +41,12 @@ export function CardViewer({
             onEnlarge?.(card.card, event.currentTarget)
           }}
         >
-          <FullCard card={card.card} />
+          <FullCard card={card.card} framed />
         </div>
+        <details className="card-viewer__full">
+          <summary>Dados completos</summary>
+          <FullCard card={card.card} />
+        </details>
         <p>{statusLabels[card.status]}</p>
         <p>
           <code>{card.card.id}</code>

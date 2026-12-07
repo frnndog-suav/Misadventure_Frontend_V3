@@ -3,19 +3,26 @@ import { AttributeCard } from './AttributeCard'
 import { CombatEventCard } from './CombatEventCard'
 import { DimensionCard } from './DimensionCard'
 import { EquipmentCard } from './EquipmentCard'
+import { FramedCard } from './FramedCard'
 import { ItemCard } from './ItemCard'
 import { MountCard } from './MountCard'
 import { RandomEventCard } from './RandomEventCard'
 import { ZoneCard } from './ZoneCard'
 
-/** Carta completa no componente do seu `type` (REQ-09 a REQ-13, REQ-22). */
+/**
+ * Carta completa no componente do seu `type` (REQ-09 a REQ-13, REQ-22); com
+ * `framed`, no frame PSX (REQ-196, D-84).
+ */
 export function FullCard({
   card,
   expanded = false,
+  framed = false,
 }: {
   card: Card
   expanded?: boolean
+  framed?: boolean
 }) {
+  if (framed) return <FramedCard card={card} />
   switch (card.type) {
     case 'zone':
       return <ZoneCard card={card} />

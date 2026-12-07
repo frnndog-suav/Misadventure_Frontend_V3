@@ -910,6 +910,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Dados completos sob o frame (REQ-196): a face detalhada, recolhida. */
+.card-viewer__full {
+  margin-block-start: var(--space-2);
+}
+
+.card-viewer__full > summary {
+  cursor: pointer;
+}
+
 /* Visualizador (REQ-167): situação e id logo abaixo da carta. */
 .card-viewer > p {
   margin-block: var(--space-2) 0;

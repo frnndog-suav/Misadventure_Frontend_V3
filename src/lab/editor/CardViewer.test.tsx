@@ -72,12 +72,25 @@ describe('CardViewer', () => {
 
   it('REQ-167 e REQ-176: mostra a carta, a situação e o identificador sem link de edição', () => {
     render(<CardViewer collection={collection} card={entry} />, { wrapper })
-    expect(document.querySelector('article.game-card')).not.toBeNull()
+    expect(document.querySelector('article.ma-card-root')).not.toBeNull()
     expect(
       screen.getByText(entry.status === 'draft' ? 'Rascunho' : 'Publicada'),
     ).toBeVisible()
     expect(screen.getByText(entry.card.id)).toBeVisible()
     expect(screen.queryByRole('link', { name: 'Editar carta' })).toBeNull()
     expect(screen.queryByRole('link', { name: 'Editar coleção' })).toBeNull()
+  })
+
+  it('REQ-196: a carta aparece no frame PSX e a face detalhada fica em "Dados completos", recolhida', () => {
+    render(<CardViewer collection={collection} card={entry} />, { wrapper })
+    const frame = document.querySelector('article.ma-card-root')
+    expect(frame).not.toBeNull()
+    const details = document.querySelector('details.card-viewer__full')
+    expect(details).not.toBeNull()
+    expect(details).not.toHaveAttribute('open')
+    expect(
+      within(details as HTMLElement).getByText('Dados completos'),
+    ).toBeVisible()
+    expect(details?.querySelector('article.game-card')).not.toBeNull()
   })
 })

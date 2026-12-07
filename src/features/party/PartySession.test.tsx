@@ -1376,7 +1376,7 @@ describe('REQ-30: partida preparada na tela do grupo', () => {
     await within(completion).findByText('3× Fragmento')
   })
 
-  it('REQ-30: "Mão (7)" mostra cada carta completa na ordem recebida, repetidas repetidas, uma consulta por id distinto', async () => {
+  it('REQ-30 e REQ-196: "Mão (7)" mostra cada carta completa na ordem recebida, repetidas repetidas, uma consulta por id distinto', async () => {
     const asked: string[] = []
     server.events.on('request:start', ({ request }) => {
       const match = /\/catalog\/cards\/([^/?]+)$/.exec(
@@ -1393,7 +1393,21 @@ describe('REQ-30: partida preparada na tela do grupo', () => {
       within(hand)
         .getAllByRole('article')
         .map((card) => within(card).getByRole('heading').textContent),
-    ).toEqual(Array<string>(7).fill('Atributo Básico'))
+    ).toEqual([
+      'Força',
+      'Resistência',
+      'Força',
+      'Força',
+      'Resistência',
+      'Resistência',
+      'Força',
+    ])
+    // REQ-196: a mão usa o frame de carta PSX
+    expect(
+      within(hand)
+        .getAllByRole('article')
+        .every((card) => card.classList.contains('ma-card-root')),
+    ).toBe(true)
     expect(asked).toEqual([...new Set(asked)])
   })
 

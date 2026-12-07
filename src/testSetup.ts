@@ -16,3 +16,6 @@ if (typeof window.matchMedia !== 'function') {
     }) as MediaQueryList
 }
 Globals.assign({ skipAnimation: true })
+
+// O jsdom não desenha em canvas (as partículas do CardFrame, D-84): sem contexto.
+HTMLCanvasElement.prototype.getContext = () => null

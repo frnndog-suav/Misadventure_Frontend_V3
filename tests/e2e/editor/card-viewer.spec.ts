@@ -23,7 +23,7 @@ test('REQ-167: visualizador mostra a coleção, a carta sob o ponteiro e a carta
   // REQ-176: a carta inteira tem identificador e não oferece link de edição.
   const firstId = await first.getAttribute('data-card-id')
   await first.hover()
-  await expect(viewer.locator('article.game-card')).toHaveCount(1)
+  await expect(viewer.locator('article.ma-card-root')).toHaveCount(1)
   await expect(viewer.getByText(firstId!, { exact: true })).toBeVisible()
   await expect(viewer.getByRole('link', { name: 'Editar carta' })).toHaveCount(
     0,

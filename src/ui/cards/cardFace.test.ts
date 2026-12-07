@@ -1,0 +1,156 @@
+import { describe, expect, it } from 'vitest'
+import type { Card } from '../../api/catalog'
+import {
+  healingPotionFixture,
+  howlingWolvesFixture,
+  shortSwordFixture,
+  strengthBasicFixture,
+  testDimensionFixture,
+  whisperingGroveFixture,
+  woundedTravelerFixture,
+} from '../../mocks/catalogFixtures'
+import { cardFace } from './cardFace'
+
+function zone(overrides: Partial<Extract<Card, { type: 'zone' }>>): Card {
+  if (whisperingGroveFixture.type !== 'zone') throw new Error('fixture')
+  return { ...whisperingGroveFixture, ...overrides }
+}
+
+describe('cardFace', () => {
+  it('REQ-196: equipamento — categoria e etiquetas, modificadores e raridade como vieram', () => {
+    const face = cardFace(shortSwordFixture)
+    expect(face.title).toBe('Espada Curta')
+    expect(face.subtitle).toBe('Arma · espada')
+    expect(face.rarity).toBe('common')
+    expect(face.peak).toBe(0)
+    expect(face.modifiersLine).toBe('+2 Ataque')
+    expect(face.effectText).toContain('Refino: até +10')
+    expect(face.flavorText).toBeUndefined()
+  })
+
+  it('REQ-196: equipamento com Pico exigido leva o valor ao cabeçalho', () => {
+    if (shortSwordFixture.type !== 'equipment') throw new Error('fixture')
+    expect(cardFace({ ...shortSwordFixture, peakRequirement: 30 }).peak).toBe(
+      30,
+    )
+  })
+
+  it('REQ-196: zona — "Zona {Tipo} · {Local}", ações, sem raridade e sem flavor', () => {
+    const face = cardFace(whisperingGroveFixture)
+    expect(face.subtitle).toBe('Zona Florestal · Terras Selvagens')
+    expect(face.modifiersLine).toBe('Ações: Iniciar evento')
+    expect(face.rarity).toBeUndefined()
+    expect(face.flavorText).toBeUndefined()
+    expect(face.peak).toBe(0)
+  })
+
+  it('REQ-196: zona — efeitos com polaridade em texto e serviços da zona', () => {
+    const face = cardFace(
+      zone({
+        effects: [
+          {
+            trigger: null,
+            cost: [],
+            activation: [],
+            duration: { kind: 'immediate' },
+            text: 'Esquiva +1 nesta zona.',
+            polarity: 'positive',
+          },
+        ],
+        market: { stock: [], singles: false, mounts: [] },
+        blacksmith: { enchantments: [] },
+      }),
+    )
+    expect(face.effectText).toBe(
+      '[Positivo] Esquiva +1 nesta zona.\nMercado\nFerreiro',
+    )
+  })
+
+  it('REQ-196: setas da zona pela quantidade e pela forma enviadas pelo backend', () => {
+    const arrows = (
+      connectionArrows: number,
+      arrowLayout: 'straight' | 'corner' | null,
+    ) => cardFace(zone({ connectionArrows, arrowLayout })).zoneArrows
+    expect(arrows(1, null)).toEqual({
+      top: true,
+      right: false,
+      bottom: false,
+      left: false,
+    })
+    expect(arrows(2, 'straight')).toEqual({
+      top: true,
+      right: false,
+      bottom: true,
+      left: false,
+    })
+    expect(arrows(2, 'corner')).toEqual({
+      top: true,
+      right: true,
+      bottom: false,
+      left: false,
+    })
+    expect(arrows(3, null)).toEqual({
+      top: true,
+      right: true,
+      bottom: false,
+      left: true,
+    })
+    expect(arrows(4, null)).toEqual({
+      top: true,
+      right: true,
+      bottom: true,
+      left: true,
+    })
+  })
+
+  it('REQ-196: só a zona tem setas', () => {
+    expect(cardFace(shortSwordFixture).zoneArrows).toBeUndefined()
+  })
+
+  it('REQ-196: evento de combate — criatura e categoria, atributos e desfechos', () => {
+    const face = cardFace(howlingWolvesFixture)
+    expect(face.subtitle).toBe('Combate · Lobo · Comum')
+    expect(face.modifiersLine).toBe(
+      '2× Lobo Cinzento · Vida 6 · Ataque 2 · Defesa 1 · Precisão 2 · Esquiva 2 · Celeridade 3',
+    )
+    expect(face.effectText).toContain('Comportamento: Agressivo')
+    expect(face.effectText).toContain(
+      'Coisa boa: Os lobos fogem e deixam peles para trás.',
+    )
+    expect(face.effectText).toContain(
+      'Coisa ruim: A matilha fere o grupo antes de recuar.',
+    )
+    expect(face.flavorText).toBe('Uivos ecoam entre as árvores.')
+    expect(face.rarity).toBeUndefined()
+  })
+
+  it('REQ-196: evento aleatório — requisito, coisa boa e coisa ruim', () => {
+    const face = cardFace(woundedTravelerFixture)
+    expect(face.subtitle).toBe('Evento aleatório')
+    expect(face.modifiersLine).toBe('Requisito: Possuir uma Poção de Cura.')
+    expect(face.effectText).toBe(
+      'Coisa boa: O viajante agradece e revela um atalho.\nCoisa ruim: Era uma emboscada; o grupo perde suprimentos.',
+    )
+  })
+
+  it('REQ-196: atributo — tipo no subtítulo, "Fornece" e carta básica sem efeito', () => {
+    const face = cardFace(strengthBasicFixture)
+    expect(face.title).toBe('Força')
+    expect(face.subtitle).toBe('Atributo · Básica')
+    expect(face.modifiersLine).toBe('Fornece: Força')
+    expect(face.effectText).toBeUndefined()
+    expect(face.rarity).toBe('common')
+  })
+
+  it('REQ-196: item — categoria e etiquetas', () => {
+    const face = cardFace(healingPotionFixture)
+    expect(face.subtitle.startsWith('Item · Consumíveis')).toBe(true)
+    expect(face.modifiersLine).toBe('Categoria: Consumíveis')
+  })
+
+  it('REQ-196: dimensão — ordem no subtítulo e zona de conclusão', () => {
+    const face = cardFace(testDimensionFixture)
+    expect(face.subtitle).toBe('Dimensão · Ordem #1')
+    expect(face.modifiersLine).toBe('Conclusão: Mina Velha')
+  })
+})

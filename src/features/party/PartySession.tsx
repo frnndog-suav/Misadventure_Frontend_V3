@@ -722,7 +722,7 @@ function MemberHand({ member, cards }: { member: PartyMember; cards: Cards }) {
               className="table-hand__card"
               style={{ '--hand-index': i } as CSSProperties}
             >
-              <DetailCard card={card} />
+              <DetailCard card={card} framed />
             </div>
           )
         })}

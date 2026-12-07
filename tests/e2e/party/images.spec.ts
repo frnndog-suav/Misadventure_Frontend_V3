@@ -9,23 +9,23 @@ test.describe('REQ-155: arte e avatar pela URL do backend (MSW)', () => {
     await page.goto('/grupo/party-os-teimosos')
     const hand = page.getByRole('region', { name: 'Mão (7)' })
     const strength = hand.getByRole('article', { name: 'Força' }).first()
-    await expect(strength.locator('img.game-card-art')).toHaveAttribute(
+    await expect(strength.locator('img.ma-art-image')).toHaveAttribute(
       'src',
       testImageUrl,
     )
-    await expect(strength.locator('.game-card-art--pending')).toHaveCount(0)
+    await expect(strength.locator('.ma-art-image--pending')).toHaveCount(0)
     // Resistência chega com imageUrl: null.
     await expect(
       hand
         .getByRole('article', { name: 'Resistência' })
         .first()
-        .locator('.game-card-art--pending'),
+        .locator('.ma-art-image--pending'),
     ).toBeAttached()
 
     await strength.click({ button: 'right' })
     const dialog = page.getByRole('dialog', { name: /^Detalhe: / })
     await expect(
-      dialog.getByRole('article').locator('img.game-card-art'),
+      dialog.getByRole('article').locator('img.ma-art-image'),
     ).toHaveAttribute('src', testImageUrl)
   })
 
@@ -38,9 +38,10 @@ test.describe('REQ-155: arte e avatar pela URL do backend (MSW)', () => {
       .getByRole('region', { name: 'Mão (7)' })
       .getByRole('article', { name: 'Força' })
       .first()
-    await expect(
-      strength.locator('img.game-card-art--pending'),
-    ).toHaveAttribute('src', /default-card-art/)
+    await expect(strength.locator('img.ma-art-image--pending')).toHaveAttribute(
+      'src',
+      /default-card-art/,
+    )
     await expect(strength.locator('img')).toHaveCount(1)
   })
 

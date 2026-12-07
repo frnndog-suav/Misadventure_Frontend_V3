@@ -87,12 +87,12 @@ for (const viewport of [
       await page.goto('/grupo/party-os-teimosos')
       const hand = page.getByRole('region', { name: 'Mão (7)' })
       await expect(
-        hand.locator('.game-card-art--pending').first(),
+        hand.locator('.ma-art-image--pending').first(),
       ).toBeAttached()
       await hand.getByRole('group').first().click({ button: 'right' })
       const dialog = page.getByRole('dialog', { name: /^Detalhe: / })
       await expect(
-        dialog.getByRole('article').locator('.game-card-art--pending'),
+        dialog.getByRole('article').locator('.ma-art-image--pending'),
       ).toBeVisible()
     })
 

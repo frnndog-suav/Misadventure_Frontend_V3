@@ -1,5 +1,16 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 import { testImageUrl, withImages } from '../images'
+
+/**
+ * REQ-196: o visualizador mostra o frame e, abaixo, "Dados completos" com a
+ * face detalhada (recolhida). Abre o bloco e devolve a face pelo nome exato.
+ */
+async function fullFace(section: Locator, name: string) {
+  const details = section.locator('details.card-viewer__full')
+  const open = await details.evaluate((el) => (el as HTMLDetailsElement).open)
+  if (!open) await details.getByText('Dados completos').click()
+  return section.getByRole('article', { name, exact: true })
+}
 
 test('REQ-05: no build de dev, /lab abre a tela com o título "Laboratório"', async ({
   page,
@@ -128,8 +139,8 @@ test('REQ-155: o visualizador mostra a arte da carta pela imageUrl (MSW)', async
     .click()
   await expect(
     section
-      .getByRole('article', { name: 'Bosque Sussurrante' })
-      .locator('img.game-card-art'),
+      .getByRole('article', { name: /^Bosque Sussurrante/ })
+      .locator('img.ma-art-image'),
   ).toHaveAttribute('src', testImageUrl)
 })
 
@@ -155,7 +166,7 @@ test('REQ-28: o visualizador mostra a Carta de Dimensão publicada (MSW)', async
   await list
     .getByRole('button', { name: 'Dimensão de Teste · Dimensão · Publicada' })
     .click()
-  const card = section.getByRole('article', { name: 'Dimensão de Teste' })
+  const card = await fullFace(section, 'Dimensão de Teste')
   await expect(card.getByText('Ordem de lançamento 1')).toBeVisible()
   await expect(card.getByText('Zona de chegada: Porto Cinzento')).toBeVisible()
 })
@@ -200,7 +211,7 @@ test('REQ-48: ferramenta, "Coletada com" e "Decks de recompensas" no visualizado
   await list
     .getByRole('button', { name: 'Vara de Pesca · Item · Publicada' })
     .click()
-  const rod = section.getByRole('article', { name: 'Vara de Pesca' })
+  const rod = await fullFace(section, 'Vara de Pesca')
   await expect(rod.getByText('Ferramenta: fishing-rod')).toBeVisible()
   await expect(
     rod.getByText('Vasculha em: Costeira, Fluvial, Lacustre, Urbana'),
@@ -210,17 +221,18 @@ test('REQ-48: ferramenta, "Coletada com" e "Decks de recompensas" no visualizado
     .getByRole('button', { name: 'Peixe Prateado · Item · Publicada' })
     .click()
   await expect(
-    section
-      .getByRole('article', { name: 'Peixe Prateado' })
-      .getByText('Coletada com: fishing-rod'),
+    (await fullFace(section, 'Peixe Prateado')).getByText(
+      'Coletada com: fishing-rod',
+    ),
   ).toBeVisible()
 
   await list
     .getByRole('button', { name: 'Dimensão de Teste · Dimensão · Publicada' })
     .click()
-  const decks = section
-    .getByRole('article', { name: 'Dimensão de Teste' })
-    .getByRole('list', { name: 'Urbana' })
+  const decks = (await fullFace(section, 'Dimensão de Teste')).getByRole(
+    'list',
+    { name: 'Urbana' },
+  )
   await expect(decks.getByRole('listitem')).toHaveText([
     '1× Peixe Prateado',
     '1× Minério de Ferro',
@@ -237,9 +249,10 @@ test('REQ-53: mostra a marca e o texto recebido no visualizador (MSW)', async ({
     .getByRole('list', { name: 'Cartas' })
     .getByRole('button', { name: 'Tônico de Força · Item · Publicada' })
     .click()
-  const effects = catalog
-    .getByRole('article', { name: 'Tônico de Força' })
-    .getByRole('list', { name: 'Efeitos' })
+  const effects = (await fullFace(catalog, 'Tônico de Força')).getByRole(
+    'list',
+    { name: 'Efeitos' },
+  )
   await expect(effects.getByRole('listitem')).toHaveText(
     'Buff: +3 de Ataque durante 2 vezes suas.',
   )
@@ -304,14 +317,14 @@ test('REQ-72: o visualizador mostra o preço da carta e o mercado da zona (MSW)'
   const section = page.getByRole('region', { name: 'Visualizador' })
   const list = page.getByRole('list', { name: 'Cartas' })
   await list.getByRole('button', { name: 'Flechas · Item · Publicada' }).click()
-  const arrows = section.getByRole('article', { name: 'Flechas' })
+  const arrows = await fullFace(section, 'Flechas')
   await expect(arrows.getByText('Preço ×1')).toBeVisible()
   await expect(arrows.getByText('Preço de estoque 3')).toBeVisible()
 
   await list
     .getByRole('button', { name: 'Porto Cinzento · Zona · Publicada' })
     .click()
-  const harbor = section.getByRole('article', { name: 'Porto Cinzento' })
+  const harbor = await fullFace(section, 'Porto Cinzento')
   await expect(harbor.getByRole('list', { name: 'Estoque' })).toBeVisible()
   await expect(harbor.getByText('Vende singles')).toBeVisible()
 })
@@ -348,7 +361,7 @@ test('REQ-78: o visualizador mostra Refino, Encantamento, Receita e Ferreiro (MS
   await list
     .getByRole('button', { name: 'Espada Curta · Equipamento · Publicada' })
     .click()
-  const sword = section.getByRole('article', { name: 'Espada Curta' })
+  const sword = await fullFace(section, 'Espada Curta')
   const refine = sword.getByRole('region', { name: 'Refino' })
   await expect(refine.getByText('Até +10')).toBeVisible()
   await expect(
@@ -363,9 +376,7 @@ test('REQ-78: o visualizador mostra Refino, Encantamento, Receita e Ferreiro (MS
   await list
     .getByRole('button', { name: 'Projeto: Espada Curta · Item · Publicada' })
     .click()
-  const blueprint = section.getByRole('article', {
-    name: 'Projeto: Espada Curta',
-  })
+  const blueprint = await fullFace(section, 'Projeto: Espada Curta')
   const recipe = blueprint.getByRole('region', { name: 'Receita' })
   await expect(recipe.getByText('Cria Espada Curta')).toBeVisible()
   await expect(recipe.getByText('15 de ouro')).toBeVisible()
@@ -373,7 +384,7 @@ test('REQ-78: o visualizador mostra Refino, Encantamento, Receita e Ferreiro (MS
   await list
     .getByRole('button', { name: 'Porto Cinzento · Zona · Publicada' })
     .click()
-  const harbor = section.getByRole('article', { name: 'Porto Cinzento' })
+  const harbor = await fullFace(section, 'Porto Cinzento')
   await expect(
     harbor
       .getByRole('region', { name: 'Ferreiro' })
@@ -418,7 +429,7 @@ test('REQ-83: o visualizador mostra a carta de montaria e o Estábulo da zona (M
   await list
     .getByRole('button', { name: 'Pônei de Guerra · Montaria · Publicada' })
     .click()
-  const pony = section.getByRole('article', { name: 'Pônei de Guerra' })
+  const pony = await fullFace(section, 'Pônei de Guerra')
   await expect(pony.getByText('Montaria', { exact: true })).toBeVisible()
   await expect(pony.getByText('Tipos: Fera')).toBeVisible()
   await expect(pony.getByText('Criatura: Pônei')).toBeVisible()
@@ -429,7 +440,7 @@ test('REQ-83: o visualizador mostra a carta de montaria e o Estábulo da zona (M
   await list
     .getByRole('button', { name: 'Mina Velha · Zona · Publicada' })
     .click()
-  const mine = section.getByRole('article', { name: 'Mina Velha' })
+  const mine = await fullFace(section, 'Mina Velha')
   await expect(mine.getByRole('list', { name: 'Estábulo' })).toHaveText(
     'Cavalo de Arado',
   )
@@ -454,6 +465,7 @@ test('REQ-90 e REQ-91: valores, doação e visualização da conclusão', async 
       exact: true,
     })
     .click()
+  await fullFace(catalog, 'Dimensão de Teste')
   await expect(catalog.getByText('Zona de conclusão: Mina Velha')).toBeVisible()
   await expect(catalog.getByText('100 de ouro', { exact: true })).toBeVisible()
   await expect(catalog.getByRole('list', { name: 'Requisito' })).toHaveText(

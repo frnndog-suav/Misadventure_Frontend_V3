@@ -18,7 +18,10 @@ export function cardTitle(card: Card): string {
  * Shift+F10 abrem o modal de tela inteira (REQ-137); Esc ou "Fechar" devolvem o foco ao elemento.
  * `ref` e `handlers` vão no elemento da carta e `modal` ao lado dele.
  */
-export function useCardDetail<T extends HTMLElement>(card: Card | undefined) {
+export function useCardDetail<T extends HTMLElement>(
+  card: Card | undefined,
+  framed = false,
+) {
   const [open, setOpen] = useState(false)
   const ref = useRef<T>(null)
 
@@ -49,7 +52,7 @@ export function useCardDetail<T extends HTMLElement>(card: Card | undefined) {
     card !== undefined ? (
       <Modal open={open} title={`Detalhe: ${cardTitle(card)}`} onClose={close}>
         <div className="detail-card-zoom">
-          <FullCard card={card} expanded />
+          <FullCard card={card} expanded framed={framed} />
         </div>
       </Modal>
     ) : null
