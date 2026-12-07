@@ -119,3 +119,13 @@ O recorte estende o efeito do devlog 261 aos demais modificadores, no mesmo cont
 **Evidência pedida ao backend.** O teste do devlog 172 pode ser parametrizado para cada modificador do jogador (`defense`, `accuracy`, `evasion`, `celerity`, `piercing` e `reflection`). Para cada um, deve mostrar o modificador efetivo em base + 2 com `remaining` 2 e 1 e a volta à base depois do segundo `endCombatTurn`. O backend deve dizer também se algum desses modificadores tem limite, arredondamento ou faixa que impeça o valor de chegar a base + 2.
 
 Até essa evidência chegar, o seletor fica fora do modal. Esta revisão alterou somente este registro. Nenhum teste ou cenário de API foi executado. Horas da sessão `null`.
+
+### Evidência do backend para a escolha do modificador (2026-12-06)
+
+**Origem.** Devlog 173 do backend, commit `5c4228d` (só teste). Conferido aqui por leitura somente leitura. CONTRATO v1.67, sem alteração.
+
+Em `take-party-action/random-event.test.ts`, o teste REQ-194 do devlog 172 virou `it.each(MODIFIERS)` com os sete modificadores. Para cada um, o teste confere: status marcado com `remaining` 2 e valor efetivo em base + 2; `remaining` 1 ainda com base + 2; e, depois do 2º `endCombatTurn`, nenhum status e o valor de volta à base, com o combate aberto. O código de produção não mudou.
+
+**Limites informados.** Nenhum modificador tem teto nem faixa própria. Todos seguem a fórmula do README 7.4. O valor exibido só é exatamente base + 2 sem multiplicador: Pico, percentuais e a penalidade de exaustão escalam o bônus, e há piso zero. O projétil soma Acerto só na resolução do ataque. Isso vale igualmente para o Ataque já validado. Como o frontend mostra o valor pronto do backend, esses limites não bloqueiam a autoria.
+
+**Consequência.** O seletor de modificador do recorte anterior fica liberado para implementação, com o mesmo formato de efeito do devlog 261. Esta revisão alterou somente este registro.
