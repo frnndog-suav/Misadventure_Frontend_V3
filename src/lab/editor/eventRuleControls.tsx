@@ -171,6 +171,9 @@ const stepHelp: Record<string, string> = {
   grantReward: 'Concede a quantidade indicada da carta pelo ID.',
 }
 
+const emptyChoiceHelp =
+  'Escolha uma opção para ver o que ela faz e quais campos ela pede.'
+
 const eventActivations = new Set([
   'restrictPayment',
   'gainGold',
@@ -368,19 +371,24 @@ function UnionControl({
         )
       }}
       help={
-        current &&
-        (schema === eventRequirementSchema
-          ? requirementHelp[current.value]
-          : schema === durationSchema && current.value === 'whileInThisZone'
-            ? zoneDurationHelp
-            : combat && schema === durationSchema
-              ? 'A duração determina a marca e as ativações disponíveis neste efeito.'
-              : (questHelp ??
-                (discriminator === 'type' && !legacyQuestEffect
+        schema === eventRequirementSchema
+          ? current
+            ? requirementHelp[current.value]
+            : emptyChoiceHelp
+          : schema === durationSchema
+            ? current?.value === 'whileInThisZone'
+              ? zoneDurationHelp
+              : combat
+                ? 'A duração determina a marca e as ativações disponíveis neste efeito.'
+                : 'Define por quanto tempo o efeito atua. Imediata aplica a ação uma vez; as demais mantêm o efeito até o prazo escolhido terminar.'
+            : (questHelp ??
+              (discriminator === 'type' && !legacyQuestEffect
+                ? current
                   ? stepHelp[current.value]
-                  : discriminator
-                    ? undefined
-                    : 'Escolha como o valor é definido: valor fixo, fórmula ou sem valor, conforme as opções oferecidas.')))
+                  : emptyChoiceHelp
+                : discriminator
+                  ? undefined
+                  : 'Escolha como o valor é definido: valor fixo, fórmula ou sem valor, conforme as opções oferecidas.'))
       }
     />
   )

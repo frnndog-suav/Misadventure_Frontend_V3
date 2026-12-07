@@ -1514,6 +1514,50 @@ describe('REQ-21: evento aleatório', () => {
     )
   })
 
+  it('REQ-190: todo seletor das regras executáveis explica seu efeito', async () => {
+    renderEditor()
+    await newCard('Evento aleatório')
+    fireEvent.click(
+      within(form()).getByRole('button', {
+        name: 'Configurar regras executáveis',
+      }),
+    )
+    const withoutHelp: string[] = []
+    function audit(scope: HTMLElement, prefix: string, value: string): void {
+      for (const select of within(scope).getAllByRole('combobox')) {
+        if (!select.hasAttribute('aria-describedby'))
+          withoutHelp.push(
+            `${prefix} ${value}: ${(select as HTMLSelectElement).labels[0]?.textContent}`,
+          )
+      }
+    }
+    const requirements = within(form()).getByRole('group', {
+      name: 'Requisitos executáveis',
+    })
+    fireEvent.click(
+      within(requirements).getByRole('button', { name: 'Adicionar' }),
+    )
+    const kind = within(requirements).getByLabelText(
+      'Tipo de requisito',
+    ) as HTMLSelectElement
+    for (const option of Array.from(kind.options)) {
+      fireEvent.change(kind, { target: { value: option.value } })
+      audit(requirements, 'requisito', option.value)
+    }
+    for (const name of ['Passos da coisa boa', 'Passos da coisa ruim']) {
+      const steps = within(form()).getByRole('group', { name })
+      fireEvent.click(within(steps).getByRole('button', { name: 'Adicionar' }))
+      const type = within(steps).getByLabelText(
+        'Tipo de passo',
+      ) as HTMLSelectElement
+      for (const option of Array.from(type.options)) {
+        fireEvent.change(type, { target: { value: option.value } })
+        audit(steps, name, option.value)
+      }
+    }
+    expect(withoutHelp).toEqual([])
+  })
+
   it('REQ-21: evento aleatório da lista abre o formulário com os valores recebidos', async () => {
     renderEditor()
     await openCard('Viajante Ferido · Evento aleatório · Publicada')
