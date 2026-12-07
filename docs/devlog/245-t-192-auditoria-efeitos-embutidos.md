@@ -183,3 +183,13 @@ Os candidatos descartados por enquanto foram `untilAbilityUsed` e `forAbilitiesU
 O backend também deve confirmar que `members[].player.statuses` (com `remaining` nulo) e `effectiveModifiers` continuam expondo o estado.
 
 Até essa evidência chegar, nenhuma das três durações entra no modal. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado. Horas da sessão `null`.
+
+**Evidência do backend em 2026-12-06.** O devlog 175 do backend, commit «test/prove attack and damage ability durations (t-192)», acrescentou só testes ao bloco REQ-194 de `random-event.test.ts`, sem mudar código de produção nem o CONTRATO v1.67 (a cópia trazida pelo autor é a mesma v1.67). Segundo o backend, o arquivo passou com 94 de 94 testes, 17 deles no bloco. Esta revisão não reexecutou os testes. O cenário usa a arma de alvo próprio em combate solo, `modifierFlat` +2 em `attack` e marca `buff`. O acerto é garantido por Evasão 0 no inimigo e a falha por Precisão 0 no jogador.
+
+1. `untilAttackMade`: depois de `useAbility`, o status aparece com `remaining` nulo e Ataque base + 2. O ataque básico seguinte usa o bônus (o inimigo perde base + 2 de PV) e consome o status. Um ataque que erra também consome. O ataque que vence o combate também consome.
+2. `untilAttackMissed`: um acerto usa o bônus e mantém o status. Um erro remove o status com o combate aberto.
+3. `untilDamageTaken`: um golpe inimigo com dano 0 não conta e o status fica. Um golpe com 3 de dano remove o status com o combate aberto. Ficaram sem teste o golpe inimigo que erra (não conta) e o dano de Reflexão no ataque do jogador (conta).
+
+**Divergência.** A vitória não remove `untilAttackMissed` nem `untilDamageTaken`: `combatStatusesAfterEnd` não as inclui, e o status atravessa para o combate seguinte até ser consumido. O autor vai decidir se essas durações passam a terminar com o combate.
+
+A projeção continua expondo `members[].player.statuses` (com `remaining` nulo) e `effectiveModifiers`. **Liberada para o modal:** só `untilAttackMade`, no mesmo formato de efeito do devlog 261. A próxima etapa é a autoria guiada com MSW. `untilAttackMissed` e `untilDamageTaken` ficam fora do modal até a decisão do autor. Esta revisão alterou somente este registro e o índice. Horas da sessão `null`.
