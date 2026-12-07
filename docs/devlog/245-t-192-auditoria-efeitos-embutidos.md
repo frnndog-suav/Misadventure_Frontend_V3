@@ -4,7 +4,7 @@
 - **Retomada** Devlogs 243 e 244.
 - **Horas da sessão** `null`.
 
-O inventário e as lacunas abaixo registram o diagnóstico original. A seção «Cobertura até o devlog 261» consolida a situação atual.
+O inventário e as lacunas abaixo registram o diagnóstico original. A seção «Cobertura até o devlog 262» consolida a situação atual.
 
 A auditoria cruza as categorias do README §§13.1–13.4, o CONTRATO v1.63 (§2.16, FEATs 11, 12, 13, 17, 18, 19, 22 e complemento FEAT-11/37), os schemas do editor e do backend e os caminhos de execução. As categorias do README admitem exemplos abertos. A presença de uma variante no schema comprova sua representação. A coluna de execução identifica as condições em que o código a consome e indica os cenários existentes quando localizados.
 
@@ -54,7 +54,7 @@ O CONTRATO v1.65 limita a nova recusa aos passos `effect` de desfechos de combat
 
 A revisão atualizou o contrato compartilhado e este registro. Foram conferidos o aditivo v1.64, o protocolo do roadmap e o formulário de combate, cuja edição de passos ainda é por JSON. O próximo trabalho do Editor pode usar MSW. Para validar a API real após a entrega do backend, a prévia e a gravação de um lote com uma carta inválida e uma unidade independente devem recusar só a unidade afetada, com o caminho da duração. Horas da sessão `null`.
 
-## Cobertura até o devlog 261
+## Cobertura até o devlog 262
 
 | Lacuna original | Cobertura entregue e limite da evidência |
 | --- | --- |
@@ -68,6 +68,7 @@ A revisão atualizou o contrato compartilhado e este registro. Foram conferidos 
 | Defesa de passiva inimiga por contagem de vivos | O [259](259-t-192-defesa-passiva-contagem-de-inimigos.md) confirma autoria guiada, navegação por teclado com MSW e PUT/GET com reabertura no Chromium com a API real v1.66. A edição preservou o efeito legado com duas ativações. Com +4 de Defesa e contagem igual a um, o alvo ficou com 21/30 PV, contra 19/30 no controle. Com dois inimigos, a Defesa do sobrevivente passou de 0 para 4 após a derrota do auxiliar e a onda seguinte deixou 10/30 PV. A frase inicial «Defesa +4 enquanto houver exatamente um inimigo vivo.» foi corrigida e reconferida em PUT, GET e reabertura na API real. A atualização da frase após mudar os valores foi verificada com MSW. |
 | Defesa de passiva inimiga por histórico elemental | O [260](260-t-192-defesa-passiva-historico-elemental.md) confirma autoria guiada com MSW e, no Chromium com a API real v1.66, PUT/GET com reabertura e preservação do efeito legado. Com +4 de Defesa, a Defesa efetiva passou a 4 após o uso de Fogo pelo próprio inimigo e o golpe deixou 12/30 PV, contra 8/30 no controle com uso sem elemento. Com Fogo e depois Água no mesmo combate, a Defesa caiu de 4 para 0. |
 | Ataque por turnos de combate próprios na arma | O [261](261-t-192-ataque-por-turnos-de-combate.md) confirma autoria guiada com MSW e, no Chromium com a API real v1.66, PUT/GET com reabertura e preservação de efeito importado. Com +2 por 2 turnos, o Ataque efetivo foi 6 → 8 (`remaining` 2) → 8 (`remaining` 1) → 6 sem status, com o combate aberto. Uma vitória antes da expiração removeu o status. |
+| Modificador escolhido por turnos de combate próprios na arma | O [262](262-t-192-escolha-do-modificador-por-turnos.md) estende o efeito do 261 aos 7 modificadores (seletor «Modificador do efeito N», nomes do glossário §2.3) com MSW: troca para Defesa, PUT, novo GET e reabertura. Execução dos 7 comprovada pelo devlog 173 do backend; validação no Chromium com a API real não feita. |
 
 A T-192 segue aberta. A criação de outros modificadores condicionais em passivas e a edição geral de durações embutidas ainda têm lacunas de autoria. Custos manuais e outras famílias de gatilhos seguem pelo fluxo de importação onde aplicáveis.
 

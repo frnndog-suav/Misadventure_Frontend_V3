@@ -298,3 +298,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 259 | T-192 | [Autoria guiada da Defesa por contagem de inimigos vivos](259-t-192-defesa-passiva-contagem-de-inimigos.md) | Três combates e texto inicial da autoria guiada conferidos na API real |
 | 260 | T-192 | [Defesa de passiva inimiga por histórico elemental](260-t-192-defesa-passiva-historico-elemental.md) | modal e três combates validados na API real |
 | 261 | T-192 | [Ataque por turnos de combate próprios na arma](261-t-192-ataque-por-turnos-de-combate.md) | modal e dois combates validados na API real |
+| 262 | T-192 | [Escolha do modificador no bônus por turnos de combate próprios](262-t-192-escolha-do-modificador-por-turnos.md) | 7 modificadores com MSW; API real pendente |

@@ -4930,7 +4930,7 @@ it('REQ-194: cria Defesa de passiva inimiga por histórico elemental e reabre o 
   expect(reopened.getByLabelText(amountLabel)).toHaveValue(5)
 })
 
-it('REQ-194: cria Ataque por turnos de combate próprios na arma e reabre o efeito', async () => {
+it('REQ-194: cria modificador por turnos de combate próprios na arma, troca para Defesa e reabre', async () => {
   const bodies = recordBodies()
   if (warPonyFixture.type !== 'mount') throw new Error('Fixture de montaria')
   const imported: Effect = {
@@ -4969,7 +4969,7 @@ it('REQ-194: cria Ataque por turnos de combate próprios na arma e reabre o efei
   await openCard(name)
   editRule(rulesGroup('Habilidades'))
   const dialog = within(screen.getByRole('dialog'))
-  const action = 'Adicionar Ataque por turnos de combate próprios'
+  const action = 'Adicionar modificador por turnos de combate próprios'
   for (const [label, excluded, eligible] of [
     ['Forma', 'passive', 'targeted'],
     ['Alvo', 'opponent', 'self'],
@@ -4982,10 +4982,28 @@ it('REQ-194: cria Ataque por turnos de combate próprios na arma e reabre o efei
     fireEvent.change(field, { target: { value: eligible } })
   }
   fireEvent.click(dialog.getByRole('button', { name: action }))
-  const amountLabel = 'Bônus de Ataque do efeito 2'
+  const modifierLabel = 'Modificador do efeito 2'
+  const amountLabel = 'Bônus do efeito 2'
   const turnsLabel = 'Turnos de combate próprios do efeito 2'
+  expect(dialog.getByLabelText(modifierLabel)).toHaveValue('attack')
   expect(dialog.getByLabelText(amountLabel)).toHaveValue(2)
   expect(dialog.getByLabelText(turnsLabel)).toHaveValue(2)
+  expect(
+    within(dialog.getByLabelText(modifierLabel))
+      .getAllByRole('option')
+      .map((option) => option.textContent),
+  ).toEqual([
+    'Ataque',
+    'Defesa',
+    'Precisão',
+    'Esquiva',
+    'Celeridade',
+    'Perfuração',
+    'Reflexão',
+  ])
+  fireEvent.change(dialog.getByLabelText(modifierLabel), {
+    target: { value: 'defense' },
+  })
   fireEvent.change(dialog.getByLabelText(amountLabel), {
     target: { value: '3' },
   })
@@ -5000,13 +5018,13 @@ it('REQ-194: cria Ataque por turnos de combate próprios na arma e reabre o efei
     effects: [
       imported,
       {
-        text: 'Ataque +3 por 1 turno de combate próprio.',
+        text: 'Defesa +3 por 1 turno de combate próprio.',
         trigger: null,
         cost: [],
         activation: [
           {
             kind: 'modifierFlat',
-            changes: [{ modifier: 'attack', amount: 3 }],
+            changes: [{ modifier: 'defense', amount: 3 }],
           },
         ],
         duration: { kind: 'forOwnCombatTurns', turns: 1 },
@@ -5020,13 +5038,14 @@ it('REQ-194: cria Ataque por turnos de combate próprios na arma e reabre o efei
   await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
   editRule(rulesGroup('Habilidades'))
   const reopened = within(screen.getByRole('dialog'))
+  expect(reopened.getByLabelText(modifierLabel)).toHaveValue('defense')
   expect(reopened.getByLabelText(amountLabel)).toHaveValue(3)
   expect(reopened.getByLabelText(turnsLabel)).toHaveValue(1)
   fireEvent.change(reopened.getByLabelText(turnsLabel), {
     target: { value: '2' },
   })
   expect(
-    reopened.getAllByText('Ataque +3 por 2 turnos de combate próprios.'),
+    reopened.getAllByText('Defesa +3 por 2 turnos de combate próprios.'),
   ).not.toHaveLength(0)
 })
 

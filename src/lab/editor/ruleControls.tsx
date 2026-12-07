@@ -9,7 +9,11 @@ import {
   paymentCostKindSchema,
 } from '../../api/effects'
 import type { Activation, Cost, Effect, Trigger } from '../../api/effects'
-import { attributeSchema } from '../../api/vocabulary'
+import {
+  attributeSchema,
+  modifierSchema,
+  type Modifier,
+} from '../../api/vocabulary'
 import { elementLabels } from '../../ui/labels'
 import { termCatalog } from '../../ui/terms'
 import { RuleField } from './eventRuleControls'
@@ -1022,16 +1026,16 @@ function GuidedDefenseFields({
   )
 }
 
-function guidedAttackText(amount: number, turns: number) {
+function guidedBuffText(modifier: Modifier, amount: number, turns: number) {
   const bonus = Number.isNaN(amount) ? '…' : amount >= 0 ? `+${amount}` : amount
   const span =
     turns === 1
       ? '1 turno de combate próprio'
       : `${Number.isNaN(turns) ? '…' : turns} turnos de combate próprios`
-  return `Ataque ${bonus} por ${span}.`
+  return `${termCatalog[modifier].name} ${bonus} por ${span}.`
 }
 
-function guidedAttack(effect: Effect) {
+function guidedBuff(effect: Effect) {
   const {
     activation: [activation],
     duration,
@@ -1043,34 +1047,44 @@ function guidedAttack(effect: Effect) {
     effect.mark !== 'buff' ||
     effect.activation.length !== 1 ||
     activation?.kind !== 'modifierFlat' ||
-    activation.changes.length !== 1 ||
-    activation.changes[0].modifier !== 'attack'
+    activation.changes.length !== 1
   )
     return null
 
   return { activation, change: activation.changes[0], duration }
 }
 
-function syncGuidedAttackText(previous: Effect, next: Effect): Effect {
-  const before = guidedAttack(previous)
-  const after = guidedAttack(next)
+function syncGuidedBuffText(previous: Effect, next: Effect): Effect {
+  const before = guidedBuff(previous)
+  const after = guidedBuff(next)
   // O texto anterior identifica a autoria guiada após reabrir a carta.
   if (
     before &&
     after &&
     previous.text ===
-      guidedAttackText(before.change.amount, before.duration.turns)
+      guidedBuffText(
+        before.change.modifier,
+        before.change.amount,
+        before.duration.turns,
+      )
   ) {
     return {
       ...next,
-      text: guidedAttackText(after.change.amount, after.duration.turns),
+      text: guidedBuffText(
+        after.change.modifier,
+        after.change.amount,
+        after.duration.turns,
+      ),
     }
   }
   return next
 }
 
-/** Evidência no devlog 172 do backend: arma, direcionada, própria, em combate. */
-function GuidedAttackFields({
+/**
+ * Evidência nos devlogs 172 e 173 do backend: arma, direcionada, própria, em
+ * combate, com qualquer um dos 7 modificadores.
+ */
+function GuidedBuffFields({
   effects,
   path,
   errors,
@@ -1087,12 +1101,12 @@ function GuidedAttackFields({
   const update = (index: number, next: Effect) =>
     onChange(
       effects.map((entry, i) =>
-        i === index ? syncGuidedAttackText(entry, next) : entry,
+        i === index ? syncGuidedBuffText(entry, next) : entry,
       ),
     )
   return (
     <fieldset aria-describedby={helpId}>
-      <legend>Ataque por turnos de combate próprios</legend>
+      <legend>Modificador por turnos de combate próprios</legend>
       <p id={helpId}>
         O bônus começa no uso, conta o turno de combate em que a habilidade foi
         usada e termina ao fim do último turno próprio indicado ou junto com o
@@ -1104,7 +1118,7 @@ function GuidedAttackFields({
           onChange([
             ...effects,
             {
-              text: guidedAttackText(initialAmount, initialTurns),
+              text: guidedBuffText('attack', initialAmount, initialTurns),
               trigger: null,
               cost: [],
               activation: [
@@ -1119,19 +1133,47 @@ function GuidedAttackFields({
           ])
         }
       >
-        Adicionar Ataque por turnos de combate próprios
+        Adicionar modificador por turnos de combate próprios
       </button>
       {effects.map((effect, index) => {
-        const attack = guidedAttack(effect)
-        if (!attack) return null
+        const buff = guidedBuff(effect)
+        if (!buff) return null
 
-        const { activation, change, duration } = attack
+        const { activation, change, duration } = buff
         const amountPath = `${path}.${index}.activation.0.changes.0.amount`
         const turnsPath = `${path}.${index}.duration.turns`
         return (
           <div key={index}>
             <label>
-              Bônus de Ataque do efeito {index + 1}
+              Modificador do efeito {index + 1}
+              <select
+                value={change.modifier}
+                onChange={(event) =>
+                  update(index, {
+                    ...effect,
+                    activation: [
+                      {
+                        ...activation,
+                        changes: [
+                          {
+                            ...change,
+                            modifier: modifierSchema.parse(event.target.value),
+                          },
+                        ],
+                      },
+                    ],
+                  })
+                }
+              >
+                {modifierSchema.options.map((modifier) => (
+                  <option key={modifier} value={modifier}>
+                    {termCatalog[modifier].name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Bônus do efeito {index + 1}
               <input
                 type="number"
                 aria-describedby={errors.describedBy(amountPath)}
@@ -1435,7 +1477,7 @@ export function AbilityControls({
             value.form === 'targeted' &&
             value.target === 'self' &&
             value.timing === 'combat' && (
-              <GuidedAttackFields
+              <GuidedBuffFields
                 effects={value.effects}
                 path={`${path}.effects`}
                 errors={errors}
