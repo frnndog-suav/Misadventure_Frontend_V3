@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.81 · **Data:** 2026-12-07
+> **Versão da spec:** 1.83 · **Data:** 2026-12-07
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1431,6 +1431,122 @@ Critérios aprovados pelo autor em 2026-12-04. Conforme cada etapa é entregue, 
 - **Dado** um efeito com essa restrição cuja duração é “Enquanto estiver nesta zona”, **então** a restrição vale durante a permanência e deixa de se aplicar ao sair. Depois de acordado o contrato, o editor oferece seleção de múltiplos custos ou atributos e explica a duração. Na partida, a interface apresenta a elegibilidade e as recusas conforme a API.
 - A forma dos dados, a classificação dos custos, a elegibilidade por contexto e os retornos da API serão definidos no acordo com o backend antes da implementação.
 
+### Revisão do autor de 2026-12-07 (FIXES)
+
+Pedido do autor em 2026-12-07, com protótipos que valem só pelo arranjo dos elementos (tamanho, cor, espaçamento e estilo seguem o guia visual). Vale o padrão da revisão visual (1280×720 e 2560×1440 sem rolagem horizontal, teclado com foco visível, movimento reduzido). O frontend continua sem regra: valores, ações disponíveis, fases e validações vêm do backend. Decisões D-84 a D-90. Os REQ marcados "(depende de contrato)" usam a FEAT-39 ou a FEAT-40 do CONTRATO v1.76 e ficam no MSW até o backend confirmar.
+
+#### REQ-196 — Frame de carta PSX em todo lugar
+
+- **Dado** qualquer carta exibida (mão, mesa do Editor, visualizador, detalhe, ampliação, mercado, recompensas, combate, evento), **então** ela usa o frame único da D-84: proporção 848:1264, arte pixelada, moldura ornada com cantoneiras e gemas por raridade, cabeçalho só com título e "PICO {n}" quando o Pico exigido é maior que 0, sub-linha com tipo e etiquetas à esquerda e raridade em losangos à direita (COMUM ◆ a LENDÁRIA ◆◆◆◆◆), sem rodapé e sem outras badges.
+- **Dado** o cursor sobre o título ou a sub-linha, **quando** o texto não cabe, **então** ele desliza em carrossel para a direita e para ao sair; com movimento reduzido, não desliza e o texto completo fica no nome acessível.
+- **Dado** que a carta tem linha de modificadores, efeito ou flavor text, **então** a janela de vidro fosco do terço inferior aparece com rolagem vertical própria; sem nenhum deles, não aparece e a arte ocupa a área inteira. Os campos de cada tipo seguem a tabela da D-84.
+- **Dado** uma carta de zona, **então** as setas de conexão aparecem nas bordas. Cartas épicas e lendárias têm partículas animadas, que param com movimento reduzido.
+
+#### REQ-197 — Carta de atributo no Editor
+
+- **Dado** uma carta de atributo selecionada na mesa do Editor, **quando** o autor clica com o botão direito na arte do visualizador, **então** a sobreposição mostra só a arte, sem moldura, como já acontece com as zonas (REQ-187).
+- **Dado** o menu de ações rápidas de uma carta na mesa (REQ-173), **então** ele tem também "Visualizar arte", que mostra só a arte sobre a região da mesa; Esc ou clique fora fecha e devolve o foco.
+- **Dada** uma carta de atributo em hover ou selecionada, **então** o título do visualizador é o nome da carta, e o tipo ("Atributo básico", "Atributo sinérgico", "Atributo aprimorado") aparece abaixo da arte.
+
+#### REQ-198 — Mão sem corte
+
+- **Dada** a mão do jogador, **quando** o cursor passa sobre uma carta, **então** a carta ampliada aparece inteira, sem corte pelas bordas da tela nem pelos contêineres, e as vizinhas continuam visíveis.
+
+#### REQ-199 — Etiquetas como lista editável
+
+- **Dada** a seção "Etiquetas" de um formulário de carta sem etiquetas, **então** ela mostra só o título, a ajuda "?" (o que são etiquetas, para que servem, como adicionar, editar, reordenar e apagar) e o botão "+" com nome acessível "Adicionar etiqueta".
+- **Quando** o autor aperta "+", **então** abre um campo com confirmar e descartar. Confirmar com o campo vazio (ou só espaços) mostra "Informe o nome da etiqueta." e não adiciona. Um nome igual a outro da lista, comparando com maiúsculas e minúsculas, mostra "Já existe uma etiqueta com este nome." e não adiciona. Enter confirma, Esc descarta.
+- **Dada** uma etiqueta na lista, **quando** o cursor passa ou ela recebe foco, **então** aparecem "Editar etiqueta {nome}" (reabre o campo com as mesmas validações) e "Apagar etiqueta {nome}". A lista tem rolagem vertical e reordenação por arrasto e pelo teclado (D-86); a ordem salva é a da lista. Entradas, saídas e reordenação são animadas (D-85).
+
+#### REQ-200 — Modificadores do equipamento como lista explicada
+
+- **Dada** a seção de modificadores de um equipamento, **então** ela segue o padrão do REQ-199: título com ajuda "?" explicando o que é um modificador, o que o valor significa (quanto soma àquele modificador do personagem enquanto o equipamento está em uso), qual é o modificador principal e onde isso aparece no jogo (README 7), com exemplos.
+- **Quando** o autor adiciona um modificador, **então** escolhe o modificador numa lista com o ícone (REQ-215) e informa o valor, com ajuda própria; modificador repetido não é oferecido de novo. Cada linha mostra ícone, nome, valor e a marca de principal, com editar, apagar e a alça de arrasto (ícone de cruz com setas) para reordenar na vertical, também pelo teclado.
+
+#### REQ-201 — Steppers do Editor
+
+- **Dado** qualquer fluxo em etapas do Editor (habilidade, efeito, regra executável e equivalentes), **então** ele usa o modal padrão da D-87: largo no desktop, indicador de etapas no topo, conteúdo em seções com título, rodapé fixo com Voltar, Avançar ou Concluir.
+- **Dada** a etapa de descrição, **então** o texto é uma área de várias linhas com altura fixa generosa e rolagem estilizada, sem alça de redimensionar.
+- **Dado** qualquer campo do stepper, **então** o rótulo tem ajuda "?" curta que diz o que é o valor, como funciona e onde impacta, com exemplo. Opções que mudam o fluxo (como "Habilidade executável") têm a ajuda dizendo o que muda ao marcar e ao não marcar.
+
+#### REQ-202 — Modal de efeito organizado
+
+- **Dado** o modal de adicionar efeito, **então** os campos ficam em seções lado a lado no desktop (configuração à esquerda, explicação e resumo à direita), sem caixas empilhadas.
+- **Quando** o autor escolhe uma opção em qualquer seletor (Tipo de gatilho, Tipo de custo, Tipo de ativação, Duração e os demais), **então** abaixo dele aparece um texto que explica a opção escolhida e dá o contexto para preencher os campos que ela abre.
+- **Dados** os efeitos e habilidades já adicionados, **então** aparecem como lista legível com resumo, editar, apagar e reordenar.
+
+#### REQ-203 — Ajuda da importação de JSON
+
+- **Dados** os botões de importar habilidades e efeitos de um arquivo JSON, **então** eles continuam, e ao lado há "Como importar" que abre um modal explicando o formato esperado, um exemplo curto, o que acontece com os itens já existentes e como os erros aparecem (REQ-191).
+
+#### REQ-204 — Encantamento e efeitos do equipamento explicados
+
+- **Dadas** as seções de encantamento e de efeitos do equipamento, **então** cada campo tem ajuda "?" com o que é, como preencher, exemplo e impacto no jogo, e a seção começa com uma frase do que ela configura.
+- **Dados** "Ajuste de preço" e "Coletada com", **então** a ajuda diz o que o valor é, onde ele aparece no jogo (README 24 e 12.6) e dá exemplo.
+
+#### REQ-205 — Padrões replicados nos formulários
+
+- **Dados** os formulários de item, evento aleatório, missão de zona, evento de combate, zona, atributo, montaria, dimensão e classe, **então** listas de texto usam o padrão do REQ-199, listas de valores o do REQ-200, fluxos em etapas o do REQ-201 e seletores a explicação da opção do REQ-202, adaptados ao papel de cada campo.
+- **Dado** o formulário de evento aleatório, **então** as regras executáveis ficam numa seção própria do formulário, com o mesmo arranjo das demais, em vez de um botão que troca o conteúdo da tela; os demais campos continuam visíveis. O formato gravado não muda (REQ-190).
+
+#### REQ-206 — Cabeçalho e controles da partida
+
+- **Dada** a tela da partida, **então** o centro do cabeçalho mostra os pontos de ação restantes num painel de números digitais e, ao lado, um painel menor com a rodada. "Vez de {nome}" sai, porque a roda da vez já mostra. Os membros saem do card e viram um acordeão compacto no cabeçalho (nome, host, ajudante de IA, de quem é a vez).
+- **Então** os modificadores ficam numa coluna centralizada na vertical à esquerda, separados de ouro, vida, vigor e Pico; Inventário e Pasta TCG ficam à direita, à mesma distância da borda que os modificadores; "Encerrar a vez" vira botão flutuante no canto inferior direito, visível sempre que a ação está disponível.
+
+#### REQ-207 — Equipamentos em uso
+
+- **Dado** o espaço onde ficava o card de membros, **então** aparece o visualizador de equipamentos: silhueta com os espaços de equipamento do README (cabeça, peitoral, armas, calça, botas, acessório e os demais do `EquipmentSlot`), cada um com a arte do equipamento ou vazio.
+- **Quando** o cursor passa ou um espaço recebe foco, **então** abre um popover com nome, modificadores, habilidades e efeitos resumidos. **Quando** o jogador clica com o botão direito (ou Shift+F10), **então** a carta aparece ampliada na tela inteira com o frame do REQ-196; Esc fecha.
+
+#### REQ-208 — Mapa como tabuleiro
+
+- **Dada** a área do mapa na partida, **então** cada zona aparece como peça de tabuleiro (D-88): quadrada, com leve elevação, aparência acolchoada e textura de madeira, com a arte da carta de zona girada para a orientação de leitura do jogador; o componente da carta não gira. A distância entre zonas e a inclinação da mesa aumentam.
+- **Dados** os jogadores numa zona, **então** cada um aparece como ficha redonda em relevo (moeda acolchoada) com o avatar escolhido; sem avatar, a ficha mostra a inicial. Ajudantes de IA também têm ficha.
+
+#### REQ-209 — Fundo do mapa e configurações (depende de contrato)
+
+- **Dada** a área do mapa, **então** o fundo é uma imagem desfocada e as peças flutuam à frente com efeito de paralaxe suave ao mover o cursor ou a mesa (sem paralaxe com movimento reduzido). A imagem vem pronta do backend (`mapBackgroundUrl`); sem ela, usa a imagem padrão do frontend.
+- **Dada** a rota `/configuracoes`, acessível pelo Menu da partida e pela tela inicial, **então** o jogador escolhe o fundo do mapa entre a capa da coleção mais recente (padrão), as imagens que enviou e envia uma nova (PNG, JPEG ou WebP, até 2 MB, mensagens do backend). A escolha vai ao backend e vale ao voltar à partida.
+
+#### REQ-210 — Evento em sobreposição
+
+- **Dado** um evento na partida, **então** a região de eventos sai da tela do mapa e o evento abre numa sobreposição com: carta do evento no centro (oculta até ser revelada, com estampa reflexiva que convida a clicar), equipamentos em uso à esquerda com os modificadores, inventário à direita, mão embaixo e, no canto inferior esquerdo, a linha do tempo das fases do evento (README 15) com aparência de painel metálico de nave, com a luz da fase atual acesa.
+- **Então** a fase acesa, a revelação e o desfecho vêm do estado do backend; a sobreposição fecha quando o evento termina. Nada do jogo fica bloqueado por animação.
+
+#### REQ-211 — Laboratório volta ao início
+
+- **Dado** o laboratório, **então** o cabeçalho tem "Voltar ao início", que leva à tela inicial; com alterações não salvas, pede confirmação como os demais retornos.
+
+#### REQ-212 — Novo jogo em etapas: identidade (depende de contrato)
+
+- **Dado** "Novo jogo", **então** o fluxo tem três etapas (Identidade, Classe, Build) sobre o fundo da D-89 (mais desfocado e escuro em direção ao centro) e um indicador fixo no centro inferior. Clicar numa etapa vai até ela; Voltar e Próximo também; não se avança com erro na etapa atual.
+- **Dada** a etapa Identidade, **então** o jogador informa o nome do grupo (1–40) e o nome do personagem (1–24) e clica no círculo do avatar, que abre um modal com a galeria (avatares do autor e os que este jogador enviou) e "Enviar imagem". Avatares podem se repetir entre jogadores.
+
+#### REQ-213 — Novo jogo: classe (depende de contrato)
+
+- **Dada** a etapa Classe, **então** a coluna esquerda tem rolagem vertical sem barra visível e mostra, para a classe selecionada: arte, nome com os ícones pequenos dos atributos de maior afinidade (essencial e alta) ao lado, descrição da mecânica, flavor text, os ícones de afinidade e os cartões das especializações (nome, mecânica, flavor text, ícones dos atributos). A direita lista as classes. Os textos e afinidades vêm do backend.
+- **Dado** qualquer ícone de atributo no fluxo de Novo jogo, **quando** o cursor passa ou recebe foco, **então** aparece o nome do atributo.
+
+#### REQ-214 — Novo jogo: build (depende de contrato)
+
+- **Dada** a etapa Build, **então** os ícones dos atributos ficam em círculo em volta de um contador central "Cartas no deck: N" com o mínimo vindo do backend, e embaixo um card de vidro fosco com os modificadores base da classe (REQ-215).
+- **Quando** o jogador clica com o botão esquerdo num ícone, **então** soma uma cópia da carta básica padrão daquele atributo; com o direito, tira uma (nunca abaixo de 0). O tooltip do ícone mostra o nome, a afinidade da classe com o atributo e como somar e tirar. Se a build cumpre o mínimo e a trava vem pronta do backend (D-90).
+- **Dada** a lista de builds salvas à esquerda (vidro fosco), **então** o jogador salva a build atual com um nome único neste navegador ("Já existe uma build com este nome."), seleciona uma para carregar, e com uma selecionada pode duplicar, atualizar com a build atual e apagar (com modal de confirmação). Builds ficam só neste navegador.
+- **Quando** o jogador conclui, **então** o grupo é criado com a build; erros de build vêm do backend e levam à etapa Build com a mensagem.
+
+#### REQ-215 — Ícones dos modificadores
+
+- **Dado** qualquer modificador exibido (HUD, Novo jogo, Editor, evento, popovers), **então** ele usa o ícone próprio sobre a moldura comum (D-89) e, com cursor ou foco, um tooltip com o nome e uma frase do impacto no jogo (README 7).
+
+#### REQ-216 — Requisições sem excesso
+
+- **Dada** qualquer tela, **então** cada dado é pedido uma vez por necessidade real: sem refetch ao focar a janela ou remontar quando o dado não muda sozinho, sem consultas duplicadas por chaves diferentes para o mesmo recurso e com a resposta das intenções atualizando o cache em vez de pedir de novo. A auditoria e as mudanças ficam no devlog.
+
+#### REQ-217 — Imagens leves (parte depende de contrato)
+
+- **Dada** uma tela com muitas imagens, **então** imagens fora da tela carregam sob demanda, decodificam fora da thread principal, têm dimensões reservadas e listas longas não renderizam o que não está visível. Miniaturas usam a URL reduzida do backend (`thumbnailUrl`, FEAT-40) e a ampliação usa a original; sem `thumbnailUrl`, a original.
+
 ## Decisões
 
 - **D-83 — Apresentação e origem das cartas de atributo (FEAT-38):** o frontend usa a classificação acordada com a API para distinguir básicas padrão e exclusivas. Para desenvolver o componente visual, a classificação pode vir de fixtures locais com os dois casos. O formulário reutiliza a configuração de atributos e o vínculo de arte existentes. Dados de posse e validações da build seguem as regras do README §4.3 e a proposta do CONTRATO §3.38.
@@ -1524,6 +1640,13 @@ Critérios aprovados pelo autor em 2026-12-04. Conforme cada etapa é entregue, 
 - **D-80 — Organização do laboratório (2026-12-02):** abas pelo padrão WAI-ARIA, com o estado em `?aba=` (`useSearchParams`, `replace`); os painéis de configuração ficam montados (ocultos com `hidden`) para guardar as edições, num só `<form>`. Grupos da aba "Valores do jogo", nesta ordem: **Partida e personagem** (`minPlayers` a `initialHandSize`); **Atributos padrão** (`defaultAttack` a `defaultReflection`); **Build e deck** (`minDeckSize`, `lockOneEssential`, `lockTwoEssentials`, `maxCopiesPerCard`, `lockSpecializationAdditional`, `lockSpecializationReinforcement`); **Combate** (`maxCombatCycles`, `combatEscapeThreshold`, `combatEscapePeakLoss`, `exhaustionPenaltyPercent`, `projectileAccuracyBonusPercent`, `areaDamagePercent`, `shieldProjectileDamagePercent`, `channelInterruptDamagePercent`, `elementAdvantageBonusPercent`, `elementDisadvantagePenaltyPercent`); **Recuperação, nocaute e fuga** (`recoverHealthPercent`, `recoverVigorPercent`, `recoverHandSize`, `escapeVigorPercent`, `knockoutHealthPercent`, `knockoutPeakLossPercent`, `knockoutVigorCapPercent`, `soloKnockoutGoldLossPercent`, `soloKnockoutWaitRounds`); **Missões e progressão** (`questBoardSize`, `maxOpenQuests`, `trialMinPeak`, `trialRandomEventTarget`, `trialCombatTarget`, `mentorBaseGoldCost`, `mentorRandomEventTarget`, `mentorCombatTarget`, `zoneQuestPeakGain`, `genericQuestPeakGain`, `bossPeakGain`, `dimensionCompletionPeakGain`); **Armazenamento e cofre** (`tcgFolderCapacity`, `inventoryCapacity`, `purseCapacity`, `vaultCapacity`, `vaultDeckSlots`, `vaultGoldCapacity` e as expansões, `vaultExpansionSlots` a `vaultGoldExpansionPricePercent`); **Mercado e boosters** (`singlesShowcaseSlots` a `boosterChanceLegendary`); **Ferreiro** (`repairBaseGold` a `artificerD20Bonus`); **Montarias** (`mountPriceCommon` a `mountFolderCapacity`); **Mapa** (`mapMaxAttempts`). Os 4 `ai*` ficam na aba "IA". Grupos e textos de ajuda ficam numa tabela em `src/lab/` tipada por chave (`Record<NumericKey, …>`), então chave nova sem grupo ou sem texto não compila. Os textos são do frontend (pt-BR, README II.4), redigidos pelo agente a partir da seção do README que rege cada valor (citada em comentário, sem copiar a regra) e **revisados pelo autor antes da tarefa fechar**; não calculam nada. Busca sem lib (`normalize("NFD")`). Barra fixa por `position: sticky` no rodapé; o `<form>` fica na barra e os campos dos painéis se ligam a ele pelo atributo `form` ("Métricas da IA", na aba "IA", tem formulário próprio e não pode ficar aninhada). Só os painéis de configuração ficam montados; "Catálogo", "Doação" e "Componentes" montam ao abrir. Vantagens: acha-se o valor por assunto ou nome; nada some ao trocar de aba; o contrato não muda. Desvantagens: os testes que conferem "nesta ordem" a sequência das FEATs mudam para a ordem dos grupos; os textos de ajuda precisam acompanhar mudanças do README.
 - **D-81 — Mesa de coleções no editor (FEAT-36, decisão do autor em 2026-12-02):** a tela de coleções vira mesa + visualizador, e a edição vai para páginas próprias (REQ-164 a REQ-169). Arrasto, pan, zoom e divisor por Pointer Events e `wheel` com Ctrl, **sem lib nova**. Preferências em `localStorage`, validadas como `unknown` ao ler (valor inválido = padrão), sob as chaves `misadventures.editor.layout` (largura do visualizador) e `misadventures.editor.table.{collectionId}` (posições por id de carta, deslocamento, zoom). Isso não é estado do jogo nem regra: é arranjo do autor neste navegador. A posição não vai ao backend porque o autor escolheu "só posição na tela". Em vez da lista de resumos, a mesa precisa da **carta completa** e de filtros novos: o contrato ganha a FEAT-36 (lista de cartas do editor com `EditorCard` e os filtros `rarity`, `hasArt`, `subtype`, `classRestriction`). Antes disso, a mesa usa o MSW. Desvio do pedido: salvar uma carta **fica** na página de edição em vez de voltar à mesa, porque "Publicar" e "Duplicar" (REQ-23) pedem a carta salva e aberta; a volta é pelo link. Vantagens: a mesa mostra a coleção como ela é vista no jogo; a edição ganha a página inteira; a URL guarda aba, coleção e carta. Desvantagens: o arranjo não passa de um navegador para outro; os testes do REQ-19 e do REQ-20 que procuram a lista em botões mudam; uma coleção grande renderiza todas as cartas de uma vez (sem virtualização; se pesar, vira pergunta).
 - **D-82 — Mesa compacta e ações rápidas (decisão do autor em 2026-12-03):** para abrir espaço à mesa, voltar ao laboratório, título e abas ficam num cabeçalho de uma linha, e a barra de ações fica logo abaixo (REQ-170). Ajudas viram popovers por clique (REQ-171), porque o tooltip de uma frase longa era difícil de ler; o texto da importação descreve o REQ-26 sem regra nova. "Organizar" (REQ-172) tem grade, pilhas por tipo e pilhas por raridade (escolha do autor; pilhas por situação ficaram de fora); organizar sobrescreve o arranjo guardado. O botão direito na mesa vira menu de ações rápidas com só "Editar carta" por ora, e a ampliação passa à carta do visualizador (REQ-173); teclado (Shift+F10) nos dois, escolha do autor. A roda sem Ctrl sobre a mesa rola o visualizador só com carta fixada, porque sem carta fixada o visualizador mostra a coleção e não há o que rolar de útil. Tudo sem lib nova e sem contrato novo. Vantagens: mesa maior, ajuda legível, arranjo rápido. Desvantagens: os testes do REQ-165 (ordem da barra, tooltip) e do REQ-168 (ampliar pela mesa) mudam; os rótulos das pilhas são temporários (somem ao mexer), para não guardar mais estado.
+- **D-84 — Frame de carta PSX (2026-12-07):** um componente `CardFrame` em `src/ui/` com CSS próprio, abstraído da especificação técnica do autor (mantida em `docs/referencias/frame-de-carta-psx.md`): camadas, proporção, raridade, carrossel, vidro fosco e setas de zona como lá; partículas num `<canvas>` só para épica e lendária. A tabela de campos por tipo da especificação vira um adaptador `cardFace(card)` tipado por `Card['type']` com `switch` exaustivo; textos montados só com o que o backend manda (sem calcular). Substitui as faces atuais aos poucos, começando pelo Editor e pela mão. Vantagens: uma carta igual em todo lugar. Desvantagens: muitos testes de face mudam; partículas custam desempenho (desligadas com movimento reduzido e fora da tela).
+- **D-85 — Animação com React Spring (escolha do autor, 2026-12-07):** `@react-spring/web` é a lib de animação e transição. Entradas, saídas, listas, sobreposições, painéis, paralaxe e a linha do tempo do evento usam ela; CSS puro só para efeitos contínuos simples (carrossel, brilho). Toda animação respeita `prefers-reduced-motion` (`useReducedMotion` da lib) e nunca bloqueia a entrada (README II.5).
+- **D-86 — Arrastar e soltar com dnd-kit (autor, 2026-12-07):** `@dnd-kit/core`, `@dnd-kit/sortable` e `@dnd-kit/utilities` para listas reordenáveis (etiquetas, modificadores e equivalentes), com sensor de teclado. A mesa do Editor continua com Pointer Events (D-81).
+- **D-87 — Componentes de formulário do Editor (2026-12-07):** `HelpBadge` ("?" com tooltip por foco e hover), `EditableList` (REQ-199/REQ-200), `StepperModal` (REQ-201), `OptionExplanation` (REQ-202) e `GlassPanel` ficam em `src/ui/` e são reutilizados nos formulários (REQ-205) e no Novo jogo. Textos de ajuda são do frontend (pt-BR), redigidos a partir da seção do README citada em comentário, revisados pelo autor.
+- **D-88 — Mapa como tabuleiro (2026-12-07):** a peça de zona é um componente próprio da partida (não o `CardFrame`): o frame de carta continua no detalhe e na ampliação. A arte gira dentro da peça conforme a direção da zona na mesa para ficar na orientação de leitura; a peça e o grid não giram. Fichas de jogador com o avatar; sem avatar, inicial.
+- **D-89 — Imagens da interface (2026-12-07):** imagens da UI ficam em `src/assets/`: `backgrounds/new-game.jpg`, `backgrounds/map-default.jpg`, `modifiers/frame.webp` e `modifiers/{attack,defense,accuracy,evasion,celerity,piercing,reflection}.webp` (nomes pelos identificadores do glossário). O ícone de modificador é a moldura com o ícone centrado por CSS e um véu fosco no centro. Os 12 avatares do autor são conteúdo da galeria (FEAT-35): os originais ficam em `assets-src/avatars/` e entram no jogo pelo Editor de avatares. A pasta `FIXES/` é apagada ao fim da revisão.
+- **D-90 — Personalização do jogador e dados de classe (FEAT-39, 2026-12-07):** builds do Novo jogo ficam em `localStorage` (`misadventures.newGame.builds`, validado como `unknown`). Avatares e fundos enviados pelo jogador ficam no backend; o dono só passa a ser conferido com a FEAT-25 (o contrato já reserva `ownerId`). Uma "unidade" de atributo na build é uma cópia da básica padrão do atributo. Tamanho mínimo, trava e erros da build vêm de `POST /catalog/classes/:playerClass/build-check`; o frontend só soma as cópias para o contador. Afinidade em quatro níveis (`essential`, `high`, `medium`, `low`), textos do nível no frontend.
 
 ## 4. Tarefas
 
@@ -1904,6 +2027,29 @@ Ordem de execução após aprovação dos critérios. A primeira etapa entrega o
 
 **Dependência de API.** As etapas partem do contrato vigente. Se a conferência revelar uma referência que as consultas atuais não conseguem oferecer, uma validação divergente ou outro suporte de API em falta, documentar o cenário e aplicar o protocolo do ROADMAP §2 à parte afetada.
 
+### Revisão do autor de 2026-12-07 (FIXES)
+
+Uma tarefa por vez, nesta ordem. As tarefas sem backend seguem com MSW; as que dependem da FEAT-39 ou FEAT-40 esperam o contrato `acordado` para fechar contra a API real.
+
+- [ ] **T-195 — Fundação** (D-85, D-86, D-87, D-89). Instalar `@react-spring/web` e `@dnd-kit/*`; mover as imagens para `src/assets/` e `assets-src/avatars/`; criar `HelpBadge`, `EditableList`, `StepperModal`, `OptionExplanation`, `GlassPanel` e o ícone de modificador (REQ-215) com testes.
+- [ ] **T-196 — Frame de carta** (REQ-196, D-84). `CardFrame` e adaptador por tipo; aplicar no Editor e na mão.
+- [ ] **T-197 — Carta de atributo no Editor e mão** (REQ-197, REQ-198).
+- [ ] **T-198 — Etiquetas e modificadores** (REQ-199, REQ-200).
+- [ ] **T-199 — Steppers do Editor** (REQ-201).
+- [ ] **T-200 — Modal de efeito e importação** (REQ-202, REQ-203).
+- [ ] **T-201 — Encantamento e efeitos do equipamento** (REQ-204).
+- [ ] **T-202 — Replicação nos formulários e evento aleatório** (REQ-205).
+- [ ] **T-203 — Auditoria das requisições** (REQ-216) e "Voltar ao início" no laboratório (REQ-211).
+- [ ] **T-204 — Cabeçalho e controles da partida** (REQ-206, REQ-215).
+- [ ] **T-205 — Equipamentos em uso** (REQ-207).
+- [ ] **T-206 — Mapa como tabuleiro** (REQ-208, D-88).
+- [ ] **T-207 — Evento em sobreposição** (REQ-210).
+- [ ] **T-208 — Imagens leves no frontend** (REQ-217, parte sem contrato).
+- [ ] **T-209 — Novo jogo em etapas** (REQ-212 a REQ-214, D-90). Com MSW até a FEAT-39.
+- [ ] **T-210 — Configurações e fundo do mapa** (REQ-209). Com MSW até a FEAT-39.
+- [ ] **T-211 — Editor: textos de classe, afinidades, especializações e capa de coleção** (FEAT-39).
+- [ ] **T-212 — Validação da FEAT-39 e da FEAT-40 contra a API real** (REQ-209, REQ-212 a REQ-214, REQ-217). Fecha a revisão e apaga `FIXES/`.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -2089,4 +2235,5 @@ Ordem de execução após aprovação dos critérios. A primeira etapa entrega o
 | 1.80 | 2026-12-07 | T-185 concluída: auditoria do REQ-188 contra o código de 2026-12-04 (devlog 233) e o CONTRATO (FEAT-15, FEAT-16, FEAT-18); acrescentados testes das ações obrigatórias de Urbana e Habitada, da reordenação do deck de missões e da ajuda de ordem. Sem código de produção. Devlog 278. |
 | 1.81 | 2026-12-07 | T-186 concluída: auditoria do REQ-189 contra o código de 2026-12-04 (devlog 234). Teste novo dos seletores condicionais do efeito revelou seletor de valor (fixo, fórmula, sem valor) sem ajuda; corrigido. Devlog 279. |
 | 1.82 | 2026-12-07 | T-187 concluída: auditoria do REQ-190 contra o código de 2026-12-04 (devlog 235). Teste novo dos seletores das regras executáveis revelou estatística, duração e tipo sem ajuda; corrigido. Devlog 280. |
+| 1.83 | 2026-12-07 | Revisão do autor de 2026-12-07 (pasta FIXES): REQ-196 a REQ-217, D-84 a D-90, T-195 a T-212. Libs aprovadas: `@react-spring/web` e `@dnd-kit/*`. FEAT-39 e FEAT-40 propostas no CONTRATO v1.76. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |

@@ -88,7 +88,7 @@ Agentes (`.claude/agents/`):
 
 ## Stack (autorizada)
 
-TypeScript 6 (spec D-11), Vite 8, React 19 (com React Compiler), TanStack Query, React Router DOM, Vitest (+ jsdom e Testing Library, D-12), Playwright, MSW, Prettier, ESLint. Tauri: **adiado** (spec D-72, README B.22); não instalar. Ainda não instaladas: TanStack Query, React Router DOM e MSW (T-03), Tauri (veja a spec 3.2). Qualquer outra lib: pergunte.
+TypeScript 6 (spec D-11), Vite 8, React 19 (com React Compiler), TanStack Query, React Router DOM, Vitest (+ jsdom e Testing Library, D-12), Playwright, MSW, Prettier, ESLint, `@react-spring/web` (animações e transições, D-85) e `@dnd-kit/*` (arrastar e soltar em listas, D-86). Tauri: **adiado** (spec D-72, README B.22); não instalar. Ainda não instaladas: TanStack Query, React Router DOM e MSW (T-03), Tauri (veja a spec 3.2). Qualquer outra lib: pergunte.
 
 ## Convenções
 

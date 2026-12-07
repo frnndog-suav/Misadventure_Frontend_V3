@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.75 · **Data:** 2026-12-07
+> **Versão do contrato:** 1.76 · **Data:** 2026-12-07
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -4809,6 +4809,128 @@ Regras (equipamento, encantamento, montaria e inimigo):
 
 Para o editor: oferecer na Contínua só «Por N turnos seus» e «Por N ciclos de combate», com o número (inteiro ≥ 1); nas outras formas, gravar `duration: null`. Antes de implementar, o backend inventaria cartas, rascunhos e saves com outras durações e avisa se houver migração.
 
+### FEAT-39 — Novo jogo em etapas e personalização do jogador — `proposto (FE)`
+
+Origem: revisão do autor de 2026-12-07 (spec FE REQ-209, REQ-212 a REQ-214, D-90; T-209 a T-212). README 4.3, 4.4, 8, 27 e 28.1. Decisões do autor em 2026-12-07: dados de apresentação das classes vêm do backend e são editados no Editor; afinidade em 4 níveis; a build do Novo jogo vai no `POST /parties`; avatares e fundos do mapa enviados pelo jogador ficam no backend e só o dono os usa, conferido a partir da FEAT-25 (até lá, há um único jogador local); a capa da coleção mais recente é o fundo padrão do mapa.
+
+**Altera:** FEAT-04/06 (`ClassDefinition`, `ClassInput`, `Collection`), FEAT-15 (`SpecializationDefinition`), FEAT-34/35 (`AvatarOption`, `CreatePartyRequest`, `PartyInvalidDetails`). Conteúdo e saves de antes desta versão são lidos com os campos novos em `null`, `{}` ou `[]`.
+
+#### Endpoints
+
+| Método | Rota | Pedido | Resposta | Erros |
+|---|---|---|---|---|
+| GET | `/catalog/classes` | — | `200` `ClassDefinition[]` (com os campos novos) | — |
+| POST | `/catalog/classes/:playerClass/build-check` | `{ build: BuildEntry[] }` | `200` `BuildCheck` | `400` `BUILD_INVALID` (forma), `404` `CLASS_NOT_FOUND` |
+| POST | `/parties` | `CreatePartyRequest` (com `build?`) | `201` `Party` | `400` `PARTY_INVALID` (motivos novos de `build`) |
+| GET | `/catalog/avatars` | — | `200` `AvatarOption[]` (galeria e depois os enviados pelo jogador) | — |
+| POST | `/player/avatars` | `multipart/form-data` com `file` | `201` `AvatarOption` (`origin: 'uploaded'`) | `400` `ASSET_INVALID`, `413` `ASSET_TOO_LARGE` |
+| GET | `/player/map-backgrounds` | — | `200` `MapBackgroundOption[]` | — |
+| POST | `/player/map-backgrounds` | `multipart/form-data` com `file` | `201` `MapBackgroundOption` | `400` `ASSET_INVALID`, `413` `ASSET_TOO_LARGE` |
+| GET | `/player/preferences` | — | `200` `PlayerPreferences` | — |
+| PUT | `/player/preferences` | `{ mapBackgroundId: string \| null }` | `200` `PlayerPreferences` | `400` `PREFERENCES_INVALID` (`unknownMapBackground`, `notString`) |
+
+#### Tipos
+
+```ts
+type AttributeAffinity = 'essential' | 'high' | 'medium' | 'low'
+
+interface ClassDefinition {
+  // … campos atuais
+  /** pt-BR. Como a classe joga (mecânica), 0–600 caracteres. `null` em conteúdo antigo. */
+  description: string | null
+  flavorText: string | null
+  /** Todos os 10 atributos (README 4.1). Os de `essentialAttributes` são sempre `essential`, e só eles. Conteúdo antigo: essenciais `essential`, demais `low`. */
+  attributeAffinity: Record<Attribute, AttributeAffinity>
+  /** Arte da classe (FEAT-35). */
+  artAssetId: string | null
+  imageUrl: string | null
+}
+
+interface SpecializationDefinition {
+  // … campos atuais (inclui additionalAttributes)
+  description: string | null
+  flavorText: string | null
+}
+
+interface Collection {
+  // … campos atuais
+  /** FEAT-35. Capa da coleção. */
+  coverAssetId: string | null
+  coverImageUrl: string | null
+}
+
+interface BuildEntry { cardId: string; copies: number }
+
+/** Resposta pronta: o frontend não confere a trava nem o mínimo. */
+interface BuildCheck {
+  buildSize: number
+  minDeckSize: number
+  deckLockMet: boolean
+  /** Mínimo de cópias por atributo exigido pela trava da classe, para exibir. */
+  lockMinimums: Partial<Record<Attribute, number>>
+  /** Vazio quando a build é aceita no POST /parties. Mensagens em pt-BR. */
+  issues: { reason: 'deckTooSmall' | 'deckLockNotMet' | 'notStandardBasic' | 'unknownCard'; message: string; cardId?: string }[]
+  /** Básica padrão de cada atributo para a classe, para os botões do Novo jogo. */
+  standardBasics: Record<Attribute, string>
+}
+
+interface CreatePartyRequest {
+  // … campos atuais
+  /** FEAT-39. Opcional; ausente = `starterDeck` da classe. Só básicas padrão (FEAT-38). */
+  build?: BuildEntry[]
+}
+
+interface AvatarOption {
+  // … campos atuais (id, name, assetId, imageUrl)
+  origin: 'gallery' | 'uploaded'
+  /** Reservado para a FEAT-25; `null` até lá. */
+  ownerId: string | null
+}
+
+interface MapBackgroundOption {
+  id: string
+  origin: 'collectionCover' | 'uploaded'
+  /** pt-BR: nome da coleção ou "Imagem enviada". */
+  name: string
+  imageUrl: string
+  ownerId: string | null
+}
+
+interface PlayerPreferences {
+  /** `null` = padrão. */
+  mapBackgroundId: string | null
+  /** Pronta para exibir: a escolhida, ou a capa da coleção publicada mais recente com capa, ou `null` (o frontend usa o fundo próprio). */
+  mapBackgroundUrl: string | null
+}
+
+// PartyInvalidDetails: `field` ganha 'build'; `reason` ganha 'deckTooSmall', 'deckLockNotMet', 'notStandardBasic', 'unknownCard'.
+// Ordem de `fields`: name, characterName, playerClass, avatarId, build, members.
+```
+
+Regras do formato (o frontend não calcula):
+- `build-check` e `POST /parties` usam a mesma validação; a ordem das `issues` é `unknownCard`, `notStandardBasic`, `deckTooSmall`, `deckLockNotMet`. Cópias inteiras ≥ 0; entradas com 0 são ignoradas.
+- O Editor (FEAT-31) aceita os campos novos em `ClassInput`, nas especializações e em `CollectionInput` (`coverAssetId`), com as mensagens de validação vigentes; exportação e importação levam os campos.
+- Upload: as mesmas regras de `ASSET_*` da FEAT-35 (PNG, JPEG ou WebP, até 2 MB). Um avatar enviado vale no `POST /parties` como os da galeria. Sem FEAT-25, todos os enviados são do jogador local.
+- `GET /player/map-backgrounds` lista as capas das coleções publicadas (mais recente primeiro) e depois as imagens enviadas.
+
+#### Cenários de validação
+
+- `GET /catalog/classes` com a fixture: `warrior` traz `attributeAffinity.strength: "essential"`, `attributeAffinity.endurance: "essential"`, os outros 8 em `high`, `medium` ou `low`, `description` e `flavorText` strings, e cada especialização com `description` e `flavorText`.
+- `POST /catalog/classes/warrior/build-check` com `{ "build": [{ "cardId": "fixture.strength-basic", "copies": 30 }, { "cardId": "fixture.endurance-basic", "copies": 30 }] }` → `200` com `buildSize: 60`, `deckLockMet: true`, `issues: []`. Com 20 + 20 → `issues` com `deckTooSmall`. Com `fixture.strength-exclusive` → `notStandardBasic`.
+- `POST /parties` com essa build de 60 → `201` e `attributeDeckCount` + mão = 60; com a de 40 → `400` `PARTY_INVALID` com `fields = [{ "field": "build", "reason": "deckTooSmall" }]` e nada criado. Sem `build`, igual a hoje.
+- `POST /player/avatars` com um PNG válido → `201` `{ origin: "uploaded", ownerId: null, imageUrl: string }`; aparece no fim de `GET /catalog/avatars` e é aceito em `POST /parties`. Texto ou 3 MB → erros da FEAT-35.
+- Sem preferência, `GET /player/preferences` → `{ mapBackgroundId: null, mapBackgroundUrl: <capa da coleção mais recente com capa> }`; sem capas, `mapBackgroundUrl: null`. `PUT` com o id de uma imagem enviada → `200` com a URL dela; com `"nope"` → `400` `PREFERENCES_INVALID`.
+
+### FEAT-40 — Miniaturas de imagens — `proposto (FE)`
+
+Origem: spec FE REQ-217 (revisão do autor de 2026-12-07). Muitas artes por tela pesam no navegador; a ampliação precisa da original, as listas não.
+
+**Altera:** FEAT-35 (`Asset`, `Card`, `AvatarOption`, `MapBackgroundOption`, capas).
+
+- Em todo lugar onde há `imageUrl` (ou `coverImageUrl`), o backend manda também `thumbnailUrl` (ou `coverThumbnailUrl`): WebP com no máximo 384 px no lado maior, gerado no upload e servido pelo mesmo servidor de imagens com cache longo (o nome inclui o hash). `null` quando não há imagem.
+- Imagens existentes ganham a miniatura numa migração; enquanto ela não existir, `thumbnailUrl` repete `imageUrl`.
+- Cenário: depois de `POST /lab/content/assets` com um PNG de 848×1264, a resposta traz `thumbnailUrl`; `GET` nela devolve `image/webp` com no máximo 384 px de altura e `Cache-Control` com `immutable`.
+
 ## 4. Códigos de erro
 
 | Código | Quando acontece | FEAT |
@@ -4843,6 +4965,8 @@ Para o editor: oferecer na Contínua só «Por N turnos seus» e «Por N ciclos 
 | `ASSET_NOT_FOUND` | Imagem inexistente (404). | FEAT-35 |
 | `AVATAR_NOT_FOUND` | Avatar inexistente no editor (404). | FEAT-35 |
 | `IMPORT_TOO_LARGE` | Corpo do import acima de 50 MB (413). Nada é gravado. | FEAT-35 |
+| `BUILD_INVALID` | Corpo de `build-check` malformado (400). | FEAT-39 |
+| `PREFERENCES_INVALID` | Preferência com forma ou id inválido (400). | FEAT-39 |
 
 ## 5. Histórico
 
@@ -5023,3 +5147,4 @@ Para o editor: oferecer na Contínua só «Por N turnos seus» e «Por N ciclos 
 | 1.73 | 2026-12-07 | FE | Aditivo FEAT-13 / FEAT-37 de duração da habilidade Contínua `acordado` sem mudanças. O Editor do FE passa a oferecer na Contínua só «Por N turnos seus» e «Por N ciclos de combate» e grava `duration: null` nas outras formas (alinhamento na T-192). |
 | 1.74 | 2026-12-07 | BE | Aditivo FEAT-13 / FEAT-37 de duração da habilidade Contínua `implementado (BE)` (T-163): só `forOwnCombatTurns` e `forCombatCycles` na Contínua; `null` na Contínua e duração fora dela recusadas com «O campo é incompatível com a habilidade.»; as demais, com «Variação de efeito desconhecida.». Sem migração de conteúdo (inventário vazio). |
 | 1.75 | 2026-12-07 | FE | Aditivo FEAT-13 / FEAT-37 de duração da habilidade Contínua `validado`: 11 conferências HTTP contra a API real (health 1.74): `forOwnCombatTurns`/`forCombatCycles` aceitas; `immediate` e `untilEndOfRound` (criar e editar) e Contínua de inimigo recusadas com «Variação de efeito desconhecida.»; `null` na Contínua e duração na Direcionada com «O campo é incompatível com a habilidade.»; lote `cards` em prévia e gravação recusa só a unidade afetada (devlog FE 275). Sem mudança de formato. |
+| 1.76 | 2026-12-07 | FE | FEAT-39 (Novo jogo em etapas, dados de apresentação das classes, capa de coleção, build na criação do grupo, avatares e fundos do mapa enviados pelo jogador, preferências) e FEAT-40 (miniaturas de imagens) `proposto (FE)`. Origem: revisão do autor de 2026-12-07 (spec FE v1.83, REQ-209, REQ-212 a REQ-214, REQ-217). |

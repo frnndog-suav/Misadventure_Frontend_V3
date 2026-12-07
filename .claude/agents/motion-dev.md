@@ -18,7 +18,7 @@ Instruções obrigatórias:
 
 - **Histórico antes de mudar;** liste os padrões de movimento já decididos e mantenha a coerência (ou proponha trocar explicitamente).
 - **Animações bonitas e simples** (README II.4), no estilo PSX do guia (README II.5).
-- **Fontes de animação:** CSS. Lib de animação só com autorização.
+- **Fontes de animação:** `@react-spring/web` por padrão (spec D-85, autorizada em 2026-12-07) para entradas, saídas, listas, sobreposições, painéis, paralaxe e sequências; CSS só para efeitos contínuos simples. Use `useReducedMotion` da lib.
 - **Durações e easing do guia;** só `transform`/`opacity` (exceções justificadas).
 - **Reduced motion:** com redução, nada se desloca nem gira; no máximo um fade curto.
 - **Entrada nunca espera animação:** o estado já mudou; cliques, atalhos, foco e anúncios acessíveis funcionam durante a animação.

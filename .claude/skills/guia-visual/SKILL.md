@@ -58,6 +58,7 @@ description: Guia visual do Misadventures (referência, não fluxo) - direção 
 
 ## 5. Movimento
 
+- **Lib de animação: `@react-spring/web` (spec D-85).** Use-a por padrão para entradas, saídas, listas, sobreposições, painéis, paralaxe e sequências; CSS puro só para efeitos contínuos simples. Prefira movimento rico e encadeado (revisão do autor de 2026-12-07), sempre com `useReducedMotion` e sem bloquear a entrada.
 - Durações (spec D-21): `--duration-micro` 120 ms; `--duration-screen` 250 ms; teto `--duration-max` 500 ms. Easing padrão `--easing-standard` (`cubic-bezier(0.2, 0, 0, 1)`).
 - **Nunca bloquear a entrada:** o estado já mudou quando a animação começa; cliques, atalhos, foco e anúncios acessíveis funcionam durante a animação.
 - Só `transform`/`opacity` (exceções justificadas).
