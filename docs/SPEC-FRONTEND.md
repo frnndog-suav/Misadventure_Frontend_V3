@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.78 · **Data:** 2026-12-07
+> **Versão da spec:** 1.79 · **Data:** 2026-12-07
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1898,7 +1898,7 @@ Ordem de execução após aprovação dos critérios. A primeira etapa entrega o
 - [x] **T-189 — Toasts e modal de problemas** (REQ-191). Cobrir importação de coleção e lote, falha de consulta, dispensa, teclado e recuperação da lista.
 - [x] **T-190 — Formulário, arte e miniaturas** (REQ-192). Cobrir criação, edição, retorno com alterações, larguras de desktop e estreita, ausência de arte e preservação da posição das cartas.
 - [x] **T-191 — Zona e formulários de serviços** (REQ-193). Cobrir setas manuais e aleatórias por tipo, dados existentes, descarte ao desmarcar, reativação vazia, persistência, reordenação e ajudas.
-- [ ] **T-192 — Modal e auditoria dos efeitos** (REQ-194). Inventariar variantes, ampliar o modal e cobrir opções com execução comprovada, ida e volta de dados e navegação por teclado.
+- [x] **T-192 — Modal e auditoria dos efeitos** (REQ-194). Inventariar variantes, ampliar o modal e cobrir opções com execução comprovada, ida e volta de dados e navegação por teclado. Encerrada em 2026-12-07 (devlog 277): as variantes com execução comprovada têm autoria guiada; quatro lacunas sem evidência de execução ficam como pendências do REQ-194.
 - [x] **T-193 — Revisão integrada dos ajustes** (REQ-191 a REQ-194). Fluxos verificados com MSW e API real nas resoluções do devlog 236. Resultados e pendências no devlog 244.
 - [x] **T-194 — Restrições de pagamentos** (REQ-195). Autoria, persistência, elegibilidade e recusas validadas contra a API real do CONTRATO v1.62. Evidências no devlog 239.
 
@@ -2085,4 +2085,5 @@ Ordem de execução após aprovação dos critérios. A primeira etapa entrega o
 | 1.76 | 2026-12-04 | Planejamento dos ajustes do Laboratório e Editor após revisão do autor. REQ-191 a REQ-195, T-189 a T-194 e devlog 237. |
 | 1.77 | 2026-12-06 | T-192: o autor decidiu que `untilAttackMissed` e `untilDamageTaken` terminam com o combate (README B.24). O modal só as oferece depois de o backend validar; sem mudança de contrato. Devlog 265. |
 | 1.78 | 2026-12-07 | T-192: o autor decidiu que renascer em outra zona conta como sair da zona (README B.25), e `untilLeaveZone` termina nesse caso. O modal só oferece `untilLeaveZone` depois de o backend validar; sem mudança de contrato. Devlog 271. |
+| 1.79 | 2026-12-07 | T-192 encerrada por decisão do autor. Pendências do REQ-194, sem evidência de execução e por isso fora do modal: outros modificadores condicionais em passivas, edição geral de durações embutidas fora do modificador temporário, custos manuais e demais famílias de gatilhos. Cada uma vira T-xx só quando o backend trouxer evidência. Devlog 277. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |

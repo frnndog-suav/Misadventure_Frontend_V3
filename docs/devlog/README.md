@@ -313,3 +313,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 274 | T-192 | [«Enquanto esta habilidade contínua estiver ativa» no modificador temporário](274-t-192-enquanto-a-habilidade-continua-estiver-ativa.md) | opção condicional com MSW e teclado; validada na API real (Contínua criada pela API) |
 | 275 | T-192 | [Duração da habilidade Contínua validada na API real](275-t-192-duracao-da-continua-validada.md) | 11 conferências HTTP contra o backend v1.74; contrato v1.75 |
 | 276 | T-192 | [Duração da habilidade Contínua no editor](276-t-192-duracao-da-continua-no-editor.md) | campo com MSW e teclado; API real fora do ar, formato já validado no 275 |
+| 277 | T-192 | [Encerramento da T-192](277-t-192-encerramento.md) | tarefa marcada [x]; quatro lacunas viram pendências do REQ-194 |
