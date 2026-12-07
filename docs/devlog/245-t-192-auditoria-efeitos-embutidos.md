@@ -232,4 +232,4 @@ Até essa evidência chegar, a duração não entra no modal. Esta revisão alte
 
 Respostas do backend: fora do combate, o presenter calcula `effectiveModifiers` com `player.statuses`, e `members[].player.statuses` expõe o status entre combates, sem filtro. **Liberada para o modal:** `untilCombatWon`, no mesmo formato de efeito do devlog 261 e sem campo de quantidade. A próxima etapa é a autoria guiada com MSW e, em seguida, a validação na API real com vitória e com fuga seguida de vitória. Esta revisão alterou somente este registro e o índice. Horas da sessão `null`.
 
-**Implementação em 2026-12-07.** `untilCombatWon` entrou no modal, verificada com MSW (devlog [267](267-t-192-ate-vencer-o-combate-no-modificador.md)). Falta a validação real.
+**Implementação em 2026-12-07.** `untilCombatWon` entrou no modal, verificada com MSW (devlog [267](267-t-192-ate-vencer-o-combate-no-modificador.md)) e validada na API real: a vitória remove o status; depois de uma fuga, ele continua fora do combate e no combate seguinte, e a vitória nesse combate o remove.
