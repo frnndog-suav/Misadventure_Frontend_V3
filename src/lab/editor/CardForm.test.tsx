@@ -5105,6 +5105,9 @@ it('REQ-194: troca a duração do modificador para ciclos de combate e fim do tu
     'Vezes suas (contando esta)',
     'Até o fim da rodada',
     'Rodadas (contando esta)',
+    'Até sair desta zona',
+    'Infinita',
+    'Até o fim da partida',
   ])
   fireEvent.change(dialog.getByLabelText(durationLabel(1)), {
     target: { value: 'forCombatCycles' },
@@ -5269,6 +5272,9 @@ it.each([
   ['untilEndOfTurn', 'Ataque +2 até o fim da sua vez.'],
   ['untilStartOfNextTurn', 'Ataque +2 até o início da sua próxima vez.'],
   ['untilEndOfRound', 'Ataque +2 até o fim da rodada.'],
+  ['untilLeaveZone', 'Ataque +2 até sair desta zona.'],
+  ['infinite', 'Ataque +2 até ser removido.'],
+  ['untilPartyEnd', 'Ataque +2 até o fim da partida.'],
 ] as const)(
   'REQ-194: grava a duração %s sem quantidade e reabre',
   async (kind, text) => {

@@ -1046,6 +1046,9 @@ type GuidedBuffDuration = Extract<
       | 'forOwnTurns'
       | 'untilEndOfRound'
       | 'forRounds'
+      | 'untilLeaveZone'
+      | 'infinite'
+      | 'untilPartyEnd'
   }
 >
 
@@ -1066,6 +1069,9 @@ const guidedBuffDurations = {
   forOwnTurns: 'Vezes suas (contando esta)',
   untilEndOfRound: 'Até o fim da rodada',
   forRounds: 'Rodadas (contando esta)',
+  untilLeaveZone: 'Até sair desta zona',
+  infinite: 'Infinita',
+  untilPartyEnd: 'Até o fim da partida',
 } as const
 
 function guidedBuffCount(duration: GuidedBuffDuration) {
@@ -1090,6 +1096,9 @@ function guidedBuffCount(duration: GuidedBuffDuration) {
     case 'untilEndOfTurn':
     case 'untilStartOfNextTurn':
     case 'untilEndOfRound':
+    case 'untilLeaveZone':
+    case 'infinite':
+    case 'untilPartyEnd':
       return null
     default: {
       const _exhaustive: never = duration
@@ -1124,6 +1133,9 @@ function guidedBuffDuration(
     case 'untilEndOfTurn':
     case 'untilStartOfNextTurn':
     case 'untilEndOfRound':
+    case 'untilLeaveZone':
+    case 'infinite':
+    case 'untilPartyEnd':
       return { kind }
     default: {
       const _exhaustive: never = kind
@@ -1141,51 +1153,57 @@ function guidedBuffText(
   const count = guidedBuffCount(duration)
   const shown = count === null || Number.isNaN(count) ? '…' : count
   const span =
-    duration.kind === 'untilEndOfTurn'
-      ? 'até o fim da sua vez'
-      : duration.kind === 'untilStartOfNextTurn'
-        ? 'até o início da sua próxima vez'
-        : duration.kind === 'untilEndOfRound'
-          ? 'até o fim da rodada'
-          : duration.kind === 'forOwnTurns'
-            ? count === 1
-              ? 'por 1 vez sua, contando esta'
-              : `por ${shown} vezes suas, contando esta`
-            : duration.kind === 'forRounds'
-              ? count === 1
-                ? 'por 1 rodada, contando esta'
-                : `por ${shown} rodadas, contando esta`
-              : duration.kind === 'untilOwnCombatTurnEnd'
-                ? 'até o fim do turno de combate próprio'
-                : duration.kind === 'untilAttackMade'
-                  ? 'até fazer um ataque'
-                  : duration.kind === 'untilAttackMissed'
-                    ? 'até errar um ataque'
-                    : duration.kind === 'untilDamageTaken'
-                      ? 'até receber dano'
-                      : duration.kind === 'untilCombatWon'
-                        ? 'até vencer o combate'
-                        : duration.kind === 'untilNextCombatEnd'
-                          ? 'até o fim do combate'
-                          : duration.kind === 'untilAbilityUsed'
-                            ? duration.element === null
-                              ? 'até usar uma habilidade'
-                              : `até usar uma habilidade de ${elementLabels[duration.element]}`
-                            : duration.kind === 'forAbilitiesUsed'
-                              ? count === 1
-                                ? 'durante a próxima habilidade usada'
-                                : `durante as próximas ${shown} habilidades usadas`
-                              : duration.kind === 'forCombats'
-                                ? count === 1
-                                  ? 'por 1 combate, contando este'
-                                  : `por ${shown} combates, contando este`
-                                : duration.kind === 'forCombatCycles'
-                                  ? count === 1
-                                    ? 'por 1 ciclo de combate'
-                                    : `por ${shown} ciclos de combate`
-                                  : count === 1
-                                    ? 'por 1 turno de combate próprio'
-                                    : `por ${shown} turnos de combate próprios`
+    duration.kind === 'untilLeaveZone'
+      ? 'até sair desta zona'
+      : duration.kind === 'infinite'
+        ? 'até ser removido'
+        : duration.kind === 'untilPartyEnd'
+          ? 'até o fim da partida'
+          : duration.kind === 'untilEndOfTurn'
+            ? 'até o fim da sua vez'
+            : duration.kind === 'untilStartOfNextTurn'
+              ? 'até o início da sua próxima vez'
+              : duration.kind === 'untilEndOfRound'
+                ? 'até o fim da rodada'
+                : duration.kind === 'forOwnTurns'
+                  ? count === 1
+                    ? 'por 1 vez sua, contando esta'
+                    : `por ${shown} vezes suas, contando esta`
+                  : duration.kind === 'forRounds'
+                    ? count === 1
+                      ? 'por 1 rodada, contando esta'
+                      : `por ${shown} rodadas, contando esta`
+                    : duration.kind === 'untilOwnCombatTurnEnd'
+                      ? 'até o fim do turno de combate próprio'
+                      : duration.kind === 'untilAttackMade'
+                        ? 'até fazer um ataque'
+                        : duration.kind === 'untilAttackMissed'
+                          ? 'até errar um ataque'
+                          : duration.kind === 'untilDamageTaken'
+                            ? 'até receber dano'
+                            : duration.kind === 'untilCombatWon'
+                              ? 'até vencer o combate'
+                              : duration.kind === 'untilNextCombatEnd'
+                                ? 'até o fim do combate'
+                                : duration.kind === 'untilAbilityUsed'
+                                  ? duration.element === null
+                                    ? 'até usar uma habilidade'
+                                    : `até usar uma habilidade de ${elementLabels[duration.element]}`
+                                  : duration.kind === 'forAbilitiesUsed'
+                                    ? count === 1
+                                      ? 'durante a próxima habilidade usada'
+                                      : `durante as próximas ${shown} habilidades usadas`
+                                    : duration.kind === 'forCombats'
+                                      ? count === 1
+                                        ? 'por 1 combate, contando este'
+                                        : `por ${shown} combates, contando este`
+                                      : duration.kind === 'forCombatCycles'
+                                        ? count === 1
+                                          ? 'por 1 ciclo de combate'
+                                          : `por ${shown} ciclos de combate`
+                                        : count === 1
+                                          ? 'por 1 turno de combate próprio'
+                                          : `por ${shown} turnos de combate próprios`
   return `${termCatalog[modifier].name} ${bonus} ${span}.`
 }
 
@@ -1239,8 +1257,8 @@ function syncGuidedBuffText(previous: Effect, next: Effect): Effect {
 }
 
 /**
- * Evidência nos devlogs 172 a 181 do backend: arma, direcionada, própria,
- * em combate, com qualquer um dos 7 modificadores e as dezesseis durações.
+ * Evidência nos devlogs 172 a 183 do backend: arma, direcionada, própria,
+ * em combate, com qualquer um dos 7 modificadores e as dezenove durações.
  */
 function GuidedBuffFields({
   effects,
@@ -1284,7 +1302,10 @@ function GuidedBuffFields({
         rodada também continuam depois do combate: saem no fim da sua vez, no
         início da sua próxima vez ou no fim da rodada, e as contagens incluem a
         vez e a rodada do uso. A derrota em combate solo encerra a vez e as
-        remove. Fica marcado como bônus no usuário.
+        remove. Movimentar ou renascer em outra zona encerra «Até sair desta
+        zona»; a conclusão da dimensão encerra «Até o fim da partida»;
+        «Infinita» só sai por um efeito que a remova. Fica marcado como bônus no
+        usuário.
       </p>
       <button
         type="button"
