@@ -494,10 +494,6 @@
   background: color-mix(in srgb, var(--color-bg) 80%, transparent);
 }
 
-.lab-guided-step {
-  margin-block: var(--space-4) var(--space-2);
-}
-
 .lab-guided-dialog textarea {
   inline-size: 100%;
   min-block-size: 6rem;
@@ -1072,20 +1068,4 @@
   .lab-editor .lab-editor-list > li {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.lab-effect-dialog {
-  box-sizing: border-box;
-  inline-size: min(56rem, calc(100vw - 2rem));
-  overflow: auto;
-  overflow-wrap: anywhere;
-}
-
-.lab-effect-dialog :is(fieldset, select, input) {
-  min-inline-size: 0;
-  max-inline-size: 100%;
-}
-
-.lab-effect-dialog .lab-actions {
-  flex-wrap: wrap;
 }

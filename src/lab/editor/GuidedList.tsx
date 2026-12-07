@@ -7,7 +7,13 @@ import {
   type RefObject,
 } from 'react'
 import { z } from 'zod'
+import { StepperModal, StepSection } from '../../ui/StepperModal'
 import type { Errors } from './formHelpers'
+
+const guidedSteps = [
+  { id: 'description', label: 'Descrição' },
+  { id: 'configuration', label: 'Configuração' },
+]
 
 function firstFieldIssue(issues: z.ZodIssue[]): z.ZodIssue {
   const first = issues[0]
@@ -26,16 +32,12 @@ function Modal({
   children,
   returnFocus,
   actions,
-  wide,
-  step,
 }: {
   title: string
   onCancel: () => void
   children: ReactNode
   returnFocus?: RefObject<HTMLElement | null>
   actions: ReactNode
-  wide?: boolean
-  step?: number
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
@@ -49,16 +51,10 @@ function Modal({
       if (focused instanceof HTMLElement) focused.focus()
     }
   }, [returnFocus])
-  useEffect(() => {
-    if (wide)
-      ref.current?.querySelector<HTMLElement>('textarea, select')?.focus()
-  }, [step, wide])
   return (
     <dialog
       ref={ref}
-      className={
-        wide ? 'lab-guided-dialog lab-effect-dialog' : 'lab-guided-dialog'
-      }
+      className="lab-guided-dialog"
       aria-labelledby={id}
       onCancel={(event) => {
         event.preventDefault()
@@ -97,7 +93,6 @@ export function GuidedList<Item, Data>({
   fromData,
   examples,
   disabled = false,
-  wide = false,
   help,
 }: {
   label: string
@@ -119,7 +114,6 @@ export function GuidedList<Item, Data>({
   fromData: (data: Data) => Item
   examples: Data[]
   disabled?: boolean
-  wide?: boolean
   help?: string
 }) {
   const [draft, setDraft] = useState<{
@@ -275,61 +269,36 @@ export function GuidedList<Item, Data>({
       {reading && <p role="status">Lendo arquivo…</p>}
       {issue && <p role="alert">{issue}</p>}
       {!disabled && draft && (
-        <Modal
+        <StepperModal
+          open
           title={`${draft.index < items.length ? 'Editar' : 'Adicionar'} ${singular}`}
-          wide={wide}
-          step={draft.step}
-          onCancel={() => setDraft(null)}
-          actions={
-            draft.step === 1 ? (
-              <button
-                type="button"
-                disabled={!ready(draft.item, 1)}
-                onClick={() => setDraft({ ...draft, step: 2 })}
-              >
-                Avançar
-              </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setDraft({ ...draft, step: 1 })}
-                >
-                  Voltar
-                </button>
-                <button
-                  type="button"
-                  disabled={!ready(draft.item, 2)}
-                  onClick={() => {
-                    const next = [...items]
-                    next[draft.index] = draft.item
-                    onChange(next)
-                    setDraft(null)
-                  }}
-                >
-                  Aplicar
-                </button>
-              </>
-            )
-          }
+          steps={guidedSteps}
+          stepIndex={draft.step - 1}
+          nextDisabled={!ready(draft.item, draft.step)}
+          onStepChange={(index) => setDraft({ ...draft, step: index + 1 })}
+          onFinish={() => {
+            const next = [...items]
+            next[draft.index] = draft.item
+            onChange(next)
+            setDraft(null)
+          }}
+          onClose={() => setDraft(null)}
         >
-          <h4 className="lab-guided-step">
-            {draft.step === 1 ? 'Descrição' : 'Configuração'} · Etapa{' '}
-            {draft.step} de 2
-          </h4>
-          {fields(
-            draft.item,
-            (item) => setDraft({ ...draft, item }),
-            `${path}.${draft.index}`,
-            draft.step,
-          )}
-          {draft.step === 2 && !ready(draft.item, 2) && (
-            <p role="status">
-              Revise os campos obrigatórios e os valores numéricos antes de
-              aplicar.
-            </p>
-          )}
-        </Modal>
+          <StepSection title={guidedSteps[draft.step - 1].label}>
+            {fields(
+              draft.item,
+              (item) => setDraft({ ...draft, item }),
+              `${path}.${draft.index}`,
+              draft.step,
+            )}
+            {draft.step === 2 && !ready(draft.item, 2) && (
+              <p role="status">
+                Revise os campos obrigatórios e os valores numéricos antes de
+                concluir.
+              </p>
+            )}
+          </StepSection>
+        </StepperModal>
       )}
       {!disabled && pending && (
         <Modal

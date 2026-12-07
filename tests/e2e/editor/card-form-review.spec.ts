@@ -89,11 +89,13 @@ async function checkEffectHelp(page: Page) {
   await expect(dialog.getByRole('heading', { name: /Descrição/ })).toBeVisible()
   await dialog.getByLabel('Texto', { exact: true }).fill('Altera o ataque.')
   await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
-  await dialog.getByLabel('Tipo de ativação').selectOption('modifierFlat')
+  await dialog
+    .getByLabel('Tipo de ativação', { exact: true })
+    .selectOption('modifierFlat')
   await expect(
     dialog.getByLabel('Modificador', { exact: true }),
   ).toHaveAccessibleDescription(/valor/i)
-  await dialog.getByRole('button', { name: 'Cancelar' }).press('Enter')
+  await dialog.getByRole('button', { name: 'Fechar' }).press('Enter')
   await expect(dialog).toBeHidden()
 }
 
@@ -118,8 +120,8 @@ for (const width of [390, 1280, 2560]) {
     await expect(
       art.getByText('Esta carta não tem arte vinculada'),
     ).toBeVisible()
-    await expect(art.getByLabel('Enviar imagem')).toBeVisible()
-    await expect(form.getByLabel('Buscar arte')).toHaveCount(0)
+    await expect(art.getByLabel('Enviar imagem', { exact: true })).toBeVisible()
+    await expect(form.getByLabel('Buscar arte', { exact: true })).toHaveCount(0)
     const fields = await form.locator('.lab-card-fields').boundingBox()
     const panel = await art.boundingBox()
     expect(fields).not.toBeNull()
@@ -134,11 +136,13 @@ for (const width of [390, 1280, 2560]) {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBe(width)
-    await form.getByLabel('Identificador').fill('pendente')
+    await form.getByLabel('Identificador', { exact: true }).fill('pendente')
     const discard = page.getByRole('dialog', { name: 'Descartar alterações?' })
     await back.click()
     await discard.getByRole('button', { name: 'Continuar editando' }).click()
-    await expect(form.getByLabel('Identificador')).toHaveValue('pendente')
+    await expect(form.getByLabel('Identificador', { exact: true })).toHaveValue(
+      'pendente',
+    )
     await back.click()
     await discard.getByRole('button', { name: 'Descartar' }).click()
     await expect(page).toHaveURL(/\/lab\/editor\?colecao=fixture$/)
@@ -165,21 +169,31 @@ for (const viewport of [
 
         if (type === 'Missão de zona') {
           const form = cardForm(page)
-          await form.getByLabel('Identificador').fill('missao-revisao')
+          await form
+            .getByLabel('Identificador', { exact: true })
+            .fill('missao-revisao')
           await form.getByLabel('Título', { exact: true }).fill(title)
-          await form.getByLabel('Resumo').fill('Socorra o viajante')
+          await form
+            .getByLabel('Resumo', { exact: true })
+            .fill('Socorra o viajante')
           await form
             .getByRole('group', { name: 'Etapas da missão' })
             .getByRole('button', { name: 'Adicionar' })
             .click()
-          await form.getByLabel('Tipo de etapa').selectOption('randomEvent')
-          await form.getByLabel('Texto da etapa').fill('Ajude o viajante')
           await form
-            .getByLabel('Identificar destino por')
+            .getByLabel('Tipo de etapa', { exact: true })
+            .selectOption('randomEvent')
+          await form
+            .getByLabel('Texto da etapa', { exact: true })
+            .fill('Ajude o viajante')
+          await form
+            .getByLabel('Identificar destino por', { exact: true })
             .selectOption('zoneTitle')
-          await form.getByLabel('Título da zona de destino').fill('Porto')
           await form
-            .getByLabel('ID do evento da coleção')
+            .getByLabel('Título da zona de destino', { exact: true })
+            .fill('Porto')
+          await form
+            .getByLabel('ID do evento da coleção', { exact: true })
             .fill('fixture.wounded-traveler')
           await form
             .getByRole('button', { name: 'Salvar rascunho' })

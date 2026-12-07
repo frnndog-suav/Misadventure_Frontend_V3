@@ -1,6 +1,9 @@
-import { useId, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { Modal } from './overlays/Modal'
+import { InStepper } from './stepperContext'
 import './kit.css'
+
+const firstField = 'textarea, select'
 
 export type StepperStep = { id: string; label: string }
 
@@ -17,6 +20,7 @@ export function StepperModal({
   onStepChange,
   onFinish,
   onClose,
+  nextDisabled = false,
   children,
 }: {
   open: boolean
@@ -26,15 +30,24 @@ export function StepperModal({
   onStepChange: (index: number) => void
   onFinish: () => void
   onClose: () => void
+  /** Liga a validação de quem chama: desliga Avançar (ou Concluir) na etapa atual. */
+  nextDisabled?: boolean
   children: ReactNode
 }) {
   const isLast = stepIndex >= steps.length - 1
+  const content = useRef<HTMLDivElement>(null)
+  // O primeiro campo de texto ou seleção recebe o foco a cada etapa (a abertura fica com o Modal).
+  useEffect(() => {
+    if (stepIndex > 0)
+      content.current?.querySelector<HTMLElement>(firstField)?.focus()
+  }, [stepIndex])
   return (
     <Modal
       open={open}
       title={title}
       onClose={onClose}
       backdropClassName="stepper-backdrop"
+      initialFocus={`.stepper__content ${firstField.replaceAll(', ', ', .stepper__content ')}`}
     >
       <div className="stepper">
         <ol className="stepper__steps" aria-label="Etapas">
@@ -49,7 +62,9 @@ export function StepperModal({
             </li>
           ))}
         </ol>
-        <div className="stepper__content">{children}</div>
+        <div className="stepper__content" ref={content}>
+          <InStepper value={true}>{children}</InStepper>
+        </div>
         <div className="stepper__footer">
           <button
             type="button"
@@ -59,11 +74,15 @@ export function StepperModal({
             Voltar
           </button>
           {isLast ? (
-            <button type="button" onClick={onFinish}>
+            <button type="button" disabled={nextDisabled} onClick={onFinish}>
               Concluir
             </button>
           ) : (
-            <button type="button" onClick={() => onStepChange(stepIndex + 1)}>
+            <button
+              type="button"
+              disabled={nextDisabled}
+              onClick={() => onStepChange(stepIndex + 1)}
+            >
               Avançar
             </button>
           )}

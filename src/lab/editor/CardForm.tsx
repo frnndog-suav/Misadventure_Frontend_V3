@@ -67,6 +67,7 @@ import {
   type ZoneReferences,
 } from './ZoneReference'
 import { AbilityControls, EffectPartControl } from './ruleControls'
+import { StepperHelp } from './StepperHelp'
 import {
   attributeOptions,
   options,
@@ -164,6 +165,7 @@ export function TextField({
   return (
     <div>
       <label htmlFor={id}>{label}</label>
+      <StepperHelp label={label} help={help} />
       {labelAction}
       {multiline ? <textarea {...props} /> : <input type="text" {...props} />}
       {help && (
@@ -227,6 +229,7 @@ export function SelectField<T extends string>({
   return (
     <div>
       <label htmlFor={id}>{label}</label>
+      <StepperHelp label={label} help={help} />
       <select
         id={id}
         value={value}
@@ -416,7 +419,6 @@ function EffectFields({
           : undefined
       }
       singular="efeito"
-      wide
       path={listPath}
       items={items}
       onChange={onChange}
@@ -450,7 +452,7 @@ function EffectFields({
           <TextField
             label="Texto"
             multiline
-            help="Descreva o efeito como ele deve aparecer para o jogador."
+            help="Texto do efeito como o jogador o lê na carta; só descreve, as regras ficam na configuração. Exemplo: “Recupera 5 de vida.”"
             path={`${path}.text`}
             value={effect.text}
             onChange={(text) => set({ ...effect, text })}
@@ -574,6 +576,7 @@ function AbilityFields({
           <>
             <TextField
               label="Nome"
+              help="Nome da habilidade como aparece na carta e no combate; cada habilidade tem o seu. Exemplo: “Golpe”."
               path={`${path}.name`}
               value={ability.name}
               onChange={(name) => set({ ...ability, name })}
@@ -581,6 +584,8 @@ function AbilityFields({
             />
             <TextField
               label="Texto"
+              multiline
+              help="Texto que o jogador lê na carta; só descreve, as regras ficam na configuração. Exemplo: “Ataca o oponente.”"
               path={`${path}.text`}
               value={ability.text}
               onChange={(text) => set({ ...ability, text })}

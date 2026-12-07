@@ -177,6 +177,27 @@
   border-block-start: 1px solid var(--color-border);
 }
 
+/* Ajuda dos campos vira "?" no stepper; o texto segue como descrição acessível. */
+.stepper .lab-field-help {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Descrição: altura fixa generosa, rolagem estilizada, sem alça de redimensionar. */
+.stepper textarea {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 12rem;
+  resize: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-accent) var(--color-surface);
+}
+
 .step-section h3 {
   margin: 0 0 var(--space-2);
   font-family: var(--font-title);

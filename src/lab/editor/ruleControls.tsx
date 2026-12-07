@@ -19,6 +19,7 @@ import { termCatalog } from '../../ui/terms'
 import { RuleField } from './eventRuleControls'
 import { initialValue } from './ruleFieldDefaults'
 import type { Errors } from './formHelpers'
+import { StepperHelp } from './StepperHelp'
 import { defaultAbilityConfig } from './cardFormValues'
 
 type Choice<T extends string> = readonly [T, string]
@@ -175,6 +176,7 @@ function Choices<T extends string>({
   return (
     <div>
       <label htmlFor={id}>{label}</label>
+      <StepperHelp label={label} help={help} />
       <select
         id={id}
         aria-describedby={help ? `${id}-help` : undefined}
@@ -1745,6 +1747,10 @@ export function AbilityControls({
         />
         Habilidade executável
       </label>
+      <StepperHelp
+        label="Habilidade executável"
+        help="Marcada: a habilidade passa a ter regras que o jogo executa (forma, alvo, ativação), configuradas abaixo. Desmarcada: ela é só texto na carta e o jogo não faz nada ao usá-la. Exemplo: “Golpe” executável causa o dano sozinha."
+      />
       {value && (
         <>
           <label>

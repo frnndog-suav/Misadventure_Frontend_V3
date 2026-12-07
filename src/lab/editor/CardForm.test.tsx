@@ -98,7 +98,12 @@ const cardUrl = '*/lab/content/cards/:cardId'
 const cards = () => screen.getByRole('region', { name: 'Cartas' })
 const form = () => screen.getByRole('region', { name: 'Carta' })
 const formStatus = () => within(form()).getByRole('status')
-const field = (label: string) => within(form()).getByLabelText(label)
+const stepperDialog = () =>
+  screen.queryByRole('dialog', {
+    name: /^(Adicionar|Editar) (habilidade|efeito)/,
+  })
+const field = (label: string) =>
+  within(stepperDialog() ?? form()).getByLabelText(label)
 const artOptions = () => {
   fireEvent.click(field('Arte'))
   return within(screen.getByRole('listbox', { name: 'Artes disponíveis' }))
@@ -179,7 +184,7 @@ function addRule(
   type('Texto', text)
   fireEvent.click(dialogButton('Avançar'))
   configure?.()
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
 }
 
 function editRule(section: HTMLElement) {
@@ -637,7 +642,7 @@ describe('REQ-55: efeitos estruturados', () => {
     const effects = rulesGroup('Efeitos')
     editRule(effects)
     type('Tipo de custo', 'none')
-    fireEvent.click(dialogButton('Aplicar'))
+    fireEvent.click(dialogButton('Concluir'))
     expect(saveButton()).toBeEnabled()
     fireEvent.click(saveButton())
     await within(effects).findByText(new RegExp(message))
@@ -2613,7 +2618,7 @@ it('REQ-60: sends executable combat content and links an indexed MSW refusal', a
   editRule(abilities)
   type('Forma', 'channeled')
   type('Cargas necessárias', '3')
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await within(abilities).findByText(/Número de cargas inválido/)
   expect(within(abilities).getByRole('listitem')).toHaveAccessibleDescription(
@@ -4116,7 +4121,7 @@ describe('REQ-189: atributos, equipamento e fluxo de efeitos', () => {
       const dialog = within(screen.getByRole('dialog'))
       expect(dialog.getByRole('heading', { name: /Descrição/ })).toBeVisible()
       expect(field('Texto').tagName).toBe('TEXTAREA')
-      expect(dialogButton('Cancelar').parentElement).toBe(
+      expect(dialogButton('Voltar').parentElement).toBe(
         dialogButton('Avançar').parentElement,
       )
       type('Texto', 'Altera o ataque.')
@@ -4200,7 +4205,7 @@ it('REQ-194: oferece perda de ouro e conserva as demais ativações ao adicionar
   })
   editRule(rulesGroup('Efeitos'))
   type('Tipo de ativação 2', 'gainPeak')
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(bodies).toHaveLength(1))
   expect(bodies[0].body).toMatchObject({
@@ -4263,7 +4268,7 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
     ),
     { target: { value: '5' } },
   )
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].method).toBe('PUT')
@@ -4307,7 +4312,7 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
   fireEvent.change(reopened.getByLabelText('Quantidade de ouro ganho 5.1'), {
     target: { value: '3' },
   })
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(bodies).toHaveLength(2))
   expect(bodies[1].method).toBe('PUT')
@@ -4378,7 +4383,7 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
       target: { value: '6' },
     },
   )
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(bodies).toHaveLength(3))
   expect(bodies[2].body).toHaveProperty('abilities.0.effects', [
@@ -4487,7 +4492,7 @@ it('REQ-194: edita custos de efeitos diretos e preserva a habilidade legada na r
       .filter(Boolean),
   ).toEqual(['millTop', 'millBottom', 'reshuffleDiscard', 'reshuffleHand'])
   fireEvent.click(costs.getByRole('button', { name: 'Remover custo 4' }))
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].method).toBe('PUT')
@@ -4616,7 +4621,7 @@ it('REQ-194: cria cura reativa de Água e reabre gatilhos sem alterar o efeito i
   fireEvent.change(modifierGroup.getByLabelText('Comparação'), {
     target: { value: 'gte' },
   })
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].method).toBe('PUT')
@@ -4717,7 +4722,7 @@ it('REQ-194: cria dano por vantagem elemental em área e preserva o efeito legad
   fireEvent.change(dialog.getByLabelText(amountLabel), {
     target: { value: '4' },
   })
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0', {
@@ -4815,7 +4820,7 @@ it('REQ-194: cria cura reativa a Fogo com pagamento opcional e preserva o efeito
   fireEvent.click(costs.getByRole('button', { name: 'Remover custo 1' }))
   expect(costs.queryByRole('group', { name: 'Custo 1' })).toBeNull()
   addGold()
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0', {
@@ -5009,7 +5014,7 @@ it('REQ-194: cria Defesa de passiva inimiga por contagem de vivos e reabre o efe
   expect(
     dialog.getByText('Defesa +4 enquanto houver exatamente um inimigo vivo.'),
   ).toBeVisible()
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('enemies.0.abilities.0.effects', [
@@ -5053,7 +5058,7 @@ it('REQ-194: cria Defesa de passiva inimiga por contagem de vivos e reabre o efe
   fireEvent.change(trigger.getByLabelText('Inimigos vivos'), {
     target: { value: '2' },
   })
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[1].body).toHaveProperty('enemies.0.abilities.0.effects', [
@@ -5147,7 +5152,7 @@ it('REQ-194: cria Defesa de passiva inimiga por histórico elemental e reabre o 
       'Defesa +4 após o primeiro uso elemental, enquanto todos os usos de habilidade deste inimigo no combate tiverem o mesmo elemento.',
     ),
   ).toBeVisible()
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('enemies.0.abilities.0.effects', [
@@ -5176,7 +5181,7 @@ it('REQ-194: cria Defesa de passiva inimiga por histórico elemental e reabre o 
   const amount = editing.getByLabelText(amountLabel)
   expect(amount).toHaveValue(4)
   fireEvent.change(amount, { target: { value: '5' } })
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[1].body).toHaveProperty('enemies.0.abilities.0.effects', [
@@ -5281,7 +5286,7 @@ it('REQ-194: cria modificador por turnos de combate próprios na arma, troca par
   fireEvent.change(dialog.getByLabelText(turnsLabel), {
     target: { value: '1' },
   })
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0', {
@@ -5397,7 +5402,7 @@ it('REQ-194: troca a duração do modificador para ciclos de combate e fim do tu
     dialog.queryByLabelText('Turnos de combate próprios do efeito 2'),
   ).toBeNull()
   expect(dialog.queryByLabelText('Ciclos de combate do efeito 2')).toBeNull()
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   const buff = (text: string, duration: Effect['duration']) => ({
@@ -5497,7 +5502,7 @@ it('REQ-194: grava a duração até fazer um ataque sem quantidade e reabre', as
   expect(
     dialog.getAllByText('Ataque +2 até fazer um ataque.'),
   ).not.toHaveLength(0)
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0', {
@@ -5597,7 +5602,7 @@ it('REQ-194: oferece «Enquanto esta habilidade contínua estiver ativa» só co
       'Ataque +2 enquanto a habilidade contínua estiver ativa.',
     ),
   ).not.toHaveLength(0)
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0.effects', [
@@ -5716,7 +5721,7 @@ it.each([
     ).toBeNull()
     expect(dialog.queryByLabelText('Ciclos de combate do efeito 1')).toBeNull()
     expect(dialog.getAllByText(text)).not.toHaveLength(0)
-    fireEvent.click(dialogButton('Aplicar'))
+    fireEvent.click(dialogButton('Concluir'))
     fireEvent.click(saveButton())
     await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
     expect(bodies[0].body).toHaveProperty('abilities.0', {
@@ -5805,7 +5810,7 @@ it('REQ-194: grava a duração por combates contando este e reabre', async () =>
   fireEvent.change(dialog.getByLabelText('Combates do efeito 1'), {
     target: { value: '3' },
   })
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0', {
@@ -5896,7 +5901,7 @@ it('REQ-194: grava a duração por vezes suas contando esta e reabre', async () 
   fireEvent.change(dialog.getByLabelText('Vezes do efeito 1'), {
     target: { value: '3' },
   })
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0', {
@@ -5987,7 +5992,7 @@ it('REQ-194: grava a duração por rodadas contando esta e reabre', async () => 
   fireEvent.change(dialog.getByLabelText('Rodadas do efeito 1'), {
     target: { value: '3' },
   })
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0', {
@@ -6078,7 +6083,7 @@ it('REQ-194: grava a duração por habilidades usadas e reabre', async () => {
   fireEvent.change(dialog.getByLabelText('Habilidades usadas do efeito 1'), {
     target: { value: '3' },
   })
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0', {
@@ -6174,7 +6179,7 @@ it('REQ-194: grava a duração até usar uma habilidade, com elemento, e reabre'
   expect(
     dialog.getAllByText('Ataque +2 até usar uma habilidade de Fogo.'),
   ).not.toHaveLength(0)
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0', {
@@ -6439,7 +6444,7 @@ it('REQ-194: oferece a duração da habilidade Contínua (turnos seus ou ciclos 
   fireEvent.change(dialog.getByLabelText('Ciclos de combate da habilidade'), {
     target: { value: '2' },
   })
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0.form', 'continuous')
@@ -6463,8 +6468,141 @@ it('REQ-194: oferece a duração da habilidade Contínua (turnos seus ou ciclos 
     target: { value: 'targeted' },
   })
   expect(reopened.queryByLabelText('Duração da habilidade')).toBeNull()
-  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(bodies).toHaveLength(2))
   expect(bodies[1].body).toHaveProperty('abilities.0.duration', null)
+})
+
+describe('REQ-201: steppers do Editor', () => {
+  const stepper = () =>
+    within(screen.getByRole('dialog', { name: 'Adicionar habilidade' }))
+
+  async function openAbilityStepper(): Promise<void> {
+    renderEditor()
+    await newCard('Equipamento')
+    fireEvent.click(
+      within(rulesGroup('Habilidades')).getByRole('button', {
+        name: 'Adicionar',
+      }),
+    )
+  }
+
+  function help(name: string, text: RegExp): void {
+    const badge = stepper().getByRole('button', { name: `Ajuda: ${name}` })
+    fireEvent.focus(badge)
+    expect(screen.getByRole('tooltip')).toHaveTextContent(text)
+    fireEvent.blur(badge)
+  }
+
+  it('REQ-201: a habilidade abre no modal padrão com indicador de etapas e seções com título', async () => {
+    await openAbilityStepper()
+    const indicator = stepper().getByRole('list', { name: 'Etapas' })
+    expect(
+      within(indicator)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['1Descrição', '2Configuração'])
+    expect(within(indicator).getAllByRole('listitem')[0]).toHaveAttribute(
+      'aria-current',
+      'step',
+    )
+    expect(stepper().getByRole('region', { name: 'Descrição' })).toBeVisible()
+    expect(form().contains(screen.getByRole('dialog'))).toBe(false)
+  })
+
+  it('REQ-201: o rodapé tem Voltar, Avançar (desligado até preencher) e, na última etapa, Concluir', async () => {
+    await openAbilityStepper()
+    expect(dialogButton('Voltar')).toBeDisabled()
+    expect(dialogButton('Avançar')).toBeDisabled()
+    expect(
+      within(screen.getByRole('dialog')).queryByRole('button', {
+        name: 'Concluir',
+      }),
+    ).toBeNull()
+    type('Nome', 'Golpe')
+    type('Texto', 'Ataca o oponente.')
+    fireEvent.click(dialogButton('Avançar'))
+    expect(
+      stepper().getByRole('region', { name: 'Configuração' }),
+    ).toBeVisible()
+    expect(dialogButton('Voltar')).toBeEnabled()
+    expect(
+      within(screen.getByRole('dialog')).queryByRole('button', {
+        name: 'Avançar',
+      }),
+    ).toBeNull()
+    fireEvent.click(dialogButton('Voltar'))
+    expect(field('Nome')).toHaveValue('Golpe')
+    fireEvent.click(dialogButton('Avançar'))
+    fireEvent.click(dialogButton('Concluir'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(rulesGroup('Habilidades')).toHaveTextContent(
+      'Golpe · Ataca o oponente.',
+    )
+  })
+
+  it('REQ-201: "Fechar" e Esc descartam a habilidade em edição', async () => {
+    await openAbilityStepper()
+    type('Nome', 'Golpe')
+    fireEvent.click(dialogButton('Fechar'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(within(rulesGroup('Habilidades')).queryByRole('list')).toBeNull()
+    fireEvent.click(
+      within(rulesGroup('Habilidades')).getByRole('button', {
+        name: 'Adicionar',
+      }),
+    )
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('REQ-201: a etapa de descrição usa área de várias linhas para o texto da habilidade e do efeito', async () => {
+    await openAbilityStepper()
+    expect(field('Texto').tagName).toBe('TEXTAREA')
+    fireEvent.click(dialogButton('Fechar'))
+    fireEvent.click(
+      within(rulesGroup('Efeitos')).getByRole('button', { name: 'Adicionar' }),
+    )
+    expect(
+      within(
+        screen.getByRole('dialog', { name: 'Adicionar efeito' }),
+      ).getByRole('textbox', { name: 'Texto' }).tagName,
+    ).toBe('TEXTAREA')
+  })
+
+  it('REQ-201: cada campo da habilidade tem "?" que diz o que é, como funciona e dá exemplo', async () => {
+    await openAbilityStepper()
+    help('Nome', /nome.*exemplo/i)
+    help('Texto', /texto.*exemplo/i)
+    type('Nome', 'Golpe')
+    type('Texto', 'Ataca o oponente.')
+    fireEvent.click(dialogButton('Avançar'))
+    help('Habilidade executável', /Marcada:.*Desmarcada:/)
+  })
+
+  it('REQ-201: cada campo do efeito tem "?" no rótulo', async () => {
+    renderEditor()
+    await newCard('Item')
+    fireEvent.click(
+      within(rulesGroup('Efeitos')).getByRole('button', { name: 'Adicionar' }),
+    )
+    const dialog = within(
+      screen.getByRole('dialog', { name: 'Adicionar efeito' }),
+    )
+    fireEvent.focus(dialog.getByRole('button', { name: 'Ajuda: Texto' }))
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/exemplo/i)
+    type('Texto', 'Altera o ataque.')
+    fireEvent.click(dialogButton('Avançar'))
+    for (const name of [
+      'Tipo de gatilho',
+      'Tipo de custo',
+      'Tipo de ativação',
+      'Tipo de duração',
+      'Marcação',
+    ])
+      expect(
+        dialog.getByRole('button', { name: `Ajuda: ${name}` }),
+      ).toBeInTheDocument()
+  })
 })

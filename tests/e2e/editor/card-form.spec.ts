@@ -393,10 +393,11 @@ test('REQ-194: navega pelo modal de efeito em janela estreita', async ({
   await page.setViewportSize({ width: 360, height: 640 })
   expect((await dialog.boundingBox())?.width).toBeLessThan(360)
   await page.keyboard.press('Tab')
-  await expect(dialog.getByRole('button', { name: 'Cancelar' })).toBeFocused()
-  await page.keyboard.press('Tab')
+  await expect(dialog.getByRole('button', { name: 'Avançar' })).toBeFocused()
   await page.keyboard.press('Enter')
-  await expect(dialog.getByLabel('Tipo de gatilho')).toBeFocused()
+  await expect(
+    dialog.getByLabel('Tipo de gatilho', { exact: true }),
+  ).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
   await expect(edit).toBeFocused()
@@ -418,10 +419,14 @@ test('REQ-55: edita e salva o efeito estruturado (MSW)', async ({ page }) => {
     .getByLabel('Texto', { exact: true })
     .fill('+4 de Ataque durante 2 vezes suas.')
   await dialog.getByRole('button', { name: 'Avançar' }).click()
-  await expect(dialog.getByLabel('Tipo de gatilho')).toHaveValue('none')
-  await expect(dialog.getByLabel('Tipo de custo')).toHaveValue('consumeSelf')
+  await expect(
+    dialog.getByLabel('Tipo de gatilho', { exact: true }),
+  ).toHaveValue('none')
+  await expect(dialog.getByLabel('Tipo de custo', { exact: true })).toHaveValue(
+    'consumeSelf',
+  )
   await dialog.getByLabel('Ativação · quantidade').fill('4')
-  await dialog.getByRole('button', { name: 'Aplicar' }).click()
+  await dialog.getByRole('button', { name: 'Concluir' }).click()
   const request = page.waitForRequest(
     (request) =>
       request.method() === 'PUT' &&
@@ -752,4 +757,32 @@ test('REQ-199 e REQ-200: adiciona etiqueta e modificador pelas listas editáveis
   await expect(modifiers.getByRole('listitem').first()).toContainText(
     'Principal',
   )
+})
+
+test('REQ-201: o stepper da habilidade tem etapas, rodapé fixo, "?" nos campos e descrição sem alça', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await newCard(page, 'Montaria')
+  await page
+    .getByRole('group', { name: 'Habilidades', exact: true })
+    .getByRole('button', { name: 'Adicionar' })
+    .click()
+  const dialog = page.getByRole('dialog', { name: 'Adicionar habilidade' })
+  await expect(dialog.getByRole('list', { name: 'Etapas' })).toContainText(
+    'Configuração',
+  )
+  const text = dialog.getByLabel('Texto', { exact: true })
+  await expect(text).toHaveCSS('resize', 'none')
+  expect((await text.boundingBox())?.height).toBeGreaterThan(150)
+  await expect(dialog.getByRole('button', { name: 'Avançar' })).toBeDisabled()
+  await dialog.getByLabel('Nome', { exact: true }).fill('Golpe')
+  await text.fill('Ataca o oponente.')
+  await dialog.getByRole('button', { name: 'Ajuda: Nome' }).focus()
+  await expect(page.getByRole('tooltip')).toContainText('Exemplo')
+  await dialog.getByRole('button', { name: 'Avançar' }).click()
+  await expect(dialog.getByRole('button', { name: 'Concluir' })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Concluir' }).click()
+  await expect(dialog).toBeHidden()
 })

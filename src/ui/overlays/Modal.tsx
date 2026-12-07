@@ -14,6 +14,7 @@ export function Modal({
   backdropClassName,
   returnFocusRef,
   inert,
+  initialFocus,
   children,
 }: {
   open: boolean
@@ -22,6 +23,8 @@ export function Modal({
   backdropClassName?: string
   returnFocusRef?: RefObject<HTMLElement | null>
   inert?: boolean
+  /** Seletor do que recebe o foco ao abrir; sem ele (ou sem achar), o primeiro foco possível. */
+  initialFocus?: string
   children: ReactNode
 }) {
   if (!open) return null
@@ -32,6 +35,7 @@ export function Modal({
       backdropClassName={backdropClassName}
       returnFocusRef={returnFocusRef}
       inert={inert}
+      initialFocus={initialFocus}
     >
       {children}
     </ModalContent>
@@ -44,6 +48,7 @@ function ModalContent({
   backdropClassName,
   returnFocusRef,
   inert,
+  initialFocus,
   children,
 }: {
   title: string
@@ -51,6 +56,7 @@ function ModalContent({
   backdropClassName?: string
   returnFocusRef?: RefObject<HTMLElement | null>
   inert?: boolean
+  initialFocus?: string
   children: ReactNode
 }) {
   const titleId = useId()
@@ -59,11 +65,14 @@ function ModalContent({
   useEffect(() => {
     const opener = returnFocusRef?.current ?? document.activeElement
     const root = ref.current
-    if (root !== null) (focusables(root)[0] ?? root).focus()
+    const first = initialFocus
+      ? root?.querySelector<HTMLElement>(initialFocus)
+      : null
+    if (root !== null) (first ?? focusables(root)[0] ?? root).focus()
     return () => {
       if (opener instanceof HTMLElement) opener.focus()
     }
-  }, [returnFocusRef])
+  }, [returnFocusRef, initialFocus])
 
   return createPortal(
     <div

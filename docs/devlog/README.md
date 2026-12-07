@@ -322,3 +322,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 283 | T-196 | [Frame de carta PSX](283-t-196-frame-de-carta.md) | `CardFrame`, adaptador `cardFace`, aplicado no Editor e na mão; D-92 |
 | 284 | T-197 | [Carta de atributo e mão](284-t-197-carta-de-atributo-e-mao.md) | ampliação só com a arte, "Visualizar arte" no menu da mesa, tipo do atributo; mão ampliada inteira; D-93 |
 | 285 | T-198 | [Etiquetas e modificadores](285-t-198-etiquetas-e-modificadores.md) | `TagsList` e `ModifiersList` sobre `EditableList` no equipamento e no item; D-94 |
+| 286 | T-199 | [Steppers do Editor](286-t-199-steppers-do-editor.md) | habilidade e efeito no `StepperModal`, "?" nos campos, descrição sem alça; D-95 |
