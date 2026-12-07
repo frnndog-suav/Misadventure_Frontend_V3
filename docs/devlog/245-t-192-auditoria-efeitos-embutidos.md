@@ -359,3 +359,16 @@ O autor escolheu as durações de zona e de partida (README §13.4, «De zona» 
 6. Confirmar que `members[].player.statuses` e `effectiveModifiers` expõem o status depois do combate e do Movimentar.
 
 Até essa evidência chegar, nenhuma das três durações entra no modal. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado. Horas da sessão `null`.
+
+**Evidência do backend em 2026-12-07.** O devlog 182 do backend, commit `df09262` («test/prove zone and party ability durations (t-192)», conferido aqui por leitura: só `random-event.test.ts` e o devlog), acrescentou 21 testes no REQ-194 de `random-event.test.ts`, 179 de 179, sem mudar o código de produção nem o CONTRATO v1.67.
+
+1. As três durações: `useAbility` cria o status com `remaining` nulo e Ataque base + 2. O fim do turno de combate, a vitória, a fuga, o limite de ciclos e dois `endTurn` mantêm as três, com o +2 em `effectiveModifiers` fora do combate e o status em `members[].player.statuses`.
+2. `move` para a zona vizinha remove `untilLeaveZone` e devolve o Ataque à base. `infinite` e `untilPartyEnd` ficam.
+3. `completeDimension` remove `untilLeaveZone` e `untilPartyEnd` e mantém `infinite`. O backend conferiu pelo status, porque o Pico da conclusão escala os modificadores.
+4. A derrota solo com renascimento na mesma zona mantém as três.
+5. O renascimento em outra zona mantém `untilLeaveZone`. **Não é proposital**: o filtro do renascimento veio da T-194 só para `whileInThisZone`. Depende de decisão do autor.
+6. Só três caminhos trocam `player.zoneId`: `move` (inclui montaria), o renascimento do nocaute e a entrada na próxima dimensão.
+
+**Liberadas para o modal:** `infinite` e `untilPartyEnd`, no mesmo formato de efeito do devlog 261. `untilLeaveZone` fica fora até a decisão sobre o renascimento. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado aqui. Horas da sessão `null`.
+
+**Decisão do autor em 2026-12-07.** Renascer em outra zona conta como sair da zona (README B.25, devlog [271](271-t-192-renascer-em-outra-zona-sai-da-zona.md)). `untilLeaveZone` entra no modal depois de o backend ajustar o renascimento e provar o comportamento.

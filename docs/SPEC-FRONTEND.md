@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.77 · **Data:** 2026-12-06
+> **Versão da spec:** 1.78 · **Data:** 2026-12-07
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2084,4 +2084,5 @@ Ordem de execução após aprovação dos critérios. A primeira etapa entrega o
 | 1.75 | 2026-12-04 | T-184 concluída com REQ-186 e REQ-187. Registro no devlog 232. |
 | 1.76 | 2026-12-04 | Planejamento dos ajustes do Laboratório e Editor após revisão do autor. REQ-191 a REQ-195, T-189 a T-194 e devlog 237. |
 | 1.77 | 2026-12-06 | T-192: o autor decidiu que `untilAttackMissed` e `untilDamageTaken` terminam com o combate (README B.24). O modal só as oferece depois de o backend validar; sem mudança de contrato. Devlog 265. |
+| 1.78 | 2026-12-07 | T-192: o autor decidiu que renascer em outra zona conta como sair da zona (README B.25), e `untilLeaveZone` termina nesse caso. O modal só oferece `untilLeaveZone` depois de o backend validar; sem mudança de contrato. Devlog 271. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |
