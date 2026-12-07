@@ -311,3 +311,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 272 | T-192 | [Durações de zona e de partida no modificador temporário](272-t-192-duracoes-de-zona-e-partida-no-modificador.md) | três durações com MSW e validadas na API real |
 | 273 | T-192 | [`whileSourceActive` em habilidade validado](273-t-192-while-source-active-em-habilidade-validado.md) | 14 conferências HTTP na API real; contrato v1.71 |
 | 274 | T-192 | [«Enquanto esta habilidade contínua estiver ativa» no modificador temporário](274-t-192-enquanto-a-habilidade-continua-estiver-ativa.md) | opção condicional com MSW e teclado; validada na API real (Contínua criada pela API) |
+| 275 | T-192 | [Duração da habilidade Contínua validada na API real](275-t-192-duracao-da-continua-validada.md) | 11 conferências HTTP contra o backend v1.74; contrato v1.75 |
