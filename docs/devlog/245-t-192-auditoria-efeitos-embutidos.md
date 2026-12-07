@@ -106,3 +106,5 @@ Até essa evidência chegar, nenhuma opção de duração entra no modal. Esta r
 O presenter do backend expõe `members[].player.statuses` e `effectiveModifiers`, que no combate do próprio jogador vem de `combatPlayerModifiers`. Em `src/api/`, `playerStatusSchema` já aceita marca, duração e `remaining`, sem alteração do cliente.
 
 A evidência é de domínio. A próxima etapa é a autoria guiada desse efeito no modal, verificada com MSW. Em seguida, a validação na API real deve gravar a arma pelo modal e conferir `remaining` 2 → 1 → ausente e o Ataque efetivo base + 2 → base + 2 → base. Esta revisão alterou somente este registro. Horas da sessão `null`.
+
+**Implementação em 2026-12-06.** O [devlog 261](261-t-192-ataque-por-turnos-de-combate.md) registra a autoria por teclado e o PUT, novo GET e reabertura com MSW, incluindo a preservação de efeito importado. O próximo passo deste recorte é a validação em combate com a API real.

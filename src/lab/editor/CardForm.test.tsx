@@ -4930,6 +4930,106 @@ it('REQ-194: cria Defesa de passiva inimiga por histórico elemental e reabre o 
   expect(reopened.getByLabelText(amountLabel)).toHaveValue(5)
 })
 
+it('REQ-194: cria Ataque por turnos de combate próprios na arma e reabre o efeito', async () => {
+  const bodies = recordBodies()
+  if (warPonyFixture.type !== 'mount') throw new Error('Fixture de montaria')
+  const imported: Effect = {
+    text: 'Dano adicional importado.',
+    trigger: { kind: 'onEnterThisZone' },
+    cost: [],
+    activation: [
+      { kind: 'effectDamage', amount: 2 },
+      { kind: 'gainGold', amount: 1 },
+    ],
+    duration: { kind: 'immediate' },
+    mark: null,
+  }
+  const ability = {
+    ...warPonyFixture.abilities[0],
+    form: 'targeted',
+    target: 'self',
+    timing: 'combat',
+    element: null,
+    power: null,
+    effects: [imported],
+  }
+  let card = cardSchema.parse({ ...shortSwordFixture, abilities: [ability] })
+  const url = '*/lab/content/cards/fixture.short-sword'
+  const read = vi.fn(() => HttpResponse.json({ status: 'published', card }))
+  server.use(
+    http.get(url, read),
+    http.put(url, async ({ request }) => {
+      const draft = (await request.json()) as Record<string, unknown>
+      card = cardSchema.parse({ ...card, ...draft })
+      return HttpResponse.json({ status: 'published', card })
+    }),
+  )
+  renderEditor()
+  const name = 'Espada Curta · Equipamento · Publicada'
+  await openCard(name)
+  editRule(rulesGroup('Habilidades'))
+  const dialog = within(screen.getByRole('dialog'))
+  const action = 'Adicionar Ataque por turnos de combate próprios'
+  for (const [label, excluded, eligible] of [
+    ['Forma', 'passive', 'targeted'],
+    ['Alvo', 'opponent', 'self'],
+    ['Momento de uso', 'outsideCombat', 'combat'],
+    ['Momento de uso', 'both', 'combat'],
+  ]) {
+    const field = dialog.getByLabelText(label, { exact: true })
+    fireEvent.change(field, { target: { value: excluded } })
+    expect(dialog.queryByRole('button', { name: action })).toBeNull()
+    fireEvent.change(field, { target: { value: eligible } })
+  }
+  fireEvent.click(dialog.getByRole('button', { name: action }))
+  const amountLabel = 'Bônus de Ataque do efeito 2'
+  const turnsLabel = 'Turnos de combate próprios do efeito 2'
+  expect(dialog.getByLabelText(amountLabel)).toHaveValue(2)
+  expect(dialog.getByLabelText(turnsLabel)).toHaveValue(2)
+  fireEvent.change(dialog.getByLabelText(amountLabel), {
+    target: { value: '3' },
+  })
+  fireEvent.change(dialog.getByLabelText(turnsLabel), {
+    target: { value: '1' },
+  })
+  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  expect(bodies[0].body).toHaveProperty('abilities.0', {
+    ...ability,
+    effects: [
+      imported,
+      {
+        text: 'Ataque +3 por 1 turno de combate próprio.',
+        trigger: null,
+        cost: [],
+        activation: [
+          {
+            kind: 'modifierFlat',
+            changes: [{ modifier: 'attack', amount: 3 }],
+          },
+        ],
+        duration: { kind: 'forOwnCombatTurns', turns: 1 },
+        mark: 'buff',
+      },
+    ],
+  })
+  const reads = read.mock.calls.length
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+  await openCard(name)
+  await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
+  editRule(rulesGroup('Habilidades'))
+  const reopened = within(screen.getByRole('dialog'))
+  expect(reopened.getByLabelText(amountLabel)).toHaveValue(3)
+  expect(reopened.getByLabelText(turnsLabel)).toHaveValue(1)
+  fireEvent.change(reopened.getByLabelText(turnsLabel), {
+    target: { value: '2' },
+  })
+  expect(
+    reopened.getAllByText('Ataque +3 por 2 turnos de combate próprios.'),
+  ).not.toHaveLength(0)
+})
+
 it('REQ-194: edita desfechos de combate e preserva cura legada', async () => {
   const bodies = recordBodies()
   const steps = [

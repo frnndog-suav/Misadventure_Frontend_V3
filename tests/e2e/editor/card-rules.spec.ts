@@ -373,6 +373,41 @@ test('REQ-194: cria Defesa por histórico elemental pelo teclado', async ({
   ).toBeVisible()
 })
 
+test('REQ-194: cria Ataque por turnos de combate próprios pelo teclado', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await openCard(page, 'Espada Curta · Equipamento · Publicada')
+  const list = page.getByRole('group', { name: 'Habilidades', exact: true })
+  const dialog = page.getByRole('dialog')
+  await list.getByRole('button', { name: 'Adicionar' }).press('Enter')
+  await dialog.getByLabel('Nome', { exact: true }).fill('Fúria')
+  await dialog.getByLabel('Texto', { exact: true }).fill('Ataque reforçado.')
+  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await dialog.getByLabel('Habilidade executável').press('Space')
+  await dialog.getByLabel('Identificador da habilidade').fill('furia')
+  await dialog.getByLabel('Forma', { exact: true }).press('Home')
+  await dialog.getByLabel('Alvo', { exact: true }).press('Home')
+  await dialog.getByLabel('Momento de uso').press('Home')
+  const add = dialog.getByRole('button', {
+    name: 'Adicionar Ataque por turnos de combate próprios',
+  })
+  await add.focus()
+  await page.keyboard.press('Enter')
+  const turns = dialog.getByLabel('Turnos de combate próprios do efeito 1')
+  await turns.focus()
+  await turns.press('ArrowUp')
+  await expect(turns).toHaveValue('3')
+  await dialog.getByRole('button', { name: 'Aplicar' }).press('Enter')
+  await list.getByRole('button', { name: 'Editar' }).last().press('Enter')
+  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await expect(turns).toHaveValue('3')
+  await expect(dialog.getByLabel('Bônus de Ataque do efeito 1')).toHaveValue(
+    '2',
+  )
+})
+
 test('REQ-195: configura e reabre restrições de pagamento no efeito', async ({
   page,
 }) => {

@@ -1022,6 +1022,162 @@ function GuidedDefenseFields({
   )
 }
 
+function guidedAttackText(amount: number, turns: number) {
+  const bonus = Number.isNaN(amount) ? '…' : amount >= 0 ? `+${amount}` : amount
+  const span =
+    turns === 1
+      ? '1 turno de combate próprio'
+      : `${Number.isNaN(turns) ? '…' : turns} turnos de combate próprios`
+  return `Ataque ${bonus} por ${span}.`
+}
+
+function guidedAttack(effect: Effect) {
+  const {
+    activation: [activation],
+    duration,
+  } = effect
+  if (
+    effect.trigger !== null ||
+    effect.cost.length !== 0 ||
+    duration.kind !== 'forOwnCombatTurns' ||
+    effect.mark !== 'buff' ||
+    effect.activation.length !== 1 ||
+    activation?.kind !== 'modifierFlat' ||
+    activation.changes.length !== 1 ||
+    activation.changes[0].modifier !== 'attack'
+  )
+    return null
+
+  return { activation, change: activation.changes[0], duration }
+}
+
+function syncGuidedAttackText(previous: Effect, next: Effect): Effect {
+  const before = guidedAttack(previous)
+  const after = guidedAttack(next)
+  // O texto anterior identifica a autoria guiada após reabrir a carta.
+  if (
+    before &&
+    after &&
+    previous.text ===
+      guidedAttackText(before.change.amount, before.duration.turns)
+  ) {
+    return {
+      ...next,
+      text: guidedAttackText(after.change.amount, after.duration.turns),
+    }
+  }
+  return next
+}
+
+/** Evidência no devlog 172 do backend: arma, direcionada, própria, em combate. */
+function GuidedAttackFields({
+  effects,
+  path,
+  errors,
+  onChange,
+}: {
+  effects: Effect[]
+  path: string
+  errors: Errors
+  onChange: (effects: Effect[]) => void
+}) {
+  const helpId = useId()
+  const initialAmount = 2
+  const initialTurns = 2
+  const update = (index: number, next: Effect) =>
+    onChange(
+      effects.map((entry, i) =>
+        i === index ? syncGuidedAttackText(entry, next) : entry,
+      ),
+    )
+  return (
+    <fieldset aria-describedby={helpId}>
+      <legend>Ataque por turnos de combate próprios</legend>
+      <p id={helpId}>
+        O bônus começa no uso, conta o turno de combate em que a habilidade foi
+        usada e termina ao fim do último turno próprio indicado ou junto com o
+        combate. Fica marcado como bônus no usuário.
+      </p>
+      <button
+        type="button"
+        onClick={() =>
+          onChange([
+            ...effects,
+            {
+              text: guidedAttackText(initialAmount, initialTurns),
+              trigger: null,
+              cost: [],
+              activation: [
+                {
+                  kind: 'modifierFlat',
+                  changes: [{ modifier: 'attack', amount: initialAmount }],
+                },
+              ],
+              duration: { kind: 'forOwnCombatTurns', turns: initialTurns },
+              mark: 'buff',
+            },
+          ])
+        }
+      >
+        Adicionar Ataque por turnos de combate próprios
+      </button>
+      {effects.map((effect, index) => {
+        const attack = guidedAttack(effect)
+        if (!attack) return null
+
+        const { activation, change, duration } = attack
+        const amountPath = `${path}.${index}.activation.0.changes.0.amount`
+        const turnsPath = `${path}.${index}.duration.turns`
+        return (
+          <div key={index}>
+            <label>
+              Bônus de Ataque do efeito {index + 1}
+              <input
+                type="number"
+                aria-describedby={errors.describedBy(amountPath)}
+                value={Number.isNaN(change.amount) ? '' : change.amount}
+                onChange={(event) =>
+                  update(index, {
+                    ...effect,
+                    activation: [
+                      {
+                        ...activation,
+                        changes: [
+                          { ...change, amount: event.target.valueAsNumber },
+                        ],
+                      },
+                    ],
+                  })
+                }
+              />
+            </label>
+            {errors.errorText(amountPath)}
+            <label>
+              Turnos de combate próprios do efeito {index + 1}
+              <input
+                type="number"
+                min={1}
+                aria-describedby={errors.describedBy(turnsPath)}
+                value={Number.isNaN(duration.turns) ? '' : duration.turns}
+                onChange={(event) =>
+                  update(index, {
+                    ...effect,
+                    duration: {
+                      ...duration,
+                      turns: event.target.valueAsNumber,
+                    },
+                  })
+                }
+              />
+            </label>
+            {errors.errorText(turnsPath)}
+          </div>
+        )
+      })}
+    </fieldset>
+  )
+}
+
 function AbilityEffectTrigger({
   effect,
   index,
@@ -1274,6 +1430,18 @@ export function AbilityControls({
               onChange={(effects) => onChange({ ...value, effects })}
             />
           )}
+          {equipment &&
+            !enemy &&
+            value.form === 'targeted' &&
+            value.target === 'self' &&
+            value.timing === 'combat' && (
+              <GuidedAttackFields
+                effects={value.effects}
+                path={`${path}.effects`}
+                errors={errors}
+                onChange={(effects) => onChange({ ...value, effects })}
+              />
+            )}
           {enemy && passive && combat && value.target === 'self' && (
             <>
               <GuidedDefenseFields

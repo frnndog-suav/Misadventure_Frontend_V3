@@ -297,3 +297,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 258 | T-192 | [Autoria guiada da cura reativa a Fogo com ouro opcional](258-t-192-cura-reativa-fogo-com-ouro.md) | Editor e cinco cenários verificados no Chromium com API real |
 | 259 | T-192 | [Autoria guiada da Defesa por contagem de inimigos vivos](259-t-192-defesa-passiva-contagem-de-inimigos.md) | Três combates e texto inicial da autoria guiada conferidos na API real |
 | 260 | T-192 | [Defesa de passiva inimiga por histórico elemental](260-t-192-defesa-passiva-historico-elemental.md) | modal e três combates validados na API real |
+| 261 | T-192 | [Ataque por turnos de combate próprios na arma](261-t-192-ataque-por-turnos-de-combate.md) | teclado, PUT, GET e reabertura verificados com MSW |
