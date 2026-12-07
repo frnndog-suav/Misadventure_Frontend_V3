@@ -299,4 +299,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 260 | T-192 | [Defesa de passiva inimiga por histórico elemental](260-t-192-defesa-passiva-historico-elemental.md) | modal e três combates validados na API real |
 | 261 | T-192 | [Ataque por turnos de combate próprios na arma](261-t-192-ataque-por-turnos-de-combate.md) | modal e dois combates validados na API real |
 | 262 | T-192 | [Escolha do modificador no bônus por turnos de combate próprios](262-t-192-escolha-do-modificador-por-turnos.md) | 7 modificadores; validado na API real (Defesa e Precisão). Próximo recorte (durações de combate) no 245, evidência do backend recebida |
-| 263 | T-192 | [Ciclos de combate e fim do turno próprio no modificador temporário](263-t-192-duracoes-de-combate-no-modificador.md) | duas durações com MSW; API real pendente |
+| 263 | T-192 | [Ciclos de combate e fim do turno próprio no modificador temporário](263-t-192-duracoes-de-combate-no-modificador.md) | duas durações com MSW e validadas na API real |
