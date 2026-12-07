@@ -18,6 +18,29 @@
 
 **Limite conhecido.** Numa carta nova, trocar o identificador depois de escolher a opção deixa o `cardId` com o identificador antigo até reescolher a duração.
 
-**Validação real.** Pendente: arma com Contínua e uma habilidade não contínua com `whileAbilityActive` (arranjo do devlog 184 do backend) criada pelo modal, gravada na API e jogada em combate.
+**Validação real.** Concluída em 2026-12-07 (seção abaixo).
 
 **Commit sugerido.** `feat/t-192 add while ability active duration to combat buff`
+
+## Validação no Chromium com a API real
+
+Em 2026-12-07, `GET /health` de `http://localhost:3333` retornou 200 com contrato 1.71 (docker compose, `LAB_ENABLED=true`, imagem com o commit `a6af35d` do backend). O Vite rodou com `VITE_API_URL=http://localhost:3333` e `VITE_USE_MOCKS=false` na linha de comando, com service workers bloqueados. Os scripts foram os do devlog 272, com os passos `postura` (usar a Contínua) e `furia` explícitos.
+
+**Achado: a Contínua não se cria só pelo editor.** O modal não tem campo de duração para a habilidade Contínua e grava `duration: null`. A API recusa: PUT 400 `CONTENT_INVALID`, `abilities.2.duration` «O campo é incompatível com a habilidade.». Nada foi gravado. Por isso a Contínua «Postura» (alvo próprio, combate, `{kind:'forOwnCombatTurns', turns:2}`) entrou por PUT direto na API (200), como no teste unitário, que também parte de uma Contínua pronta. O editor apenas a preserva. A lacuna fica fora deste recorte.
+
+**Modal.** Na Fúria (`t192-defense-mxamiv37.furia`):
+
+- Sem a Contínua, a lista não oferece `whileAbilityActive`.
+- Com a Contínua, a lista tem vinte durações, e a opção é «Enquanto esta habilidade contínua estiver ativa». O texto gerado foi «Ataque +2 enquanto a habilidade contínua estiver ativa.».
+- O PUT do «Salvar rascunho» retornou 200 com a carta publicada, `{kind:'whileAbilityActive', cardId:'t192-defense-mxamiv37.furia'}` e a marca `buff`. A Contínua foi preservada sem mudança.
+- A reabertura em nova página (GET 200) mostrou Ataque, 2 e `whileAbilityActive`.
+
+**Combates.** Cada linha usou um save solo novo de Guerreiro na Vila do Porto, com a preparação do devlog 268 (Pico inicial 1, decks da Costa Velha só com `.furia-borda`, Fúria doada e equipada, limiar de fuga 0). Os valores vêm de `members[0].player`.
+
+| Save | Sequência | Ataque efetivo e status |
+| --- | --- | --- |
+| `aae0c1cd-73e5-445e-817f-b777b8be2107` | Contínua, Fúria, `endCombatTurn` ×4 | 6 → Contínua: 6 → Fúria: 8, status `whileAbilityActive` com `remaining` null → ciclo 2: 8, status mantido → ciclo 3 (fim da Contínua de 2 turnos): 6, sem status → ciclos 4 e 5: 6. |
+| `70d7868c-14c5-465b-824c-852fe0eee024` | sem Contínua: Fúria, `endCombatTurn` ×2 | 6 → Fúria: 8, status com `remaining` null → ciclo 2: 6, sem status. |
+| `8f57d4bc-965d-4389-abf1-ce361d8aa630` | Contínua, Fúria, ataque (vitória), `endTurn` | 6 → 8 com o status → vitória: 6, sem status → rodada 2: 6. |
+
+O recorte está validado na API real. A Fúria voltou ao JSON original por PUT 200. O GET conferiu «Ataque +2 até fazer um ataque.» com `untilAttackMade`, só `furia` e `golpe` (sem a Contínua) e a carta igual à original, a menos da ordem das chaves. Os decks da Costa Velha, o Pico inicial (10) e o limiar de fuga (10) voltaram ao original, conferidos por GET. O Vite foi encerrado, a porta 5173 ficou sem escuta e a API continuou no ar.

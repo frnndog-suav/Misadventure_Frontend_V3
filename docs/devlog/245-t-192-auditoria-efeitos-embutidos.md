@@ -439,3 +439,5 @@ Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenári
 - `whileAbilityActive`: **só o modal filtra**. A opção «Enquanto esta habilidade contínua estiver ativa» aparece quando a habilidade em edição não é Contínua e a mesma carta tem uma habilidade Contínua, com `cardId` = a carta em edição. O backend não muda. Fica liberada para o modal no arranjo provado pelo devlog 184 do backend.
 
 **Implementação em 2026-12-07.** O [devlog 274](274-t-192-enquanto-a-habilidade-continua-estiver-ativa.md) registra `whileAbilityActive` no modal (opção condicional, verificada com MSW). Falta a validação real. Horas da sessão `null`.
+
+**Validação real em 2026-12-07.** O devlog 274 registra três combates na API real (contrato 1.71). Neles, o status `whileAbilityActive` sai quando a Contínua acaba, na primeira troca de turno quando não há Contínua e na vitória. Um achado ficou registrado: o editor não cria a Contínua sozinho, porque falta o campo de duração.

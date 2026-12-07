@@ -310,4 +310,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 271 | T-192 | [Renascer em outra zona conta como sair da zona](271-t-192-renascer-em-outra-zona-sai-da-zona.md) | decisão do autor (README B.25); backend aplicou no 183 |
 | 272 | T-192 | [Durações de zona e de partida no modificador temporário](272-t-192-duracoes-de-zona-e-partida-no-modificador.md) | três durações com MSW e validadas na API real |
 | 273 | T-192 | [`whileSourceActive` em habilidade validado](273-t-192-while-source-active-em-habilidade-validado.md) | 14 conferências HTTP na API real; contrato v1.71 |
-| 274 | T-192 | [«Enquanto esta habilidade contínua estiver ativa» no modificador temporário](274-t-192-enquanto-a-habilidade-continua-estiver-ativa.md) | opção condicional com MSW e teclado; validação real pendente |
+| 274 | T-192 | [«Enquanto esta habilidade contínua estiver ativa» no modificador temporário](274-t-192-enquanto-a-habilidade-continua-estiver-ativa.md) | opção condicional com MSW e teclado; validada na API real (Contínua criada pela API) |
