@@ -300,4 +300,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 261 | T-192 | [Ataque por turnos de combate próprios na arma](261-t-192-ataque-por-turnos-de-combate.md) | modal e dois combates validados na API real |
 | 262 | T-192 | [Escolha do modificador no bônus por turnos de combate próprios](262-t-192-escolha-do-modificador-por-turnos.md) | 7 modificadores; validado na API real (Defesa e Precisão). Próximo recorte (durações de combate) no 245, evidência do backend recebida |
 | 263 | T-192 | [Ciclos de combate e fim do turno próprio no modificador temporário](263-t-192-duracoes-de-combate-no-modificador.md) | duas durações com MSW e validadas na API real |
-| 264 | T-192 | [«Até fazer um ataque» no modificador temporário](264-t-192-ate-fazer-um-ataque-no-modificador.md) | `untilAttackMade` com MSW; validação real pendente |
+| 264 | T-192 | [«Até fazer um ataque» no modificador temporário](264-t-192-ate-fazer-um-ataque-no-modificador.md) | `untilAttackMade` com MSW e validado na API real |
+| 265 | T-192 | [«Até errar» e «até receber dano» terminam com o combate](265-t-192-duracoes-ate-errar-e-ate-dano-terminam-no-combate.md) | decisão do autor (README B.24); aguardando backend |

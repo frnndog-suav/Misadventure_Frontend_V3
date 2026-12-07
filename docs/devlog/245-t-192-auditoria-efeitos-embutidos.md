@@ -195,3 +195,7 @@ Até essa evidência chegar, nenhuma das três durações entra no modal. Esta r
 A projeção continua expondo `members[].player.statuses` (com `remaining` nulo) e `effectiveModifiers`. **Liberada para o modal:** só `untilAttackMade`, no mesmo formato de efeito do devlog 261. A próxima etapa é a autoria guiada com MSW. `untilAttackMissed` e `untilDamageTaken` ficam fora do modal até a decisão do autor. Esta revisão alterou somente este registro e o índice. Horas da sessão `null`.
 
 **Implementação em 2026-12-06.** O [devlog 264](264-t-192-ate-fazer-um-ataque-no-modificador.md) registra **Até fazer um ataque** no modal, verificada com MSW. Falta a validação real.
+
+**Validação real em 2026-12-06.** Modal gravou e reabriu `untilAttackMade`. Em combate solo, Ataque 6 → 8 com `remaining` nulo → 6 sem status depois do ataque básico (que usou o bônus), com o combate aberto; a vitória também consumiu o status. Detalhes no devlog 264.
+
+**Decisão do autor em 2026-12-06.** `untilAttackMissed` e `untilDamageTaken` terminam com o combate (README B.24 e §17.2 item 6). Falta o backend alinhar `combatStatusesAfterEnd` e provar a vitória removendo as duas. Só então entram no modal. Detalhes no [devlog 265](265-t-192-duracoes-ate-errar-e-ate-dano-terminam-no-combate.md).
