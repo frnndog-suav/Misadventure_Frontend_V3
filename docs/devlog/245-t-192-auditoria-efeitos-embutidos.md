@@ -287,3 +287,5 @@ Até essa evidência chegar, nenhuma das duas durações entra no modal. Esta re
 6. `members[].player.statuses` expõe o `remaining` (2 → 1; nulo em `untilAbilityUsed`) e `effectiveModifiers` inclui o bônus fora do combate.
 
 Sem teste e fora do recorte: o consumo em Preparar fora do combate e `changeNextAbilityElement`. **Liberadas para o modal:** `untilAbilityUsed` (com `element` opcional) e `forAbilitiesUsed` (com `count`), no mesmo formato de efeito do devlog 261. A próxima etapa é a autoria guiada com MSW e, em seguida, a validação na API real. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado aqui. Horas da sessão `null`.
+
+**Implementação em 2026-12-07.** `untilAbilityUsed` (com elemento opcional) e `forAbilitiesUsed` entraram no modal, verificadas com MSW e validadas na API real (devlog [269](269-t-192-duracoes-por-habilidade-no-modificador.md)): o segundo uso de habilidade consome o status, o elemento diferente o mantém, e a vitória não o remove.

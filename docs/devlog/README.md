@@ -281,7 +281,7 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 242 | T-191 | [Zona e formulários de serviços](242-t-191-zona-formularios-servicos.md) | implementada com MSW, revisão integrada na T-193 |
 | 243 | T-192 | [Modal e auditoria dos efeitos](243-t-192-modal-auditoria-efeitos.md) | editor verificado com MSW, revisão integrada na T-193 |
 | 244 | T-193 | [Revisão integrada do Laboratório e Editor](244-t-193-revisao-integrada-laboratorio-editor.md) | validada com MSW e API real |
-| 245 | T-192 | [Auditoria dos efeitos embutidos](245-t-192-auditoria-efeitos-embutidos.md) | cobertura atualizada até o devlog 263; durações por ataque concluídas no 266; untilCombatWon concluída no 267; untilNextCombatEnd e forCombats concluídas no 268; untilAbilityUsed e forAbilitiesUsed com MSW no 269 |
+| 245 | T-192 | [Auditoria dos efeitos embutidos](245-t-192-auditoria-efeitos-embutidos.md) | cobertura atualizada até o devlog 263; durações por ataque concluídas no 266; untilCombatWon concluída no 267; untilNextCombatEnd e forCombats concluídas no 268; untilAbilityUsed e forAbilitiesUsed concluídas no 269 |
 | 246 | T-192 | [Cura imediata na autoria guiada](246-t-192-cura-imediata-autoria-guiada.md) | autoria e reabertura verificadas com MSW |
 | 247 | T-192 | [Cura imediata em partida com a API real](247-t-192-cura-imediata-api-real.md) | três curas confirmadas e máximo de PV do revés conferido |
 | 248 | T-192 | [Durações de desfecho na API real](248-t-192-duracoes-api-real.md) | aditivo de durações validado na API real |
@@ -305,4 +305,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 266 | T-192 | [«Até errar um ataque» e «Até receber dano» no modificador temporário](266-t-192-ate-errar-e-ate-receber-dano-no-modificador.md) | duas durações com MSW e validadas na API real |
 | 267 | T-192 | [«Até vencer o combate» no modificador temporário](267-t-192-ate-vencer-o-combate-no-modificador.md) | `untilCombatWon` com MSW e validada na API real |
 | 268 | T-192 | [Durações entre combates no modificador temporário](268-t-192-duracoes-entre-combates-no-modificador.md) | `untilNextCombatEnd` e `forCombats` com MSW e validadas na API real |
-| 269 | T-192 | [Durações por habilidade no modificador temporário](269-t-192-duracoes-por-habilidade-no-modificador.md) | `untilAbilityUsed` e `forAbilitiesUsed` com MSW; falta a API real |
+| 269 | T-192 | [Durações por habilidade no modificador temporário](269-t-192-duracoes-por-habilidade-no-modificador.md) | `untilAbilityUsed` e `forAbilitiesUsed` com MSW e validadas na API real |
