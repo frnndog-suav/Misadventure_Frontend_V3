@@ -316,3 +316,13 @@ O autor escolheu as durações de vez e de rodada (README §13.4, «De vez» e �
 5. Confirmar que `members[].player.statuses` expõe o `remaining` e que `effectiveModifiers` inclui o bônus entre o fim do combate e o `endTurn`.
 
 Até essa evidência chegar, nenhuma das cinco durações entra no modal. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado. Horas da sessão `null`.
+
+**Evidência do backend em 2026-12-07.** O devlog 181 do backend, commit `524b159` («test/prove turn and round ability durations (t-192)», conferido aqui por leitura: só `random-event.test.ts` e o devlog), acrescentou 25 testes no REQ-194 de `random-event.test.ts`, 158 de 158, sem mudar o código de produção nem o CONTRATO v1.67.
+
+1. `useAbility` cria o status com `remaining` 2 em `forOwnTurns` (`turns: 2`) e `forRounds` (`rounds: 2`) e nulo nas outras três, com Ataque base + 2. O fim do turno de combate e do ciclo mantêm o status.
+2. Vitória, fuga e limite de ciclos mantêm as cinco durações. O +2 aparece em `effectiveModifiers` fora do combate, e `members[].player.statuses` expõe o `remaining` entre o fim do combate e o `endTurn`.
+3. Em solo, cada `endTurn` avança a rodada (`turn.round` + 1). O `endTurn` depois do combate remove `untilEndOfTurn`, `untilStartOfNextTurn` e `untilEndOfRound` e devolve o Ataque à base. Em solo, a validação real não distingue essas três.
+4. A vez e a rodada do uso contam: em `forOwnTurns` 2 e `forRounds` 2, o primeiro `endTurn` deixa `remaining` 1 com o +2, e o segundo remove o status. **Decisão do autor (2026-12-07): manter, e o texto do modal diz «contando esta»**, como em `forCombats`.
+5. Derrota: o fim do combate não toca nessas durações, mas o nocaute solo encerra a vez e pula mais `soloKnockoutWaitRounds` rodadas (padrão 1, conferido em `game-config/defaults.ts`), avançando `turn.round` em 2 no próprio `endCombatTurn` da derrota. As cinco durações saem ali, inclusive `forOwnTurns` 2 e `forRounds` 2.
+
+**Liberadas para o modal:** as cinco, no mesmo formato de efeito do devlog 261. A próxima etapa é a autoria guiada com MSW e, em seguida, a validação na API real. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado aqui. Horas da sessão `null`.
