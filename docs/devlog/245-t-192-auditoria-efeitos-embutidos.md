@@ -326,3 +326,5 @@ Até essa evidência chegar, nenhuma das cinco durações entra no modal. Esta r
 5. Derrota: o fim do combate não toca nessas durações, mas o nocaute solo encerra a vez e pula mais `soloKnockoutWaitRounds` rodadas (padrão 1, conferido em `game-config/defaults.ts`), avançando `turn.round` em 2 no próprio `endCombatTurn` da derrota. As cinco durações saem ali, inclusive `forOwnTurns` 2 e `forRounds` 2.
 
 **Liberadas para o modal:** as cinco, no mesmo formato de efeito do devlog 261. A próxima etapa é a autoria guiada com MSW e, em seguida, a validação na API real. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado aqui. Horas da sessão `null`.
+
+**Implementação em 2026-12-07.** As cinco durações de vez e de rodada entraram no modal, verificadas com MSW e validadas na API real (devlog [270](270-t-192-duracoes-de-vez-e-rodada-no-modificador.md)): o status sobrevive ao combate e sai no `endTurn`; `forOwnTurns` 2 e `forRounds` 2 contam a vez e a rodada do uso.
