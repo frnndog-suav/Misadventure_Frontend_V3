@@ -406,6 +406,121 @@ describe('REQ-188: zona, vínculos e serviços', () => {
       }),
     ).toBeNull()
   })
+
+  it('REQ-188: ações obrigatórias de Urbana e Habitada ficam marcadas e bloqueadas', async () => {
+    renderEditor()
+    await newCard('Zona')
+    const mandatory = (name: string) =>
+      within(
+        within(form()).getByRole('group', { name: 'Ações obrigatórias' }),
+      ).getByRole('checkbox', { name })
+    fireEvent.change(field('Tipo de zona'), { target: { value: 'urban' } })
+    for (const name of [
+      'Iniciar evento',
+      'Usar cofre',
+      'Salvar ponto de respawn',
+      'Treinar com mentor',
+    ]) {
+      expect(mandatory(name)).toBeChecked()
+      expect(mandatory(name)).toBeDisabled()
+    }
+    fireEvent.change(field('Tipo de zona'), {
+      target: { value: 'inhabited' },
+    })
+    expect(mandatory('Treinar com mentor')).toBeChecked()
+    expect(mandatory('Treinar com mentor')).toBeDisabled()
+    expect(field('Usar cofre')).toBeEnabled()
+    expect(
+      within(form()).queryByRole('checkbox', {
+        name: 'Salvar ponto de respawn',
+      }),
+    ).toBeNull()
+  })
+
+  it('REQ-188: reordena o deck de missões, explica a ordem e envia a sequência', async () => {
+    const mission = (slug: string) => ({
+      status: 'published',
+      card: {
+        type: 'zoneQuest',
+        id: `fixture.${slug}`,
+        collectionId: 'fixture',
+        title: slug,
+        summary: 'Ajude o viajante',
+        stages: [
+          {
+            type: 'randomEvent',
+            text: 'Ajude o viajante',
+            location: { type: 'zoneTitle', title: 'Porto' },
+            eventCardId: 'fixture.wounded-traveler',
+          },
+        ],
+        rewards: [],
+      },
+    })
+    server.use(
+      http.get(cardsUrl, ({ params }) =>
+        HttpResponse.json(
+          params.collectionId === 'fixture'
+            ? [
+                ...fixtureEditorListFixture.map((entry) =>
+                  entry.card.type === 'zone' &&
+                  entry.card.id === 'fixture.gray-harbor'
+                    ? {
+                        ...entry,
+                        card: {
+                          ...entry.card,
+                          questDeck: ['fixture.primeira', 'fixture.segunda'],
+                        },
+                      }
+                    : entry,
+                ),
+                mission('primeira'),
+                mission('segunda'),
+              ]
+            : [],
+        ),
+      ),
+      http.get(cardUrl, ({ params }) => {
+        const entry = fixtureEditorListFixture.find(
+          ({ card }) => card.id === params.cardId,
+        )
+        return entry?.card.id === 'fixture.gray-harbor'
+          ? HttpResponse.json({
+              ...entry,
+              card: {
+                ...entry.card,
+                questDeck: ['fixture.primeira', 'fixture.segunda'],
+              },
+            })
+          : undefined
+      }),
+    )
+    const bodies = recordBodies()
+    renderEditor()
+    await openCard('Porto Cinzento · Zona · Publicada')
+    const deck = rulesGroup('Deck de missões')
+    const deckHelp = within(deck).getByRole('button', {
+      name: 'Ajuda sobre Deck de missões',
+    })
+    fireEvent.focus(deckHelp)
+    expect(deckHelp).toHaveAccessibleDescription(
+      'A ordem define a sequência inicial do deck desta zona.',
+    )
+    await waitFor(() =>
+      expect(within(deck).getByLabelText('Missão 2')).toHaveValue('segunda'),
+    )
+    fireEvent.click(
+      within(within(deck).getAllByRole('listitem')[1]).getByRole('button', {
+        name: 'Subir',
+      }),
+    )
+    expect(within(deck).getByLabelText('Missão 1')).toHaveValue('segunda')
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(bodies).toHaveLength(1))
+    expect(bodies[0].body).toMatchObject({
+      questDeck: ['fixture.segunda', 'fixture.primeira'],
+    })
+  })
 })
 
 describe('REQ-21: abrir o formulário', () => {
