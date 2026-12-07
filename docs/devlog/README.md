@@ -309,3 +309,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 270 | T-192 | [Durações de vez e de rodada no modificador temporário](270-t-192-duracoes-de-vez-e-rodada-no-modificador.md) | cinco durações com MSW e validadas na API real |
 | 271 | T-192 | [Renascer em outra zona conta como sair da zona](271-t-192-renascer-em-outra-zona-sai-da-zona.md) | decisão do autor (README B.25); backend aplicou no 183 |
 | 272 | T-192 | [Durações de zona e de partida no modificador temporário](272-t-192-duracoes-de-zona-e-partida-no-modificador.md) | três durações com MSW e validadas na API real |
+| 273 | T-192 | [`whileSourceActive` em habilidade validado](273-t-192-while-source-active-em-habilidade-validado.md) | 14 conferências HTTP na API real; contrato v1.71 |
