@@ -318,3 +318,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 279 | T-186 | [Auditoria e fechamento da T-186](279-t-186-auditoria-e-fechamento.md) | REQ-189 classificado; seletor de valor sem ajuda corrigido; tarefa [x] |
 | 280 | T-187 | [Auditoria e fechamento da T-187](280-t-187-auditoria-e-fechamento.md) | REQ-190 classificado; seletores de estatística, duração e tipo sem ajuda corrigidos; tarefa [x] |
 | 281 | — | [Planejamento da revisão do autor (FIXES)](281-planejamento-revisao-fixes.md) | REQ-196 a REQ-217, T-195 a T-212; FEAT-39 e FEAT-40 propostas (CONTRATO v1.76) |
+| 282 | T-195 | [Fundação da revisão](282-t-195-fundacao.md) | libs React Spring e dnd-kit, imagens da D-89, 6 componentes de `src/ui/` com testes; tarefa [x] |

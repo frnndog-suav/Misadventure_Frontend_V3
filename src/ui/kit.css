@@ -1,0 +1,190 @@
+/* Componentes de formulário do Editor e do Novo jogo (D-87). Só tokens (D-21). */
+
+.help-badge {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1;
+  cursor: help;
+}
+
+.help-badge:focus-visible,
+.editable-list button:focus-visible,
+.modifier-icon:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.glass-panel {
+  padding: var(--space-4);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: rgb(27 26 38 / 0.55);
+  backdrop-filter: blur(12px) saturate(1.2);
+  color: var(--color-text);
+}
+
+.option-explanation {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+/* Ícone de modificador: moldura comum, véu fosco no centro e ícone por cima. */
+.modifier-icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+}
+
+.modifier-icon > * {
+  grid-area: 1 / 1;
+}
+
+.modifier-icon__frame {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.modifier-icon__veil {
+  inline-size: 60%;
+  block-size: 60%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(14 13 20 / 0.7) 0%,
+    rgb(14 13 20 / 0.45) 70%,
+    transparent 100%
+  );
+}
+
+.modifier-icon__glyph {
+  inline-size: 50%;
+  block-size: 50%;
+  object-fit: contain;
+}
+
+/* Lista editável (REQ-199, REQ-200). */
+.editable-list__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.editable-list__header h3 {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.editable-list__items {
+  max-block-size: 16rem;
+  margin: var(--space-2) 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.editable-list__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.editable-list__content {
+  flex: 1;
+}
+
+.editable-list__handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+/* Editar e apagar aparecem com cursor ou foco na linha; seguem no DOM. */
+.editable-list__actions {
+  display: flex;
+  gap: var(--space-1);
+  opacity: 0;
+}
+
+.editable-list__row:hover .editable-list__actions,
+.editable-list__row:focus-within .editable-list__actions {
+  opacity: 1;
+}
+
+/* Stepper (REQ-201). */
+.stepper-backdrop .overlay-modal {
+  inline-size: min(64rem, 92vw);
+}
+
+.stepper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.stepper__steps {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepper__step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.stepper__step[aria-current='step'] {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.stepper__number {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+}
+
+.stepper__content {
+  max-block-size: 60vh;
+  overflow-y: auto;
+}
+
+.stepper__footer {
+  display: flex;
+  justify-content: space-between;
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.step-section h3 {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-title);
+  font-size: var(--text-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editable-list__row {
+    transition: none !important;
+  }
+}
