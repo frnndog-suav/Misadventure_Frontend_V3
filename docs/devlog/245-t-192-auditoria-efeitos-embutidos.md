@@ -328,3 +328,34 @@ Até essa evidência chegar, nenhuma das cinco durações entra no modal. Esta r
 **Liberadas para o modal:** as cinco, no mesmo formato de efeito do devlog 261. A próxima etapa é a autoria guiada com MSW e, em seguida, a validação na API real. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado aqui. Horas da sessão `null`.
 
 **Implementação em 2026-12-07.** As cinco durações de vez e de rodada entraram no modal, verificadas com MSW e validadas na API real (devlog [270](270-t-192-duracoes-de-vez-e-rodada-no-modificador.md)): o status sobrevive ao combate e sai no `endTurn`; `forOwnTurns` 2 e `forRounds` 2 contam a vez e a rodada do uso.
+
+### Próximo recorte da T-192: durações de zona e de partida (2026-12-07)
+
+O autor escolheu as durações de zona e de partida (README §13.4, «De zona» e «Infinita»): `untilLeaveZone` («até sair desta zona»), `infinite` (até que algo a desabilite) e `untilPartyEnd` (até o fim da partida). O recorte usa a mesma habilidade dos devlogs 261 a 270: arma de alvo próprio em combate solo, efeito sem custo e sem gatilho, `modifierFlat` +2 em `attack` e marca `buff`. Nenhuma das três tem quantidade. Ficam fora o combate em grupo e a remoção por efeito (`removeBuffs`).
+
+**`whileInThisZone` fica fora.** Ela existe em `TPlayerStatus`, mas não está em `COMBAT_DURATIONS` (`catalog/enterprise/effect-rules/index.ts`, linha 783), e por isso o backend recusa essa duração em efeito de habilidade de combate. O modal não a oferece.
+
+**Evidência no código do backend** (`59e4843`, inspeção somente leitura).
+
+- **Criação.** As três estão em `COMBAT_DURATIONS` e em `isStatusDuration`, e `abilityEffectStatus` cria o status com marca e `remaining` nulo.
+- **Combate e vez.** `combatStatusesAfterTurn`, `combatStatusesAfterEnd` e `statusAfterTurn` (`player-status/index.ts`) mantêm as três.
+- **Movimentar.** Em `entities/party/index.ts`, `move` (linha 7443) remove `untilLeaveZone` e `whileInThisZone` do viajante e mantém `infinite` e `untilPartyEnd`.
+- **Fim da partida.** `enterNextDimension` (linha 1899) remove `untilPartyEnd`, `untilLeaveZone` e `whileInThisZone` e mantém `infinite`.
+- **Testes existentes.** `statuses.test.ts` (REQ-103, linha 122) prova o Movimentar com status semeados: `untilLeaveZone` sai, `infinite` e `untilPartyEnd` ficam. Nenhum teste cria essas durações por `useAbility` em combate.
+
+**Pontos que o código não resolve.**
+
+1. **Nocaute com renascimento em outra zona.** O nocaute (linha 7628) remove só `whileInThisZone` quando o jogador renasce em outra zona. `untilLeaveZone` continua, embora o jogador tenha saído da zona. O README §13.4 não diz se renascer conta como «sair desta zona». O backend deve dizer se isso é proposital. Se não for, é uma decisão do autor antes de liberar a opção.
+2. **Outras saídas de zona.** Só `move` remove `untilLeaveZone`. O backend deve confirmar se há outro caminho que troca `player.zoneId` (montaria, viagem, evento) e o que acontece com o status nele.
+3. **Validação real limitada.** `infinite` e `untilPartyEnd` não terminam numa partida de teste comum. A validação real mostra só que o status continua depois do combate, da vez e do Movimentar. O fim de `untilPartyEnd` (troca de dimensão) depende dos testes do backend.
+
+**Evidência pedida ao backend.** Cenários de domínio em combate solo, no molde dos devlogs 172 a 181 do backend:
+
+1. Para cada uma das três durações, depois de `useAbility` o status aparece com a marca e `remaining` nulo, e o Ataque efetivo fica em base + 2.
+2. Vitória, fuga e limite de ciclos mantêm as três, com o +2 em `effectiveModifiers` fora do combate. Dois `endTurn` também as mantêm.
+3. `move` para uma zona vizinha remove `untilLeaveZone` e devolve o Ataque à base, e mantém `infinite` e `untilPartyEnd`.
+4. Derrota (nocaute solo): o que acontece com cada uma, com renascimento na mesma zona e em outra (ponto 1).
+5. Entrada na próxima dimensão: remove `untilPartyEnd` e mantém `infinite`.
+6. Confirmar que `members[].player.statuses` e `effectiveModifiers` expõem o status depois do combate e do Movimentar.
+
+Até essa evidência chegar, nenhuma das três durações entra no modal. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado. Horas da sessão `null`.
