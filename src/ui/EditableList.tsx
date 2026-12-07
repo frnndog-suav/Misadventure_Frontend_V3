@@ -126,6 +126,9 @@ export function EditableList<T>({
         collisionDetection={closestCenter}
         onDragEnd={onDragEnd}
         accessibility={{
+          // Fora do formulário, para o aviso do leitor de tela não ser lido
+          // como o status do formulário.
+          container: document.body,
           announcements,
           screenReaderInstructions: {
             draggable:

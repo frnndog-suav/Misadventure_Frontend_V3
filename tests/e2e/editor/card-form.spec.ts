@@ -123,7 +123,9 @@ test('REQ-21: abre um item da lista com os valores recebidos (MSW)', async ({
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   await expect(form.getByLabel('Identificador')).toHaveValue('healing-potion')
   await expect(form.getByLabel('Categoria')).toHaveValue('consumable')
-  await expect(form.getByLabel('Etiqueta 1')).toHaveValue('poção')
+  await expect(
+    form.getByRole('region', { name: 'Etiquetas' }).getByRole('listitem'),
+  ).toContainText('poção')
   await expect(form.getByRole('group', { name: 'Efeitos' })).toContainText(
     'Recupera 5 de vida.',
   )
@@ -713,4 +715,41 @@ test('REQ-177: envia arte, consulta Criatura e confirma troca de tipo e aba (MSW
       .getByRole('region', { name: 'Imagens' })
       .getByRole('img', { name: red }),
   ).toBeVisible()
+})
+
+test('REQ-199 e REQ-200: adiciona etiqueta e modificador pelas listas editáveis (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await page
+    .getByRole('region', { name: 'Cartas' })
+    .getByRole('button', {
+      name: 'Lâmina do Crepúsculo · Equipamento · Publicada',
+    })
+    .dblclick()
+  const form = page.getByRole('region', { name: 'Carta', exact: true })
+  const tags = form.getByRole('region', { name: 'Etiquetas' })
+  await tags.getByRole('button', { name: 'Adicionar etiqueta' }).click()
+  await tags.getByLabel('Nome da etiqueta').fill('espada')
+  await tags.getByRole('button', { name: 'Confirmar' }).click()
+  await expect(tags.getByRole('alert')).toHaveText(
+    'Já existe uma etiqueta com este nome.',
+  )
+  await tags.getByLabel('Nome da etiqueta').fill('aço')
+  await tags.getByLabel('Nome da etiqueta').press('Enter')
+  await expect(tags.getByRole('listitem')).toHaveCount(3)
+
+  const modifiers = form.getByRole('region', { name: 'Modificadores' })
+  await modifiers.getByRole('button', { name: 'Adicionar modificador' }).click()
+  await expect(modifiers.getByRole('radio', { name: 'Ataque' })).toHaveCount(0)
+  await modifiers.getByRole('radio', { name: 'Defesa' }).check()
+  await modifiers
+    .getByRole('textbox', { name: 'Valor do modificador' })
+    .fill('2')
+  await modifiers.getByRole('button', { name: 'Confirmar' }).click()
+  await expect(modifiers.getByRole('listitem')).toHaveCount(3)
+  await expect(modifiers.getByRole('listitem').first()).toContainText(
+    'Principal',
+  )
 })

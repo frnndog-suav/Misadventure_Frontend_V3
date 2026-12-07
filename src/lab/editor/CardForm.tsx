@@ -14,7 +14,6 @@ import {
   enemyCategorySchema,
   equipmentSlotSchema,
   itemCategorySchema,
-  modifierSchema,
   raritySchema,
   zoneTypeSchema,
   type Attribute,
@@ -57,6 +56,7 @@ import {
 } from '../../ui/labels'
 import { termCatalog } from '../../ui/terms'
 import { ConfirmDialog } from './ConfirmDialog'
+import { ModifiersList, TagsList } from './ListEditors'
 import { EditorPicker } from './EditorPicker'
 import { GuidedList } from './GuidedList'
 import { EventRuleList } from './eventRuleControls'
@@ -1461,40 +1461,6 @@ function TextListField({
   )
 }
 
-/** "Etiquetas" com as etiquetas já usadas na coleção como sugestão (REQ-21). */
-function TagsField({
-  values,
-  set,
-  suggestions,
-  errors,
-}: {
-  values: string[]
-  set: (tags: string[]) => void
-  suggestions: readonly string[]
-  errors: Errors
-}) {
-  const listId = useId()
-  return (
-    <>
-      <datalist id={listId}>
-        {suggestions.map((tag) => (
-          <option key={tag} value={tag} />
-        ))}
-      </datalist>
-      <TextListField
-        label="Etiquetas"
-        help="Use Adicionar para incluir uma etiqueta e edite as existentes nos campos. Digite para ver sugestões da coleção."
-        itemLabel="Etiqueta"
-        path="tags"
-        items={values}
-        onChange={set}
-        errors={errors}
-        list={listId}
-      />
-    </>
-  )
-}
-
 const slotOptions = options(
   equipmentSlotSchema.options,
   Object.fromEntries(
@@ -1507,13 +1473,6 @@ const itemCategoryOptions = options(
     itemCategorySchema.options.map((c) => [c, categoryCatalog[c].label]),
   ) as Record<(typeof itemCategorySchema.options)[number], string>,
 )
-const modifierOptions = options(
-  modifierSchema.options,
-  Object.fromEntries(
-    modifierSchema.options.map((m) => [m, termCatalog[m].name]),
-  ) as Record<(typeof modifierSchema.options)[number], string>,
-)
-
 function EquipmentFields({
   values,
   set,
@@ -1560,45 +1519,16 @@ function EquipmentFields({
         onChange={(slot) => set({ ...values, slot })}
         errors={errors}
       />
-      <TagsField
+      <TagsList
         values={values.tags}
         set={(next) => set({ ...values, tags: next })}
         suggestions={tags}
         errors={errors}
       />
-      <ListField
-        label="Modificadores"
-        help="Escolha o modificador e informe seu valor. Use Subir ou Descer para definir qual fica em primeiro lugar e recebe o refino."
-        path="modifiers"
-        items={values.modifiers}
-        onChange={(modifiers) => set({ ...values, modifiers })}
-        newItem={() => ({ modifier: '' as const, value: '' })}
+      <ModifiersList
+        values={values.modifiers}
+        set={(modifiers) => set({ ...values, modifiers })}
         errors={errors}
-        renderItem={(entry, index, setEntry) => (
-          <>
-            {index === 0 && <span>Principal</span>}
-            <SelectField
-              label={`Modificador ${index + 1}`}
-              path={`modifiers.${index}.modifier`}
-              value={entry.modifier}
-              options={modifierOptions}
-              onChange={(modifier) => setEntry({ ...entry, modifier })}
-              errors={errors}
-            />
-            <TextField
-              label={`Valor do modificador ${index + 1}`}
-              help={
-                index === 0
-                  ? 'Valor base do modificador principal, usado no refino.'
-                  : undefined
-              }
-              path={`modifiers.${index}.value`}
-              value={entry.value}
-              onChange={(value) => setEntry({ ...entry, value })}
-              errors={errors}
-            />
-          </>
-        )}
       />
       <TextField
         label="Pico mínimo"
@@ -1787,7 +1717,7 @@ function ItemFields({
         onChange={(itemCategory) => set({ ...values, itemCategory })}
         errors={errors}
       />
-      <TagsField
+      <TagsList
         values={values.tags}
         set={(next) => set({ ...values, tags: next })}
         suggestions={tags}

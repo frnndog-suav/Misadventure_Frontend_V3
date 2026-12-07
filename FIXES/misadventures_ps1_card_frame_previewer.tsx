@@ -1,10 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react'
 
 // ============================================================================
 // TIPOS DO DOMÍNIO (Baseados na seção 4, 5 e 7.2 do guia Misadventures)
 // ============================================================================
 
-export type CardRarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
+export type CardRarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary'
 
 export type CardType =
   | 'equipment'
@@ -15,45 +15,48 @@ export type CardType =
   | 'item'
   | 'mount'
   | 'zoneQuest'
-  | 'dimension';
+  | 'dimension'
 
 export interface MisadventuresCardData {
-  title: string;
-  type: CardType;
-  rarity: CardRarity;
-  subtitleTags: string;
-  peak: number;
-  badgeTopRight: string;
-  modifiersLine: string;
-  effectText: string;
-  flavorText: string;
-  footerLeft: string;
-  footerRight: string;
+  title: string
+  type: CardType
+  rarity: CardRarity
+  subtitleTags: string
+  peak: number
+  badgeTopRight: string
+  modifiersLine: string
+  effectText: string
+  flavorText: string
+  footerLeft: string
+  footerRight: string
   /** Apenas para tipo 'zone': setas de conexão (1 a 4) */
-  zoneArrows: { top: boolean; right: boolean; bottom: boolean; left: boolean };
+  zoneArrows: { top: boolean; right: boolean; bottom: boolean; left: boolean }
 }
 
-type ArtPreset = 'sword' | 'zone' | 'boss' | 'custom';
-type ZoomMode = 'fit' | '50' | '75' | '100';
+type ArtPreset = 'sword' | 'zone' | 'boss' | 'custom'
+type ZoomMode = 'fit' | '50' | '75' | '100'
 
 // ============================================================================
 // CONSTANTES E PRESETS COERENTES COM O GUIA DO JOGO
 // ============================================================================
 
-const RARITY_LABELS: Record<CardRarity, { pt: string; code: string; stars: string }> = {
+const RARITY_LABELS: Record<
+  CardRarity,
+  { pt: string; code: string; stars: string }
+> = {
   common: { pt: 'Comum', code: 'CM', stars: '◆' },
   uncommon: { pt: 'Incomum', code: 'IN', stars: '◆◆' },
   rare: { pt: 'Rara', code: 'RR', stars: '◆◆◆' },
   epic: { pt: 'Épica', code: 'EP', stars: '◆◆◆◆' },
   legendary: { pt: 'Lendária', code: 'LD', stars: '★ ◆◆◆◆◆ ★' },
-};
+}
 
 const CARD_TYPE_META: Record<
   CardType,
   {
-    label: string;
-    defaultPreset: ArtPreset;
-    sample: Omit<MisadventuresCardData, 'type' | 'rarity'>;
+    label: string
+    defaultPreset: ArtPreset
+    sample: Omit<MisadventuresCardData, 'type' | 'rarity'>
   }
 > = {
   equipment: {
@@ -67,7 +70,8 @@ const CARD_TYPE_META: Record<
       modifiersLine: '+12 ATAQUE  ·  +5 PRECISÃO',
       effectText:
         'Corte Flamejante (Direcionada · Fogo · 20 Vigor): Poder +40. Recarga: 1 turno de combate. Encantável a partir de +3.',
-      flavorText: '“Sulcos rúnicos vertem uma brasa fria sobre a pedra antiga.”',
+      flavorText:
+        '“Sulcos rúnicos vertem uma brasa fria sobre a pedra antiga.”',
       footerLeft: 'REF. MÁX +10',
       footerRight: '1 MÃO',
       zoneArrows: { top: false, right: false, bottom: false, left: false },
@@ -84,7 +88,8 @@ const CARD_TYPE_META: Record<
       modifiersLine: 'AÇÕES: INICIAR EVENTO · VASCULHAR (VARA)',
       effectText:
         '[POSITIVO] Ao entrar nesta zona: ganhe +2 de Precisão enquanto estiver aqui. A névoa oculta trilhas ao norte.',
-      flavorText: '“A lanterna gira sem chama, guiando apenas o que já afundou.”',
+      flavorText:
+        '“A lanterna gira sem chama, guiando apenas o que já afundou.”',
       footerLeft: 'MISSÕES: SIM',
       footerRight: 'COSTEIRA',
       zoneArrows: { top: true, right: true, bottom: false, left: false },
@@ -186,7 +191,8 @@ const CARD_TYPE_META: Record<
       modifiersLine: 'ETAPA 1: COSTEIRA  →  ETAPA 2: SUBTERRÂNEA',
       effectText:
         'Objetivo: Vença 2 combates na zona Subterrânea e retorne ao Farol. Recompensa: 60 ouro + 1 Fragmento Abissal.',
-      flavorText: '“O velho sineiro promete abrir o cofre selado se o sino calar.”',
+      flavorText:
+        '“O velho sineiro promete abrir o cofre selado se o sino calar.”',
       footerLeft: 'INDIVIDUAL',
       footerRight: 'MISSÃO',
       zoneArrows: { top: false, right: false, bottom: false, left: false },
@@ -203,13 +209,14 @@ const CARD_TYPE_META: Record<
       modifiersLine: 'CONCLUSÃO: FAROL DAS CINZAS (3 FRAGMENTOS)',
       effectText:
         '[NEGATIVO] Todos os testes de fuga sofrem −1. Prêmio Máximo: 200 ouro + Relíquia do Vigia para cada aventureiro.',
-      flavorText: '“Onde o mar termina, as torres de ferro começam a respirar.”',
+      flavorText:
+        '“Onde o mar termina, as torres de ferro começam a respirar.”',
       footerLeft: 'CHEGADA: URBANA',
       footerRight: 'DIMENSÃO',
       zoneArrows: { top: false, right: false, bottom: false, left: false },
     },
   },
-};
+}
 
 // ============================================================================
 // CSS PURO EMBUTIDO (Pronto para copiar e usar sem Tailwind!)
@@ -884,63 +891,59 @@ export const MISADVENTURES_PURE_CSS = `/* ======================================
   text-transform: uppercase;
   text-shadow: 1px 1px 0 #000;
 }
-`;
+`
 
 // ============================================================================
 // GERADOR DE ARTE PSX SIMULADA EM CANVAS (256x384 -> 848x1264 Nearest-Neighbor)
 // ============================================================================
 
-function renderPsxSampleCanvas(canvas: HTMLCanvasElement, preset: ArtPreset, rarity: CardRarity) {
+function renderPsxSampleCanvas(
+  canvas: HTMLCanvasElement,
+  preset: ArtPreset,
+  rarity: CardRarity,
+) {
   // Pipeline do guia (Seção 3.1): renderizar em baixa resolução 256x384 e escalar sem suavização
-  const W = 256;
-  const H = 384;
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  const W = 256
+  const H = 384
+  canvas.width = W
+  canvas.height = H
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
 
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = false
 
   // Paleta influenciada sutilmente pela atmosfera da carta
   const skyTop =
-    preset === 'zone'
-      ? '#152238'
-      : preset === 'boss'
-      ? '#24101c'
-      : '#12131a';
+    preset === 'zone' ? '#152238' : preset === 'boss' ? '#24101c' : '#12131a'
   const skyBottom =
-    preset === 'zone'
-      ? '#4d6b82'
-      : preset === 'boss'
-      ? '#592534'
-      : '#282b38';
+    preset === 'zone' ? '#4d6b82' : preset === 'boss' ? '#592534' : '#282b38'
 
   // Céu/Fundo em bandas horizontais (color banding clássico de 15-bit PS1)
-  const bands = 24;
+  const bands = 24
   for (let i = 0; i < bands; i++) {
-    const t = i / bands;
-    ctx.fillStyle = i % 2 === 0 ? skyTop : skyBottom;
-    ctx.globalAlpha = 0.25 + t * 0.75;
-    ctx.fillRect(0, Math.floor((i * H) / bands), W, Math.ceil(H / bands) + 1);
+    const t = i / bands
+    ctx.fillStyle = i % 2 === 0 ? skyTop : skyBottom
+    ctx.globalAlpha = 0.25 + t * 0.75
+    ctx.fillRect(0, Math.floor((i * H) / bands), W, Math.ceil(H / bands) + 1)
   }
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = 1
 
   // Helper para desenhar polígonos low-poly com flat vertex shading
   const drawPoly = (pts: [number, number][], fill: string, stroke?: string) => {
-    ctx.beginPath();
+    ctx.beginPath()
     pts.forEach(([x, y], idx) => {
-      if (idx === 0) ctx.moveTo(Math.round(x), Math.round(y));
-      else ctx.lineTo(Math.round(x), Math.round(y));
-    });
-    ctx.closePath();
-    ctx.fillStyle = fill;
-    ctx.fill();
+      if (idx === 0) ctx.moveTo(Math.round(x), Math.round(y))
+      else ctx.lineTo(Math.round(x), Math.round(y))
+    })
+    ctx.closePath()
+    ctx.fillStyle = fill
+    ctx.fill()
     if (stroke) {
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = 1;
-      ctx.stroke();
+      ctx.strokeStyle = stroke
+      ctx.lineWidth = 1
+      ctx.stroke()
     }
-  };
+  }
 
   if (preset === 'sword') {
     // Altar de pedra low-poly no fundo
@@ -954,8 +957,8 @@ function renderPsxSampleCanvas(canvas: HTMLCanvasElement, preset: ArtPreset, rar
         [20, 384],
       ],
       '#262933',
-      '#14161c'
-    );
+      '#14161c',
+    )
     drawPoly(
       [
         [80, 220],
@@ -963,20 +966,20 @@ function renderPsxSampleCanvas(canvas: HTMLCanvasElement, preset: ArtPreset, rar
         [164, 248],
         [92, 248],
       ],
-      '#3c404f'
-    );
+      '#3c404f',
+    )
 
     // Brilho rúnico atrás da espada
     const glowColor =
       rarity === 'legendary'
         ? '#ffaa22'
         : rarity === 'epic'
-        ? '#b84dff'
-        : rarity === 'rare'
-        ? '#3b9eff'
-        : rarity === 'uncommon'
-        ? '#38c982'
-        : '#ff6a1a';
+          ? '#b84dff'
+          : rarity === 'rare'
+            ? '#3b9eff'
+            : rarity === 'uncommon'
+              ? '#38c982'
+              : '#ff6a1a'
 
     // Lâmina facetada (duas metades com iluminação plana PS1)
     drawPoly(
@@ -987,8 +990,8 @@ function renderPsxSampleCanvas(canvas: HTMLCanvasElement, preset: ArtPreset, rar
         [128, 210],
       ],
       '#9da6ba',
-      '#1a1c24'
-    );
+      '#1a1c24',
+    )
     drawPoly(
       [
         [128, 36],
@@ -997,14 +1000,14 @@ function renderPsxSampleCanvas(canvas: HTMLCanvasElement, preset: ArtPreset, rar
         [128, 210],
       ],
       '#5d6475',
-      '#1a1c24'
-    );
+      '#1a1c24',
+    )
 
     // Sulco rúnico brilhante central
-    ctx.fillStyle = glowColor;
-    ctx.fillRect(126, 68, 4, 132);
-    ctx.fillRect(122, 102, 12, 3);
-    ctx.fillRect(122, 142, 12, 3);
+    ctx.fillStyle = glowColor
+    ctx.fillRect(126, 68, 4, 132)
+    ctx.fillRect(122, 102, 12, 3)
+    ctx.fillRect(122, 142, 12, 3)
 
     // Guarda-mão angular
     drawPoly(
@@ -1015,15 +1018,15 @@ function renderPsxSampleCanvas(canvas: HTMLCanvasElement, preset: ArtPreset, rar
         [96, 218],
       ],
       '#6e5838',
-      '#1c150c'
-    );
+      '#1c150c',
+    )
     // Gema na guarda
-    ctx.fillStyle = glowColor;
-    ctx.fillRect(124, 208, 8, 8);
+    ctx.fillStyle = glowColor
+    ctx.fillRect(124, 208, 8, 8)
 
     // Empunhadura & Pomo
-    ctx.fillStyle = '#3b2316';
-    ctx.fillRect(123, 218, 10, 34);
+    ctx.fillStyle = '#3b2316'
+    ctx.fillRect(123, 218, 10, 34)
     drawPoly(
       [
         [128, 250],
@@ -1032,14 +1035,14 @@ function renderPsxSampleCanvas(canvas: HTMLCanvasElement, preset: ArtPreset, rar
         [119, 258],
       ],
       '#7a623e',
-      '#1c150c'
-    );
+      '#1c150c',
+    )
   } else if (preset === 'zone') {
     // Lua baixa pixelada
-    ctx.fillStyle = '#dce6f2';
-    ctx.fillRect(172, 48, 28, 28);
-    ctx.fillStyle = '#9fb2c9';
-    ctx.fillRect(176, 54, 10, 8);
+    ctx.fillStyle = '#dce6f2'
+    ctx.fillRect(172, 48, 28, 28)
+    ctx.fillStyle = '#9fb2c9'
+    ctx.fillRect(176, 54, 10, 8)
 
     // Montanhas distantes com névoa PS1
     drawPoly(
@@ -1052,8 +1055,8 @@ function renderPsxSampleCanvas(canvas: HTMLCanvasElement, preset: ArtPreset, rar
         [256, 240],
         [0, 240],
       ],
-      '#394e63'
-    );
+      '#394e63',
+    )
 
     // Mar / Falésia
     drawPoly(
@@ -1063,8 +1066,8 @@ function renderPsxSampleCanvas(canvas: HTMLCanvasElement, preset: ArtPreset, rar
         [256, 384],
         [0, 384],
       ],
-      '#1c2b3a'
-    );
+      '#1c2b3a',
+    )
 
     // Marco memorável: Farol Low-Poly na falésia
     drawPoly(
@@ -1076,8 +1079,8 @@ function renderPsxSampleCanvas(canvas: HTMLCanvasElement, preset: ArtPreset, rar
         [0, 384],
       ],
       '#282c34',
-      '#121417'
-    );
+      '#121417',
+    )
     // Torre do farol
     drawPoly(
       [
@@ -1087,8 +1090,8 @@ function renderPsxSampleCanvas(canvas: HTMLCanvasElement, preset: ArtPreset, rar
         [120, 188],
       ],
       '#b8b2a6',
-      '#22201e'
-    );
+      '#22201e',
+    )
     drawPoly(
       [
         [103, 116],
@@ -1096,19 +1099,19 @@ function renderPsxSampleCanvas(canvas: HTMLCanvasElement, preset: ArtPreset, rar
         [120, 188],
         [103, 188],
       ],
-      '#7d786e'
-    );
+      '#7d786e',
+    )
     // Lanterna do farol
-    ctx.fillStyle = '#ffcf54';
-    ctx.fillRect(96, 102, 14, 14);
+    ctx.fillStyle = '#ffcf54'
+    ctx.fillRect(96, 102, 14, 14)
     drawPoly(
       [
         [92, 102],
         [103, 88],
         [114, 102],
       ],
-      '#5c2626'
-    );
+      '#5c2626',
+    )
   } else if (preset === 'boss') {
     // Chão de templo sombrio em perspectiva affine
     drawPoly(
@@ -1118,8 +1121,8 @@ function renderPsxSampleCanvas(canvas: HTMLCanvasElement, preset: ArtPreset, rar
         [256, 384],
         [0, 384],
       ],
-      '#1b1621'
-    );
+      '#1b1621',
+    )
 
     // Silhueta blocada da Sentinela de Obsidiana (Low-poly)
     // Ombros largos
@@ -1133,8 +1136,8 @@ function renderPsxSampleCanvas(canvas: HTMLCanvasElement, preset: ArtPreset, rar
         [70, 178],
       ],
       '#2d293b',
-      '#0e0c14'
-    );
+      '#0e0c14',
+    )
     // Peitoral facetado iluminado
     drawPoly(
       [
@@ -1144,8 +1147,8 @@ function renderPsxSampleCanvas(canvas: HTMLCanvasElement, preset: ArtPreset, rar
         [156, 172],
         [100, 172],
       ],
-      '#47415c'
-    );
+      '#47415c',
+    )
     // Cabeça cúbica com visor brilhante
     drawPoly(
       [
@@ -1155,13 +1158,13 @@ function renderPsxSampleCanvas(canvas: HTMLCanvasElement, preset: ArtPreset, rar
         [112, 88],
       ],
       '#38334a',
-      '#0e0c14'
-    );
-    ctx.fillStyle = '#ff3b5c';
-    ctx.fillRect(114, 66, 28, 6);
+      '#0e0c14',
+    )
+    ctx.fillStyle = '#ff3b5c'
+    ctx.fillRect(114, 66, 28, 6)
     // Núcleo rúnico no peito
-    ctx.fillStyle = '#ff3b5c';
-    ctx.fillRect(122, 124, 12, 16);
+    ctx.fillStyle = '#ff3b5c'
+    ctx.fillRect(122, 124, 12, 16)
     // Braços massivos
     drawPoly(
       [
@@ -1171,8 +1174,8 @@ function renderPsxSampleCanvas(canvas: HTMLCanvasElement, preset: ArtPreset, rar
         [36, 218],
       ],
       '#252130',
-      '#0e0c14'
-    );
+      '#0e0c14',
+    )
     drawPoly(
       [
         [184, 122],
@@ -1181,22 +1184,22 @@ function renderPsxSampleCanvas(canvas: HTMLCanvasElement, preset: ArtPreset, rar
         [190, 224],
       ],
       '#252130',
-      '#0e0c14'
-    );
+      '#0e0c14',
+    )
   }
 
   // Terço inferior propositalmente mais escuro/limpo conforme Seção 3.1 ("Terço inferior com menos detalhe")
-  const grad = ctx.createLinearGradient(0, H * 0.62, 0, H);
-  grad.addColorStop(0, 'rgba(8, 9, 14, 0)');
-  grad.addColorStop(1, 'rgba(8, 9, 14, 0.72)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, Math.floor(H * 0.62), W, Math.ceil(H * 0.38));
+  const grad = ctx.createLinearGradient(0, H * 0.62, 0, H)
+  grad.addColorStop(0, 'rgba(8, 9, 14, 0)')
+  grad.addColorStop(1, 'rgba(8, 9, 14, 0.72)')
+  ctx.fillStyle = grad
+  ctx.fillRect(0, Math.floor(H * 0.62), W, Math.ceil(H * 0.38))
 
   // Dithering pontilhado no canvas
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.18)'
   for (let y = 0; y < H; y += 2) {
-    for (let x = (y % 4 === 0 ? 0 : 1); x < W; x += 2) {
-      ctx.fillRect(x, y, 1, 1);
+    for (let x = y % 4 === 0 ? 0 : 1; x < W; x += 2) {
+      ctx.fillRect(x, y, 1, 1)
     }
   }
 }
@@ -1206,13 +1209,13 @@ function renderPsxSampleCanvas(canvas: HTMLCanvasElement, preset: ArtPreset, rar
 // ============================================================================
 
 export interface MisadventuresCardFrameProps {
-  card: MisadventuresCardData;
-  imageSrc?: string | null;
-  artPreset?: ArtPreset;
-  showScanlines?: boolean;
-  showDither?: boolean;
-  style?: React.CSSProperties;
-  className?: string;
+  card: MisadventuresCardData
+  imageSrc?: string | null
+  artPreset?: ArtPreset
+  showScanlines?: boolean
+  showDither?: boolean
+  style?: React.CSSProperties
+  className?: string
 }
 
 export const MisadventuresCardFrame: React.FC<MisadventuresCardFrameProps> = ({
@@ -1224,34 +1227,34 @@ export const MisadventuresCardFrame: React.FC<MisadventuresCardFrameProps> = ({
   style,
   className = '',
 }) => {
-  const sampleCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const particlesCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const sampleCanvasRef = useRef<HTMLCanvasElement | null>(null)
+  const particlesCanvasRef = useRef<HTMLCanvasElement | null>(null)
 
   // Renderiza arte PSX de exemplo quando não houver imagem customizada
   useEffect(() => {
     if (!imageSrc && sampleCanvasRef.current) {
-      renderPsxSampleCanvas(sampleCanvasRef.current, artPreset, card.rarity);
+      renderPsxSampleCanvas(sampleCanvasRef.current, artPreset, card.rarity)
     }
-  }, [imageSrc, artPreset, card.rarity]);
+  }, [imageSrc, artPreset, card.rarity])
 
   // Partículas pixeladas em Canvas leve para cartas Épicas e Lendárias
   useEffect(() => {
-    const canvas = particlesCanvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const canvas = particlesCanvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
 
     if (card.rarity !== 'epic' && card.rarity !== 'legendary') {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      return
     }
 
-    const W = 212; // 1/4 de 848 para pixels nítidos PS1
-    const H = 316; // 1/4 de 1264
-    canvas.width = W;
-    canvas.height = H;
+    const W = 212 // 1/4 de 848 para pixels nítidos PS1
+    const H = 316 // 1/4 de 1264
+    canvas.width = W
+    canvas.height = H
 
-    const count = card.rarity === 'legendary' ? 26 : 14;
+    const count = card.rarity === 'legendary' ? 26 : 14
     const particles = Array.from({ length: count }, () => ({
       x: Math.random() * W,
       y: Math.random() * H,
@@ -1259,34 +1262,34 @@ export const MisadventuresCardFrame: React.FC<MisadventuresCardFrameProps> = ({
       vx: (Math.random() - 0.5) * 0.25,
       size: Math.random() > 0.65 ? 2 : 1,
       phase: Math.random() * Math.PI * 2,
-    }));
+    }))
 
-    let animId = 0;
+    let animId = 0
     const tick = () => {
-      ctx.clearRect(0, 0, W, H);
+      ctx.clearRect(0, 0, W, H)
       for (const p of particles) {
-        p.y += p.vy;
-        p.x += p.vx + Math.sin(p.phase) * 0.12;
-        p.phase += 0.05;
+        p.y += p.vy
+        p.x += p.vx + Math.sin(p.phase) * 0.12
+        p.phase += 0.05
         if (p.y < 4) {
-          p.y = H - 6;
-          p.x = Math.random() * W;
+          p.y = H - 6
+          p.x = Math.random() * W
         }
-        const alpha = 0.45 + 0.45 * Math.sin(p.phase * 1.5);
+        const alpha = 0.45 + 0.45 * Math.sin(p.phase * 1.5)
         ctx.fillStyle =
           card.rarity === 'legendary'
             ? `rgba(255, 228, 115, ${alpha.toFixed(2)})`
-            : `rgba(224, 145, 255, ${alpha.toFixed(2)})`;
-        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+            : `rgba(224, 145, 255, ${alpha.toFixed(2)})`
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size)
       }
-      animId = requestAnimationFrame(tick);
-    };
+      animId = requestAnimationFrame(tick)
+    }
 
-    animId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(animId);
-  }, [card.rarity]);
+    animId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(animId)
+  }, [card.rarity])
 
-  const rarityInfo = RARITY_LABELS[card.rarity];
+  const rarityInfo = RARITY_LABELS[card.rarity]
 
   return (
     <div
@@ -1324,10 +1327,18 @@ export const MisadventuresCardFrame: React.FC<MisadventuresCardFrameProps> = ({
       {/* 3. Setas de Conexão (Exclusivo para Carta de Zona) */}
       {card.type === 'zone' && (
         <>
-          {card.zoneArrows.top && <div className="ma-zone-arrow ma-zone-arrow--top">▲</div>}
-          {card.zoneArrows.bottom && <div className="ma-zone-arrow ma-zone-arrow--bottom">▼</div>}
-          {card.zoneArrows.left && <div className="ma-zone-arrow ma-zone-arrow--left">◀</div>}
-          {card.zoneArrows.right && <div className="ma-zone-arrow ma-zone-arrow--right">▶</div>}
+          {card.zoneArrows.top && (
+            <div className="ma-zone-arrow ma-zone-arrow--top">▲</div>
+          )}
+          {card.zoneArrows.bottom && (
+            <div className="ma-zone-arrow ma-zone-arrow--bottom">▼</div>
+          )}
+          {card.zoneArrows.left && (
+            <div className="ma-zone-arrow ma-zone-arrow--left">◀</div>
+          )}
+          {card.zoneArrows.right && (
+            <div className="ma-zone-arrow ma-zone-arrow--right">▶</div>
+          )}
         </>
       )}
 
@@ -1342,7 +1353,10 @@ export const MisadventuresCardFrame: React.FC<MisadventuresCardFrameProps> = ({
             >
               <div className="ma-title-track">
                 <h2 className="ma-card-title">{card.title || 'Sem Título'}</h2>
-                <span className="ma-card-title ma-title-clone" aria-hidden="true">
+                <span
+                  className="ma-card-title ma-title-clone"
+                  aria-hidden="true"
+                >
                   {card.title || 'Sem Título'}
                 </span>
               </div>
@@ -1352,12 +1366,17 @@ export const MisadventuresCardFrame: React.FC<MisadventuresCardFrameProps> = ({
               {typeof card.peak === 'number' && card.peak > 0 && (
                 <span className="ma-peak-badge">PICO {card.peak}</span>
               )}
-              {card.badgeTopRight && <span className="ma-top-badge">{card.badgeTopRight}</span>}
+              {card.badgeTopRight && (
+                <span className="ma-top-badge">{card.badgeTopRight}</span>
+              )}
             </div>
           </div>
           <div className="ma-header-sub">
             <span>{card.subtitleTags}</span>
-            <span className="ma-rarity-pips" title={`Raridade: ${rarityInfo.pt}`}>
+            <span
+              className="ma-rarity-pips"
+              title={`Raridade: ${rarityInfo.pt}`}
+            >
               {rarityInfo.pt.toUpperCase()} {rarityInfo.stars}
             </span>
           </div>
@@ -1367,10 +1386,14 @@ export const MisadventuresCardFrame: React.FC<MisadventuresCardFrameProps> = ({
         <section className="ma-lower-third">
           <div className="ma-rpg-window">
             {card.modifiersLine && (
-              <div className="ma-modifiers-bar ma-stat-strip">{card.modifiersLine}</div>
+              <div className="ma-modifiers-bar ma-stat-strip">
+                {card.modifiersLine}
+              </div>
             )}
             <p className="ma-effect-body">{card.effectText}</p>
-            {card.flavorText && <div className="ma-flavor-text">{card.flavorText}</div>}
+            {card.flavorText && (
+              <div className="ma-flavor-text">{card.flavorText}</div>
+            )}
           </div>
 
           <footer className="ma-footer-bar">
@@ -1381,97 +1404,97 @@ export const MisadventuresCardFrame: React.FC<MisadventuresCardFrameProps> = ({
         </section>
       </div>
     </div>
-  );
-};
+  )
+}
 
 // ============================================================================
 // APP PRÉ-VISUALIZADOR INTERATIVO E EXPORTADOR DE CÓDIGO
 // ============================================================================
 
 export default function App() {
-  const [selectedType, setSelectedType] = useState<CardType>('equipment');
-  const [rarity, setRarity] = useState<CardRarity>('rare');
+  const [selectedType, setSelectedType] = useState<CardType>('equipment')
+  const [rarity, setRarity] = useState<CardRarity>('rare')
   const [cardData, setCardData] = useState<MisadventuresCardData>({
     type: 'equipment',
     rarity: 'rare',
     ...CARD_TYPE_META.equipment.sample,
-  });
+  })
 
-  const [artPreset, setArtPreset] = useState<ArtPreset>('sword');
-  const [customImageUrl, setCustomImageUrl] = useState<string | null>(null);
-  const [urlInput, setUrlInput] = useState<string>('');
-  const [zoomMode, setZoomMode] = useState<ZoomMode>('fit');
-  const [showScanlines, setShowScanlines] = useState<boolean>(true);
-  const [showDither, setShowDither] = useState<boolean>(true);
-  const [activeTab, setActiveTab] = useState<'preview' | 'code'>('preview');
-  const [copiedNotice, setCopiedNotice] = useState<string | null>(null);
+  const [artPreset, setArtPreset] = useState<ArtPreset>('sword')
+  const [customImageUrl, setCustomImageUrl] = useState<string | null>(null)
+  const [urlInput, setUrlInput] = useState<string>('')
+  const [zoomMode, setZoomMode] = useState<ZoomMode>('fit')
+  const [showScanlines, setShowScanlines] = useState<boolean>(true)
+  const [showDither, setShowDither] = useState<boolean>(true)
+  const [activeTab, setActiveTab] = useState<'preview' | 'code'>('preview')
+  const [copiedNotice, setCopiedNotice] = useState<string | null>(null)
 
   // Troca de tipo de carta carrega um preset coerente com o guia do Misadventures
   const handleSelectType = (nextType: CardType) => {
-    const meta = CARD_TYPE_META[nextType];
-    setSelectedType(nextType);
+    const meta = CARD_TYPE_META[nextType]
+    setSelectedType(nextType)
     setCardData({
       type: nextType,
       rarity,
       ...meta.sample,
-    });
+    })
     if (!customImageUrl) {
-      setArtPreset(meta.defaultPreset);
+      setArtPreset(meta.defaultPreset)
     }
-  };
+  }
 
   const handleSelectRarity = (nextRarity: CardRarity) => {
-    setRarity(nextRarity);
-    setCardData((prev) => ({ ...prev, rarity: nextRarity }));
-  };
+    setRarity(nextRarity)
+    setCardData((prev) => ({ ...prev, rarity: nextRarity }))
+  }
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
     reader.onload = () => {
       if (typeof reader.result === 'string') {
-        setCustomImageUrl(reader.result);
-        setArtPreset('custom');
+        setCustomImageUrl(reader.result)
+        setArtPreset('custom')
       }
-    };
-    reader.readAsDataURL(file);
-  };
+    }
+    reader.readAsDataURL(file)
+  }
 
   const handleApplyUrl = (e: React.FormEvent) => {
-    e.preventDefault();
+    e.preventDefault()
     if (!urlInput.trim()) {
-      setCustomImageUrl(null);
-      setArtPreset(CARD_TYPE_META[selectedType].defaultPreset);
-      return;
+      setCustomImageUrl(null)
+      setArtPreset(CARD_TYPE_META[selectedType].defaultPreset)
+      return
     }
-    setCustomImageUrl(urlInput.trim());
-    setArtPreset('custom');
-  };
+    setCustomImageUrl(urlInput.trim())
+    setArtPreset('custom')
+  }
 
   const copyToClipboard = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedNotice(label);
-    setTimeout(() => setCopiedNotice(null), 2400);
-  };
+    navigator.clipboard.writeText(text)
+    setCopiedNotice(label)
+    setTimeout(() => setCopiedNotice(null), 2400)
+  }
 
   // Cálculo de dimensão de exibição mantendo rigorosamente 848 / 1264
   const getPreviewDimensions = (): React.CSSProperties => {
     switch (zoomMode) {
       case '50':
-        return { width: '424px', height: '632px' };
+        return { width: '424px', height: '632px' }
       case '75':
-        return { width: '636px', height: '948px' };
+        return { width: '636px', height: '948px' }
       case '100':
-        return { width: '848px', height: '1264px' };
+        return { width: '848px', height: '1264px' }
       case 'fit':
       default:
         return {
           width: 'min(440px, 88vw)',
           maxHeight: '82vh',
-        };
+        }
     }
-  };
+  }
 
   return (
     <div
@@ -1520,7 +1543,8 @@ export default function App() {
             </h1>
           </div>
           <p style={{ margin: '4px 0 0', fontSize: '12px', color: '#949ab0' }}>
-            CSS Puro + Canvas · Proporção exata 848:1264 · Terço inferior reservado para UI
+            CSS Puro + Canvas · Proporção exata 848:1264 · Terço inferior
+            reservado para UI
           </p>
         </div>
 
@@ -1587,7 +1611,9 @@ export default function App() {
             }}
           >
             {/* 1. Raridade & Título / Pico */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div
+              style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}
+            >
               <label
                 style={{
                   display: 'block',
@@ -1600,9 +1626,23 @@ export default function App() {
                 1. Raridade, Título e Pico
               </label>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '6px' }}>
-                {(['common', 'uncommon', 'rare', 'epic', 'legendary'] as CardRarity[]).map((rKey) => {
-                  const active = rarity === rKey;
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(5, 1fr)',
+                  gap: '6px',
+                }}
+              >
+                {(
+                  [
+                    'common',
+                    'uncommon',
+                    'rare',
+                    'epic',
+                    'legendary',
+                  ] as CardRarity[]
+                ).map((rKey) => {
+                  const active = rarity === rKey
                   return (
                     <button
                       key={rKey}
@@ -1611,7 +1651,9 @@ export default function App() {
                       style={{
                         padding: '7px 6px',
                         borderRadius: '6px',
-                        border: active ? '1px solid #598bff' : '1px solid #2a2f42',
+                        border: active
+                          ? '1px solid #598bff'
+                          : '1px solid #2a2f42',
                         background: active ? '#223359' : '#181a24',
                         color: active ? '#fff' : '#b4bacd',
                         fontSize: '11px',
@@ -1622,15 +1664,23 @@ export default function App() {
                     >
                       {RARITY_LABELS[rKey].pt}
                     </button>
-                  );
+                  )
                 })}
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '8px' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '2fr 1fr 1fr',
+                  gap: '8px',
+                }}
+              >
                 <input
                   type="text"
                   value={cardData.title}
-                  onChange={(e) => setCardData({ ...cardData, title: e.target.value })}
+                  onChange={(e) =>
+                    setCardData({ ...cardData, title: e.target.value })
+                  }
                   placeholder="Título da carta (passe o mouse no card)"
                   style={inputStyle}
                 />
@@ -1652,7 +1702,9 @@ export default function App() {
                 <input
                   type="text"
                   value={cardData.badgeTopRight}
-                  onChange={(e) => setCardData({ ...cardData, badgeTopRight: e.target.value })}
+                  onChange={(e) =>
+                    setCardData({ ...cardData, badgeTopRight: e.target.value })
+                  }
                   placeholder="Badge extra"
                   style={inputStyle}
                 />
@@ -1664,7 +1716,8 @@ export default function App() {
                   onClick={() =>
                     setCardData({
                       ...cardData,
-                      title: 'Lâmina Ancestral do Crepúsculo Carmesim dos Guardiões Esquecidos',
+                      title:
+                        'Lâmina Ancestral do Crepúsculo Carmesim dos Guardiões Esquecidos',
                     })
                   }
                   style={{
@@ -1718,9 +1771,15 @@ export default function App() {
               >
                 2. Tipo de Carta (Vocabulário Oficial)
               </label>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3, 1fr)',
+                  gap: '6px',
+                }}
+              >
                 {(Object.keys(CARD_TYPE_META) as CardType[]).map((tKey) => {
-                  const active = selectedType === tKey;
+                  const active = selectedType === tKey
                   return (
                     <button
                       key={tKey}
@@ -1729,7 +1788,9 @@ export default function App() {
                       style={{
                         padding: '7px 8px',
                         borderRadius: '6px',
-                        border: active ? '1px solid #598bff' : '1px solid #2a2f42',
+                        border: active
+                          ? '1px solid #598bff'
+                          : '1px solid #2a2f42',
                         background: active ? '#223359' : '#181a24',
                         color: active ? '#fff' : '#b4bacd',
                         fontSize: '12px',
@@ -1740,7 +1801,7 @@ export default function App() {
                     >
                       {CARD_TYPE_META[tKey].label}
                     </button>
-                  );
+                  )
                 })}
               </div>
             </div>
@@ -1780,8 +1841,8 @@ export default function App() {
                     key={p.id}
                     type="button"
                     onClick={() => {
-                      setCustomImageUrl(null);
-                      setArtPreset(p.id);
+                      setCustomImageUrl(null)
+                      setArtPreset(p.id)
                     }}
                     style={{
                       padding: '5px 10px',
@@ -1791,7 +1852,10 @@ export default function App() {
                         !customImageUrl && artPreset === p.id
                           ? '1px solid #598bff'
                           : '1px solid #32384d',
-                      background: !customImageUrl && artPreset === p.id ? '#243763' : '#14161f',
+                      background:
+                        !customImageUrl && artPreset === p.id
+                          ? '#243763'
+                          : '#14161f',
                       color: '#e2e6f0',
                       cursor: 'pointer',
                     }}
@@ -1822,7 +1886,10 @@ export default function App() {
                 </label>
               </div>
 
-              <form onSubmit={handleApplyUrl} style={{ display: 'flex', gap: '6px' }}>
+              <form
+                onSubmit={handleApplyUrl}
+                style={{ display: 'flex', gap: '6px' }}
+              >
                 <input
                   type="text"
                   value={urlInput}
@@ -1856,7 +1923,9 @@ export default function App() {
             </div>
 
             {/* 4. Campos Editáveis da Carta */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div
+              style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}
+            >
               <span
                 style={{
                   fontSize: '12px',
@@ -1868,18 +1937,28 @@ export default function App() {
                 4. Conteúdo da Carta
               </span>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '8px' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '2fr 1fr',
+                  gap: '8px',
+                }}
+              >
                 <input
                   type="text"
                   value={cardData.title}
-                  onChange={(e) => setCardData({ ...cardData, title: e.target.value })}
+                  onChange={(e) =>
+                    setCardData({ ...cardData, title: e.target.value })
+                  }
                   placeholder="Título da carta"
                   style={inputStyle}
                 />
                 <input
                   type="text"
                   value={cardData.badgeTopRight}
-                  onChange={(e) => setCardData({ ...cardData, badgeTopRight: e.target.value })}
+                  onChange={(e) =>
+                    setCardData({ ...cardData, badgeTopRight: e.target.value })
+                  }
                   placeholder="Badge (ex: PICO 30)"
                   style={inputStyle}
                 />
@@ -1888,7 +1967,9 @@ export default function App() {
               <input
                 type="text"
                 value={cardData.subtitleTags}
-                onChange={(e) => setCardData({ ...cardData, subtitleTags: e.target.value })}
+                onChange={(e) =>
+                  setCardData({ ...cardData, subtitleTags: e.target.value })
+                }
                 placeholder="Categoria · Etiquetas"
                 style={inputStyle}
               />
@@ -1896,7 +1977,9 @@ export default function App() {
               <input
                 type="text"
                 value={cardData.modifiersLine}
-                onChange={(e) => setCardData({ ...cardData, modifiersLine: e.target.value })}
+                onChange={(e) =>
+                  setCardData({ ...cardData, modifiersLine: e.target.value })
+                }
                 placeholder="Linha de Modificadores / Atributos"
                 style={inputStyle}
               />
@@ -1904,7 +1987,9 @@ export default function App() {
               <textarea
                 rows={3}
                 value={cardData.effectText}
-                onChange={(e) => setCardData({ ...cardData, effectText: e.target.value })}
+                onChange={(e) =>
+                  setCardData({ ...cardData, effectText: e.target.value })
+                }
                 placeholder="Efeito, habilidade ou regras..."
                 style={{ ...inputStyle, resize: 'vertical' }}
               />
@@ -1912,7 +1997,9 @@ export default function App() {
               <input
                 type="text"
                 value={cardData.flavorText}
-                onChange={(e) => setCardData({ ...cardData, flavorText: e.target.value })}
+                onChange={(e) =>
+                  setCardData({ ...cardData, flavorText: e.target.value })
+                }
                 placeholder="Flavor text (1 a 2 frases)"
                 style={inputStyle}
               />
@@ -1930,11 +2017,18 @@ export default function App() {
                     fontSize: '12px',
                   }}
                 >
-                  <span style={{ color: '#9aa1b8', fontWeight: 600 }}>Setas de Zona:</span>
+                  <span style={{ color: '#9aa1b8', fontWeight: 600 }}>
+                    Setas de Zona:
+                  </span>
                   {(['top', 'right', 'bottom', 'left'] as const).map((dir) => (
                     <label
                       key={dir}
-                      style={{ display: 'flex', alignItems: 'center', gap: '4px', cursor: 'pointer' }}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        cursor: 'pointer',
+                      }}
                     >
                       <input
                         type="checkbox"
@@ -1942,17 +2036,20 @@ export default function App() {
                         onChange={(e) =>
                           setCardData({
                             ...cardData,
-                            zoneArrows: { ...cardData.zoneArrows, [dir]: e.target.checked },
+                            zoneArrows: {
+                              ...cardData.zoneArrows,
+                              [dir]: e.target.checked,
+                            },
                           })
                         }
                       />
                       {dir === 'top'
                         ? 'Norte'
                         : dir === 'right'
-                        ? 'Leste'
-                        : dir === 'bottom'
-                        ? 'Sul'
-                        : 'Oeste'}
+                          ? 'Leste'
+                          : dir === 'bottom'
+                            ? 'Sul'
+                            : 'Oeste'}
                     </label>
                   ))}
                 </div>
@@ -1960,8 +2057,22 @@ export default function App() {
             </div>
 
             {/* 5. Filtros PS1 */}
-            <div style={{ display: 'flex', gap: '16px', fontSize: '12px', color: '#c4cadb' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+            <div
+              style={{
+                display: 'flex',
+                gap: '16px',
+                fontSize: '12px',
+                color: '#c4cadb',
+              }}
+            >
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  cursor: 'pointer',
+                }}
+              >
                 <input
                   type="checkbox"
                   checked={showDither}
@@ -1969,7 +2080,14 @@ export default function App() {
                 />
                 Bayer Dithering PS1
               </label>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  cursor: 'pointer',
+                }}
+              >
                 <input
                   type="checkbox"
                   checked={showScanlines}
@@ -2007,7 +2125,13 @@ export default function App() {
                 borderBottom: '1px solid #222636',
               }}
             >
-              <span style={{ fontSize: '12px', color: '#9aa1b8', fontFamily: 'monospace' }}>
+              <span
+                style={{
+                  fontSize: '12px',
+                  color: '#9aa1b8',
+                  fontFamily: 'monospace',
+                }}
+              >
                 Resolução nativa da arte: <strong>848 × 1264 px</strong> (2:3)
               </span>
               <div style={{ display: 'flex', gap: '6px' }}>
@@ -2026,7 +2150,10 @@ export default function App() {
                     style={{
                       padding: '5px 9px',
                       borderRadius: '5px',
-                      border: zoomMode === z.id ? '1px solid #598bff' : '1px solid #2d3245',
+                      border:
+                        zoomMode === z.id
+                          ? '1px solid #598bff'
+                          : '1px solid #2d3245',
                       background: zoomMode === z.id ? '#223359' : '#181a24',
                       color: '#fff',
                       fontSize: '11px',
@@ -2095,16 +2222,25 @@ export default function App() {
                 <h2 style={{ margin: 0, fontSize: '16px' }}>
                   MisadventuresCardFrame.css (CSS Puro — Zero Dependências)
                 </h2>
-                <p style={{ margin: '4px 0 0', fontSize: '12px', color: '#9aa1b8' }}>
-                  Compatível diretamente com o seu <code>package.json</code> (React 19 + Vite, sem
-                  necessidade de Tailwind). Usa <code>aspect-ratio: 848 / 1264</code> e{' '}
-                  <code>container-type: inline-size</code> para escalar a tipografia em qualquer
-                  tamanho de carta.
+                <p
+                  style={{
+                    margin: '4px 0 0',
+                    fontSize: '12px',
+                    color: '#9aa1b8',
+                  }}
+                >
+                  Compatível diretamente com o seu <code>package.json</code>{' '}
+                  (React 19 + Vite, sem necessidade de Tailwind). Usa{' '}
+                  <code>aspect-ratio: 848 / 1264</code> e{' '}
+                  <code>container-type: inline-size</code> para escalar a
+                  tipografia em qualquer tamanho de carta.
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => copyToClipboard(MISADVENTURES_PURE_CSS, 'CSS Puro copiado!')}
+                onClick={() =>
+                  copyToClipboard(MISADVENTURES_PURE_CSS, 'CSS Puro copiado!')
+                }
                 style={{
                   padding: '8px 14px',
                   borderRadius: '6px',
@@ -2140,7 +2276,7 @@ export default function App() {
         </main>
       )}
     </div>
-  );
+  )
 }
 
 const inputStyle: React.CSSProperties = {
@@ -2152,4 +2288,4 @@ const inputStyle: React.CSSProperties = {
   color: '#f2f4fa',
   fontSize: '13px',
   fontFamily: 'inherit',
-};
+}

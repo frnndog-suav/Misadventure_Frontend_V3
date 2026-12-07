@@ -11,7 +11,7 @@
    - Proporção obrigatória **2:3 retrato** (`aspect-ratio: 848 / 1264`, resolução base `848 × 1264 px`).
    - Renderização da arte com `image-rendering: pixelated; image-rendering: crisp-edges;`.
    - Moldura externa estilizada em estilo RPG 32-bit com chanfros low-poly facetados, textura pixelada (metal/pedra), rebites nos cantos, brasões centrais nos quatro eixos e bastiões angulares com gemas indicadoras de raridade.
-   - Efeitos atmosféricos opcionais sobre a arte: *Bayer Dithering* 16-bit e *Scanlines CRT*, além de partículas pixeladas animadas em `<canvas>` para cartas **Épicas** e **Lendárias**.
+   - Efeitos atmosféricos opcionais sobre a arte: _Bayer Dithering_ 16-bit e _Scanlines CRT_, além de partículas pixeladas animadas em `<canvas>` para cartas **Épicas** e **Lendárias**.
 
 2. **Restrições e Diretrizes Visuais Específicas:**
    - **Sem rodapé inferior:** Não renderizar barra de rodapé na base da carta (sem textos como `REF. MÁX +10`, `848×1264`, `PSX-UI`, `1 MÃO` ou `2 MÃOS`).
@@ -21,12 +21,12 @@
      - `uncommon` → `INCOMUM ◆◆`
      - `rare` → `RARA ◆◆◆`
      - `epic` → `ÉPICA ◆◆◆◆`
-     - `legendary` → `LENDÁRIA ◆◆◆◆◆` *(sem `★` em volta)*
-   - **Carrossel Horizontal no Hover (Título e Subtítulo):** Tanto o **título principal** quanto o **texto logo abaixo do título** (`subtitleTags` — categoria e etiquetas) devem possuir um *marquee* horizontal infinito (`animation: ma-marquee-ltr`) que desloca o texto continuamente para a direita ao passar o cursor (`:hover`) e para imediatamente quando o cursor sai.
+     - `legendary` → `LENDÁRIA ◆◆◆◆◆` _(sem `★` em volta)_
+   - **Carrossel Horizontal no Hover (Título e Subtítulo):** Tanto o **título principal** quanto o **texto logo abaixo do título** (`subtitleTags` — categoria e etiquetas) devem possuir um _marquee_ horizontal infinito (`animation: ma-marquee-ltr`) que desloca o texto continuamente para a direita ao passar o cursor (`:hover`) e para imediatamente quando o cursor sai.
    - **Caixa de Regras em Vidro Fosco Alta Transparência + Scroll Vertical:**
      - A janela inferior (`ma-rpg-window`) só deve ser renderizada se a carta possuir conteúdo textual (`modifiersLine`, `effectText` ou `flavorText`).
      - Deve ter fundo altamente transparente (`rgba(10, 12, 18, 0.28)`) com efeito de vidro fosco (`backdrop-filter: blur(6px) saturate(115%)`) para manter a arte visível por baixo, compensado por contorno de sombra nítido (`text-shadow`) no texto.
-     - A área interna de descrição (`ma-scroll-area`) deve ter **rolagem vertical (`overflow-y: auto`)** estilizada em estilo PS1 para acomodar textos longos de efeitos, habilidades e *flavor text* sem estourar o terço inferior.
+     - A área interna de descrição (`ma-scroll-area`) deve ter **rolagem vertical (`overflow-y: auto`)** estilizada em estilo PS1 para acomodar textos longos de efeitos, habilidades e _flavor text_ sem estourar o terço inferior.
 
 ---
 
@@ -73,17 +73,17 @@ A carta é um contêiner relativo (`ma-card-root`) com `container-type: inline-s
 
 Ao gerar uma carta a partir dos dados do jogo e de uma imagem de arte, preencha os campos visuais do componente seguindo exatamente esta tabela:
 
-| Tipo (`type`) | `title` | `subtitleTags` | `peak` | `modifiersLine` | `effectText` | `flavorText` | Extras |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`equipment`** | Nome do equipamento | `{Categoria} · {Etiquetas}` | Requisito de Pico (`0` se não houver) | Modificadores principais (ex: `+12 ATAQUE · +5 PRECISÃO`) | Habilidades (Forma, Elemento, Custo, Poder, Recarga) + Efeitos + Refino/Encantamento | Citação / descrição narrativa | — |
-| **`zone`** | Título único da zona | `Zona {Tipo} · {Local}` | `0` | `AÇÕES: {Lista de ações locais}` | Efeitos marcados com `[POSITIVO]` ou `[NEGATIVO]` + serviços disponíveis | Descrição atmosférica do lugar | `zoneArrows` (`top`, `right`, `bottom`, `left`) |
-| **`combatEvent`** | Título do encontro | `Combate · {Criatura} · {Categoria}` | `0` | `VIDA {N} · ATQ {N} · DEF {N} · PREC {N} · CEL {N}` | `Comportamento: {X}. Coisa boa: {Recompensa}. Coisa ruim: {Penalidade}.` + Habilidades | Ambientação do combate | — |
-| **`randomEvent`** | Título do evento | `Evento · {Tipos de zona}` | `0` | `REQUISITO: {Custo ou verificação mínima}` | `Coisa boa: {Efeito}. Coisa ruim: {Efeito}.` | Narrativa da situação | — |
-| **`attribute`** | Nome da carta | `Atributo · {Básico/Sinérgico/Aprimorado}` | `0` | `FORNECE: {Atributo(s)}` | Efeito especial (se Aprimorado) ou vazio | Frase temática | — |
-| **`item`** | Nome do item | `Item · {Categoria} · {Etiquetas}` | `0` | `CATEGORIA: {Categoria}` (ou ferramenta de coleta) | `Usar: {Efeito}` (para consumíveis) ou regra do item | Descrição do objeto | — |
-| **`mount`** | Nome da montaria | `Montaria · {Criatura} · {Tipos}` | `0` | `MOV. 2 ZONAS · INVENTÁRIO +4 · PASTA +10` | Efeitos passivos e habilidades da montaria | Descrição da criatura/veículo | — |
-| **`zoneQuest`** | Título da missão | `Missão · Origem: {Zona de origem}` | `0` | `ETAPAS: {Resumo das zonas/etapas}` | `Objetivo: {Texto}. Recompensa: {Prêmios}.` | Gancho narrativo | — |
-| **`dimension`** | Nome da dimensão | `Dimensão · Ordem #{N}` | `0` | `CONCLUSÃO: {Zona} ({Itens necessários})` | Efeitos globais (`[POSITIVO]`/`[NEGATIVO]`), Chefe Final e `Prêmio Máximo` | Lenda da dimensão | — |
+| Tipo (`type`)     | `title`              | `subtitleTags`                             | `peak`                                | `modifiersLine`                                           | `effectText`                                                                           | `flavorText`                   | Extras                                          |
+| :---------------- | :------------------- | :----------------------------------------- | :------------------------------------ | :-------------------------------------------------------- | :------------------------------------------------------------------------------------- | :----------------------------- | :---------------------------------------------- |
+| **`equipment`**   | Nome do equipamento  | `{Categoria} · {Etiquetas}`                | Requisito de Pico (`0` se não houver) | Modificadores principais (ex: `+12 ATAQUE · +5 PRECISÃO`) | Habilidades (Forma, Elemento, Custo, Poder, Recarga) + Efeitos + Refino/Encantamento   | Citação / descrição narrativa  | —                                               |
+| **`zone`**        | Título único da zona | `Zona {Tipo} · {Local}`                    | `0`                                   | `AÇÕES: {Lista de ações locais}`                          | Efeitos marcados com `[POSITIVO]` ou `[NEGATIVO]` + serviços disponíveis               | Descrição atmosférica do lugar | `zoneArrows` (`top`, `right`, `bottom`, `left`) |
+| **`combatEvent`** | Título do encontro   | `Combate · {Criatura} · {Categoria}`       | `0`                                   | `VIDA {N} · ATQ {N} · DEF {N} · PREC {N} · CEL {N}`       | `Comportamento: {X}. Coisa boa: {Recompensa}. Coisa ruim: {Penalidade}.` + Habilidades | Ambientação do combate         | —                                               |
+| **`randomEvent`** | Título do evento     | `Evento · {Tipos de zona}`                 | `0`                                   | `REQUISITO: {Custo ou verificação mínima}`                | `Coisa boa: {Efeito}. Coisa ruim: {Efeito}.`                                           | Narrativa da situação          | —                                               |
+| **`attribute`**   | Nome da carta        | `Atributo · {Básico/Sinérgico/Aprimorado}` | `0`                                   | `FORNECE: {Atributo(s)}`                                  | Efeito especial (se Aprimorado) ou vazio                                               | Frase temática                 | —                                               |
+| **`item`**        | Nome do item         | `Item · {Categoria} · {Etiquetas}`         | `0`                                   | `CATEGORIA: {Categoria}` (ou ferramenta de coleta)        | `Usar: {Efeito}` (para consumíveis) ou regra do item                                   | Descrição do objeto            | —                                               |
+| **`mount`**       | Nome da montaria     | `Montaria · {Criatura} · {Tipos}`          | `0`                                   | `MOV. 2 ZONAS · INVENTÁRIO +4 · PASTA +10`                | Efeitos passivos e habilidades da montaria                                             | Descrição da criatura/veículo  | —                                               |
+| **`zoneQuest`**   | Título da missão     | `Missão · Origem: {Zona de origem}`        | `0`                                   | `ETAPAS: {Resumo das zonas/etapas}`                       | `Objetivo: {Texto}. Recompensa: {Prêmios}.`                                            | Gancho narrativo               | —                                               |
+| **`dimension`**   | Nome da dimensão     | `Dimensão · Ordem #{N}`                    | `0`                                   | `CONCLUSÃO: {Zona} ({Itens necessários})`                 | Efeitos globais (`[POSITIVO]`/`[NEGATIVO]`), Chefe Final e `Prêmio Máximo`             | Lenda da dimensão              | —                                               |
 
 > **Nota para Cartas sem Caixa de Texto:** Se uma carta (por exemplo, um Atributo Básico puramente ilustrativo) tiver `modifiersLine`, `effectText` e `flavorText` vazios, a seção `.ma-lower-third` não é renderizada, exibindo 100% da arte entre o cabeçalho e a moldura.
 
@@ -121,7 +121,11 @@ Ao gerar uma carta a partir dos dados do jogo e de uma imagem de arte, preencha 
   --rarity-label-color: #c7cedb;
   --textbox-border-light: rgba(178, 186, 204, 0.65);
   --textbox-border-dark: rgba(12, 14, 20, 0.88);
-  --title-bg: linear-gradient(180deg, rgba(46, 50, 62, 0.92) 0%, rgba(20, 22, 29, 0.95) 100%);
+  --title-bg: linear-gradient(
+    180deg,
+    rgba(46, 50, 62, 0.92) 0%,
+    rgba(20, 22, 29, 0.95) 100%
+  );
   --badge-bg: #22252e;
   --badge-text: #fde68a;
 
@@ -237,7 +241,9 @@ Ao gerar uma carta a partir dos dados do jogo e de uma imagem de arte, preencha 
     radial-gradient(rgba(0, 0, 0, 0.24) 1px, transparent 0),
     radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0);
   background-size: 4px 4px;
-  background-position: 0 0, 2px 2px;
+  background-position:
+    0 0,
+    2px 2px;
   mix-blend-mode: overlay;
   z-index: 2;
 }
@@ -261,19 +267,37 @@ Ao gerar uma carta a partir dos dados do jogo e de uma imagem de arte, preencha 
    ========================================================================== */
 
 @keyframes ma-rare-shimmer {
-  0% { transform: translateX(-140%) skewX(-22deg); }
-  45%, 100% { transform: translateX(240%) skewX(-22deg); }
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  45%,
+  100% {
+    transform: translateX(240%) skewX(-22deg);
+  }
 }
 
 @keyframes ma-epic-pulse {
-  0%, 100% { opacity: 0.35; box-shadow: inset 0 0 18px rgba(210, 122, 255, 0.45); }
-  50% { opacity: 0.85; box-shadow: inset 0 0 34px rgba(234, 181, 255, 0.85); }
+  0%,
+  100% {
+    opacity: 0.35;
+    box-shadow: inset 0 0 18px rgba(210, 122, 255, 0.45);
+  }
+  50% {
+    opacity: 0.85;
+    box-shadow: inset 0 0 34px rgba(234, 181, 255, 0.85);
+  }
 }
 
 @keyframes ma-legendary-foil {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 .ma-rarity-fx {
@@ -289,7 +313,12 @@ Ao gerar uma carta a partir dos dados do jogo e de uma imagem de arte, preencha 
   top: 0;
   bottom: 0;
   width: 38%;
-  background: linear-gradient(90deg, transparent 0%, rgba(158, 208, 255, 0.18) 50%, transparent 100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(158, 208, 255, 0.18) 50%,
+    transparent 100%
+  );
   animation: ma-rare-shimmer 4.5s infinite ease-in-out;
 }
 
@@ -359,14 +388,39 @@ Ao gerar uma carta a partir dos dados do jogo e de uma imagem de arte, preencha 
     inset -1px -1px 0 var(--trim-lo);
 }
 
-.ma-psx-border-band--top { top: 3px; left: 34px; right: 34px; height: 15px; }
-.ma-psx-border-band--bottom { bottom: 3px; left: 34px; right: 34px; height: 15px; }
-.ma-psx-border-band--left { left: 3px; top: 34px; bottom: 34px; width: 15px; }
-.ma-psx-border-band--right { right: 3px; top: 34px; bottom: 34px; width: 15px; }
+.ma-psx-border-band--top {
+  top: 3px;
+  left: 34px;
+  right: 34px;
+  height: 15px;
+}
+.ma-psx-border-band--bottom {
+  bottom: 3px;
+  left: 34px;
+  right: 34px;
+  height: 15px;
+}
+.ma-psx-border-band--left {
+  left: 3px;
+  top: 34px;
+  bottom: 34px;
+  width: 15px;
+}
+.ma-psx-border-band--right {
+  right: 3px;
+  top: 34px;
+  bottom: 34px;
+  width: 15px;
+}
 
 .ma-psx-crest {
   position: absolute;
-  background: linear-gradient(180deg, var(--trim-hi) 0%, var(--trim-mid) 48%, var(--trim-lo) 100%);
+  background: linear-gradient(
+    180deg,
+    var(--trim-hi) 0%,
+    var(--trim-mid) 48%,
+    var(--trim-lo) 100%
+  );
   border: 2px solid var(--trim-outer);
   box-shadow:
     inset 1px 1px 0 rgba(255, 255, 255, 0.35),
@@ -378,23 +432,35 @@ Ao gerar uma carta a partir dos dados do jogo e de uma imagem de arte, preencha 
 }
 
 .ma-psx-crest--top {
-  top: 2px; left: 50%; transform: translateX(-50%);
-  width: 84px; height: 18px;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 84px;
+  height: 18px;
   clip-path: polygon(8% 0%, 92% 0%, 100% 50%, 92% 100%, 8% 100%, 0% 50%);
 }
 .ma-psx-crest--bottom {
-  bottom: 2px; left: 50%; transform: translateX(-50%);
-  width: 84px; height: 18px;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 84px;
+  height: 18px;
   clip-path: polygon(8% 0%, 92% 0%, 100% 50%, 92% 100%, 8% 100%, 0% 50%);
 }
 .ma-psx-crest--left {
-  left: 2px; top: 50%; transform: translateY(-50%);
-  width: 18px; height: 76px;
+  left: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 76px;
   clip-path: polygon(50% 0%, 100% 10%, 100% 90%, 50% 100%, 0% 90%, 0% 10%);
 }
 .ma-psx-crest--right {
-  right: 2px; top: 50%; transform: translateY(-50%);
-  width: 18px; height: 76px;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 76px;
   clip-path: polygon(50% 0%, 100% 10%, 100% 90%, 50% 100%, 0% 90%, 0% 10%);
 }
 
@@ -403,7 +469,9 @@ Ao gerar uma carta a partir dos dados do jogo e de uma imagem de arte, preencha 
   height: 8px;
   background: var(--gem-core);
   border: 1px solid var(--trim-outer);
-  box-shadow: inset 1px 1px 0 var(--gem-highlight), 0 0 5px var(--gem-glow);
+  box-shadow:
+    inset 1px 1px 0 var(--gem-highlight),
+    0 0 5px var(--gem-glow);
   transform: rotate(45deg);
 }
 
@@ -416,21 +484,50 @@ Ao gerar uma carta a partir dos dados do jogo e de uma imagem de arte, preencha 
   box-shadow: inset 1px 1px 0 #ffffff;
 }
 
-.ma-psx-rivet--tl-h { top: 7px; left: 42px; }
-.ma-psx-rivet--tr-h { top: 7px; right: 42px; }
-.ma-psx-rivet--bl-h { bottom: 7px; left: 42px; }
-.ma-psx-rivet--br-h { bottom: 7px; right: 42px; }
-.ma-psx-rivet--tl-v { top: 42px; left: 7px; }
-.ma-psx-rivet--tr-v { top: 42px; right: 7px; }
-.ma-psx-rivet--bl-v { bottom: 42px; left: 7px; }
-.ma-psx-rivet--br-v { bottom: 42px; right: 7px; }
+.ma-psx-rivet--tl-h {
+  top: 7px;
+  left: 42px;
+}
+.ma-psx-rivet--tr-h {
+  top: 7px;
+  right: 42px;
+}
+.ma-psx-rivet--bl-h {
+  bottom: 7px;
+  left: 42px;
+}
+.ma-psx-rivet--br-h {
+  bottom: 7px;
+  right: 42px;
+}
+.ma-psx-rivet--tl-v {
+  top: 42px;
+  left: 7px;
+}
+.ma-psx-rivet--tr-v {
+  top: 42px;
+  right: 7px;
+}
+.ma-psx-rivet--bl-v {
+  bottom: 42px;
+  left: 7px;
+}
+.ma-psx-rivet--br-v {
+  bottom: 42px;
+  right: 7px;
+}
 
 .ma-corner {
   position: absolute;
   width: 34px;
   height: 34px;
   z-index: 9;
-  background: linear-gradient(135deg, var(--trim-hi) 0%, var(--trim-mid) 52%, var(--trim-lo) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--trim-hi) 0%,
+    var(--trim-mid) 52%,
+    var(--trim-lo) 100%
+  );
   border: 2px solid var(--trim-outer);
   box-shadow:
     inset 2px 2px 0 rgba(255, 255, 255, 0.32),
@@ -441,17 +538,35 @@ Ao gerar uma carta a partir dos dados do jogo e de uma imagem de arte, preencha 
   justify-content: center;
 }
 
-.ma-corner--tl { top: 4px; left: 4px; clip-path: polygon(0 0, 100% 0, 100% 62%, 62% 100%, 0 100%); }
-.ma-corner--tr { top: 4px; right: 4px; clip-path: polygon(0 0, 100% 0, 100% 100%, 38% 100%, 0 62%); }
-.ma-corner--bl { bottom: 4px; left: 4px; clip-path: polygon(0 0, 62% 0, 100% 38%, 100% 100%, 0 100%); }
-.ma-corner--br { bottom: 4px; right: 4px; clip-path: polygon(38% 0, 100% 0, 100% 100%, 0 100%, 0 38%); }
+.ma-corner--tl {
+  top: 4px;
+  left: 4px;
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 62% 100%, 0 100%);
+}
+.ma-corner--tr {
+  top: 4px;
+  right: 4px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 38% 100%, 0 62%);
+}
+.ma-corner--bl {
+  bottom: 4px;
+  left: 4px;
+  clip-path: polygon(0 0, 62% 0, 100% 38%, 100% 100%, 0 100%);
+}
+.ma-corner--br {
+  bottom: 4px;
+  right: 4px;
+  clip-path: polygon(38% 0, 100% 0, 100% 100%, 0 100%, 0 38%);
+}
 
 .ma-corner-socket {
   width: 18px;
   height: 18px;
   background: var(--trim-deep);
   border: 1px solid var(--trim-outer);
-  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.9), 1px 1px 0 rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 1px 1px 0 rgba(0, 0, 0, 0.9),
+    1px 1px 0 rgba(255, 255, 255, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -479,7 +594,9 @@ Ao gerar uma carta a partir dos dados do jogo e de uma imagem de arte, preencha 
   height: 28px;
   background: var(--title-bg);
   border: 2px solid var(--frame-outer-dark);
-  box-shadow: inset 1px 1px 0 var(--frame-bevel-light), 0 2px 6px rgba(0, 0, 0, 0.8);
+  box-shadow:
+    inset 1px 1px 0 var(--frame-bevel-light),
+    0 2px 6px rgba(0, 0, 0, 0.8);
   color: var(--frame-accent);
   display: flex;
   align-items: center;
@@ -489,10 +606,26 @@ Ao gerar uma carta a partir dos dados do jogo e de uma imagem de arte, preencha 
   text-shadow: 1px 1px 0 #000;
 }
 
-.ma-zone-arrow--top { top: 2px; left: 50%; transform: translateX(-50%); }
-.ma-zone-arrow--bottom { bottom: 2px; left: 50%; transform: translateX(-50%); }
-.ma-zone-arrow--left { left: 2px; top: 44%; transform: translateY(-50%); }
-.ma-zone-arrow--right { right: 2px; top: 44%; transform: translateY(-50%); }
+.ma-zone-arrow--top {
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.ma-zone-arrow--bottom {
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.ma-zone-arrow--left {
+  left: 2px;
+  top: 44%;
+  transform: translateY(-50%);
+}
+.ma-zone-arrow--right {
+  right: 2px;
+  top: 44%;
+  transform: translateY(-50%);
+}
 
 /* ==========================================================================
    HUD SOBREPOSTO — CABEÇALHO E CARROSSEL INFINITO PARA A DIREITA NO HOVER
@@ -548,13 +681,30 @@ Ao gerar uma carta a partir dos dados do jogo e de uma imagem de arte, preencha 
   position: relative;
   cursor: default;
   mask-image: linear-gradient(90deg, #000 0%, #000 92%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 0%,
+    #000 92%,
+    transparent 100%
+  );
 }
 
 .ma-title-viewport:hover,
 .ma-subtitle-viewport:hover {
-  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 5%,
+    #000 95%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 5%,
+    #000 95%,
+    transparent 100%
+  );
 }
 
 .ma-title-track,
@@ -748,9 +898,9 @@ Ao gerar uma carta a partir dos dados do jogo e de uma imagem de arte, preencha 
 ## 5. Código do Componente React / TSX (`MisadventuresCardFrame.tsx`)
 
 ```tsx
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react'
 
-export type CardRarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
+export type CardRarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary'
 
 export type CardType =
   | 'equipment'
@@ -761,36 +911,36 @@ export type CardType =
   | 'item'
   | 'mount'
   | 'zoneQuest'
-  | 'dimension';
+  | 'dimension'
 
-export type BorderStyleMode = 'iron' | 'stone' | 'gilded';
+export type BorderStyleMode = 'iron' | 'stone' | 'gilded'
 
 export interface MisadventuresCardData {
-  title: string;
-  type: CardType;
-  rarity: CardRarity;
+  title: string
+  type: CardType
+  rarity: CardRarity
   /** Exibido abaixo do título com carrossel horizontal no hover */
-  subtitleTags: string;
+  subtitleTags: string
   /** Requisito de Pico (exibido apenas se > 0) */
-  peak?: number;
+  peak?: number
   /** Faixa superior dentro da caixa de texto (modificadores, atributos ou ações) */
-  modifiersLine?: string;
+  modifiersLine?: string
   /** Texto principal de efeitos, habilidades ou regras */
-  effectText?: string;
+  effectText?: string
   /** Texto narrativo em itálico na base da caixa de texto */
-  flavorText?: string;
+  flavorText?: string
   /** Apenas para type === 'zone': setas de conexão nas bordas */
-  zoneArrows?: { top: boolean; right: boolean; bottom: boolean; left: boolean };
+  zoneArrows?: { top: boolean; right: boolean; bottom: boolean; left: boolean }
 }
 
 export interface MisadventuresCardFrameProps {
-  card: MisadventuresCardData;
-  imageSrc: string;
-  borderStyle?: BorderStyleMode;
-  showScanlines?: boolean;
-  showDither?: boolean;
-  style?: React.CSSProperties;
-  className?: string;
+  card: MisadventuresCardData
+  imageSrc: string
+  borderStyle?: BorderStyleMode
+  showScanlines?: boolean
+  showDither?: boolean
+  style?: React.CSSProperties
+  className?: string
 }
 
 const RARITY_DISPLAY: Record<CardRarity, { label: string; pips: string }> = {
@@ -799,7 +949,7 @@ const RARITY_DISPLAY: Record<CardRarity, { label: string; pips: string }> = {
   rare: { label: 'RARA', pips: '◆◆◆' },
   epic: { label: 'ÉPICA', pips: '◆◆◆◆' },
   legendary: { label: 'LENDÁRIA', pips: '◆◆◆◆◆' },
-};
+}
 
 export const MisadventuresCardFrame: React.FC<MisadventuresCardFrameProps> = ({
   card,
@@ -810,26 +960,26 @@ export const MisadventuresCardFrame: React.FC<MisadventuresCardFrameProps> = ({
   style,
   className = '',
 }) => {
-  const particlesCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const particlesCanvasRef = useRef<HTMLCanvasElement | null>(null)
 
   // Partículas pixeladas 1/4 de escala para cartas Épicas e Lendárias
   useEffect(() => {
-    const canvas = particlesCanvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const canvas = particlesCanvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
 
     if (card.rarity !== 'epic' && card.rarity !== 'legendary') {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      return
     }
 
-    const W = 212;
-    const H = 316;
-    canvas.width = W;
-    canvas.height = H;
+    const W = 212
+    const H = 316
+    canvas.width = W
+    canvas.height = H
 
-    const count = card.rarity === 'legendary' ? 26 : 14;
+    const count = card.rarity === 'legendary' ? 26 : 14
     const particles = Array.from({ length: count }, () => ({
       x: Math.random() * W,
       y: Math.random() * H,
@@ -837,37 +987,39 @@ export const MisadventuresCardFrame: React.FC<MisadventuresCardFrameProps> = ({
       vx: (Math.random() - 0.5) * 0.25,
       size: Math.random() > 0.65 ? 2 : 1,
       phase: Math.random() * Math.PI * 2,
-    }));
+    }))
 
-    let animId = 0;
+    let animId = 0
     const tick = () => {
-      ctx.clearRect(0, 0, W, H);
+      ctx.clearRect(0, 0, W, H)
       for (const p of particles) {
-        p.y += p.vy;
-        p.x += p.vx + Math.sin(p.phase) * 0.12;
-        p.phase += 0.05;
+        p.y += p.vy
+        p.x += p.vx + Math.sin(p.phase) * 0.12
+        p.phase += 0.05
         if (p.y < 4) {
-          p.y = H - 6;
-          p.x = Math.random() * W;
+          p.y = H - 6
+          p.x = Math.random() * W
         }
-        const alpha = 0.45 + 0.45 * Math.sin(p.phase * 1.5);
+        const alpha = 0.45 + 0.45 * Math.sin(p.phase * 1.5)
         ctx.fillStyle =
           card.rarity === 'legendary'
             ? `rgba(255, 228, 115, ${alpha.toFixed(2)})`
-            : `rgba(224, 145, 255, ${alpha.toFixed(2)})`;
-        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+            : `rgba(224, 145, 255, ${alpha.toFixed(2)})`
+        ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size)
       }
-      animId = requestAnimationFrame(tick);
-    };
+      animId = requestAnimationFrame(tick)
+    }
 
-    animId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(animId);
-  }, [card.rarity]);
+    animId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(animId)
+  }, [card.rarity])
 
-  const rarityInfo = RARITY_DISPLAY[card.rarity];
+  const rarityInfo = RARITY_DISPLAY[card.rarity]
   const hasTextContent = Boolean(
-    card.modifiersLine?.trim() || card.effectText?.trim() || card.flavorText?.trim()
-  );
+    card.modifiersLine?.trim() ||
+    card.effectText?.trim() ||
+    card.flavorText?.trim(),
+  )
 
   return (
     <div
@@ -892,10 +1044,18 @@ export const MisadventuresCardFrame: React.FC<MisadventuresCardFrameProps> = ({
         <div className="ma-psx-border-band ma-psx-border-band--left" />
         <div className="ma-psx-border-band ma-psx-border-band--right" />
 
-        <div className="ma-psx-crest ma-psx-crest--top"><span className="ma-psx-crest-core" /></div>
-        <div className="ma-psx-crest ma-psx-crest--bottom"><span className="ma-psx-crest-core" /></div>
-        <div className="ma-psx-crest ma-psx-crest--left"><span className="ma-psx-crest-core" /></div>
-        <div className="ma-psx-crest ma-psx-crest--right"><span className="ma-psx-crest-core" /></div>
+        <div className="ma-psx-crest ma-psx-crest--top">
+          <span className="ma-psx-crest-core" />
+        </div>
+        <div className="ma-psx-crest ma-psx-crest--bottom">
+          <span className="ma-psx-crest-core" />
+        </div>
+        <div className="ma-psx-crest ma-psx-crest--left">
+          <span className="ma-psx-crest-core" />
+        </div>
+        <div className="ma-psx-crest ma-psx-crest--right">
+          <span className="ma-psx-crest-core" />
+        </div>
 
         <span className="ma-psx-rivet ma-psx-rivet--tl-h" />
         <span className="ma-psx-rivet ma-psx-rivet--tr-h" />
@@ -908,18 +1068,42 @@ export const MisadventuresCardFrame: React.FC<MisadventuresCardFrameProps> = ({
       </div>
 
       {/* 3. Cantoneiras Chanfradas com Gemas de Raridade */}
-      <div className="ma-corner ma-corner--tl"><span className="ma-corner-socket"><span className="ma-corner-gem" /></span></div>
-      <div className="ma-corner ma-corner--tr"><span className="ma-corner-socket"><span className="ma-corner-gem" /></span></div>
-      <div className="ma-corner ma-corner--bl"><span className="ma-corner-socket"><span className="ma-corner-gem" /></span></div>
-      <div className="ma-corner ma-corner--br"><span className="ma-corner-socket"><span className="ma-corner-gem" /></span></div>
+      <div className="ma-corner ma-corner--tl">
+        <span className="ma-corner-socket">
+          <span className="ma-corner-gem" />
+        </span>
+      </div>
+      <div className="ma-corner ma-corner--tr">
+        <span className="ma-corner-socket">
+          <span className="ma-corner-gem" />
+        </span>
+      </div>
+      <div className="ma-corner ma-corner--bl">
+        <span className="ma-corner-socket">
+          <span className="ma-corner-gem" />
+        </span>
+      </div>
+      <div className="ma-corner ma-corner--br">
+        <span className="ma-corner-socket">
+          <span className="ma-corner-gem" />
+        </span>
+      </div>
 
       {/* 4. Setas de Conexão (Exclusivo para Carta de Zona) */}
       {card.type === 'zone' && card.zoneArrows && (
         <>
-          {card.zoneArrows.top && <div className="ma-zone-arrow ma-zone-arrow--top">▲</div>}
-          {card.zoneArrows.bottom && <div className="ma-zone-arrow ma-zone-arrow--bottom">▼</div>}
-          {card.zoneArrows.left && <div className="ma-zone-arrow ma-zone-arrow--left">◀</div>}
-          {card.zoneArrows.right && <div className="ma-zone-arrow ma-zone-arrow--right">▶</div>}
+          {card.zoneArrows.top && (
+            <div className="ma-zone-arrow ma-zone-arrow--top">▲</div>
+          )}
+          {card.zoneArrows.bottom && (
+            <div className="ma-zone-arrow ma-zone-arrow--bottom">▼</div>
+          )}
+          {card.zoneArrows.left && (
+            <div className="ma-zone-arrow ma-zone-arrow--left">◀</div>
+          )}
+          {card.zoneArrows.right && (
+            <div className="ma-zone-arrow ma-zone-arrow--right">▶</div>
+          )}
         </>
       )}
 
@@ -930,7 +1114,10 @@ export const MisadventuresCardFrame: React.FC<MisadventuresCardFrameProps> = ({
           <div className="ma-header-top">
             <div className="ma-title-viewport">
               <div className="ma-title-track">
-                <span className="ma-card-title ma-marquee-clone" aria-hidden="true">
+                <span
+                  className="ma-card-title ma-marquee-clone"
+                  aria-hidden="true"
+                >
                   {card.title}
                 </span>
                 <h2 className="ma-card-title">{card.title}</h2>
@@ -945,7 +1132,10 @@ export const MisadventuresCardFrame: React.FC<MisadventuresCardFrameProps> = ({
           <div className="ma-header-sub">
             <div className="ma-subtitle-viewport">
               <div className="ma-subtitle-track">
-                <span className="ma-subtitle-text ma-marquee-clone" aria-hidden="true">
+                <span
+                  className="ma-subtitle-text ma-marquee-clone"
+                  aria-hidden="true"
+                >
                   {card.subtitleTags}
                 </span>
                 <span className="ma-subtitle-text">{card.subtitleTags}</span>
@@ -978,8 +1168,8 @@ export const MisadventuresCardFrame: React.FC<MisadventuresCardFrameProps> = ({
         )}
       </div>
     </div>
-  );
-};
+  )
+}
 ```
 
 ---
@@ -989,9 +1179,18 @@ export const MisadventuresCardFrame: React.FC<MisadventuresCardFrameProps> = ({
 Caso outra IA precise gerar apenas HTML + CSS puro sem React, esta é a estrutura exata do DOM que ela deve produzir:
 
 ```html
-<div class="ma-card-root" data-rarity="legendary" data-border="iron" style="container-type: inline-size; width: 424px;">
+<div
+  class="ma-card-root"
+  data-rarity="legendary"
+  data-border="iron"
+  style="container-type: inline-size; width: 424px;"
+>
   <div class="ma-art-viewport">
-    <img src="arte-da-carta.webp" alt="Cajado Rúnico da Égide" class="ma-art-image" />
+    <img
+      src="arte-da-carta.webp"
+      alt="Cajado Rúnico da Égide"
+      class="ma-art-image"
+    />
     <div class="ma-psx-dither"></div>
     <div class="ma-psx-scanlines"></div>
     <div class="ma-rarity-fx"></div>
@@ -1002,10 +1201,18 @@ Caso outra IA precise gerar apenas HTML + CSS puro sem React, esta é a estrutur
     <div class="ma-psx-border-band ma-psx-border-band--bottom"></div>
     <div class="ma-psx-border-band ma-psx-border-band--left"></div>
     <div class="ma-psx-border-band ma-psx-border-band--right"></div>
-    <div class="ma-psx-crest ma-psx-crest--top"><span class="ma-psx-crest-core"></span></div>
-    <div class="ma-psx-crest ma-psx-crest--bottom"><span class="ma-psx-crest-core"></span></div>
-    <div class="ma-psx-crest ma-psx-crest--left"><span class="ma-psx-crest-core"></span></div>
-    <div class="ma-psx-crest ma-psx-crest--right"><span class="ma-psx-crest-core"></span></div>
+    <div class="ma-psx-crest ma-psx-crest--top">
+      <span class="ma-psx-crest-core"></span>
+    </div>
+    <div class="ma-psx-crest ma-psx-crest--bottom">
+      <span class="ma-psx-crest-core"></span>
+    </div>
+    <div class="ma-psx-crest ma-psx-crest--left">
+      <span class="ma-psx-crest-core"></span>
+    </div>
+    <div class="ma-psx-crest ma-psx-crest--right">
+      <span class="ma-psx-crest-core"></span>
+    </div>
     <span class="ma-psx-rivet ma-psx-rivet--tl-h"></span>
     <span class="ma-psx-rivet ma-psx-rivet--tr-h"></span>
     <span class="ma-psx-rivet ma-psx-rivet--bl-h"></span>
@@ -1016,17 +1223,27 @@ Caso outra IA precise gerar apenas HTML + CSS puro sem React, esta é a estrutur
     <span class="ma-psx-rivet ma-psx-rivet--br-v"></span>
   </div>
 
-  <div class="ma-corner ma-corner--tl"><span class="ma-corner-socket"><span class="ma-corner-gem"></span></span></div>
-  <div class="ma-corner ma-corner--tr"><span class="ma-corner-socket"><span class="ma-corner-gem"></span></span></div>
-  <div class="ma-corner ma-corner--bl"><span class="ma-corner-socket"><span class="ma-corner-gem"></span></span></div>
-  <div class="ma-corner ma-corner--br"><span class="ma-corner-socket"><span class="ma-corner-gem"></span></span></div>
+  <div class="ma-corner ma-corner--tl">
+    <span class="ma-corner-socket"><span class="ma-corner-gem"></span></span>
+  </div>
+  <div class="ma-corner ma-corner--tr">
+    <span class="ma-corner-socket"><span class="ma-corner-gem"></span></span>
+  </div>
+  <div class="ma-corner ma-corner--bl">
+    <span class="ma-corner-socket"><span class="ma-corner-gem"></span></span>
+  </div>
+  <div class="ma-corner ma-corner--br">
+    <span class="ma-corner-socket"><span class="ma-corner-gem"></span></span>
+  </div>
 
   <div class="ma-hud-overlay">
     <header class="ma-header-box">
       <div class="ma-header-top">
         <div class="ma-title-viewport">
           <div class="ma-title-track">
-            <span class="ma-card-title ma-marquee-clone" aria-hidden="true">Cajado Rúnico da Égide Prismática</span>
+            <span class="ma-card-title ma-marquee-clone" aria-hidden="true"
+              >Cajado Rúnico da Égide Prismática</span
+            >
             <h2 class="ma-card-title">Cajado Rúnico da Égide Prismática</h2>
           </div>
         </div>
@@ -1036,8 +1253,12 @@ Caso outra IA precise gerar apenas HTML + CSS puro sem React, esta é a estrutur
       <div class="ma-header-sub">
         <div class="ma-subtitle-viewport">
           <div class="ma-subtitle-track">
-            <span class="ma-subtitle-text ma-marquee-clone" aria-hidden="true">Arma · Cajado, Arcano, Proteção</span>
-            <span class="ma-subtitle-text">Arma · Cajado, Arcano, Proteção</span>
+            <span class="ma-subtitle-text ma-marquee-clone" aria-hidden="true"
+              >Arma · Cajado, Arcano, Proteção</span
+            >
+            <span class="ma-subtitle-text"
+              >Arma · Cajado, Arcano, Proteção</span
+            >
           </div>
         </div>
         <span class="ma-rarity-pips">LENDÁRIA ◆◆◆◆◆</span>
@@ -1047,11 +1268,18 @@ Caso outra IA precise gerar apenas HTML + CSS puro sem React, esta é a estrutur
     <section class="ma-lower-third">
       <div class="ma-rpg-window">
         <div class="ma-scroll-area">
-          <div class="ma-modifiers-bar">+10 DEFESA MÁGICA · +6 PRECISÃO ARCANA</div>
+          <div class="ma-modifiers-bar">
+            +10 DEFESA MÁGICA · +6 PRECISÃO ARCANA
+          </div>
           <p class="ma-effect-body">
-            Círculo de Proteção (Reação · Arcano · 25 Vigor): Conjura 8 runas orbitais que reduzem em 45% o dano do próximo ataque. Recarga: 2 turnos.
+            Círculo de Proteção (Reação · Arcano · 25 Vigor): Conjura 8 runas
+            orbitais que reduzem em 45% o dano do próximo ataque. Recarga: 2
+            turnos.
           </p>
-          <div class="ma-flavor-text">“O cristal na ponta do cajado ressoa com os símbolos antigos da caverna.”</div>
+          <div class="ma-flavor-text">
+            “O cristal na ponta do cajado ressoa com os símbolos antigos da
+            caverna.”
+          </div>
         </div>
       </div>
     </section>

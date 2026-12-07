@@ -114,6 +114,32 @@ const publishButton = () =>
 const rulesGroup = (name: string) => within(form()).getByRole('group', { name })
 const saveButton = () =>
   within(form()).getByRole('button', { name: 'Salvar rascunho' })
+const listRegion = (name: string) =>
+  within(form()).getByRole('region', { name })
+const rowsOf = (name: string) =>
+  within(listRegion(name)).queryAllByRole('listitem')
+
+function addTag(name: string): void {
+  fireEvent.click(
+    within(listRegion('Etiquetas')).getByRole('button', {
+      name: 'Adicionar etiqueta',
+    }),
+  )
+  type('Nome da etiqueta', name)
+  fireEvent.click(
+    within(listRegion('Etiquetas')).getByRole('button', { name: 'Confirmar' }),
+  )
+}
+
+function addModifier(label: string, value: string): void {
+  const region = listRegion('Modificadores')
+  fireEvent.click(
+    within(region).getByRole('button', { name: 'Adicionar modificador' }),
+  )
+  fireEvent.click(within(region).getByRole('radio', { name: label }))
+  type('Valor do modificador', value)
+  fireEvent.click(within(region).getByRole('button', { name: 'Confirmar' }))
+}
 
 function type(label: string, value: string): void {
   fireEvent.change(field(label), { target: { value } })
@@ -1049,12 +1075,13 @@ describe('REQ-21: equipamento', () => {
     )
     expect(field('Raridade')).toHaveValue('rare')
     expect(field('Slot')).toHaveValue('weapon')
-    expect(field('Etiqueta 1')).toHaveValue('espada')
-    expect(field('Etiqueta 2')).toHaveValue('duas mãos')
-    expect(field('Modificador 1')).toHaveValue('attack')
-    expect(field('Valor do modificador 1')).toHaveValue('3')
-    expect(field('Modificador 2')).toHaveValue('accuracy')
-    expect(field('Valor do modificador 2')).toHaveValue('1')
+    expect(rowsOf('Etiquetas').map((row) => row.textContent)).toEqual([
+      expect.stringContaining('espada'),
+      expect.stringContaining('duas mãos'),
+    ])
+    const [attack, accuracy] = rowsOf('Modificadores')
+    expect(attack).toHaveTextContent(/Ataque.*3/)
+    expect(accuracy).toHaveTextContent(/Precisão.*1/)
     expect(field('Pico mínimo')).toHaveValue('')
     expect(field('Bloqueia escudo')).toBeChecked()
     expect(field('Refino')).toBeChecked()
@@ -1064,28 +1091,31 @@ describe('REQ-21: equipamento', () => {
     expect(field('Ajuste de preço')).toHaveValue('1')
   })
 
-  it('REQ-21: o primeiro modificador é o principal e "Descer" troca a ordem', async () => {
+  it('REQ-200: o primeiro modificador é o principal e apagar o primeiro passa a marca ao seguinte', async () => {
     renderEditor()
     await openCard('Lâmina do Crepúsculo · Equipamento · Publicada')
-    const modifiers = group('Modificadores')
-    const items = within(modifiers).getAllByRole('listitem')
-    expect(within(items[0]).getByText('Principal')).toBeInTheDocument()
-    expect(within(items[1]).queryByText('Principal')).not.toBeInTheDocument()
-    fireEvent.click(within(items[0]).getByRole('button', { name: 'Descer' }))
-    expect(field('Modificador 1')).toHaveValue('accuracy')
-    expect(field('Modificador 2')).toHaveValue('attack')
-    expect(
-      within(within(modifiers).getAllByRole('listitem')[0]).getByText(
-        'Principal',
-      ),
-    ).toBeInTheDocument()
+    const [first, second] = rowsOf('Modificadores')
+    expect(within(first).getByText('Principal')).toBeInTheDocument()
+    expect(within(second).queryByText('Principal')).toBeNull()
+    fireEvent.click(
+      within(first).getByRole('button', { name: 'Apagar modificador Ataque' }),
+    )
+    await waitFor(() => expect(rowsOf('Modificadores')).toHaveLength(1))
+    const [only] = rowsOf('Modificadores')
+    expect(only).toHaveTextContent(/Precisão/)
+    expect(within(only).getByText('Principal')).toBeInTheDocument()
   })
 
   it('REQ-21: "Etiquetas" sugere as etiquetas já usadas na coleção (do backend)', async () => {
     renderEditor()
     await openCard('Lâmina do Crepúsculo · Equipamento · Publicada')
+    fireEvent.click(
+      within(listRegion('Etiquetas')).getByRole('button', {
+        name: 'Adicionar etiqueta',
+      }),
+    )
     await waitFor(() => {
-      const listId = field('Etiqueta 1').getAttribute('list')
+      const listId = field('Nome da etiqueta').getAttribute('list')
       expect(listId).toBeTruthy()
       const options = Array.from(
         document.querySelectorAll(`datalist[id="${listId}"] option`),
@@ -1140,27 +1170,92 @@ describe('REQ-21: equipamento', () => {
     expect(saveButton()).toBeEnabled()
   })
 
-  it('REQ-21: listas de equipamento exigem texto e valor em formato', async () => {
+  it('REQ-199 e REQ-200: etiqueta e modificador só entram na lista com formato válido', async () => {
     await newEquipment()
     fillEspada()
+    const modifiers = within(listRegion('Modificadores'))
     fireEvent.click(
-      within(group('Modificadores')).getByRole('button', { name: 'Adicionar' }),
+      modifiers.getByRole('button', { name: 'Adicionar modificador' }),
     )
-    expect(saveButton()).toBeDisabled()
-    fireEvent.change(field('Modificador 1'), { target: { value: 'attack' } })
-    type('Valor do modificador 1', 'x')
-    expect(saveButton()).toBeDisabled()
-    type('Valor do modificador 1', '2')
-    expect(saveButton()).toBeEnabled()
-    addRule(group('Habilidades'), 'Bate forte.', 'Golpe')
-    expect(saveButton()).toBeEnabled()
-    fireEvent.click(
-      within(group('Etiquetas')).getByRole('button', { name: 'Adicionar' }),
+    fireEvent.click(modifiers.getByRole('button', { name: 'Confirmar' }))
+    expect(modifiers.getByRole('alert')).toHaveTextContent(
+      'Escolha o modificador.',
     )
-    expect(saveButton()).toBeDisabled()
-    type('Etiqueta 1', 'espada')
+    fireEvent.click(modifiers.getByRole('radio', { name: 'Ataque' }))
+    type('Valor do modificador', 'x')
+    fireEvent.click(modifiers.getByRole('button', { name: 'Confirmar' }))
+    expect(modifiers.getByRole('alert')).toBeInTheDocument()
+    expect(rowsOf('Modificadores')).toHaveLength(0)
+    type('Valor do modificador', '2')
+    fireEvent.click(modifiers.getByRole('button', { name: 'Confirmar' }))
+    expect(rowsOf('Modificadores')).toHaveLength(1)
+    expect(saveButton()).toBeEnabled()
+
+    const tags = within(listRegion('Etiquetas'))
+    fireEvent.click(tags.getByRole('button', { name: 'Adicionar etiqueta' }))
+    type('Nome da etiqueta', '   ')
+    fireEvent.click(tags.getByRole('button', { name: 'Confirmar' }))
+    expect(tags.getByRole('alert')).toHaveTextContent(
+      'Informe o nome da etiqueta.',
+    )
+    type('Nome da etiqueta', 'espada')
+    fireEvent.click(tags.getByRole('button', { name: 'Confirmar' }))
+    expect(rowsOf('Etiquetas')).toHaveLength(1)
     addRule(group('Efeitos'), 'Sangra.')
     expect(saveButton()).toBeEnabled()
+  })
+
+  it('REQ-199: nome repetido é recusado (com maiúsculas e minúsculas), Enter confirma e Esc descarta', async () => {
+    await newEquipment()
+    addTag('espada')
+    const tags = within(listRegion('Etiquetas'))
+    fireEvent.click(tags.getByRole('button', { name: 'Adicionar etiqueta' }))
+    type('Nome da etiqueta', 'espada')
+    fireEvent.keyDown(field('Nome da etiqueta'), { key: 'Enter' })
+    expect(tags.getByRole('alert')).toHaveTextContent(
+      'Já existe uma etiqueta com este nome.',
+    )
+    type('Nome da etiqueta', 'Espada')
+    fireEvent.keyDown(field('Nome da etiqueta'), { key: 'Enter' })
+    expect(rowsOf('Etiquetas')).toHaveLength(2)
+    fireEvent.click(tags.getByRole('button', { name: 'Adicionar etiqueta' }))
+    type('Nome da etiqueta', 'lança')
+    fireEvent.keyDown(field('Nome da etiqueta'), { key: 'Escape' })
+    expect(within(form()).queryByLabelText('Nome da etiqueta')).toBeNull()
+    expect(rowsOf('Etiquetas')).toHaveLength(2)
+  })
+
+  it('REQ-199 e REQ-200: as seções têm título com ajuda "?" que explica etiquetas, modificadores e o principal', async () => {
+    await newEquipment()
+    fireEvent.focus(
+      within(listRegion('Etiquetas')).getByRole('button', {
+        name: 'Ajuda: Etiquetas',
+      }),
+    )
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/etiquetas/i)
+    fireEvent.blur(
+      within(listRegion('Etiquetas')).getByRole('button', {
+        name: 'Ajuda: Etiquetas',
+      }),
+    )
+    fireEvent.focus(
+      within(listRegion('Modificadores')).getByRole('button', {
+        name: 'Ajuda: Modificadores',
+      }),
+    )
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/principal/i)
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/README 7/)
+  })
+
+  it('REQ-200: modificador repetido não é oferecido de novo', async () => {
+    await newEquipment()
+    addModifier('Ataque', '3')
+    const modifiers = within(listRegion('Modificadores'))
+    fireEvent.click(
+      modifiers.getByRole('button', { name: 'Adicionar modificador' }),
+    )
+    expect(modifiers.queryByRole('radio', { name: 'Ataque' })).toBeNull()
+    expect(modifiers.getByRole('radio', { name: 'Defesa' })).toBeInTheDocument()
   })
 
   it('REQ-21: "Salvar rascunho" envia o corpo do equipamento (vazios e desligados viram null)', async () => {
@@ -1217,11 +1312,7 @@ describe('REQ-21: equipamento', () => {
     type('Nível máximo', '3')
     fireEvent.click(field('Encantamento'))
     type('Ajuste de preço', '1.5')
-    fireEvent.click(
-      within(group('Modificadores')).getByRole('button', { name: 'Adicionar' }),
-    )
-    fireEvent.change(field('Modificador 1'), { target: { value: 'defense' } })
-    type('Valor do modificador 1', '2')
+    addModifier('Defesa', '2')
     fireEvent.click(saveButton())
     await waitFor(() =>
       expect(within(notifications()).getByRole('status')).toHaveTextContent(
@@ -1239,7 +1330,7 @@ describe('REQ-21: equipamento', () => {
     })
   })
 
-  it('REQ-21: erro em item de lista aparece no campo certo (2º modificador)', async () => {
+  it('REQ-21: erro em item de lista aparece junto à lista (2º modificador)', async () => {
     server.use(
       http.put(cardUrl, () =>
         HttpResponse.json(
@@ -1267,13 +1358,10 @@ describe('REQ-21: equipamento', () => {
     await waitFor(() =>
       expect(formStatus()).toHaveTextContent('Conteúdo inválido.'),
     )
-    expect(field('Valor do modificador 2')).toHaveAccessibleDescription(
-      'O valor do modificador deve ser inteiro.',
+    expect(form()).toHaveTextContent(
+      'modifiers.1.value: O valor do modificador deve ser inteiro.',
     )
-    expect(field('Valor do modificador 1')).toHaveAccessibleDescription(
-      /refino/,
-    )
-    expect(field('Valor do modificador 2')).toHaveValue('1')
+    expect(rowsOf('Modificadores')[1]).toHaveTextContent(/Precisão.*1/)
   })
 })
 
@@ -1290,7 +1378,7 @@ describe('REQ-21: item', () => {
     expect(field('Nome')).toHaveValue('Poção de Cura')
     expect(field('Raridade')).toHaveValue('common')
     expect(field('Categoria')).toHaveValue('consumable')
-    expect(field('Etiqueta 1')).toHaveValue('poção')
+    expect(rowsOf('Etiquetas')[0]).toHaveTextContent('poção')
     expect(rulesGroup('Efeitos')).toHaveTextContent('Recupera 5 de vida.')
   })
 
@@ -3913,7 +4001,7 @@ describe('REQ-186 e REQ-187', () => {
       )
       chooseArt(redAssetFixture.id)
       const image = screen.getByRole('img', { name: 'Arte da carta' })
-      expect(screen.getAllByRole('img')).toEqual([image])
+      expect(screen.getAllByRole('img', { name: /Arte/ })).toEqual([image])
       expect(
         screen.queryByRole('heading', {
           name: /Arte ampliada|Pré-visualização/,
@@ -3983,28 +4071,33 @@ describe('REQ-189: atributos, equipamento e fluxo de efeitos', () => {
     )
   })
 
-  it('edita etiquetas e identifica o valor principal após reordenar', async () => {
+  it('REQ-199 e REQ-200: edita etiqueta e valor do modificador e envia a ordem da lista', async () => {
     const bodies = recordBodies()
     renderEditor()
     await openCard('Lâmina do Crepúsculo · Equipamento · Publicada')
-    const tags = rulesGroup('Etiquetas')
-    expect(tags).toHaveTextContent(/edite/i)
-    type('Etiqueta 1', 'lâmina')
-    fireEvent.click(within(tags).getByRole('button', { name: 'Adicionar' }))
-    type('Etiqueta 3', 'aço')
-    const [first] = within(rulesGroup('Modificadores')).getAllByRole('listitem')
-    fireEvent.click(within(first).getByRole('button', { name: 'Descer' }))
-    expect(field('Valor do modificador 1')).toHaveAccessibleDescription(
-      /refino/i,
+    const tags = within(listRegion('Etiquetas'))
+    fireEvent.click(
+      tags.getByRole('button', { name: 'Editar etiqueta espada' }),
     )
-    type('Valor do modificador 1', '2')
+    expect(field('Nome da etiqueta')).toHaveValue('espada')
+    type('Nome da etiqueta', 'lâmina')
+    fireEvent.click(tags.getByRole('button', { name: 'Confirmar' }))
+    addTag('aço')
+    const modifiers = within(listRegion('Modificadores'))
+    fireEvent.click(
+      modifiers.getByRole('button', { name: 'Editar modificador Ataque' }),
+    )
+    expect(modifiers.getByRole('radio', { name: 'Ataque' })).toBeChecked()
+    expect(modifiers.queryByRole('radio', { name: 'Precisão' })).toBeNull()
+    type('Valor do modificador', '4')
+    fireEvent.click(modifiers.getByRole('button', { name: 'Confirmar' }))
     fireEvent.click(saveButton())
     await waitFor(() =>
       expect(bodies[0]?.body).toMatchObject({
         tags: ['lâmina', 'duas mãos', 'aço'],
         modifiers: [
-          { modifier: 'accuracy', value: 2 },
-          { modifier: 'attack', value: 3 },
+          { modifier: 'attack', value: 4 },
+          { modifier: 'accuracy', value: 1 },
         ],
       }),
     )
