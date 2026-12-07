@@ -512,6 +512,39 @@ test('REQ-194: oferece «Enquanto esta habilidade contínua estiver ativa» pelo
   await expect(duration).toHaveValue('whileAbilityActive')
 })
 
+test('REQ-194: configura pelo teclado a duração da habilidade Contínua e reabre', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await openCard(page, 'Espada Curta · Equipamento · Publicada')
+  const list = page.getByRole('group', { name: 'Habilidades', exact: true })
+  const dialog = page.getByRole('dialog')
+  await list.getByRole('button', { name: 'Adicionar' }).press('Enter')
+  await dialog.getByLabel('Nome', { exact: true }).fill('Postura')
+  await dialog.getByLabel('Texto', { exact: true }).fill('Mantém a postura.')
+  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await dialog.getByLabel('Habilidade executável').press('Space')
+  await dialog.getByLabel('Identificador da habilidade').fill('postura')
+  await expect(dialog.getByLabel('Duração da habilidade')).toHaveCount(0)
+  await dialog.getByLabel('Forma', { exact: true }).press('Home')
+  for (let i = 0; i < 3; i++)
+    await dialog.getByLabel('Forma', { exact: true }).press('ArrowDown')
+  const duration = dialog.getByLabel('Duração da habilidade')
+  await expect(duration).toHaveValue('forOwnCombatTurns')
+  await expect(dialog.getByLabel('Turnos seus da habilidade')).toHaveValue('1')
+  await duration.press('ArrowDown')
+  await expect(duration).toHaveValue('forCombatCycles')
+  const cycles = dialog.getByLabel('Ciclos de combate da habilidade')
+  await cycles.press('ArrowUp')
+  await expect(cycles).toHaveValue('2')
+  await dialog.getByRole('button', { name: 'Aplicar' }).press('Enter')
+  await list.getByRole('button', { name: 'Editar' }).last().press('Enter')
+  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await expect(duration).toHaveValue('forCombatCycles')
+  await expect(cycles).toHaveValue('2')
+})
+
 test('REQ-195: configura e reabre restrições de pagamento no efeito', async ({
   page,
 }) => {

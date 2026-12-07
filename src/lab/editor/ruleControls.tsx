@@ -103,6 +103,61 @@ export function PaymentRestrictionFields({
   )
 }
 
+type ContinuousDuration =
+  | { kind: 'forOwnCombatTurns'; turns: number }
+  | { kind: 'forCombatCycles'; cycles: number }
+
+function ContinuousDurationFields({
+  value,
+  onChange,
+}: {
+  value: { kind: string; turns?: number; cycles?: number } | null
+  onChange: (value: ContinuousDuration) => void
+}) {
+  const cycles = value?.kind === 'forCombatCycles'
+  const count = (cycles ? value.cycles : value?.turns) ?? 1
+  return (
+    <>
+      <Choices
+        label="Duração da habilidade"
+        value={value?.kind ?? ''}
+        choices={[
+          ['forOwnCombatTurns', 'Por N turnos seus'],
+          ['forCombatCycles', 'Por N ciclos de combate'],
+        ]}
+        help="Os efeitos da habilidade Contínua valem por esse prazo."
+        onChange={(kind) =>
+          onChange(
+            kind === 'forCombatCycles'
+              ? { kind, cycles: count }
+              : { kind, turns: count },
+          )
+        }
+      />
+      <label>
+        {cycles
+          ? 'Ciclos de combate da habilidade'
+          : 'Turnos seus da habilidade'}
+        <input
+          type="number"
+          min={1}
+          step={1}
+          value={count}
+          onChange={(event) => {
+            const next =
+              Math.max(1, Math.trunc(Number(event.target.value))) || 1
+            onChange(
+              cycles
+                ? { kind: 'forCombatCycles', cycles: next }
+                : { kind: 'forOwnCombatTurns', turns: next },
+            )
+          }}
+        />
+      </label>
+    </>
+  )
+}
+
 function Choices<T extends string>({
   label,
   choices,
@@ -1720,6 +1775,10 @@ export function AbilityControls({
                   form === 'channeled'
                     ? { chargesRequired: 1, releaseForm: 'targeted' }
                     : null,
+                duration:
+                  form === 'continuous'
+                    ? { kind: 'forOwnCombatTurns', turns: 1 }
+                    : null,
               })
             }
           />
@@ -1744,6 +1803,12 @@ export function AbilityControls({
             ]}
             onChange={(timing) => onChange({ ...value, timing })}
           />
+          {value.form === 'continuous' && (
+            <ContinuousDurationFields
+              value={value.duration}
+              onChange={(duration) => onChange({ ...value, duration })}
+            />
+          )}
           {(activationKinds.length > 0 ||
             reactiveHealing ||
             reactiveHealingElement) && (

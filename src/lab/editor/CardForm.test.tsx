@@ -6120,3 +6120,80 @@ it('REQ-194 edita recompensas de missão e preserva passos legados ao reabrir', 
     'drawRewards',
   )
 })
+
+it('REQ-194: oferece a duração da habilidade Contínua (turnos seus ou ciclos de combate), grava e reabre; outra forma grava null', async () => {
+  const bodies = recordBodies()
+  if (warPonyFixture.type !== 'mount') throw new Error('Fixture de montaria')
+  const ability = {
+    ...warPonyFixture.abilities[0],
+    id: 'postura',
+    form: 'targeted',
+    target: 'self',
+    timing: 'combat',
+    element: null,
+    power: null,
+    effects: [],
+    duration: null,
+  }
+  let card = cardSchema.parse({ ...shortSwordFixture, abilities: [ability] })
+  const url = '*/lab/content/cards/fixture.short-sword'
+  const read = vi.fn(() => HttpResponse.json({ status: 'published', card }))
+  server.use(
+    http.get(url, read),
+    http.put(url, async ({ request }) => {
+      const draft = (await request.json()) as Record<string, unknown>
+      card = cardSchema.parse({ ...card, ...draft })
+      return HttpResponse.json({ status: 'published', card })
+    }),
+  )
+  renderEditor()
+  const name = 'Espada Curta · Equipamento · Publicada'
+  await openCard(name)
+  editRule(rulesGroup('Habilidades'))
+  const dialog = within(screen.getByRole('dialog'))
+  expect(dialog.queryByLabelText('Duração da habilidade')).toBeNull()
+  fireEvent.change(dialog.getByLabelText('Forma'), {
+    target: { value: 'continuous' },
+  })
+  const duration = dialog.getByLabelText('Duração da habilidade')
+  expect(
+    within(duration)
+      .getAllByRole('option')
+      .map((option) => option.textContent),
+  ).toEqual(['Por N turnos seus', 'Por N ciclos de combate'])
+  expect(duration).toHaveValue('forOwnCombatTurns')
+  expect(dialog.getByLabelText('Turnos seus da habilidade')).toHaveValue(1)
+  fireEvent.change(duration, { target: { value: 'forCombatCycles' } })
+  expect(dialog.queryByLabelText('Turnos seus da habilidade')).toBeNull()
+  fireEvent.change(dialog.getByLabelText('Ciclos de combate da habilidade'), {
+    target: { value: '2' },
+  })
+  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  expect(bodies[0].body).toHaveProperty('abilities.0.form', 'continuous')
+  expect(bodies[0].body).toHaveProperty('abilities.0.duration', {
+    kind: 'forCombatCycles',
+    cycles: 2,
+  })
+  const reads = read.mock.calls.length
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+  await openCard(name)
+  await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
+  editRule(rulesGroup('Habilidades'))
+  const reopened = within(screen.getByRole('dialog'))
+  expect(reopened.getByLabelText('Duração da habilidade')).toHaveValue(
+    'forCombatCycles',
+  )
+  expect(
+    reopened.getByLabelText('Ciclos de combate da habilidade'),
+  ).toHaveValue(2)
+  fireEvent.change(reopened.getByLabelText('Forma'), {
+    target: { value: 'targeted' },
+  })
+  expect(reopened.queryByLabelText('Duração da habilidade')).toBeNull()
+  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(bodies).toHaveLength(2))
+  expect(bodies[1].body).toHaveProperty('abilities.0.duration', null)
+})
