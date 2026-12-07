@@ -24,7 +24,7 @@ Validar contra o backend real (T-162 do BE, devlog 185) a recusa de `whileSource
 `GET /health` informa `contractVersion: "1.66"` (metadado desatualizado no backend; comportamento confere com a v1.70).
 
 ## Dependência do backend
-Nenhuma pendente, além de avisar o metadado do `/health`.
+Nenhuma. O backend copiou a v1.71 e corrigiu o `/health` para 1.71 (vale após reiniciar; ainda não conferido aqui).
 
 ## Commit sugerido
 `docs/t-192 validate while source active in ability effects`
