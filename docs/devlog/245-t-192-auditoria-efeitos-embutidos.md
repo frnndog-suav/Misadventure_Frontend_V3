@@ -289,3 +289,30 @@ Até essa evidência chegar, nenhuma das duas durações entra no modal. Esta re
 Sem teste e fora do recorte: o consumo em Preparar fora do combate e `changeNextAbilityElement`. **Liberadas para o modal:** `untilAbilityUsed` (com `element` opcional) e `forAbilitiesUsed` (com `count`), no mesmo formato de efeito do devlog 261. A próxima etapa é a autoria guiada com MSW e, em seguida, a validação na API real. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado aqui. Horas da sessão `null`.
 
 **Implementação em 2026-12-07.** `untilAbilityUsed` (com elemento opcional) e `forAbilitiesUsed` entraram no modal, verificadas com MSW e validadas na API real (devlog [269](269-t-192-duracoes-por-habilidade-no-modificador.md)): o segundo uso de habilidade consome o status, o elemento diferente o mantém, e a vitória não o remove.
+
+### Próximo recorte da T-192: durações de vez e de rodada (2026-12-07)
+
+O autor escolheu as durações de vez e de rodada (README §13.4, «De vez» e «De rodada»): `untilEndOfTurn` («até o fim da sua vez»), `untilStartOfNextTurn` («até o início da sua próxima vez»), `forOwnTurns` («durante as próximas N vezes suas», com `turns`), `untilEndOfRound` («até o fim desta rodada») e `forRounds` («durante N rodadas», com `rounds`). O recorte usa a mesma habilidade dos devlogs 261 a 269: arma de alvo próprio em combate solo, efeito sem custo e sem gatilho, `modifierFlat` +2 em `attack` e marca `buff`. Ficam fora `untilEndOfNextPlayerTurn`, `untilStartOfNextRound`, o combate em grupo e o efeito fora de combate (Preparar).
+
+**Evidência no código do backend** (`a9524ae`, inspeção somente leitura).
+
+- **Criação.** Em `combat/abilities.ts`, `abilityEffectStatus` aceita as cinco durações por `isStatusDuration`, e não pelas durações de combate. Cria o status com marca e `remaining` igual a `turns` (`forOwnTurns`), `rounds` (`forRounds`) ou nulo. `COMBAT_DURATIONS` (`effect-rules`) aceita as cinco em efeito de habilidade de combate.
+- **Fim do combate.** `combatStatusesAfterTurn` e `combatStatusesAfterEnd` (`player-status/index.ts`) não as citam e as mantêm (ramo `default`). O status sobrevive ao combate em que nasceu, em qualquer desfecho.
+- **Fim da vez.** Em `entities/party/index.ts` (linha 7742), `endTurn` chama `statusAfterTurn` com `ownTurnEnded`, `ownTurnStarted` e `roundEnded`. `untilEndOfTurn` sai no fim da vez do dono, `untilStartOfNextTurn` no início da próxima vez dele e `untilEndOfRound` no fim da rodada. `forOwnTurns` desconta 1 no fim de cada vez do dono, e `forRounds` no fim de cada rodada.
+- **Testes existentes.** `statuses.test.ts` (REQ-103) prova as transições com status semeados no jogador, inclusive em grupo. `activate.test.ts` cria `forOwnTurns` por efeito ativado. Nenhum teste cria essas durações por `useAbility` em combate.
+
+**Pontos que o código não resolve.**
+
+1. **A vez do uso conta.** Pelo código, `forOwnTurns` com `turns: 2` passa a `remaining` 1 no `endTurn` da própria vez em que foi usado, e vale só mais uma vez. O mesmo vale para `forRounds` e a rodada do uso. O README §13.4 diz «durante as próximas N vezes suas», o que pode ser lido como as vezes seguintes à do uso. É a mesma dúvida do devlog 268. Se o backend confirmar a leitura do código, a decisão do autor fica para quando a evidência chegar. Recomendação: «contando esta», como em `forCombats`.
+2. **Em solo, três durações coincidem.** Cada `endTurn` solo encerra a vez, começa a próxima do mesmo jogador e fecha a rodada. Assim, `untilEndOfTurn`, `untilStartOfNextTurn` e `untilEndOfRound` saem no mesmo `endTurn`, e a validação real em solo não as distingue. A diferença entre elas está provada em grupo pelo REQ-103 com status semeados. O backend deve confirmar que em solo a rodada avança a cada `endTurn`.
+3. **Derrota.** Não está claro se a derrota em combate (nocaute) mantém o status até o `endTurn` ou se o nocaute limpa os status por outra via.
+
+**Evidência pedida ao backend.** Cenários de domínio em combate solo, no molde dos devlogs 172 a 180 do backend:
+
+1. Para cada uma das cinco durações, depois de `useAbility` o status aparece com a marca e o `remaining` esperado (2 em `forOwnTurns` e `forRounds` com 2, nulo nas demais), e o Ataque efetivo fica em base + 2. O fim do turno de combate próprio e do ciclo mantém o status.
+2. A vitória mantém as cinco durações, e o +2 aparece em `effectiveModifiers` fora do combate. Confirmar o mesmo para fuga, derrota e limite de ciclos.
+3. `endTurn` depois do combate remove `untilEndOfTurn`, `untilStartOfNextTurn` e `untilEndOfRound` e devolve o Ataque à base. Em `forOwnTurns` 2 e `forRounds` 2, deixa `remaining` 1 com o +2 valendo na vez seguinte, e o segundo `endTurn` remove o status.
+4. O backend deve dizer se a vez e a rodada do uso contam de propósito, e confirmar que em solo a rodada avança a cada `endTurn`.
+5. Confirmar que `members[].player.statuses` expõe o `remaining` e que `effectiveModifiers` inclui o bônus entre o fim do combate e o `endTurn`.
+
+Até essa evidência chegar, nenhuma das cinco durações entra no modal. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado. Horas da sessão `null`.
