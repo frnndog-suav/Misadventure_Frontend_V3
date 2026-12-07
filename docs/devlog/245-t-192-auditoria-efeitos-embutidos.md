@@ -201,3 +201,33 @@ A projeção continua expondo `members[].player.statuses` (com `remaining` nulo)
 **Decisão do autor em 2026-12-06.** `untilAttackMissed` e `untilDamageTaken` terminam com o combate (README B.24 e §17.2 item 6). Falta o backend alinhar `combatStatusesAfterEnd` e provar a vitória removendo as duas. Só então entram no modal. Detalhes no [devlog 265](265-t-192-duracoes-ate-errar-e-ate-dano-terminam-no-combate.md).
 
 **Retorno do backend e implementação em 2026-12-07.** O backend já removia as três durações no fim do combate (T-161, REQ-225, devlog 176 do backend). `untilAttackMissed` e `untilDamageTaken` entraram no modal e foram validadas na API real: o acerto e o golpe sem dano mantêm o status; o erro, o golpe com dano e a vitória o removem. Detalhes no [devlog 266](266-t-192-ate-errar-e-ate-receber-dano-no-modificador.md).
+
+### Próximo recorte da T-192: até vencer um combate (2026-12-07)
+
+O autor escolheu `untilCombatWon` (README §13.4, «De evento de combate»). O recorte usa a mesma habilidade dos devlogs 261 a 266: arma de alvo próprio em combate solo, efeito sem custo e sem gatilho, `modifierFlat` +2 em `attack` e marca `buff`. A única mudança é a duração, que não tem quantidade. Ficam fora `untilNextCombatEnd` e `forCombats`, as outras durações da mesma categoria, além do combate em grupo.
+
+**Evidência no código do backend** (`32aed8f`, inspeção somente leitura). Em `combat/abilities.ts`, `abilityEffectStatus` inclui `untilCombatWon` entre as durações de combate e cria o status com marca e `remaining` nulo. Em `player-status/index.ts`, `combatStatusesAfterTurn` e `statusAfterTurn` mantêm o status. `combatStatusesAfterEnd(statuses, won)` o remove só quando `won` é verdadeiro e o mantém na derrota, na fuga e no limite de ciclos. Em `entities/party/index.ts`, o combate solo calcula `won` como todos os inimigos a 0 PV sem o jogador ter caído antes do último inimigo (linha 3101). O combate em grupo passa o mesmo `won` a todos os participantes, de pé ou caídos (linha 5714). O único teste encontrado com `untilCombatWon` é de esquema (`effect-schemas.test.ts`). A validade do esquema não comprova consumo.
+
+**Diferença das durações anteriores.** Na derrota, na fuga e no limite de ciclos, o status sai do combate e continua no jogador. Nenhum teste mostra o que acontece com ele depois disso: se o bônus aparece em `effectiveModifiers` fora do combate, se vale no combate seguinte e se a vitória nesse combate o remove.
+
+**Evidência pedida ao backend.** Cenários de domínio em combate solo, no molde dos devlogs 172 a 176 do backend:
+
+1. Depois de `useAbility`, o status aparece com a marca e `remaining` nulo, e o Ataque efetivo fica em base + 2.
+2. O fim do turno de combate próprio e o fim do ciclo mantêm o status e o bônus, com o combate aberto.
+3. A vitória remove o status, e o Ataque volta à base.
+4. A fuga mantém o status. O backend deve dizer se o bônus aparece em `effectiveModifiers` fora do combate. Num combate seguinte, o bônus continua valendo, e a vitória nesse combate remove o status.
+5. A derrota e o limite de ciclos mantêm o status.
+
+O backend também deve confirmar que `members[].player.statuses` continua expondo o status entre combates. Fica registrado, sem pedido de mudança, que no combate em grupo a vitória remove o status também de quem terminou caído. O README §13.4 não define «vencer» para essa duração. A definição do §8.3 («terminar de pé») trata de missões genéricas.
+
+Até essa evidência chegar, a duração não entra no modal. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado. Horas da sessão `null`.
+
+**Evidência do backend em 2026-12-07.** O devlog 178 do backend, commit `7e1f709` («test/prove until combat won ability duration (t-192)»), acrescentou só testes e documentação: um bloco `untilCombatWon` com 5 testes no REQ-194 de `random-event.test.ts`. O código de produção e o CONTRATO v1.67 não mudaram. Neste repositório, o arquivo foi reexecutado no backend: 111 de 111 testes passaram. Os testes usam a arma de alvo próprio em combate solo, com `modifierFlat` +2 em `attack` e marca `buff`:
+
+1. `useAbility` cria o status com `remaining` nulo, e o Ataque efetivo fica em base + 2. Dois `endCombatTurn` (dois ciclos) mantêm o status e o bônus.
+2. A vitória remove o status.
+3. A fuga (`escapeSucceeded`) mantém o status. O +2 aparece em `effectiveModifiers` fora do combate e vale no combate seguinte. A vitória nesse combate remove o status, e o Ataque fora do combate volta à base.
+4. A derrota mantém o status.
+5. O limite de ciclos (`cycleLimit`) mantém o status.
+
+Respostas do backend: fora do combate, o presenter calcula `effectiveModifiers` com `player.statuses`, e `members[].player.statuses` expõe o status entre combates, sem filtro. **Liberada para o modal:** `untilCombatWon`, no mesmo formato de efeito do devlog 261 e sem campo de quantidade. A próxima etapa é a autoria guiada com MSW e, em seguida, a validação na API real com vitória e com fuga seguida de vitória. Esta revisão alterou somente este registro e o índice. Horas da sessão `null`.
