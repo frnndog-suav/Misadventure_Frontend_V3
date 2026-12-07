@@ -5049,6 +5049,124 @@ it('REQ-194: cria modificador por turnos de combate próprios na arma, troca par
   ).not.toHaveLength(0)
 })
 
+it('REQ-194: troca a duração do modificador para ciclos de combate e fim do turno próprio e reabre', async () => {
+  const bodies = recordBodies()
+  if (warPonyFixture.type !== 'mount') throw new Error('Fixture de montaria')
+  const ability = {
+    ...warPonyFixture.abilities[0],
+    form: 'targeted',
+    target: 'self',
+    timing: 'combat',
+    element: null,
+    power: null,
+    effects: [],
+  }
+  let card = cardSchema.parse({ ...shortSwordFixture, abilities: [ability] })
+  const url = '*/lab/content/cards/fixture.short-sword'
+  const read = vi.fn(() => HttpResponse.json({ status: 'published', card }))
+  server.use(
+    http.get(url, read),
+    http.put(url, async ({ request }) => {
+      const draft = (await request.json()) as Record<string, unknown>
+      card = cardSchema.parse({ ...card, ...draft })
+      return HttpResponse.json({ status: 'published', card })
+    }),
+  )
+  renderEditor()
+  const name = 'Espada Curta · Equipamento · Publicada'
+  await openCard(name)
+  editRule(rulesGroup('Habilidades'))
+  const dialog = within(screen.getByRole('dialog'))
+  const action = 'Adicionar modificador por turnos de combate próprios'
+  fireEvent.click(dialog.getByRole('button', { name: action }))
+  fireEvent.click(dialog.getByRole('button', { name: action }))
+  const durationLabel = (n: number) => `Duração do efeito ${n}`
+  expect(dialog.getByLabelText(durationLabel(1))).toHaveValue(
+    'forOwnCombatTurns',
+  )
+  expect(
+    within(dialog.getByLabelText(durationLabel(1)))
+      .getAllByRole('option')
+      .map((option) => option.textContent),
+  ).toEqual([
+    'Turnos de combate próprios',
+    'Ciclos de combate',
+    'Até o fim do turno de combate próprio',
+  ])
+  fireEvent.change(dialog.getByLabelText(durationLabel(1)), {
+    target: { value: 'forCombatCycles' },
+  })
+  expect(
+    dialog.queryByLabelText('Turnos de combate próprios do efeito 1'),
+  ).toBeNull()
+  expect(dialog.getByLabelText('Ciclos de combate do efeito 1')).toHaveValue(2)
+  fireEvent.change(dialog.getByLabelText('Ciclos de combate do efeito 1'), {
+    target: { value: '1' },
+  })
+  fireEvent.change(dialog.getByLabelText(durationLabel(2)), {
+    target: { value: 'untilOwnCombatTurnEnd' },
+  })
+  expect(
+    dialog.queryByLabelText('Turnos de combate próprios do efeito 2'),
+  ).toBeNull()
+  expect(dialog.queryByLabelText('Ciclos de combate do efeito 2')).toBeNull()
+  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  const buff = (text: string, duration: Effect['duration']) => ({
+    text,
+    trigger: null,
+    cost: [],
+    activation: [
+      { kind: 'modifierFlat', changes: [{ modifier: 'attack', amount: 2 }] },
+    ],
+    duration,
+    mark: 'buff',
+  })
+  expect(bodies[0].body).toHaveProperty('abilities.0', {
+    ...ability,
+    effects: [
+      buff('Ataque +2 por 1 ciclo de combate.', {
+        kind: 'forCombatCycles',
+        cycles: 1,
+      }),
+      buff('Ataque +2 até o fim do turno de combate próprio.', {
+        kind: 'untilOwnCombatTurnEnd',
+      }),
+    ],
+  })
+  const reads = read.mock.calls.length
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+  await openCard(name)
+  await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
+  editRule(rulesGroup('Habilidades'))
+  const reopened = within(screen.getByRole('dialog'))
+  expect(reopened.getByLabelText(durationLabel(1))).toHaveValue(
+    'forCombatCycles',
+  )
+  expect(reopened.getByLabelText('Ciclos de combate do efeito 1')).toHaveValue(
+    1,
+  )
+  expect(reopened.getByLabelText(durationLabel(2))).toHaveValue(
+    'untilOwnCombatTurnEnd',
+  )
+  fireEvent.change(reopened.getByLabelText('Ciclos de combate do efeito 1'), {
+    target: { value: '3' },
+  })
+  expect(
+    reopened.getAllByText('Ataque +2 por 3 ciclos de combate.'),
+  ).not.toHaveLength(0)
+  fireEvent.change(reopened.getByLabelText(durationLabel(2)), {
+    target: { value: 'forOwnCombatTurns' },
+  })
+  expect(
+    reopened.getByLabelText('Turnos de combate próprios do efeito 2'),
+  ).toHaveValue(2)
+  expect(
+    reopened.getAllByText('Ataque +2 por 2 turnos de combate próprios.'),
+  ).not.toHaveLength(0)
+})
+
 it('REQ-194: edita desfechos de combate e preserva cura legada', async () => {
   const bodies = recordBodies()
   const steps = [

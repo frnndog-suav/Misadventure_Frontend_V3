@@ -155,3 +155,5 @@ Até essa evidência chegar, nenhuma das duas durações entra no modal. Esta re
 3. nas duas durações, a vitória antes da expiração remove o status.
 
 O backend observou que, no solo com um inimigo, cada `endCombatTurn` também fecha o ciclo; com mais participantes, `forCombatCycles` só desconta quando o ciclo inteiro termina. Os limites de cálculo são os do devlog 173 do backend. A projeção continua expondo `members[].player.statuses` e `effectiveModifiers`. As duas durações ficam liberadas para o modal, no mesmo formato de efeito do devlog 261. A próxima etapa é a autoria guiada com MSW. Esta revisão alterou somente este registro e o índice. Horas da sessão `null`.
+
+**Implementação em 2026-12-06.** O [devlog 263](263-t-192-duracoes-de-combate-no-modificador.md) registra a lista **Duração do efeito N** no modal, com `forCombatCycles` e `untilOwnCombatTurnEnd`, verificada com MSW (PUT, novo GET, reabertura e teclado). Falta a validação em combate com a API real.

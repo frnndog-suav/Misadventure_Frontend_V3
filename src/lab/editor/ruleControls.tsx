@@ -1026,13 +1026,69 @@ function GuidedDefenseFields({
   )
 }
 
-function guidedBuffText(modifier: Modifier, amount: number, turns: number) {
+type GuidedBuffDuration = Extract<
+  Effect['duration'],
+  { kind: 'forOwnCombatTurns' | 'forCombatCycles' | 'untilOwnCombatTurnEnd' }
+>
+
+const guidedBuffDurations = {
+  forOwnCombatTurns: 'Turnos de combate próprios',
+  forCombatCycles: 'Ciclos de combate',
+  untilOwnCombatTurnEnd: 'Até o fim do turno de combate próprio',
+} as const
+
+function guidedBuffCount(duration: GuidedBuffDuration) {
+  switch (duration.kind) {
+    case 'forOwnCombatTurns':
+      return duration.turns
+    case 'forCombatCycles':
+      return duration.cycles
+    case 'untilOwnCombatTurnEnd':
+      return null
+    default: {
+      const _exhaustive: never = duration
+      return _exhaustive
+    }
+  }
+}
+
+function guidedBuffDuration(
+  kind: GuidedBuffDuration['kind'],
+  count: number,
+): GuidedBuffDuration {
+  switch (kind) {
+    case 'forOwnCombatTurns':
+      return { kind, turns: count }
+    case 'forCombatCycles':
+      return { kind, cycles: count }
+    case 'untilOwnCombatTurnEnd':
+      return { kind }
+    default: {
+      const _exhaustive: never = kind
+      return _exhaustive
+    }
+  }
+}
+
+function guidedBuffText(
+  modifier: Modifier,
+  amount: number,
+  duration: GuidedBuffDuration,
+) {
   const bonus = Number.isNaN(amount) ? '…' : amount >= 0 ? `+${amount}` : amount
+  const count = guidedBuffCount(duration)
+  const shown = count === null || Number.isNaN(count) ? '…' : count
   const span =
-    turns === 1
-      ? '1 turno de combate próprio'
-      : `${Number.isNaN(turns) ? '…' : turns} turnos de combate próprios`
-  return `${termCatalog[modifier].name} ${bonus} por ${span}.`
+    duration.kind === 'untilOwnCombatTurnEnd'
+      ? 'até o fim do turno de combate próprio'
+      : duration.kind === 'forCombatCycles'
+        ? count === 1
+          ? 'por 1 ciclo de combate'
+          : `por ${shown} ciclos de combate`
+        : count === 1
+          ? 'por 1 turno de combate próprio'
+          : `por ${shown} turnos de combate próprios`
+  return `${termCatalog[modifier].name} ${bonus} ${span}.`
 }
 
 function guidedBuff(effect: Effect) {
@@ -1043,7 +1099,7 @@ function guidedBuff(effect: Effect) {
   if (
     effect.trigger !== null ||
     effect.cost.length !== 0 ||
-    duration.kind !== 'forOwnCombatTurns' ||
+    !(duration.kind in guidedBuffDurations) ||
     effect.mark !== 'buff' ||
     effect.activation.length !== 1 ||
     activation?.kind !== 'modifierFlat' ||
@@ -1051,7 +1107,11 @@ function guidedBuff(effect: Effect) {
   )
     return null
 
-  return { activation, change: activation.changes[0], duration }
+  return {
+    activation,
+    change: activation.changes[0],
+    duration: duration as GuidedBuffDuration,
+  }
 }
 
 function syncGuidedBuffText(previous: Effect, next: Effect): Effect {
@@ -1065,7 +1125,7 @@ function syncGuidedBuffText(previous: Effect, next: Effect): Effect {
       guidedBuffText(
         before.change.modifier,
         before.change.amount,
-        before.duration.turns,
+        before.duration,
       )
   ) {
     return {
@@ -1073,7 +1133,7 @@ function syncGuidedBuffText(previous: Effect, next: Effect): Effect {
       text: guidedBuffText(
         after.change.modifier,
         after.change.amount,
-        after.duration.turns,
+        after.duration,
       ),
     }
   }
@@ -1081,8 +1141,8 @@ function syncGuidedBuffText(previous: Effect, next: Effect): Effect {
 }
 
 /**
- * Evidência nos devlogs 172 e 173 do backend: arma, direcionada, própria, em
- * combate, com qualquer um dos 7 modificadores.
+ * Evidência nos devlogs 172, 173 e 174 do backend: arma, direcionada, própria,
+ * em combate, com qualquer um dos 7 modificadores e as três durações.
  */
 function GuidedBuffFields({
   effects,
@@ -1106,11 +1166,13 @@ function GuidedBuffFields({
     )
   return (
     <fieldset aria-describedby={helpId}>
-      <legend>Modificador por turnos de combate próprios</legend>
+      <legend>Modificador temporário em combate</legend>
       <p id={helpId}>
-        O bônus começa no uso, conta o turno de combate em que a habilidade foi
-        usada e termina ao fim do último turno próprio indicado ou junto com o
-        combate. Fica marcado como bônus no usuário.
+        O bônus começa no uso e termina ao fim do último turno de combate
+        próprio indicado (contando o do uso), ao fim do último ciclo de combate
+        indicado (contando o do uso) ou ao fim do turno de combate próprio do
+        uso, conforme a duração. Sempre termina junto com o combate. Fica
+        marcado como bônus no usuário.
       </p>
       <button
         type="button"
@@ -1118,7 +1180,10 @@ function GuidedBuffFields({
           onChange([
             ...effects,
             {
-              text: guidedBuffText('attack', initialAmount, initialTurns),
+              text: guidedBuffText('attack', initialAmount, {
+                kind: 'forOwnCombatTurns',
+                turns: initialTurns,
+              }),
               trigger: null,
               cost: [],
               activation: [
@@ -1141,7 +1206,12 @@ function GuidedBuffFields({
 
         const { activation, change, duration } = buff
         const amountPath = `${path}.${index}.activation.0.changes.0.amount`
-        const turnsPath = `${path}.${index}.duration.turns`
+        const count = guidedBuffCount(duration)
+        const countPath = `${path}.${index}.duration.${duration.kind === 'forCombatCycles' ? 'cycles' : 'turns'}`
+        const countLabel =
+          duration.kind === 'forCombatCycles'
+            ? 'Ciclos de combate'
+            : 'Turnos de combate próprios'
         return (
           <div key={index}>
             <label>
@@ -1195,24 +1265,51 @@ function GuidedBuffFields({
             </label>
             {errors.errorText(amountPath)}
             <label>
-              Turnos de combate próprios do efeito {index + 1}
-              <input
-                type="number"
-                min={1}
-                aria-describedby={errors.describedBy(turnsPath)}
-                value={Number.isNaN(duration.turns) ? '' : duration.turns}
-                onChange={(event) =>
-                  update(index, {
-                    ...effect,
-                    duration: {
-                      ...duration,
-                      turns: event.target.valueAsNumber,
-                    },
-                  })
-                }
-              />
+              Duração do efeito {index + 1}
+              <select
+                value={duration.kind}
+                onChange={(event) => {
+                  const kind = Object.keys(guidedBuffDurations).find(
+                    (entry): entry is GuidedBuffDuration['kind'] =>
+                      entry === event.target.value,
+                  )
+                  if (kind)
+                    update(index, {
+                      ...effect,
+                      duration: guidedBuffDuration(kind, count ?? initialTurns),
+                    })
+                }}
+              >
+                {Object.entries(guidedBuffDurations).map(([kind, label]) => (
+                  <option key={kind} value={kind}>
+                    {label}
+                  </option>
+                ))}
+              </select>
             </label>
-            {errors.errorText(turnsPath)}
+            {count !== null && (
+              <>
+                <label>
+                  {countLabel} do efeito {index + 1}
+                  <input
+                    type="number"
+                    min={1}
+                    aria-describedby={errors.describedBy(countPath)}
+                    value={Number.isNaN(count) ? '' : count}
+                    onChange={(event) =>
+                      update(index, {
+                        ...effect,
+                        duration: guidedBuffDuration(
+                          duration.kind,
+                          event.target.valueAsNumber,
+                        ),
+                      })
+                    }
+                  />
+                </label>
+                {errors.errorText(countPath)}
+              </>
+            )}
           </div>
         )
       })}
