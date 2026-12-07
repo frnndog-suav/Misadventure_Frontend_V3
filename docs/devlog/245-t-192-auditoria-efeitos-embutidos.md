@@ -437,3 +437,5 @@ Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenári
 **Decisões do autor em 2026-12-07.**
 - `whileSourceActive` em efeito de habilidade: **o backend recusa na validação** (`CONTENT_INVALID` no caminho da duração), como já faz em `restrictPayment`. O modal não oferece a opção. Muda o que a validação aceita: o backend registra a recusa (aditivo do contrato, com caminho e mensagem) e a prova.
 - `whileAbilityActive`: **só o modal filtra**. A opção «Enquanto esta habilidade contínua estiver ativa» aparece quando a habilidade em edição não é Contínua e a mesma carta tem uma habilidade Contínua, com `cardId` = a carta em edição. O backend não muda. Fica liberada para o modal no arranjo provado pelo devlog 184 do backend.
+
+**Implementação em 2026-12-07.** O [devlog 274](274-t-192-enquanto-a-habilidade-continua-estiver-ativa.md) registra `whileAbilityActive` no modal (opção condicional, verificada com MSW). Falta a validação real. Horas da sessão `null`.

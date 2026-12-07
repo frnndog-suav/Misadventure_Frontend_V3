@@ -514,6 +514,7 @@ function AbilityFields({
   mount = false,
   equipment = false,
   enemy = false,
+  sourceCardId,
 }: {
   items: AbilityForm[]
   onChange: (abilities: AbilityForm[]) => void
@@ -523,7 +524,22 @@ function AbilityFields({
   mount?: boolean
   equipment?: boolean
   enemy?: boolean
+  /** Id da carta em edição, usado por «Enquanto esta habilidade contínua estiver ativa». */
+  sourceCardId?: string
 }) {
+  const hasOtherContinuous = (path: string) => {
+    const edited = Number(path.split('.').at(-1))
+    return items.some(({ executable }, index) => {
+      if (index === edited || executable === undefined) return false
+      const config: unknown = JSON.parse(executable)
+      return (
+        typeof config === 'object' &&
+        config !== null &&
+        'form' in config &&
+        config.form === 'continuous'
+      )
+    })
+  }
   return (
     <GuidedList
       label={label}
@@ -576,6 +592,9 @@ function AbilityFields({
             mount={mount}
             equipment={equipment}
             enemy={enemy}
+            abilityActiveCardId={
+              hasOtherContinuous(path) ? sourceCardId : undefined
+            }
             path={path}
             errors={errors}
             value={ability.executable ? JSON.parse(ability.executable) : null}
@@ -1500,11 +1519,13 @@ function EquipmentFields({
   set,
   errors,
   tags,
+  cardId,
 }: {
   values: EquipmentForm
   set: (values: EquipmentForm) => void
   errors: Errors
   tags: readonly string[]
+  cardId: string
 }) {
   return (
     <>
@@ -1614,6 +1635,7 @@ function EquipmentFields({
       />
       <AbilityFields
         equipment
+        sourceCardId={cardId}
         items={values.abilities}
         onChange={(abilities) => set({ ...values, abilities })}
         errors={errors}
@@ -2882,6 +2904,7 @@ function TypeFields({
           set={setType}
           errors={errors}
           tags={tags}
+          cardId={context.cardId ?? `${context.collectionId}.${values.slug}`}
         />
       )
     case 'item':

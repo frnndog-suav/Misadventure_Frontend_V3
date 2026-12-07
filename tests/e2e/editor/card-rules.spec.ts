@@ -451,6 +451,67 @@ test('REQ-194: cria modificador por turnos de combate próprios pelo teclado', a
   await expect(duration).toHaveValue('untilPartyEnd')
 })
 
+test('REQ-194: oferece «Enquanto esta habilidade contínua estiver ativa» pelo teclado quando a carta tem uma Contínua', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await openCard(page, 'Espada Curta · Equipamento · Publicada')
+  const list = page.getByRole('group', { name: 'Habilidades', exact: true })
+  const dialog = page.getByRole('dialog')
+  await list.getByRole('button', { name: 'Adicionar' }).press('Enter')
+  await dialog.getByLabel('Nome', { exact: true }).fill('Postura')
+  await dialog.getByLabel('Texto', { exact: true }).fill('Mantém a postura.')
+  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await dialog.getByLabel('Habilidade executável').press('Space')
+  await dialog.getByLabel('Identificador da habilidade').fill('postura')
+  await dialog.getByLabel('Forma', { exact: true }).press('Home')
+  for (let i = 0; i < 3; i++)
+    await dialog.getByLabel('Forma', { exact: true }).press('ArrowDown')
+  await dialog.getByRole('button', { name: 'Aplicar' }).press('Enter')
+  await list.getByRole('button', { name: 'Adicionar' }).press('Enter')
+  await dialog.getByLabel('Nome', { exact: true }).fill('Impulso')
+  await dialog.getByLabel('Texto', { exact: true }).fill('Reforça o ataque.')
+  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await dialog.getByLabel('Habilidade executável').press('Space')
+  await dialog.getByLabel('Identificador da habilidade').fill('impulso')
+  await dialog.getByLabel('Forma', { exact: true }).press('Home')
+  await dialog.getByLabel('Alvo', { exact: true }).press('Home')
+  await dialog.getByLabel('Momento de uso').press('Home')
+  const add = dialog.getByRole('button', {
+    name: 'Adicionar modificador por turnos de combate próprios',
+  })
+  await add.focus()
+  await page.keyboard.press('Enter')
+  const duration = dialog.getByLabel('Duração do efeito 1')
+  await duration.focus()
+  for (const kind of [
+    'forCombatCycles',
+    'untilOwnCombatTurnEnd',
+    'untilAttackMade',
+    'untilAttackMissed',
+    'untilDamageTaken',
+    'untilCombatWon',
+    'untilNextCombatEnd',
+    'forCombats',
+    'untilAbilityUsed',
+    'forAbilitiesUsed',
+    'whileAbilityActive',
+  ]) {
+    await duration.press('ArrowDown')
+    await expect(duration).toHaveValue(kind)
+  }
+  await expect(
+    dialog
+      .getByText('Ataque +2 enquanto a habilidade contínua estiver ativa.')
+      .first(),
+  ).toBeVisible()
+  await dialog.getByRole('button', { name: 'Aplicar' }).press('Enter')
+  await list.getByRole('button', { name: 'Editar' }).last().press('Enter')
+  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await expect(duration).toHaveValue('whileAbilityActive')
+})
+
 test('REQ-195: configura e reabre restrições de pagamento no efeito', async ({
   page,
 }) => {

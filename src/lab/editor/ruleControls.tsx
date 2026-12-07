@@ -1041,6 +1041,7 @@ type GuidedBuffDuration = Extract<
       | 'forCombats'
       | 'untilAbilityUsed'
       | 'forAbilitiesUsed'
+      | 'whileAbilityActive'
       | 'untilEndOfTurn'
       | 'untilStartOfNextTurn'
       | 'forOwnTurns'
@@ -1064,6 +1065,7 @@ const guidedBuffDurations = {
   forCombats: 'Combates (contando este)',
   untilAbilityUsed: 'Até usar uma habilidade',
   forAbilitiesUsed: 'Habilidades usadas',
+  whileAbilityActive: 'Enquanto esta habilidade contínua estiver ativa',
   untilEndOfTurn: 'Até o fim da sua vez',
   untilStartOfNextTurn: 'Até o início da sua próxima vez',
   forOwnTurns: 'Vezes suas (contando esta)',
@@ -1093,6 +1095,7 @@ function guidedBuffCount(duration: GuidedBuffDuration) {
     case 'untilCombatWon':
     case 'untilNextCombatEnd':
     case 'untilAbilityUsed':
+    case 'whileAbilityActive':
     case 'untilEndOfTurn':
     case 'untilStartOfNextTurn':
     case 'untilEndOfRound':
@@ -1110,6 +1113,7 @@ function guidedBuffCount(duration: GuidedBuffDuration) {
 function guidedBuffDuration(
   kind: GuidedBuffDuration['kind'],
   count: number,
+  cardId = '',
 ): GuidedBuffDuration {
   switch (kind) {
     case 'forOwnCombatTurns':
@@ -1124,6 +1128,8 @@ function guidedBuffDuration(
       return { kind, count }
     case 'untilAbilityUsed':
       return { kind, element: null }
+    case 'whileAbilityActive':
+      return { kind, cardId }
     case 'untilOwnCombatTurnEnd':
     case 'untilAttackMade':
     case 'untilAttackMissed':
@@ -1189,21 +1195,23 @@ function guidedBuffText(
                                   ? duration.element === null
                                     ? 'até usar uma habilidade'
                                     : `até usar uma habilidade de ${elementLabels[duration.element]}`
-                                  : duration.kind === 'forAbilitiesUsed'
-                                    ? count === 1
-                                      ? 'durante a próxima habilidade usada'
-                                      : `durante as próximas ${shown} habilidades usadas`
-                                    : duration.kind === 'forCombats'
+                                  : duration.kind === 'whileAbilityActive'
+                                    ? 'enquanto a habilidade contínua estiver ativa'
+                                    : duration.kind === 'forAbilitiesUsed'
                                       ? count === 1
-                                        ? 'por 1 combate, contando este'
-                                        : `por ${shown} combates, contando este`
-                                      : duration.kind === 'forCombatCycles'
+                                        ? 'durante a próxima habilidade usada'
+                                        : `durante as próximas ${shown} habilidades usadas`
+                                      : duration.kind === 'forCombats'
                                         ? count === 1
-                                          ? 'por 1 ciclo de combate'
-                                          : `por ${shown} ciclos de combate`
-                                        : count === 1
-                                          ? 'por 1 turno de combate próprio'
-                                          : `por ${shown} turnos de combate próprios`
+                                          ? 'por 1 combate, contando este'
+                                          : `por ${shown} combates, contando este`
+                                        : duration.kind === 'forCombatCycles'
+                                          ? count === 1
+                                            ? 'por 1 ciclo de combate'
+                                            : `por ${shown} ciclos de combate`
+                                          : count === 1
+                                            ? 'por 1 turno de combate próprio'
+                                            : `por ${shown} turnos de combate próprios`
   return `${termCatalog[modifier].name} ${bonus} ${span}.`
 }
 
@@ -1257,18 +1265,21 @@ function syncGuidedBuffText(previous: Effect, next: Effect): Effect {
 }
 
 /**
- * Evidência nos devlogs 172 a 183 do backend: arma, direcionada, própria,
- * em combate, com qualquer um dos 7 modificadores e as dezenove durações.
+ * Evidência nos devlogs 172 a 184 do backend: arma, direcionada, própria,
+ * em combate, com qualquer um dos 7 modificadores e as dezenove durações, mais
+ * «Enquanto esta habilidade contínua estiver ativa» quando a carta tem uma Contínua.
  */
 function GuidedBuffFields({
   effects,
   path,
   errors,
+  abilityActiveCardId,
   onChange,
 }: {
   effects: Effect[]
   path: string
   errors: Errors
+  abilityActiveCardId?: string
   onChange: (effects: Effect[]) => void
 }) {
   const helpId = useId()
@@ -1297,15 +1308,17 @@ function GuidedBuffFields({
         uso, qualquer que seja o desfecho. «Até usar uma habilidade» termina no
         próximo uso de habilidade (do elemento escolhido, se houver), e
         «Habilidades usadas» depois do último uso indicado, sem contar o uso que
-        cria o bônus. «Até usar uma habilidade» e «Habilidades usadas» continuam
-        depois do fim do combate, até serem consumidas. As durações de vez e de
-        rodada também continuam depois do combate: saem no fim da sua vez, no
-        início da sua próxima vez ou no fim da rodada, e as contagens incluem a
-        vez e a rodada do uso. A derrota em combate solo encerra a vez e as
-        remove. Movimentar ou renascer em outra zona encerra «Até sair desta
-        zona»; a conclusão da dimensão encerra «Até o fim da partida»;
-        «Infinita» só sai por um efeito que a remova. Fica marcado como bônus no
-        usuário.
+        cria o bônus. «Enquanto esta habilidade contínua estiver ativa»,
+        oferecida quando a carta tem uma habilidade Contínua, vale enquanto essa
+        Contínua estiver ativa e termina com o combate. «Até usar uma
+        habilidade» e «Habilidades usadas» continuam depois do fim do combate,
+        até serem consumidas. As durações de vez e de rodada também continuam
+        depois do combate: saem no fim da sua vez, no início da sua próxima vez
+        ou no fim da rodada, e as contagens incluem a vez e a rodada do uso. A
+        derrota em combate solo encerra a vez e as remove. Movimentar ou
+        renascer em outra zona encerra «Até sair desta zona»; a conclusão da
+        dimensão encerra «Até o fim da partida»; «Infinita» só sai por um efeito
+        que a remova. Fica marcado como bônus no usuário.
       </p>
       <button
         type="button"
@@ -1417,15 +1430,26 @@ function GuidedBuffFields({
                   if (kind)
                     update(index, {
                       ...effect,
-                      duration: guidedBuffDuration(kind, count ?? initialTurns),
+                      duration: guidedBuffDuration(
+                        kind,
+                        count ?? initialTurns,
+                        abilityActiveCardId,
+                      ),
                     })
                 }}
               >
-                {Object.entries(guidedBuffDurations).map(([kind, label]) => (
-                  <option key={kind} value={kind}>
-                    {label}
-                  </option>
-                ))}
+                {Object.entries(guidedBuffDurations)
+                  .filter(
+                    ([kind]) =>
+                      kind !== 'whileAbilityActive' ||
+                      abilityActiveCardId !== undefined ||
+                      duration.kind === 'whileAbilityActive',
+                  )
+                  .map(([kind, label]) => (
+                    <option key={kind} value={kind}>
+                      {label}
+                    </option>
+                  ))}
               </select>
             </label>
             {duration.kind === 'untilAbilityUsed' && (
@@ -1566,6 +1590,7 @@ export function AbilityControls({
   mount = false,
   equipment = false,
   enemy = false,
+  abilityActiveCardId,
   path,
   errors,
 }: {
@@ -1574,6 +1599,8 @@ export function AbilityControls({
   mount?: boolean
   equipment?: boolean
   enemy?: boolean
+  /** Id da carta, quando ela tem outra habilidade Contínua (devlog 184 do backend). */
+  abilityActiveCardId?: string
   path: string
   errors: Errors
 }) {
@@ -1745,6 +1772,7 @@ export function AbilityControls({
               <GuidedBuffFields
                 effects={value.effects}
                 path={`${path}.effects`}
+                abilityActiveCardId={abilityActiveCardId}
                 errors={errors}
                 onChange={(effects) => onChange({ ...value, effects })}
               />

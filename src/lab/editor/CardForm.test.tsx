@@ -5264,6 +5264,133 @@ it('REQ-194: grava a duração até fazer um ataque sem quantidade e reabre', as
   )
 })
 
+it('REQ-194: oferece «Enquanto esta habilidade contínua estiver ativa» só com uma Contínua na carta, grava a própria carta e reabre', async () => {
+  const bodies = recordBodies()
+  if (warPonyFixture.type !== 'mount') throw new Error('Fixture de montaria')
+  const base = {
+    ...warPonyFixture.abilities[0],
+    timing: 'combat',
+    element: null,
+    power: null,
+    effects: [],
+  }
+  const ability = { ...base, id: 'impulso', form: 'targeted', target: 'self' }
+  const continuous = {
+    ...base,
+    id: 'postura',
+    form: 'continuous',
+    target: 'self',
+    duration: { kind: 'forOwnCombatTurns', turns: 2 },
+  }
+  let card = cardSchema.parse({
+    ...shortSwordFixture,
+    abilities: [ability, continuous],
+  })
+  const url = '*/lab/content/cards/fixture.short-sword'
+  const read = vi.fn(() => HttpResponse.json({ status: 'published', card }))
+  server.use(
+    http.get(url, read),
+    http.put(url, async ({ request }) => {
+      const draft = (await request.json()) as Record<string, unknown>
+      card = cardSchema.parse({ ...card, ...draft })
+      return HttpResponse.json({ status: 'published', card })
+    }),
+  )
+  renderEditor()
+  const name = 'Espada Curta · Equipamento · Publicada'
+  await openCard(name)
+  fireEvent.click(
+    within(rulesGroup('Habilidades')).getAllByRole('button', {
+      name: 'Editar',
+    })[0],
+  )
+  fireEvent.click(dialogButton('Avançar'))
+  const dialog = within(screen.getByRole('dialog'))
+  fireEvent.click(
+    dialog.getByRole('button', {
+      name: 'Adicionar modificador por turnos de combate próprios',
+    }),
+  )
+  const duration = dialog.getByLabelText('Duração do efeito 1')
+  expect(
+    within(duration)
+      .getAllByRole('option')
+      .map((option) => option.textContent),
+  ).toContain('Enquanto esta habilidade contínua estiver ativa')
+  fireEvent.change(duration, { target: { value: 'whileAbilityActive' } })
+  expect(
+    dialog.queryByLabelText('Turnos de combate próprios do efeito 1'),
+  ).toBeNull()
+  expect(
+    dialog.getAllByText(
+      'Ataque +2 enquanto a habilidade contínua estiver ativa.',
+    ),
+  ).not.toHaveLength(0)
+  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  expect(bodies[0].body).toHaveProperty('abilities.0.effects', [
+    {
+      text: 'Ataque +2 enquanto a habilidade contínua estiver ativa.',
+      trigger: null,
+      cost: [],
+      activation: [
+        { kind: 'modifierFlat', changes: [{ modifier: 'attack', amount: 2 }] },
+      ],
+      duration: { kind: 'whileAbilityActive', cardId: 'fixture.short-sword' },
+      mark: 'buff',
+    },
+  ])
+  expect(bodies[0].body).toHaveProperty('abilities.1', continuous)
+  const reads = read.mock.calls.length
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+  await openCard(name)
+  await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
+  fireEvent.click(
+    within(rulesGroup('Habilidades')).getAllByRole('button', {
+      name: 'Editar',
+    })[0],
+  )
+  fireEvent.click(dialogButton('Avançar'))
+  const reopened = within(screen.getByRole('dialog'))
+  expect(reopened.getByLabelText('Duração do efeito 1')).toHaveValue(
+    'whileAbilityActive',
+  )
+})
+
+it('REQ-194: não oferece «Enquanto esta habilidade contínua estiver ativa» sem uma Contínua na carta', async () => {
+  if (warPonyFixture.type !== 'mount') throw new Error('Fixture de montaria')
+  const ability = {
+    ...warPonyFixture.abilities[0],
+    form: 'targeted',
+    target: 'self',
+    timing: 'combat',
+    element: null,
+    power: null,
+    effects: [],
+  }
+  const card = cardSchema.parse({ ...shortSwordFixture, abilities: [ability] })
+  server.use(
+    http.get('*/lab/content/cards/fixture.short-sword', () =>
+      HttpResponse.json({ status: 'published', card }),
+    ),
+  )
+  renderEditor()
+  await openCard('Espada Curta · Equipamento · Publicada')
+  editRule(rulesGroup('Habilidades'))
+  const dialog = within(screen.getByRole('dialog'))
+  fireEvent.click(
+    dialog.getByRole('button', {
+      name: 'Adicionar modificador por turnos de combate próprios',
+    }),
+  )
+  expect(
+    within(dialog.getByLabelText('Duração do efeito 1'))
+      .getAllByRole('option')
+      .map((option) => option.textContent),
+  ).not.toContain('Enquanto esta habilidade contínua estiver ativa')
+})
+
 it.each([
   ['untilAttackMissed', 'Ataque +2 até errar um ataque.'],
   ['untilDamageTaken', 'Ataque +2 até receber dano.'],
