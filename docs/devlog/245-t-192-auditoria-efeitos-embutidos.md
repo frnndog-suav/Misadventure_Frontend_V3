@@ -416,3 +416,24 @@ Restam fora do modal três durações de `COMBAT_DURATIONS` (`catalog/enterprise
 7. Confirmar que `members[].player.statuses` e `effectiveModifiers` expõem o status `whileAbilityActive` durante o combate.
 
 Até essa evidência e a decisão do ponto 1 chegarem, nenhuma das duas durações entra no modal. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado. Horas da sessão `null`.
+
+**Evidência do backend em 2026-12-07.** O devlog 184 do backend, commit `0ecd787` («test/prove while ability and source active ability durations (t-192)», conferido aqui por leitura), acrescentou 6 testes no REQ-194 de `random-event.test.ts` (185 de 185), sem mudar o código de produção nem o CONTRATO v1.67.
+
+1. **Achado.** Um efeito `whileAbilityActive` dentro da própria Contínua não fica com essa duração: `abilityEffectDuration` (`combat/abilities.ts`, linha 179) troca a duração do efeito pela da Contínua, que a integridade do catálogo exige. O status nasce com `forOwnCombatTurns`. O arranjo em que a duração vale é outro: a arma tem uma Contínua e uma segunda habilidade, **não contínua**, cujo efeito usa `whileAbilityActive` com `cardId` = a própria arma.
+2. Nesse arranjo: status com a marca e `remaining` nulo, Ataque base + 2, exposto em `members[].player.statuses` e `effectiveModifiers`. O status continua enquanto a Contínua está ativa e sai na troca de turno em que ela acaba, com o combate aberto e o Ataque de volta à base.
+3. Sem Contínua ativa da carta, ou com `cardId` de uma carta que o jogador não tem, o status sai na primeira troca de turno.
+4. Vitória, fuga, limite de ciclos e derrota removem o status.
+5. `whileSourceActive` num efeito de habilidade: nenhum status é criado e o Ataque não muda. A validação aceita essa duração, exceto em `restrictPayment`.
+6. A validação de `whileAbilityActive` só exige que o `cardId` exista no catálogo.
+
+**Consequência para o modal.** A leitura recomendada no ponto 2 («só quando a habilidade editada é Contínua») está errada: na Contínua a duração é ignorada. A forma provada é a inversa: a opção aparece quando a habilidade editada **não** é Contínua e a mesma carta tem uma habilidade Contínua, com `cardId` = a carta em edição, sem campo novo. `whileSourceActive` continua fora.
+
+**Decisões pendentes do autor** (nada entra no modal antes delas):
+- `whileSourceActive` em habilidade: recusar na validação do backend (recomendado) ou criar uma regra nova no Apêndice B.
+- `whileAbilityActive`: só oferecer no modal o arranjo provado (recomendado), ou também fazer o backend recusar os demais casos na validação.
+
+Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado aqui. Horas da sessão `null`.
+
+**Decisões do autor em 2026-12-07.**
+- `whileSourceActive` em efeito de habilidade: **o backend recusa na validação** (`CONTENT_INVALID` no caminho da duração), como já faz em `restrictPayment`. O modal não oferece a opção. Muda o que a validação aceita: o backend registra a recusa (aditivo do contrato, com caminho e mensagem) e a prova.
+- `whileAbilityActive`: **só o modal filtra**. A opção «Enquanto esta habilidade contínua estiver ativa» aparece quando a habilidade em edição não é Contínua e a mesma carta tem uma habilidade Contínua, com `cardId` = a carta em edição. O backend não muda. Fica liberada para o modal no arranjo provado pelo devlog 184 do backend.
