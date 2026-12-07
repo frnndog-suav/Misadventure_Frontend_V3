@@ -1041,6 +1041,11 @@ type GuidedBuffDuration = Extract<
       | 'forCombats'
       | 'untilAbilityUsed'
       | 'forAbilitiesUsed'
+      | 'untilEndOfTurn'
+      | 'untilStartOfNextTurn'
+      | 'forOwnTurns'
+      | 'untilEndOfRound'
+      | 'forRounds'
   }
 >
 
@@ -1056,12 +1061,20 @@ const guidedBuffDurations = {
   forCombats: 'Combates (contando este)',
   untilAbilityUsed: 'Até usar uma habilidade',
   forAbilitiesUsed: 'Habilidades usadas',
+  untilEndOfTurn: 'Até o fim da sua vez',
+  untilStartOfNextTurn: 'Até o início da sua próxima vez',
+  forOwnTurns: 'Vezes suas (contando esta)',
+  untilEndOfRound: 'Até o fim da rodada',
+  forRounds: 'Rodadas (contando esta)',
 } as const
 
 function guidedBuffCount(duration: GuidedBuffDuration) {
   switch (duration.kind) {
     case 'forOwnCombatTurns':
+    case 'forOwnTurns':
       return duration.turns
+    case 'forRounds':
+      return duration.rounds
     case 'forCombatCycles':
       return duration.cycles
     case 'forCombats':
@@ -1074,6 +1087,9 @@ function guidedBuffCount(duration: GuidedBuffDuration) {
     case 'untilCombatWon':
     case 'untilNextCombatEnd':
     case 'untilAbilityUsed':
+    case 'untilEndOfTurn':
+    case 'untilStartOfNextTurn':
+    case 'untilEndOfRound':
       return null
     default: {
       const _exhaustive: never = duration
@@ -1088,7 +1104,10 @@ function guidedBuffDuration(
 ): GuidedBuffDuration {
   switch (kind) {
     case 'forOwnCombatTurns':
+    case 'forOwnTurns':
       return { kind, turns: count }
+    case 'forRounds':
+      return { kind, rounds: count }
     case 'forCombatCycles':
       return { kind, cycles: count }
     case 'forCombats':
@@ -1102,6 +1121,9 @@ function guidedBuffDuration(
     case 'untilDamageTaken':
     case 'untilCombatWon':
     case 'untilNextCombatEnd':
+    case 'untilEndOfTurn':
+    case 'untilStartOfNextTurn':
+    case 'untilEndOfRound':
       return { kind }
     default: {
       const _exhaustive: never = kind
@@ -1119,37 +1141,51 @@ function guidedBuffText(
   const count = guidedBuffCount(duration)
   const shown = count === null || Number.isNaN(count) ? '…' : count
   const span =
-    duration.kind === 'untilOwnCombatTurnEnd'
-      ? 'até o fim do turno de combate próprio'
-      : duration.kind === 'untilAttackMade'
-        ? 'até fazer um ataque'
-        : duration.kind === 'untilAttackMissed'
-          ? 'até errar um ataque'
-          : duration.kind === 'untilDamageTaken'
-            ? 'até receber dano'
-            : duration.kind === 'untilCombatWon'
-              ? 'até vencer o combate'
-              : duration.kind === 'untilNextCombatEnd'
-                ? 'até o fim do combate'
-                : duration.kind === 'untilAbilityUsed'
-                  ? duration.element === null
-                    ? 'até usar uma habilidade'
-                    : `até usar uma habilidade de ${elementLabels[duration.element]}`
-                  : duration.kind === 'forAbilitiesUsed'
-                    ? count === 1
-                      ? 'durante a próxima habilidade usada'
-                      : `durante as próximas ${shown} habilidades usadas`
-                    : duration.kind === 'forCombats'
-                      ? count === 1
-                        ? 'por 1 combate, contando este'
-                        : `por ${shown} combates, contando este`
-                      : duration.kind === 'forCombatCycles'
-                        ? count === 1
-                          ? 'por 1 ciclo de combate'
-                          : `por ${shown} ciclos de combate`
-                        : count === 1
-                          ? 'por 1 turno de combate próprio'
-                          : `por ${shown} turnos de combate próprios`
+    duration.kind === 'untilEndOfTurn'
+      ? 'até o fim da sua vez'
+      : duration.kind === 'untilStartOfNextTurn'
+        ? 'até o início da sua próxima vez'
+        : duration.kind === 'untilEndOfRound'
+          ? 'até o fim da rodada'
+          : duration.kind === 'forOwnTurns'
+            ? count === 1
+              ? 'por 1 vez sua, contando esta'
+              : `por ${shown} vezes suas, contando esta`
+            : duration.kind === 'forRounds'
+              ? count === 1
+                ? 'por 1 rodada, contando esta'
+                : `por ${shown} rodadas, contando esta`
+              : duration.kind === 'untilOwnCombatTurnEnd'
+                ? 'até o fim do turno de combate próprio'
+                : duration.kind === 'untilAttackMade'
+                  ? 'até fazer um ataque'
+                  : duration.kind === 'untilAttackMissed'
+                    ? 'até errar um ataque'
+                    : duration.kind === 'untilDamageTaken'
+                      ? 'até receber dano'
+                      : duration.kind === 'untilCombatWon'
+                        ? 'até vencer o combate'
+                        : duration.kind === 'untilNextCombatEnd'
+                          ? 'até o fim do combate'
+                          : duration.kind === 'untilAbilityUsed'
+                            ? duration.element === null
+                              ? 'até usar uma habilidade'
+                              : `até usar uma habilidade de ${elementLabels[duration.element]}`
+                            : duration.kind === 'forAbilitiesUsed'
+                              ? count === 1
+                                ? 'durante a próxima habilidade usada'
+                                : `durante as próximas ${shown} habilidades usadas`
+                              : duration.kind === 'forCombats'
+                                ? count === 1
+                                  ? 'por 1 combate, contando este'
+                                  : `por ${shown} combates, contando este`
+                                : duration.kind === 'forCombatCycles'
+                                  ? count === 1
+                                    ? 'por 1 ciclo de combate'
+                                    : `por ${shown} ciclos de combate`
+                                  : count === 1
+                                    ? 'por 1 turno de combate próprio'
+                                    : `por ${shown} turnos de combate próprios`
   return `${termCatalog[modifier].name} ${bonus} ${span}.`
 }
 
@@ -1203,8 +1239,8 @@ function syncGuidedBuffText(previous: Effect, next: Effect): Effect {
 }
 
 /**
- * Evidência nos devlogs 172 a 180 do backend: arma, direcionada, própria,
- * em combate, com qualquer um dos 7 modificadores e as onze durações.
+ * Evidência nos devlogs 172 a 181 do backend: arma, direcionada, própria,
+ * em combate, com qualquer um dos 7 modificadores e as dezesseis durações.
  */
 function GuidedBuffFields({
   effects,
@@ -1244,8 +1280,11 @@ function GuidedBuffFields({
         próximo uso de habilidade (do elemento escolhido, se houver), e
         «Habilidades usadas» depois do último uso indicado, sem contar o uso que
         cria o bônus. «Até usar uma habilidade» e «Habilidades usadas» continuam
-        depois do fim do combate, até serem consumidas. Fica marcado como bônus
-        no usuário.
+        depois do fim do combate, até serem consumidas. As durações de vez e de
+        rodada também continuam depois do combate: saem no fim da sua vez, no
+        início da sua próxima vez ou no fim da rodada, e as contagens incluem a
+        vez e a rodada do uso. A derrota em combate solo encerra a vez e as
+        remove. Fica marcado como bônus no usuário.
       </p>
       <button
         type="button"
@@ -1280,7 +1319,7 @@ function GuidedBuffFields({
         const { activation, change, duration } = buff
         const amountPath = `${path}.${index}.activation.0.changes.0.amount`
         const count = guidedBuffCount(duration)
-        const countPath = `${path}.${index}.duration.${duration.kind === 'forCombatCycles' ? 'cycles' : duration.kind === 'forCombats' || duration.kind === 'forAbilitiesUsed' ? 'count' : 'turns'}`
+        const countPath = `${path}.${index}.duration.${duration.kind === 'forCombatCycles' ? 'cycles' : duration.kind === 'forCombats' || duration.kind === 'forAbilitiesUsed' ? 'count' : duration.kind === 'forRounds' ? 'rounds' : 'turns'}`
         const countLabel =
           duration.kind === 'forCombatCycles'
             ? 'Ciclos de combate'
@@ -1288,7 +1327,11 @@ function GuidedBuffFields({
               ? 'Combates'
               : duration.kind === 'forAbilitiesUsed'
                 ? 'Habilidades usadas'
-                : 'Turnos de combate próprios'
+                : duration.kind === 'forOwnTurns'
+                  ? 'Vezes'
+                  : duration.kind === 'forRounds'
+                    ? 'Rodadas'
+                    : 'Turnos de combate próprios'
         return (
           <div key={index}>
             <label>
