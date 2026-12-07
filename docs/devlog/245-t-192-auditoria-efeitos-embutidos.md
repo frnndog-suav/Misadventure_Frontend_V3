@@ -252,3 +252,27 @@ O autor escolheu as durações entre combates (README §13.4, «De evento de com
 Até essa evidência e a resposta sobre a leitura chegarem, nenhuma das duas durações entra no modal. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado. Horas da sessão `null`.
 
 **Evidência do backend e implementação em 2026-12-07.** O devlog 179 do backend (commit `8b50450`, conferido aqui por leitura) acrescentou só testes: 10 no REQ-194 de `random-event.test.ts`, 121 de 121, sem mudar o código de produção nem o CONTRATO v1.67. `untilNextCombatEnd` sai em qualquer fim do combate do uso. `forCombats` 2 passa a `remaining` 1 no fim do combate do uso, vale fora dele e no seguinte, e sai no fim desse segundo combate. Decisão do autor: o combate do uso conta, e o texto diz «contando este». As duas entraram no modal e foram validadas na API real (devlog [268](268-t-192-duracoes-entre-combates-no-modificador.md)).
+
+### Próximo recorte da T-192: durações por habilidade (2026-12-07)
+
+O autor escolheu as durações por habilidade (README §13.4, «De habilidade»): `untilAbilityUsed` («até usar uma habilidade», com `element` opcional, «até usar uma habilidade do elemento X») e `forAbilitiesUsed` («durante as próximas N habilidades usadas», com `count`). O recorte usa a mesma habilidade dos devlogs 261 a 268: arma de alvo próprio em combate solo, efeito sem custo e sem gatilho, `modifierFlat` +2 em `attack` e marca `buff`. Ficam fora o combate em grupo e `whileAbilityActive` (habilidade contínua).
+
+**Evidência no código do backend** (`8b50450`, inspeção somente leitura). Em `combat/abilities.ts`, `abilityEffectStatus` cria o status com marca para as duas, com `remaining` igual a `count` em `forAbilitiesUsed` e nulo em `untilAbilityUsed`. Em `player-status/index.ts`, `statusesAfterAbility(statuses, element)` remove `untilAbilityUsed` quando `element` é nulo ou igual ao da habilidade usada, e desconta 1 de `forAbilitiesUsed`, removendo ao chegar a zero. Em `entities/party/index.ts`, o combate solo (linha 3332) e a ação de Preparar (linha 3650) chamam essa função logo depois do pagamento e **antes** de aplicar os efeitos da própria habilidade. Por isso o status criado por um uso não é consumido por esse mesmo uso. O único teste encontrado com as duas durações é de esquema (`effect-schemas.test.ts`). A validade do esquema não comprova consumo.
+
+**Pontos que o código não resolve.**
+
+1. A mesma arma só usa a habilidade uma vez por turno de combate (README §17, uso padrão). O consumo exige um segundo uso: outra habilidade, ou a mesma no turno seguinte depois da recarga. Os cenários precisam dizer qual.
+2. `untilAbilityUsed` com `element` diferente do da habilidade usada mantém o status. O código sustenta isso, sem teste.
+3. `changeNextAbilityElement` remove o status em qualquer uso, fora do escopo, mas convive com a mesma função.
+4. Em Preparar (fora de combate), `statusesAfterAbility` também consome. O status de combate não nasce fora do combate (`combatDuration` só vale no combate), então o caso depende de o status ter sobrado de um combate anterior. Não há prova.
+5. Efeito de habilidade **contínua** troca a duração do efeito pela da habilidade (`abilityEffectDuration`). O recorte fica na forma não contínua.
+
+**Evidência pedida ao backend.** Cenários de domínio em combate solo, no molde dos devlogs 172 a 179 do backend:
+
+1. `untilAbilityUsed` sem elemento: depois de `useAbility`, status com a marca, `remaining` nulo e Ataque base + 2. O fim do turno próprio mantém o status. Um segundo uso de habilidade (outra habilidade, ou a mesma depois da recarga) o remove e o Ataque volta à base. A vitória antes do segundo uso também o remove (ou o mantém? confirmar o que `combatStatusesAfterEnd` faz).
+2. `untilAbilityUsed` com `element: 'fire'`: o uso de habilidade sem elemento ou de outro elemento mantém o status; o uso de uma habilidade de Fogo o remove.
+3. `forAbilitiesUsed` com `count: 2`: `remaining` 2 depois do uso que o cria; o primeiro uso seguinte deixa 1 e mantém o bônus; o segundo remove o status e devolve o Ataque à base. O uso que cria o status não o desconta.
+4. Fim do combate (vitória, fuga, derrota, limite de ciclos) com cada duração ainda ativa: o status sai ou fica entre combates? `combatStatusesAfterEnd` não os cita pelo nome, e a decisão sobre `untilAttackMissed` e `untilDamageTaken` (README B.24) mostra que isso muda o texto do modal.
+5. O backend deve confirmar que `members[].player.statuses` expõe o `remaining` de `forAbilitiesUsed` e `effectiveModifiers` o bônus.
+
+Até essa evidência chegar, nenhuma das duas durações entra no modal. Esta revisão alterou somente este registro. Nenhum teste ou cenário de API foi executado. Horas da sessão `null`.
