@@ -421,10 +421,15 @@ test('REQ-194: cria modificador por turnos de combate próprios pelo teclado', a
   await expect(dialog.getByLabel('Ciclos de combate do efeito 1')).toHaveCount(
     0,
   )
+  await duration.press('ArrowDown')
+  await expect(duration).toHaveValue('untilAttackMade')
+  await expect(dialog.getByLabel('Ciclos de combate do efeito 1')).toHaveCount(
+    0,
+  )
   await dialog.getByRole('button', { name: 'Aplicar' }).press('Enter')
   await list.getByRole('button', { name: 'Editar' }).last().press('Enter')
   await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
-  await expect(duration).toHaveValue('untilOwnCombatTurnEnd')
+  await expect(duration).toHaveValue('untilAttackMade')
 })
 
 test('REQ-195: configura e reabre restrições de pagamento no efeito', async ({

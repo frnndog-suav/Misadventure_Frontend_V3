@@ -193,3 +193,5 @@ Até essa evidência chegar, nenhuma das três durações entra no modal. Esta r
 **Divergência.** A vitória não remove `untilAttackMissed` nem `untilDamageTaken`: `combatStatusesAfterEnd` não as inclui, e o status atravessa para o combate seguinte até ser consumido. O autor vai decidir se essas durações passam a terminar com o combate.
 
 A projeção continua expondo `members[].player.statuses` (com `remaining` nulo) e `effectiveModifiers`. **Liberada para o modal:** só `untilAttackMade`, no mesmo formato de efeito do devlog 261. A próxima etapa é a autoria guiada com MSW. `untilAttackMissed` e `untilDamageTaken` ficam fora do modal até a decisão do autor. Esta revisão alterou somente este registro e o índice. Horas da sessão `null`.
+
+**Implementação em 2026-12-06.** O [devlog 264](264-t-192-ate-fazer-um-ataque-no-modificador.md) registra **Até fazer um ataque** no modal, verificada com MSW. Falta a validação real.
