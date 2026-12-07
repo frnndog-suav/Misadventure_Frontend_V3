@@ -1039,6 +1039,8 @@ type GuidedBuffDuration = Extract<
       | 'untilCombatWon'
       | 'untilNextCombatEnd'
       | 'forCombats'
+      | 'untilAbilityUsed'
+      | 'forAbilitiesUsed'
   }
 >
 
@@ -1052,6 +1054,8 @@ const guidedBuffDurations = {
   untilCombatWon: 'Até vencer o combate',
   untilNextCombatEnd: 'Até o fim do combate',
   forCombats: 'Combates (contando este)',
+  untilAbilityUsed: 'Até usar uma habilidade',
+  forAbilitiesUsed: 'Habilidades usadas',
 } as const
 
 function guidedBuffCount(duration: GuidedBuffDuration) {
@@ -1061,6 +1065,7 @@ function guidedBuffCount(duration: GuidedBuffDuration) {
     case 'forCombatCycles':
       return duration.cycles
     case 'forCombats':
+    case 'forAbilitiesUsed':
       return duration.count
     case 'untilOwnCombatTurnEnd':
     case 'untilAttackMade':
@@ -1068,6 +1073,7 @@ function guidedBuffCount(duration: GuidedBuffDuration) {
     case 'untilDamageTaken':
     case 'untilCombatWon':
     case 'untilNextCombatEnd':
+    case 'untilAbilityUsed':
       return null
     default: {
       const _exhaustive: never = duration
@@ -1086,7 +1092,10 @@ function guidedBuffDuration(
     case 'forCombatCycles':
       return { kind, cycles: count }
     case 'forCombats':
+    case 'forAbilitiesUsed':
       return { kind, count }
+    case 'untilAbilityUsed':
+      return { kind, element: null }
     case 'untilOwnCombatTurnEnd':
     case 'untilAttackMade':
     case 'untilAttackMissed':
@@ -1122,17 +1131,25 @@ function guidedBuffText(
               ? 'até vencer o combate'
               : duration.kind === 'untilNextCombatEnd'
                 ? 'até o fim do combate'
-                : duration.kind === 'forCombats'
-                  ? count === 1
-                    ? 'por 1 combate, contando este'
-                    : `por ${shown} combates, contando este`
-                  : duration.kind === 'forCombatCycles'
+                : duration.kind === 'untilAbilityUsed'
+                  ? duration.element === null
+                    ? 'até usar uma habilidade'
+                    : `até usar uma habilidade de ${elementLabels[duration.element]}`
+                  : duration.kind === 'forAbilitiesUsed'
                     ? count === 1
-                      ? 'por 1 ciclo de combate'
-                      : `por ${shown} ciclos de combate`
-                    : count === 1
-                      ? 'por 1 turno de combate próprio'
-                      : `por ${shown} turnos de combate próprios`
+                      ? 'durante a próxima habilidade usada'
+                      : `durante as próximas ${shown} habilidades usadas`
+                    : duration.kind === 'forCombats'
+                      ? count === 1
+                        ? 'por 1 combate, contando este'
+                        : `por ${shown} combates, contando este`
+                      : duration.kind === 'forCombatCycles'
+                        ? count === 1
+                          ? 'por 1 ciclo de combate'
+                          : `por ${shown} ciclos de combate`
+                        : count === 1
+                          ? 'por 1 turno de combate próprio'
+                          : `por ${shown} turnos de combate próprios`
   return `${termCatalog[modifier].name} ${bonus} ${span}.`
 }
 
@@ -1186,8 +1203,8 @@ function syncGuidedBuffText(previous: Effect, next: Effect): Effect {
 }
 
 /**
- * Evidência nos devlogs 172 a 179 do backend: arma, direcionada, própria,
- * em combate, com qualquer um dos 7 modificadores e as nove durações.
+ * Evidência nos devlogs 172 a 180 do backend: arma, direcionada, própria,
+ * em combate, com qualquer um dos 7 modificadores e as onze durações.
  */
 function GuidedBuffFields({
   effects,
@@ -1223,7 +1240,12 @@ function GuidedBuffFields({
         «Até vencer o combate», que só termina na vitória e continua depois de
         uma fuga, de uma derrota ou do limite de ciclos, e «Combates (contando
         este)», que termina no fim do último combate indicado, contando o do
-        uso, qualquer que seja o desfecho. Fica marcado como bônus no usuário.
+        uso, qualquer que seja o desfecho. «Até usar uma habilidade» termina no
+        próximo uso de habilidade (do elemento escolhido, se houver), e
+        «Habilidades usadas» depois do último uso indicado, sem contar o uso que
+        cria o bônus. «Até usar uma habilidade» e «Habilidades usadas» continuam
+        depois do fim do combate, até serem consumidas. Fica marcado como bônus
+        no usuário.
       </p>
       <button
         type="button"
@@ -1258,13 +1280,15 @@ function GuidedBuffFields({
         const { activation, change, duration } = buff
         const amountPath = `${path}.${index}.activation.0.changes.0.amount`
         const count = guidedBuffCount(duration)
-        const countPath = `${path}.${index}.duration.${duration.kind === 'forCombatCycles' ? 'cycles' : duration.kind === 'forCombats' ? 'count' : 'turns'}`
+        const countPath = `${path}.${index}.duration.${duration.kind === 'forCombatCycles' ? 'cycles' : duration.kind === 'forCombats' || duration.kind === 'forAbilitiesUsed' ? 'count' : 'turns'}`
         const countLabel =
           duration.kind === 'forCombatCycles'
             ? 'Ciclos de combate'
             : duration.kind === 'forCombats'
               ? 'Combates'
-              : 'Turnos de combate próprios'
+              : duration.kind === 'forAbilitiesUsed'
+                ? 'Habilidades usadas'
+                : 'Turnos de combate próprios'
         return (
           <div key={index}>
             <label>
@@ -1340,6 +1364,33 @@ function GuidedBuffFields({
                 ))}
               </select>
             </label>
+            {duration.kind === 'untilAbilityUsed' && (
+              <label>
+                Elemento da habilidade do efeito {index + 1}
+                <select
+                  value={duration.element ?? ''}
+                  onChange={(event) =>
+                    update(index, {
+                      ...effect,
+                      duration: {
+                        kind: 'untilAbilityUsed',
+                        element:
+                          event.target.value === ''
+                            ? null
+                            : elementSchema.parse(event.target.value),
+                      },
+                    })
+                  }
+                >
+                  <option value="">Qualquer habilidade</option>
+                  {elementSchema.options.map((element) => (
+                    <option key={element} value={element}>
+                      {elementLabels[element]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             {count !== null && (
               <>
                 <label>

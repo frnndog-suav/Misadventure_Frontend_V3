@@ -5098,6 +5098,8 @@ it('REQ-194: troca a duração do modificador para ciclos de combate e fim do tu
     'Até vencer o combate',
     'Até o fim do combate',
     'Combates (contando este)',
+    'Até usar uma habilidade',
+    'Habilidades usadas',
   ])
   fireEvent.change(dialog.getByLabelText(durationLabel(1)), {
     target: { value: 'forCombatCycles' },
@@ -5428,6 +5430,198 @@ it('REQ-194: grava a duração por combates contando este e reabre', async () =>
   expect(reopened.getByLabelText('Ciclos de combate do efeito 1')).toHaveValue(
     3,
   )
+})
+
+it('REQ-194: grava a duração por habilidades usadas e reabre', async () => {
+  const bodies = recordBodies()
+  if (warPonyFixture.type !== 'mount') throw new Error('Fixture de montaria')
+  const ability = {
+    ...warPonyFixture.abilities[0],
+    form: 'targeted',
+    target: 'self',
+    timing: 'combat',
+    element: null,
+    power: null,
+    effects: [],
+  }
+  let card = cardSchema.parse({ ...shortSwordFixture, abilities: [ability] })
+  const url = '*/lab/content/cards/fixture.short-sword'
+  const read = vi.fn(() => HttpResponse.json({ status: 'published', card }))
+  server.use(
+    http.get(url, read),
+    http.put(url, async ({ request }) => {
+      const draft = (await request.json()) as Record<string, unknown>
+      card = cardSchema.parse({ ...card, ...draft })
+      return HttpResponse.json({ status: 'published', card })
+    }),
+  )
+  renderEditor()
+  const name = 'Espada Curta · Equipamento · Publicada'
+  await openCard(name)
+  editRule(rulesGroup('Habilidades'))
+  const dialog = within(screen.getByRole('dialog'))
+  fireEvent.click(
+    dialog.getByRole('button', {
+      name: 'Adicionar modificador por turnos de combate próprios',
+    }),
+  )
+  fireEvent.change(dialog.getByLabelText('Duração do efeito 1'), {
+    target: { value: 'forAbilitiesUsed' },
+  })
+  expect(
+    dialog.queryByLabelText('Turnos de combate próprios do efeito 1'),
+  ).toBeNull()
+  expect(dialog.getByLabelText('Habilidades usadas do efeito 1')).toHaveValue(2)
+  expect(
+    dialog.getAllByText('Ataque +2 durante as próximas 2 habilidades usadas.'),
+  ).not.toHaveLength(0)
+  fireEvent.change(dialog.getByLabelText('Habilidades usadas do efeito 1'), {
+    target: { value: '1' },
+  })
+  expect(
+    dialog.getAllByText('Ataque +2 durante a próxima habilidade usada.'),
+  ).not.toHaveLength(0)
+  fireEvent.change(dialog.getByLabelText('Habilidades usadas do efeito 1'), {
+    target: { value: '3' },
+  })
+  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  expect(bodies[0].body).toHaveProperty('abilities.0', {
+    ...ability,
+    effects: [
+      {
+        text: 'Ataque +2 durante as próximas 3 habilidades usadas.',
+        trigger: null,
+        cost: [],
+        activation: [
+          {
+            kind: 'modifierFlat',
+            changes: [{ modifier: 'attack', amount: 2 }],
+          },
+        ],
+        duration: { kind: 'forAbilitiesUsed', count: 3 },
+        mark: 'buff',
+      },
+    ],
+  })
+  const reads = read.mock.calls.length
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+  await openCard(name)
+  await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
+  editRule(rulesGroup('Habilidades'))
+  const reopened = within(screen.getByRole('dialog'))
+  expect(reopened.getByLabelText('Duração do efeito 1')).toHaveValue(
+    'forAbilitiesUsed',
+  )
+  expect(reopened.getByLabelText('Habilidades usadas do efeito 1')).toHaveValue(
+    3,
+  )
+  fireEvent.change(reopened.getByLabelText('Duração do efeito 1'), {
+    target: { value: 'forCombatCycles' },
+  })
+  expect(reopened.getByLabelText('Ciclos de combate do efeito 1')).toHaveValue(
+    3,
+  )
+})
+
+it('REQ-194: grava a duração até usar uma habilidade, com elemento, e reabre', async () => {
+  const bodies = recordBodies()
+  if (warPonyFixture.type !== 'mount') throw new Error('Fixture de montaria')
+  const ability = {
+    ...warPonyFixture.abilities[0],
+    form: 'targeted',
+    target: 'self',
+    timing: 'combat',
+    element: null,
+    power: null,
+    effects: [],
+  }
+  let card = cardSchema.parse({ ...shortSwordFixture, abilities: [ability] })
+  const url = '*/lab/content/cards/fixture.short-sword'
+  const read = vi.fn(() => HttpResponse.json({ status: 'published', card }))
+  server.use(
+    http.get(url, read),
+    http.put(url, async ({ request }) => {
+      const draft = (await request.json()) as Record<string, unknown>
+      card = cardSchema.parse({ ...card, ...draft })
+      return HttpResponse.json({ status: 'published', card })
+    }),
+  )
+  renderEditor()
+  const name = 'Espada Curta · Equipamento · Publicada'
+  await openCard(name)
+  editRule(rulesGroup('Habilidades'))
+  const dialog = within(screen.getByRole('dialog'))
+  fireEvent.click(
+    dialog.getByRole('button', {
+      name: 'Adicionar modificador por turnos de combate próprios',
+    }),
+  )
+  fireEvent.change(dialog.getByLabelText('Duração do efeito 1'), {
+    target: { value: 'untilAbilityUsed' },
+  })
+  expect(dialog.queryByLabelText('Combates do efeito 1')).toBeNull()
+  expect(
+    dialog.getByLabelText('Elemento da habilidade do efeito 1'),
+  ).toHaveValue('')
+  expect(
+    dialog.getAllByText('Ataque +2 até usar uma habilidade.'),
+  ).not.toHaveLength(0)
+  expect(
+    dialog.getByText(/continuam depois do fim do combate/),
+  ).toHaveTextContent('«Até usar uma habilidade» e «Habilidades usadas»')
+  fireEvent.change(
+    dialog.getByLabelText('Elemento da habilidade do efeito 1'),
+    {
+      target: { value: 'fire' },
+    },
+  )
+  expect(
+    dialog.getAllByText('Ataque +2 até usar uma habilidade de Fogo.'),
+  ).not.toHaveLength(0)
+  fireEvent.click(dialogButton('Aplicar'))
+  fireEvent.click(saveButton())
+  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  expect(bodies[0].body).toHaveProperty('abilities.0', {
+    ...ability,
+    effects: [
+      {
+        text: 'Ataque +2 até usar uma habilidade de Fogo.',
+        trigger: null,
+        cost: [],
+        activation: [
+          {
+            kind: 'modifierFlat',
+            changes: [{ modifier: 'attack', amount: 2 }],
+          },
+        ],
+        duration: { kind: 'untilAbilityUsed', element: 'fire' },
+        mark: 'buff',
+      },
+    ],
+  })
+  const reads = read.mock.calls.length
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+  await openCard(name)
+  await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
+  editRule(rulesGroup('Habilidades'))
+  const reopened = within(screen.getByRole('dialog'))
+  expect(reopened.getByLabelText('Duração do efeito 1')).toHaveValue(
+    'untilAbilityUsed',
+  )
+  expect(
+    reopened.getByLabelText('Elemento da habilidade do efeito 1'),
+  ).toHaveValue('fire')
+  fireEvent.change(
+    reopened.getByLabelText('Elemento da habilidade do efeito 1'),
+    {
+      target: { value: '' },
+    },
+  )
+  expect(
+    reopened.getAllByText('Ataque +2 até usar uma habilidade.'),
+  ).not.toHaveLength(0)
 })
 
 it('REQ-194: edita desfechos de combate e preserva cura legada', async () => {
