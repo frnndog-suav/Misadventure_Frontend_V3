@@ -1034,6 +1034,8 @@ type GuidedBuffDuration = Extract<
       | 'forCombatCycles'
       | 'untilOwnCombatTurnEnd'
       | 'untilAttackMade'
+      | 'untilAttackMissed'
+      | 'untilDamageTaken'
   }
 >
 
@@ -1042,6 +1044,8 @@ const guidedBuffDurations = {
   forCombatCycles: 'Ciclos de combate',
   untilOwnCombatTurnEnd: 'Até o fim do turno de combate próprio',
   untilAttackMade: 'Até fazer um ataque',
+  untilAttackMissed: 'Até errar um ataque',
+  untilDamageTaken: 'Até receber dano',
 } as const
 
 function guidedBuffCount(duration: GuidedBuffDuration) {
@@ -1052,6 +1056,8 @@ function guidedBuffCount(duration: GuidedBuffDuration) {
       return duration.cycles
     case 'untilOwnCombatTurnEnd':
     case 'untilAttackMade':
+    case 'untilAttackMissed':
+    case 'untilDamageTaken':
       return null
     default: {
       const _exhaustive: never = duration
@@ -1071,6 +1077,8 @@ function guidedBuffDuration(
       return { kind, cycles: count }
     case 'untilOwnCombatTurnEnd':
     case 'untilAttackMade':
+    case 'untilAttackMissed':
+    case 'untilDamageTaken':
       return { kind }
     default: {
       const _exhaustive: never = kind
@@ -1092,13 +1100,17 @@ function guidedBuffText(
       ? 'até o fim do turno de combate próprio'
       : duration.kind === 'untilAttackMade'
         ? 'até fazer um ataque'
-        : duration.kind === 'forCombatCycles'
-          ? count === 1
-            ? 'por 1 ciclo de combate'
-            : `por ${shown} ciclos de combate`
-          : count === 1
-            ? 'por 1 turno de combate próprio'
-            : `por ${shown} turnos de combate próprios`
+        : duration.kind === 'untilAttackMissed'
+          ? 'até errar um ataque'
+          : duration.kind === 'untilDamageTaken'
+            ? 'até receber dano'
+            : duration.kind === 'forCombatCycles'
+              ? count === 1
+                ? 'por 1 ciclo de combate'
+                : `por ${shown} ciclos de combate`
+              : count === 1
+                ? 'por 1 turno de combate próprio'
+                : `por ${shown} turnos de combate próprios`
   return `${termCatalog[modifier].name} ${bonus} ${span}.`
 }
 
@@ -1152,8 +1164,8 @@ function syncGuidedBuffText(previous: Effect, next: Effect): Effect {
 }
 
 /**
- * Evidência nos devlogs 172 a 175 do backend: arma, direcionada, própria,
- * em combate, com qualquer um dos 7 modificadores e as quatro durações.
+ * Evidência nos devlogs 172 a 176 do backend: arma, direcionada, própria,
+ * em combate, com qualquer um dos 7 modificadores e as seis durações.
  */
 function GuidedBuffFields({
   effects,
@@ -1181,10 +1193,11 @@ function GuidedBuffFields({
       <p id={helpId}>
         O bônus começa no uso e termina ao fim do último turno de combate
         próprio indicado (contando o do uso), ao fim do último ciclo de combate
-        indicado (contando o do uso), ao fim do turno de combate próprio do uso
-        ou depois do próximo ataque do usuário (que usa o bônus), conforme a
-        duração. Com as três primeiras, termina junto com o combate. Fica
-        marcado como bônus no usuário.
+        indicado (contando o do uso), ao fim do turno de combate próprio do uso,
+        depois do próximo ataque do usuário (que usa o bônus), no primeiro
+        ataque que ele errar ou no primeiro golpe que lhe causar dano, conforme
+        a duração. Sempre termina junto com o combate. Fica marcado como bônus
+        no usuário.
       </p>
       <button
         type="button"

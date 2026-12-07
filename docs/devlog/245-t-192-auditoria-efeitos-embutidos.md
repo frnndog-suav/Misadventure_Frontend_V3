@@ -199,3 +199,5 @@ A projeção continua expondo `members[].player.statuses` (com `remaining` nulo)
 **Validação real em 2026-12-06.** Modal gravou e reabriu `untilAttackMade`. Em combate solo, Ataque 6 → 8 com `remaining` nulo → 6 sem status depois do ataque básico (que usou o bônus), com o combate aberto; a vitória também consumiu o status. Detalhes no devlog 264.
 
 **Decisão do autor em 2026-12-06.** `untilAttackMissed` e `untilDamageTaken` terminam com o combate (README B.24 e §17.2 item 6). Falta o backend alinhar `combatStatusesAfterEnd` e provar a vitória removendo as duas. Só então entram no modal. Detalhes no [devlog 265](265-t-192-duracoes-ate-errar-e-ate-dano-terminam-no-combate.md).
+
+**Retorno do backend e implementação em 2026-12-07.** O backend já removia as três durações no fim do combate (T-161, REQ-225, devlog 176 do backend). `untilAttackMissed` e `untilDamageTaken` entraram no modal e foram validadas na API real: o acerto e o golpe sem dano mantêm o status; o erro, o golpe com dano e a vitória o removem. Detalhes no [devlog 266](266-t-192-ate-errar-e-ate-receber-dano-no-modificador.md).
