@@ -100,3 +100,9 @@ O recorte começa por uma combinação só: habilidade executável de equipament
 O backend também deve dizer se a projeção expõe o status do jogador e o Ataque efetivo de modo que a tela consiga mostrá-los. Se não expuser, o contrato precisa ser alterado antes do recorte.
 
 Até essa evidência chegar, nenhuma opção de duração entra no modal. Esta revisão alterou somente este registro. Nenhum teste ou cenário de API foi executado. Horas da sessão `null`.
+
+**Evidência do backend em 2026-12-06.** O devlog 172 do backend acrescentou dois testes de domínio REQ-194 em `random-event.test.ts`, no bloco «efeito de habilidade com forOwnCombatTurns», sem mudar código de produção nem o CONTRATO v1.67. Neste repositório, os dois testes foram reexecutados no backend e passaram. No combate solo, a arma de alvo próprio usa um efeito sem gatilho e sem custo com `modifierFlat` +2 em `attack`, `forOwnCombatTurns` de 2 turnos e marca `buff`. Depois de `useAbility`, o status aparece com `remaining` 2 e Ataque base + 2. O primeiro `endCombatTurn` deixa `remaining` 1 e mantém o bônus. O segundo remove o status com o combate aberto e devolve o Ataque à base. Uma vitória antes da expiração fecha o combate e remove o status.
+
+O presenter do backend expõe `members[].player.statuses` e `effectiveModifiers`, que no combate do próprio jogador vem de `combatPlayerModifiers`. Em `src/api/`, `playerStatusSchema` já aceita marca, duração e `remaining`, sem alteração do cliente.
+
+A evidência é de domínio. A próxima etapa é a autoria guiada desse efeito no modal, verificada com MSW. Em seguida, a validação na API real deve gravar a arma pelo modal e conferir `remaining` 2 → 1 → ausente e o Ataque efetivo base + 2 → base + 2 → base. Esta revisão alterou somente este registro. Horas da sessão `null`.
