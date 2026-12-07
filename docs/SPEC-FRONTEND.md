@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.80 · **Data:** 2026-12-07
+> **Versão da spec:** 1.81 · **Data:** 2026-12-07
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1889,7 +1889,7 @@ Ordem de execução após aprovação dos critérios. A primeira etapa entrega o
 - [x] **T-183 — Guia autossuficiente de geração de cartas** (REQ-185). Referência JSON incorporada ao guia e exemplos dos nove tipos e dos três fluxos verificados localmente. Registro no devlog 231.
 - [x] **T-184 — Notificações, arte e retorno à coleção** (REQ-186 e REQ-187). Notificações com detalhe, arte única com ampliação, ajuda dos controles e retorno da carta nova à coleção. Registro no devlog 232.
 - [x] **T-185 — Zona, vínculos e serviços** (REQ-188). Conferir os filtros e as validações de referência com as consultas do Editor antes de implementar os seletores e o cadastro em contexto. Cobrir cancelamento, falha, referências incompatíveis, reordenação, setas, ações obrigatórias, Mercado e Ferreiro.
-- [ ] **T-186 — Atributos, equipamento e fluxo de efeitos** (REQ-189). Cobrir alternância de tipo, edição de conteúdo existente, etiquetas, modificadores, preço e ajuda dos seletores do fluxo de efeito.
+- [x] **T-186 — Atributos, equipamento e fluxo de efeitos** (REQ-189). Cobrir alternância de tipo, edição de conteúdo existente, etiquetas, modificadores, preço e ajuda dos seletores do fluxo de efeito. Implementada em 2026-12-04 (devlog 234); auditada e fechada em 2026-12-07 (devlog 279), com ajuda acrescentada aos seletores de valor (fixo, fórmula, sem valor).
 - [ ] **T-187 — Requisitos e resultados de evento** (REQ-190). Cobrir requisitos textuais e executáveis, passos de resultado e ida e volta dos dados existentes pelo formulário.
 - [x] **T-188 — Revisão transversal dos formulários** (REQ-185 a REQ-190). Padrões verificados em criação e edição, por teclado, em 1280×720 e 2560×1440 com MSW. Roteiro, resultados e pendências no devlog 236.
 
@@ -2087,4 +2087,5 @@ Ordem de execução após aprovação dos critérios. A primeira etapa entrega o
 | 1.78 | 2026-12-07 | T-192: o autor decidiu que renascer em outra zona conta como sair da zona (README B.25), e `untilLeaveZone` termina nesse caso. O modal só oferece `untilLeaveZone` depois de o backend validar; sem mudança de contrato. Devlog 271. |
 | 1.79 | 2026-12-07 | T-192 encerrada por decisão do autor. Pendências do REQ-194, sem evidência de execução e por isso fora do modal: outros modificadores condicionais em passivas, edição geral de durações embutidas fora do modificador temporário, custos manuais e demais famílias de gatilhos. Cada uma vira T-xx só quando o backend trouxer evidência. Devlog 277. |
 | 1.80 | 2026-12-07 | T-185 concluída: auditoria do REQ-188 contra o código de 2026-12-04 (devlog 233) e o CONTRATO (FEAT-15, FEAT-16, FEAT-18); acrescentados testes das ações obrigatórias de Urbana e Habitada, da reordenação do deck de missões e da ajuda de ordem. Sem código de produção. Devlog 278. |
+| 1.81 | 2026-12-07 | T-186 concluída: auditoria do REQ-189 contra o código de 2026-12-04 (devlog 234). Teste novo dos seletores condicionais do efeito revelou seletor de valor (fixo, fórmula, sem valor) sem ajuda; corrigido. Devlog 279. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |

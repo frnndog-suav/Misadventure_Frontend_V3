@@ -315,3 +315,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 276 | T-192 | [Duração da habilidade Contínua no editor](276-t-192-duracao-da-continua-no-editor.md) | campo com MSW e teclado; API real fora do ar, formato já validado no 275 |
 | 277 | T-192 | [Encerramento da T-192](277-t-192-encerramento.md) | tarefa marcada [x]; quatro lacunas viram pendências do REQ-194 |
 | 278 | T-185 | [Auditoria e fechamento da T-185](278-t-185-auditoria-e-fechamento.md) | REQ-188 classificado; 2 testes novos, sem código de produção; tarefa [x] |
+| 279 | T-186 | [Auditoria e fechamento da T-186](279-t-186-auditoria-e-fechamento.md) | REQ-189 classificado; seletor de valor sem ajuda corrigido; tarefa [x] |

@@ -378,7 +378,9 @@ function UnionControl({
               : (questHelp ??
                 (discriminator === 'type' && !legacyQuestEffect
                   ? stepHelp[current.value]
-                  : undefined)))
+                  : discriminator
+                    ? undefined
+                    : 'Escolha como o valor é definido: valor fixo, fórmula ou sem valor, conforme as opções oferecidas.')))
       }
     />
   )

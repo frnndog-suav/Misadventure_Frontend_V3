@@ -3994,6 +3994,25 @@ describe('REQ-189: atributos, equipamento e fluxo de efeitos', () => {
       ).toHaveAccessibleDescription(/efeito/i)
     },
   )
+
+  it('REQ-189: explica os seletores condicionais de gatilho, custo e duração do efeito', async () => {
+    renderEditor()
+    await newCard('Item')
+    fireEvent.click(
+      within(rulesGroup('Efeitos')).getByRole('button', { name: 'Adicionar' }),
+    )
+    const dialog = within(screen.getByRole('dialog'))
+    type('Texto', 'Efeito condicional.')
+    fireEvent.click(dialogButton('Avançar'))
+    type('Tipo de custo', 'spendVigor')
+    type('Tipo de duração', 'forOwnTurns')
+    const selects = dialog.getAllByRole('combobox')
+    expect(selects.length).toBeGreaterThan(3)
+    const without = selects
+      .filter((select) => !select.hasAttribute('aria-describedby'))
+      .map((select) => (select as HTMLSelectElement).labels[0]?.textContent)
+    expect(without).toEqual([])
+  })
 })
 
 it('REQ-195: envia custos e atributos bloqueados durante a permanência na zona', async () => {
