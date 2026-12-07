@@ -374,3 +374,45 @@ Até essa evidência chegar, nenhuma das três durações entra no modal. Esta r
 **Decisão do autor em 2026-12-07.** Renascer em outra zona conta como sair da zona (README B.25, devlog [271](271-t-192-renascer-em-outra-zona-sai-da-zona.md)). `untilLeaveZone` entra no modal depois de o backend ajustar o renascimento e provar o comportamento.
 
 **Ajuste do backend em 2026-12-07.** O devlog 183 do backend aplicou a B.25: no nocaute com respawn em outra zona, o filtro de `entities/party/index.ts` (linha 7629) remove `whileInThisZone` e `untilLeaveZone`; `infinite` e `untilPartyEnd` ficam, e o respawn na mesma zona mantém as três. O teste do bloco «de zona e de partida» do REQ-194 foi atualizado (1237 testes do agregado, segundo o backend). O CONTRATO v1.67 não mudou. Conferido aqui por leitura do código e do README do backend, idêntico ao daqui; na conferência, a mudança ainda não estava commitada no backend. **Liberadas para o modal:** `untilLeaveZone`, `infinite` e `untilPartyEnd`.
+
+### Próximo recorte da T-192: enquanto a fonte ou a habilidade estiver ativa (2026-12-07)
+
+Restam fora do modal três durações de `COMBAT_DURATIONS` (`catalog/enterprise/effect-rules/index.ts`, linha 783): `whileSourceActive`, `whileAbilityActive` e `immediate`. **`immediate` fica fora**: um bônus marcado que dura zero não faz sentido no modificador temporário, e o README §13.6 exclui a Imediata dos status. Mesma habilidade dos devlogs 261 a 272: arma de alvo próprio em combate solo, efeito sem custo e sem gatilho, `modifierFlat` +2 em `attack`, marca `buff`.
+
+**O que o README define.**
+
+- «Enquanto a habilidade contínua X estiver ativa» é exemplo da categoria «De habilidade» do README §13.4. A forma Contínua (README 17.4) fica ativa por N turnos de combate, com no máximo uma contínua ativa por equipamento.
+- «Enquanto a fonte estiver ativa» **não é uma duração do §13.4**. A expressão aparece só na linha «Passivo» do início do capítulo 13 (sem gatilho e sem custo; Apêndice B, P1 e R1): é o efeito passivo de uma carta que continua em jogo. A Passiva de 17.4 vale enquanto o equipamento estiver em uso, e a K3 diz que equipamento guardado não dá efeitos. Nada no README trata um *status* criado por habilidade que dure «enquanto a fonte estiver ativa».
+
+**Evidência no código do backend** (`281d398`, inspeção somente leitura).
+
+- **Criação.** `abilityEffectStatus` (`combat/abilities.ts`, linha 135) cria status só para as durações de combate listadas ali ou para as de `isStatusDuration` (`DURATIONS` de `activatable-effects/index.ts`, linha 64). `whileAbilityActive` está na primeira lista: o status nasce com a marca, `remaining` nulo e `duration.cardId` guardado como veio da carta. `whileSourceActive` não está em nenhuma das duas nem em `TPlayerStatus`: **nenhum status é criado**, e as ativações do efeito passam só por `applyActivations` (linha 100). Um `modifierFlat` com essa duração numa habilidade, portanto, não fica como status nem aparece em `statuses`.
+- **`whileSourceActive` no backend** serve aos efeitos passivos da própria carta em uso (`isPassiveModifierEffect`, `effective-modifiers/index.ts`, linha 127; Pico protegido no nocaute, `entities/party/index.ts`, linha 7575; `forbidTrade` de zona). A «fonte» é a carta equipada (ou a zona), lida a cada cálculo, e por isso desequipar ou quebrar a arma já desliga o efeito passivo. Não há caminho que remova um status por desequipar, porque não há status.
+- **`whileAbilityActive`.** O validador só exige que `cardId` seja uma carta do catálogo (`cardRefs`, linha 307). `combatActiveStatuses` (`combat/index.ts`, linha 1683) mantém o status enquanto houver um `abilityUsage` do mesmo ator com `sourceCardId === cardId` e `activeUntilCycle > cycle`. `activeUntilCycle` (linha 524) só existe na forma `continuous` (ciclo atual + `forOwnCombatTurns`/`forCombatCycles`, ou + 1); nas outras formas é nulo. O filtro roda na troca de turno (linha 1815 no solo; `entities/party/index.ts`, linha 5591, no grupo). Ou seja: o `cardId` é o **equipamento** que tem a habilidade contínua, não a habilidade; e a carta pode ser a própria arma ou outra.
+- **Combate e vez.** `combatStatusesAfterTurn` mantém `whileAbilityActive` (o fim vem do filtro acima). `combatStatusesAfterEnd` a remove em vitória, fuga, limite de ciclos e derrota. `statusAfterTurn` a mantém, mas ela não sobrevive ao fim do combate.
+- **Movimentar, nocaute, dimensão.** Sem tratamento próprio; irrelevantes, porque o status termina com o combate.
+- **Testes existentes.** Nenhum teste de domínio cria `whileAbilityActive` ou `whileSourceActive` por `useAbility`; os do REQ-194 e do REQ-103 não cobrem as duas. Só `effect-schemas.test.ts` (forma) e os testes de efeito passivo.
+
+**Pontos que o código não resolve.**
+
+1. **`whileSourceActive` numa habilidade (bloqueia).** O backend aceita a duração na validação, mas não cria o status. Leituras:
+   - (a) *Recusar na validação* (como já faz em `restrictPayment`, linhas 653 e 870). Vantagem: coerente com o README, que só usa «enquanto a fonte estiver ativa» para passivos; o modal não oferece. Desvantagem: o designer perde a opção de um bônus que dure enquanto a arma estiver em uso.
+   - (b) *Criar o status e removê-lo quando a fonte deixa de estar em uso* (trocar em Preparar, quebrar, Pico abaixo do requisito, README 5.1). Vantagem: dá uso à opção. Desvantagem: regra nova sem base no README (pede decisão no Apêndice B) e vários caminhos de remoção novos no backend.
+   - **Recomendação: (a).** Pergunta ao autor; até lá, fora do modal.
+2. **`whileAbilityActive` com habilidade não contínua (não bloqueia, mas confunde).** Se a habilidade da própria arma não é Contínua, o status some na primeira troca de turno. Leituras: o modal oferece a opção só quando a habilidade editada é Contínua e o `cardId` é a própria carta (simples e fiel ao exemplo do README), ou deixa escolher qualquer carta com habilidade contínua (mais flexível, mas o designer pode apontar uma carta que o jogador não terá equipada, e o status morre logo). **Recomendação:** só a própria carta, e o backend confirma o comportamento.
+3. **Ativa «por equipamento», não por habilidade.** Como o filtro compara `sourceCardId` com `cardId`, qualquer contínua ativa daquela carta segura o status. Com a regra de uma contínua por equipamento (README 17.4) isso equivale a «a habilidade X»; não bloqueia.
+4. **Contínua com duração própria** (`ability.duration` herdada, linha 860). O backend deve confirmar a interação de um efeito `whileAbilityActive` dentro de uma contínua que já tem `forOwnCombatTurns`.
+
+**Como seria o campo no modal (não implementado).** Para `whileAbilityActive`, se a recomendação do ponto 2 for aceita, não há campo: a opção «Enquanto esta habilidade contínua estiver ativa» só aparece quando a forma da habilidade é Contínua, e o `cardId` é a própria carta em edição. Na leitura flexível, uma lista «Carta da habilidade contínua» com as cartas de equipamento do catálogo que têm habilidade de forma Contínua, a carta em edição primeiro.
+
+**Evidência pedida ao backend.** Cenários de domínio em combate solo, no molde dos devlogs 172 a 183 do backend, com a habilidade Contínua de alvo próprio da arma (`forOwnCombatTurns` 2) e um efeito `modifierFlat` +2 em `attack`, marca `buff`:
+
+1. `whileAbilityActive` com `cardId` = a própria arma: depois de `useAbility`, o status aparece com a marca e `remaining` nulo, e o Ataque efetivo fica em base + 2.
+2. O status continua enquanto a contínua está ativa e sai na troca de turno em que `activeUntilCycle` deixa de ser maior que o ciclo, com o Ataque de volta à base.
+3. Vitória, fuga, limite de ciclos e derrota removem o status (`combatStatusesAfterEnd`), e `effectiveModifiers` fica na base fora do combate.
+4. Habilidade **não** contínua com `whileAbilityActive` na própria arma: o status some na primeira troca de turno. Dizer se isso deve ser recusado na validação.
+5. `cardId` de outra carta que o jogador não tem equipada: o que acontece (ponto 2) e se deve ser recusado.
+6. `whileSourceActive` num efeito de habilidade: confirmar que nenhum status é criado e o que `applyActivations` faz com o `modifierFlat`. Dizer se a validação deve recusar (ponto 1, leitura a).
+7. Confirmar que `members[].player.statuses` e `effectiveModifiers` expõem o status `whileAbilityActive` durante o combate.
+
+Até essa evidência e a decisão do ponto 1 chegarem, nenhuma das duas durações entra no modal. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado. Horas da sessão `null`.
