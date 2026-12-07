@@ -130,3 +130,20 @@ Em `take-party-action/random-event.test.ts`, o teste REQ-194 do devlog 172 virou
 **Limites informados.** Nenhum modificador tem teto nem faixa própria. Todos seguem a fórmula do README 7.4. O valor exibido só é exatamente base + 2 sem multiplicador: Pico, percentuais e a penalidade de exaustão escalam o bônus, e há piso zero. O projétil soma Acerto só na resolução do ataque. Isso vale igualmente para o Ataque já validado. Como o frontend mostra o valor pronto do backend, esses limites não bloqueiam a autoria.
 
 **Consequência.** O seletor de modificador do recorte anterior fica liberado para implementação, com o mesmo formato de efeito do devlog 261. Esta revisão alterou somente este registro.
+
+### Próximo recorte da T-192: outras durações de combate (2026-12-06)
+
+O autor escolheu seguir pelas durações embutidas. Os devlogs 261 e 262 cobrem só `forOwnCombatTurns`. O recorte seguinte usa a mesma habilidade de arma (alvo próprio, em combate, efeito sem custo e sem gatilho, `modifierFlat` +2 num modificador do glossário, marca `buff`) e duas durações de combate:
+
+- `forCombatCycles` com `cycles: 2`;
+- `untilOwnCombatTurnEnd`.
+
+**Evidência no código do backend** (`5c4228d`, inspeção somente leitura). Em `combat/abilities.ts`, `abilityEffectStatus` cria o status para as duas, com `remaining` igual a `cycles` em `forCombatCycles` e nulo em `untilOwnCombatTurnEnd`. Em `player-status/index.ts`, `combatStatusesAfterTurn` remove `untilOwnCombatTurnEnd` no fim da vez própria e desconta `forCombatCycles` no fim de cada ciclo; `combatStatusesAfterEnd` remove as duas ao fechar o combate. O único teste com `forCombatCycles` (`combat-recruitment.test.ts`) é de recrutamento; nenhum teste executa essas durações num efeito de habilidade. A validade do esquema não comprova consumo.
+
+**Evidência pedida ao backend.** Cenários de domínio em combate solo, no molde do devlog 172 do backend, comprovando:
+
+1. `forCombatCycles` 2: depois de `useAbility`, status com `remaining` 2 e modificador base + 2; no fim do 1º ciclo, `remaining` 1 e bônus mantido; no fim do 2º ciclo, status removido com o combate aberto e modificador na base;
+2. `untilOwnCombatTurnEnd`: status com `remaining` nulo e base + 2 depois de `useAbility`; removido no `endCombatTurn` seguinte, com o combate aberto;
+3. nas duas, uma vitória antes da expiração remove o status.
+
+Até essa evidência chegar, nenhuma das duas durações entra no modal. Esta revisão alterou somente este registro e o índice. Nenhum teste ou cenário de API foi executado. Horas da sessão `null`.
