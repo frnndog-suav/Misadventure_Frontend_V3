@@ -51,10 +51,11 @@ import { AttributeCardPreview } from '../../ui/cards/AttributeCardPreview'
 import { useCardDetail } from '../../ui/cards/cardDetail'
 import { categoryCatalog } from '../../ui/categories'
 import { FullCard } from '../../ui/cards/FullCard'
-import { actionCatalog, termCatalog } from '../../ui/terms'
+import { actionCatalog } from '../../ui/terms'
 import { formatSavedAt } from '../../ui/formatSavedAt'
 import { Term } from '../../ui/Term'
 import { Modal } from '../../ui/overlays/Modal'
+import { ModifierIcon } from '../../ui/ModifierIcon'
 import { Tooltip } from '../../ui/overlays/Tooltip'
 import { PartyMap } from './PartyMap'
 import { TradeDecision, TradeOffer, type NegotiateAction } from './TradeOffer'
@@ -1898,7 +1899,6 @@ function TurnClock({
   pending: boolean
 }) {
   const { round, memberId, actionPoints } = party.turn
-  const current = party.members.find((m) => m.id === memberId)
   const host = party.members.find((m) => m.isHost)
   const names = new Map(party.members.map((m) => [m.id, m.characterName]))
   const hasHelpers = party.members.some((member) => member.kind === 'aiHelper')
@@ -1913,15 +1913,15 @@ function TurnClock({
       </h2>
       {!party.combat && (
         <div className="hud-clock__info">
-          <p className="hud-clock__round">Rodada {round}</p>
-          <p>Vez de {current?.characterName ?? '…'}</p>
-          <p>
-            {actionPoints}{' '}
+          {/* REQ-206: painel digital dos pontos de ação e, ao lado, o da rodada. */}
+          <p className="hud-clock__points">
+            <span className="hud-clock__digits">{actionPoints}</span>{' '}
             <Term
               id="actionPoints"
               label={actionPoints === 1 ? 'ponto de ação' : 'pontos de ação'}
             />
           </p>
+          <p className="hud-clock__round">Rodada {round}</p>
         </div>
       )}
       <div className="hud-clock__window">
@@ -1946,7 +1946,7 @@ function TurnClock({
       </div>
       {!party.combat && host?.player.availableActions.includes('endTurn') && (
         <ActionButton
-          className="campaign-primary"
+          className="campaign-primary hud-end-turn"
           action="endTurn"
           onClick={onEndTurn}
           disabled={pending}
@@ -2270,6 +2270,7 @@ function PreparedMatch({
   sheetMemberId,
   onCloseSheet,
   hudPanel,
+  onOpenPanel,
   onClosePanel,
   combatStage,
   drawerStart,
@@ -2285,6 +2286,7 @@ function PreparedMatch({
   onCloseSheet: () => void
   /** Modal aberto por um botão de painel (REQ-146). */
   hudPanel: HudPanel | null
+  onOpenPanel: (panel: HudPanel) => void
   onClosePanel: () => void
   party: Party
   classes: ClassDefinition[]
@@ -2515,7 +2517,24 @@ function PreparedMatch({
             </PartyMap>
           )}
         </section>
-        {host && <EquipmentRail player={host.player} cards={cards} />}
+        {host && (
+          <div className="hud-right">
+            <div
+              className="hud-panels"
+              role="group"
+              aria-label="Painéis do host"
+            >
+              {/* Ordem fixa por ora (REQ-146, D-77 item 3). */}
+              <button type="button" onClick={() => onOpenPanel('inventory')}>
+                Inventário
+              </button>
+              <button type="button" onClick={() => onOpenPanel('folder')}>
+                Pasta TCG
+              </button>
+            </div>
+            <EquipmentRail player={host.player} cards={cards} />
+          </div>
+        )}
       </div>
       {host && <MemberHand member={host} cards={cards} />}
       {sheet}
@@ -2525,7 +2544,7 @@ function PreparedMatch({
   )
 }
 
-/** Modificadores efetivos do host, fixos à esquerda (REQ-147, REQ-151). */
+/** Modificadores efetivos do host, em coluna à esquerda (REQ-147, REQ-151, REQ-206). */
 function ModifiersRail({ player }: { player: PartyMember['player'] }) {
   return (
     <aside
@@ -2533,57 +2552,33 @@ function ModifiersRail({ player }: { player: PartyMember['player'] }) {
       aria-label="Modificadores do host"
     >
       <ul>
-        {modifierSchema.options.map((m) => {
-          const { name, description } = termCatalog[m]
-          const value = player.effectiveModifiers[m]
-          return (
-            <li key={m}>
-              <Tooltip
-                text={
-                  <>
-                    <strong>{name}</strong>
-                    <span className="hud-rail__text">{description}</span>
-                    {/* Parcelas como vieram do backend; o frontend não soma (REQ-151). */}
-                    <ul className="hud-rail__text">
-                      {player.modifierBreakdown[m].map((c, i) => (
-                        <li key={i}>
-                          {c.label} {formatComponent(c)}
-                        </li>
-                      ))}
-                    </ul>
-                    <span className="hud-rail__text">Valor final: {value}</span>
-                  </>
-                }
-              >
-                {(trigger) => (
-                  <span
-                    {...trigger}
-                    role="img"
-                    tabIndex={0}
-                    aria-label={`${name}: ${value}`}
-                    className="hud-rail__item"
-                  >
-                    <span aria-hidden="true">{modifierGlyph[m]}</span> {value}
+        {modifierSchema.options.map((m) => (
+          <li key={m}>
+            <ModifierIcon
+              modifier={m}
+              value={player.effectiveModifiers[m]}
+              detail={
+                <>
+                  {/* Parcelas como vieram do backend; o frontend não soma (REQ-151). */}
+                  <ul className="hud-rail__text">
+                    {player.modifierBreakdown[m].map((c, i) => (
+                      <li key={i}>
+                        {c.label} {formatComponent(c)}
+                      </li>
+                    ))}
+                  </ul>
+                  <span className="hud-rail__text">
+                    Valor final: {player.effectiveModifiers[m]}
                   </span>
-                )}
-              </Tooltip>
-            </li>
-          )
-        })}
+                </>
+              }
+            />
+          </li>
+        ))}
       </ul>
     </aside>
   )
 }
-
-const modifierGlyph = {
-  attack: '⚔',
-  defense: '▣',
-  accuracy: '◎',
-  evasion: '≈',
-  celerity: '»',
-  piercing: '↟',
-  reflection: '↺',
-} as const satisfies Record<(typeof modifierSchema.options)[number], string>
 
 function EquippedItem({
   slot,
@@ -3490,33 +3485,54 @@ function PartySessionView({ partyId }: { partyId: string }) {
   return (
     <div className="hud">
       <header className="hud-header">
-        {current && (
-          <button
-            type="button"
-            className="hud-avatar"
-            aria-label={`Ficha de ${current.characterName}`}
-            onClick={() => setSheetMemberId(current.id)}
-          >
-            {/* Avatar escolhido (REQ-155); sem imagem, o glifo da classe primária (REQ-145, D-77 item 17). */}
-            <MemberAvatar
-              member={current}
-              fallback={
-                <span aria-hidden="true">
-                  {classGlyph(current, classes.data ?? [])}
-                </span>
-              }
-            />
-          </button>
-        )}
-        <h1>{party.name}</h1>
+        <div className="hud-header__start">
+          {current && (
+            <button
+              type="button"
+              className="hud-avatar"
+              aria-label={`Ficha de ${current.characterName}`}
+              onClick={() => setSheetMemberId(current.id)}
+            >
+              {/* Avatar escolhido (REQ-155); sem imagem, o glifo da classe primária (REQ-145, D-77 item 17). */}
+              <MemberAvatar
+                member={current}
+                fallback={
+                  <span aria-hidden="true">
+                    {classGlyph(current, classes.data ?? [])}
+                  </span>
+                }
+              />
+            </button>
+          )}
+          <h1>{party.name}</h1>
+          <p>
+            Dimensão: {nameOf(cards.cards, party.dimension.dimensionCardId)}
+          </p>
+        </div>
         <TurnClock
           party={party}
           onOpenSheet={setSheetMemberId}
           onEndTurn={() => sendAction({ type: 'endTurn' })}
           pending={actionsBlocked}
         />
-        <p>Dimensão: {nameOf(cards.cards, party.dimension.dimensionCardId)}</p>
         <div className="hud-header__actions">
+          {/* REQ-206: acordeão compacto; a vez é a linha marcada. */}
+          <details className="hud-members">
+            <summary>Membros</summary>
+            <ul aria-label="Membros">
+              {party.members.map((member) => (
+                <li
+                  key={member.id}
+                  aria-current={member.id === party.turn.memberId || undefined}
+                >
+                  {member.characterName}
+                  {member.isHost
+                    ? ' (host)'
+                    : member.kind === 'aiHelper' && ' (IA)'}
+                </li>
+              ))}
+            </ul>
+          </details>
           <button type="button" onClick={() => setHudModal('objective')}>
             Objetivo
           </button>
@@ -3561,17 +3577,6 @@ function PartySessionView({ partyId }: { partyId: string }) {
       <main className="campaign hud-main">
         <div className="hud-bar">
           {host && <StatusStrip player={host.player} />}
-          {host && (
-            <div className="hud-panels">
-              {/* Ordem fixa por ora (REQ-146, D-77 item 3). */}
-              <button type="button" onClick={() => setHudPanel('inventory')}>
-                Inventário
-              </button>
-              <button type="button" onClick={() => setHudPanel('folder')}>
-                Pasta TCG
-              </button>
-            </div>
-          )}
         </div>
         <PreparedMatch
           combatStage={
@@ -3592,24 +3597,6 @@ function PartySessionView({ partyId }: { partyId: string }) {
           }
           drawerStart={
             <>
-              <div className="campaign-panel campaign-session-header">
-                <h2 id="members-title">Membros</h2>
-                <ul aria-labelledby="members-title">
-                  {party.members.map((member) => (
-                    <li
-                      key={member.id}
-                      aria-current={
-                        member.id === party.turn.memberId || undefined
-                      }
-                    >
-                      {member.characterName}
-                      {member.isHost
-                        ? ' (host)'
-                        : member.kind === 'aiHelper' && ' (IA)'}
-                    </li>
-                  ))}
-                </ul>
-              </div>
               {ownedTrade && (
                 <TradeDecision
                   key={ownedTrade.id}
@@ -3694,6 +3681,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
           sheetMemberId={sheetMemberId}
           onCloseSheet={() => setSheetMemberId(null)}
           hudPanel={hudPanel}
+          onOpenPanel={setHudPanel}
           onClosePanel={() => setHudPanel(null)}
           party={party}
           classes={classes.data ?? []}

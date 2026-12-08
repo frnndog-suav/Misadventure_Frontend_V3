@@ -57,6 +57,7 @@ test('REQ-103 a REQ-105: abre com IA em primeiro e recupera o fim da vez sem env
     'Ajudante 2',
   ])
   await expect(order.locator('[aria-current="true"]')).toHaveText('Lia')
+  await page.getByRole('banner').getByText('Membros', { exact: true }).click()
   await expect(page.getByRole('list', { name: 'Membros' })).toContainText(
     'Ajudante 3 (IA)',
   )
@@ -439,6 +440,7 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Os Teimosos' }),
     ).toBeVisible()
+    await page.getByRole('banner').getByText('Membros', { exact: true }).click()
     await expect(page.getByRole('list', { name: 'Membros' })).toHaveText(
       'Lia (host)',
     )
@@ -677,7 +679,7 @@ test.describe('REQ-36/REQ-38: a vez e Encerrar a vez (MSW)', () => {
     const status = page.getByRole('status')
     await expect(status).toHaveText('')
     await expect(turn).toContainText('Rodada 1')
-    await expect(turn).toContainText('Vez de Lia')
+    await expect(turn).not.toContainText('Vez de')
     await expect(turn).toContainText('3 pontos de ação')
 
     await turn.getByRole('button', { name: 'Encerrar a vez' }).click()

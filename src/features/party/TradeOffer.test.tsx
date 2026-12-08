@@ -104,7 +104,7 @@ it.each(['combat', 'choice', 'ai-turn', 'blocked-zone', 'no-target'])(
   'REQ-120: esconde Negociar em %s',
   async (scenario) => {
     open(scenario)
-    await screen.findByRole('heading', { name: 'Membros' })
+    await screen.findByRole('list', { name: 'Membros', hidden: true })
     expect(screen.queryByRole('button', { name: 'Negociar' })).toBeNull()
   },
 )

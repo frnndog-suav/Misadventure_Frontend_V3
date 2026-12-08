@@ -33,4 +33,20 @@ describe('ModifierIcon', () => {
     fireEvent.mouseEnter(icon)
     expect(screen.getByRole('tooltip')).toBeInTheDocument()
   })
+
+  it('REQ-215: com value, o nome acessível leva o valor e ele aparece no ícone; detail entra no tooltip', () => {
+    render(
+      <ModifierIcon
+        modifier="attack"
+        value={6}
+        detail={<span>Valor final: 6</span>}
+      />,
+    )
+    const icon = screen.getByRole('img', { name: 'Ataque: 6' })
+    expect(icon).toHaveTextContent('6')
+    fireEvent.focus(icon)
+    const tip = screen.getByRole('tooltip')
+    expect(tip).toHaveTextContent(termCatalog.attack.description)
+    expect(tip).toHaveTextContent('Valor final: 6')
+  })
 })

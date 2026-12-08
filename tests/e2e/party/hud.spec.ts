@@ -169,7 +169,7 @@ test('REQ-144 — relógio da vez no cabeçalho, com e sem movimento reduzido', 
   const endTurn = clock.getByRole('button', { name: 'Encerrar a vez' })
 
   await expect(clock).toContainText('Rodada 1')
-  await expect(clock).toContainText('Vez de Lia')
+  await expect(clock).not.toContainText('Vez de')
   await expect(clock).toContainText('pontos de ação')
   await expect(belt.getByRole('listitem')).toHaveCount(3)
   await expect(belt.locator('[aria-current="true"]')).toHaveText('Lia')
@@ -280,3 +280,71 @@ test('REQ-151 — o popover do modificador mostra as parcelas recebidas e o valo
   ])
   await expect(tip).toContainText('Valor final: 6')
 })
+
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 2560, height: 1440 },
+]) {
+  test(`REQ-206 e REQ-215 — cabeçalho e controles da partida (${viewport.width}×${viewport.height})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await page.goto('/grupo/party-os-teimosos')
+    const header = page.getByRole('banner')
+    const clock = header.getByRole('region', { name: 'A vez' })
+
+    // Pontos de ação num painel digital e, ao lado, o painel menor da rodada.
+    const digits = clock.locator('.hud-clock__digits')
+    const round = clock.locator('.hud-clock__round')
+    await expect(digits).toBeVisible()
+    await expect(round).toHaveText(/^Rodada \d+$/)
+    const d = await digits.boundingBox()
+    const r = await round.boundingBox()
+    expect(r!.x).toBeGreaterThan(d!.x)
+    expect(r!.height).toBeLessThanOrEqual(d!.height)
+    const c = await clock.boundingBox()
+    expect(Math.abs(c!.x + c!.width / 2 - viewport.width / 2)).toBeLessThan(40)
+
+    // Membros: acordeão compacto no cabeçalho, fechado de início.
+    const members = header.getByRole('list', { name: 'Membros' })
+    await expect(members).toBeHidden()
+    await header.getByText('Membros', { exact: true }).click()
+    await expect(members).toBeVisible()
+    await expect(members).toContainText('(host)')
+    const headerBox = await header.boundingBox()
+    await header.getByText('Membros', { exact: true }).click()
+    expect((await header.boundingBox())!.height).toBe(headerBox!.height)
+
+    // Modificadores: coluna centralizada na vertical à esquerda, ícones próprios.
+    const left = page.getByRole('complementary', {
+      name: 'Modificadores do host',
+    })
+    await expect(left.locator('.modifier-icon')).toHaveCount(7)
+    const stage = (await page
+      .getByRole('region', { name: 'Palco' })
+      .boundingBox())!
+    const l = (await left.boundingBox())!
+    expect(
+      Math.abs(l.y + l.height / 2 - (stage.y + stage.height / 2)),
+    ).toBeLessThanOrEqual(2)
+
+    // Inventário e Pasta TCG à direita, à mesma distância da borda.
+    const panels = page.getByRole('group', { name: 'Painéis do host' })
+    const inventory = panels.getByRole('button', { name: 'Inventário' })
+    const folder = panels.getByRole('button', { name: 'Pasta TCG' })
+    const i = (await inventory.boundingBox())!
+    const f = (await folder.boundingBox())!
+    const rightGap = viewport.width - (i.x + i.width)
+    expect(Math.abs(rightGap - l.x)).toBeLessThanOrEqual(1)
+    expect(
+      Math.abs(viewport.width - (f.x + f.width) - l.x),
+    ).toBeLessThanOrEqual(1)
+
+    // "Encerrar a vez" flutua no canto inferior direito.
+    const endTurn = page.getByRole('button', { name: 'Encerrar a vez' })
+    await expect(endTurn).toHaveCSS('position', 'fixed')
+    const e = (await endTurn.boundingBox())!
+    expect(viewport.width - (e.x + e.width)).toBeLessThan(64)
+    expect(viewport.height - (e.y + e.height)).toBeLessThan(64)
+  })
+}

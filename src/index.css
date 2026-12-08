@@ -570,14 +570,20 @@ h1 {
 }
 
 .hud-header {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: var(--space-4);
   margin: 0;
   padding: var(--space-2) var(--space-4);
   border-block-end: 1px solid var(--color-border);
   background: var(--color-surface);
+}
+
+.hud-header__start {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
 }
 
 .hud-header h1,
@@ -606,7 +612,20 @@ h1 {
 
 .hud-panels {
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   gap: var(--space-2);
+}
+
+/* REQ-206: Inventário e Pasta TCG na coluna da direita, à mesma distância da
+   borda que a coluna de modificadores (o recuo é o do .hud-body). */
+.hud-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-4);
+  min-block-size: 0;
 }
 
 .hud-status {
@@ -633,6 +652,12 @@ h1 {
 .hud-rail {
   min-inline-size: 3.5rem;
   overflow: auto;
+}
+
+/* REQ-206: modificadores em coluna centralizada na vertical. */
+.hud-rail--left {
+  align-self: center;
+  max-block-size: 100%;
 }
 
 .hud-rail ul {
@@ -721,19 +746,44 @@ h1 {
   white-space: nowrap;
 }
 
+/* REQ-206: painel digital dos pontos de ação e, ao lado, o menor da rodada. */
 .hud-clock__info {
-  display: grid;
-  justify-items: center;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font-size: var(--text-sm);
 }
 
-.hud-clock__info p {
-  margin: 0;
+.hud-header .hud-clock__info p {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  background: #0a0e0b;
+  color: #7dffb2;
+  font-family: ui-monospace, 'Courier New', monospace;
+  text-shadow: 0 0 6px rgb(125 255 178 / 0.55);
+  white-space: nowrap;
 }
 
-.hud-clock__round {
-  color: var(--color-text);
+.hud-clock__digits {
+  font-size: var(--text-title);
   font-weight: bold;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-header .hud-clock__info .hud-clock__round {
+  padding-block: 0;
+  font-size: var(--text-sm);
+}
+
+/* REQ-206: "Encerrar a vez" flutua no canto inferior direito. */
+.hud-end-turn {
+  position: fixed;
+  inset-block-end: var(--space-4);
+  inset-inline-end: var(--space-4);
+  z-index: 30;
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--text-md);
 }
 
 .hud-clock__window {
@@ -814,8 +864,40 @@ h1 {
 
 .hud-header__actions {
   display: flex;
+  align-items: center;
+  justify-self: end;
   gap: var(--space-2);
-  margin-inline-start: auto;
+}
+
+/* REQ-206: acordeão de membros; a lista abre sobre o palco sem crescer o cabeçalho. */
+.hud-members {
+  position: relative;
+}
+
+.hud-members summary {
+  cursor: pointer;
+}
+
+.hud-members ul {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  z-index: 20;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  list-style: none;
+  white-space: nowrap;
+}
+
+.hud-members li[aria-current='true'] {
+  color: var(--color-accent);
+  font-weight: bold;
+}
+
+.hud-members li[aria-current='true']::before {
+  content: '▶ ';
 }
 
 .hud-menu {

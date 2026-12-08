@@ -2042,7 +2042,7 @@ describe('REQ-144: relógio da vez', () => {
     await screen.findByRole('region', { name: 'A vez' })
     expect(screen.getByRole('banner')).toContainElement(clock())
     expect(clock()).toHaveTextContent('Rodada 1')
-    expect(clock()).toHaveTextContent('Vez de Lia')
+    expect(clock()).not.toHaveTextContent('Vez de')
     expect(clock()).toHaveTextContent('3 pontos de ação')
     expect(
       within(clock()).getByRole('button', { name: 'Encerrar a vez' }),
@@ -2095,7 +2095,7 @@ describe('REQ-36/REQ-38: a vez e Encerrar a vez', () => {
     expect(screen.getByRole('banner')).toContainElement(turnRegion())
 
     expect(turnRegion()).toHaveTextContent('Rodada 1')
-    expect(turnRegion()).toHaveTextContent('Vez de Lia')
+    expect(turnRegion()).not.toHaveTextContent('Vez de')
     expect(turnRegion()).toHaveTextContent('3 pontos de ação')
     expect(within(turnRegion()).getByText('pontos de ação')).toHaveClass('term')
   })
@@ -5845,9 +5845,11 @@ describe('T-133 — estrutura do HUD e faixa de status', () => {
     expect(within(hand).getByRole('img', { name: /^Deck: / })).toBeVisible()
   })
 
-  it('REQ-141: até a ficha (T-136), Membros segue acessível; a ordem está no relógio', async () => {
+  it('REQ-141 e REQ-206: Membros é um acordeão no cabeçalho; a ordem está no relógio', async () => {
     renderParty()
-    expect(await screen.findByRole('list', { name: 'Membros' })).toBeVisible()
+    const header = await screen.findByRole('banner')
+    fireEvent.click(within(header).getByText('Membros'))
+    expect(within(header).getByRole('list', { name: 'Membros' })).toBeVisible()
     expect(
       screen.getByRole('list', { name: 'Ordem dos jogadores' }),
     ).toBeVisible()
@@ -6162,4 +6164,67 @@ describe('REQ-184: oferta de atributos nos formulários', () => {
       expect(form.getByText('Disponíveis para a build: 7')).toBeVisible()
     },
   )
+})
+
+describe('T-204 — cabeçalho e controles da partida', () => {
+  it('REQ-206: o centro do cabeçalho mostra os pontos de ação e, ao lado, a rodada; sem "Vez de"', async () => {
+    renderParty()
+    const clock = await screen.findByRole('region', { name: 'A vez' })
+    const points = within(clock).getByText('3', {
+      selector: '.hud-clock__digits',
+    })
+    const round = within(clock).getByText('Rodada 1', { exact: true })
+    expect(points.closest('p')).toHaveTextContent('3 pontos de ação')
+    expect(
+      points.compareDocumentPosition(round) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(round).toHaveClass('hud-clock__round')
+    expect(clock).not.toHaveTextContent('Vez de')
+  })
+
+  it('REQ-206: "Membros" sai do card e vira acordeão compacto no cabeçalho, fechado de início', async () => {
+    renderParty('fixture.party-helper-presentation')
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Pular apresentação' }),
+    )
+    const header = await screen.findByRole('banner')
+    expect(screen.queryByRole('heading', { name: 'Membros' })).toBeNull()
+    const summary = within(header).getByText('Membros')
+    expect(summary.closest('details')).not.toHaveAttribute('open')
+    expect(
+      within(header).getByRole('list', { name: 'Membros', hidden: true }),
+    ).not.toBeVisible()
+    fireEvent.click(summary)
+    const list = within(header).getByRole('list', { name: 'Membros' })
+    expect(list).toBeVisible()
+    expect(list).toHaveTextContent('Lia (host)')
+    expect(list).toHaveTextContent('(IA)')
+    const current = within(list)
+      .getAllByRole('listitem')
+      .filter((item) => item.getAttribute('aria-current') === 'true')
+    expect(current).toHaveLength(1)
+    expect(current[0]).toHaveTextContent('Lia')
+  })
+
+  it('REQ-206 e REQ-215: os modificadores usam o ícone próprio, com o valor, numa coluna à esquerda', async () => {
+    renderParty()
+    const rail = await screen.findByRole('complementary', {
+      name: 'Modificadores do host',
+    })
+    expect(rail.querySelectorAll('.modifier-icon')).toHaveLength(7)
+    const attack = within(rail).getByRole('img', { name: 'Ataque: 6' })
+    expect(attack).toHaveTextContent('6')
+    expect(attack.querySelector('img.modifier-icon__glyph')).not.toBeNull()
+  })
+
+  it('REQ-206: Inventário e Pasta TCG ficam fora da faixa de status, num grupo à direita', async () => {
+    renderParty()
+    const strip = await screen.findByRole('list', { name: 'Status' })
+    const inventory = screen.getByRole('button', { name: 'Inventário' })
+    const folder = screen.getByRole('button', { name: 'Pasta TCG' })
+    expect(strip.parentElement).not.toContainElement(inventory)
+    const right = screen.getByRole('group', { name: 'Painéis do host' })
+    expect(right).toContainElement(inventory)
+    expect(right).toContainElement(folder)
+  })
 })
