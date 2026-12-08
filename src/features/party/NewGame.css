@@ -1,0 +1,328 @@
+/* Novo jogo em etapas (REQ-212 a REQ-214). Só tokens (D-21); arte da D-89. */
+
+.new-game {
+  position: relative;
+  isolation: isolate;
+  min-block-size: 100dvh;
+  max-inline-size: none;
+  margin: 0;
+  padding-block-end: var(--space-8);
+}
+
+/* Fundo mais desfocado e escuro em direção ao centro (D-89). */
+.new-game::before,
+.new-game::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+
+.new-game::before {
+  background: url('../../assets/backgrounds/new-game.jpg') center / cover
+    no-repeat;
+}
+
+.new-game::after {
+  background: radial-gradient(
+    ellipse at center,
+    rgb(14 13 20 / 0.82) 0%,
+    rgb(14 13 20 / 0.45) 55%,
+    transparent 100%
+  );
+  backdrop-filter: blur(10px);
+  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 85%);
+}
+
+.new-game__form {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: 90rem;
+  margin-inline: auto;
+}
+
+.new-game__step {
+  min-inline-size: 0;
+}
+
+.new-game__identity {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  max-inline-size: 32rem;
+  margin-inline: auto;
+}
+
+.new-game__identity p {
+  margin: 0;
+}
+
+.new-game__avatar {
+  inline-size: 7rem;
+  block-size: 7rem;
+  padding: 0;
+  overflow: hidden;
+  place-self: center;
+  border-radius: 50%;
+  font-size: var(--text-title);
+}
+
+.new-game__avatar img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.new-game__avatars {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+}
+
+.new-game__avatars label {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+}
+
+.new-game__avatars label:has(input:checked) {
+  border-color: var(--color-accent);
+}
+
+.new-game__avatars img {
+  inline-size: 5rem;
+  block-size: 5rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.new-game__visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.new-game__class {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+/* Rolagem vertical sem barra visível (REQ-213). */
+.new-game__class-details {
+  max-block-size: calc(100dvh - 14rem);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.new-game__class-details::-webkit-scrollbar {
+  display: none;
+}
+
+.new-game__class-art {
+  inline-size: 100%;
+  max-block-size: 16rem;
+  object-fit: cover;
+}
+
+.new-game__class-details h2,
+.new-game__class-details h3 {
+  margin-block: var(--space-3) var(--space-2);
+}
+
+.new-game__icons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  vertical-align: middle;
+}
+
+.new-game__flavor {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.new-game__affinities,
+.new-game__specializations {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.new-game__affinities li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.new-game__affinities li > span:first-child {
+  min-inline-size: 6rem;
+}
+
+.new-game__specializations {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.new-game__specialization h4,
+.new-game__specialization p {
+  margin: 0 0 var(--space-2);
+}
+
+.new-game__class-list label {
+  display: block;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+}
+
+.new-game__class-list label:has(input:checked) {
+  border-color: var(--color-accent);
+}
+
+.new-game__build {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) minmax(0, 2fr);
+  grid-template-areas:
+    'saved circle'
+    'saved issues'
+    'saved modifiers';
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.new-game__saved {
+  grid-area: saved;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.new-game__saved-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.new-game__circle {
+  grid-area: circle;
+  position: relative;
+  justify-self: center;
+  inline-size: min(26rem, 100%);
+  aspect-ratio: 1;
+}
+
+.new-game__counter {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+
+.new-game__counter p {
+  margin: 0;
+}
+
+.new-game__attribute {
+  --angle: calc(360deg / var(--slots) * var(--slot) - 90deg);
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  display: grid;
+  place-items: center;
+  inline-size: 4rem;
+  block-size: 4rem;
+  padding: 0;
+  border-radius: 50%;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  transform: translate(-50%, -50%) rotate(var(--angle)) translateX(11rem)
+    rotate(calc(-1 * var(--angle)));
+}
+
+.new-game__attribute-count {
+  position: absolute;
+  inset-block-end: -0.25rem;
+  inset-inline-end: -0.25rem;
+  min-inline-size: 1.5rem;
+  padding-inline: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg);
+  font-size: var(--text-sm);
+}
+
+.new-game__build > [role='alert'],
+.new-game__build > ul[aria-label='Problemas da build'] {
+  grid-area: issues;
+}
+
+.new-game__modifiers {
+  grid-area: modifiers;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: center;
+  margin: 0;
+  list-style: none;
+}
+
+.new-game__status {
+  min-block-size: 1.5em;
+  margin: 0;
+  text-align: center;
+}
+
+.new-game__footer {
+  position: sticky;
+  inset-block-end: var(--space-4);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.new-game__footer > :first-child {
+  justify-self: start;
+}
+
+.new-game__footer > :last-child {
+  justify-self: end;
+}
+
+.new-game__steps {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: rgb(27 26 38 / 0.7);
+  backdrop-filter: blur(8px);
+}
+
+.new-game__steps button[aria-current='step'] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+@media (max-width: 60rem) {
+  .new-game__class,
+  .new-game__build {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: none;
+  }
+
+  .new-game__saved,
+  .new-game__circle,
+  .new-game__modifiers {
+    grid-area: auto;
+  }
+}

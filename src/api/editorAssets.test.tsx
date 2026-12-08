@@ -149,6 +149,8 @@ describe('REQ-155: schemas de imagem em cartas e avatares (CONTRATO §3 FEAT-35)
       name: 'A',
       assetId: null,
       imageUrl: null,
+      origin: 'gallery',
+      ownerId: null,
     })
     expect(avatarOptionSchema.parse(liaAvatarFixture)).toEqual(liaAvatarFixture)
   })

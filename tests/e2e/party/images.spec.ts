@@ -45,11 +45,18 @@ test.describe('REQ-155: arte e avatar pela URL do backend (MSW)', () => {
     await expect(strength.locator('img')).toHaveCount(1)
   })
 
-  test('REQ-155: a galeria do "Novo jogo" mostra a imagem do avatar; sem imageUrl, só o nome', async ({
+  test('REQ-155: a galeria do avatar no "Novo jogo" mostra a imagem do avatar; sem imageUrl, só o nome', async ({
     page,
   }) => {
     await withImages(page, { ids: { 'test-avatar-a': testImageUrl } })
     await page.goto('/novo')
+    // Espera o app carregar os dados antes de abrir o modal (REQ-212).
+    await expect(
+      page
+        .getByRole('combobox', { name: 'Ajudantes de IA' })
+        .getByRole('option'),
+    ).toHaveCount(6)
+    await page.getByRole('button', { name: 'Escolher avatar' }).click()
     const gallery = page.getByRole('radiogroup', { name: 'Avatar' })
     const a = gallery.locator('label', { hasText: 'Avatar A' })
     await expect(a.locator('img')).toHaveAttribute('src', testImageUrl)

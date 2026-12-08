@@ -49,6 +49,8 @@ for (const viewport of [
         page.getByRole('textbox', { name: 'Nome do personagem' }),
       )
       await page.keyboard.type('Lia')
+      await tabTo(page, page.getByRole('button', { name: 'Próximo' }))
+      await page.keyboard.press('Enter')
       const rogue = page.getByRole('radio', { name: /^Ladino/ })
       await tabTo(page, rogue)
       await page.keyboard.press('Space')
@@ -58,8 +60,14 @@ for (const viewport of [
         page.getByRole('radio', { name: /^Guerreiro/ }),
       ).toBeChecked()
       await expect(
-        page.getByRole('heading', { name: 'Guerreiro' }),
+        page.getByRole('heading', { level: 2, name: /^Guerreiro/ }),
       ).toBeVisible()
+      await expectNoOverflow(page)
+      await tabTo(page, page.getByRole('button', { name: 'Próximo' }))
+      await page.keyboard.press('Enter')
+      await expect(
+        page.getByRole('button', { name: 'Criar grupo' }),
+      ).toBeEnabled()
       await expectNoOverflow(page)
       await tabTo(page, page.getByRole('button', { name: 'Criar grupo' }))
       await page.keyboard.press('Enter')

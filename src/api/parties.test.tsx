@@ -40,6 +40,7 @@ import {
   partyNotFoundFixture,
   partySessionNotActiveFixture,
   partyWithHelpersFixture,
+  avatarsFixture,
 } from '../mocks/partyFixtures'
 import { handlers } from '../mocks/handlers'
 import { useResetLabConfig, useUpdateLabConfig } from './labConfig'
@@ -285,9 +286,10 @@ describe('T-142 — FEAT-34 (CONTRATO v1.36)', () => {
   it('REQ-152: useAvatars lê GET /catalog/avatars na ordem recebida', async () => {
     const { result } = renderHook(() => useAvatars(), { wrapper })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
-    expect(result.current.data).toEqual([
-      { id: 'test-avatar-a', name: 'Avatar A', assetId: null, imageUrl: null },
-      { id: 'test-avatar-b', name: 'Avatar B', assetId: null, imageUrl: null },
+    expect(result.current.data).toEqual(avatarsFixture)
+    expect(result.current.data?.map((a) => a.id)).toEqual([
+      'test-avatar-a',
+      'test-avatar-b',
     ])
   })
 

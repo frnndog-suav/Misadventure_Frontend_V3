@@ -500,7 +500,19 @@ const specializationDefinitionSchema = z.object({
   additionalAttributes: z.array(attributeSchema).max(2),
   reinforcedAttributes: z.array(attributeSchema),
   effects: z.array(effectSchema),
+  /** FEAT-39: `null` em conteúdo antigo. */
+  description: z.string().nullable().default(null),
+  flavorText: z.string().nullable().default(null),
 })
+
+/** FEAT-39: afinidade da classe com cada atributo, em quatro níveis. */
+export const attributeAffinitySchema = z.enum([
+  'essential',
+  'high',
+  'medium',
+  'low',
+])
+export type AttributeAffinity = z.infer<typeof attributeAffinitySchema>
 
 export const classDefinitionSchema = z.object({
   specializations: z.array(specializationDefinitionSchema).default([]),
@@ -512,6 +524,14 @@ export const classDefinitionSchema = z.object({
   starterDeck: z.array(
     z.object({ cardId: z.string(), copies: z.number().int().min(1) }),
   ),
+  /** FEAT-39: textos de apresentação, afinidade e arte; conteúdo antigo: `null`/`{}`. */
+  description: z.string().nullable().default(null),
+  flavorText: z.string().nullable().default(null),
+  attributeAffinity: z
+    .partialRecord(attributeSchema, attributeAffinitySchema)
+    .default({}),
+  artAssetId: z.string().nullable().default(null),
+  imageUrl: z.string().nullable().default(null),
 })
 export type ClassDefinition = z.infer<typeof classDefinitionSchema>
 
@@ -572,6 +592,9 @@ export const avatarOptionSchema = z.object({
   name: z.string(),
   assetId: z.string().nullable().default(null),
   imageUrl: z.string().nullable().default(null),
+  /** FEAT-39: de onde vem; `ownerId` é reservado para a FEAT-25. */
+  origin: z.enum(['gallery', 'uploaded']).default('gallery'),
+  ownerId: z.string().nullable().default(null),
 })
 export type AvatarOption = z.infer<typeof avatarOptionSchema>
 

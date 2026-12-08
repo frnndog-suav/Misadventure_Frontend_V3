@@ -1,15 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '../../api/http'
-import {
-  modifierSchema,
-  useAvatars,
-  useCatalogCard,
-  useClasses,
-  type Card,
-  type ClassDefinition,
-  type PlayerClass,
-} from '../../api/catalog'
+import { useAvatars, useClasses, type PlayerClass } from '../../api/catalog'
+import { useBuildCheck, type BuildEntry } from '../../api/newGame'
 import {
   DimensionInvalidError,
   PartyInvalidError,
@@ -17,12 +10,12 @@ import {
   usePartyCreationOptions,
   type PartyInvalidDetails,
 } from '../../api/parties'
-import { Term } from '../../ui/Term'
-import { AttributeCardPreview } from '../../ui/cards/AttributeCardPreview'
-import { RemoteImage } from '../../ui/RemoteImage'
+import { NewGameBuild } from './NewGameBuild'
+import { NewGameClass } from './NewGameClass'
+import { NewGameIdentity } from './NewGameIdentity'
+import './NewGame.css'
 
-type FieldError = PartyInvalidDetails['fields'][number]
-type Reason = FieldError['reason']
+type Reason = PartyInvalidDetails['fields'][number]['reason']
 
 /** Texto de cada `reason` por campo (REQ-15). */
 const fieldText: Record<
@@ -66,14 +59,23 @@ const avatarText: Partial<Record<Reason, string>> = {
 
 const unavailableText = 'Servidor indisponível. Tente novamente.'
 
-interface Feedback {
+const steps = ['Identidade', 'Classe', 'Build'] as const
+const identityStep = 0
+const classStep = 1
+const buildStep = 2
+
+export interface Feedback {
   status: string
   name?: string
   characterName?: string
   playerClass?: string
   avatarId?: string
   aiHelperCount?: string
+  /** Mensagem do backend para a etapa Build (REQ-214). */
+  build?: string
   problems?: string[]
+  /** Etapas que têm erro a corrigir (REQ-212). */
+  errorSteps: ReadonlySet<number>
 }
 
 /** Erro → `message` do contrato ou o texto de servidor indisponível. */
@@ -83,24 +85,37 @@ function messageOf(error: Error): string {
 
 /** Erro do envio → textos da área de status e dos campos (D-01). */
 function feedbackFor(error: Error): Feedback {
-  if (!(error instanceof ApiError)) return { status: unavailableText }
-  if (error instanceof DimensionInvalidError) {
-    return { status: error.message, problems: error.problems }
+  const errorSteps = new Set<number>()
+  if (!(error instanceof ApiError)) {
+    return { status: unavailableText, errorSteps }
   }
-  if (!(error instanceof PartyInvalidError)) return { status: error.message }
+  if (error instanceof DimensionInvalidError) {
+    return { status: error.message, problems: error.problems, errorSteps }
+  }
+  if (!(error instanceof PartyInvalidError)) {
+    return { status: error.message, errorSteps }
+  }
 
-  const feedback: Feedback = { status: '' }
+  const feedback: Feedback = { status: '', errorSteps }
   for (const { field, reason } of error.fields) {
     if (field === 'name' || field === 'characterName') {
       feedback[field] = fieldText[field][reason]
+      errorSteps.add(identityStep)
     } else if (field === 'playerClass' && reason in classText) {
       feedback.playerClass = classText[reason]
+      errorSteps.add(classStep)
     } else if (field === 'avatarId' && reason in avatarText) {
       feedback.avatarId = avatarText[reason]
+      errorSteps.add(identityStep)
     } else if (field === 'aiHelperCount') {
       feedback.aiHelperCount = helperCountText[reason] ?? error.message
+      errorSteps.add(identityStep)
+    } else if (field === 'build') {
+      feedback.build = error.message
+      errorSteps.add(buildStep)
     } else if (reason === 'belowMinPlayers') {
       feedback.status = belowMinPlayersText
+      errorSteps.add(identityStep)
     } else {
       feedback.status = error.message
     }
@@ -108,72 +123,81 @@ function feedbackFor(error: Error): Feedback {
   return feedback
 }
 
-/** Nome exibido de uma carta (zonas e eventos usam `title`). */
-function cardName(card: Card): string {
-  return 'name' in card ? card.name : card.title
-}
-
-/** Item do deck pré-pronto; o nome vem de `GET /catalog/cards/:cardId`. */
-function StarterDeckItem({
-  cardId,
-  copies,
-}: {
-  cardId: string
-  copies: number
-}) {
-  const card = useCatalogCard(cardId)
-  return (
-    <li>
-      <span>
-        {copies}× {card.data === undefined ? '…' : cardName(card.data)}
-      </span>
-      <AttributeCardPreview card={card.data} />
-    </li>
-  )
-}
-
-/** Modificadores base e deck pré-pronto da classe escolhida (REQ-29). */
-function ClassDetails({ definition }: { definition: ClassDefinition }) {
-  return (
-    <>
-      <ul aria-label="Modificadores base">
-        {modifierSchema.options.map((m) => (
-          <li key={m}>
-            {definition.baseModifiers[m]} <Term id={m} />
-          </li>
-        ))}
-      </ul>
-      <ul aria-label="Deck pré-pronto">
-        {definition.starterDeck.map((entry, i) => (
-          <StarterDeckItem key={i} {...entry} />
-        ))}
-      </ul>
-    </>
-  )
-}
-
-/** Tela "Novo jogo" (REQ-15, REQ-29, REQ-102, REQ-152). */
+/**
+ * Tela "Novo jogo" em três etapas (REQ-212 a REQ-214, REQ-15, REQ-29,
+ * REQ-102, REQ-152). Tudo o que depende de regra (mínimo e trava da build,
+ * erros dos campos) vem do backend (D-90).
+ */
 export function NewGame() {
   const create = useCreateParty()
   const classes = useClasses()
   const avatars = useAvatars()
   const options = usePartyCreationOptions()
   const navigate = useNavigate()
+  const [step, setStep] = useState(0)
   const [name, setName] = useState('')
   const [characterName, setCharacterName] = useState('')
   const [playerClass, setPlayerClass] = useState<PlayerClass | null>(null)
   const [avatarId, setAvatarId] = useState<string | null>(null)
   const [selectedHelpers, setSelectedHelpers] = useState<number | null>(null)
+  const [edited, setEdited] = useState<{
+    playerClass: PlayerClass
+    entries: BuildEntry[]
+  } | null>(null)
+
+  const chosen = classes.data?.find((c) => c.playerClass === playerClass)
+  const build: BuildEntry[] =
+    edited !== null && edited.playerClass === playerClass
+      ? edited.entries
+      : (chosen?.starterDeck ?? [])
+  const check = useBuildCheck(step === buildStep ? playerClass : null, build)
+
   const minHelpers = (options.data?.minPlayers ?? 1) - 1
   const maxHelpers = (options.data?.maxPlayers ?? 1) - 1
   const aiHelperCount = selectedHelpers ?? minHelpers
   const countInRange =
     aiHelperCount >= minHelpers && aiHelperCount <= maxHelpers
+  const buildAccepted =
+    check.isSuccess &&
+    !check.isPlaceholderData &&
+    check.data.deckLockMet &&
+    check.data.issues.length === 0
   const canSubmit =
     options.isSuccess &&
     !options.isFetching &&
     countInRange &&
+    buildAccepted &&
     !create.isPending
+
+  let feedback: Feedback = { status: '', errorSteps: new Set() }
+  if (create.isPending) feedback = { ...feedback, status: 'Criando grupo…' }
+  else if (create.isError) feedback = feedbackFor(create.error)
+  else if (classes.isPending) {
+    feedback = { ...feedback, status: 'Carregando classes…' }
+  } else if (classes.isError) {
+    feedback = { ...feedback, status: messageOf(classes.error) }
+  } else if (check.isError) {
+    feedback = { ...feedback, status: messageOf(check.error) }
+  }
+
+  /** Editar qualquer campo encerra o erro do envio anterior (REQ-212). */
+  function touch(): void {
+    if (create.isError) create.reset()
+  }
+
+  function canLeave(index: number): boolean {
+    if (feedback.errorSteps.has(index)) return false
+    return index !== classStep || playerClass !== null
+  }
+
+  function canGoTo(target: number): boolean {
+    for (let i = step; i < target; i += 1) if (!canLeave(i)) return false
+    return true
+  }
+
+  function goTo(target: number): void {
+    if (target <= step || canGoTo(target)) setStep(target)
+  }
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault()
@@ -186,11 +210,14 @@ export function NewGame() {
         ...(playerClass === null ? {} : { playerClass }),
         aiHelperCount,
         ...(avatarId === null ? {} : { avatarId }),
+        build: build.filter((entry) => entry.copies > 0),
       },
       {
         onSuccess: (party) =>
           navigate(`/grupo/${encodeURIComponent(party.id)}`),
         onError: (error) => {
+          const failed = feedbackFor(error).errorSteps
+          if (failed.size > 0) setStep(Math.min(...failed))
           if (
             error instanceof PartyInvalidError &&
             error.fields.some(
@@ -206,184 +233,120 @@ export function NewGame() {
     )
   }
 
-  let feedback: Feedback = { status: '' }
-  if (create.isPending) feedback = { status: 'Criando grupo…' }
-  else if (create.isError) feedback = feedbackFor(create.error)
-  else if (classes.isPending) feedback = { status: 'Carregando classes…' }
-  else if (classes.isError) feedback = { status: messageOf(classes.error) }
-
-  const countError = feedback.aiHelperCount
-  const helperChoices = options.data
-    ? Array.from(
-        { length: maxHelpers - minHelpers + 1 },
-        (_, i) => minHelpers + i,
-      )
-    : []
-  const chosen = classes.data?.find((c) => c.playerClass === playerClass)
+  const isLast = step === steps.length - 1
 
   return (
-    <main className="campaign campaign--entry">
+    <main className="campaign campaign--entry new-game">
       <h1>Novo jogo</h1>
-      <form className="campaign-creation" onSubmit={submit} noValidate>
-        <div className="campaign-panel campaign-fields">
-          <label htmlFor="party-name">Nome do grupo</label>
-          <input
-            id="party-name"
-            type="text"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            aria-describedby={feedback.name ? 'party-name-error' : undefined}
-          />
-          {feedback.name && <p id="party-name-error">{feedback.name}</p>}
-
-          <label htmlFor="character-name">Nome do personagem</label>
-          <input
-            id="character-name"
-            type="text"
-            value={characterName}
-            onChange={(event) => setCharacterName(event.target.value)}
-            aria-describedby={
-              feedback.characterName ? 'character-name-error' : undefined
-            }
-          />
-          {feedback.characterName && (
-            <p id="character-name-error">{feedback.characterName}</p>
+      <form className="new-game__form" onSubmit={submit} noValidate>
+        <div className="new-game__step">
+          {step === identityStep && (
+            <NewGameIdentity
+              name={name}
+              onName={(value) => {
+                touch()
+                setName(value)
+              }}
+              characterName={characterName}
+              onCharacterName={(value) => {
+                touch()
+                setCharacterName(value)
+              }}
+              avatars={avatars.data ?? []}
+              avatarId={avatarId}
+              onAvatar={(id) => {
+                touch()
+                setAvatarId(id)
+              }}
+              options={options}
+              aiHelperCount={aiHelperCount}
+              minHelpers={minHelpers}
+              maxHelpers={maxHelpers}
+              countInRange={countInRange}
+              onHelpers={(count) => {
+                touch()
+                setSelectedHelpers(count)
+              }}
+              busy={create.isPending}
+              feedback={feedback}
+              messageOf={messageOf}
+            />
           )}
-
-          <div
-            role="radiogroup"
-            className="campaign-class-options"
-            aria-labelledby="player-class-label"
-            aria-describedby={
-              feedback.playerClass ? 'player-class-error' : undefined
-            }
-          >
-            <p id="player-class-label">Classe</p>
-            {classes.data?.length === 0 && <p>Nenhuma classe publicada.</p>}
-            {classes.data?.map((c) => (
-              <label key={c.playerClass}>
-                <input
-                  type="radio"
-                  name="player-class"
-                  value={c.playerClass}
-                  checked={playerClass === c.playerClass}
-                  onChange={() => setPlayerClass(c.playerClass)}
-                />
-                {c.name} (
-                {c.essentialAttributes.map((a, i) => (
-                  <span key={a}>
-                    {i > 0 && ', '}
-                    <Term id={a} />
-                  </span>
-                ))}
-                )
-              </label>
-            ))}
-          </div>
-          {feedback.playerClass && (
-            <p id="player-class-error">{feedback.playerClass}</p>
+          {step === classStep && (
+            <NewGameClass
+              classes={classes.data}
+              playerClass={playerClass}
+              onClass={(value) => {
+                touch()
+                setPlayerClass(value)
+              }}
+              error={feedback.playerClass}
+            />
           )}
-
-          {avatars.data !== undefined && avatars.data.length > 0 && (
-            <div
-              role="radiogroup"
-              className="campaign-avatar-options"
-              aria-labelledby="avatar-label"
-              aria-describedby={feedback.avatarId ? 'avatar-error' : undefined}
-            >
-              <p id="avatar-label">Avatar</p>
-              {avatars.data.map((a) => (
-                <label key={a.id}>
-                  <input
-                    type="radio"
-                    name="avatar"
-                    value={a.id}
-                    checked={avatarId === a.id}
-                    onChange={() => setAvatarId(a.id)}
-                  />
-                  {/* Sem imagem (ou sem carregar), só o nome (REQ-155). */}
-                  <RemoteImage src={a.imageUrl} fallback={null} />
-                  {a.name}
-                </label>
-              ))}
-            </div>
-          )}
-          {feedback.avatarId && <p id="avatar-error">{feedback.avatarId}</p>}
-
-          <label htmlFor="ai-helper-count">Ajudantes de IA</label>
-          <select
-            id="ai-helper-count"
-            value={options.data ? aiHelperCount : ''}
-            disabled={!options.data || options.isFetching || create.isPending}
-            aria-invalid={countError ? true : undefined}
-            aria-describedby={
-              countError
-                ? 'ai-helper-count-error'
-                : options.data
-                  ? 'ai-helper-count-hint'
-                  : undefined
-            }
-            onChange={(event) => setSelectedHelpers(Number(event.target.value))}
-          >
-            {!options.data && <option value="">—</option>}
-            {!countInRange && (
-              <option value={aiHelperCount} disabled>
-                {aiHelperCount}
-              </option>
-            )}
-            {helperChoices.map((count) => (
-              <option key={count} value={count}>
-                {count}
-              </option>
-            ))}
-          </select>
-          {options.data && (
-            <p id="ai-helper-count-hint">
-              De {minHelpers} a {maxHelpers} ajudantes de IA.
-            </p>
-          )}
-          {countError && (
-            <p id="ai-helper-count-error" role="alert">
-              {countError}
-            </p>
-          )}
-          {options.isPending && <p>Carregando limites de criação…</p>}
-          {options.isError && (
-            <>
-              <p role="alert">{messageOf(options.error)}</p>
-              <button type="button" onClick={() => void options.refetch()}>
-                Recarregar limites
-              </button>
-            </>
+          {step === buildStep && chosen !== undefined && (
+            <NewGameBuild
+              definition={chosen}
+              build={build}
+              onBuild={(entries) => {
+                touch()
+                setEdited({ playerClass: chosen.playerClass, entries })
+              }}
+              check={check}
+              error={feedback.build}
+            />
           )}
         </div>
-        <section
-          className="campaign-panel campaign-class"
-          aria-label="Resumo da classe"
-        >
-          <h2>{chosen?.name ?? 'Classe do personagem'}</h2>
-          {chosen ? (
-            <ClassDetails definition={chosen} />
+        <p role="status" className="new-game__status">
+          {feedback.status}
+        </p>
+        {feedback.problems !== undefined && (
+          <ul aria-label="Problemas">
+            {feedback.problems.map((problem, i) => (
+              <li key={i}>{problem}</li>
+            ))}
+          </ul>
+        )}
+        <div className="new-game__footer">
+          {step === 0 ? (
+            <Link to="/">Voltar ao início</Link>
           ) : (
-            <p>Escolha uma classe para consultar os atributos e o deck.</p>
+            <button type="button" onClick={() => goTo(step - 1)}>
+              Voltar
+            </button>
           )}
-          <button
-            className="campaign-primary"
-            type="submit"
-            disabled={!canSubmit}
-          >
-            Criar grupo
-          </button>
-          <p role="status">{feedback.status}</p>
-          {feedback.problems !== undefined && (
-            <ul aria-label="Problemas">
-              {feedback.problems.map((problem, i) => (
-                <li key={i}>{problem}</li>
-              ))}
-            </ul>
+          <nav aria-label="Etapas" className="new-game__steps">
+            {steps.map((label, index) => (
+              <button
+                key={label}
+                type="button"
+                aria-current={index === step ? 'step' : undefined}
+                onClick={() => goTo(index)}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+          {isLast ? (
+            <button
+              key="create"
+              className="campaign-primary"
+              type="submit"
+              disabled={!canSubmit}
+            >
+              Criar grupo
+            </button>
+          ) : (
+            <button
+              key="next"
+              className="campaign-primary"
+              type="button"
+              disabled={!canLeave(step)}
+              onClick={() => goTo(step + 1)}
+            >
+              Próximo
+            </button>
           )}
-          <Link to="/">Voltar</Link>
-        </section>
+        </div>
       </form>
     </main>
   )

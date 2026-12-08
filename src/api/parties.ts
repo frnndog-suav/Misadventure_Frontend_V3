@@ -82,6 +82,8 @@ export interface CreatePartyRequest {
   aiHelperCount?: number
   /** FEAT-34: ausente = sem avatar (REQ-152). */
   avatarId?: string
+  /** FEAT-39: ausente = `starterDeck` da classe. Só básicas padrão. */
+  build?: { cardId: string; copies: number }[]
 }
 
 const nonNegativeInt = z.number().int().min(0)
@@ -535,6 +537,7 @@ export const partyInvalidDetailsSchema = z.object({
           'characterName',
           'playerClass',
           'avatarId',
+          'build',
           'members',
           'aiHelperCount',
         ])
@@ -551,6 +554,15 @@ export const partyInvalidDetailsSchema = z.object({
         'aboveMaxPlayers',
         'notInteger',
         'outOfRange',
+        'deckTooSmall',
+        'deckLockNotMet',
+        'notStandardBasic',
+        'unknownCard',
+        'notArray',
+        'invalidItem',
+        'notNonNegativeInteger',
+        'duplicateCard',
+        'unknownKey',
       ]),
     }),
   ),

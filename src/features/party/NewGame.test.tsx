@@ -30,19 +30,31 @@ import {
 
 const server = setupServer(...handlers)
 
-beforeAll(() => {
+beforeAll(async () => {
+  // O jsdom troca `FormData`/`File` por versões que o `fetch` do Node não
+  // serializa; o Node entrega as dele pelo `Response` (como em editorAssets).
+  const received = await new Response(new URLSearchParams()).formData()
+  vi.stubGlobal('FormData', received.constructor)
+  // Sem `@types/node` no projeto: o módulo entra por nome em variável.
+  const bufferModule = 'node:buffer'
+  const { File: NodeFile } = (await import(
+    /* @vite-ignore */ bufferModule
+  )) as { File: typeof File }
+  vi.stubGlobal('File', NodeFile)
   vi.stubEnv('VITE_API_URL', 'http://localhost:3000')
   server.listen({ onUnhandledFrame: 'error' })
 })
 afterEach(() => server.resetHandlers())
 afterAll(() => {
   server.close()
+  vi.unstubAllGlobals()
   vi.unstubAllEnvs()
 })
 
 let queryClient: QueryClient
 
 beforeEach(() => {
+  localStorage.clear()
   queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
@@ -71,12 +83,15 @@ const nameField = () => screen.getByRole('textbox', { name: 'Nome do grupo' })
 const characterField = () =>
   screen.getByRole('textbox', { name: 'Nome do personagem' })
 const createButton = () => screen.getByRole('button', { name: 'Criar grupo' })
+const nextButton = () => screen.getByRole('button', { name: 'Próximo' })
+const backButton = () => screen.getByRole('button', { name: 'Voltar' })
 const status = () => screen.getByRole('status')
-
-async function submitParty() {
-  await waitFor(() => expect(createButton()).toBeEnabled())
-  fireEvent.click(createButton())
-}
+const classGroup = () => screen.getByRole('radiogroup', { name: 'Classe' })
+const stepButton = (name: string) =>
+  within(screen.getByRole('navigation', { name: 'Etapas' })).getByRole(
+    'button',
+    { name },
+  )
 
 function fill(name: string, characterName: string): void {
   fireEvent.change(nameField(), { target: { value: name } })
@@ -96,88 +111,275 @@ function invalid(fields: { field: string | null; reason: string }[]) {
   )
 }
 
-const classGroup = () => screen.getByRole('radiogroup', { name: 'Classe' })
+async function pickClass(name: RegExp | string) {
+  const radio = await within(classGroup()).findByRole('radio', { name })
+  fireEvent.click(radio)
+  return radio
+}
 
-it('REQ-102: atualiza os limites após recusa e preserva os dados para corrigir a quantidade', async () => {
-  let maxPlayers = 4
-  const bodies: unknown[] = []
-  server.use(
-    http.get('*/parties/creation-options', () =>
-      HttpResponse.json({ minPlayers: 2, maxPlayers }),
-    ),
-    http.post('*/parties', async ({ request }) => {
-      bodies.push(await request.json())
-      if (bodies.length === 1) {
-        maxPlayers = 3
-        return invalid([{ field: 'aiHelperCount', reason: 'aboveMaxPlayers' }])
-      }
-      return HttpResponse.json(partyCreatedFixture, { status: 201 })
-    }),
-  )
+/** Identidade preenchida → etapa Classe. */
+async function goToClass(name = 'Os Teimosos', character = 'Lia') {
   renderNewGame()
-  fill('Os Teimosos', 'Lia')
-  const rogue = await screen.findByRole('radio', { name: /^Ladino/ })
-  fireEvent.click(rogue)
-  const helpers = await screen.findByRole('combobox', {
-    name: 'Ajudantes de IA',
+  fill(name, character)
+  fireEvent.click(nextButton())
+  await screen.findByRole('radiogroup', { name: 'Classe' })
+}
+
+/** Até a etapa Build com a classe escolhida. */
+async function goToBuild(
+  cls: RegExp | string = /^Guerreiro/,
+  name = 'Os Teimosos',
+  character = 'Lia',
+) {
+  await goToClass(name, character)
+  await pickClass(cls)
+  fireEvent.click(nextButton())
+  await screen.findByText(/Cartas no deck:/)
+}
+
+async function submitParty() {
+  await waitFor(() => expect(createButton()).toBeEnabled())
+  fireEvent.click(createButton())
+}
+
+/** Do começo ao envio, com a classe escolhida. */
+async function createFlow(
+  name: string,
+  character: string,
+  cls: RegExp | string = /^Guerreiro/,
+) {
+  await goToBuild(cls, name, character)
+  await submitParty()
+}
+
+describe('REQ-212: novo jogo em etapas', () => {
+  it('REQ-212: três etapas (Identidade, Classe, Build) num indicador; começa em Identidade', () => {
+    renderNewGame()
+    const steps = within(screen.getByRole('navigation', { name: 'Etapas' }))
+    expect(steps.getAllByRole('button').map((b) => b.textContent)).toEqual([
+      'Identidade',
+      'Classe',
+      'Build',
+    ])
+    expect(stepButton('Identidade')).toHaveAttribute('aria-current', 'step')
+    expect(nameField()).toBeInTheDocument()
+    expect(screen.queryByRole('radiogroup', { name: 'Classe' })).toBeNull()
   })
-  expect(
-    within(helpers)
-      .getAllByRole('option')
-      .map((option) => option.textContent),
-  ).toEqual(['1', '2', '3'])
-  expect(helpers).toHaveValue('1')
-  fireEvent.change(helpers, { target: { value: '3' } })
-  await submitParty()
-  await waitFor(() =>
-    expect(within(helpers).getByRole('option', { name: '3' })).toBeDisabled(),
-  )
-  expect(helpers).toHaveAccessibleDescription(
-    'A quantidade ultrapassa o máximo atual de participantes.',
-  )
-  expect(helpers).toHaveValue('3')
-  expect(nameField()).toHaveValue('Os Teimosos')
-  expect(characterField()).toHaveValue('Lia')
-  expect(rogue).toBeChecked()
-  expect(createButton()).toBeDisabled()
-  fireEvent.change(helpers, { target: { value: '2' } })
-  await submitParty()
-  await waitFor(() =>
-    expect(screen.getByTestId('location')).toHaveTextContent('/grupo/'),
-  )
-  expect(bodies).toEqual([
-    {
-      name: 'Os Teimosos',
-      characterName: 'Lia',
-      playerClass: 'rogue',
-      aiHelperCount: 3,
-    },
-    {
-      name: 'Os Teimosos',
-      characterName: 'Lia',
-      playerClass: 'rogue',
-      aiHelperCount: 2,
-    },
-  ])
+
+  it('REQ-212: Identidade pede o nome do grupo, o do personagem e o avatar; "Voltar ao início" leva a /', () => {
+    renderNewGame()
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Novo jogo' }),
+    ).toBeInTheDocument()
+    expect(nameField()).toBeInTheDocument()
+    expect(characterField()).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Escolher avatar' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Voltar ao início' }),
+    ).toHaveAttribute('href', '/')
+  })
+
+  it('REQ-212: Próximo e Voltar andam entre as etapas; clicar na etapa vai até ela', async () => {
+    await goToClass()
+    expect(stepButton('Classe')).toHaveAttribute('aria-current', 'step')
+    fireEvent.click(backButton())
+    expect(nameField()).toHaveValue('Os Teimosos')
+    expect(stepButton('Identidade')).toHaveAttribute('aria-current', 'step')
+    fireEvent.click(stepButton('Classe'))
+    expect(classGroup()).toBeInTheDocument()
+  })
+
+  it('REQ-212: sem classe escolhida não se avança para a Build, nem pelo indicador', async () => {
+    await goToClass()
+    expect(nextButton()).toBeDisabled()
+    fireEvent.click(stepButton('Build'))
+    expect(classGroup()).toBeInTheDocument()
+    expect(screen.queryByText(/Cartas no deck:/)).toBeNull()
+    await pickClass(/^Guerreiro/)
+    expect(nextButton()).toBeEnabled()
+    fireEvent.click(stepButton('Build'))
+    expect(await screen.findByText(/Cartas no deck:/)).toBeInTheDocument()
+  })
+
+  it('REQ-212: Próximo só avança a etapa: não envia o formulário, nem com a conferência da build já em cache', async () => {
+    let posts = 0
+    server.use(
+      http.post('*/parties', () => {
+        posts += 1
+        return HttpResponse.json(partyCreatedFixture, { status: 201 })
+      }),
+    )
+    await goToBuild()
+    await waitFor(() => expect(createButton()).toBeEnabled())
+    fireEvent.click(backButton())
+    await screen.findByRole('radiogroup', { name: 'Classe' })
+    fireEvent.click(nextButton())
+    await screen.findByText(/Cartas no deck:/)
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(posts).toBe(0)
+    expect(screen.getByTestId('location')).toHaveTextContent('/novo')
+  })
+
+  it('REQ-212: com erro na etapa atual não se avança; editar o campo libera', async () => {
+    server.use(
+      http.post('*/parties', () =>
+        HttpResponse.json(partyInvalidFieldsFixture, { status: 400 }),
+      ),
+    )
+    await createFlow('   ', 'Um nome com mais de vinte e quatro letras')
+    await waitFor(() =>
+      expect(nameField()).toHaveAccessibleDescription(
+        'Informe o nome do grupo.',
+      ),
+    )
+    expect(nextButton()).toBeDisabled()
+    fireEvent.click(stepButton('Build'))
+    expect(nameField()).toBeInTheDocument()
+    fireEvent.change(nameField(), { target: { value: 'Os Teimosos' } })
+    expect(nameField()).not.toHaveAccessibleDescription()
+    expect(nextButton()).toBeEnabled()
+  })
+
+  it('REQ-212: o avatar é o círculo que abre a galeria (avatares do autor e os enviados) num modal', async () => {
+    renderNewGame()
+    fireEvent.click(screen.getByRole('button', { name: 'Escolher avatar' }))
+    const dialog = await screen.findByRole('dialog')
+    const group = await within(dialog).findByRole('radiogroup', {
+      name: 'Avatar',
+    })
+    expect(
+      within(group)
+        .getAllByRole('radio')
+        .map((r) => r.closest('label')?.textContent),
+    ).toEqual(['Avatar A', 'Avatar B'])
+    expect(
+      within(dialog).getByRole('button', { name: 'Enviar imagem' }),
+    ).toBeInTheDocument()
+  })
+
+  it('REQ-212: escolher na galeria fecha o modal e o avatar vai no pedido; sem escolha, não vai avatarId', async () => {
+    const bodies: unknown[] = []
+    server.use(
+      http.post('*/parties', async ({ request }) => {
+        bodies.push(await request.json())
+        return invalid([{ field: 'name', reason: 'blank' }])
+      }),
+    )
+    await createFlow('Os Teimosos', 'Lia')
+    await waitFor(() => expect(bodies).toHaveLength(1))
+    expect(bodies[0]).not.toHaveProperty('avatarId')
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Escolher avatar' }),
+    )
+    fireEvent.click(await screen.findByRole('radio', { name: 'Avatar B' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    fireEvent.click(nextButton())
+    await screen.findByRole('radiogroup', { name: 'Classe' })
+    fireEvent.click(nextButton())
+    await submitParty()
+    await waitFor(() => expect(bodies).toHaveLength(2))
+    expect(bodies[1]).toMatchObject({ avatarId: 'test-avatar-b' })
+  })
+
+  it('REQ-212: "Enviar imagem" manda o arquivo, escolhe o avatar enviado e fecha o modal', async () => {
+    const bodies: unknown[] = []
+    server.use(
+      http.post('*/parties', async ({ request }) => {
+        bodies.push(await request.json())
+        return HttpResponse.json(partyCreatedFixture, { status: 201 })
+      }),
+    )
+    renderNewGame()
+    fireEvent.click(screen.getByRole('button', { name: 'Escolher avatar' }))
+    const input = await screen.findByLabelText('Arquivo do avatar')
+    fireEvent.change(input, {
+      target: {
+        files: [new File(['x'], 'rosto.png', { type: 'image/png' })],
+      },
+    })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    fill('Os Teimosos', 'Lia')
+    fireEvent.click(nextButton())
+    await pickClass(/^Guerreiro/)
+    fireEvent.click(nextButton())
+    await submitParty()
+    await waitFor(() => expect(bodies).toHaveLength(1))
+    expect(bodies[0]).toMatchObject({ avatarId: 'uploaded-avatar-1' })
+  })
+
+  it('REQ-212: recusa do envio mostra a message do backend no modal', async () => {
+    server.use(
+      http.post('*/player/avatars', () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'ASSET_TOO_LARGE',
+              message: 'A imagem passa de 2 MB.',
+            },
+          },
+          { status: 413 },
+        ),
+      ),
+    )
+    renderNewGame()
+    fireEvent.click(screen.getByRole('button', { name: 'Escolher avatar' }))
+    fireEvent.change(await screen.findByLabelText('Arquivo do avatar'), {
+      target: {
+        files: [new File(['x'], 'grande.png', { type: 'image/png' })],
+      },
+    })
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'A imagem passa de 2 MB.',
+    )
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('REQ-152: unknownAvatar mostra "Este avatar não está mais disponível." na etapa Identidade', async () => {
+    server.use(
+      http.post('*/parties', () =>
+        invalid([{ field: 'avatarId', reason: 'unknownAvatar' }]),
+      ),
+    )
+    renderNewGame()
+    fireEvent.click(screen.getByRole('button', { name: 'Escolher avatar' }))
+    fireEvent.click(await screen.findByRole('radio', { name: 'Avatar A' }))
+    fill('Os Teimosos', 'Lia')
+    fireEvent.click(nextButton())
+    await pickClass(/^Guerreiro/)
+    fireEvent.click(nextButton())
+    await submitParty()
+    expect(
+      await screen.findByText('Este avatar não está mais disponível.'),
+    ).toBeVisible()
+    expect(stepButton('Identidade')).toHaveAttribute('aria-current', 'step')
+  })
+
+  it('REQ-152: galeria vazia → o modal só tem "Enviar imagem"', async () => {
+    server.use(http.get('*/catalog/avatars', () => HttpResponse.json([])))
+    renderNewGame()
+    fireEvent.click(screen.getByRole('button', { name: 'Escolher avatar' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).queryByRole('radiogroup')).toBeNull()
+    expect(
+      within(dialog).getByRole('button', { name: 'Enviar imagem' }),
+    ).toBeInTheDocument()
+  })
 })
 
-describe('REQ-29: escolha da classe', () => {
-  it('REQ-29: grupo "Classe" depois de "Nome do personagem", uma opção por classe na ordem recebida, nenhuma escolhida', async () => {
-    renderNewGame()
-    const rogue = await screen.findByRole('radio', {
-      name: 'Ladino (Destreza)',
+describe('REQ-213: classe', () => {
+  it('REQ-29: uma opção por classe na ordem recebida, nenhuma escolhida', async () => {
+    await goToClass()
+    const rogue = await within(classGroup()).findByRole('radio', {
+      name: /^Ladino/,
     })
-    const warrior = screen.getByRole('radio', {
-      name: 'Guerreiro (Força, Resistência)',
+    const warrior = within(classGroup()).getByRole('radio', {
+      name: /^Guerreiro/,
     })
-    const radios = within(classGroup()).getAllByRole('radio')
-    expect(radios).toEqual([rogue, warrior])
+    expect(within(classGroup()).getAllByRole('radio')).toEqual([rogue, warrior])
     expect(rogue).not.toBeChecked()
     expect(warrior).not.toBeChecked()
-    expect(
-      characterField().compareDocumentPosition(classGroup()) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
   })
 
   it('REQ-29: durante a consulta mostra "Carregando classes…"', () => {
@@ -187,138 +389,10 @@ describe('REQ-29: escolha da classe', () => {
 
   it('REQ-29: lista vazia mostra "Nenhuma classe publicada."', async () => {
     server.use(http.get('*/catalog/classes', () => HttpResponse.json([])))
-    renderNewGame()
+    await goToClass()
     expect(
       await screen.findByText('Nenhuma classe publicada.'),
     ).toBeInTheDocument()
-    expect(within(classGroup()).queryAllByRole('radio')).toHaveLength(0)
-  })
-
-  it('REQ-29: classe escolhida mostra "Modificadores base" e "Deck pré-pronto"', async () => {
-    renderNewGame()
-    fireEvent.click(
-      await screen.findByRole('radio', {
-        name: 'Guerreiro (Força, Resistência)',
-      }),
-    )
-    const modifiers = screen.getByRole('list', { name: 'Modificadores base' })
-    expect(
-      classGroup().compareDocumentPosition(modifiers) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
-    expect(classGroup()).not.toContainElement(modifiers)
-    expect(
-      within(modifiers)
-        .getAllByRole('listitem')
-        .map((li) => li.textContent),
-    ).toEqual([
-      '6 Ataque',
-      '5 Defesa',
-      '45 Precisão',
-      '15 Esquiva',
-      '8 Celeridade',
-      '0 Perfuração',
-      '0 Reflexão',
-    ])
-    const deck = screen.getByRole('list', { name: 'Deck pré-pronto' })
-    await waitFor(() =>
-      expect(
-        within(deck)
-          .getAllByRole('listitem')
-          .map((li) => li.firstElementChild?.textContent),
-      ).toEqual(['30× Resistência', '30× Força']),
-    )
-  })
-
-  it('REQ-29: sem classe escolhida não mostra as listas', async () => {
-    renderNewGame()
-    await screen.findByRole('radio', { name: 'Ladino (Destreza)' })
-    expect(
-      screen.queryByRole('list', { name: 'Modificadores base' }),
-    ).not.toBeInTheDocument()
-    expect(
-      screen.queryByRole('list', { name: 'Deck pré-pronto' }),
-    ).not.toBeInTheDocument()
-  })
-
-  it('REQ-29: "Criar grupo" leva playerClass da classe escolhida', async () => {
-    let body: unknown
-    server.use(
-      http.post('*/parties', async ({ request }) => {
-        body = await request.json()
-        return HttpResponse.json(partyCreatedFixture, { status: 201 })
-      }),
-    )
-    renderNewGame()
-    fill('Os Teimosos', 'Lia')
-    fireEvent.click(
-      await screen.findByRole('radio', { name: 'Ladino (Destreza)' }),
-    )
-    await submitParty()
-    await waitFor(() =>
-      expect(body).toEqual({
-        name: 'Os Teimosos',
-        characterName: 'Lia',
-        playerClass: 'rogue',
-        aiHelperCount: 0,
-      }),
-    )
-  })
-
-  it('REQ-29: sem escolha, o handler padrão responde required e o grupo mostra "Escolha uma classe."', async () => {
-    renderNewGame()
-    fill('Os Teimosos', 'Lia')
-    await screen.findByRole('radio', { name: 'Ladino (Destreza)' })
-    await submitParty()
-    await waitFor(() =>
-      expect(classGroup()).toHaveAccessibleDescription('Escolha uma classe.'),
-    )
-  })
-
-  it('REQ-29: unknownClass mostra "Esta classe não está mais disponível."', async () => {
-    server.use(
-      http.post('*/parties', () =>
-        invalid([{ field: 'playerClass', reason: 'unknownClass' }]),
-      ),
-    )
-    renderNewGame()
-    fill('a', 'b')
-    fireEvent.click(
-      await screen.findByRole('radio', { name: 'Ladino (Destreza)' }),
-    )
-    await submitParty()
-    await waitFor(() =>
-      expect(classGroup()).toHaveAccessibleDescription(
-        'Esta classe não está mais disponível.',
-      ),
-    )
-  })
-
-  it('REQ-29: DIMENSION_INVALID mostra a message e a lista "Problemas"; o que foi digitado e escolhido continua', async () => {
-    server.use(
-      http.post('*/parties', () =>
-        HttpResponse.json(dimensionInvalidFixture, { status: 409 }),
-      ),
-    )
-    renderNewGame()
-    fill('Os Teimosos', 'Lia')
-    const rogue = await screen.findByRole('radio', {
-      name: 'Ladino (Destreza)',
-    })
-    fireEvent.click(rogue)
-    await submitParty()
-    await waitFor(() =>
-      expect(status()).toHaveTextContent(dimensionInvalidFixture.error.message),
-    )
-    const problems = screen.getByRole('list', { name: 'Problemas' })
-    expect(
-      within(problems)
-        .getAllByRole('listitem')
-        .map((li) => li.textContent),
-    ).toEqual(dimensionInvalidFixture.error.details.problems)
-    expect(nameField()).toHaveValue('Os Teimosos')
-    expect(characterField()).toHaveValue('Lia')
-    expect(rogue).toBeChecked()
   })
 
   it('REQ-29: erro na consulta das classes mostra a message', async () => {
@@ -342,23 +416,417 @@ describe('REQ-29: escolha da classe', () => {
       ),
     )
   })
+
+  it('REQ-213: a classe escolhida mostra nome, ícones de afinidade alta, descrição, flavor text e afinidades', async () => {
+    await goToClass()
+    await pickClass(/^Guerreiro/)
+    const details = screen.getByRole('region', { name: 'Detalhes da classe' })
+    const heading = within(details).getByRole('heading', { level: 2 })
+    expect(heading).toHaveTextContent('Guerreiro')
+    expect(
+      within(heading)
+        .getAllByRole('img')
+        .map((i) => i.getAttribute('aria-label')),
+    ).toEqual(['Força', 'Resistência', 'Destreza'])
+    expect(
+      within(details).getByText(
+        'Linha de frente: aguenta o dano, abre caminho e protege o grupo.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(details).getByText('Onde o escudo pisa, a linha não recua.'),
+    ).toBeInTheDocument()
+    const affinity = within(details).getByRole('list', { name: 'Afinidades' })
+    expect(
+      within(affinity)
+        .getAllByRole('listitem')
+        .map((li) => [
+          li.firstElementChild?.textContent,
+          ...within(li)
+            .getAllByRole('img')
+            .map((i) => i.getAttribute('aria-label')),
+        ]),
+    ).toEqual([
+      ['Essencial', 'Força', 'Resistência'],
+      ['Alta', 'Destreza'],
+      ['Média', 'Sabedoria', 'Espírito'],
+      ['Baixa', 'Inteligência', 'Carisma', 'Sanidade', 'Sorte'],
+    ])
+  })
+
+  it('REQ-213: as especializações aparecem em cartões com nome, mecânica, flavor text e ícones dos atributos', async () => {
+    await goToClass()
+    await pickClass(/^Guerreiro/)
+    const list = screen.getByRole('list', { name: 'Especializações' })
+    const cards = within(list).getAllByRole('listitem')
+    expect(cards).toHaveLength(4)
+    expect(within(cards[0]).getByText('Cavaleiro')).toBeInTheDocument()
+    expect(
+      within(cards[0]).getByText('Defende com a armadura e a sabedoria.'),
+    ).toBeInTheDocument()
+    expect(
+      within(cards[0]).getByText('Juramento antes da espada.'),
+    ).toBeInTheDocument()
+    expect(
+      within(cards[0])
+        .getAllByRole('img')
+        .map((i) => i.getAttribute('aria-label')),
+    ).toEqual(['Sabedoria', 'Resistência'])
+  })
+
+  it('REQ-213: sem classe escolhida pede uma e não mostra detalhes', async () => {
+    await goToClass()
+    expect(
+      screen.getByText('Escolha uma classe para ver os detalhes.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Afinidades' })).toBeNull()
+  })
+
+  it('REQ-213: conteúdo antigo (sem textos nem afinidade) mostra só o nome', async () => {
+    server.use(
+      http.get('*/catalog/classes', () =>
+        HttpResponse.json([
+          {
+            playerClass: 'rogue',
+            collectionId: 'fixture',
+            name: 'Ladino',
+            essentialAttributes: ['dexterity'],
+            baseModifiers: {
+              attack: 5,
+              defense: 2,
+              accuracy: 46,
+              evasion: 22,
+              celerity: 12,
+              piercing: 0,
+              reflection: 0,
+            },
+            starterDeck: [{ cardId: 'fixture.dexterity-basic', copies: 60 }],
+          },
+        ]),
+      ),
+    )
+    await goToClass()
+    await pickClass(/^Ladino/)
+    const details = screen.getByRole('region', { name: 'Detalhes da classe' })
+    expect(
+      within(details).getByRole('heading', { level: 2 }),
+    ).toHaveTextContent('Ladino')
+    expect(
+      within(details).queryByRole('list', { name: 'Afinidades' }),
+    ).toBeNull()
+  })
+
+  it('REQ-29: unknownClass mostra "Esta classe não está mais disponível." na etapa Classe', async () => {
+    server.use(
+      http.post('*/parties', () =>
+        invalid([{ field: 'playerClass', reason: 'unknownClass' }]),
+      ),
+    )
+    await createFlow('a', 'b', /^Ladino/)
+    await waitFor(() =>
+      expect(classGroup()).toHaveAccessibleDescription(
+        'Esta classe não está mais disponível.',
+      ),
+    )
+    expect(stepButton('Classe')).toHaveAttribute('aria-current', 'step')
+    expect(nextButton()).toBeDisabled()
+  })
+
+  it('REQ-29: DIMENSION_INVALID mostra a message e a lista "Problemas"; o que foi digitado e escolhido continua', async () => {
+    server.use(
+      http.post('*/parties', () =>
+        HttpResponse.json(dimensionInvalidFixture, { status: 409 }),
+      ),
+    )
+    await createFlow('Os Teimosos', 'Lia', /^Ladino/)
+    await waitFor(() =>
+      expect(status()).toHaveTextContent(dimensionInvalidFixture.error.message),
+    )
+    const problems = screen.getByRole('list', { name: 'Problemas' })
+    expect(
+      within(problems)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(dimensionInvalidFixture.error.details.problems)
+    fireEvent.click(stepButton('Classe'))
+    expect(screen.getByRole('radio', { name: /^Ladino/ })).toBeChecked()
+    fireEvent.click(stepButton('Identidade'))
+    expect(nameField()).toHaveValue('Os Teimosos')
+    expect(characterField()).toHaveValue('Lia')
+  })
 })
 
-describe('REQ-15: novo jogo', () => {
-  it('REQ-15: /novo mostra título, campos, botão e "Voltar" para /', () => {
-    renderNewGame()
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Novo jogo' }),
-    ).toBeInTheDocument()
-    expect(nameField()).toBeInTheDocument()
-    expect(characterField()).toBeInTheDocument()
-    expect(createButton()).toBeDisabled()
-    expect(screen.getByRole('link', { name: 'Voltar' })).toHaveAttribute(
-      'href',
-      '/',
+describe('REQ-214: build', () => {
+  const counter = () => screen.getByText(/Cartas no deck:/)
+  const icon = (name: RegExp | string) => screen.getByRole('button', { name })
+
+  it('REQ-214: parte do deck pré-pronto da classe; o contador soma as cópias e mostra o mínimo vindo do backend', async () => {
+    await goToBuild()
+    expect(counter()).toHaveTextContent('Cartas no deck: 60')
+    await waitFor(() =>
+      expect(screen.getByText(/Mínimo: 60/)).toBeInTheDocument(),
+    )
+    expect(icon(/^Força/)).toHaveAccessibleName('Força: 30')
+    expect(icon(/^Resistência/)).toHaveAccessibleName('Resistência: 30')
+    expect(icon(/^Destreza/)).toHaveAccessibleName('Destreza: 0')
+  })
+
+  it('REQ-214: só atributos com básica padrão publicada têm botão', async () => {
+    await goToBuild()
+    await waitFor(() =>
+      expect(screen.getAllByRole('button', { name: /: \d+$/ })).toHaveLength(3),
     )
   })
 
+  it('REQ-214: botão esquerdo soma uma cópia; o direito tira, nunca abaixo de 0', async () => {
+    await goToBuild()
+    await waitFor(() => expect(icon(/^Destreza/)).toBeEnabled())
+    fireEvent.click(icon(/^Destreza/))
+    expect(icon(/^Destreza/)).toHaveAccessibleName('Destreza: 1')
+    expect(counter()).toHaveTextContent('Cartas no deck: 61')
+    fireEvent.contextMenu(icon(/^Destreza/))
+    fireEvent.contextMenu(icon(/^Destreza/))
+    expect(icon(/^Destreza/)).toHaveAccessibleName('Destreza: 0')
+    expect(counter()).toHaveTextContent('Cartas no deck: 60')
+  })
+
+  it('REQ-214: pelo teclado, Enter soma e Delete tira', async () => {
+    await goToBuild()
+    await waitFor(() => expect(icon(/^Destreza/)).toBeEnabled())
+    fireEvent.click(icon(/^Destreza/))
+    fireEvent.keyDown(icon(/^Destreza/), { key: 'Delete' })
+    expect(icon(/^Destreza/)).toHaveAccessibleName('Destreza: 0')
+  })
+
+  it('REQ-214: o tooltip mostra o nome, a afinidade da classe e como somar e tirar', async () => {
+    await goToBuild()
+    await waitFor(() => expect(icon(/^Força/)).toBeEnabled())
+    fireEvent.focus(icon(/^Força/))
+    const tip = await screen.findByRole('tooltip')
+    expect(tip).toHaveTextContent('Força')
+    expect(tip).toHaveTextContent('Afinidade: Essencial')
+    expect(tip).toHaveTextContent('botão esquerdo')
+    expect(tip).toHaveTextContent('botão direito')
+  })
+
+  it('REQ-214: a conferência é do backend: build abaixo do mínimo mostra o problema e trava "Criar grupo"', async () => {
+    await goToBuild()
+    await waitFor(() => expect(createButton()).toBeEnabled())
+    fireEvent.contextMenu(icon(/^Força/))
+    await waitFor(() => expect(createButton()).toBeDisabled())
+    const issues = await screen.findByRole('list', {
+      name: 'Problemas da build',
+    })
+    expect(issues).toHaveTextContent('O deck precisa de pelo menos 60 cartas.')
+    fireEvent.click(icon(/^Força/))
+    await waitFor(() => expect(createButton()).toBeEnabled())
+  })
+
+  it('REQ-214: erro da conferência mostra a message e trava "Criar grupo"', async () => {
+    server.use(
+      http.post('*/catalog/classes/:playerClass/build-check', () =>
+        HttpResponse.json(internalErrorFixture, { status: 500 }),
+      ),
+    )
+    await goToBuild()
+    await waitFor(() =>
+      expect(status()).toHaveTextContent(internalErrorFixture.error.message),
+    )
+    expect(createButton()).toBeDisabled()
+  })
+
+  it('REQ-215: o card de vidro mostra os modificadores base da classe com ícone', async () => {
+    await goToBuild()
+    const card = screen.getByRole('list', { name: 'Modificadores base' })
+    expect(
+      within(card)
+        .getAllByRole('img')
+        .map((i) => i.getAttribute('aria-label')),
+    ).toEqual([
+      'Ataque: 6',
+      'Defesa: 5',
+      'Precisão: 45',
+      'Esquiva: 15',
+      'Celeridade: 8',
+      'Perfuração: 0',
+      'Reflexão: 0',
+    ])
+  })
+
+  it('REQ-214: o grupo é criado com a build (só entradas com cópias)', async () => {
+    let body: unknown
+    server.use(
+      http.post('*/parties', async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json(partyCreatedFixture, { status: 201 })
+      }),
+    )
+    await goToBuild()
+    await waitFor(() => expect(icon(/^Destreza/)).toBeEnabled())
+    fireEvent.click(icon(/^Destreza/))
+    fireEvent.contextMenu(icon(/^Destreza/))
+    await submitParty()
+    await waitFor(() =>
+      expect(body).toEqual({
+        name: 'Os Teimosos',
+        characterName: 'Lia',
+        playerClass: 'warrior',
+        aiHelperCount: 0,
+        build: [
+          { cardId: 'fixture.endurance-basic', copies: 30 },
+          { cardId: 'fixture.strength-basic', copies: 30 },
+        ],
+      }),
+    )
+  })
+
+  it('REQ-214: erro de build do backend leva à etapa Build com a mensagem', async () => {
+    server.use(
+      http.post('*/parties', () =>
+        invalid([{ field: 'build', reason: 'deckLockNotMet' }]),
+      ),
+    )
+    await createFlow('Os Teimosos', 'Lia')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Dados do grupo inválidos.',
+    )
+    expect(stepButton('Build')).toHaveAttribute('aria-current', 'step')
+  })
+
+  it('REQ-214: trocar de classe volta ao deck pré-pronto da nova', async () => {
+    await goToBuild()
+    await waitFor(() => expect(icon(/^Destreza/)).toBeEnabled())
+    fireEvent.click(icon(/^Destreza/))
+    fireEvent.click(stepButton('Classe'))
+    await pickClass(/^Ladino/)
+    fireEvent.click(nextButton())
+    await screen.findByText(/Cartas no deck:/)
+    expect(icon(/^Destreza/)).toHaveAccessibleName('Destreza: 40')
+    expect(icon(/^Força/)).toHaveAccessibleName('Força: 20')
+  })
+})
+
+describe('REQ-214: builds salvas neste navegador', () => {
+  const saveName = () => screen.getByRole('textbox', { name: 'Nome da build' })
+  const saveButton = () => screen.getByRole('button', { name: 'Salvar build' })
+  const saved = () => screen.getByRole('radiogroup', { name: 'Builds salvas' })
+  const icon = (name: RegExp | string) => screen.getByRole('button', { name })
+  const savedNames = () =>
+    within(saved())
+      .queryAllByRole('radio')
+      .map((r) => r.closest('label')?.textContent)
+
+  function saveAs(name: string) {
+    fireEvent.change(saveName(), { target: { value: name } })
+    fireEvent.click(saveButton())
+  }
+
+  it('REQ-214: salva a build atual com um nome e ela aparece na lista e no navegador', async () => {
+    await goToBuild()
+    saveAs('Tanque')
+    expect(savedNames()).toEqual(['Tanque'])
+    expect(
+      JSON.parse(
+        localStorage.getItem('misadventures.newGame.builds') ?? 'null',
+      ),
+    ).toEqual([
+      {
+        name: 'Tanque',
+        playerClass: 'warrior',
+        build: [
+          { cardId: 'fixture.endurance-basic', copies: 30 },
+          { cardId: 'fixture.strength-basic', copies: 30 },
+        ],
+      },
+    ])
+    expect(saveName()).toHaveValue('')
+  })
+
+  it('REQ-214: nome repetido mostra "Já existe uma build com este nome." e não salva', async () => {
+    await goToBuild()
+    saveAs('Tanque')
+    saveAs('tanque')
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Já existe uma build com este nome.',
+    )
+    expect(savedNames()).toEqual(['Tanque'])
+  })
+
+  it('REQ-214: selecionar uma build salva a carrega', async () => {
+    await goToBuild()
+    await waitFor(() => expect(icon(/^Destreza/)).toBeEnabled())
+    fireEvent.click(icon(/^Destreza/))
+    saveAs('Com destreza')
+    fireEvent.contextMenu(icon(/^Destreza/))
+    expect(icon(/^Destreza/)).toHaveAccessibleName('Destreza: 0')
+    fireEvent.click(
+      within(saved()).getByRole('radio', { name: 'Com destreza' }),
+    )
+    expect(icon(/^Destreza/)).toHaveAccessibleName('Destreza: 1')
+  })
+
+  it('REQ-214: só as builds da classe escolhida aparecem', async () => {
+    localStorage.setItem(
+      'misadventures.newGame.builds',
+      JSON.stringify([
+        { name: 'Do ladino', playerClass: 'rogue', build: [] },
+        { name: 'Do guerreiro', playerClass: 'warrior', build: [] },
+      ]),
+    )
+    await goToBuild()
+    expect(savedNames()).toEqual(['Do guerreiro'])
+  })
+
+  it('REQ-214: com uma selecionada, duplicar cria "X (cópia)"', async () => {
+    await goToBuild()
+    saveAs('Tanque')
+    expect(screen.getByRole('button', { name: 'Duplicar' })).toBeDisabled()
+    fireEvent.click(within(saved()).getByRole('radio', { name: 'Tanque' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Duplicar' }))
+    expect(savedNames()).toEqual(['Tanque', 'Tanque (cópia)'])
+  })
+
+  it('REQ-214: atualizar troca a build guardada pela atual', async () => {
+    await goToBuild()
+    saveAs('Tanque')
+    fireEvent.click(within(saved()).getByRole('radio', { name: 'Tanque' }))
+    await waitFor(() => expect(icon(/^Destreza/)).toBeEnabled())
+    fireEvent.click(icon(/^Destreza/))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Atualizar com a build atual' }),
+    )
+    const stored: { build: unknown[] }[] = JSON.parse(
+      localStorage.getItem('misadventures.newGame.builds') ?? '[]',
+    )
+    expect(stored).toHaveLength(1)
+    expect(stored[0].build).toContainEqual({
+      cardId: 'fixture.dexterity-basic',
+      copies: 1,
+    })
+  })
+
+  it('REQ-214: apagar pede confirmação num modal; cancelar mantém, confirmar apaga', async () => {
+    await goToBuild()
+    saveAs('Tanque')
+    fireEvent.click(within(saved()).getByRole('radio', { name: 'Tanque' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Apagar' }))
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog).toHaveTextContent('Apagar a build “Tanque”?')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(savedNames()).toEqual(['Tanque'])
+    fireEvent.click(screen.getByRole('button', { name: 'Apagar' }))
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', {
+        name: 'Apagar',
+      }),
+    )
+    await waitFor(() => expect(savedNames()).toEqual([]))
+    expect(localStorage.getItem('misadventures.newGame.builds')).toBe('[]')
+  })
+})
+
+describe('REQ-15: novo jogo', () => {
   it('REQ-15: envia os textos como digitados; durante o pedido o botão fica desabilitado com "Criando grupo…"', async () => {
     let body: unknown
     let release: () => void = () => {}
@@ -370,16 +838,14 @@ describe('REQ-15: novo jogo', () => {
         return HttpResponse.json(partyCreatedFixture, { status: 201 })
       }),
     )
-    renderNewGame()
-    fill('  Os Teimosos ', ' Lia')
-    await submitParty()
-
+    await createFlow('  Os Teimosos ', ' Lia', /^Ladino/)
     await waitFor(() => expect(status()).toHaveTextContent('Criando grupo…'))
     expect(createButton()).toBeDisabled()
     await waitFor(() =>
-      expect(body).toEqual({
+      expect(body).toMatchObject({
         name: '  Os Teimosos ',
         characterName: ' Lia',
+        playerClass: 'rogue',
         aiHelperCount: 0,
       }),
     )
@@ -387,10 +853,7 @@ describe('REQ-15: novo jogo', () => {
   })
 
   it('REQ-15: com 201 vai para /grupo/:partyId do grupo criado', async () => {
-    renderNewGame()
-    fill('Os Teimosos', 'Lia')
-    fireEvent.click(await screen.findByRole('radio', { name: /^Guerreiro/ }))
-    await submitParty()
+    await createFlow('Os Teimosos', 'Lia')
     await waitFor(() =>
       expect(screen.getByTestId('location')).toHaveTextContent(
         `/grupo/${partyCreatedFixture.id}`,
@@ -398,16 +861,13 @@ describe('REQ-15: novo jogo', () => {
     )
   })
 
-  it('REQ-15: PARTY_INVALID liga cada erro ao seu campo e mantém o que foi digitado', async () => {
+  it('REQ-15: PARTY_INVALID liga cada erro ao seu campo, leva à Identidade e mantém o que foi digitado', async () => {
     server.use(
       http.post('*/parties', () =>
         HttpResponse.json(partyInvalidFieldsFixture, { status: 400 }),
       ),
     )
-    renderNewGame()
-    fill('   ', 'Um nome com mais de vinte e quatro letras')
-    await submitParty()
-
+    await createFlow('   ', 'Um nome com mais de vinte e quatro letras')
     await waitFor(() =>
       expect(nameField()).toHaveAccessibleDescription(
         'Informe o nome do grupo.',
@@ -420,7 +880,6 @@ describe('REQ-15: novo jogo', () => {
     expect(characterField()).toHaveValue(
       'Um nome com mais de vinte e quatro letras',
     )
-    expect(createButton()).toBeEnabled()
   })
 
   it.each([
@@ -439,9 +898,7 @@ describe('REQ-15: novo jogo', () => {
           ]),
         ),
       )
-      renderNewGame()
-      fill('a', 'b')
-      await submitParty()
+      await createFlow('a', 'b')
       await waitFor(() =>
         expect(nameField()).toHaveAccessibleDescription(nameText),
       )
@@ -450,15 +907,12 @@ describe('REQ-15: novo jogo', () => {
   )
 
   it('REQ-15: members belowMinPlayers mostra o aviso na área de status', async () => {
-    renderNewGame()
-    fill('Solo', 'Lia')
-    await submitParty()
+    await createFlow('Solo', 'Lia')
     await waitFor(() =>
       expect(status()).toHaveTextContent(
         'A configuração atual não permite jogar com um grupo de 1.',
       ),
     )
-    expect(nameField()).not.toHaveAccessibleDescription()
   })
 
   it('REQ-15: invalidBody mostra a message na área de status', async () => {
@@ -467,15 +921,13 @@ describe('REQ-15: novo jogo', () => {
         invalid([{ field: null, reason: 'invalidBody' }]),
       ),
     )
-    renderNewGame()
-    fill('a', 'b')
-    await submitParty()
+    await createFlow('a', 'b')
     await waitFor(() =>
       expect(status()).toHaveTextContent('Dados do grupo inválidos.'),
     )
   })
 
-  it('REQ-15: os erros valem até o próximo envio', async () => {
+  it('REQ-15: os erros valem até a próxima edição ou o próximo envio', async () => {
     let calls = 0
     let release: () => void = () => {}
     const gate = new Promise<void>((resolve) => (release = resolve))
@@ -488,18 +940,18 @@ describe('REQ-15: novo jogo', () => {
         return HttpResponse.json(partyCreatedFixture, { status: 201 })
       }),
     )
-    renderNewGame()
-    fill('   ', 'x')
-    await submitParty()
+    await createFlow('   ', 'x')
     await waitFor(() =>
       expect(nameField()).toHaveAccessibleDescription(
         'Informe o nome do grupo.',
       ),
     )
+    fireEvent.change(nameField(), { target: { value: 'Ok' } })
+    expect(nameField()).not.toHaveAccessibleDescription()
+    fireEvent.click(nextButton())
+    fireEvent.click(nextButton())
     await submitParty()
     await waitFor(() => expect(status()).toHaveTextContent('Criando grupo…'))
-    expect(nameField()).not.toHaveAccessibleDescription()
-    expect(characterField()).not.toHaveAccessibleDescription()
     release()
   })
 
@@ -509,9 +961,7 @@ describe('REQ-15: novo jogo', () => {
         HttpResponse.json(internalErrorFixture, { status: 500 }),
       ),
     )
-    renderNewGame()
-    fill('a', 'b')
-    await submitParty()
+    await createFlow('a', 'b')
     await waitFor(() =>
       expect(status()).toHaveTextContent(internalErrorFixture.error.message),
     )
@@ -519,9 +969,7 @@ describe('REQ-15: novo jogo', () => {
 
   it('REQ-15: falha de rede mostra "Servidor indisponível. Tente novamente."', async () => {
     server.use(http.post('*/parties', () => HttpResponse.error()))
-    renderNewGame()
-    fill('a', 'b')
-    await submitParty()
+    await createFlow('a', 'b')
     await waitFor(() =>
       expect(status()).toHaveTextContent(
         'Servidor indisponível. Tente novamente.',
@@ -535,9 +983,7 @@ describe('REQ-15: novo jogo', () => {
         HttpResponse.json({ id: 1 }, { status: 201 }),
       ),
     )
-    renderNewGame()
-    fill('a', 'b')
-    await submitParty()
+    await createFlow('a', 'b')
     await waitFor(() =>
       expect(status()).toHaveTextContent(
         'Servidor indisponível. Tente novamente.',
@@ -546,81 +992,71 @@ describe('REQ-15: novo jogo', () => {
   })
 })
 
-it('REQ-131: os limites de ajudantes ficam na descrição do campo', async () => {
-  renderNewGame()
-  const helpers = await screen.findByRole('combobox', {
-    name: 'Ajudantes de IA',
-  })
-  await waitFor(() => expect(helpers).toBeEnabled())
-  expect(helpers).toHaveAccessibleDescription('De 0 a 5 ajudantes de IA.')
-})
-
-describe('T-142 — avatar na criação', () => {
-  const avatarGroup = () => screen.getByRole('radiogroup', { name: 'Avatar' })
-
-  it('REQ-152: o grupo "Avatar" lista a galeria recebida, cada uma um botão de opção', async () => {
+describe('REQ-102: ajudantes de IA na Identidade', () => {
+  it('REQ-131: os limites de ajudantes ficam na descrição do campo', async () => {
     renderNewGame()
-    await waitFor(() =>
-      expect(
-        within(avatarGroup())
-          .getAllByRole('radio')
-          .map(
-            (r) =>
-              r.getAttribute('aria-label') ?? r.closest('label')?.textContent,
-          ),
-      ).toEqual(['Avatar A', 'Avatar B']),
-    )
+    const helpers = await screen.findByRole('combobox', {
+      name: 'Ajudantes de IA',
+    })
+    await waitFor(() => expect(helpers).toBeEnabled())
+    expect(helpers).toHaveAccessibleDescription('De 0 a 5 ajudantes de IA.')
   })
 
-  it('REQ-152: a escolha vai no pedido de criação; sem escolha, o pedido não leva avatarId', async () => {
+  it('REQ-102: atualiza os limites após recusa e preserva os dados para corrigir a quantidade', async () => {
+    let maxPlayers = 4
     const bodies: unknown[] = []
     server.use(
+      http.get('*/parties/creation-options', () =>
+        HttpResponse.json({ minPlayers: 2, maxPlayers }),
+      ),
       http.post('*/parties', async ({ request }) => {
         bodies.push(await request.json())
-        // Recusa para a tela continuar aberta entre os dois envios.
-        return invalid([{ field: 'name', reason: 'blank' }])
+        if (bodies.length === 1) {
+          maxPlayers = 3
+          return invalid([
+            { field: 'aiHelperCount', reason: 'aboveMaxPlayers' },
+          ])
+        }
+        return HttpResponse.json(partyCreatedFixture, { status: 201 })
       }),
     )
     renderNewGame()
     fill('Os Teimosos', 'Lia')
-    fireEvent.click(
-      await within(classGroup()).findByRole('radio', { name: /Guerreiro/ }),
-    )
-    await submitParty()
-    await waitFor(() => expect(bodies).toHaveLength(1))
-    expect(bodies[0]).not.toHaveProperty('avatarId')
-    fireEvent.click(
-      await within(
-        await screen.findByRole('radiogroup', { name: 'Avatar' }),
-      ).findByRole('radio', { name: 'Avatar B' }),
-    )
-    await submitParty()
-    await waitFor(() => expect(bodies).toHaveLength(2))
-    expect(bodies[1]).toMatchObject({ avatarId: 'test-avatar-b' })
-  })
-
-  it('REQ-152: unknownAvatar mostra "Este avatar não está mais disponível."', async () => {
-    server.use(
-      http.post('*/parties', () =>
-        invalid([{ field: 'avatarId', reason: 'unknownAvatar' }]),
-      ),
-    )
-    renderNewGame()
-    fill('Os Teimosos', 'Lia')
-    await screen.findByRole('radiogroup', { name: 'Avatar' })
-    fireEvent.click(
-      within(avatarGroup()).getByRole('radio', { name: 'Avatar A' }),
-    )
-    await submitParty()
+    const helpers = await screen.findByRole('combobox', {
+      name: 'Ajudantes de IA',
+    })
+    await waitFor(() => expect(helpers).toBeEnabled())
     expect(
-      await screen.findByText('Este avatar não está mais disponível.'),
-    ).toBeVisible()
-  })
-
-  it('REQ-152: galeria vazia → "Novo jogo" sem o grupo "Avatar"', async () => {
-    server.use(http.get('*/catalog/avatars', () => HttpResponse.json([])))
-    renderNewGame()
-    await within(classGroup()).findByRole('radio', { name: /Guerreiro/ })
-    expect(screen.queryByRole('radiogroup', { name: 'Avatar' })).toBeNull()
+      within(helpers)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual(['1', '2', '3'])
+    fireEvent.change(helpers, { target: { value: '3' } })
+    fireEvent.click(nextButton())
+    await pickClass(/^Ladino/)
+    fireEvent.click(nextButton())
+    await submitParty()
+    const again = await screen.findByRole('combobox', {
+      name: 'Ajudantes de IA',
+    })
+    await waitFor(() =>
+      expect(within(again).getByRole('option', { name: '3' })).toBeDisabled(),
+    )
+    expect(again).toHaveAccessibleDescription(
+      'A quantidade ultrapassa o máximo atual de participantes.',
+    )
+    expect(again).toHaveValue('3')
+    expect(nameField()).toHaveValue('Os Teimosos')
+    fireEvent.change(again, { target: { value: '2' } })
+    fireEvent.click(nextButton())
+    fireEvent.click(nextButton())
+    await submitParty()
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent('/grupo/'),
+    )
+    expect(bodies).toMatchObject([
+      { aiHelperCount: 3, playerClass: 'rogue' },
+      { aiHelperCount: 2, playerClass: 'rogue' },
+    ])
   })
 })

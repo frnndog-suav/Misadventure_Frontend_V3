@@ -36,6 +36,7 @@ import {
   questConfigLimits,
 } from '../api/labConfig'
 import type { GameConfigValues } from '../api/labConfig'
+import type { BuildCheck } from '../api/newGame'
 import { delay, http, HttpResponse, type RequestHandler } from 'msw'
 import {
   attributeBuildAction,
@@ -227,6 +228,12 @@ import {
   avatarsFixture,
   partyWithHelpersFixture,
 } from './partyFixtures'
+import {
+  buildCheckAcceptedFixture,
+  buildCheckNotStandardBasicFixture,
+  buildCheckTooSmallFixture,
+  uploadedAvatarFixture,
+} from './newGameFixtures'
 
 /**
  * GET /catalog/collections/:collectionId/cards: tabela de cenários do
@@ -260,6 +267,28 @@ function catalogCardsScenario(
  * POST /parties: cenários de criação legados (D-32) e de quantidade
  * de ajudantes (FEAT-20), com respostas de exemplo.
  */
+/**
+ * POST /catalog/classes/:playerClass/build-check: cenários do contrato (FEAT-39),
+ * a resposta pronta escolhida pelo pedido, sem conferir regra: carta exclusiva
+ * → `notStandardBasic`; 60 cartas ou mais → aceita; menos → `deckTooSmall`.
+ */
+function buildCheckScenario(body: unknown): BuildCheck {
+  const build = field(body, 'build')
+  const entries = Array.isArray(build) ? build : []
+  let total = 0
+  for (const entry of entries) {
+    if (field(entry, 'cardId') === 'fixture.strength-exclusive') {
+      return buildCheckNotStandardBasicFixture
+    }
+    const copies = field(entry, 'copies')
+    if (typeof copies === 'number') total += copies
+  }
+  if (total >= buildCheckAcceptedFixture.minDeckSize) {
+    return { ...buildCheckAcceptedFixture, buildSize: total }
+  }
+  return { ...buildCheckTooSmallFixture, buildSize: total }
+}
+
 async function createPartyScenario(request: Request): Promise<Response> {
   const body: unknown = await request.json().catch(() => undefined)
   if (
@@ -290,7 +319,11 @@ async function createPartyScenario(request: Request): Promise<Response> {
   // FEAT-34: avatar fora da galeria → unknownAvatar; da galeria → volta no membro.
   const avatarId = field(body, 'avatarId')
   if (avatarId !== undefined) {
-    if (!avatarsFixture.some(({ id }) => id === avatarId)) {
+    if (
+      ![...avatarsFixture, uploadedAvatarFixture].some(
+        ({ id }) => id === avatarId,
+      )
+    ) {
       return HttpResponse.json(partyUnknownAvatarFixture, { status: 400 })
     }
     const [human, ...rest] = partyCreatedFixture.members
@@ -1987,6 +2020,14 @@ export const handlers: RequestHandler[] = [
   ),
   http.get('*/catalog/classes', () => HttpResponse.json(classesFixture)),
   http.get('*/catalog/avatars', () => HttpResponse.json(avatarsFixture)),
+  http.post('*/player/avatars', () =>
+    HttpResponse.json(uploadedAvatarFixture, { status: 201 }),
+  ),
+  http.post('*/catalog/classes/:playerClass/build-check', async ({ request }) =>
+    HttpResponse.json(
+      buildCheckScenario(await request.json().catch(() => null)),
+    ),
+  ),
   http.get('*/parties', () =>
     HttpResponse.json([...partiesFixture, ...completionPartySummaries]),
   ),

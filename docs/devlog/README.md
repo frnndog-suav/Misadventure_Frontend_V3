@@ -332,3 +332,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 293 | T-206 | [Mapa como tabuleiro](293-t-206-mapa-como-tabuleiro.md) | zonas como peças de madeira com a arte de pé, fichas redondas com avatar ou inicial, mesa mais inclinada; D-102 |
 | 294 | T-207 | [Evento em sobreposição](294-t-207-evento-em-sobreposicao.md) | sobreposição no palco com equipamentos, carta oculta clicável, inventário e linha do tempo das fases em painel metálico; D-103 |
 | 295 | T-208 | [Imagens leves no frontend](295-t-208-imagens-leves.md) | arte remota com carregamento sob demanda e decodificação assíncrona; carta fora da tela não renderizada (`content-visibility`); D-104 |
+| 296 | T-209 | [Novo jogo em etapas](296-t-209-novo-jogo-em-etapas.md) | identidade com avatar em modal, classe com afinidades e especializações, build em círculo conferida pelo backend, builds salvas no navegador; D-105 |

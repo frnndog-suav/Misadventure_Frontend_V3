@@ -720,8 +720,22 @@ export const partyUnknownAvatarFixture: PartyInvalidEnvelope = {
 
 /** FEAT-34: GET /catalog/avatars (conteúdo de teste e MSW). */
 export const avatarsFixture = [
-  { id: 'test-avatar-a', name: 'Avatar A', assetId: null, imageUrl: null },
-  { id: 'test-avatar-b', name: 'Avatar B', assetId: null, imageUrl: null },
+  {
+    id: 'test-avatar-a',
+    name: 'Avatar A',
+    assetId: null,
+    imageUrl: null,
+    origin: 'gallery' as const,
+    ownerId: null,
+  },
+  {
+    id: 'test-avatar-b',
+    name: 'Avatar B',
+    assetId: null,
+    imageUrl: null,
+    origin: 'gallery' as const,
+    ownerId: null,
+  },
 ]
 
 export const partyUnknownClassFixture: PartyInvalidEnvelope = {

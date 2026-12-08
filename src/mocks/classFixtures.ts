@@ -25,6 +25,22 @@ export const rogueClassFixture: ClassDefinition = {
     { cardId: 'fixture.dexterity-basic', copies: 40 },
     { cardId: 'fixture.strength-basic', copies: 20 },
   ],
+  description:
+    'Age nas sombras: golpes certeiros, esquiva e oportunidades que os outros deixam passar.',
+  flavorText: 'Quem vê a sua faca já perdeu a bolsa.',
+  attributeAffinity: {
+    dexterity: 'essential',
+    luck: 'high',
+    intelligence: 'high',
+    strength: 'medium',
+    charisma: 'medium',
+    wisdom: 'low',
+    endurance: 'low',
+    spirit: 'low',
+    sanity: 'low',
+  },
+  artAssetId: null,
+  imageUrl: null,
 }
 
 export const warriorClassFixture: ClassDefinition = {
@@ -36,6 +52,8 @@ export const warriorClassFixture: ClassDefinition = {
       additionalAttributes: ['wisdom'],
       reinforcedAttributes: ['endurance'],
       effects: [],
+      description: 'Defende com a armadura e a sabedoria.',
+      flavorText: 'Juramento antes da espada.',
     },
     {
       id: 'champion',
@@ -43,6 +61,8 @@ export const warriorClassFixture: ClassDefinition = {
       additionalAttributes: [],
       reinforcedAttributes: ['strength'],
       effects: [],
+      description: 'Vence duelos pela força bruta.',
+      flavorText: 'Todos olham para o campeão.',
     },
     {
       id: 'guardian',
@@ -50,6 +70,8 @@ export const warriorClassFixture: ClassDefinition = {
       additionalAttributes: [],
       reinforcedAttributes: ['endurance'],
       effects: [],
+      description: 'Resiste ao que derrubaria os outros.',
+      flavorText: 'Atrás dele, ninguém cai.',
     },
     {
       id: 'vanguard',
@@ -57,6 +79,8 @@ export const warriorClassFixture: ClassDefinition = {
       additionalAttributes: ['dexterity'],
       reinforcedAttributes: [],
       effects: [],
+      description: 'Entra primeiro, com agilidade.',
+      flavorText: 'O primeiro passo é dele.',
     },
   ],
   collectionId: 'fixture',
@@ -75,6 +99,22 @@ export const warriorClassFixture: ClassDefinition = {
     { cardId: 'fixture.endurance-basic', copies: 30 },
     { cardId: 'fixture.strength-basic', copies: 30 },
   ],
+  description:
+    'Linha de frente: aguenta o dano, abre caminho e protege o grupo.',
+  flavorText: 'Onde o escudo pisa, a linha não recua.',
+  attributeAffinity: {
+    strength: 'essential',
+    endurance: 'essential',
+    dexterity: 'high',
+    spirit: 'medium',
+    wisdom: 'medium',
+    luck: 'low',
+    charisma: 'low',
+    intelligence: 'low',
+    sanity: 'low',
+  },
+  artAssetId: null,
+  imageUrl: null,
 }
 
 /** GET /catalog/classes — ordem por `playerClass`. */

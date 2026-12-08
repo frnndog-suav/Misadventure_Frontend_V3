@@ -347,6 +347,11 @@ export const mageDraftFixture: EditorClass = {
     ...mageInput,
     specializations: [],
     collectionId: 'bosque',
+    description: null,
+    flavorText: null,
+    attributeAffinity: {},
+    artAssetId: null,
+    imageUrl: null,
   },
 }
 
@@ -480,6 +485,8 @@ export const liaAvatarFixture: AvatarOption = {
   name: 'Lia',
   assetId: redAssetFixture.id,
   imageUrl: redAssetFixture.url,
+  origin: 'gallery',
+  ownerId: null,
 }
 
 /** GET /lab/content/avatars: a mesma galeria de GET /catalog/avatars (contrato). */

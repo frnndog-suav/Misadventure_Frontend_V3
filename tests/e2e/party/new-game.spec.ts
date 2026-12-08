@@ -1,6 +1,23 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
-test.describe('REQ-15: novo jogo (MSW)', () => {
+const next = (page: Page) => page.getByRole('button', { name: 'Próximo' })
+
+async function identity(page: Page, group = 'Os Teimosos', character = 'Lia') {
+  await page.getByRole('textbox', { name: 'Nome do grupo' }).fill(group)
+  await page
+    .getByRole('textbox', { name: 'Nome do personagem' })
+    .fill(character)
+}
+
+/** Identidade → Classe (escolhida) → Build. */
+async function toBuild(page: Page, cls: RegExp = /^Guerreiro/) {
+  await next(page).click()
+  await page.getByRole('radio', { name: cls }).check()
+  await next(page).click()
+  await expect(page.getByText(/Cartas no deck:/)).toBeVisible()
+}
+
+test.describe('REQ-212: novo jogo em etapas (MSW)', () => {
   test('REQ-102: cria um grupo com o máximo padrão de cinco ajudantes', async ({
     page,
   }) => {
@@ -16,11 +33,8 @@ test.describe('REQ-15: novo jogo (MSW)', () => {
     ])
     await expect(helpers).toHaveValue('0')
     await helpers.selectOption('5')
-    await page
-      .getByRole('textbox', { name: 'Nome do grupo' })
-      .fill('Os Teimosos')
-    await page.getByRole('textbox', { name: 'Nome do personagem' }).fill('Lia')
-    await page.getByRole('radio', { name: /^Guerreiro/ }).check()
+    await identity(page)
+    await toBuild(page)
     await page.getByRole('button', { name: 'Criar grupo' }).click()
     await expect(page).toHaveURL(/\/grupo\/fixture\.party-with-5-helpers$/)
   })
@@ -34,79 +48,179 @@ test.describe('REQ-15: novo jogo (MSW)', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Novo jogo' }),
     ).toBeVisible()
-
-    await page
-      .getByRole('textbox', { name: 'Nome do grupo' })
-      .fill('Os Teimosos')
-    await page.getByRole('textbox', { name: 'Nome do personagem' }).fill('Lia')
-    await page.getByRole('radio', { name: /^Guerreiro/ }).check()
+    await identity(page)
+    await toBuild(page)
     await page.getByRole('button', { name: 'Criar grupo' }).click()
     await expect(page).toHaveURL(/\/grupo\/party-os-teimosos$/)
   })
 
-  test('REQ-29: escolha da classe mostra detalhes; sem classe pede uma', async ({
+  test('REQ-212: o indicador mostra as três etapas; sem classe não se avança', async ({
     page,
   }) => {
     await page.goto('/novo')
-    const group = page.getByRole('radiogroup', { name: 'Classe' })
-    await expect(group.getByRole('radio')).toHaveCount(2)
-
-    await page
-      .getByRole('textbox', { name: 'Nome do grupo' })
-      .fill('Os Teimosos')
-    await page.getByRole('textbox', { name: 'Nome do personagem' }).fill('Lia')
-    await page.getByRole('button', { name: 'Criar grupo' }).click()
-    await expect(group).toHaveAccessibleDescription('Escolha uma classe.')
-
-    await page.getByRole('radio', { name: /^Ladino/ }).check()
-    await expect(
-      page
-        .getByRole('list', { name: 'Modificadores base' })
-        .getByRole('listitem'),
-    ).toHaveText([
-      '5 Ataque',
-      '2 Defesa',
-      '46 Precisão',
-      '22 Esquiva',
-      '12 Celeridade',
-      '0 Perfuração',
-      '0 Reflexão',
+    const steps = page.getByRole('navigation', { name: 'Etapas' })
+    await expect(steps.getByRole('button')).toHaveText([
+      'Identidade',
+      'Classe',
+      'Build',
     ])
+    await identity(page)
+    await next(page).click()
+    await expect(next(page)).toBeDisabled()
+    await steps.getByRole('button', { name: 'Build' }).click()
+    await expect(page.getByText(/Cartas no deck:/)).toHaveCount(0)
+    await page.getByRole('button', { name: 'Voltar' }).click()
     await expect(
-      page.getByRole('list', { name: 'Deck pré-pronto' }).getByRole('listitem'),
-    ).toHaveText(['40× Destreza', '20× Força'])
+      page.getByRole('textbox', { name: 'Nome do grupo' }),
+    ).toHaveValue('Os Teimosos')
   })
 
-  test('REQ-15: erros por campo e aviso de grupo de 1', async ({ page }) => {
+  test('REQ-212: o avatar do modal vai no pedido de criação', async ({
+    page,
+  }) => {
     await page.goto('/novo')
+    await expect(
+      page
+        .getByRole('combobox', { name: 'Ajudantes de IA' })
+        .getByRole('option'),
+    ).toHaveCount(6)
+    await page.getByRole('button', { name: 'Escolher avatar' }).click()
+    const gallery = page
+      .getByRole('dialog', { name: 'Avatar' })
+      .getByRole('radiogroup', { name: 'Avatar' })
+    await expect(gallery.getByRole('radio')).toHaveCount(2)
+    await gallery.getByRole('radio', { name: 'Avatar B' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await identity(page)
+    await toBuild(page)
+    const request = page.waitForRequest(
+      (r) => r.method() === 'POST' && /\/parties$/.test(r.url()),
+    )
+    await page.getByRole('button', { name: 'Criar grupo' }).click()
+    expect((await request).postDataJSON()).toMatchObject({
+      avatarId: 'test-avatar-b',
+    })
+    await expect(page).toHaveURL(/\/grupo\/party-os-teimosos$/)
+  })
+
+  test('REQ-15: erros por campo levam à Identidade e aviso de grupo de 1', async ({
+    page,
+  }) => {
+    await page.goto('/novo')
+    await identity(page, '   ', 'Um nome com mais de vinte e quatro letras')
+    await toBuild(page)
+    await page.getByRole('button', { name: 'Criar grupo' }).click()
     const name = page.getByRole('textbox', { name: 'Nome do grupo' })
     const character = page.getByRole('textbox', { name: 'Nome do personagem' })
-    const create = page.getByRole('button', { name: 'Criar grupo' })
-
-    await name.fill('   ')
-    await character.fill('Um nome com mais de vinte e quatro letras')
-    await create.click()
     await expect(name).toHaveAccessibleDescription('Informe o nome do grupo.')
     await expect(character).toHaveAccessibleDescription(
       'Use até 24 caracteres.',
     )
-    await expect(character).toHaveValue(
-      'Um nome com mais de vinte e quatro letras',
-    )
+    await expect(next(page)).toBeDisabled()
 
-    await name.fill('Solo')
-    await character.fill('Lia')
-    await create.click()
+    await identity(page, 'Solo', 'Lia')
+    await expect(next(page)).toBeEnabled()
+    await toBuild(page)
+    await page.getByRole('button', { name: 'Criar grupo' }).click()
     await expect(page.getByRole('status')).toHaveText(
       'A configuração atual não permite jogar com um grupo de 1.',
     )
-    await expect(name).not.toHaveAttribute('aria-describedby')
   })
 
-  test('REQ-15: "Voltar" leva a /', async ({ page }) => {
+  test('REQ-15: "Voltar ao início" leva a /', async ({ page }) => {
     await page.goto('/novo')
-    await page.getByRole('link', { name: 'Voltar' }).click()
+    await page.getByRole('link', { name: 'Voltar ao início' }).click()
     await expect(page).toHaveURL(/\/$/)
+  })
+})
+
+test.describe('REQ-213: classe (MSW)', () => {
+  test('REQ-213: a classe mostra descrição, afinidades e especializações', async ({
+    page,
+  }) => {
+    await page.goto('/novo')
+    await identity(page)
+    await next(page).click()
+    await expect(
+      page.getByRole('radiogroup', { name: 'Classe' }).getByRole('radio'),
+    ).toHaveCount(2)
+    await page.getByRole('radio', { name: /^Guerreiro/ }).check()
+    const details = page.getByRole('region', { name: 'Detalhes da classe' })
+    await expect(
+      details.getByText('Onde o escudo pisa, a linha não recua.'),
+    ).toBeVisible()
+    await expect(
+      details.getByRole('list', { name: 'Afinidades' }).getByRole('listitem'),
+    ).toHaveCount(4)
+    await expect(
+      details
+        .getByRole('list', { name: 'Especializações' })
+        .getByRole('listitem'),
+    ).toHaveCount(4)
+    await details.getByRole('img', { name: 'Força' }).first().hover()
+    await expect(page.getByRole('tooltip')).toContainText('Força')
+  })
+})
+
+test.describe('REQ-214: build (MSW)', () => {
+  test('REQ-214: somar, tirar e a trava vinda do backend', async ({ page }) => {
+    await page.goto('/novo')
+    await identity(page)
+    await toBuild(page)
+    const counter = page.getByText(/Cartas no deck:/)
+    await expect(counter).toHaveText('Cartas no deck: 60')
+    await expect(page.getByText('Mínimo: 60')).toBeVisible()
+    const strength = page.getByRole('button', { name: /^Força/ })
+    await expect(strength).toHaveAccessibleName('Força: 30')
+    const create = page.getByRole('button', { name: 'Criar grupo' })
+    await expect(create).toBeEnabled()
+    await strength.click({ button: 'right' })
+    await expect(counter).toHaveText('Cartas no deck: 59')
+    await expect(create).toBeDisabled()
+    await expect(
+      page.getByRole('list', { name: 'Problemas da build' }),
+    ).toContainText('O deck precisa de pelo menos 60 cartas.')
+    await strength.click()
+    await expect(create).toBeEnabled()
+    await strength.hover()
+    await expect(page.getByRole('tooltip')).toContainText(
+      'Afinidade: Essencial',
+    )
+  })
+
+  test('REQ-214: salva, carrega e apaga uma build neste navegador', async ({
+    page,
+  }) => {
+    await page.goto('/novo')
+    await identity(page)
+    await toBuild(page)
+    await page.getByRole('button', { name: /^Destreza/ }).click()
+    await page.getByRole('textbox', { name: 'Nome da build' }).fill('Ágil')
+    await page.getByRole('button', { name: 'Salvar build' }).click()
+    await page.getByRole('textbox', { name: 'Nome da build' }).fill('ágil')
+    await page.getByRole('button', { name: 'Salvar build' }).click()
+    await expect(page.getByRole('alert')).toHaveText(
+      'Já existe uma build com este nome.',
+    )
+    await page.getByRole('button', { name: /^Destreza/ }).click({
+      button: 'right',
+    })
+    await expect(
+      page.getByRole('button', { name: /^Destreza/ }),
+    ).toHaveAccessibleName('Destreza: 0')
+    await page.reload()
+    await identity(page)
+    await toBuild(page)
+    const saved = page.getByRole('radiogroup', { name: 'Builds salvas' })
+    await saved.getByRole('radio', { name: 'Ágil' }).check()
+    await expect(
+      page.getByRole('button', { name: /^Destreza/ }),
+    ).toHaveAccessibleName('Destreza: 1')
+    await page.getByRole('button', { name: 'Apagar', exact: true }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toContainText('Apagar a build “Ágil”?')
+    await dialog.getByRole('button', { name: 'Apagar' }).click()
+    await expect(saved.getByRole('radio')).toHaveCount(0)
   })
 })
 
@@ -125,46 +239,36 @@ for (const viewport of [
       await expect(helpers).toHaveAccessibleDescription(
         'De 0 a 5 ajudantes de IA.',
       )
-      expect(
-        await page.evaluate(
+      const noOverflow = () =>
+        page.evaluate(
           () =>
             document.documentElement.scrollWidth <=
             document.documentElement.clientWidth,
-        ),
-      ).toBe(true)
+        )
+      expect(await noOverflow()).toBe(true)
+      await helpers.focus()
+      await page.keyboard.press('ArrowDown')
+      await expect(helpers).toHaveValue('1')
       await page.getByRole('textbox', { name: 'Nome do grupo' }).focus()
       await page.keyboard.type('Os Teimosos')
       await page.keyboard.press('Tab')
       await page.keyboard.type('Lia')
-      await page.keyboard.press('Tab')
+      await next(page).focus()
+      await page.keyboard.press('Enter')
+      const warrior = page.getByRole('radio', { name: /^Guerreiro/ })
+      await warrior.focus()
       await page.keyboard.press('Space')
-      await expect(page.getByRole('radio', { checked: true })).toHaveCount(1)
-      await helpers.focus()
-      await page.keyboard.press('ArrowDown')
-      await expect(helpers).toHaveValue('1')
-      await page.getByRole('button', { name: 'Criar grupo' }).focus()
+      await expect(warrior).toBeChecked()
+      expect(await noOverflow()).toBe(true)
+      await next(page).focus()
+      await page.keyboard.press('Enter')
+      await expect(page.getByText(/Cartas no deck:/)).toBeVisible()
+      expect(await noOverflow()).toBe(true)
+      const create = page.getByRole('button', { name: 'Criar grupo' })
+      await expect(create).toBeEnabled()
+      await create.focus()
       await page.keyboard.press('Enter')
       await expect(page).toHaveURL(/\/grupo\//)
     })
   })
 }
-
-test('REQ-152 — o avatar escolhido na galeria vai no pedido de criação', async ({
-  page,
-}) => {
-  await page.goto('/novo')
-  const gallery = page.getByRole('radiogroup', { name: 'Avatar' })
-  await expect(gallery.getByRole('radio')).toHaveCount(2)
-  await page.getByRole('textbox', { name: 'Nome do grupo' }).fill('Os Teimosos')
-  await page.getByRole('textbox', { name: 'Nome do personagem' }).fill('Lia')
-  await page.getByRole('radio', { name: /^Guerreiro/ }).check()
-  await gallery.getByRole('radio', { name: 'Avatar B' }).check()
-  const request = page.waitForRequest(
-    (r) => r.method() === 'POST' && /\/parties$/.test(r.url()),
-  )
-  await page.getByRole('button', { name: 'Criar grupo' }).click()
-  expect((await request).postDataJSON()).toMatchObject({
-    avatarId: 'test-avatar-b',
-  })
-  await expect(page).toHaveURL(/\/grupo\/party-os-teimosos$/)
-})
