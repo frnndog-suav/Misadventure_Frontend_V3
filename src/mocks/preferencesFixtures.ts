@@ -44,8 +44,6 @@ export const preferencesInvalidFixture: ErrorEnvelope = {
   error: {
     code: 'PREFERENCES_INVALID',
     message: 'Preferências inválidas.',
-    details: {
-      fields: [{ field: 'mapBackgroundId', reason: 'unknownMapBackground' }],
-    },
+    details: { field: 'mapBackgroundId', reason: 'unknownMapBackground' },
   },
 }
