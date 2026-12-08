@@ -73,3 +73,26 @@ test('REQ-57 e REQ-58: revela, paga por cópia e encerra o evento', async ({
   await expect(result.getByRole('heading', { name: 'Êxito' })).toBeVisible()
   await expect(result.getByText('Reposição: 2 de 2 cartas.')).toBeVisible()
 })
+
+test('REQ-210: o evento abre em sobreposição e fecha ao terminar', async ({
+  page,
+}) => {
+  await page.goto('/grupo/party-evento-aleatorio')
+  await openHere(page)
+  await page.getByRole('button', { name: 'Iniciar evento' }).click()
+  const overlay = page.getByRole('region', { name: 'Evento em andamento' })
+  await expect(overlay).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Mapa' })).toHaveCount(0)
+  const timeline = overlay.getByRole('list', { name: 'Fases do evento' })
+  await expect(timeline.locator('[aria-current="step"]')).toHaveText(
+    'Antecipação',
+  )
+  await overlay.getByRole('button', { name: 'Revelar carta' }).click()
+  await expect(timeline.locator('[aria-current="step"]')).toHaveText('Encontro')
+  await overlay.getByRole('checkbox', { name: /\(h2\)/ }).check()
+  await overlay.getByRole('button', { name: 'Pagar requisito' }).click()
+  await overlay.getByRole('checkbox', { name: /\(h1\)/ }).check()
+  await overlay.getByRole('button', { name: 'Pagar requisito' }).click()
+  await expect(overlay).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Mapa' })).toBeVisible()
+})

@@ -6261,3 +6261,39 @@ describe('T-204 — cabeçalho e controles da partida', () => {
     expect(right).toContainElement(folder)
   })
 })
+
+it('REQ-210: o evento abre em sobreposição no lugar do mapa, com a fase acesa vinda do backend', async () => {
+  renderParty('party-evento-aleatorio')
+  await openHere()
+  fireEvent.click(await screen.findByRole('button', { name: 'Iniciar evento' }))
+  const overlay = await screen.findByRole('region', {
+    name: 'Evento em andamento',
+  })
+  expect(screen.queryByRole('region', { name: 'Mapa' })).toBeNull()
+  const timeline = within(overlay).getByRole('list', {
+    name: 'Fases do evento',
+  })
+  expect(
+    within(timeline)
+      .getAllByRole('listitem')
+      .map((li) => li.textContent),
+  ).toEqual(['Antecipação', 'Encontro', 'Êxito', 'Revés'])
+  expect(timeline.querySelector('[aria-current="step"]')).toHaveTextContent(
+    'Antecipação',
+  )
+  expect(
+    within(overlay).getByRole('complementary', { name: 'Equipamentos em uso' }),
+  ).toBeInTheDocument()
+  expect(
+    within(overlay).getByRole('region', { name: 'Inventário' }),
+  ).toBeInTheDocument()
+  const reveal = within(overlay).getByRole('button', { name: 'Revelar carta' })
+  expect(reveal).toHaveClass('event-card-back')
+  fireEvent.click(reveal)
+  expect(
+    await within(overlay).findByText('Carroça na estrada'),
+  ).toBeInTheDocument()
+  expect(timeline.querySelector('[aria-current="step"]')).toHaveTextContent(
+    'Encontro',
+  )
+})

@@ -1062,3 +1062,117 @@ h1 {
   flex-wrap: wrap;
   gap: var(--space-3);
 }
+
+/* REQ-210: evento em sobreposição no palco (equipamentos | carta | inventário). */
+.event-overlay {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(18rem, 2fr) minmax(
+      12rem,
+      1fr
+    );
+  gap: var(--space-4);
+  padding: var(--space-4);
+  padding-block-end: calc(var(--space-8) * 2);
+  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  border: 2px solid var(--color-border);
+}
+
+.event-overlay__left,
+.event-overlay__center,
+.event-overlay__right {
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.event-overlay__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .event-overlay {
+    animation: campaign-reveal var(--duration-screen) steps(4, end);
+  }
+}
+
+/* Verso da carta oculta: estampa reflexiva em faixas duras (sem gradiente suave, PSX). */
+.event-card-back {
+  inline-size: 12rem;
+  aspect-ratio: 5 / 7;
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+  border: 2px solid var(--color-accent);
+  color: var(--color-text);
+  font-family: var(--font-title);
+  font-size: var(--text-md);
+  text-align: center;
+  background:
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 0.75rem,
+      color-mix(in srgb, var(--color-accent) 22%, transparent) 0.75rem 1rem
+    ),
+    var(--color-surface);
+  background-size: 200% 200%;
+}
+
+button.event-card-back {
+  cursor: pointer;
+}
+
+button.event-card-back:hover,
+button.event-card-back:focus-visible {
+  background-position: 100% 100%;
+  outline: 2px solid var(--color-focus);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button.event-card-back {
+    transition: background-position var(--duration-micro) steps(3, end);
+  }
+}
+
+/* Painel metálico de nave no canto inferior esquerdo; a fase atual fica acesa. */
+.event-timeline {
+  position: absolute;
+  inset-inline-start: var(--space-4);
+  inset-block-end: var(--space-4);
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  background: repeating-linear-gradient(90deg, #3a3f45 0 2px, #4a5057 2px 4px);
+  border: 2px solid #23272b;
+  box-shadow: inset 0 0 0 1px #6b737c;
+}
+
+.event-timeline li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.event-timeline li::before {
+  content: '';
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  border: 1px solid #23272b;
+  background: #1a1d20;
+}
+
+.event-timeline li[aria-current='step'] {
+  color: var(--color-text);
+}
+
+.event-timeline li[aria-current='step']::before {
+  background: var(--color-accent);
+  box-shadow: 0 0 0.4rem var(--color-accent);
+}

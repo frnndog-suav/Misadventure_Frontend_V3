@@ -289,15 +289,22 @@ function EncounterControls({
           ? 'Antecipação'
           : 'Evento aleatório'}
       </h2>
-      {encounter.phase === 'anticipation' && <p>A carta está oculta.</p>}
-      {allowed('revealEvent') && (
+      {/* REQ-210: verso com estampa reflexiva; clicável quando o backend permite revelar. */}
+      {allowed('revealEvent') ? (
         <button
           type="button"
+          className="event-card-back"
           disabled={pending}
           onClick={() => send('revealEvent')}
         >
           Revelar carta
         </button>
+      ) : (
+        encounter.phase === 'anticipation' && (
+          <div className="event-card-back">
+            <p>A carta está oculta.</p>
+          </div>
+        )
       )}
       {encounter.phase !== 'anticipation' && card && (
         <>
@@ -451,7 +458,28 @@ function EncounterControls({
   )
 }
 
-export function RandomEventPanel({
+const phaseLabel = {
+  anticipation: 'Antecipação',
+  encounter: 'Encontro',
+  success: 'Êxito',
+  setback: 'Revés',
+} satisfies Record<Encounter['phase'], string>
+
+/** Linha do tempo das fases (README 14.3, REQ-210); a fase acesa vem do backend. */
+function PhaseTimeline({ phase }: { phase: Encounter['phase'] }) {
+  return (
+    <ol className="event-timeline" aria-label="Fases do evento">
+      {Object.entries(phaseLabel).map(([id, label]) => (
+        <li key={id} aria-current={id === phase ? 'step' : undefined}>
+          {label}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** Encontro em andamento: controles e linha do tempo (REQ-57, REQ-58, REQ-210). */
+export function RandomEventEncounter({
   party,
   host,
   cards,
@@ -470,23 +498,37 @@ export function RandomEventPanel({
 }) {
   const encounter = party.randomEventEncounter
   const owner = party.members.find(({ id }) => id === encounter?.memberId)
+  if (!encounter || !owner) return null
+  return (
+    <>
+      <EncounterControls
+        key={encounter.id}
+        encounter={encounter}
+        player={owner.player}
+        canAct={owner.id === host?.id && owner.id === party.turn.memberId}
+        cards={cards}
+        pending={pending}
+        onAction={onAction}
+        error={error}
+        status={status}
+      />
+      <PhaseTimeline phase={encounter.phase} />
+    </>
+  )
+}
+
+/** Desfecho do último evento, no mapa depois que a sobreposição fecha. */
+export function RandomEventResult({
+  host,
+  cards,
+}: {
+  host: PartyMember | undefined
+  cards: Cards
+}) {
   const result = host?.player.lastRandomEvent
   const resultCard = result && cards.get(result.cardId)
   return (
     <>
-      {encounter && owner && (
-        <EncounterControls
-          key={encounter.id}
-          encounter={encounter}
-          player={owner.player}
-          canAct={owner.id === host?.id && owner.id === party.turn.memberId}
-          cards={cards}
-          pending={pending}
-          onAction={onAction}
-          error={error}
-          status={status}
-        />
-      )}
       {result && (
         <section
           className="campaign-panel campaign-outcome"

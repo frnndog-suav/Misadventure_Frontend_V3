@@ -61,7 +61,7 @@ import { HelperPresentation } from './HelperPresentation'
 import { EffectsPanel, type ActivateEffect } from './EffectsPanel'
 import { nameOf } from './cardNames'
 import { equipmentStateSuffix } from './equipmentState'
-import { RandomEventPanel } from './RandomEventPanel'
+import { RandomEventEncounter, RandomEventResult } from './RandomEventPanel'
 import { receiveSpaceText } from './receiveSpace'
 import { RewardChoice } from './RewardChoice'
 import { CombatQuestProgress, QuestPanel } from './QuestPanel'
@@ -2384,10 +2384,35 @@ function PreparedMatch({
         />
       </Modal>
     )
+  const equipment = host && (
+    <EquipmentViewer player={host.player} cards={cards} />
+  )
+  /* REQ-210: o evento sai do mapa e abre numa sobreposição no palco. */
+  const event = party.randomEventEncounter && (
+    <section className="event-overlay" aria-label="Evento em andamento">
+      <div className="event-overlay__left">{equipment}</div>
+      <div className="event-overlay__center">
+        <RandomEventEncounter
+          party={party}
+          host={host}
+          cards={cards}
+          pending={moving}
+          onAction={onEvent}
+          error={eventError}
+          status={eventStatus}
+        />
+      </div>
+      {host && (
+        <section className="event-overlay__right" aria-label="Inventário">
+          <MemberInventory member={host} cards={cards} prepare={hostPrepare} />
+        </section>
+      )}
+    </section>
+  )
   const drawerContent = (
     <>
       {/* REQ-207: no lugar do antigo card de membros. */}
-      {host && <EquipmentViewer player={host.player} cards={cards} />}
+      {!event && equipment}
       {drawerStart}
       {drawerEnd}
     </>
@@ -2403,6 +2428,8 @@ function PreparedMatch({
           {tradeEditor}
           {party.combat ? (
             combatStage
+          ) : event ? (
+            event
           ) : (
             <PartyMap
               party={party}
@@ -2444,15 +2471,7 @@ function PreparedMatch({
                 />
               )}
             >
-              <RandomEventPanel
-                party={party}
-                host={host}
-                cards={cards}
-                pending={moving}
-                onAction={onEvent}
-                error={eventError}
-                status={eventStatus}
-              />
+              <RandomEventResult host={host} cards={cards} />
               {!party.triggeredEffectChoice &&
                 adjusting &&
                 host !== undefined && (
