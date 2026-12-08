@@ -309,6 +309,7 @@ describe('REQ-19: criar coleção', () => {
       id: 'bosque',
       name: 'Bosque Sombrio',
       description: 'Um bosque.',
+      coverAssetId: null,
     })
     expect(screen.queryByLabelText('Identificador')).not.toBeInTheDocument()
     expect(router.state.location.search).toBe('?colecao=bosque')
@@ -409,7 +410,11 @@ describe('REQ-19: editar coleção', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'Salvar coleção' }))
     await waitFor(() => expect(status()).toHaveTextContent('Coleção salva.'))
-    expect(body).toEqual({ name: 'Coleção Nova', description: '' })
+    expect(body).toEqual({
+      name: 'Coleção Nova',
+      description: '',
+      coverAssetId: null,
+    })
     // REQ-164: salvar fica na própria página
     expect(router.state.location.pathname).toBe('/lab/editor/colecoes/fixture')
   })

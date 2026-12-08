@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.99 · **Data:** 2026-12-08
+> **Versão da spec:** 2.00 · **Data:** 2026-12-08
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1547,6 +1547,15 @@ Pedido do autor em 2026-12-07, com protótipos que valem só pelo arranjo dos el
 
 - **Dada** uma tela com muitas imagens, **então** imagens fora da tela carregam sob demanda, decodificam fora da thread principal, têm dimensões reservadas e listas longas não renderizam o que não está visível. Miniaturas usam a URL reduzida do backend (`thumbnailUrl`, FEAT-40) e a ampliação usa a original; sem `thumbnailUrl`, a original.
 
+#### REQ-218 — Editor: textos e afinidades de classe, capa de coleção (FEAT-39)
+
+Estende o REQ-32 e o REQ-19.
+
+- **Dado** o formulário de classe, **então** além dos campos do REQ-32 há "Descrição" e "Texto de ambientação" (áreas de texto), uma "Afinidade" por atributo (9 seleções "Afinidade: {atributo}" com Essencial, Alta, Média e Baixa; a opção vazia não envia o atributo) e "Arte" (escolha entre as imagens do editor, com "Sem arte"). Cada especialização ganha "Descrição da especialização" e "Texto de ambientação da especialização".
+- **Dado** "Salvar classe", **então** o corpo leva `description`, `flavorText`, `attributeAffinity`, `artAssetId` e, em cada especialização, `description` e `flavorText` (o PUT substitui a classe inteira: salvar sem eles apagaria os textos). Texto em branco vai como `null`. Limites, essenciais coerentes com a afinidade e imagem inexistente são do backend (`CONTENT_INVALID` por campo, como no REQ-21).
+- **Dado** uma classe aberta, **então** o formulário mostra os valores recebidos (`null` vira campo vazio; afinidade ausente vira "Afinidade" vazia).
+- **Dado** o formulário "Editar coleção" ou "Nova coleção", **então** há "Capa" (escolha entre as imagens do editor, com "Sem capa"); "Salvar coleção" envia `coverAssetId` (`null` sem capa); `CONTENT_INVALID` em `coverAssetId` aparece abaixo do campo.
+
 ## Decisões
 
 - **D-83 — Apresentação e origem das cartas de atributo (FEAT-38):** o frontend usa a classificação acordada com a API para distinguir básicas padrão e exclusivas. Para desenvolver o componente visual, a classificação pode vir de fixtures locais com os dois casos. O formulário reutiliza a configuração de atributos e o vínculo de arte existentes. Dados de posse e validações da build seguem as regras do README §4.3 e a proposta do CONTRATO §3.38.
@@ -1663,6 +1672,7 @@ Pedido do autor em 2026-12-07, com protótipos que valem só pelo arranjo dos el
 - **D-104 — Imagens leves sem contrato (T-208, 2026-12-08):** (1) `RemoteImage`, por onde passa toda arte vinda do backend, usa `loading="lazy"` e `decoding="async"`; ícones e artes locais pequenas ficam como estão. (2) "Listas longas não renderizam o que não está visível" é feito com `content-visibility: auto` na moldura da carta (`.ma-card-root`), cuja proporção fixa reserva o tamanho; sem lib de virtualização. Vantagem: zero dependência e vale para mão, inventário e catálogo; desvantagem: depende do navegador (Chromium e Firefox atuais suportam) e a árvore continua montada no React. (3) O uso de `thumbnailUrl` (FEAT-40) fica para quando o backend entregar o campo (T-212).
 - **D-105 — Novo jogo em etapas (T-209, 2026-12-08):** (1) "Ajudantes de IA" (REQ-102) fica na etapa Identidade. (2) Não se avança com erro: Próximo (e o indicador) ficam bloqueados enquanto a etapa tem erro vindo do backend, e na etapa Classe até haver classe escolhida; editar qualquer campo encerra o erro do envio anterior. Erro do envio leva à primeira etapa com erro (name, characterName, avatarId, aiHelperCount e members → Identidade; playerClass → Classe; build → Build, com a `message`). (3) A build parte do `starterDeck` da classe; trocar de classe volta a ele; vai sempre no `POST /parties`, só entradas com cópias. "Criar grupo" só habilita com `build-check` aceito (`deckLockMet` e sem `issues`). (4) Os botões de atributo existem só para os de `standardBasics`; teclado: Enter soma, Delete tira. (5) A lista de builds salvas mostra só as da classe escolhida; nome único sem diferenciar maiúsculas; duplicar gera "X (cópia)". (6) Enviar avatar acrescenta o recebido à galeria em cache e o escolhe. (7) O REQ-29 mudou de lugar: "Modificadores base" ficam no card da etapa Build (REQ-215) e a lista "Deck pré-pronto" some (a build a substitui). (8) Ícone de atributo com arte pendente: moldura com a inicial (/assets).
 - **D-106 — Configurações e fundo do mapa (T-210, 2026-12-08):** (1) A rota `/configuracoes` é um `Link` "Configurações" na tela inicial (navegação "Campanha", depois de "Novo jogo") e no modal "Menu" da partida; "Voltar" volta uma entrada do histórico (abertura direta: "Voltar ao início"). (2) Cada opção vai ao backend na hora (`PUT /player/preferences`), sem botão "Salvar"; a resposta vira o cache. A opção "Padrão" envia `mapBackgroundId: null`. (3) Imagem enviada (`POST /player/map-backgrounds`) entra na lista e já é escolhida, como o avatar do Novo jogo (D-105). (4) O palco do mapa (`MapStage`) tem o fundo da `mapBackgroundUrl` desfocado atrás das peças; sem URL, sem resposta ou com a imagem quebrada, vale `map-default.jpg` (D-89, via CSS). (5) A paralaxe move só o fundo (até 2% do palco, contra o cursor) e usa `useReducedMotion`; as peças não se movem, para a câmera (REQ-140) medir a posição real delas. O arrasto da câmera não entra na paralaxe.
+- **D-107 — Editor da FEAT-39 (T-211, 2026-12-08):** (1) A afinidade tem uma seleção por atributo e o frontend não deduz os essenciais (o backend confere que só eles são `essential`; vantagem: nenhuma regra no frontend; desvantagem: o autor repete o que já marcou em "Atributos essenciais"). (2) Arte da classe e capa da coleção só escolhem imagens já enviadas (aba Imagens e o envio da carta); sem envio direto no formulário (escopo). (3) Textos em branco viram `null`. *(Escopo definido ao planejar a T-211.)*
 
 ## 4. Tarefas
 
@@ -2063,7 +2073,7 @@ Uma tarefa por vez, nesta ordem. As tarefas sem backend seguem com MSW; as que d
 - [x] **T-208 — Imagens leves no frontend** (REQ-217, parte sem contrato).
 - [x] **T-209 — Novo jogo em etapas** (REQ-212 a REQ-214, D-90). Com MSW até a FEAT-39.
 - [x] **T-210 — Configurações e fundo do mapa** (REQ-209, D-106). Com MSW até a FEAT-39.
-- [ ] **T-211 — Editor: textos de classe, afinidades, especializações e capa de coleção** (FEAT-39).
+- [x] **T-211 — Editor: textos de classe, afinidades, especializações e capa de coleção** (REQ-218, D-107, FEAT-39).
 - [ ] **T-212 — Validação da FEAT-39 e da FEAT-40 contra a API real** (REQ-209, REQ-212 a REQ-214, REQ-217). Fecha a revisão e apaga `FIXES/`.
 
 ## 8. Histórico
@@ -2266,6 +2276,7 @@ Uma tarefa por vez, nesta ordem. As tarefas sem backend seguem com MSW; as que d
 | 1.96 | 2026-12-08 | T-207 concluída: evento em sobreposição no palco, com equipamentos à esquerda, carta oculta clicável ao centro, inventário à direita e linha do tempo das fases em painel metálico (REQ-210). D-103. |
 | 1.98 | 2026-12-08 | T-209 concluída: Novo jogo em três etapas (Identidade, Classe, Build) com avatar em modal e envio de imagem, classe com afinidades e especializações, build em círculo com `build-check` do backend e builds salvas no navegador (REQ-212 a REQ-214, REQ-29, REQ-102, REQ-152). D-105. |
 | 1.99 | 2026-12-08 | T-210 concluída: tela `/configuracoes` (fundo do mapa: padrão, capas e imagens enviadas) acessível pela tela inicial e pelo Menu da partida; fundo desfocado com paralaxe suave atrás das peças do mapa (REQ-209). D-106. |
+| 2.00 | 2026-12-08 | T-211 concluída: Editor com descrição, ambientação, afinidades e arte da classe, textos das especializações e capa da coleção; o `PUT` da classe leva os campos novos (REQ-218). D-107. |
 | 1.97 | 2026-12-08 | T-208 concluída: arte remota (`RemoteImage`) com `loading="lazy"` e `decoding="async"`; moldura da carta com `content-visibility: auto` e proporção fixa, então carta fora da tela não é renderizada (REQ-217, parte sem contrato). D-104. |
 | 1.88 | 2026-12-07 | T-199 concluída: habilidade e efeito no `StepperModal` (REQ-201), "?" nos campos, descrição de 12rem sem alça. D-95. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |

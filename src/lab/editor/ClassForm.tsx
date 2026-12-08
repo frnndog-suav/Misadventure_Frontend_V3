@@ -1,5 +1,10 @@
 import { useEffect, useId, useState, type FormEvent } from 'react'
-import type { Attribute, PlayerClass } from '../../api/catalog'
+import {
+  attributeSchema,
+  type Attribute,
+  type AttributeAffinity,
+  type PlayerClass,
+} from '../../api/catalog'
 import {
   ContentInvalidError,
   useCreateClass,
@@ -11,6 +16,7 @@ import {
   type EditorClass,
 } from '../../api/editor'
 import { ApiError } from '../../api/http'
+import { affinityText } from '../../features/party/affinity'
 import { playerClassLabels } from '../../ui/labels'
 import { termCatalog } from '../../ui/terms'
 import { ListField, SelectField, TextField } from './CardForm'
@@ -27,11 +33,17 @@ import {
   toClassInput,
   type ClassForm as ClassFormValues,
 } from './classFormValues'
+import { AssetPicker } from './AssetPicker'
 import { ConfirmDialog } from './ConfirmDialog'
 
 const unavailable = 'Servidor indisponível. Tente novamente.'
 
 const classOptions = options(classOrder, playerClassLabels)
+
+const affinityOptions = options(
+  ['essential', 'high', 'medium', 'low'] as const satisfies AttributeAffinity[],
+  affinityText,
+)
 
 /** O que o formulário abre: classe salva (com id) ou nova (`null`). */
 export interface OpenedClass {
@@ -172,6 +184,54 @@ export function ClassForm({
             />
           )}
         />
+        <TextField
+          label="Descrição"
+          path="description"
+          value={values.description}
+          onChange={(description) => setValues({ ...values, description })}
+          errors={errors}
+          multiline
+        />
+        <TextField
+          label="Texto de ambientação"
+          path="flavorText"
+          value={values.flavorText}
+          onChange={(flavorText) => setValues({ ...values, flavorText })}
+          errors={errors}
+          multiline
+        />
+        <fieldset aria-describedby={errors.describedBy('attributeAffinity')}>
+          <legend>Afinidades</legend>
+          {errors.errorText('attributeAffinity')}
+          {attributeSchema.options.map((attribute) => (
+            <SelectField
+              key={attribute}
+              label={`Afinidade: ${termCatalog[attribute].name}`}
+              path={`attributeAffinity.${attribute}`}
+              value={values.attributeAffinity[attribute]}
+              options={affinityOptions}
+              onChange={(level) =>
+                setValues({
+                  ...values,
+                  attributeAffinity: {
+                    ...values.attributeAffinity,
+                    [attribute]: level,
+                  },
+                })
+              }
+              errors={errors}
+            />
+          ))}
+        </fieldset>
+        <AssetPicker
+          label="Arte"
+          listLabel="Artes disponíveis"
+          noneLabel="Sem arte"
+          selectedId={values.artAssetId}
+          onChoose={(artAssetId) => setValues({ ...values, artAssetId })}
+          describedBy={errors.describedBy('artAssetId')}
+        />
+        {errors.errorText('artAssetId')}
         <fieldset aria-describedby={errors.describedBy('baseModifiers')}>
           <legend>Modificadores base</legend>
           {errors.errorText('baseModifiers')}
@@ -236,6 +296,8 @@ export function ClassForm({
             additionalAttributes: [],
             reinforcedAttributes: [],
             effects: '[]',
+            description: '',
+            flavorText: '',
           })}
           errors={errors}
           renderItem={(item, index, set) => {
@@ -284,6 +346,22 @@ export function ClassForm({
                     )}
                   />
                 ))}
+                <TextField
+                  label="Descrição da especialização"
+                  path={`${path}.description`}
+                  value={item.description}
+                  onChange={(description) => set({ ...item, description })}
+                  errors={errors}
+                  multiline
+                />
+                <TextField
+                  label="Texto de ambientação da especialização"
+                  path={`${path}.flavorText`}
+                  value={item.flavorText}
+                  onChange={(flavorText) => set({ ...item, flavorText })}
+                  errors={errors}
+                  multiline
+                />
                 <TextField
                   label="Efeitos da especialização (JSON)"
                   path={`${path}.effects`}

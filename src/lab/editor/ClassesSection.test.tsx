@@ -21,9 +21,11 @@ import {
 } from 'vitest'
 import type { EditorClass } from '../../api/editor'
 import {
+  blueAssetFixture,
   bosqueRenamedFixture,
   editorCollectionsFixture,
   mageDraftFixture,
+  redAssetFixture,
 } from '../../mocks/editorFixtures'
 import { strengthBasicFixture } from '../../mocks/catalogFixtures'
 import { handlers } from '../../mocks/handlers'
@@ -318,6 +320,10 @@ describe('REQ-32: salvar classe', () => {
     fireEvent.click(saveButton())
     await waitFor(() => expect(formStatus()).toHaveTextContent('Classe salva.'))
     expect(body).toEqual({
+      description: null,
+      flavorText: null,
+      attributeAffinity: {},
+      artAssetId: null,
       playerClass: 'mage',
       name: 'Mago',
       essentialAttributes: ['intelligence'],
@@ -606,4 +612,179 @@ it('REQ-70 allows editing class specializations', async () => {
   const list = screen.getByRole('group', { name: 'Especializações' })
   fireEvent.click(within(list).getByRole('button', { name: 'Adicionar' }))
   expect(within(list).getByLabelText('ID da especialização')).toBeVisible()
+})
+
+describe('REQ-218: textos, afinidades e arte da classe; capa da coleção', () => {
+  const richClass: EditorClass = {
+    status: 'draft',
+    classDefinition: {
+      ...mageDraftFixture.classDefinition,
+      description: 'Conjura à distância.',
+      flavorText: 'O saber é poder.',
+      attributeAffinity: { intelligence: 'essential', strength: 'low' },
+      artAssetId: redAssetFixture.id,
+      imageUrl: redAssetFixture.url,
+      specializations: [
+        {
+          id: 'pyro',
+          name: 'Piromante',
+          additionalAttributes: [],
+          reinforcedAttributes: [],
+          effects: [],
+          description: 'Fogo.',
+          flavorText: 'Arde.',
+        },
+      ],
+    },
+  }
+
+  function recordPut(): { body: () => Record<string, unknown> } {
+    let body: Record<string, unknown> = {}
+    server.use(
+      http.get(classUrl, () => HttpResponse.json(richClass)),
+      http.put(classUrl, async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>
+        return HttpResponse.json(richClass)
+      }),
+    )
+    return { body: () => body }
+  }
+
+  const field = (label: string) => within(form()).getByLabelText(label)
+
+  it('REQ-218: a classe aberta mostra descrição, ambientação, afinidades, arte e textos da especialização', async () => {
+    recordPut()
+    await openCollectionPage(/Bosque Antigo/)
+    await openClass('Mago · Rascunho')
+    expect(field('Descrição')).toHaveValue('Conjura à distância.')
+    expect(field('Texto de ambientação')).toHaveValue('O saber é poder.')
+    expect(field('Afinidade: Inteligência')).toHaveValue('essential')
+    expect(field('Afinidade: Força')).toHaveValue('low')
+    expect(field('Afinidade: Destreza')).toHaveValue('')
+    expect(field('Descrição da especialização')).toHaveValue('Fogo.')
+    expect(field('Texto de ambientação da especialização')).toHaveValue('Arde.')
+    await waitFor(() => expect(field('Arte')).toHaveValue(redAssetFixture.id))
+  })
+
+  it('REQ-218: classe antiga (null e {}) abre com os campos vazios', async () => {
+    await openCollectionPage(/Bosque Antigo/)
+    await openClass('Mago · Rascunho')
+    expect(field('Descrição')).toHaveValue('')
+    expect(field('Texto de ambientação')).toHaveValue('')
+    expect(field('Afinidade: Força')).toHaveValue('')
+    expect(field('Arte')).toHaveValue('Sem arte')
+  })
+
+  it('REQ-218: salvar sem mexer devolve os campos novos no PUT (não apaga os textos)', async () => {
+    const put = recordPut()
+    await openCollectionPage(/Bosque Antigo/)
+    await openClass('Mago · Rascunho')
+    await waitFor(() => expect(field('Arte')).toHaveValue(redAssetFixture.id))
+    type('Nome', 'Mago Velho')
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(formStatus()).toHaveTextContent('Classe salva.'))
+    expect(put.body()).toMatchObject({
+      description: 'Conjura à distância.',
+      flavorText: 'O saber é poder.',
+      attributeAffinity: { intelligence: 'essential', strength: 'low' },
+      artAssetId: redAssetFixture.id,
+      specializations: [
+        { id: 'pyro', description: 'Fogo.', flavorText: 'Arde.' },
+      ],
+    })
+  })
+
+  it('REQ-218: texto em branco vai como null, afinidade vazia não é enviada e "Sem arte" vai como null', async () => {
+    const put = recordPut()
+    await openCollectionPage(/Bosque Antigo/)
+    await openClass('Mago · Rascunho')
+    await waitFor(() => expect(field('Arte')).toHaveValue(redAssetFixture.id))
+    type('Descrição', '')
+    type('Afinidade: Força', '')
+    type('Descrição da especialização', '  ')
+    fireEvent.click(field('Arte'))
+    fireEvent.click(
+      within(
+        screen.getByRole('listbox', { name: 'Artes disponíveis' }),
+      ).getByRole('option', { name: 'Sem arte' }),
+    )
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(formStatus()).toHaveTextContent('Classe salva.'))
+    const body = put.body()
+    expect(body.description).toBeNull()
+    expect(body.artAssetId).toBeNull()
+    expect(body.attributeAffinity).toEqual({ intelligence: 'essential' })
+    expect(body.specializations).toMatchObject([{ description: null }])
+  })
+
+  it('REQ-218: CONTENT_INVALID em attributeAffinity.strength aparece ligado à seleção', async () => {
+    server.use(
+      http.get(classUrl, () => HttpResponse.json(richClass)),
+      http.put(classUrl, () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'CONTENT_INVALID',
+              message: 'Conteúdo inválido.',
+              details: {
+                fields: [
+                  {
+                    path: 'attributeAffinity.strength',
+                    message: 'Só os essenciais podem ser essenciais.',
+                  },
+                ],
+              },
+            },
+          },
+          { status: 400 },
+        ),
+      ),
+    )
+    await openCollectionPage(/Bosque Antigo/)
+    await openClass('Mago · Rascunho')
+    type('Nome', 'Mago Velho')
+    fireEvent.click(saveButton())
+    await waitFor(() =>
+      expect(field('Afinidade: Força')).toHaveAccessibleDescription(
+        'Só os essenciais podem ser essenciais.',
+      ),
+    )
+  })
+
+  it('REQ-218: "Capa" da coleção vai no PATCH como coverAssetId; "Sem capa" vai como null', async () => {
+    const bodies: unknown[] = []
+    server.use(
+      http.patch(
+        '*/lab/content/collections/:collectionId',
+        async ({ request }) => {
+          bodies.push(await request.json())
+          return HttpResponse.json(bosqueRenamedFixture)
+        },
+      ),
+    )
+    await openCollectionPage(/Bosque Antigo/)
+    const cover = screen.getByLabelText('Capa')
+    expect(cover).toHaveValue('Sem capa')
+    await waitFor(() => expect(cover).toBeEnabled())
+    fireEvent.click(cover)
+    fireEvent.click(
+      await within(
+        screen.getByRole('listbox', { name: 'Capas disponíveis' }),
+      ).findByRole('option', {
+        name: (name) => name.endsWith(blueAssetFixture.id),
+      }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar coleção' }))
+    await waitFor(() => expect(bodies).toHaveLength(1))
+    expect(bodies[0]).toMatchObject({ coverAssetId: blueAssetFixture.id })
+    fireEvent.click(cover)
+    fireEvent.click(
+      within(
+        screen.getByRole('listbox', { name: 'Capas disponíveis' }),
+      ).getByRole('option', { name: 'Sem capa' }),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar coleção' }))
+    await waitFor(() => expect(bodies).toHaveLength(2))
+    expect(bodies[1]).toMatchObject({ coverAssetId: null })
+  })
 })

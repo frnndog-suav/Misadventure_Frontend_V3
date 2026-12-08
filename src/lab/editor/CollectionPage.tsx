@@ -12,13 +12,14 @@ import {
   type EditorCollection,
 } from '../../api/editor'
 import { Popover } from '../../ui/overlays/Popover'
+import { AssetPicker } from './AssetPicker'
 import { ClassesSection } from './ClassesSection'
 import { ConfirmDialog } from './ConfirmDialog'
 import { downloadJson } from './downloadJson'
 import { editorPaths, errorText, type EditorNotice } from './editorPaths'
 import { useUnsavedGuard } from './useUnsavedGuard'
 
-type FieldKey = keyof CollectionInput
+type FieldKey = 'id' | 'name' | 'description'
 
 const fieldLabels: Record<FieldKey, string> = {
   id: 'Identificador',
@@ -28,7 +29,15 @@ const fieldLabels: Record<FieldKey, string> = {
 
 const fieldKeys = Object.keys(fieldLabels) as FieldKey[]
 
-const emptyValues: CollectionInput = { id: '', name: '', description: '' }
+/** Valores do formulário: a capa vazia é "sem capa" (REQ-218). */
+type CollectionValues = Required<CollectionInput>
+
+const emptyValues: CollectionValues = {
+  id: '',
+  name: '',
+  description: '',
+  coverAssetId: null,
+}
 
 /** Navegação feita depois que a guarda já vê o formulário salvo. */
 interface Leave {
@@ -58,7 +67,7 @@ function CollectionForm({
   onSaved,
 }: {
   mode: 'new' | 'edit'
-  start: CollectionInput
+  start: CollectionValues
   onDirtyChange: (dirty: boolean) => void
   onCreated: (collection: EditorCollection) => void
   onSaved: (text: string) => void
@@ -72,7 +81,9 @@ function CollectionForm({
   const fieldErrors =
     submit.error instanceof ContentInvalidError ? submit.error.fields : []
 
-  const dirty = fieldKeys.some((key) => values[key] !== initial[key])
+  const dirty =
+    fieldKeys.some((key) => values[key] !== initial[key]) ||
+    values.coverAssetId !== initial.coverAssetId
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange])
   useEffect(() => () => onDirtyChange(false), [onDirtyChange])
 
@@ -91,7 +102,11 @@ function CollectionForm({
       update.mutate(
         {
           collectionId: values.id,
-          patch: { name: values.name, description: values.description },
+          patch: {
+            name: values.name,
+            description: values.description,
+            coverAssetId: values.coverAssetId,
+          },
         },
         {
           onSuccess: () => {
@@ -137,6 +152,28 @@ function CollectionForm({
           </div>
         )
       })}
+      <div data-field="coverAssetId">
+        <AssetPicker
+          label="Capa"
+          listLabel="Capas disponíveis"
+          noneLabel="Sem capa"
+          selectedId={values.coverAssetId ?? ''}
+          onChoose={(id) => setValues({ ...values, coverAssetId: id || null })}
+          describedBy={
+            fieldErrors.some((f) => f.path === 'coverAssetId')
+              ? 'collection-coverAssetId-error'
+              : undefined
+          }
+        />
+        {fieldErrors.some((f) => f.path === 'coverAssetId') && (
+          <p id="collection-coverAssetId-error">
+            {fieldErrors
+              .filter((f) => f.path === 'coverAssetId')
+              .map((f) => f.message)
+              .join(' ')}
+          </p>
+        )}
+      </div>
       <div className="lab-actions">
         <button type="submit" disabled={submit.isPending}>
           {mode === 'new' ? 'Criar coleção' : 'Salvar coleção'}
@@ -350,6 +387,7 @@ export function CollectionPage() {
                 id: selected.data.id,
                 name: selected.data.name,
                 description: selected.data.description,
+                coverAssetId: selected.data.coverAssetId,
               }}
               onDirtyChange={setCollectionDirty}
               onSaved={setMessage}

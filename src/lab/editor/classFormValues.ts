@@ -1,5 +1,11 @@
 import { z } from 'zod'
-import type { Attribute, Modifier, PlayerClass } from '../../api/catalog'
+import {
+  attributeSchema,
+  type Attribute,
+  type AttributeAffinity,
+  type Modifier,
+  type PlayerClass,
+} from '../../api/catalog'
 import type { ClassInput, EditorClass } from '../../api/editor'
 import { effectSchema } from '../../api/effects'
 import {
@@ -15,6 +21,8 @@ export type SpecializationForm = {
   additionalAttributes: (Attribute | '')[]
   reinforcedAttributes: (Attribute | '')[]
   effects: string
+  description: string
+  flavorText: string
 }
 
 /**
@@ -28,7 +36,21 @@ export interface ClassForm {
   baseModifiers: Record<Modifier, string>
   specializations?: SpecializationForm[]
   starterDeck: { cardId: string; copies: string }[]
+  /** REQ-218. */
+  description: string
+  flavorText: string
+  attributeAffinity: Record<Attribute, AttributeAffinity | ''>
+  /** Vazio = sem arte. */
+  artAssetId: string
 }
+
+const blankToNull = (text: string): string | null =>
+  filled(text) ? text : null
+
+const noAffinity = (): ClassForm['attributeAffinity'] =>
+  Object.fromEntries(
+    attributeSchema.options.map((attribute) => [attribute, '']),
+  ) as ClassForm['attributeAffinity']
 
 export function emptyClassForm(): ClassForm {
   return {
@@ -39,6 +61,10 @@ export function emptyClassForm(): ClassForm {
       modifierOrder.map((m) => [m, '']),
     ) as Record<Modifier, string>,
     starterDeck: [],
+    description: '',
+    flavorText: '',
+    attributeAffinity: noAffinity(),
+    artAssetId: '',
   }
 }
 
@@ -55,12 +81,21 @@ export function formFromClass({ classDefinition }: EditorClass): ClassForm {
       ? classDefinition.specializations.map((entry) => ({
           ...entry,
           effects: JSON.stringify(entry.effects, null, 2),
+          description: entry.description ?? '',
+          flavorText: entry.flavorText ?? '',
         }))
       : undefined,
     starterDeck: classDefinition.starterDeck.map(({ cardId, copies }) => ({
       cardId,
       copies: String(copies),
     })),
+    description: classDefinition.description ?? '',
+    flavorText: classDefinition.flavorText ?? '',
+    attributeAffinity: {
+      ...noAffinity(),
+      ...classDefinition.attributeAffinity,
+    },
+    artAssetId: classDefinition.artAssetId ?? '',
   }
 }
 
@@ -108,6 +143,8 @@ export function toClassInput(form: ClassForm): ClassInput | null {
         (attribute) => attribute !== '',
       ),
       effects: effects.data,
+      description: blankToNull(entry.description),
+      flavorText: blankToNull(entry.flavorText),
     })
   }
   return {
@@ -117,6 +154,14 @@ export function toClassInput(form: ClassForm): ClassInput | null {
     baseModifiers,
     ...(form.specializations !== undefined ? { specializations } : {}),
     starterDeck,
+    description: blankToNull(form.description),
+    flavorText: blankToNull(form.flavorText),
+    attributeAffinity: Object.fromEntries(
+      Object.entries(form.attributeAffinity).filter(
+        ([, level]) => level !== '',
+      ),
+    ),
+    artAssetId: blankToNull(form.artAssetId),
   }
 }
 

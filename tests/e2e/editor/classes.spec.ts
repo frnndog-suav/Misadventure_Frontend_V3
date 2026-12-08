@@ -86,3 +86,22 @@ test('REQ-32: alteração não salva da classe pergunta antes de trocar (MSW)', 
     page.getByRole('dialog', { name: 'Descartar alterações?' }),
   ).toContainText('As alterações desta classe ainda não foram salvas.')
 })
+
+test('REQ-218: a classe tem descrição, afinidades e arte, e a coleção tem "Capa" (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor/colecoes/fixture')
+  await page.getByRole('button', { name: 'Ladino · Publicada' }).click()
+  const form = page.getByRole('region', { name: 'Classe', exact: true })
+  await expect(form.getByLabel('Descrição', { exact: true })).toBeVisible()
+  await expect(
+    form.getByLabel('Texto de ambientação', { exact: true }),
+  ).toBeVisible()
+  await expect(form.getByLabel('Afinidade: Destreza')).toBeVisible()
+  await expect(form.getByRole('combobox', { name: 'Arte' })).toHaveValue(
+    'Sem arte',
+  )
+  await expect(page.getByRole('combobox', { name: 'Capa' })).toHaveValue(
+    'Sem capa',
+  )
+})

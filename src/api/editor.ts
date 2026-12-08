@@ -39,11 +39,14 @@ export interface CollectionInput {
   id: string
   name: string
   description: string
+  /** FEAT-39: ausente = sem capa. */
+  coverAssetId?: string | null
 }
 
 export interface CollectionPatch {
   name?: string
   description?: string
+  coverAssetId?: string | null
 }
 
 const count = z.number().int().min(0)
@@ -52,6 +55,9 @@ export const editorCollectionSummarySchema = z.object({
   id: z.string(),
   name: z.string(),
   description: z.string(),
+  /** FEAT-39: conteúdo antigo chega sem capa. */
+  coverAssetId: z.string().nullable().default(null),
+  coverImageUrl: z.string().nullable().default(null),
   publishedCount: count,
   draftCount: count,
 })

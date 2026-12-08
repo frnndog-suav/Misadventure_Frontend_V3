@@ -22,6 +22,8 @@ const collection: EditorCollection = {
   id: 'fixture',
   name: 'Coleção de teste',
   description: 'Uma descrição.',
+  coverAssetId: null,
+  coverImageUrl: null,
   publishedCount: 3,
   draftCount: 2,
   tags: [],
