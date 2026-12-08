@@ -50,7 +50,6 @@ import { DetailCard } from '../../ui/cards/DetailCard'
 import { AttributeCardPreview } from '../../ui/cards/AttributeCardPreview'
 import { useCardDetail } from '../../ui/cards/cardDetail'
 import { categoryCatalog } from '../../ui/categories'
-import { FullCard } from '../../ui/cards/FullCard'
 import { actionCatalog } from '../../ui/terms'
 import { formatSavedAt } from '../../ui/formatSavedAt'
 import { Term } from '../../ui/Term'
@@ -85,6 +84,7 @@ import {
 import { CombatRecruitment } from './CombatRecruitment'
 import { formatComponent } from './modifierBreakdown'
 import { RemoteImage } from '../../ui/RemoteImage'
+import { EquipmentViewer } from './EquipmentViewer'
 
 type Cards = ReadonlyMap<string, Card>
 
@@ -2404,6 +2404,8 @@ function PreparedMatch({
     )
   const drawerContent = (
     <>
+      {/* REQ-207: no lugar do antigo card de membros. */}
+      {host && <EquipmentViewer player={host.player} cards={cards} />}
       {drawerStart}
       {drawerEnd}
     </>
@@ -2532,7 +2534,6 @@ function PreparedMatch({
                 Pasta TCG
               </button>
             </div>
-            <EquipmentRail player={host.player} cards={cards} />
           </div>
         )}
       </div>
@@ -2576,91 +2577,6 @@ function ModifiersRail({ player }: { player: PartyMember['player'] }) {
           </li>
         ))}
       </ul>
-    </aside>
-  )
-}
-
-function EquippedItem({
-  slot,
-  card,
-  title,
-}: {
-  slot: EquipmentSlot
-  card: Card | undefined
-  title: string
-}) {
-  const { ref, handlers, modal } = useCardDetail<HTMLButtonElement>(card)
-  return (
-    <>
-      <Tooltip text={card ? <FullCard card={card} /> : title}>
-        {(trigger) => (
-          <button
-            {...trigger}
-            {...handlers}
-            ref={(node) => {
-              ref.current = node
-              trigger.ref(node)
-            }}
-            type="button"
-            aria-label={`${categoryCatalog[slot].label}: ${title}`}
-            className="hud-rail__item"
-            onKeyDown={(event) => {
-              trigger.onKeyDown(event)
-              handlers.onKeyDown(event)
-            }}
-          >
-            <span aria-hidden="true">{equipmentGlyph[slot]}</span>
-          </button>
-        )}
-      </Tooltip>
-      {modal}
-    </>
-  )
-}
-
-const equipmentGlyph: Record<EquipmentSlot, string> = {
-  head: '♔',
-  torso: '▤',
-  legs: '▥',
-  feet: '▂',
-  cape: '≋',
-  weapon: '†',
-  shield: '◈',
-  accessory: '◇',
-}
-
-/** Equipamentos em uso do host, fixos à direita (REQ-148). */
-function EquipmentRail({
-  player,
-  cards,
-}: {
-  player: PartyMember['player']
-  cards: Cards
-}) {
-  const worn = equipmentSlotSchema.options.flatMap((slot) => {
-    const cardId = player.equipment[slot]
-    return cardId === null ? [] : [{ slot, cardId }]
-  })
-  return (
-    <aside
-      className="hud-rail hud-rail--right"
-      aria-label="Equipamentos em uso"
-    >
-      {worn.length === 0 ? (
-        <p>Nada equipado</p>
-      ) : (
-        <ul>
-          {worn.map(({ slot, cardId }) => (
-            <li key={slot}>
-              <EquippedItem
-                slot={slot}
-                card={cards.get(cardId)}
-                title={nameOf(cards, cardId)}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
     </aside>
   )
 }

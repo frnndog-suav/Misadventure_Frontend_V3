@@ -678,6 +678,75 @@ h1 {
   white-space: nowrap;
 }
 
+/* REQ-207: silhueta dos equipamentos em uso (cabeça e capa no alto, armas
+   nas laterais do tronco, inferior e calçado embaixo). */
+.equipment-viewer__body {
+  display: grid;
+  grid-template-columns: repeat(3, 3.5rem);
+  grid-template-areas:
+    'accessory head cape'
+    'weapon torso shield'
+    '. legs .'
+    '. feet .';
+  gap: var(--space-2);
+  justify-content: center;
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+}
+
+.equipment-viewer__slot--head {
+  grid-area: head;
+}
+.equipment-viewer__slot--torso {
+  grid-area: torso;
+}
+.equipment-viewer__slot--legs {
+  grid-area: legs;
+}
+.equipment-viewer__slot--feet {
+  grid-area: feet;
+}
+.equipment-viewer__slot--cape {
+  grid-area: cape;
+}
+.equipment-viewer__slot--weapon {
+  grid-area: weapon;
+}
+.equipment-viewer__slot--shield {
+  grid-area: shield;
+}
+.equipment-viewer__slot--accessory {
+  grid-area: accessory;
+}
+
+.equipment-viewer__item {
+  display: grid;
+  place-items: center;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.equipment-viewer__item.is-empty {
+  border-style: dashed;
+  color: var(--color-text-muted);
+}
+
+.equipment-viewer__art {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.equipment-viewer__label {
+  font-size: var(--text-sm);
+}
+
 .hud-rail__text {
   display: block;
   margin-block-start: var(--space-1);

@@ -5963,16 +5963,7 @@ describe('T-133 — estrutura do HUD e faixa de status', () => {
     expect(screen.queryByRole('tooltip')).toBeNull()
   })
 
-  it('REQ-148: sem equipamento em uso, à direita aparece "Nada equipado"', async () => {
-    renderParty()
-    const rail = await screen.findByRole('complementary', {
-      name: 'Equipamentos em uso',
-    })
-    expect(within(rail).getByText('Nada equipado')).toBeInTheDocument()
-    expect(within(rail).queryAllByRole('button')).toHaveLength(0)
-  })
-
-  it('REQ-148: os equipamentos em uso vêm na ordem das categorias; o foco mostra a carta completa e o clique direito abre o detalhe', async () => {
+  it('REQ-207: os equipamentos em uso ficam na gaveta, no lugar do antigo card de membros, com os 8 espaços', async () => {
     const [gear] = partyGearInSessionFixture.members
     server.use(
       http.post('*/parties/:partyId/session', () =>
@@ -5986,7 +5977,6 @@ describe('T-133 — estrutura do HUD e faixa de status', () => {
                 equipment: {
                   ...gear.player.equipment,
                   weapon: 'fixture.short-sword',
-                  shield: 'fixture.oak-shield',
                 },
               },
             },
@@ -5995,21 +5985,15 @@ describe('T-133 — estrutura do HUD e faixa de status', () => {
       ),
     )
     renderParty(partyGearInSessionFixture.id)
-    const rail = await screen.findByRole('complementary', {
+    const drawer = await screen.findByRole('region', {
+      name: 'Painéis provisórios',
+    })
+    const viewer = await within(drawer).findByRole('complementary', {
       name: 'Equipamentos em uso',
     })
-    const buttons = await within(rail).findAllByRole('button')
-    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
-      'Arma: Espada Curta',
-      'Escudo: Escudo de Carvalho',
-    ])
-    expect(within(rail).queryByText('Nada equipado')).toBeNull()
-    fireEvent.focus(buttons[0]!)
-    expect(screen.getByRole('tooltip')).toHaveTextContent('Espada Curta')
-    fireEvent.blur(buttons[0]!)
-    fireEvent.contextMenu(buttons[1]!)
+    expect(within(viewer).getAllByRole('button')).toHaveLength(8)
     expect(
-      screen.getByRole('dialog', { name: 'Detalhe: Escudo de Carvalho' }),
+      await within(viewer).findByRole('button', { name: 'Arma: Espada Curta' }),
     ).toBeInTheDocument()
   })
 })

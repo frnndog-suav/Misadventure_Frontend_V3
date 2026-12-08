@@ -328,3 +328,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 289 | T-202 | [Replicação nos formulários](289-t-202-replicacao-nos-formularios.md) | listas de texto no padrão do REQ-199, explicação da opção nos seletores, seção "Regras executáveis" no evento aleatório; D-98 |
 | 290 | T-203 | [Auditoria das requisições](290-t-203-auditoria-das-requisicoes.md) | sem refetch ao focar ou remontar, catálogo invalidado pelo Editor, doação grava o cache; "Voltar ao início" no laboratório; D-99 |
 | 291 | T-204 | [Cabeçalho e controles da partida](291-t-204-cabecalho-e-controles-da-partida.md) | painel digital de pontos e rodada, membros em acordeão, modificadores com ícone, painéis à direita, "Encerrar a vez" flutuante; D-100 |
+| 292 | T-205 | [Equipamentos em uso](292-t-205-equipamentos-em-uso.md) | silhueta com os 8 espaços na gaveta, arte, popover de resumo, detalhe no frame PSX; substitui a coluna do REQ-148; D-101 |

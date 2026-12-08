@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.93 · **Data:** 2026-12-08
+> **Versão da spec:** 1.94 · **Data:** 2026-12-08
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1121,7 +1121,7 @@ Alinha o REQ-40 e o REQ-130. **Dado** o HUD, **então** abaixo do cabeçalho há
 
 #### REQ-148 — Equipamentos
 
-**Dado** o HUD, **então** à direita aparecem os equipamentos em uso do host (`equipment` não nulos), na ordem das categorias do glossário; sem nenhum, "Nada equipado". **Quando** o ponteiro ou o foco chega a um equipamento, **então** um popover (REQ-137) mostra a carta completa (REQ-10); clique direito abre o detalhe (REQ-138).
+**Substituído pelo REQ-207 (D-101).** **Dado** o HUD, **então** à direita aparecem os equipamentos em uso do host (`equipment` não nulos), na ordem das categorias do glossário; sem nenhum, "Nada equipado". **Quando** o ponteiro ou o foco chega a um equipamento, **então** um popover (REQ-137) mostra a carta completa (REQ-10); clique direito abre o detalhe (REQ-138).
 
 #### REQ-149 — Cofre só dentro do cofre
 
@@ -1657,6 +1657,7 @@ Pedido do autor em 2026-12-07, com protótipos que valem só pelo arranjo dos el
 - **D-99 — Auditoria das requisições (T-203, 2026-12-07):** (1) O `QueryClient` do app tem `refetchOnWindowFocus: false` e `staleTime: Infinity`: um dado só é pedido de novo quando uma mutação o invalida. (2) Dados que mudam no servidor sem uma ação deste cliente declaram `staleTime: 0` e são pedidos ao remontar: saúde do servidor, lista de grupos, grupo e opções de criação. (3) As mutações do Editor invalidam também o catálogo (`['catalog']`), que mostra o mesmo conteúdo. (4) A doação do laboratório grava o `Party` devolvido no cache do grupo e marca os grupos como desatualizados sem novo pedido. (5) Chaves duplicadas: `['catalog','avatars']` e `['editor','avatars']` usam endpoints diferentes do contrato (`/catalog/avatars` e `/lab/content/avatars`) e nunca aparecem na mesma tela; ficam separadas. (6) "Voltar ao início" (REQ-211) fica na barra do laboratório, ao lado do menu; a confirmação vem do `useUnsavedGuard` das páginas de edição.
 
 - **D-100 — Cabeçalho e controles da partida (T-204, 2026-12-08):** (1) **Painel digital:** não há fonte de sete segmentos entre os assets do autor, então os pontos de ação usam fonte monoespaçada grande, fundo escuro e brilho verde; o painel da rodada é o mesmo estilo, menor. Vantagem: nenhum asset ou dependência nova; desvantagem: parece "visor", não LED de verdade (troca simples quando o autor fornecer a fonte). Os textos "N pontos de ação" (com `Term`) e "Rodada N" continuam os mesmos; só "Vez de {nome}" sai do relógio (o status "Rodada N: vez de X." da área de status continua). (2) **Membros:** `<details>` nativo no cabeçalho, fechado de início, com a mesma lista (nome, "(host)", "(IA)", `aria-current` na vez) abrindo sobre o palco sem aumentar o cabeçalho. Vantagem: teclado e leitor de tela de graça; desvantagem: fechada, a lista sai da árvore de acessibilidade, então os testes abrem o acordeão antes. (3) **Modificadores:** `ModifierIcon` ganhou `value` (número no ícone e no nome acessível "Ataque: 6") e `detail` (parcelas e "Valor final" no fim do tooltip, REQ-151); a coluna da esquerda fica centralizada na vertical. (4) **Inventário e Pasta TCG:** grupo "Painéis do host", empilhado e alinhado à direita, acima dos equipamentos em uso (que a T-205 substitui); o recuo da borda é o do `.hud-body`, o mesmo da coluna de modificadores. (5) **"Encerrar a vez"** segue na região "A vez" (mesma árvore e mesmos testes) e flutua com `position: fixed` no canto inferior direito; em telas estreitas pode cobrir a ponta direita da mão. (6) E2e: o `.env.development.local` do autor desliga o MSW, então a suíte e2e roda com `VITE_USE_MOCKS=true` no ambiente.
+- **D-101 — Equipamentos em uso (T-205, 2026-12-08):** (1) O visualizador do REQ-207 **substitui** a coluna da direita do REQ-148 (decisão do autor); a direita fica só com Inventário e Pasta TCG. (2) Fica no topo da gaveta, no lugar do antigo card de membros, com o nome acessível "Equipamentos em uso"; os 8 espaços aparecem sempre, na ordem do `EquipmentSlot`, como botões "{categoria}: {carta}" ou "{categoria}: vazio". (3) A silhueta é uma grade (acessório, cabeça, capa; arma, tronco, escudo; inferior; calçado) até o autor entregar a arte da silhueta; sem `imageUrl`, o espaço mostra o nome da categoria. (4) O popover resume a carta (nome, modificadores, habilidades e efeitos, nas linhas do adaptador da carta); espaço vazio não abre popover nem detalhe. O detalhe usa o frame PSX (REQ-196).
 
 ## 4. Tarefas
 
@@ -2051,7 +2052,7 @@ Uma tarefa por vez, nesta ordem. As tarefas sem backend seguem com MSW; as que d
 - [x] **T-202 — Replicação nos formulários e evento aleatório** (REQ-205, D-98).
 - [x] **T-203 — Auditoria das requisições** (REQ-216) e "Voltar ao início" no laboratório (REQ-211).
 - [x] **T-204 — Cabeçalho e controles da partida** (REQ-206, REQ-215, D-100).
-- [ ] **T-205 — Equipamentos em uso** (REQ-207).
+- [x] **T-205 — Equipamentos em uso** (REQ-207, D-101).
 - [ ] **T-206 — Mapa como tabuleiro** (REQ-208, D-88).
 - [ ] **T-207 — Evento em sobreposição** (REQ-210).
 - [ ] **T-208 — Imagens leves no frontend** (REQ-217, parte sem contrato).
@@ -2255,5 +2256,6 @@ Uma tarefa por vez, nesta ordem. As tarefas sem backend seguem com MSW; as que d
 | 1.91 | 2026-12-07 | T-202 concluída: listas de texto no padrão do REQ-199, explicação da opção em raridade, categoria, slot e inimigo, e seção "Regras executáveis" no evento aleatório (REQ-205). D-98. |
 | 1.92 | 2026-12-07 | T-203 concluída: padrões do `QueryClient` sem refetch ao focar ou remontar, catálogo invalidado pelo Editor, doação grava o cache (REQ-216); "Voltar ao início" na barra do laboratório (REQ-211). D-99. |
 | 1.93 | 2026-12-08 | T-204 concluída: cabeçalho com painel digital de pontos de ação e rodada, membros em acordeão, modificadores com o ícone próprio em coluna centralizada, Inventário e Pasta TCG à direita, "Encerrar a vez" flutuante (REQ-206, REQ-215). D-100. |
+| 1.94 | 2026-12-08 | T-205 concluída: visualizador de equipamentos em uso na gaveta, com os 8 espaços, arte, popover de resumo e detalhe no frame PSX (REQ-207); substitui a coluna do REQ-148. D-101. |
 | 1.88 | 2026-12-07 | T-199 concluída: habilidade e efeito no `StepperModal` (REQ-201), "?" nos campos, descrição de 12rem sem alça. D-95. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |

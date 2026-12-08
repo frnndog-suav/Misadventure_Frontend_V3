@@ -74,7 +74,7 @@ function lines(parts: readonly (string | false | null | undefined)[]) {
   return join(parts, '\n') || undefined
 }
 
-function abilityLine(ability: Ability): string {
+export function abilityLine(ability: Ability): string {
   if (!('id' in ability)) return `${ability.name}: ${ability.text}`
   const meta = join(
     [
@@ -86,7 +86,7 @@ function abilityLine(ability: Ability): string {
   return `${ability.name} (${meta}): ${ability.text}`
 }
 
-function effectLine(effect: Effect | ZoneEffect): string {
+export function effectLine(effect: Effect | ZoneEffect): string {
   const label =
     'polarity' in effect
       ? effectPolarityLabels[effect.polarity]

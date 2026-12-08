@@ -228,7 +228,7 @@ for (const viewport of [
   { width: 1280, height: 720 },
   { width: 2560, height: 1440 },
 ]) {
-  test(`REQ-147 e REQ-148 — modificadores à esquerda, equipamentos à direita (${viewport.width}×${viewport.height})`, async ({
+  test(`REQ-147 e REQ-207 — modificadores à esquerda, equipamentos na gaveta (${viewport.width}×${viewport.height})`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport)
@@ -236,20 +236,18 @@ for (const viewport of [
     const left = page.getByRole('complementary', {
       name: 'Modificadores do host',
     })
-    const right = page.getByRole('complementary', {
-      name: 'Equipamentos em uso',
-    })
+    const equipment = page
+      .getByRole('region', { name: 'Painéis provisórios' })
+      .getByRole('complementary', { name: 'Equipamentos em uso' })
     await expect(left.getByRole('img')).toHaveCount(7)
-    await expect(right).toBeVisible()
+    await expect(equipment.getByRole('button')).toHaveCount(8)
 
     // Colunas fixas nas laterais do palco, sem rolagem horizontal da página.
     const l = await left.boundingBox()
-    const r = await right.boundingBox()
     const stage = await page
       .getByRole('region', { name: 'Palco' })
       .boundingBox()
     expect(l!.x + l!.width).toBeLessThanOrEqual(stage!.x)
-    expect(r!.x).toBeGreaterThanOrEqual(stage!.x + stage!.width)
     const overflowX = await page.evaluate(
       () =>
         document.documentElement.scrollWidth -
