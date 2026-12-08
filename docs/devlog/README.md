@@ -336,3 +336,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 297 | T-210 | [Configurações e fundo do mapa](297-t-210-configuracoes-e-fundo-do-mapa.md) | rota /configuracoes (padrão, capas e imagens enviadas), fundo desfocado com paralaxe atrás das peças do mapa; D-106 |
 | 298 | T-211 | [Editor da FEAT-39](298-t-211-editor-da-feat-39.md) | descrição, ambientação, afinidades e arte da classe, textos das especializações e capa da coleção no Editor; o PUT não apaga mais os textos; D-107 |
 | 299 | FEAT-39 | [Validação da FEAT-39](299-feat-39-validacao.md) | cenários contra a API real; contrato v1.80 `validado` |
+| 300 | FEAT-40 | [Validação da FEAT-40](300-feat-40-validacao.md) | miniatura contra a API real; contrato v1.82 `validado` |
