@@ -368,10 +368,15 @@ describe('REQ-26: importar coleção', () => {
     )
     await screen.findByLabelText('Identificador')
     for (const name of ['Coleções estendidas', 'Reprints']) {
-      const list = screen.getByRole('group', { name })
-      expect(within(list).queryByRole('textbox')).toBeNull()
+      const list = screen.getByRole('region', { name })
+      expect(within(list).queryAllByRole('listitem')).toHaveLength(0)
       expect(
-        within(list).getByRole('button', { name: 'Adicionar' }),
+        within(list).getByRole('button', {
+          name:
+            name === 'Reprints'
+              ? 'Adicionar reprint'
+              : 'Adicionar coleção estendida',
+        }),
       ).toBeEnabled()
     }
   })

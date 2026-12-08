@@ -41,17 +41,32 @@ function enterOrEscape(
   }
 }
 
-function TagEditor({
+/** Rótulo do campo e mensagens de um editor de texto (REQ-199, REQ-205). */
+type TextEntryTexts = {
+  label: string
+  empty: string
+  duplicate: string
+}
+
+const tagTexts: TextEntryTexts = {
+  label: 'Nome da etiqueta',
+  empty: 'Informe o nome da etiqueta.',
+  duplicate: 'Já existe uma etiqueta com este nome.',
+}
+
+function TextEntryEditor({
   item,
   others,
   listId,
+  texts,
   onSubmit,
   onCancel,
 }: {
   item: string | null
   others: readonly string[]
-  listId: string
-  onSubmit: (tag: string) => void
+  listId?: string
+  texts: TextEntryTexts
+  onSubmit: (text: string) => void
   onCancel: () => void
 }) {
   const [value, setValue] = useState(item ?? '')
@@ -60,16 +75,15 @@ function TagEditor({
 
   function confirm(): void {
     const name = value.trim()
-    if (name === '') return setProblem('Informe o nome da etiqueta.')
-    if (others.includes(name))
-      return setProblem('Já existe uma etiqueta com este nome.')
+    if (name === '') return setProblem(texts.empty)
+    if (others.includes(name)) return setProblem(texts.duplicate)
     onSubmit(name)
   }
 
   return (
     <div className="editable-list__editor">
       <label>
-        Nome da etiqueta
+        {texts.label}
         <input
           type="text"
           autoFocus
@@ -135,16 +149,68 @@ export function TagsList({
         renderItem={(tag) => <span>{tag}</span>}
         onChange={set}
         renderEditor={({ item, onSubmit, onCancel }) => (
-          <TagEditor
+          <TextEntryEditor
             item={item}
             others={values.filter((tag) => tag !== item)}
             listId={listId}
+            texts={tagTexts}
             onSubmit={onSubmit}
             onCancel={onCancel}
           />
         )}
       />
       {errors.errorText('tags', true)}
+    </>
+  )
+}
+
+/**
+ * Lista de textos únicos no padrão do REQ-199 (requisitos descritivos, coleções
+ * estendidas e reprints, REQ-205). Erros do backend para o caminho da lista
+ * (ou dos itens) ficam abaixo.
+ */
+export function TextEntriesList({
+  title,
+  help,
+  noun,
+  texts,
+  path,
+  values,
+  set,
+  errors,
+}: {
+  title: string
+  help: ReactNode
+  /** Substantivo singular em minúsculas: "requisito" → "Adicionar requisito". */
+  noun: string
+  texts: TextEntryTexts
+  path: string
+  values: string[]
+  set: (values: string[]) => void
+  errors: Errors
+}) {
+  return (
+    <>
+      <EditableList
+        title={title}
+        help={help}
+        noun={noun}
+        items={values}
+        getKey={(text) => text}
+        getName={(text) => text}
+        renderItem={(text) => <span>{text}</span>}
+        onChange={set}
+        renderEditor={({ item, onSubmit, onCancel }) => (
+          <TextEntryEditor
+            item={item}
+            others={values.filter((text) => text !== item)}
+            texts={texts}
+            onSubmit={onSubmit}
+            onCancel={onCancel}
+          />
+        )}
+      />
+      {errors.errorText(path, true)}
     </>
   )
 }

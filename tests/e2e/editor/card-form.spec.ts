@@ -186,7 +186,7 @@ test('REQ-21: abre um evento aleatório da lista com os valores recebidos (MSW)'
     .dblclick()
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   await expect(form.getByLabel('Identificador')).toHaveValue('wounded-traveler')
-  await expect(form.getByLabel('Requisito 1')).toHaveValue(
+  await expect(form.getByRole('region', { name: 'Requisitos' })).toContainText(
     'Possuir uma Poção de Cura.',
   )
   await expect(form.getByLabel('Sem fuga')).not.toBeChecked()
@@ -805,4 +805,39 @@ test('REQ-204: encantamento do equipamento explicado com "?" (MSW)', async ({
   await expect(page.getByRole('tooltip')).toContainText('Mercado')
   await page.getByRole('button', { name: 'Ajuda: Coletada com' }).focus()
   await expect(page.getByRole('tooltip')).toContainText('Vasculhar')
+})
+
+test('REQ-205: evento aleatório com seção de regras executáveis e raridade explicada (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await newCard(page, 'Evento aleatório')
+  const form = page.getByRole('region', { name: 'Carta', exact: true })
+  await expect(
+    form.getByRole('button', { name: 'Configurar regras executáveis' }),
+  ).toHaveCount(0)
+  const requirements = form.getByRole('region', { name: 'Requisitos' })
+  await requirements
+    .getByRole('button', { name: 'Adicionar requisito' })
+    .click()
+  await form.getByLabel('Texto do requisito').fill('Ter uma corda.')
+  await form.getByLabel('Texto do requisito').press('Enter')
+  await expect(requirements).toContainText('Ter uma corda.')
+  await form.getByRole('checkbox', { name: 'Usar regras executáveis' }).check()
+  await expect(
+    form.getByRole('group', { name: 'Requisitos executáveis' }),
+  ).toBeVisible()
+  await expect(form.getByLabel('Título')).toBeVisible()
+})
+
+test('REQ-205: a raridade do item explica a opção escolhida (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await newCard(page, 'Item')
+  const form = page.getByRole('region', { name: 'Carta', exact: true })
+  await form.getByLabel('Raridade').selectOption({ label: 'Lendária' })
+  await expect(form).toContainText('maior preço base')
 })

@@ -56,7 +56,7 @@ import {
 } from '../../ui/labels'
 import { termCatalog } from '../../ui/terms'
 import { ConfirmDialog } from './ConfirmDialog'
-import { ModifiersList, TagsList } from './ListEditors'
+import { ModifiersList, TagsList, TextEntriesList } from './ListEditors'
 import { EditorPicker } from './EditorPicker'
 import { GuidedList } from './GuidedList'
 import { EventRuleList } from './eventRuleControls'
@@ -68,6 +68,13 @@ import {
 } from './ZoneReference'
 import { AbilityControls, EffectPartControl } from './ruleControls'
 import { effectOptionHelp, partKindLabel } from './effectOptionHelp'
+import {
+  behaviorHelp,
+  enemyCategoryHelp,
+  itemCategoryHelp,
+  rarityHelp,
+  slotHelp,
+} from './fieldOptionHelp'
 import { StepSection } from '../../ui/StepperModal'
 import { OptionExplanation } from '../../ui/OptionExplanation'
 import { StepperHelp } from './StepperHelp'
@@ -1378,6 +1385,7 @@ function AttributeFields({
         path="rarity"
         value={values.rarity}
         options={rarityOptions}
+        explanations={rarityHelp}
         onChange={(rarity) => set({ ...values, rarity })}
         errors={errors}
       />
@@ -1488,50 +1496,15 @@ function CheckboxField({
   )
 }
 
-/** Listas cujos itens vão como `{ text }` no corpo (o erro vem em `.text`). */
-const ruleTextLists = ['requirements']
-
-/** Lista de textos ("Efeito {n}"); com `list`, cada campo sugere do `datalist`. */
-function TextListField({
-  label,
-  itemLabel,
-  path,
-  items,
-  onChange,
-  errors,
-  list,
-  help,
-}: {
-  label: string
-  itemLabel: string
-  path: string
-  items: readonly string[]
-  onChange: (items: string[]) => void
-  errors: Errors
-  list?: string
-  help?: string
-}) {
-  return (
-    <ListField
-      label={label}
-      help={help}
-      path={path}
-      items={items}
-      onChange={onChange}
-      newItem={() => ''}
-      errors={errors}
-      renderItem={(text, index, setText) => (
-        <TextField
-          label={`${itemLabel} ${index + 1}`}
-          path={`${path}.${index}${ruleTextLists.includes(path) ? '.text' : ''}`}
-          value={text}
-          onChange={setText}
-          errors={errors}
-          list={list}
-        />
-      )}
-    />
-  )
+const requirementTexts = {
+  label: 'Texto do requisito',
+  empty: 'Informe o texto do requisito.',
+  duplicate: 'Já existe um requisito com este texto.',
+}
+const collectionTexts = {
+  label: 'ID da coleção',
+  empty: 'Informe o ID da coleção.',
+  duplicate: 'Esta coleção já está na lista.',
 }
 
 const slotOptions = options(
@@ -1581,6 +1554,7 @@ function EquipmentFields({
         path="rarity"
         value={values.rarity}
         options={rarityOptions}
+        explanations={rarityHelp}
         onChange={(rarity) => set({ ...values, rarity })}
         errors={errors}
       />
@@ -1589,6 +1563,7 @@ function EquipmentFields({
         path="slot"
         value={values.slot}
         options={slotOptions}
+        explanations={slotHelp}
         onChange={(slot) => set({ ...values, slot })}
         errors={errors}
       />
@@ -1785,6 +1760,7 @@ function ItemFields({
         path="rarity"
         value={values.rarity}
         options={rarityOptions}
+        explanations={rarityHelp}
         onChange={(rarity) => set({ ...values, rarity })}
         errors={errors}
       />
@@ -1800,6 +1776,7 @@ function ItemFields({
         path="itemCategory"
         value={values.itemCategory}
         options={itemCategoryOptions}
+        explanations={itemCategoryHelp}
         onChange={(itemCategory) => set({ ...values, itemCategory })}
         errors={errors}
       />
@@ -2002,65 +1979,78 @@ function RandomEventFields({
         errors={errors}
         multiline
       />
-      {rules ? (
-        <>
-          {(
-            [
-              ['requirements', 'requirements', 'Requisitos executáveis'],
-              ['goodSteps', 'goodOutcome.steps', 'Passos da coisa boa'],
-              ['badSteps', 'badOutcome.steps', 'Passos da coisa ruim'],
-            ] as const
-          ).map(([key, path, label]) => (
-            <EventRuleList
-              key={path}
-              label={label}
-              path={path}
-              value={rules[key]}
-              onChange={(value) =>
-                set({ ...values, rules: { ...rules, [key]: value } })
+      {!rules && (
+        <TextEntriesList
+          title="Requisitos"
+          help="Requisitos são as condições, em texto, que o jogador precisa cumprir para resolver o evento (README 14.1). Use + para adicionar. Passe o cursor sobre um requisito para editar ou apagar, e arraste a alça (ou use o teclado) para reordenar."
+          noun="requisito"
+          texts={requirementTexts}
+          path="requirements"
+          values={values.requirements}
+          set={(requirements) => set({ ...values, requirements })}
+          errors={errors}
+        />
+      )}
+      <section aria-label="Regras executáveis">
+        <h3>Regras executáveis</h3>
+        <p className="lab-section-intro">
+          Marcado: o jogo resolve o evento sozinho, com requisitos pagáveis,
+          passos ordenados da coisa boa e da coisa ruim e o limiar de fuga; os
+          requisitos em texto viram requisitos executáveis. Desmarcado: o evento
+          só mostra os requisitos em texto, e os requisitos executáveis, os
+          passos e o limiar configurados aqui são descartados (README 14.1).
+        </p>
+        <CheckboxField
+          label="Usar regras executáveis"
+          checked={rules !== undefined}
+          onChange={(checked) =>
+            set({
+              ...values,
+              rules: checked
+                ? {
+                    requirements: values.requirements.map((text) => ({
+                      text,
+                    })),
+                    goodSteps: [],
+                    badSteps: [],
+                    threshold: '',
+                  }
+                : undefined,
+            })
+          }
+        />
+        {rules && (
+          <>
+            {(
+              [
+                ['requirements', 'requirements', 'Requisitos executáveis'],
+                ['goodSteps', 'goodOutcome.steps', 'Passos da coisa boa'],
+                ['badSteps', 'badOutcome.steps', 'Passos da coisa ruim'],
+              ] as const
+            ).map(([key, path, label]) => (
+              <EventRuleList
+                key={path}
+                label={label}
+                path={path}
+                value={rules[key]}
+                onChange={(value) =>
+                  set({ ...values, rules: { ...rules, [key]: value } })
+                }
+                errors={errors}
+              />
+            ))}
+            <TextField
+              label="Limiar de fuga (vazio usa o padrão)"
+              path="escapeThreshold"
+              value={rules.threshold}
+              onChange={(threshold) =>
+                set({ ...values, rules: { ...rules, threshold } })
               }
               errors={errors}
             />
-          ))}
-          <TextField
-            label="Limiar de fuga (vazio usa o padrão)"
-            path="escapeThreshold"
-            value={rules.threshold}
-            onChange={(threshold) =>
-              set({ ...values, rules: { ...rules, threshold } })
-            }
-            errors={errors}
-          />
-        </>
-      ) : (
-        <>
-          <TextListField
-            label="Requisitos"
-            itemLabel="Requisito"
-            path="requirements"
-            items={values.requirements}
-            onChange={(requirements) => set({ ...values, requirements })}
-            errors={errors}
-            help="Use Adicionar para incluir um requisito. Edite o texto no campo correspondente e use Subir ou Descer para ajustar a ordem."
-          />
-          <button
-            type="button"
-            onClick={() =>
-              set({
-                ...values,
-                rules: {
-                  requirements: values.requirements.map((text) => ({ text })),
-                  goodSteps: [],
-                  badSteps: [],
-                  threshold: '',
-                },
-              })
-            }
-          >
-            Configurar regras executáveis
-          </button>
-        </>
-      )}
+          </>
+        )}
+      </section>
       <OutcomeFields values={values} set={set} errors={errors} />
     </>
   )
@@ -2140,6 +2130,7 @@ function EnemyFields({
         path={path('enemyCategory')}
         value={enemy.enemyCategory}
         options={enemyCategoryOptions}
+        explanations={enemyCategoryHelp}
         onChange={(enemyCategory) => set({ ...enemy, enemyCategory })}
         errors={errors}
       />
@@ -2203,6 +2194,7 @@ function EnemyFields({
         path={path('behavior')}
         value={enemy.behavior}
         options={behaviorOptions}
+        explanations={behaviorHelp}
         onChange={(behavior) => set({ ...enemy, behavior })}
         errors={errors}
       />
@@ -2528,24 +2520,26 @@ function DimensionFields({
         onChange={(releaseOrder) => set({ ...values, releaseOrder })}
         errors={errors}
       />
-      <TextListField
-        label="Coleções estendidas"
-        itemLabel="ID da coleção"
+      <TextEntriesList
+        title="Coleções estendidas"
+        help="Coleções cujas cartas esta dimensão acrescenta ao jogo, pelo ID da coleção (README 27). Use + para adicionar. Passe o cursor sobre uma coleção para editar ou apagar, e arraste a alça (ou use o teclado) para reordenar."
+        noun="coleção estendida"
+        texts={collectionTexts}
         path="extendedCollectionIds"
-        items={values.extendedCollectionIds}
-        onChange={(extendedCollectionIds) =>
+        values={values.extendedCollectionIds}
+        set={(extendedCollectionIds) =>
           set({ ...values, extendedCollectionIds })
         }
         errors={errors}
       />
-      <TextListField
-        label="Reprints"
-        itemLabel="ID da coleção"
+      <TextEntriesList
+        title="Reprints"
+        help="Coleções já lançadas que esta dimensão reimprime, pelo ID da coleção. A carta reimpressa é a mesma carta e mantém a raridade (README 27 e 24.3). Use + para adicionar, e passe o cursor sobre uma coleção para editar ou apagar."
+        noun="reprint"
+        texts={collectionTexts}
         path="reprintCollectionIds"
-        items={values.reprintCollectionIds}
-        onChange={(reprintCollectionIds) =>
-          set({ ...values, reprintCollectionIds })
-        }
+        values={values.reprintCollectionIds}
+        set={(reprintCollectionIds) => set({ ...values, reprintCollectionIds })}
         errors={errors}
       />
       <TextField
@@ -2617,6 +2611,7 @@ function MountFields({
         path="rarity"
         value={values.rarity}
         options={rarityOptions}
+        explanations={rarityHelp}
         onChange={(rarity) => set({ ...values, rarity })}
         errors={errors}
       />

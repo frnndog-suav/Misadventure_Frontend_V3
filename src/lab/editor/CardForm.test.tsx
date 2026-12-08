@@ -9,6 +9,7 @@ import { cardSchema } from '../../api/catalog'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -134,6 +135,13 @@ function addTag(name: string): void {
   fireEvent.click(
     within(listRegion('Etiquetas')).getByRole('button', { name: 'Confirmar' }),
   )
+}
+
+function addRequirement(text: string): void {
+  const region = within(listRegion('Requisitos'))
+  fireEvent.click(region.getByRole('button', { name: 'Adicionar requisito' }))
+  type('Texto do requisito', text)
+  fireEvent.click(region.getByRole('button', { name: 'Confirmar' }))
 }
 
 function addModifier(label: string, value: string): void {
@@ -1462,13 +1470,15 @@ describe('REQ-21: evento aleatório', () => {
   it('REQ-190: orienta a edição dos requisitos descritivos existentes', async () => {
     renderEditor()
     await openCard('Viajante Ferido · Evento aleatório · Publicada')
-    const requirements = within(form()).getByRole('group', {
-      name: 'Requisitos',
-    })
-    expect(requirements).toHaveTextContent('Use Adicionar')
-    expect(within(requirements).getByLabelText('Requisito 1')).toHaveValue(
+    expect(listRegion('Requisitos')).toHaveTextContent(
       'Possuir uma Poção de Cura.',
     )
+    fireEvent.focus(
+      within(listRegion('Requisitos')).getByRole('button', {
+        name: 'Ajuda: Requisitos',
+      }),
+    )
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/requisito/i)
   })
 
   it('REQ-190: compõe requisitos e passos ordenados pelos controles visuais', async () => {
@@ -1479,11 +1489,7 @@ describe('REQ-21: evento aleatório', () => {
     type('Título', 'Pedágio')
     type('Coisa boa', 'Passagem livre.')
     type('Coisa ruim', 'Passagem fechada.')
-    fireEvent.click(
-      within(form()).getByRole('button', {
-        name: 'Configurar regras executáveis',
-      }),
-    )
+    fireEvent.click(field('Usar regras executáveis'))
     const requirements = within(form()).getByRole('group', {
       name: 'Requisitos executáveis',
     })
@@ -1610,11 +1616,7 @@ describe('REQ-21: evento aleatório', () => {
   it('REQ-190: todo seletor das regras executáveis explica seu efeito', async () => {
     renderEditor()
     await newCard('Evento aleatório')
-    fireEvent.click(
-      within(form()).getByRole('button', {
-        name: 'Configurar regras executáveis',
-      }),
-    )
+    fireEvent.click(field('Usar regras executáveis'))
     const withoutHelp: string[] = []
     function audit(scope: HTMLElement, prefix: string, value: string): void {
       for (const select of within(scope).getAllByRole('combobox')) {
@@ -1659,7 +1661,9 @@ describe('REQ-21: evento aleatório', () => {
     expect(field('Texto de ambientação')).toHaveValue(
       'Um estranho jaz à beira da trilha.',
     )
-    expect(field('Requisito 1')).toHaveValue('Possuir uma Poção de Cura.')
+    expect(listRegion('Requisitos')).toHaveTextContent(
+      'Possuir uma Poção de Cura.',
+    )
     expect(field('Coisa boa')).toHaveValue(
       'O viajante agradece e revela um atalho.',
     )
@@ -1680,14 +1684,7 @@ describe('REQ-21: evento aleatório', () => {
     expect(saveButton()).toBeDisabled()
     type('Coisa ruim', 'Alguém cai no rio.')
     expect(saveButton()).toBeEnabled()
-    const requirements = within(form()).getByRole('group', {
-      name: 'Requisitos',
-    })
-    fireEvent.click(
-      within(requirements).getByRole('button', { name: 'Adicionar' }),
-    )
-    expect(saveButton()).toBeDisabled()
-    type('Requisito 1', 'Ter uma corda.')
+    addRequirement('Ter uma corda.')
     fireEvent.click(field('Sem fuga'))
     expect(saveButton()).toBeEnabled()
     fireEvent.click(saveButton())
@@ -1735,18 +1732,13 @@ describe('REQ-21: evento aleatório', () => {
     type('Título', 'Ponte')
     type('Coisa boa', 'Bom.')
     type('Coisa ruim', 'Ruim.')
-    fireEvent.click(
-      within(
-        within(form()).getByRole('group', { name: 'Requisitos' }),
-      ).getByRole('button', { name: 'Adicionar' }),
-    )
-    type('Requisito 1', 'Algo.')
+    addRequirement('Algo.')
     fireEvent.click(saveButton())
     await waitFor(() =>
-      expect(field('Requisito 1')).toHaveAccessibleDescription('Texto vazio.'),
+      expect(form()).toHaveTextContent('requirements.0.text: Texto vazio.'),
     )
     expect(field('Coisa boa')).toHaveAccessibleDescription('Muito longo.')
-    expect(field('Requisito 1')).toHaveValue('Algo.')
+    expect(listRegion('Requisitos')).toHaveTextContent('Algo.')
   })
 })
 
@@ -2181,53 +2173,43 @@ describe('REQ-31: Carta de Dimensão e forma das setas', () => {
     renderEditor()
     const dimensionName = 'Dimensão de Teste · Dimensão · Publicada'
     await openCard(dimensionName)
-    const extended = within(
-      within(form()).getByRole('group', { name: 'Coleções estendidas' }),
+    const extended = within(listRegion('Coleções estendidas'))
+    expect(listRegion('Coleções estendidas')).toHaveTextContent(
+      circulationDimension.extendedCollectionIds[0],
     )
-    expect(
-      extended.getByRole('textbox', { name: 'ID da coleção 1' }),
-    ).toHaveValue(circulationDimension.extendedCollectionIds[0])
-    fireEvent.click(extended.getByRole('button', { name: 'Adicionar' }))
-    fireEvent.change(
-      extended.getByRole('textbox', { name: 'ID da coleção 2' }),
-      {
-        target: { value: 'older' },
-      },
+    fireEvent.click(
+      extended.getByRole('button', { name: 'Adicionar coleção estendida' }),
     )
-    fireEvent.click(extended.getAllByRole('button', { name: 'Subir' })[1])
+    type('ID da coleção', 'older')
+    fireEvent.click(extended.getByRole('button', { name: 'Confirmar' }))
     fireEvent.click(saveButton())
-    const reprint = within(
-      within(form()).getByRole('group', { name: 'Reprints' }),
-    )
-    await reprint.findByText('Coleção própria.')
-    expect(reprint.getByRole('textbox')).toHaveAccessibleDescription(
-      'Coleção própria.',
+    await waitFor(() =>
+      expect(form()).toHaveTextContent(
+        'reprintCollectionIds.0: Coleção própria.',
+      ),
     )
     reject = false
-    fireEvent.change(reprint.getByRole('textbox'), {
-      target: { value: 'another' },
-    })
+    const reprint = within(listRegion('Reprints'))
+    fireEvent.click(
+      reprint.getByRole('button', {
+        name: `Editar reprint ${circulationDimension.reprintCollectionIds[0]}`,
+      }),
+    )
+    type('ID da coleção', 'another')
+    fireEvent.click(reprint.getByRole('button', { name: 'Confirmar' }))
     fireEvent.click(saveButton())
     await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
     expect(saved).toMatchObject({
       extendedCollectionIds: [
-        'older',
         ...circulationDimension.extendedCollectionIds,
+        'older',
       ],
       reprintCollectionIds: ['another'],
     })
     fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
     await openCard(dimensionName)
-    expect(
-      within(within(form()).getByRole('group', { name: 'Coleções estendidas' }))
-        .getAllByRole('textbox')
-        .map((input) => (input as HTMLInputElement).value),
-    ).toEqual(['older', ...circulationDimension.extendedCollectionIds])
-    expect(
-      within(within(form()).getByRole('group', { name: 'Reprints' })).getByRole(
-        'textbox',
-      ),
-    ).toHaveValue('another')
+    expect(listRegion('Coleções estendidas')).toHaveTextContent('older')
+    expect(listRegion('Reprints')).toHaveTextContent('another')
   })
 
   it('REQ-31: Carta de Dimensão da lista abre o formulário dela, com a pré-visualização', async () => {
@@ -6751,5 +6733,158 @@ describe('REQ-204: encantamento e efeitos do equipamento explicados', () => {
     await newCard('Equipamento')
     tip('Ajuste de preço', /Mercado.*Exemplo/s)
     tip('Coletada com', /Vasculhar.*Exemplo/s)
+  })
+})
+
+describe('REQ-205: padrões replicados nos formulários', () => {
+  function explained(label: string, value: string, text: RegExp): void {
+    fireEvent.change(field(label), { target: { value } })
+    expect(field(label).parentElement).toHaveTextContent(text)
+  }
+
+  it('REQ-205: o evento aleatório tem a seção "Regras executáveis" em vez do botão que troca o conteúdo', async () => {
+    renderEditor()
+    await newCard('Evento aleatório')
+    expect(
+      within(form()).queryByRole('button', {
+        name: 'Configurar regras executáveis',
+      }),
+    ).toBeNull()
+    const section = within(listRegion('Regras executáveis'))
+    expect(section.getByText(/Marcado:.*Desmarcado:/s)).toBeVisible()
+    expect(field('Usar regras executáveis')).not.toBeChecked()
+    expect(section.queryByRole('group')).toBeNull()
+    expect(listRegion('Requisitos')).toBeVisible()
+
+    fireEvent.click(field('Usar regras executáveis'))
+    expect(
+      section.getByRole('group', { name: 'Requisitos executáveis' }),
+    ).toBeVisible()
+    expect(
+      section.getByRole('group', { name: 'Passos da coisa boa' }),
+    ).toBeVisible()
+    expect(
+      section.getByLabelText('Limiar de fuga (vazio usa o padrão)'),
+    ).toBeVisible()
+    expect(
+      within(form()).queryByRole('region', { name: 'Requisitos' }),
+    ).toBeNull()
+    expect(field('Título')).toBeVisible()
+    expect(field('Coisa boa')).toBeVisible()
+    expect(field('Sem fuga')).toBeVisible()
+
+    fireEvent.click(field('Usar regras executáveis'))
+    expect(field('Usar regras executáveis')).not.toBeChecked()
+    expect(listRegion('Requisitos')).toBeVisible()
+  })
+
+  it('REQ-205: uma carta com regras executáveis abre com a seção marcada e salva o mesmo formato', async () => {
+    const bodies = recordBodies()
+    renderEditor()
+    await openCard('Carroça na estrada · Evento aleatório · Publicada')
+    expect(field('Usar regras executáveis')).toBeChecked()
+    fireEvent.click(saveButton())
+    await waitFor(() =>
+      expect(bodies[0]?.body).toMatchObject({
+        escapeThreshold: null,
+        requirements: executableEventFixture.requirements,
+      }),
+    )
+  })
+
+  it('REQ-205: os requisitos descritivos usam a lista editável: vazio e repetido são recusados, Enter confirma', async () => {
+    const bodies = recordBodies()
+    renderEditor()
+    await newCard('Evento aleatório')
+    type('Identificador', 'ponte')
+    type('Título', 'Ponte')
+    type('Coisa boa', 'Bom.')
+    type('Coisa ruim', 'Ruim.')
+    const region = within(listRegion('Requisitos'))
+    fireEvent.click(region.getByRole('button', { name: 'Adicionar requisito' }))
+    type('Texto do requisito', '   ')
+    fireEvent.click(region.getByRole('button', { name: 'Confirmar' }))
+    expect(region.getByRole('alert')).toHaveTextContent(
+      'Informe o texto do requisito.',
+    )
+    type('Texto do requisito', 'Ter uma corda.')
+    fireEvent.keyDown(field('Texto do requisito'), { key: 'Enter' })
+    addRequirement('Ter uma tocha.')
+    fireEvent.click(region.getByRole('button', { name: 'Adicionar requisito' }))
+    type('Texto do requisito', 'Ter uma corda.')
+    fireEvent.click(region.getByRole('button', { name: 'Confirmar' }))
+    expect(region.getByRole('alert')).toHaveTextContent(
+      'Já existe um requisito com este texto.',
+    )
+    fireEvent.keyDown(field('Texto do requisito'), { key: 'Escape' })
+    fireEvent.click(
+      region.getByRole('button', { name: 'Editar requisito Ter uma tocha.' }),
+    )
+    type('Texto do requisito', 'Ter fogo.')
+    fireEvent.click(region.getByRole('button', { name: 'Confirmar' }))
+    fireEvent.click(saveButton())
+    await waitFor(() =>
+      expect(bodies[0]?.body).toMatchObject({
+        requirements: [{ text: 'Ter uma corda.' }, { text: 'Ter fogo.' }],
+      }),
+    )
+  })
+
+  it('REQ-205: coleções estendidas e reprints usam a lista editável, sem ID vazio nem repetido', async () => {
+    renderEditor()
+    await newCard('Dimensão')
+    for (const [name, noun] of [
+      ['Coleções estendidas', 'coleção estendida'],
+      ['Reprints', 'reprint'],
+    ] as const) {
+      const region = within(listRegion(name))
+      fireEvent.click(region.getByRole('button', { name: `Adicionar ${noun}` }))
+      fireEvent.click(region.getByRole('button', { name: 'Confirmar' }))
+      expect(region.getByRole('alert')).toHaveTextContent(
+        'Informe o ID da coleção.',
+      )
+      type('ID da coleção', 'older')
+      fireEvent.click(region.getByRole('button', { name: 'Confirmar' }))
+      fireEvent.click(region.getByRole('button', { name: `Adicionar ${noun}` }))
+      type('ID da coleção', 'older')
+      fireEvent.click(region.getByRole('button', { name: 'Confirmar' }))
+      expect(region.getByRole('alert')).toHaveTextContent(
+        'Esta coleção já está na lista.',
+      )
+      fireEvent.keyDown(field('ID da coleção'), { key: 'Escape' })
+      expect(rowsOf(name)).toHaveLength(1)
+    }
+  })
+
+  it('REQ-205: a raridade explica a opção escolhida no item, no atributo, na montaria e no equipamento', async () => {
+    for (const cardType of ['Item', 'Atributo', 'Montaria', 'Equipamento']) {
+      renderEditor()
+      await newCard(cardType)
+      explained('Raridade', 'common', /menor preço base/)
+      explained('Raridade', 'legendary', /maior preço base/)
+      cleanup()
+    }
+  })
+
+  it('REQ-205: a categoria do item e o slot do equipamento explicam a opção escolhida', async () => {
+    renderEditor()
+    await newCard('Item')
+    explained('Categoria', 'consumable', /ativação do jogador/)
+    explained('Categoria', 'relic', /Não se equipam/)
+    cleanup()
+    renderEditor()
+    await newCard('Equipamento')
+    explained('Slot', 'weapon', /manoplas/)
+    explained('Slot', 'head', /capacetes/i)
+  })
+
+  it('REQ-205: categoria e comportamento do inimigo explicam a opção escolhida', async () => {
+    renderEditor()
+    await newCard('Evento de combate')
+    fireEvent.click(
+      within(rulesGroup('Inimigos')).getByRole('button', { name: 'Adicionar' }),
+    )
+    explained('Categoria do inimigo 1', 'elite', /raro/)
+    explained('Comportamento do inimigo 1', 'hunter', /menor vida atual/)
   })
 })
