@@ -14,7 +14,6 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   equipmentSlotSchema,
   modifierSchema,
-  useAvatars,
   useCatalogCards,
   useClasses,
   type Card,
@@ -83,7 +82,7 @@ import {
 } from './CombatPanel'
 import { CombatRecruitment } from './CombatRecruitment'
 import { formatComponent } from './modifierBreakdown'
-import { RemoteImage } from '../../ui/RemoteImage'
+import { MemberAvatar } from './MemberAvatar'
 import { EquipmentViewer } from './EquipmentViewer'
 
 type Cards = ReadonlyMap<string, Card>
@@ -1857,23 +1856,6 @@ function UseVault({
  * Imagem do avatar do membro pela `imageUrl` da galeria recebida (REQ-155,
  * D-79); sem avatar, sem imagem ou sem carregar, o `fallback`.
  */
-function MemberAvatar({
-  member,
-  className,
-  fallback,
-}: {
-  member: PartyMember
-  className?: string
-  fallback: ReactNode
-}) {
-  const avatars = useAvatars()
-  const imageUrl =
-    avatars.data?.find(({ id }) => id === member.avatarId)?.imageUrl ?? null
-  return (
-    <RemoteImage src={imageUrl} className={className} fallback={fallback} />
-  )
-}
-
 /** Inicial do nome da classe primária, no lugar do ícone (REQ-145). */
 function classGlyph(member: PartyMember, classes: ClassDefinition[]): string {
   const primary = member.player.playerClasses[0]?.playerClass

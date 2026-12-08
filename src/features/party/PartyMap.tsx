@@ -4,7 +4,9 @@ import type { Direction, Party } from '../../api/parties'
 import { DetailCard } from '../../ui/cards/DetailCard'
 import { useCardDetail } from '../../ui/cards/cardDetail'
 import { Popover } from '../../ui/overlays/Popover'
+import { RemoteImage } from '../../ui/RemoteImage'
 import { MapCamera } from './MapCamera'
+import { MemberAvatar } from './MemberAvatar'
 
 const arrowSymbol: Record<Direction, string> = {
   north: '↑',
@@ -144,10 +146,22 @@ export function PartyMap({
                     setPopoverOpen(true)
                   }}
                   disabled={!onMove}
+                  data-piece=""
                   data-col={col(zone.x)}
                   data-row={row(zone.y)}
                   style={{ gridColumn: col(zone.x), gridRow: row(zone.y) }}
                 >
+                  {/* D-88: a arte fica de pé (o contrato não traz rotação da zona, D-102). */}
+                  <span
+                    className="zone-piece__art"
+                    data-zone-art=""
+                    aria-hidden="true"
+                  >
+                    <RemoteImage
+                      src={cards.get(zone.zoneId)?.imageUrl ?? null}
+                      fallback={null}
+                    />
+                  </span>
                   <span>{titleOf(zone.zoneId)}</span>{' '}
                   <span
                     role="img"
@@ -158,9 +172,27 @@ export function PartyMap({
                   {movement?.path.includes(zone.zoneId) && (
                     <span> · Percurso</span>
                   )}
-                  {here.map((m) => (
-                    <span key={m.id}> {m.characterName} está aqui</span>
-                  ))}
+                  {here.length > 0 && (
+                    <span className="zone-piece__tokens">
+                      {here.map((m) => (
+                        <span key={m.id} className="zone-token" data-token="">
+                          <MemberAvatar
+                            member={m}
+                            className="zone-token__avatar"
+                            fallback={
+                              <span aria-hidden="true">
+                                {m.characterName.charAt(0).toUpperCase()}
+                              </span>
+                            }
+                          />
+                          <span className="zone-token__name">
+                            {' '}
+                            {m.characterName} está aqui
+                          </span>
+                        </span>
+                      ))}
+                    </span>
+                  )}
                   {isDestination && <span>Destino disponível</span>}
                 </ZoneButton>
               )

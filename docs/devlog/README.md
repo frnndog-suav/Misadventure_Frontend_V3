@@ -329,3 +329,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 290 | T-203 | [Auditoria das requisições](290-t-203-auditoria-das-requisicoes.md) | sem refetch ao focar ou remontar, catálogo invalidado pelo Editor, doação grava o cache; "Voltar ao início" no laboratório; D-99 |
 | 291 | T-204 | [Cabeçalho e controles da partida](291-t-204-cabecalho-e-controles-da-partida.md) | painel digital de pontos e rodada, membros em acordeão, modificadores com ícone, painéis à direita, "Encerrar a vez" flutuante; D-100 |
 | 292 | T-205 | [Equipamentos em uso](292-t-205-equipamentos-em-uso.md) | silhueta com os 8 espaços na gaveta, arte, popover de resumo, detalhe no frame PSX; substitui a coluna do REQ-148; D-101 |
+| 293 | T-206 | [Mapa como tabuleiro](293-t-206-mapa-como-tabuleiro.md) | zonas como peças de madeira com a arte de pé, fichas redondas com avatar ou inicial, mesa mais inclinada; D-102 |

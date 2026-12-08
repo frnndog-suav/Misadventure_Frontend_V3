@@ -579,6 +579,22 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
 })
 
 test.describe('REQ-34: mapa da partida (MSW)', () => {
+  test('REQ-208: zonas como peças quadradas e ficha redonda com a inicial', async ({
+    page,
+  }) => {
+    await page.goto('/grupo/party-os-teimosos')
+    const map = page.getByRole('region', { name: 'Mapa' })
+    const harbor = map.getByRole('button', { name: /Porto Cinzento/ })
+    await expect(harbor).toHaveAttribute('data-piece', '')
+    const box = await harbor.boundingBox()
+    expect(box).not.toBeNull()
+    // A mesa inclinada encurta a altura; a peça segue perto do quadrado.
+    expect(box!.height / box!.width).toBeGreaterThan(0.75)
+    const token = harbor.locator('[data-token]')
+    await expect(token).toHaveText(/^L/)
+    await expect(token).toHaveCSS('border-radius', '50%')
+  })
+
   test('REQ-34: mapa em grade, escolha de zona com a carta e "Travessias com"', async ({
     page,
   }) => {

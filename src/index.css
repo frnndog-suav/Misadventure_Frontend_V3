@@ -218,20 +218,98 @@ h1 {
 
 .campaign-map-grid {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-4);
   align-items: stretch;
 }
 
-.campaign-map-grid button {
+/* Peça de zona (REQ-208, D-88): quadrada, elevada, acolchoada, em madeira. */
+.campaign-map-grid button[data-piece] {
+  position: relative;
   min-inline-size: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: var(--space-2);
   text-align: start;
+  border: 2px solid #3b2613;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(
+      92deg,
+      rgb(0 0 0 / 0.08) 0 2px,
+      transparent 2px 9px
+    ),
+    linear-gradient(160deg, #8a5a33, #5e3a1e);
+  color: #f6ead8;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.18),
+    inset 0 -3px 0 rgb(0 0 0 / 0.3),
+    0 6px 0 #2a1a0c,
+    0 10px 14px rgb(0 0 0 / 0.45);
+}
+
+.campaign-map-grid button[data-piece] > .zone-piece__art {
+  position: absolute;
+  inset: var(--space-2);
+  opacity: 0.55;
+}
+
+.campaign-map-grid .zone-piece__art img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.campaign-map-grid button[data-piece] > * {
+  position: relative;
+}
+
+.campaign-map-grid .zone-piece__tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-block-start: var(--space-1);
+}
+
+/* Ficha do jogador: moeda acolchoada com avatar ou inicial. */
+.campaign-map-grid .zone-token {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 2px solid #d9b45a;
+  background: radial-gradient(circle at 35% 30%, #f3d98a, #a87c2a);
+  color: #2a1a0c;
+  font-weight: 700;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.4),
+    inset 0 -2px 0 rgb(0 0 0 / 0.3),
+    0 3px 0 #5e3a1e;
+}
+
+.campaign-map-grid .zone-token__avatar {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.campaign-map-grid .zone-token > .zone-token__name {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .campaign-map-grid button span {
   display: block;
 }
 
-.campaign-map-grid button span:first-child {
+.campaign-map-grid button .zone-piece__art + span {
   font-weight: 650;
 }
 
@@ -473,7 +551,7 @@ h1 {
 
 /* Mesa da exploração e do encontro (REQ-128 a REQ-130) */
 .campaign-map-grid {
-  transform: perspective(70rem) rotateX(14deg);
+  transform: perspective(70rem) rotateX(24deg);
   transform-origin: 50% 100%;
 }
 

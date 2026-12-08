@@ -1604,6 +1604,55 @@ describe('REQ-34: mapa da partida', () => {
     expect(bend).not.toHaveTextContent('está aqui')
   })
 
+  it('REQ-208: cada zona é uma peça de tabuleiro com a arte de pé, sem girar a peça', async () => {
+    await renderMap()
+    const harbor = zoneButton('Porto Cinzento')
+    expect(harbor).toHaveAttribute('data-piece')
+    const art = harbor.querySelector<HTMLElement>('[data-zone-art]')
+    expect(art).not.toBeNull()
+    expect(harbor.style.transform).toBe('')
+  })
+
+  it('REQ-208: sem avatar, a ficha do jogador mostra a inicial e o texto "{nome} está aqui"', async () => {
+    await renderMap()
+    const token =
+      zoneButton('Porto Cinzento').querySelector<HTMLElement>('[data-token]')
+    expect(token).not.toBeNull()
+    expect(token).toHaveTextContent('L')
+    expect(token).toHaveTextContent('Lia está aqui')
+    expect(token?.querySelector('img')).toBeNull()
+  })
+
+  it('REQ-208: com avatar, a ficha mostra a imagem do avatar', async () => {
+    server.use(
+      http.get('*/catalog/avatars', () =>
+        HttpResponse.json([
+          {
+            id: 'test-avatar-a',
+            name: 'Avatar A',
+            assetId: null,
+            imageUrl: '/avatar-a.png',
+          },
+        ]),
+      ),
+      http.post('*/parties/:partyId/session', () =>
+        HttpResponse.json({
+          ...partyInSessionFixture,
+          members: partyInSessionFixture.members.map((m) => ({
+            ...m,
+            avatarId: 'test-avatar-a',
+          })),
+        }),
+      ),
+    )
+    await renderMap()
+    await waitFor(() =>
+      expect(
+        zoneButton('Porto Cinzento').querySelector('[data-token] img'),
+      ).toHaveAttribute('src', '/avatar-a.png'),
+    )
+  })
+
   it('REQ-34: ligações só entre zonas vizinhas com crossing, decorativas', async () => {
     await renderMap()
     const links = Array.from(
