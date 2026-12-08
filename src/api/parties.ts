@@ -605,6 +605,7 @@ export function usePartyCreationOptions(): UseQueryResult<
 > {
   return useQuery({
     queryKey: ['partyCreationOptions'],
+    staleTime: 0,
     queryFn: async () =>
       partyCreationOptionsSchema.parse(
         await requestJson('GET', '/parties/creation-options'),
@@ -654,7 +655,12 @@ function partyPath(partyId: string): string {
 
 /** Saves do servidor, na ordem recebida. */
 export function useParties(): UseQueryResult<PartySummary[], Error> {
-  return useQuery({ queryKey: partiesKey, queryFn: getParties, retry: false })
+  return useQuery({
+    queryKey: partiesKey,
+    queryFn: getParties,
+    retry: false,
+    staleTime: 0,
+  })
 }
 
 export async function getParty(partyId: string): Promise<Party> {
@@ -671,6 +677,7 @@ export function useParty(
     queryFn: () => getParty(partyId ?? ''),
     enabled: partyId !== null && enabled,
     retry: false,
+    staleTime: 0,
   })
 }
 

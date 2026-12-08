@@ -6,7 +6,7 @@ import {
   useState,
   type CSSProperties,
 } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import { ApiError } from '../api/http'
 import type {} from '../api/labMutationMeta'
 import { Modal } from '../ui/overlays/Modal'
@@ -174,6 +174,7 @@ export function LabLayout() {
           >
             Menu do laboratório
           </button>
+          <Link to="/">Voltar ao início</Link>
         </div>
         <Outlet />
       </div>

@@ -111,8 +111,9 @@ async function grantToMember({
 /**
  * Doa uma carta ou ouro a um membro e entrega o `Party` devolvido;
  * `LAB_GRANT_INVALID` e `LAB_GRANT_NO_SPACE` chegam com os detalhes validados,
- * os demais erros §1.4 como `ApiError`. O sucesso invalida as consultas de
- * grupos (REQ-46). Sem retry (D-16).
+ * os demais erros §1.4 como `ApiError`. O sucesso marca as consultas de grupos como
+ * desatualizadas e grava o `Party` no cache do grupo, sem novo pedido
+ * (REQ-46, REQ-216). Sem retry (D-16).
  */
 export function useLabGrant(): UseMutationResult<
   Party,
@@ -124,6 +125,14 @@ export function useLabGrant(): UseMutationResult<
     meta: { labToast: { success: 'Doação feita.' } },
     mutationFn: grantToMember,
     retry: false,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: partiesKey }),
+    onSuccess: (party, { partyId }) => {
+      // Marca as consultas de grupos como desatualizadas sem pedi-las de novo
+      // e grava o `Party` devolvido no grupo doado (REQ-216).
+      void queryClient.invalidateQueries({
+        queryKey: partiesKey,
+        refetchType: 'none',
+      })
+      queryClient.setQueryData([...partiesKey, partyId], party)
+    },
   })
 }

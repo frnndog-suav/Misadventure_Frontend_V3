@@ -22,5 +22,10 @@ async function getHealth(): Promise<HealthResponse> {
  * erro aparece imediatamente na área de status.
  */
 export function useHealth(): UseQueryResult<HealthResponse, Error> {
-  return useQuery({ queryKey: ['health'], queryFn: getHealth, retry: false })
+  return useQuery({
+    queryKey: ['health'],
+    queryFn: getHealth,
+    retry: false,
+    staleTime: 0,
+  })
 }

@@ -1,8 +1,15 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, render, screen, within } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import {
+  createMemoryRouter,
+  MemoryRouter,
+  Route,
+  RouterProvider,
+  Routes,
+} from 'react-router-dom'
 import { expect, it, vi } from 'vitest'
 import { ApiError } from '../api/http'
+import { useUnsavedGuard } from './editor/useUnsavedGuard'
 import { LabLayout } from './LabLayout'
 
 it('REQ-175: expira cada notificação a partir da conclusão da sua operação', async () => {
@@ -82,4 +89,66 @@ it.each([
   })
   expect(screen.getByRole('alert').textContent).toBe(expected)
   client.clear()
+})
+
+function UnsavedPage() {
+  const { dialog } = useUnsavedGuard(true, 'desta carta')
+  return (
+    <>
+      <h1>Editando</h1>
+      {dialog}
+    </>
+  )
+}
+
+function renderLabAt(path: string) {
+  const router = createMemoryRouter(
+    [
+      { path: '/', element: <h1>Tela inicial</h1> },
+      {
+        path: '/lab',
+        element: <LabLayout />,
+        children: [
+          { index: true, element: <h1>Laboratório</h1> },
+          { path: 'editando', element: <UnsavedPage /> },
+        ],
+      },
+    ],
+    { initialEntries: [path] },
+  )
+  const client = new QueryClient()
+  render(
+    <QueryClientProvider client={client}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+}
+
+it('REQ-211: "Voltar ao início" no cabeçalho leva à tela inicial', async () => {
+  renderLabAt('/lab')
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar ao início' }))
+  expect(
+    await screen.findByRole('heading', { name: 'Tela inicial' }),
+  ).toBeVisible()
+})
+
+it('REQ-211: com alterações não salvas pede confirmação antes de voltar', async () => {
+  renderLabAt('/lab/editando')
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar ao início' }))
+  const dialog = await screen.findByRole('dialog', {
+    name: 'Descartar alterações?',
+  })
+  fireEvent.click(
+    within(dialog).getByRole('button', { name: 'Continuar editando' }),
+  )
+  expect(screen.getByRole('heading', { name: 'Editando' })).toBeVisible()
+  fireEvent.click(screen.getByRole('link', { name: 'Voltar ao início' }))
+  fireEvent.click(
+    within(
+      await screen.findByRole('dialog', { name: 'Descartar alterações?' }),
+    ).getByRole('button', { name: 'Descartar' }),
+  )
+  expect(
+    await screen.findByRole('heading', { name: 'Tela inicial' }),
+  ).toBeVisible()
 })

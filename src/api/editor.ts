@@ -323,7 +323,11 @@ function classPath(playerClass: PlayerClass): string {
 
 function useInvalidateEditor(): () => Promise<void> {
   const queryClient = useQueryClient()
-  return () => queryClient.invalidateQueries({ queryKey: editorKey })
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: editorKey }),
+      queryClient.invalidateQueries({ queryKey: ['catalog'] }),
+    ]).then(() => undefined)
 }
 
 // Coleções
@@ -857,7 +861,7 @@ function useInvalidateAvatars(): () => Promise<unknown> {
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: editorKey }),
-      queryClient.invalidateQueries({ queryKey: ['catalog', 'avatars'] }),
+      queryClient.invalidateQueries({ queryKey: ['catalog'] }),
     ])
 }
 

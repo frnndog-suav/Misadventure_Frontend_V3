@@ -34,6 +34,15 @@ test('REQ-160: no build de dev, a tela inicial leva ao laboratório', async ({
   ).toBeVisible()
 })
 
+test('REQ-211: "Voltar ao início" leva do laboratório à tela inicial', async ({
+  page,
+}) => {
+  await page.goto('/lab/configuracoes')
+  await page.getByRole('link', { name: 'Voltar ao início' }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByRole('navigation', { name: 'Campanha' })).toBeVisible()
+})
+
 test('REQ-06: carrega, salva e restaura a configuração (MSW)', async ({
   page,
 }) => {
