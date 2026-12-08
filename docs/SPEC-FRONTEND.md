@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.00 · **Data:** 2026-12-08
+> **Versão da spec:** 2.01 · **Data:** 2026-12-08
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2074,7 +2074,7 @@ Uma tarefa por vez, nesta ordem. As tarefas sem backend seguem com MSW; as que d
 - [x] **T-209 — Novo jogo em etapas** (REQ-212 a REQ-214, D-90). Com MSW até a FEAT-39.
 - [x] **T-210 — Configurações e fundo do mapa** (REQ-209, D-106). Com MSW até a FEAT-39.
 - [x] **T-211 — Editor: textos de classe, afinidades, especializações e capa de coleção** (REQ-218, D-107, FEAT-39).
-- [ ] **T-212 — Validação da FEAT-39 e da FEAT-40 contra a API real** (REQ-209, REQ-212 a REQ-214, REQ-217). Fecha a revisão e apaga `FIXES/`.
+- [x] **T-212 — Validação da FEAT-39 e da FEAT-40 contra a API real** (REQ-209, REQ-212 a REQ-214, REQ-217). Fecha a revisão e apaga `FIXES/`.
 
 ## 8. Histórico
 
@@ -2277,6 +2277,7 @@ Uma tarefa por vez, nesta ordem. As tarefas sem backend seguem com MSW; as que d
 | 1.98 | 2026-12-08 | T-209 concluída: Novo jogo em três etapas (Identidade, Classe, Build) com avatar em modal e envio de imagem, classe com afinidades e especializações, build em círculo com `build-check` do backend e builds salvas no navegador (REQ-212 a REQ-214, REQ-29, REQ-102, REQ-152). D-105. |
 | 1.99 | 2026-12-08 | T-210 concluída: tela `/configuracoes` (fundo do mapa: padrão, capas e imagens enviadas) acessível pela tela inicial e pelo Menu da partida; fundo desfocado com paralaxe suave atrás das peças do mapa (REQ-209). D-106. |
 | 2.00 | 2026-12-08 | T-211 concluída: Editor com descrição, ambientação, afinidades e arte da classe, textos das especializações e capa da coleção; o `PUT` da classe leva os campos novos (REQ-218). D-107. |
+| 2.01 | 2026-12-08 | T-212 concluída: FEAT-39 (CONTRATO v1.80) e FEAT-40 (v1.82) validadas contra a API real (devlog 299 e 300); revisão do autor de 2026-12-07 encerrada e pasta `FIXES/` apagada. |
 | 1.97 | 2026-12-08 | T-208 concluída: arte remota (`RemoteImage`) com `loading="lazy"` e `decoding="async"`; moldura da carta com `content-visibility: auto` e proporção fixa, então carta fora da tela não é renderizada (REQ-217, parte sem contrato). D-104. |
 | 1.88 | 2026-12-07 | T-199 concluída: habilidade e efeito no `StepperModal` (REQ-201), "?" nos campos, descrição de 12rem sem alça. D-95. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |
