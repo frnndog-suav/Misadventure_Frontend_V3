@@ -1,0 +1,37 @@
+/* Palco do mapa (REQ-209): fundo desfocado atrás, peças flutuando à frente. */
+.map-stage {
+  --parallax-x: 0;
+  --parallax-y: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-block-size: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.map-backdrop {
+  position: absolute;
+  inset: -4%;
+  z-index: -1;
+  background: url('../../assets/backgrounds/map-default.jpg') center / cover
+    no-repeat;
+  filter: blur(6px) brightness(0.7);
+  /* Só o fundo se move; as peças ficam firmes e a câmera (REQ-140) mede a posição delas. */
+  translate: calc(var(--parallax-x) * -2%) calc(var(--parallax-y) * -2%);
+  transition: translate var(--duration-micro, 120ms) ease-out;
+  pointer-events: none;
+}
+
+.map-backdrop img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-backdrop {
+    transition: none;
+  }
+}

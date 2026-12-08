@@ -234,6 +234,14 @@ import {
   buildCheckTooSmallFixture,
   uploadedAvatarFixture,
 } from './newGameFixtures'
+import {
+  coverBackgroundFixture,
+  mapBackgroundsFixture,
+  preferencesDefaultFixture,
+  preferencesInvalidFixture,
+  preferencesUploadedFixture,
+  uploadedMapBackgroundFixture,
+} from './preferencesFixtures'
 
 /**
  * GET /catalog/collections/:collectionId/cards: tabela de cenários do
@@ -2023,6 +2031,34 @@ export const handlers: RequestHandler[] = [
   http.post('*/player/avatars', () =>
     HttpResponse.json(uploadedAvatarFixture, { status: 201 }),
   ),
+  // FEAT-39: fundos do mapa e preferências (cenários do contrato).
+  http.get('*/player/map-backgrounds', () =>
+    HttpResponse.json(mapBackgroundsFixture),
+  ),
+  http.post('*/player/map-backgrounds', async ({ request }) => {
+    const file = (await request.formData()).get('file')
+    if (!(file instanceof File) || file.name === 'fake.png')
+      return HttpResponse.json(assetInvalidFixture, { status: 400 })
+    if (file.name === 'big.png')
+      return HttpResponse.json(assetTooLargeFixture, { status: 413 })
+    return HttpResponse.json(uploadedMapBackgroundFixture, { status: 201 })
+  }),
+  http.get('*/player/preferences', () =>
+    HttpResponse.json(preferencesDefaultFixture),
+  ),
+  http.put('*/player/preferences', async ({ request }) => {
+    const body: unknown = await request.json().catch(() => null)
+    const id = field(body, 'mapBackgroundId')
+    if (id === null) return HttpResponse.json(preferencesDefaultFixture)
+    if (id === uploadedMapBackgroundFixture.id)
+      return HttpResponse.json(preferencesUploadedFixture)
+    if (id === coverBackgroundFixture.id)
+      return HttpResponse.json({
+        mapBackgroundId: id,
+        mapBackgroundUrl: coverBackgroundFixture.imageUrl,
+      })
+    return HttpResponse.json(preferencesInvalidFixture, { status: 400 })
+  }),
   http.post('*/catalog/classes/:playerClass/build-check', async ({ request }) =>
     HttpResponse.json(
       buildCheckScenario(await request.json().catch(() => null)),

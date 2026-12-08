@@ -5917,8 +5917,8 @@ describe('T-133 — estrutura do HUD e faixa de status', () => {
     expect(within(menu).getByText('Em sessão')).toBeVisible()
     expect(within(menu).getByText(/^Salvo em /)).toBeVisible()
     expect(
-      within(menu).queryByRole('button', { name: 'Configurações' }),
-    ).toBeNull()
+      within(menu).getByRole('link', { name: 'Configurações' }),
+    ).toHaveAttribute('href', '/configuracoes')
     expect(
       within(menu).getByRole('button', { name: 'Encerrar sessão' }),
     ).toBeVisible()
@@ -6296,4 +6296,21 @@ it('REQ-210: o evento abre em sobreposição no lugar do mapa, com a fase acesa 
   expect(timeline.querySelector('[aria-current="step"]')).toHaveTextContent(
     'Encontro',
   )
+})
+
+describe('REQ-209: Configurações pelo Menu da partida', () => {
+  it('REQ-209: o Menu tem o link "Configurações" e a partida mostra o fundo do mapa do backend', async () => {
+    renderParty()
+    await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' })
+    const map = await screen.findByRole('region', { name: 'Mapa' })
+    await waitFor(() =>
+      expect(map.querySelector('[data-map-backdrop] img')).toHaveAttribute(
+        'src',
+        '/test-assets/cover-costa-velha.webp',
+      ),
+    )
+    expect(
+      within(openMenu()).getByRole('link', { name: 'Configurações' }),
+    ).toHaveAttribute('href', '/configuracoes')
+  })
 })

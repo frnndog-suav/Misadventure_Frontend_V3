@@ -6,6 +6,7 @@ import { useCardDetail } from '../../ui/cards/cardDetail'
 import { Popover } from '../../ui/overlays/Popover'
 import { RemoteImage } from '../../ui/RemoteImage'
 import { MapCamera } from './MapCamera'
+import { MapStage } from './MapStage'
 import { MemberAvatar } from './MemberAvatar'
 
 const arrowSymbol: Record<Direction, string> = {
@@ -110,107 +111,109 @@ export function PartyMap({
     <div className={onMove ? 'campaign-map-layout' : undefined}>
       <section className="campaign-panel" aria-label="Mapa">
         <h2>Mapa</h2>
-        <MapCamera>
-          <div
-            className="campaign-map-grid"
-            style={{
-              gridTemplateColumns:
-                columnGaps > 0
-                  ? `repeat(${columnGaps}, minmax(0, 1fr) minmax(0, 0.12fr)) minmax(0, 1fr)`
-                  : 'minmax(0, 1fr)',
-            }}
-          >
-            {zones.map((zone) => {
-              const here = party.members.filter(
-                ({ id, player }) =>
-                  (movement?.memberId === id
-                    ? movement.path.at(-1)
-                    : player.zoneId) === zone.zoneId,
-              )
-              const isCurrent = here.some((member) => member.isHost)
-              const isDestination =
-                onMove !== undefined &&
-                host?.player.availableActions.includes('move') &&
-                host.player.moveTargets.includes(zone.zoneId)
-              return (
-                <ZoneButton
-                  key={zone.zoneId}
-                  card={cards.get(zone.zoneId)}
-                  type="button"
-                  aria-pressed={chosenId === zone.zoneId}
-                  aria-current={isCurrent ? 'location' : undefined}
-                  data-destination={isDestination || undefined}
-                  onClick={(event) => {
-                    anchor.current = event.currentTarget
-                    setChosenId(zone.zoneId)
-                    setPopoverOpen(true)
-                  }}
-                  disabled={!onMove}
-                  data-piece=""
-                  data-col={col(zone.x)}
-                  data-row={row(zone.y)}
-                  style={{ gridColumn: col(zone.x), gridRow: row(zone.y) }}
-                >
-                  {/* D-88: a arte fica de pé (o contrato não traz rotação da zona, D-102). */}
-                  <span
-                    className="zone-piece__art"
-                    data-zone-art=""
-                    aria-hidden="true"
+        <MapStage>
+          <MapCamera>
+            <div
+              className="campaign-map-grid"
+              style={{
+                gridTemplateColumns:
+                  columnGaps > 0
+                    ? `repeat(${columnGaps}, minmax(0, 1fr) minmax(0, 0.12fr)) minmax(0, 1fr)`
+                    : 'minmax(0, 1fr)',
+              }}
+            >
+              {zones.map((zone) => {
+                const here = party.members.filter(
+                  ({ id, player }) =>
+                    (movement?.memberId === id
+                      ? movement.path.at(-1)
+                      : player.zoneId) === zone.zoneId,
+                )
+                const isCurrent = here.some((member) => member.isHost)
+                const isDestination =
+                  onMove !== undefined &&
+                  host?.player.availableActions.includes('move') &&
+                  host.player.moveTargets.includes(zone.zoneId)
+                return (
+                  <ZoneButton
+                    key={zone.zoneId}
+                    card={cards.get(zone.zoneId)}
+                    type="button"
+                    aria-pressed={chosenId === zone.zoneId}
+                    aria-current={isCurrent ? 'location' : undefined}
+                    data-destination={isDestination || undefined}
+                    onClick={(event) => {
+                      anchor.current = event.currentTarget
+                      setChosenId(zone.zoneId)
+                      setPopoverOpen(true)
+                    }}
+                    disabled={!onMove}
+                    data-piece=""
+                    data-col={col(zone.x)}
+                    data-row={row(zone.y)}
+                    style={{ gridColumn: col(zone.x), gridRow: row(zone.y) }}
                   >
-                    <RemoteImage
-                      src={cards.get(zone.zoneId)?.imageUrl ?? null}
-                      fallback={null}
-                    />
-                  </span>
-                  <span>{titleOf(zone.zoneId)}</span>{' '}
-                  <span
-                    role="img"
-                    aria-label={`Setas: ${zone.arrows.map((d) => arrowName[d]).join(', ')}`}
-                  >
-                    {zone.arrows.map((d) => arrowSymbol[d]).join('')}
-                  </span>
-                  {movement?.path.includes(zone.zoneId) && (
-                    <span> · Percurso</span>
-                  )}
-                  {here.length > 0 && (
-                    <span className="zone-piece__tokens">
-                      {here.map((m) => (
-                        <span key={m.id} className="zone-token" data-token="">
-                          <MemberAvatar
-                            member={m}
-                            className="zone-token__avatar"
-                            fallback={
-                              <span aria-hidden="true">
-                                {m.characterName.charAt(0).toUpperCase()}
-                              </span>
-                            }
-                          />
-                          <span className="zone-token__name">
-                            {' '}
-                            {m.characterName} está aqui
-                          </span>
-                        </span>
-                      ))}
+                    {/* D-88: a arte fica de pé (o contrato não traz rotação da zona, D-102). */}
+                    <span
+                      className="zone-piece__art"
+                      data-zone-art=""
+                      aria-hidden="true"
+                    >
+                      <RemoteImage
+                        src={cards.get(zone.zoneId)?.imageUrl ?? null}
+                        fallback={null}
+                      />
                     </span>
-                  )}
-                  {isDestination && <span>Destino disponível</span>}
-                </ZoneButton>
-              )
-            })}
-            {links.map((link) => (
-              <span
-                key={link.key}
-                data-link=""
-                aria-hidden="true"
-                data-col={link.c}
-                data-row={link.r}
-                style={{ gridColumn: link.c, gridRow: link.r }}
-              >
-                {link.t}
-              </span>
-            ))}
-          </div>
-        </MapCamera>
+                    <span>{titleOf(zone.zoneId)}</span>{' '}
+                    <span
+                      role="img"
+                      aria-label={`Setas: ${zone.arrows.map((d) => arrowName[d]).join(', ')}`}
+                    >
+                      {zone.arrows.map((d) => arrowSymbol[d]).join('')}
+                    </span>
+                    {movement?.path.includes(zone.zoneId) && (
+                      <span> · Percurso</span>
+                    )}
+                    {here.length > 0 && (
+                      <span className="zone-piece__tokens">
+                        {here.map((m) => (
+                          <span key={m.id} className="zone-token" data-token="">
+                            <MemberAvatar
+                              member={m}
+                              className="zone-token__avatar"
+                              fallback={
+                                <span aria-hidden="true">
+                                  {m.characterName.charAt(0).toUpperCase()}
+                                </span>
+                              }
+                            />
+                            <span className="zone-token__name">
+                              {' '}
+                              {m.characterName} está aqui
+                            </span>
+                          </span>
+                        ))}
+                      </span>
+                    )}
+                    {isDestination && <span>Destino disponível</span>}
+                  </ZoneButton>
+                )
+              })}
+              {links.map((link) => (
+                <span
+                  key={link.key}
+                  data-link=""
+                  aria-hidden="true"
+                  data-col={link.c}
+                  data-row={link.r}
+                  style={{ gridColumn: link.c, gridRow: link.r }}
+                >
+                  {link.t}
+                </span>
+              ))}
+            </div>
+          </MapCamera>
+        </MapStage>
       </section>
       {onMove && chosenId !== null && (
         <Popover

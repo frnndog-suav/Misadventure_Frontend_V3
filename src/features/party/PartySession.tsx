@@ -3482,6 +3482,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
           </p>
           <p>{statusLabel[party.status]}</p>
           <p>Salvo em {formatSavedAt(party.savedAt)}</p>
+          <Link to="/configuracoes">Configurações</Link>
           <button
             type="button"
             onClick={endSession}

@@ -171,6 +171,7 @@ describe('REQ-160: atalho para o laboratório', () => {
       .querySelectorAll('a')
     expect([...links].map((a) => a.textContent)).toEqual([
       'Novo jogo',
+      'Configurações',
       'Laboratório',
     ])
   })
