@@ -78,3 +78,20 @@ test.describe('REQ-155: arte e avatar pela URL do backend (MSW)', () => {
     ).toHaveAttribute('src', testImageUrl)
   })
 })
+
+test.describe('REQ-217: imagens leves (MSW)', () => {
+  test('REQ-217: a arte da carta na mão carrega sob demanda, decodifica assíncrona e a carta fora da tela não é renderizada', async ({
+    page,
+  }) => {
+    await withImages(page, { ids: { 'fixture.strength-basic': testImageUrl } })
+    await page.goto('/grupo/party-os-teimosos')
+    const strength = page
+      .getByRole('region', { name: 'Mão (7)' })
+      .getByRole('article', { name: 'Força' })
+      .first()
+    const img = strength.locator('img.ma-art-image')
+    await expect(img).toHaveAttribute('loading', 'lazy')
+    await expect(img).toHaveAttribute('decoding', 'async')
+    await expect(strength).toHaveCSS('content-visibility', 'auto')
+  })
+})

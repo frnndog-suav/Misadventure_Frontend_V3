@@ -2,7 +2,8 @@ import { useState, type ReactNode } from 'react'
 
 /**
  * Imagem decorativa pela URL pronta do backend (REQ-155, D-79): `null` ou
- * falha ao carregar → o substituto de quem chama.
+ * falha ao carregar → o substituto de quem chama. Carrega sob demanda e
+ * decodifica fora da thread principal (REQ-217).
  */
 export function RemoteImage({
   src,
@@ -20,6 +21,8 @@ export function RemoteImage({
       className={className}
       src={src}
       alt=""
+      loading="lazy"
+      decoding="async"
       onError={() => setFailed(src)}
     />
   )

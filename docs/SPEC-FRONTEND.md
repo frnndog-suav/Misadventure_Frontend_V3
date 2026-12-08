@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 1.96 · **Data:** 2026-12-08
+> **Versão da spec:** 1.97 · **Data:** 2026-12-08
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1660,6 +1660,7 @@ Pedido do autor em 2026-12-07, com protótipos que valem só pelo arranjo dos el
 - **D-101 — Equipamentos em uso (T-205, 2026-12-08):** (1) O visualizador do REQ-207 **substitui** a coluna da direita do REQ-148 (decisão do autor); a direita fica só com Inventário e Pasta TCG. (2) Fica no topo da gaveta, no lugar do antigo card de membros, com o nome acessível "Equipamentos em uso"; os 8 espaços aparecem sempre, na ordem do `EquipmentSlot`, como botões "{categoria}: {carta}" ou "{categoria}: vazio". (3) A silhueta é uma grade (acessório, cabeça, capa; arma, tronco, escudo; inferior; calçado) até o autor entregar a arte da silhueta; sem `imageUrl`, o espaço mostra o nome da categoria. (4) O popover resume a carta (nome, modificadores, habilidades e efeitos, nas linhas do adaptador da carta); espaço vazio não abre popover nem detalhe. O detalhe usa o frame PSX (REQ-196).
 - **D-102 — Mapa como tabuleiro (T-206, 2026-12-08):** (1) O contrato não traz a rotação da zona na mesa (README 3.5 deixa a rotação ao gerador e só as setas chegam, já na direção da mesa); por isso a arte aparece sempre de pé, que é a orientação de leitura do D-88, sem campo novo no contrato. (2) A peça é o próprio botão da zona (REQ-34), marcado `data-piece`; arte ao fundo, título e setas por cima; textura de madeira em CSS até o autor entregar a arte. (3) A ficha guarda o texto "{nome} está aqui" fora da vista, para leitores de tela e para os testes do REQ-34; a inicial é a do nome do personagem. (4) Espaço entre zonas `--space-4` e inclinação da mesa 24°. (5) `MemberAvatar` sai de `PartySession` para um arquivo próprio, usado pela ficha.
 - **D-103 — Evento em sobreposição (T-207, 2026-12-08):** (1) A sobreposição ocupa o **palco** no lugar do mapa (região "Evento em andamento") enquanto houver `randomEventEncounter`; a coluna de modificadores e a mão continuam onde estão, e o visualizador de equipamentos (REQ-207) sai da gaveta para a coluna esquerda da sobreposição. Vantagem: nenhum componente duplicado e nada novo bloqueia o resto do HUD; desvantagem: a gaveta fica vazia ao lado durante o evento. (2) À direita, o inventário do host é o mesmo do modal "Inventário" (com a lista de equipamentos e os controles de preparo permitidos pelo backend). (3) O verso da carta oculta é o próprio botão "Revelar carta" quando o backend permite revelar; sem permissão, mostra "A carta está oculta.". Estampa reflexiva em faixas duras de CSS até o autor entregar a arte. (4) A linha do tempo mostra as 4 fases do `EventPhase` (Antecipação, Encontro, Êxito, Revés), com `aria-current="step"` na fase do backend. (5) O "Resultado do último evento" continua no mapa, depois que a sobreposição fecha.
+- **D-104 — Imagens leves sem contrato (T-208, 2026-12-08):** (1) `RemoteImage`, por onde passa toda arte vinda do backend, usa `loading="lazy"` e `decoding="async"`; ícones e artes locais pequenas ficam como estão. (2) "Listas longas não renderizam o que não está visível" é feito com `content-visibility: auto` na moldura da carta (`.ma-card-root`), cuja proporção fixa reserva o tamanho; sem lib de virtualização. Vantagem: zero dependência e vale para mão, inventário e catálogo; desvantagem: depende do navegador (Chromium e Firefox atuais suportam) e a árvore continua montada no React. (3) O uso de `thumbnailUrl` (FEAT-40) fica para quando o backend entregar o campo (T-212).
 
 ## 4. Tarefas
 
@@ -2057,7 +2058,7 @@ Uma tarefa por vez, nesta ordem. As tarefas sem backend seguem com MSW; as que d
 - [x] **T-205 — Equipamentos em uso** (REQ-207, D-101).
 - [x] **T-206 — Mapa como tabuleiro** (REQ-208, D-88, D-102).
 - [x] **T-207 — Evento em sobreposição** (REQ-210, D-103).
-- [ ] **T-208 — Imagens leves no frontend** (REQ-217, parte sem contrato).
+- [x] **T-208 — Imagens leves no frontend** (REQ-217, parte sem contrato).
 - [ ] **T-209 — Novo jogo em etapas** (REQ-212 a REQ-214, D-90). Com MSW até a FEAT-39.
 - [ ] **T-210 — Configurações e fundo do mapa** (REQ-209). Com MSW até a FEAT-39.
 - [ ] **T-211 — Editor: textos de classe, afinidades, especializações e capa de coleção** (FEAT-39).
@@ -2261,5 +2262,6 @@ Uma tarefa por vez, nesta ordem. As tarefas sem backend seguem com MSW; as que d
 | 1.94 | 2026-12-08 | T-205 concluída: visualizador de equipamentos em uso na gaveta, com os 8 espaços, arte, popover de resumo e detalhe no frame PSX (REQ-207); substitui a coluna do REQ-148. D-101. |
 | 1.95 | 2026-12-08 | T-206 concluída: zonas como peças de tabuleiro em madeira com a arte de pé e fichas redondas com avatar ou inicial; mesa mais inclinada e zonas mais afastadas (REQ-208). D-102. |
 | 1.96 | 2026-12-08 | T-207 concluída: evento em sobreposição no palco, com equipamentos à esquerda, carta oculta clicável ao centro, inventário à direita e linha do tempo das fases em painel metálico (REQ-210). D-103. |
+| 1.97 | 2026-12-08 | T-208 concluída: arte remota (`RemoteImage`) com `loading="lazy"` e `decoding="async"`; moldura da carta com `content-visibility: auto` e proporção fixa, então carta fora da tela não é renderizada (REQ-217, parte sem contrato). D-104. |
 | 1.88 | 2026-12-07 | T-199 concluída: habilidade e efeito no `StepperModal` (REQ-201), "?" nos campos, descrição de 12rem sem alça. D-95. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |

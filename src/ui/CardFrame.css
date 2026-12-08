@@ -7,6 +7,9 @@
   --ma-base-w: 848;
   --ma-base-h: 1264;
   aspect-ratio: 848 / 1264;
+  /* REQ-217: carta fora da tela não é renderizada; o tamanho fica reservado
+     pela proporção. */
+  content-visibility: auto;
   position: relative;
   box-sizing: border-box;
   user-select: none;
