@@ -335,3 +335,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 296 | T-209 | [Novo jogo em etapas](296-t-209-novo-jogo-em-etapas.md) | identidade com avatar em modal, classe com afinidades e especializações, build em círculo conferida pelo backend, builds salvas no navegador; D-105 |
 | 297 | T-210 | [Configurações e fundo do mapa](297-t-210-configuracoes-e-fundo-do-mapa.md) | rota /configuracoes (padrão, capas e imagens enviadas), fundo desfocado com paralaxe atrás das peças do mapa; D-106 |
 | 298 | T-211 | [Editor da FEAT-39](298-t-211-editor-da-feat-39.md) | descrição, ambientação, afinidades e arte da classe, textos das especializações e capa da coleção no Editor; o PUT não apaga mais os textos; D-107 |
+| 299 | FEAT-39 | [Validação da FEAT-39](299-feat-39-validacao.md) | cenários contra a API real; contrato v1.80 `validado` |
