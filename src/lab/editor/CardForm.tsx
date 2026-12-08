@@ -71,6 +71,8 @@ import { effectOptionHelp, partKindLabel } from './effectOptionHelp'
 import { StepSection } from '../../ui/StepperModal'
 import { OptionExplanation } from '../../ui/OptionExplanation'
 import { StepperHelp } from './StepperHelp'
+import { HelpBadge } from '../../ui/HelpBadge'
+import { InStepper, useInStepper } from '../../ui/stepperContext'
 import {
   attributeOptions,
   options,
@@ -294,6 +296,7 @@ export function ListField<T>({
   summary?: (item: T, index: number) => ReactNode
 }) {
   const labelId = useId()
+  const badges = useInStepper()
 
   function move(from: number, to: number): void {
     const next = [...items]
@@ -308,6 +311,9 @@ export function ListField<T>({
     >
       <legend>
         <span id={labelId}>{label}</span>
+        {help && !summary && badges && (
+          <HelpBadge label={label}>{help}</HelpBadge>
+        )}
         {help && summary && (
           <Tooltip text={help}>
             {(props) => (
@@ -323,7 +329,7 @@ export function ListField<T>({
           </Tooltip>
         )}
       </legend>
-      {help && !summary && <p>{help}</p>}
+      {help && !summary && !badges && <p>{help}</p>}
       {errors.errorText(path)}
       {items.length > 0 && (
         <ol className={summary ? 'lab-editor-list' : undefined}>
@@ -398,6 +404,7 @@ function EffectFields({
   listPath = 'effects',
   disabled = false,
   paymentSource,
+  help: intro,
 }: {
   items: EffectForm[]
   onChange: (effects: EffectForm[]) => void
@@ -406,6 +413,7 @@ function EffectFields({
   listPath?: string
   disabled?: boolean
   paymentSource?: 'zone' | 'activated' | 'equipment' | 'mount' | 'dimension'
+  help?: string
 }) {
   const schema = polarized ? zoneEffectSchema : effectSchema
   const { trigger, cost, duration, mark, polarity } = emptyEffect()
@@ -425,7 +433,7 @@ function EffectFields({
       help={
         disabled
           ? 'Selecione o tipo Aprimorada para configurar efeitos. Cartas dos demais tipos são salvas sem efeitos.'
-          : undefined
+          : intro
       }
       singular="efeito"
       path={listPath}
@@ -1415,6 +1423,20 @@ function AttributeFields({
   )
 }
 
+/** Campos dentro mostram a ajuda como "?" no rótulo, como no stepper (REQ-204). */
+function HelpBadges({ children }: { children: ReactNode }) {
+  return (
+    <InStepper.Provider value>
+      <div className="help-badges">{children}</div>
+    </InStepper.Provider>
+  )
+}
+
+const priceAdjustmentHelp =
+  'Multiplica o preço base da raridade na compra avulsa e no valor de venda no Mercado (README 24). Use 1 para manter o preço base. Exemplo: 1.2 aumenta o preço em 20%.'
+const scavengeToolHelp =
+  'Ferramenta que o jogador precisa ter no inventário para Vasculhar e encontrar esta carta no deck de recompensas (README 12.6); a carta mostra o ícone e o texto dessa ferramenta. Deixe vazio se ela não é coletável. Exemplo: picareta.'
+
 function CheckboxField({
   label,
   checked,
@@ -1430,6 +1452,7 @@ function CheckboxField({
   disabled?: boolean
   help?: string
 }) {
+  const badges = useInStepper()
   const content = (helpId?: string) => (
     <>
       <input
@@ -1444,6 +1467,14 @@ function CheckboxField({
       {label}
     </>
   )
+  if (help && badges) {
+    return (
+      <>
+        <label>{content()}</label>
+        <StepperHelp label={label} help={help} />
+      </>
+    )
+  }
   return help ? (
     <Tooltip text={help}>
       {(props) => (
@@ -1617,6 +1648,7 @@ function EquipmentFields({
         onChange={(effects) => set({ ...values, effects })}
         errors={errors}
         paymentSource="equipment"
+        help="Efeitos próprios do equipamento: cada um diz quando ativa, o que custa, o que faz e por quanto tempo."
       />
       <CheckboxField
         label="Refino"
@@ -1649,60 +1681,72 @@ function EquipmentFields({
           />
         </>
       )}
-      <CheckboxField
-        label="Encantamento"
-        checked={values.enchantment.enabled}
-        onChange={(enabled) =>
-          set({ ...values, enchantment: { ...values.enchantment, enabled } })
-        }
-      />
-      {values.enchantment.enabled && (
-        <ListField<SlotForm>
-          label="Slots"
-          path="enchantment.slots"
-          items={values.enchantment.slots}
-          onChange={(slots) =>
-            set({ ...values, enchantment: { ...values.enchantment, slots } })
+      <p className="lab-section-intro">
+        Define se este equipamento pode ser encantado no Ferreiro, quantos
+        encantamentos aceita, de que tipo e a partir de que refino.
+      </p>
+      <HelpBadges>
+        <CheckboxField
+          label="Encantamento"
+          help="Marcado: o equipamento aceita encantamentos e você define os slots abaixo. Desmarcado: o Ferreiro não o encanta. Exemplo: marcado com 1 slot de elemento deixa o jogador pôr um bônus elemental."
+          checked={values.enchantment.enabled}
+          onChange={(enabled) =>
+            set({ ...values, enchantment: { ...values.enchantment, enabled } })
           }
-          newItem={() => ({ kind: '', minRefinement: '' })}
-          errors={errors}
-          renderItem={(slot, index, setSlot) => (
-            <>
-              <SelectField
-                label={`Tipo ${index + 1}`}
-                path={`enchantment.slots.${index}.kind`}
-                value={slot.kind}
-                options={enchantmentKindOptions}
-                onChange={(kind) => setSlot({ ...slot, kind })}
-                errors={errors}
-              />
-              <TextField
-                label={`Refino mínimo ${index + 1}`}
-                path={`enchantment.slots.${index}.minRefinement`}
-                value={slot.minRefinement}
-                onChange={(minRefinement) =>
-                  setSlot({ ...slot, minRefinement })
-                }
-                errors={errors}
-              />
-            </>
-          )}
         />
-      )}
-      <TextField
-        label="Ajuste de preço"
-        path="priceMultiplier"
-        value={values.priceMultiplier}
-        onChange={(priceMultiplier) => set({ ...values, priceMultiplier })}
-        errors={errors}
-      />
-      <TextField
-        label="Coletada com"
-        path="scavengeTool"
-        value={values.scavengeTool}
-        onChange={(scavengeTool) => set({ ...values, scavengeTool })}
-        errors={errors}
-      />
+        {values.enchantment.enabled && (
+          <ListField<SlotForm>
+            label="Slots"
+            help="Cada slot é uma vaga de encantamento, com o tipo aceito e o refino mínimo. O equipamento só recebe tantos encantamentos quantos slots tiver. Exemplo: um slot de elemento a partir do refino +3."
+            path="enchantment.slots"
+            items={values.enchantment.slots}
+            onChange={(slots) =>
+              set({ ...values, enchantment: { ...values.enchantment, slots } })
+            }
+            newItem={() => ({ kind: '', minRefinement: '' })}
+            errors={errors}
+            renderItem={(slot, index, setSlot) => (
+              <>
+                <SelectField
+                  label={`Tipo ${index + 1}`}
+                  help="Tipo de encantamento que este slot aceita: elemento (bônus de elemento) ou efeito/habilidade. Define qual oferta do Ferreiro cabe aqui. Exemplo: Elemento."
+                  path={`enchantment.slots.${index}.kind`}
+                  value={slot.kind}
+                  options={enchantmentKindOptions}
+                  onChange={(kind) => setSlot({ ...slot, kind })}
+                  errors={errors}
+                />
+                <TextField
+                  label={`Refino mínimo ${index + 1}`}
+                  help="Nível de refino a partir do qual o slot funciona. Se o refino cair abaixo, o encantamento fica desligado até o requisito voltar. Exemplo: 3 vale a partir do +3."
+                  path={`enchantment.slots.${index}.minRefinement`}
+                  value={slot.minRefinement}
+                  onChange={(minRefinement) =>
+                    setSlot({ ...slot, minRefinement })
+                  }
+                  errors={errors}
+                />
+              </>
+            )}
+          />
+        )}
+        <TextField
+          label="Ajuste de preço"
+          help={priceAdjustmentHelp}
+          path="priceMultiplier"
+          value={values.priceMultiplier}
+          onChange={(priceMultiplier) => set({ ...values, priceMultiplier })}
+          errors={errors}
+        />
+        <TextField
+          label="Coletada com"
+          help={scavengeToolHelp}
+          path="scavengeTool"
+          value={values.scavengeTool}
+          onChange={(scavengeTool) => set({ ...values, scavengeTool })}
+          errors={errors}
+        />
+      </HelpBadges>
     </>
   )
 }
@@ -1801,6 +1845,7 @@ function ItemFields({
       </fieldset>
       <TextField
         label="Coletada com"
+        help={scavengeToolHelp}
         path="scavengeTool"
         value={values.scavengeTool}
         onChange={(scavengeTool) => set({ ...values, scavengeTool })}
@@ -1808,6 +1853,7 @@ function ItemFields({
       />
       <TextField
         label="Ajuste de preço"
+        help={priceAdjustmentHelp}
         path="priceMultiplier"
         value={values.priceMultiplier}
         onChange={(priceMultiplier) => set({ ...values, priceMultiplier })}

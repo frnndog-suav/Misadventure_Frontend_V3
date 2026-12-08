@@ -3120,7 +3120,9 @@ describe('REQ-78: campos do ferreiro no editor', () => {
       )
       expect(
         within(group('Slots')).getByLabelText('Refino mínimo 1'),
-      ).toHaveAccessibleDescription('O refino mínimo passa do máximo.')
+      ).toHaveAccessibleDescription(
+        expect.stringContaining('O refino mínimo passa do máximo.'),
+      )
     })
   })
 
@@ -6703,5 +6705,51 @@ describe('REQ-203: ajuda da importação de JSON', () => {
     fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(effects.getByRole('button', { name: 'Como importar' })).toHaveFocus()
+  })
+})
+
+describe('REQ-204: encantamento e efeitos do equipamento explicados', () => {
+  function tip(name: string, text: RegExp): void {
+    const badge = within(form()).getByRole('button', {
+      name: `Ajuda: ${name}`,
+    })
+    fireEvent.focus(badge)
+    expect(screen.getByRole('tooltip')).toHaveTextContent(text)
+    fireEvent.blur(badge)
+  }
+
+  it('REQ-204: as seções de encantamento e de efeitos começam com uma frase do que configuram', async () => {
+    renderEditor()
+    await newCard('Equipamento')
+    expect(
+      within(form()).getByText(
+        /Define se este equipamento pode ser encantado no Ferreiro/,
+      ),
+    ).toBeVisible()
+    expect(
+      within(rulesGroup('Efeitos')).getByText(
+        /Efeitos próprios do equipamento: cada um diz quando ativa/,
+      ),
+    ).toBeVisible()
+  })
+
+  it('REQ-204: cada campo do encantamento tem "?" com o que é, como preencher, exemplo e impacto', async () => {
+    renderEditor()
+    await newCard('Equipamento')
+    tip('Encantamento', /Marcado:.*Desmarcado:.*Exemplo/s)
+    fireEvent.click(field('Encantamento'))
+    tip('Slots', /vaga.*Exemplo/s)
+    fireEvent.click(
+      within(rulesGroup('Slots')).getByRole('button', { name: 'Adicionar' }),
+    )
+    tip('Tipo 1', /elemento.*Exemplo/s)
+    tip('Refino mínimo 1', /refino.*desligado.*Exemplo/is)
+  })
+
+  it('REQ-204: "Ajuste de preço" e "Coletada com" dizem o valor, onde aparece e dão exemplo', async () => {
+    renderEditor()
+    await newCard('Equipamento')
+    tip('Ajuste de preço', /Mercado.*Exemplo/s)
+    tip('Coletada com', /Vasculhar.*Exemplo/s)
   })
 })

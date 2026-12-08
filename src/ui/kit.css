@@ -178,6 +178,11 @@
 }
 
 /* Ajuda dos campos vira "?" no stepper; o texto segue como descrição acessível. */
+.help-badges {
+  display: contents;
+}
+
+.help-badges .lab-field-help,
 .stepper .lab-field-help {
   position: absolute;
   inline-size: 1px;
@@ -248,4 +253,10 @@
   .guided-split {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Frase que abre uma seção do formulário e diz o que ela configura (REQ-204). */
+.lab-section-intro {
+  margin-block: var(--space-2);
+  color: var(--color-text-muted);
 }

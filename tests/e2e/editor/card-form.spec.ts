@@ -511,8 +511,12 @@ test('REQ-78: equipamento, item e zona têm os campos do ferreiro (MSW)', async 
   )
   await expect(materials.getByLabel('Quantidade 1')).toHaveValue('1')
   const slots = form.getByRole('group', { name: 'Slots' })
-  await expect(slots.getByLabel('Tipo 1')).toHaveValue('element')
-  await expect(slots.getByLabel('Refino mínimo 1')).toHaveValue('2')
+  await expect(slots.getByLabel('Tipo 1', { exact: true })).toHaveValue(
+    'element',
+  )
+  await expect(
+    slots.getByLabel('Refino mínimo 1', { exact: true }),
+  ).toHaveValue('2')
 
   await openCard(page, 'Projeto: Espada Curta · Item · Publicada')
   await expect(form.getByLabel('Receita')).toBeChecked()
@@ -785,4 +789,20 @@ test('REQ-201: o stepper da habilidade tem etapas, rodapé fixo, "?" nos campos 
   await expect(dialog.getByRole('button', { name: 'Concluir' })).toBeVisible()
   await dialog.getByRole('button', { name: 'Concluir' }).click()
   await expect(dialog).toBeHidden()
+})
+
+test('REQ-204: encantamento do equipamento explicado com "?" (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await newCard(page, 'Equipamento')
+  await expect(
+    page.getByText(/Define se este equipamento pode ser encantado/),
+  ).toBeVisible()
+  await page.getByRole('checkbox', { name: 'Encantamento' }).check()
+  await page.getByRole('button', { name: 'Ajuda: Ajuste de preço' }).focus()
+  await expect(page.getByRole('tooltip')).toContainText('Mercado')
+  await page.getByRole('button', { name: 'Ajuda: Coletada com' }).focus()
+  await expect(page.getByRole('tooltip')).toContainText('Vasculhar')
 })
