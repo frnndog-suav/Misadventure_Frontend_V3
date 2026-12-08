@@ -7,6 +7,7 @@ import {
   type RefObject,
 } from 'react'
 import { z } from 'zod'
+import { Modal as OverlayModal } from '../../ui/overlays/Modal'
 import { StepperModal, StepSection } from '../../ui/StepperModal'
 import type { Errors } from './formHelpers'
 
@@ -88,6 +89,7 @@ export function GuidedList<Item, Data>({
   empty,
   summary,
   fields,
+  aside,
   ready,
   schema,
   fromData,
@@ -109,6 +111,8 @@ export function GuidedList<Item, Data>({
     path: string,
     step: number,
   ) => ReactNode
+  /** Seção à direita da configuração (última etapa), como o resumo do efeito (REQ-202). */
+  aside?: (draft: Item) => ReactNode
   ready: (item: Item, step: number) => boolean
   schema: z.ZodType<Data>
   fromData: (data: Data) => Item
@@ -124,7 +128,9 @@ export function GuidedList<Item, Data>({
   const [pending, setPending] = useState<Item[] | null>(null)
   const [reading, setReading] = useState(false)
   const [issue, setIssue] = useState('')
+  const [explaining, setExplaining] = useState(false)
   const uploadRef = useRef<HTMLInputElement>(null)
+  const explainRef = useRef<HTMLButtonElement>(null)
 
   async function read(file: File) {
     setIssue('')
@@ -241,15 +247,13 @@ export function GuidedList<Item, Data>({
         Adicionar
       </button>
       {!disabled && (
-        <details>
-          <summary>Ajuda para importar {label.toLowerCase()}</summary>
-          <p>
-            Use um arquivo .json com uma lista de objetos como no exemplo. Os
-            itens são acrescentados na ordem do arquivo após a confirmação. O
-            servidor valida as regras da carta ao salvar.
-          </p>
-          <pre>{JSON.stringify(examples, null, 2)}</pre>
-        </details>
+        <button
+          type="button"
+          ref={explainRef}
+          onClick={() => setExplaining(true)}
+        >
+          Como importar
+        </button>
       )}
       <label>
         Importar JSON
@@ -268,6 +272,31 @@ export function GuidedList<Item, Data>({
       </label>
       {reading && <p role="status">Lendo arquivo…</p>}
       {issue && <p role="alert">{issue}</p>}
+      {!disabled && (
+        <OverlayModal
+          open={explaining}
+          title={`Como importar ${label.toLowerCase()}`}
+          onClose={() => setExplaining(false)}
+          returnFocusRef={explainRef}
+        >
+          <p>
+            Use um arquivo .json com uma lista de objetos, um por item, como no
+            exemplo. Cada objeto tem os mesmos campos do formulário.
+          </p>
+          <pre>{JSON.stringify(examples, null, 2)}</pre>
+          <p>
+            Depois de ler o arquivo, você confere os itens e confirma. Os itens
+            importados são acrescentados ao fim da lista, na ordem do arquivo;
+            os que já existem continuam como estão.
+          </p>
+          <p>
+            Se o arquivo tiver algum problema, a mensagem aparece abaixo de
+            "Importar JSON" e diz qual item e qual campo estão errados. Com um
+            erro, nada é importado. O servidor valida as regras da carta ao
+            salvar.
+          </p>
+        </OverlayModal>
+      )}
       {!disabled && draft && (
         <StepperModal
           open
@@ -284,20 +313,25 @@ export function GuidedList<Item, Data>({
           }}
           onClose={() => setDraft(null)}
         >
-          <StepSection title={guidedSteps[draft.step - 1].label}>
-            {fields(
-              draft.item,
-              (item) => setDraft({ ...draft, item }),
-              `${path}.${draft.index}`,
-              draft.step,
-            )}
-            {draft.step === 2 && !ready(draft.item, 2) && (
-              <p role="status">
-                Revise os campos obrigatórios e os valores numéricos antes de
-                concluir.
-              </p>
-            )}
-          </StepSection>
+          <div
+            className={aside && draft.step === 2 ? 'guided-split' : undefined}
+          >
+            <StepSection title={guidedSteps[draft.step - 1].label}>
+              {fields(
+                draft.item,
+                (item) => setDraft({ ...draft, item }),
+                `${path}.${draft.index}`,
+                draft.step,
+              )}
+              {draft.step === 2 && !ready(draft.item, 2) && (
+                <p role="status">
+                  Revise os campos obrigatórios e os valores numéricos antes de
+                  concluir.
+                </p>
+              )}
+            </StepSection>
+            {aside && draft.step === 2 && aside(draft.item)}
+          </div>
         </StepperModal>
       )}
       {!disabled && pending && (

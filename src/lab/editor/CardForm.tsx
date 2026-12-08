@@ -67,6 +67,9 @@ import {
   type ZoneReferences,
 } from './ZoneReference'
 import { AbilityControls, EffectPartControl } from './ruleControls'
+import { effectOptionHelp, partKindLabel } from './effectOptionHelp'
+import { StepSection } from '../../ui/StepperModal'
+import { OptionExplanation } from '../../ui/OptionExplanation'
 import { StepperHelp } from './StepperHelp'
 import {
   attributeOptions,
@@ -211,6 +214,7 @@ export function SelectField<T extends string>({
   emptyLabel = 'Escolha…',
   disabled = false,
   help,
+  explanations,
 }: {
   label: string
   path: string
@@ -223,6 +227,8 @@ export function SelectField<T extends string>({
   /** Seleção somente leitura (o `select` não tem `readOnly`). */
   disabled?: boolean
   help?: string
+  /** Texto da opção escolhida, abaixo do seletor (REQ-202). */
+  explanations?: Readonly<Record<string, string>>
 }) {
   const id = useId()
   const helpId = help ? `${id}-help` : undefined
@@ -254,6 +260,9 @@ export function SelectField<T extends string>({
         <p id={helpId} className="lab-field-help">
           {help}
         </p>
+      )}
+      {explanations && (
+        <OptionExplanation value={value} explanations={explanations} />
       )}
       {errors.errorText(path)}
     </div>
@@ -425,6 +434,7 @@ function EffectFields({
       empty={emptyEffect}
       errors={errors}
       summary={(effect) => effect.text}
+      aside={(effect) => <EffectSummary effect={effect} />}
       schema={schema}
       fromData={effectToForm}
       examples={[example]}
@@ -484,6 +494,7 @@ function EffectFields({
                 options={polarityOptions}
                 errors={errors}
                 emptyLabel={null}
+                explanations={effectOptionHelp.polarity}
                 onChange={(polarity) =>
                   set({ ...effect, polarity: polarity || effect.polarity })
                 }
@@ -497,6 +508,7 @@ function EffectFields({
                 options={markOptions}
                 errors={errors}
                 emptyLabel="Sem marca"
+                explanations={effectOptionHelp.mark}
                 onChange={(mark) => set({ ...effect, mark: mark || null })}
               />
             )}
@@ -504,6 +516,31 @@ function EffectFields({
         )
       }}
     />
+  )
+}
+
+/** Resumo do efeito em edição, ao lado da configuração (REQ-202). */
+function EffectSummary({ effect }: { effect: EffectForm }) {
+  return (
+    <StepSection title="Resumo do efeito">
+      <p>{effect.text}</p>
+      <ul>
+        {effectParts.map((part) => {
+          const value = parseEffectPart(effect[part])
+          const kinds = (Array.isArray(value) ? value : [value]).map(
+            (entry) => (entry as { kind?: string } | null)?.kind ?? 'none',
+          )
+          return (
+            <li key={part}>
+              <strong>{effectPartLabels[part]}:</strong>{' '}
+              {(kinds.length ? kinds : ['none'])
+                .map((kind) => partKindLabel(part, kind))
+                .join(', ')}
+            </li>
+          )
+        })}
+      </ul>
+    </StepSection>
   )
 }
 

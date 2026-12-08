@@ -637,3 +637,47 @@ test('REQ-195: configura e reabre restrições de pagamento no efeito', async ({
     dialog.getByLabel('Tipo de duração', { exact: true }),
   ).toHaveValue('whileInThisZone')
 })
+
+test('REQ-202: o modal de efeito mostra configuração e resumo lado a lado e explica a opção escolhida', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await newCard(page, 'Item')
+  const list = page.getByRole('group', { name: 'Efeitos', exact: true })
+  const dialog = page.getByRole('dialog', { name: 'Adicionar efeito' })
+  await list.getByRole('button', { name: 'Adicionar' }).click()
+  await dialog.getByLabel('Texto', { exact: true }).fill('Recupera vida.')
+  await dialog.getByRole('button', { name: 'Avançar' }).click()
+  const config = dialog.getByRole('region', { name: 'Configuração' })
+  const summary = dialog.getByRole('region', { name: 'Resumo do efeito' })
+  const [left, right] = await Promise.all([
+    config.boundingBox(),
+    summary.boundingBox(),
+  ])
+  expect(right!.x).toBeGreaterThan(left!.x + left!.width - 1)
+  await dialog
+    .getByLabel('Tipo de custo', { exact: true })
+    .selectOption('spendVigor')
+  await expect(summary).toContainText('Custo: Gastar vigor')
+  await expect(config.locator('.option-explanation').nth(1)).toContainText(
+    /gasta vigor/i,
+  )
+})
+
+test('REQ-203: "Como importar" abre a ajuda e devolve o foco ao fechar', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await newCard(page, 'Item')
+  const list = page.getByRole('group', { name: 'Efeitos', exact: true })
+  const how = list.getByRole('button', { name: 'Como importar' })
+  await how.click()
+  const dialog = page.getByRole('dialog', { name: 'Como importar efeitos' })
+  await expect(dialog).toContainText('acrescentados ao fim da lista')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(how).toBeFocused()
+  await expect(list.getByLabel('Importar JSON', { exact: true })).toBeVisible()
+})

@@ -235,3 +235,17 @@
   align-items: center;
   gap: var(--space-2);
 }
+
+/* Etapa de configuração em duas colunas: campos à esquerda, resumo à direita (REQ-202). */
+.guided-split {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (width < 48rem) {
+  .guided-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

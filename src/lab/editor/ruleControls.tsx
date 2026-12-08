@@ -20,6 +20,8 @@ import { RuleField } from './eventRuleControls'
 import { initialValue } from './ruleFieldDefaults'
 import type { Errors } from './formHelpers'
 import { StepperHelp } from './StepperHelp'
+import { basicParts, effectOptionHelp, type Part } from './effectOptionHelp'
+import { OptionExplanation } from '../../ui/OptionExplanation'
 import { defaultAbilityConfig } from './cardFormValues'
 
 type Choice<T extends string> = readonly [T, string]
@@ -165,12 +167,15 @@ function Choices<T extends string>({
   value,
   onChange,
   help,
+  explanations,
 }: {
   label: string
   choices: readonly Choice<T>[]
   value: string
   onChange: (value: T) => void
   help?: string
+  /** Texto da opção escolhida, abaixo do seletor (REQ-202). */
+  explanations?: Readonly<Record<string, string>>
 }) {
   const id = useId()
   return (
@@ -197,73 +202,12 @@ function Choices<T extends string>({
           {help}
         </p>
       )}
+      {explanations && (
+        <OptionExplanation value={value} explanations={explanations} />
+      )}
     </div>
   )
 }
-
-const basicParts = {
-  trigger: [
-    ['none', 'Sem gatilho'],
-    ['onAbilityUsed', 'Ao usar habilidade'],
-    ['onElementAbilityUsed', 'Ao usar habilidade de um elemento'],
-    ['onCombatFleeAttempt', 'Ao tentar fugir'],
-    ['onEnemyDefeated', 'Ao derrotar inimigos'],
-    ['onEnemyCategoryDefeated', 'Ao derrotar inimigo de uma categoria'],
-    ['onElementDamageTaken', 'Ao receber dano elemental'],
-    ['onElementalAdvantageHit', 'Ao acertar com vantagem elemental'],
-    [
-      'onAttackedByEnemyBehavior',
-      'Ao sofrer ataque de inimigo com um comportamento',
-    ],
-  ],
-  cost: [
-    ['none', 'Sem custo'],
-    ['consumeSelf', 'Consumir a carta'],
-    ['spendVigor', 'Gastar vigor'],
-    ['payGold', 'Pagar ouro'],
-    ['donateLife', 'Doar vida'],
-    ['reducePeak', 'Reduzir o Pico'],
-    ['discardFromHand', 'Descartar cartas da mão'],
-  ],
-  activation: [
-    ['none', 'Sem ativação'],
-    ['heal', 'Recuperar vida'],
-    ['gainGold', 'Ganhar ouro'],
-    ['restoreVigor', 'Recuperar vigor'],
-    ['modifierFlat', 'Alterar modificador'],
-    ['restrictPayment', 'Restringir pagamentos'],
-    ['loseGold', 'Perder ouro'],
-    ['loseLife', 'Perder vida'],
-    ['gainPeak', 'Ganhar Pico'],
-    ['drawCards', 'Comprar cartas de atributo'],
-    ['modifierPercent', 'Alterar modificadores em porcentagem'],
-    ['keepPeakOnKnockout', 'Preservar Pico no nocaute'],
-    ['removeBuffs', 'Remover bônus próprios'],
-    ['removeDebuffs', 'Remover penalidades próprias'],
-    ['loseMount', 'Perder a montaria'],
-    ['forbidTrade', 'Impedir comércio'],
-    ['fleeTargetOverride', 'Fixar alvo de fuga'],
-    ['fleeTargetModifier', 'Alterar alvo de fuga'],
-    ['diceResultModifier', 'Alterar resultado do dado'],
-  ],
-  duration: [
-    ['immediate', 'Imediata'],
-    ['whileSourceActive', 'Enquanto a carta estiver ativa'],
-    ['forOwnTurns', 'Por turnos próprios'],
-    ['forRounds', 'Por rodadas'],
-    ['infinite', 'Indefinida'],
-    ['untilEndOfTurn', 'Até o fim da vez'],
-    ['untilStartOfNextTurn', 'Até o início da próxima vez'],
-    ['untilEndOfRound', 'Até o fim da rodada'],
-    ['untilLeaveZone', 'Até sair da zona'],
-    ['untilPartyEnd', 'Até o fim da partida'],
-    ['untilKnockout', 'Até o nocaute'],
-    ['untilEventEnd', 'Até o fim do evento'],
-    ['untilEventPhaseEnd', 'Até o fim da fase do evento'],
-  ],
-} as const
-
-type Part = keyof typeof basicParts
 
 const partHelp: Record<Part, string> = {
   trigger:
@@ -390,6 +334,7 @@ export function EffectPartControl({
                       ...choices,
                     ]
               }
+              explanations={effectOptionHelp[part]}
               help={
                 kind === 'whileInThisZone'
                   ? zoneDurationHelp

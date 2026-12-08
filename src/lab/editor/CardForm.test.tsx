@@ -6606,3 +6606,102 @@ describe('REQ-201: steppers do Editor', () => {
       ).toBeInTheDocument()
   })
 })
+
+describe('REQ-202: modal de efeito organizado', () => {
+  async function openEffectStep(): Promise<ReturnType<typeof within>> {
+    renderEditor()
+    await newCard('Item')
+    fireEvent.click(
+      within(rulesGroup('Efeitos')).getByRole('button', { name: 'Adicionar' }),
+    )
+    const dialog = within(
+      screen.getByRole('dialog', { name: 'Adicionar efeito' }),
+    )
+    type('Texto', 'Altera o ataque.')
+    fireEvent.click(dialogButton('Avançar'))
+    return dialog
+  }
+
+  it('REQ-202: a configuração fica à esquerda e o resumo à direita, em seções lado a lado', async () => {
+    const dialog = await openEffectStep()
+    const config = dialog.getByRole('region', { name: 'Configuração' })
+    const summary = dialog.getByRole('region', { name: 'Resumo do efeito' })
+    expect(config.parentElement).toBe(summary.parentElement)
+    expect(config.parentElement).toHaveClass('guided-split')
+    expect(summary).toHaveTextContent('Altera o ataque.')
+    expect(summary).toHaveTextContent('Gatilho: Sem gatilho')
+    type('Tipo de custo', 'spendVigor')
+    expect(summary).toHaveTextContent('Custo: Gastar vigor')
+    type('Tipo de ativação', 'heal')
+    expect(summary).toHaveTextContent('Ativação: Recuperar vida')
+  })
+
+  const explanation = (
+    dialog: ReturnType<typeof within>,
+    label: string,
+  ): string =>
+    dialog
+      .getByLabelText(label)
+      .closest('div')!
+      .querySelector('.option-explanation')?.textContent ?? ''
+
+  it('REQ-202: cada seletor explica a opção escolhida e a explicação muda com ela', async () => {
+    const dialog = await openEffectStep()
+    expect(explanation(dialog, 'Tipo de gatilho')).toMatch(
+      /não depende de um acontecimento/i,
+    )
+    type('Tipo de custo', 'spendVigor')
+    expect(explanation(dialog, 'Tipo de custo')).toMatch(/gasta vigor/i)
+    type('Tipo de custo', 'reducePeak')
+    expect(explanation(dialog, 'Tipo de custo')).toMatch(/reduz o pico/i)
+    expect(explanation(dialog, 'Tipo de custo')).not.toMatch(/gasta vigor/i)
+    type('Tipo de ativação', 'heal')
+    expect(explanation(dialog, 'Tipo de ativação')).toMatch(/recupera vida/i)
+    type('Tipo de duração', 'forRounds')
+    expect(explanation(dialog, 'Tipo de duração')).toMatch(/rodadas/i)
+    type('Marcação', 'buff')
+    expect(explanation(dialog, 'Marcação')).toMatch(/bônus/i)
+  })
+
+  it('REQ-202: toda opção de gatilho, custo, ativação e duração tem explicação', async () => {
+    const dialog = await openEffectStep()
+    for (const label of [
+      'Tipo de gatilho',
+      'Tipo de custo',
+      'Tipo de ativação',
+      'Tipo de duração',
+    ]) {
+      const select = dialog.getByLabelText(label) as HTMLSelectElement
+      const values = [...select.options].map((option) => option.value)
+      expect(values.length).toBeGreaterThan(1)
+      for (const value of values) {
+        type(label, value)
+        const box = dialog.getByLabelText(label).closest('div')!
+        expect(
+          box.querySelector('.option-explanation'),
+          `${label}: ${value}`,
+        ).not.toBeNull()
+      }
+    }
+  })
+})
+
+describe('REQ-203: ajuda da importação de JSON', () => {
+  it('REQ-203: "Como importar" abre o modal com formato, exemplo, efeito sobre os itens e erros; "Importar JSON" continua', async () => {
+    renderEditor()
+    await newCard('Item')
+    const effects = within(rulesGroup('Efeitos'))
+    expect(effects.getByLabelText('Importar JSON')).toBeInTheDocument()
+    fireEvent.click(effects.getByRole('button', { name: 'Como importar' }))
+    const dialog = within(
+      screen.getByRole('dialog', { name: 'Como importar efeitos' }),
+    )
+    expect(dialog.getByText(/lista de objetos/i)).toBeVisible()
+    expect(dialog.getByText(/"text": "Recupera 5 de vida\."/)).toBeVisible()
+    expect(dialog.getByText(/acrescentados ao fim da lista/i)).toBeVisible()
+    expect(dialog.getByText(/nada é importado/i)).toBeVisible()
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(effects.getByRole('button', { name: 'Como importar' })).toHaveFocus()
+  })
+})
