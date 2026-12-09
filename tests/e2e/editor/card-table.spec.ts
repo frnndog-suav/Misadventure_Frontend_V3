@@ -6,7 +6,7 @@ async function box(locator: Locator) {
   return rect
 }
 
-test('REQ-166 e REQ-222: mesa com cartas, arrasto, pan, zoom e arranjo guardado (MSW)', async ({
+test('REQ-166 e REQ-228: mesa com cartas, arrasto, pan, zoom e arranjo guardado (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
@@ -20,8 +20,9 @@ test('REQ-166 e REQ-222: mesa com cartas, arrasto, pan, zoom e arranjo guardado 
   const first = list.getByRole('button').first()
   const second = list.getByRole('button').nth(1)
   await expect(first).toBeVisible()
-  // REQ-222: frame compacto, com título e sem sub-linha nem caixa de texto.
-  await expect(first.getByRole('heading')).toBeVisible()
+  // REQ-228: frame compacto, só borda e arte (sem título, sub-linha nem caixa de texto).
+  await expect(first.getByRole('heading')).toHaveCount(0)
+  await expect(first.locator('.ma-art-viewport')).toBeVisible()
   await expect(first.locator('.ma-psx-ornate-border')).toBeAttached()
   await expect(first.locator('.ma-header-sub')).toHaveCount(0)
   await expect(first.locator('.ma-lower-third')).toHaveCount(0)
@@ -106,4 +107,20 @@ test('REQ-166 e REQ-222: mesa com cartas, arrasto, pan, zoom e arranjo guardado 
   await list.getByRole('button').first().focus()
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/\/lab\/editor\/colecoes\/fixture\/cartas\//)
+})
+
+test('REQ-228: o "?" do Editor mostra a imagem inteira, sem ser espremido (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor?colecao=fixture')
+  const icons = page.locator('.lab-editor .help-badge .help-icon')
+  await expect(icons.first()).toBeVisible()
+  const count = await icons.count()
+  for (let index = 0; index < count; index++) {
+    const icon = icons.nth(index)
+    if (!(await icon.isVisible())) continue
+    const rect = await box(icon)
+    expect(rect.width).toBeGreaterThan(16)
+    expect(rect.height).toBeGreaterThan(16)
+  }
 })

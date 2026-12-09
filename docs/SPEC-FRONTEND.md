@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.10 · **Data:** 2026-12-09
+> **Versão da spec:** 2.13 · **Data:** 2026-12-09
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1619,6 +1619,51 @@ Altera o REQ-201 e o REQ-202.
 
 - **Dado** uma tarefa que toca uma área da UI ainda sem movimento, **então** ela acrescenta, só nessa área, entradas, saídas e transições com `@react-spring/web` (D-85), respeitando o movimento reduzido.
 
+#### REQ-228 — Frame e ícones de ajuda no Editor
+
+Altera o REQ-219, o REQ-220 e o REQ-222.
+
+- **Dado** qualquer "?" de ajuda dentro do Editor de conteúdo (páginas, modais, seções e campos), **então** ele mostra a imagem do "?" (`help.webp`), nunca um círculo vazio. Toda tela de criação de carta tem "?" nos títulos de seção e nos campos que não se explicam sozinhos.
+- **Dado** o cursor sobre um título, subtítulo ou linha de modificadores do frame, ou o texto voltando ao deslizar, **então** a fonte nunca muda: as duas cópias do letreiro usam a mesma fonte.
+- **Dado** uma carta com habilidades e efeitos, **então** o texto começa no topo da caixa de texto e, quando não couber, a caixa ganha rolagem vertical.
+- **Dado** a mesa (área de cartas) do Editor, **então** cada carta mostra só a borda (com gemas de raridade e setas de zona) e a arte, sem título.
+- **Dado** uma carta de atributo básica sem arte, em qualquer frame (mesa, prévia, visualizador), **então** ela usa a arte padrão de atributos: o fundo de `src/assets/attributes/` com o ícone do atributo no centro (sinérgica e aprimorada sem arte: os ícones dos atributos centralizados).
+
+#### REQ-229 — Erros do servidor legíveis
+
+- **Dado** um erro do servidor com `details.fields` (CONTRATO §1.4), **então** o detalhe do toast lista cada campo com o nome em pt-BR e a mensagem (ex.: "Refino › Material 1: Carta inexistente."), e o campo do formulário mostra só a mensagem, sem o caminho técnico (`refinement.materials.0.cardId`). Caminho sem nome conhecido mostra a mensagem com o caminho em forma legível.
+
+#### REQ-230 — Telas de criação divididas, com prévia sempre visível
+
+Altera o REQ-224.
+
+- **Dado** a tela de criação ou edição de qualquer tipo de carta, **então** ela fica dividida ao meio: à esquerda os campos e as tabelas, um embaixo do outro; à direita o frame grande, fixo durante a rolagem.
+- **Dado** o formulário incompleto, **então** a prévia já aparece, com o que foi digitado e textos provisórios no que falta (ex.: "Sem título"), e é atualizada a cada alteração.
+
+#### REQ-231 — Modal de habilidade em etapas
+
+Altera o REQ-201.
+
+- **Dado** "Adicionar habilidade" ou "Editar habilidade", **então** o stepper tem quatro etapas: "Descrição"; "Uso" (identificador, executável, forma, alvo, momento de uso, um embaixo do outro); "Números e custo" (poder, recarga, usos por turno, elemento e o custo da habilidade, com a opção "Sem custo"); "Efeitos" (cada ativação num bloco com os próprios custos, "Limpar" e "Remover").
+- **Dado** um campo ou uma lista de opções do modal, **então** os controles têm tamanho confortável, cada campo tem "?" e a opção escolhida tem um texto embaixo dizendo como funciona, um exemplo e onde afeta o jogo (citando o README).
+
+#### REQ-232 — Tabelas compactas e "Ver" limpo
+
+Altera o REQ-225.
+
+- **Dado** uma tabela de lista do formulário, **então** as colunas se ajustam ao conteúdo, sem esticar.
+- **Dado** "Ver" numa linha, **então** abre um modal só de leitura com cada campo preenchido e o valor logo abaixo, sem os controles do formulário.
+
+#### REQ-233 — Missão de zona em tabelas, com ajudas
+
+- **Dado** a criação de uma Missão de Zona, **então** "Resumo", "Etapas da missão" e "Recompensas" têm "?" com o que são, um exemplo e o efeito no jogo.
+- **Dado** "Etapas da missão" e "Recompensas", **então** cada uma é uma tabela (REQ-225) com "Adicionar", que abre um modal com o tipo e os campos complementares; a ordem muda pela alça de arrastar, e um "?" explica que a ordem é a de cumprimento (etapas) ou de entrega (recompensas).
+- **Dado** o tipo de etapa ou de passo escolhido, e cada campo complementar, **então** há um texto do que é, como afeta o jogo e um exemplo, e cada campo complementar tem "?".
+
+#### REQ-234 — Id da coleção visível
+
+- **Dado** o nome de uma coleção no Editor (seletor, painel e cabeçalho da coleção), **então** o id aparece ao lado, menor e em fonte monoespaçada; no painel e no cabeçalho há "Copiar id".
+
 ## Decisões
 
 - **D-83 — Apresentação e origem das cartas de atributo (FEAT-38):** o frontend usa a classificação acordada com a API para distinguir básicas padrão e exclusivas. Para desenvolver o componente visual, a classificação pode vir de fixtures locais com os dois casos. O formulário reutiliza a configuração de atributos e o vínculo de arte existentes. Dados de posse e validações da build seguem as regras do README §4.3 e a proposta do CONTRATO §3.38.
@@ -1746,6 +1791,9 @@ Altera o REQ-201 e o REQ-202.
 - **D-115 — Refino e encantamento em tabela (T-220, REQ-225):** (1) `TableField` (em `CardForm.tsx`) reúne `ListTable` (D-114), "Adicionar" e dois modais: "Adicionar/Editar {material|slot}" com os campos do item e "Cancelar"/"Concluir" (o item só entra na lista em "Concluir"; fechar descarta) e "Ver {item}" só de leitura (`fieldset` desabilitado). Os campos do modal têm o "?" (contexto do stepper). (2) Materiais do refino: colunas Material (identificador) e Quantidade; só o refino usa a tabela (`MaterialsField table`): Receita e Encantamentos de zona seguem em `ListField`. Slots: colunas Tipo (rótulo do tipo, "—" sem tipo) e Refino mínimo. (3) "Refino" abre com a frase "Define se este equipamento pode ser refinado no Ferreiro, até que nível e com quais materiais."; "Nível máximo", "Materiais" (no título da seção), "Material n" e "Quantidade n" ganharam "?" com o que são, README (5.1, 25.2) e exemplo; "Slots", "Tipo n" e "Refino mínimo n" mantêm os "?" da D-97, agora dentro do modal. (4) Erros do servidor: o da lista (`refinement.materials`) descreve o grupo; o do item (`…slots.0.minRefinement`) vai na primeira célula da linha, que o referencia por `aria-describedby`, e também no campo do modal. (5) "Concluir" não valida: o formulário segue bloqueando "Salvar rascunho" com item incompleto, como antes. (6) Os e2e passaram a usar `exact: true` em "Nível máximo" e "Quantidade 1" (o "?" ganha o mesmo prefixo do rótulo). *(Decisões de implementação, sem pergunta ao autor.)*
 
 - **D-116 — Regras do jogo (T-221, REQ-226):** (1) `src/ui/rules/`: `buildRules` (marked) usa só a Parte I do README (de "# Parte I" a "# Parte II"); títulos de nível 2 e 3 ganham o id do GitHub (o mesmo dos links internos do README) e entram no sumário; a citação "24.3" acha o título que começa com esse número. O texto é carregado sob demanda (`RulesBody`, chunk próprio). (2) Âncoras do sumário e das referências cruzadas rolam dentro do texto, sem trocar a rota. (3) `splitRuleCitations`: "README 5.1, 7.3" e "README 24.3 e 24.4" viram um link por seção ("Regras 5.1"); citações do apêndice ("README B.Q2") ficam como texto. (4) Só o `HelpBadge` com texto (string) que cita seção vira popover por clique ("Ajuda: {rótulo}"); sem citação segue tooltip (REQ-199). O link fecha o popover e abre o modal "Regras {seção}"; Esc fecha o modal e o foco volta ao "?". (5) "Regras" fica depois de "Configurações" na tela inicial e no Menu da partida; `/regras` tem "Voltar" para `/`. (6) O `check-release-build` ignora o chunk `RulesBody-*.js`: é o texto do README, que cita "Laboratório" e "Editor de conteúdo" (escolha do autor em 2026-12-09, entre isso e trocar as palavras do texto).
+
+- **D-117 — Revisão do autor de 2026-12-09 (segunda pasta FIXES):** (1) As setas de conexão passam a gravar os lados escolhidos no contrato (escolha do autor, entre isso, só quantidade e forma, ou prévia igual ao editor sem salvar); o gerador continua girando a carta (README 3.5). Feita pela `/contrato` na T-228, com Aviso de backend. (2) O modal de habilidade ganha quatro etapas (escolha do autor, entre isso e uma etapa com seções). (3) O id da coleção fica ao lado do nome, com "Copiar id" (escolha do autor). (4) Uma tarefa por vez, com parada (escolha do autor). (5) A mesa deixa de mostrar o título (altera a D-108 (2)). (6) As imagens da revisão ficam em `docs/visual-references/correcoes-editor-2026-12-09/`. *(Decisões do autor em 2026-12-09.)*
+- **D-118 — Frame e ícones de ajuda (T-222, REQ-228):** (1) O "?" sumia porque `.lab-editor button` dava padding e borda ao botão de 1,5rem; `.lab-editor button.help-badge` zera os dois. (2) A cópia do letreiro usa a mesma tag do texto (`h3` no título), com `aria-hidden`; antes era `span` e herdava outra fonte da regra `.lab-editor h3`. (3) `cardFace` manda `standardArt` (os atributos da carta) para toda carta de atributo com `imageUrl: null`, de qualquer tipo; o frame mostra o fundo padrão com os ícones no centro. (4) O frame compacto não tem cabeçalho; o nome segue no `aria-label` do `article`. (5) O Vitest passa a ler `EditorPage.css` com `?raw`. *(Decisões de implementação, sem pergunta ao autor.)*
 
 ## 4. Tarefas
 
@@ -2163,6 +2211,19 @@ Uma tarefa por vez, nesta ordem, todas com MSW e sem backend. A pasta `FIXES/` �
 - [x] **T-220 — Refino e encantamento em tabela** (REQ-225).
 - [x] **T-221 — Regras do jogo** (REQ-226). Instalar `marked`, rota `/regras`, modal com âncora, links nas citações; apagar `FIXES/`.
 
+
+### Revisão do autor de 2026-12-09 (segunda pasta FIXES)
+
+Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
+
+- [x] **T-222 — Frame e ícones de ajuda** (REQ-228). "?" sem padding do Editor; fonte única no letreiro; texto da carta do topo com rolagem; mesa sem título; arte padrão do atributo no frame.
+- [ ] **T-223 — Erros legíveis** (REQ-229). Nomes dos campos no detalhe do toast e no formulário.
+- [ ] **T-224 — Telas de criação divididas** (REQ-230). Duas colunas em todos os tipos; prévia sempre visível.
+- [ ] **T-225 — Modal de habilidade e tabelas** (REQ-231, REQ-232). Quatro etapas, custo da habilidade no formulário, textos das opções; colunas ajustadas e "Ver" limpo.
+- [ ] **T-226 — Missão de zona** (REQ-233). Etapas e recompensas em tabela com modal, ajudas e descrições; auditoria dos "?" nas telas de criação.
+- [ ] **T-227 — Id da coleção** (REQ-234).
+- [ ] **T-228 — Lados das setas de conexão** (D-117 (1)). `/contrato`, Aviso de backend; prévia e editor com os lados salvos.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -2373,6 +2434,8 @@ Uma tarefa por vez, nesta ordem, todas com MSW e sem backend. A pasta `FIXES/` �
 | 2.08 | 2026-12-09 | T-218 concluída: formulário da carta em coluna com a arte dentro dele, prévia ao vivo e fixa à direita, campos gerais do equipamento antes das listas e Encantamento por último, "?" com README e exemplo em Pico mínimo, Restrição de classe, Bloqueia escudo, rascunho e publicação (REQ-224). D-113. |
 | 2.09 | 2026-12-09 | T-219 concluída: tabela de listas (`ListTable`) em Habilidades e Efeitos, com Ver/Editar/Remover (com confirmação), alça de reordenação e "?" de como importar (REQ-225). D-114. |
 | 2.10 | 2026-12-09 | T-220 concluída: Materiais do refino e Slots do encantamento em tabela (`TableField`), com Ver/Editar/Remover e modais de Adicionar/Editar; frase de abertura do Refino e "?" em Nível máximo e Materiais (REQ-225). D-115. |
+| 2.13 | 2026-12-09 | T-222 concluída: "?" com a imagem em todo o Editor, letreiro com fonte única, texto da carta do topo com rolagem, mesa sem título e arte padrão do atributo sem arte (REQ-228). D-118. |
+| 2.12 | 2026-12-09 | Segunda revisão do autor de 2026-12-09 (pasta FIXES): REQ-228 a REQ-234, D-117, T-222 a T-228. |
 | 2.11 | 2026-12-09 | T-221 concluída: rota `/regras` com a Parte I do README, sumário e âncoras; "Regras" na tela inicial e no Menu; citações do README nos "?" viram popover com links que abrem o modal na seção (REQ-226). Lib `marked` instalada. Pasta `FIXES/` apagada. D-116. |
 | 1.97 | 2026-12-08 | T-208 concluída: arte remota (`RemoteImage`) com `loading="lazy"` e `decoding="async"`; moldura da carta com `content-visibility: auto` e proporção fixa, então carta fora da tela não é renderizada (REQ-217, parte sem contrato). D-104. |
 | 1.88 | 2026-12-07 | T-199 concluída: habilidade e efeito no `StepperModal` (REQ-201), "?" nos campos, descrição de 12rem sem alça. D-95. |

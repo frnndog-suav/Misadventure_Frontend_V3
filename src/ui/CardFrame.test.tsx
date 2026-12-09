@@ -344,7 +344,35 @@ describe('CardFrame — carta de atributo (REQ-221)', () => {
       /\.ma-attribute-icons\s*\{[^}]*flex-direction:\s*column[^}]*align-self:\s*flex-start/,
     )
   })
-  it('REQ-222: o frame compacto tem bordas, cantoneiras, título e arte; sem sub-linha, caixa de texto, medalhão nem ícones', () => {
+  it('REQ-228: as duas cópias do letreiro usam a mesma marcação (mesma fonte)', () => {
+    const { container } = render(<CardFrame {...base} />)
+    expect(container.querySelectorAll('h3.ma-card-title')).toHaveLength(2)
+    expect(
+      container.querySelector('h3.ma-marquee-clone[aria-hidden="true"]'),
+    ).not.toBeNull()
+    expect(
+      screen.getAllByRole('heading', { name: 'Cajado Rúnico' }),
+    ).toHaveLength(1)
+  })
+
+  it('REQ-228: o texto da carta começa no topo da caixa e rola na vertical', () => {
+    expect(css).toMatch(
+      /\.ma-scroll-area\s*\{[^}]*overflow-y:\s*auto[^}]*justify-content:\s*flex-start/,
+    )
+  })
+
+  it('REQ-228: sem arte, os ícones dos atributos ficam centralizados sobre o fundo padrão', () => {
+    const { container } = render(
+      <CardFrame {...base} standardArt={['strength', 'dexterity']} />,
+    )
+    const art = container.querySelector('.ma-standard-art') as HTMLElement
+    expect(art).not.toBeNull()
+    expect(art.querySelector('.ma-standard-art__background')).not.toBeNull()
+    expect(art.querySelectorAll('.ma-standard-art__icon')).toHaveLength(2)
+    expect(container.querySelector('.ma-art-image--pending')).toBeNull()
+  })
+
+  it('REQ-228: o frame compacto tem bordas, cantoneiras e arte; sem título, sub-linha, caixa de texto, medalhão nem ícones', () => {
     const { container } = render(
       <CardFrame
         {...base}
@@ -355,7 +383,11 @@ describe('CardFrame — carta de atributo (REQ-221)', () => {
         attributeIcons={[{ id: 'strength', label: 'Força' }]}
       />,
     )
-    expect(screen.getByRole('heading', { name: 'Cajado Rúnico' })).toBeVisible()
+    expect(screen.queryByRole('heading')).toBeNull()
+    expect(container.querySelector('.ma-header-box')).toBeNull()
+    expect(
+      screen.getByRole('article', { name: /Cajado Rúnico/ }),
+    ).toBeInTheDocument()
     expect(container.querySelector('.ma-psx-ornate-border')).not.toBeNull()
     expect(container.querySelectorAll('.ma-corner')).toHaveLength(4)
     expect(container.querySelector('.ma-art-image')).not.toBeNull()

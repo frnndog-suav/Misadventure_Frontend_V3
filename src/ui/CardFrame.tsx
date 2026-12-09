@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useReducedMotion } from '@react-spring/web'
 import type { Rarity } from '../api/catalog'
 import defaultCardArt from './cards/default-card-art.webp'
+import attributeBackground from '../assets/attributes/attribute_background_image.webp'
 import type { AbilityBlock, CardFaceData } from './cards/cardFace'
 import { Tooltip } from './overlays/Tooltip'
 import { TermText } from './TermText'
@@ -22,7 +23,7 @@ import './CardFrame.css'
  */
 export type CardFrameProps = Omit<CardFaceData, 'imageUrl'> & {
   imageUrl: string | null
-  /** Frame compacto da mesa (REQ-222): bordas, cantoneiras, título e arte. */
+  /** Frame compacto da mesa (REQ-228): bordas, cantoneiras e arte, sem título. */
   compact?: boolean
 }
 
@@ -147,9 +148,9 @@ function Marquee({
       onPointerLeave={() => setSliding(false)}
     >
       <div ref={trackRef} className="ma-marquee-track">
-        <span className={`${textClass} ma-marquee-clone`} aria-hidden="true">
+        <Tag className={`${textClass} ma-marquee-clone`} aria-hidden="true">
           {text}
-        </span>
+        </Tag>
         <Tag className={textClass}>{text}</Tag>
       </div>
     </div>
@@ -251,6 +252,7 @@ export function CardFrame({
   attributeIcons,
   flavorText,
   zoneArrows,
+  standardArt,
   imageUrl,
   compact = false,
 }: CardFrameProps) {
@@ -277,12 +279,33 @@ export function CardFrame({
           src={imageUrl}
           className="ma-art-image"
           fallback={
-            <img
-              className="ma-art-image ma-art-image--pending"
-              src={defaultCardArt}
-              alt=""
-              aria-hidden="true"
-            />
+            standardArt !== undefined && standardArt.length > 0 ? (
+              <div className="ma-standard-art" aria-hidden="true">
+                <img
+                  className="ma-art-image ma-standard-art__background"
+                  src={attributeBackground}
+                  alt=""
+                />
+                <div className="ma-standard-art__icons">
+                  {standardArt.map((id) => (
+                    <img
+                      key={id}
+                      className="ma-standard-art__icon"
+                      src={attributeIconSrc[id]}
+                      alt=""
+                      draggable={false}
+                    />
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <img
+                className="ma-art-image ma-art-image--pending"
+                src={defaultCardArt}
+                alt=""
+                aria-hidden="true"
+              />
+            )
           }
         />
         <div className="ma-psx-dither" />
@@ -353,17 +376,17 @@ export function CardFrame({
             {peak}
           </Hint>
         )}
-        <div className="ma-header-box">
-          <div className="ma-header-top">
-            <Marquee
-              as="h3"
-              text={title}
-              viewportClass="ma-title-viewport"
-              textClass="ma-card-title"
-              reduced={reduced}
-            />
-          </div>
-          {!compact && (
+        {!compact && (
+          <div className="ma-header-box">
+            <div className="ma-header-top">
+              <Marquee
+                as="h3"
+                text={title}
+                viewportClass="ma-title-viewport"
+                textClass="ma-card-title"
+                reduced={reduced}
+              />
+            </div>
             <div className="ma-header-sub">
               <Marquee
                 as="span"
@@ -381,8 +404,8 @@ export function CardFrame({
                 </Hint>
               )}
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {!compact &&
           attributeIcons !== undefined &&

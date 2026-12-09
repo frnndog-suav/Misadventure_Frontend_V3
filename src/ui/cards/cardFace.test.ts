@@ -222,6 +222,22 @@ describe('cardFace', () => {
     expect(face.rarity).toBe('common')
   })
 
+  it('REQ-228: atributo sem arte usa a arte padrão com os ícones; com arte, não', () => {
+    if (strengthBasicFixture.type !== 'attribute') throw new Error('fixture')
+    const noArt = { ...strengthBasicFixture, imageUrl: null }
+    expect(cardFace(noArt).standardArt).toEqual(['strength'])
+    expect(
+      cardFace({
+        ...noArt,
+        attributeKind: 'synergy',
+        attributes: ['strength', 'wisdom'],
+      }).standardArt,
+    ).toEqual(['strength', 'wisdom'])
+    expect(
+      cardFace({ ...noArt, imageUrl: 'https://x/arte.webp' }).standardArt,
+    ).toBeUndefined()
+  })
+
   it.each([
     ['basic', 'Atributo básico'],
     ['synergy', 'Atributo sinérgico'],

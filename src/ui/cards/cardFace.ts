@@ -55,6 +55,8 @@ export type CardFaceData = {
   attributeIcons?: { id: Attribute; label: string }[]
   flavorText?: string
   zoneArrows?: { top: boolean; right: boolean; bottom: boolean; left: boolean }
+  /** Carta de atributo sem arte (REQ-228): ícones centralizados sobre o fundo padrão. */
+  standardArt?: Attribute[]
   imageUrl: string | null
 }
 
@@ -288,6 +290,7 @@ export function cardFace(card: Card): CardFaceData {
           id,
           label: termCatalog[id].name,
         })),
+        standardArt: card.imageUrl === null ? card.attributes : undefined,
         imageUrl: card.imageUrl,
       }
     case 'item': {

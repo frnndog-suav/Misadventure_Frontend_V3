@@ -107,6 +107,13 @@
   font: inherit;
 }
 
+/* O "?" é só a imagem (REQ-228): sem o padding e a borda dos botões do Editor. */
+.lab-editor button.help-badge {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
 .lab-editor input[type='checkbox'],
 .lab-editor input[type='radio'] {
   accent-color: var(--color-accent);
