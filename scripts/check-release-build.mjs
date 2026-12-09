@@ -27,8 +27,14 @@ function files(dir) {
   })
 }
 
+// O chunk das regras (REQ-226, D-116) é o texto do README, que cita o
+// laboratório e o editor como parte do jogo; não é código de src/lab/.
+const RULES_CHUNK = /RulesBody-[\w-]+\.js$/
+
 const found = []
-for (const file of files(DIST).filter((f) => /\.(js|html|css)$/.test(f))) {
+for (const file of files(DIST).filter(
+  (f) => /\.(js|html|css)$/.test(f) && !RULES_CHUNK.test(f),
+)) {
   const text = readFileSync(file, 'utf8')
   for (const mark of MARKS)
     if (text.includes(mark)) found.push(`${file}: ${mark}`)

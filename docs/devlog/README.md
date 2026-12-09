@@ -346,3 +346,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 307 | T-218 | [Formulário da carta](307-t-218-formulario-da-carta.md) | formulário em coluna única com a arte dentro, prévia ao vivo fixa à direita (`CardPreview`), equipamento reordenado com Encantamento por último, "?" com README e exemplo; D-113 |
 | 308 | T-219 | [Tabela de listas](308-t-219-tabela-de-listas.md) | `ListTable` (colunas, Ver/Editar/Remover com confirmação, alça dnd-kit) em Habilidades e Efeitos; "?" de como importar; D-114 |
 | 309 | T-220 | [Refino e encantamento em tabela](309-t-220-refino-e-encantamento-em-tabela.md) | `TableField`: Materiais do refino e Slots em tabela com Ver/Editar/Remover e modais; frase do Refino e "?" nos campos; D-115 |
+| 310 | T-221 | [Regras do jogo](310-t-221-regras-do-jogo.md) | rota `/regras` com a Parte I do README (marked), sumário e âncoras; citações dos "?" viram links para o modal das regras; FIXES apagada; D-116 |

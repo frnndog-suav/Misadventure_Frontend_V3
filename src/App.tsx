@@ -5,6 +5,7 @@ import { ApiError } from './api/http'
 import { SavedGames } from './features/home/SavedGames'
 import { NewGame } from './features/party/NewGame'
 import { PartySession } from './features/party/PartySession'
+import { RulesPage } from './features/rules/RulesPage'
 import { Settings } from './features/settings/Settings'
 
 /** Área de status da ponte com o servidor (REQ-01). */
@@ -36,6 +37,7 @@ function Home({ devNav }: { devNav?: ReactNode }) {
               Novo jogo
             </Link>
             <Link to="/configuracoes">Configurações</Link>
+            <Link to="/regras">Regras</Link>
             {devNav}
           </nav>
         </div>
@@ -63,6 +65,7 @@ export default function App({
       <Route index element={<Home devNav={devNav} />} />
       <Route path="novo" element={<NewGame />} />
       <Route path="configuracoes" element={<Settings />} />
+      <Route path="regras" element={<RulesPage />} />
       <Route path="grupo/:partyId" element={<PartySession />} />
       {devRoutes}
     </Routes>

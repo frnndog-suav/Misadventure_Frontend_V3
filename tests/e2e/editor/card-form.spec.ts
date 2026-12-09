@@ -814,10 +814,15 @@ test('REQ-204: encantamento do equipamento explicado com "?" (MSW)', async ({
     page.getByText(/Define se este equipamento pode ser encantado/),
   ).toBeVisible()
   await page.getByRole('checkbox', { name: 'Encantamento' }).check()
-  await page.getByRole('button', { name: 'Ajuda: Ajuste de preço' }).focus()
-  await expect(page.getByRole('tooltip')).toContainText('Mercado')
-  await page.getByRole('button', { name: 'Ajuda: Coletada com' }).focus()
-  await expect(page.getByRole('tooltip')).toContainText('Vasculhar')
+  await page.getByRole('button', { name: 'Ajuda: Ajuste de preço' }).click()
+  await expect(
+    page.getByRole('dialog', { name: 'Ajuda: Ajuste de preço' }),
+  ).toContainText('Mercado')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Ajuda: Coletada com' }).click()
+  await expect(
+    page.getByRole('dialog', { name: 'Ajuda: Coletada com' }),
+  ).toContainText('Vasculhar')
 })
 
 test('REQ-205: evento aleatório com seção de regras executáveis e raridade explicada (MSW)', async ({
@@ -867,8 +872,13 @@ test('REQ-224: a prévia acompanha o formulário e as ajudas citam o README (MSW
   await form.getByLabel('Nome', { exact: true }).fill('Lâmina Nova')
   await expect(preview).toContainText('Lâmina Nova')
 
-  await page.getByRole('button', { name: 'Ajuda: Pico mínimo' }).focus()
-  await expect(page.getByRole('tooltip')).toContainText('README 5.1, 7.3')
-  await page.getByRole('button', { name: 'Ajuda: publicação' }).focus()
-  await expect(page.getByRole('tooltip')).toContainText('README 27')
+  await page.getByRole('button', { name: 'Ajuda: Pico mínimo' }).click()
+  await expect(
+    page.getByRole('dialog', { name: 'Ajuda: Pico mínimo' }),
+  ).toContainText('Regras 5.1')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Ajuda: publicação' }).click()
+  await expect(
+    page.getByRole('dialog', { name: 'Ajuda: publicação' }),
+  ).toContainText('Regras 27')
 })

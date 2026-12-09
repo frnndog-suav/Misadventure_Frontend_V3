@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { MemoryRouter } from 'react-router-dom'
@@ -172,7 +172,21 @@ describe('REQ-160: atalho para o laboratório', () => {
     expect([...links].map((a) => a.textContent)).toEqual([
       'Novo jogo',
       'Configurações',
+      'Regras',
       'Laboratório',
     ])
+  })
+})
+
+describe('REQ-226: Regras na tela inicial', () => {
+  it('REQ-226: a tela inicial tem o link "Regras" para /regras e a rota abre as regras', async () => {
+    Element.prototype.scrollIntoView = () => {}
+    renderApp()
+    const link = screen.getByRole('link', { name: 'Regras' })
+    expect(link).toHaveAttribute('href', '/regras')
+    fireEvent.click(link)
+    expect(
+      await screen.findByRole('heading', { name: 'Regras', level: 1 }),
+    ).toBeInTheDocument()
   })
 })

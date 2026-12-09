@@ -6314,3 +6314,13 @@ describe('REQ-209: Configurações pelo Menu da partida', () => {
     ).toHaveAttribute('href', '/configuracoes')
   })
 })
+
+describe('REQ-226: Regras pelo Menu da partida', () => {
+  it('REQ-226: o Menu tem o link "Regras" para /regras', async () => {
+    renderParty()
+    await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' })
+    expect(
+      within(openMenu()).getByRole('link', { name: 'Regras' }),
+    ).toHaveAttribute('href', '/regras')
+  })
+})

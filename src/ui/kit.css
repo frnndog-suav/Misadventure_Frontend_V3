@@ -365,3 +365,12 @@ button.help-badge {
     transition: none !important;
   }
 }
+
+.rule-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

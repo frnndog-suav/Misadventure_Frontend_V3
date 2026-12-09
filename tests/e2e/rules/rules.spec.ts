@@ -1,0 +1,38 @@
+import { expect, test } from '@playwright/test'
+import { chooseCollection, openCard } from '../editor/helpers'
+
+test.describe('REQ-226: regras do jogo (MSW)', () => {
+  test('REQ-226: a tela inicial leva a /regras e o sumário leva a uma seção', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Regras' }).click()
+    await expect(page).toHaveURL(/\/regras$/)
+    await expect(
+      page.getByRole('heading', { name: 'Regras', level: 1 }),
+    ).toBeVisible()
+    const toc = page.getByRole('navigation', { name: 'Sumário' })
+    await toc.getByRole('link', { name: '24.3 Boosters' }).click()
+    await expect(page).toHaveURL(/\/regras$/)
+    await expect(
+      page.getByRole('heading', { name: /^24\.3 Boosters/ }),
+    ).toBeInViewport()
+  })
+
+  test('REQ-226: no formulário de carta, a citação abre o modal rolado até a seção; Esc fecha', async ({
+    page,
+  }) => {
+    await page.goto('/lab/editor')
+    await chooseCollection(page, /Coleção de Teste/)
+    await openCard(page, 'Lâmina do Crepúsculo · Equipamento · Publicada')
+    await page.getByRole('button', { name: 'Ajuda: Pico mínimo' }).click()
+    await page.getByRole('button', { name: 'Regras 7.3' }).click()
+    const modal = page.getByRole('dialog', { name: 'Regras 7.3' })
+    await expect(modal).toBeVisible()
+    await expect(
+      modal.getByRole('heading', { name: /^7\.3 Regras da Energia/ }),
+    ).toBeInViewport()
+    await page.keyboard.press('Escape')
+    await expect(modal).toBeHidden()
+  })
+})

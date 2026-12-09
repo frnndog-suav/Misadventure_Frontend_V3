@@ -100,6 +100,20 @@ const cardUrl = '*/lab/content/cards/:cardId'
 const cards = () => screen.getByRole('region', { name: 'Cartas' })
 const form = () => screen.getByRole('region', { name: 'Carta' })
 const formStatus = () => within(form()).getByRole('status')
+
+/**
+ * Texto de uma ajuda (REQ-199, REQ-226): tooltip por foco; com citação do README, o
+ * popover aberto pelo clique. Devolve o elemento com o texto.
+ */
+function helpText(badge: HTMLElement): HTMLElement {
+  fireEvent.focus(badge)
+  const tooltip = screen.queryByRole('tooltip')
+  if (tooltip !== null) return tooltip
+  fireEvent.click(badge)
+  return screen.getByRole('dialog', {
+    name: badge.getAttribute('aria-label') ?? '',
+  })
+}
 const stepperDialog = () =>
   screen.queryByRole('dialog', {
     name: /^(Adicionar|Editar) (habilidade|efeito|material|slot)/,
@@ -1492,12 +1506,13 @@ describe('REQ-21: evento aleatório', () => {
     expect(listRegion('Requisitos')).toHaveTextContent(
       'Possuir uma Poção de Cura.',
     )
-    fireEvent.focus(
-      within(listRegion('Requisitos')).getByRole('button', {
-        name: 'Ajuda: Requisitos',
-      }),
-    )
-    expect(screen.getByRole('tooltip')).toHaveTextContent(/requisito/i)
+    expect(
+      helpText(
+        within(listRegion('Requisitos')).getByRole('button', {
+          name: 'Ajuda: Requisitos',
+        }),
+      ),
+    ).toHaveTextContent(/requisito/i)
   })
 
   it('REQ-190: compõe requisitos e passos ordenados pelos controles visuais', async () => {
@@ -6541,8 +6556,7 @@ describe('REQ-201: steppers do Editor', () => {
 
   function help(name: string, text: RegExp): void {
     const badge = stepper().getByRole('button', { name: `Ajuda: ${name}` })
-    fireEvent.focus(badge)
-    expect(screen.getByRole('tooltip')).toHaveTextContent(text)
+    expect(helpText(badge)).toHaveTextContent(text)
     fireEvent.blur(badge)
   }
 
@@ -6761,8 +6775,7 @@ describe('REQ-204: encantamento e efeitos do equipamento explicados', () => {
     const badge = within(form()).getByRole('button', {
       name: `Ajuda: ${name}`,
     })
-    fireEvent.focus(badge)
-    expect(screen.getByRole('tooltip')).toHaveTextContent(text)
+    expect(helpText(badge)).toHaveTextContent(text)
     fireEvent.blur(badge)
   }
 
@@ -6798,8 +6811,7 @@ describe('REQ-204: encantamento e efeitos do equipamento explicados', () => {
       ['Refino mínimo 1', /refino.*desligado.*Exemplo/is],
     ] as const) {
       const badge = dialog.getByRole('button', { name: `Ajuda: ${name}` })
-      fireEvent.focus(badge)
-      expect(screen.getByRole('tooltip')).toHaveTextContent(text)
+      expect(helpText(badge)).toHaveTextContent(text)
       fireEvent.blur(badge)
     }
   })
@@ -6983,8 +6995,7 @@ describe('REQ-224: formulário em coluna, com prévia ao vivo', () => {
     (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
   const tip = (name: string): void => {
     const badge = within(form()).getByRole('button', { name: `Ajuda: ${name}` })
-    fireEvent.focus(badge)
-    expect(screen.getByRole('tooltip')).toHaveTextContent(/README.*Exemplo/s)
+    expect(helpText(badge)).toHaveTextContent(/Regras.*Exemplo/s)
     fireEvent.blur(badge)
   }
 
