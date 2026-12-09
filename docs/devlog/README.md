@@ -343,3 +343,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 304 | T-215 | [Carta de atributo e visualizador](304-t-215-carta-de-atributo.md) | atributo só com arte e ícones empilhados com tooltip; visualizador sem "Dados completos", id e situação abaixo do frame; commit sugerido em inglês; D-110 |
 | 305 | T-216 | [Mesa do Editor](305-t-216-mesa-do-editor.md) | frame compacto na mesa; menu de contexto em coluna; MSW da `fixture` filtra por tipo; D-111 |
 | 306 | T-217 | [Termos na caixa de texto](306-t-217-termos-na-caixa-de-texto.md) | termos do catálogo com destaque e tooltip em portal no texto das habilidades e dos efeitos; `vigor` e `power` no catálogo; D-112 |
+| 307 | T-218 | [Formulário da carta](307-t-218-formulario-da-carta.md) | formulário em coluna única com a arte dentro, prévia ao vivo fixa à direita (`CardPreview`), equipamento reordenado com Encantamento por último, "?" com README e exemplo; D-113 |

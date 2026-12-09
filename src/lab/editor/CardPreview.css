@@ -1,0 +1,5 @@
+/* Prévia da carta: fica fixa na tela enquanto o formulário rola (REQ-224). */
+.lab-card-preview {
+  position: sticky;
+  inset-block-start: var(--space-3);
+}

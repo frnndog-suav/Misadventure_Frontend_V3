@@ -1522,7 +1522,10 @@ function typeInput(form: CardForm): CardInput | null {
 }
 
 /** A carta que o `CardInput` formaria na coleção (para a pré-visualização). */
-export function inputToCard(input: CardInput, collectionId: string): unknown {
+export function inputToCard(
+  input: CardInput,
+  collectionId: string,
+): Record<string, unknown> {
   const { slug, ...rest } = input
   return { ...rest, id: `${collectionId}.${slug}`, collectionId }
 }

@@ -126,12 +126,22 @@ for (const width of [390, 1280, 2560]) {
     const panel = await art.boundingBox()
     expect(fields).not.toBeNull()
     expect(panel).not.toBeNull()
+    // REQ-224: a arte fica na coluna do formulário; a prévia vai ao lado (ou abaixo, em tela estreita).
+    expect(panel!.x).toBeGreaterThanOrEqual(fields!.x)
+    expect(panel!.x + panel!.width).toBeLessThanOrEqual(
+      fields!.x + fields!.width + 1,
+    )
+    const preview = page.getByRole('complementary', {
+      name: 'Prévia da carta',
+    })
+    await expect(preview).toBeVisible()
+    await expect(preview).toHaveCSS('position', 'sticky')
+    const side = await preview.boundingBox()
+    expect(side).not.toBeNull()
     if (width < 960) {
-      expect(panel!.x).toBeCloseTo(fields!.x, 0)
-      expect(panel!.y).toBeGreaterThan(fields!.y)
+      expect(side!.y).toBeGreaterThan(fields!.y)
     } else {
-      expect(panel!.width).toBeCloseTo(fields!.width, 0)
-      expect(panel!.x).toBeGreaterThan(fields!.x)
+      expect(side!.x).toBeGreaterThanOrEqual(fields!.x + fields!.width)
     }
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),

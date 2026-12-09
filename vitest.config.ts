@@ -13,8 +13,13 @@ export default mergeConfig(
       include: ['src/**/*.test.{ts,tsx}'],
       setupFiles: ['./vitest.setup.ts', './src/testSetup.ts'],
       passWithNoTests: true,
-      // O Vitest esvazia CSS por padrão; os testes leem tokens.css?raw, Term.css?raw e CardFrame.css?raw.
-      css: { include: [/src[\\/]ui[\\/](tokens|Term|CardFrame)\.css/] },
+      // O Vitest esvazia CSS por padrão; os testes leem tokens.css?raw, Term.css, CardFrame.css e CardPreview.css (com ?raw).
+      css: {
+        include: [
+          /src[\\/]ui[\\/](tokens|Term|CardFrame)\.css/,
+          /src[\\/]lab[\\/]editor[\\/]CardPreview\.css/,
+        ],
+      },
     },
   }),
 )

@@ -42,6 +42,7 @@ import { circulationDimension } from '../../mocks/collectionCirculationFixtures'
 import { LabLayout } from '../LabLayout'
 import { EditorPage } from './EditorPage'
 import { chooseCollection } from './collectionPickerTesting'
+import previewCss from './CardPreview.css?raw'
 
 const server = setupServer(...handlers)
 
@@ -6889,5 +6890,91 @@ describe('REQ-205: padrões replicados nos formulários', () => {
     )
     explained('Categoria do inimigo 1', 'elite', /raro/)
     explained('Comportamento do inimigo 1', 'hunter', /menor vida atual/)
+  })
+})
+
+describe('REQ-224: formulário em coluna, com prévia ao vivo', () => {
+  const preview = () =>
+    screen.getByRole('complementary', { name: 'Prévia da carta' })
+  const follows = (a: Element, b: Element): boolean =>
+    (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+  const tip = (name: string): void => {
+    const badge = within(form()).getByRole('button', { name: `Ajuda: ${name}` })
+    fireEvent.focus(badge)
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/README.*Exemplo/s)
+    fireEvent.blur(badge)
+  }
+
+  it('REQ-224: "Arte" e "Enviar imagem" ficam dentro do formulário, na mesma coluna dos campos', async () => {
+    renderEditor()
+    await openCard('Lâmina do Crepúsculo · Equipamento · Publicada')
+    const fields = within(form()).getByLabelText('Nome').closest('form')
+    expect(fields).not.toBeNull()
+    expect(field('Arte').closest('form')).toBe(fields)
+    expect(field('Enviar imagem').closest('form')).toBe(fields)
+  })
+
+  it('REQ-224: no equipamento, "Ajuste de preço" e "Coletada com" vêm antes de "Habilidades" e "Encantamento" é a última seção', async () => {
+    renderEditor()
+    await newCard('Equipamento')
+    const abilities = rulesGroup('Habilidades')
+    expect(follows(field('Bloqueia escudo'), field('Ajuste de preço'))).toBe(
+      true,
+    )
+    expect(follows(field('Ajuste de preço'), field('Coletada com'))).toBe(true)
+    expect(follows(field('Coletada com'), abilities)).toBe(true)
+    const enchantment = field('Encantamento')
+    for (const earlier of [
+      abilities,
+      rulesGroup('Efeitos'),
+      field('Refino'),
+      field('Coletada com'),
+    ])
+      expect(follows(earlier, enchantment)).toBe(true)
+    fireEvent.click(enchantment)
+    const slots = rulesGroup('Slots')
+    const actions = within(form()).getByRole('button', {
+      name: 'Salvar rascunho',
+    })
+    expect(follows(slots, actions)).toBe(true)
+    for (const label of ['Ajuste de preço', 'Coletada com', 'Refino'])
+      expect(follows(slots, field(label))).toBe(false)
+  })
+
+  it('REQ-224: a coluna da direita mostra o frame com os valores do formulário e acompanha cada alteração', async () => {
+    renderEditor()
+    await openCard('Lâmina do Crepúsculo · Equipamento · Publicada')
+    expect(within(form()).queryByRole('complementary')).toBeNull()
+    expect(preview()).toHaveTextContent('Lâmina do Crepúsculo')
+    type('Nome', 'Lâmina Nova')
+    expect(preview()).toHaveTextContent('Lâmina Nova')
+    expect(preview()).not.toHaveTextContent('Lâmina do Crepúsculo')
+  })
+
+  it('REQ-224: com o formulário incompleto, a prévia avisa em vez de mostrar uma carta', async () => {
+    renderEditor()
+    await newCard('Item')
+    expect(preview()).toHaveTextContent(
+      'A prévia aparece quando o formulário estiver completo.',
+    )
+  })
+
+  it('REQ-224: a coluna da prévia fica fixa na tela durante a rolagem', () => {
+    expect(previewCss).toMatch(
+      /\.lab-card-preview\s*\{[^}]*position:\s*sticky[^}]*\}/,
+    )
+  })
+
+  it('REQ-224: "Pico mínimo", "Restrição de classe", "Bloqueia escudo", "Salvar rascunho" e "Publicar" têm "?" com o efeito (README) e exemplo', async () => {
+    renderEditor()
+    await newCard('Equipamento')
+    for (const name of [
+      'Pico mínimo',
+      'Restrição de classe',
+      'Bloqueia escudo',
+      'rascunho',
+      'publicação',
+    ])
+      tip(name)
   })
 })

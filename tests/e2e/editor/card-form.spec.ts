@@ -846,3 +846,21 @@ test('REQ-205: a raridade do item explica a opção escolhida (MSW)', async ({
   await form.getByLabel('Raridade').selectOption({ label: 'Lendária' })
   await expect(form).toContainText('maior preço base')
 })
+
+test('REQ-224: a prévia acompanha o formulário e as ajudas citam o README (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await openCard(page, 'Lâmina do Crepúsculo · Equipamento · Publicada')
+  const form = page.getByRole('region', { name: 'Carta', exact: true })
+  const preview = page.getByRole('complementary', { name: 'Prévia da carta' })
+  await expect(preview).toContainText('Lâmina do Crepúsculo')
+  await form.getByLabel('Nome', { exact: true }).fill('Lâmina Nova')
+  await expect(preview).toContainText('Lâmina Nova')
+
+  await page.getByRole('button', { name: 'Ajuda: Pico mínimo' }).focus()
+  await expect(page.getByRole('tooltip')).toContainText('README 5.1, 7.3')
+  await page.getByRole('button', { name: 'Ajuda: publicação' }).focus()
+  await expect(page.getByRole('tooltip')).toContainText('README 27')
+})

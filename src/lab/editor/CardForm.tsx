@@ -56,6 +56,7 @@ import {
   zoneTypeLabels,
 } from '../../ui/labels'
 import { termCatalog } from '../../ui/terms'
+import { CardPreview } from './CardPreview'
 import { ConfirmDialog } from './ConfirmDialog'
 import { ModifiersList, TagsList, TextEntriesList } from './ListEditors'
 import { EditorPicker } from './EditorPicker'
@@ -1438,6 +1439,16 @@ function HelpBadges({ children }: { children: ReactNode }) {
 
 const priceAdjustmentHelp =
   'Multiplica o preço base da raridade na compra avulsa e no valor de venda no Mercado (README 24). Use 1 para manter o preço base. Exemplo: 1.2 aumenta o preço em 20%.'
+const peakRequirementHelp =
+  'Pico mínimo para equipar e usar o equipamento e as habilidades dele (README 5.1, 7.3). Abaixo dele, o jogador não equipa; se o Pico cair com o item equipado, ele fica no slot, mas sem bônus nem ativações. Vazio: sem requisito. Exemplo: 30 só deixa equipar com Pico 30 ou mais.'
+const classRestrictionHelp =
+  'Classes que podem equipar este equipamento (README 5.1, 17.3). Quem não é de uma delas não o equipa. Nenhuma marcada: qualquer classe. Exemplo: Guerreiro e Monge marcados deixam só essas classes equipar.'
+const blocksShieldHelp =
+  'Só vale para armas (README 5.1): ao equipar esta arma, o slot de escudo fica ocupado e o jogador perde um slot. Se já houver escudo equipado, ele vai para o inventário, e a troca só é permitida com espaço livre. Exemplo: marcado numa espada de duas mãos.'
+const saveDraftHelp =
+  'Grava a carta como rascunho no Editor, sem entrar no jogo (README 27, Apêndice B T1). O rascunho pode ser editado e excluído. Exemplo: salve uma carta pela metade para terminar depois.'
+const publishHelp =
+  'A API valida e publica a carta: ela entra no catálogo e nas partidas, e o identificador não pode mais mudar (README 27, Apêndice B T1). Exemplo: publique depois de conferir a prévia ao lado.'
 const scavengeToolHelp =
   'Ferramenta que o jogador precisa ter no inventário para Vasculhar e encontrar esta carta no deck de recompensas (README 12.6); a carta mostra o ícone e o texto dessa ferramenta. Deixe vazio se ela não é coletável. Exemplo: picareta.'
 
@@ -1574,39 +1585,62 @@ function EquipmentFields({
         set={(modifiers) => set({ ...values, modifiers })}
         errors={errors}
       />
-      <TextField
-        label="Pico mínimo"
-        path="peakRequirement"
-        value={values.peakRequirement}
-        onChange={(peakRequirement) => set({ ...values, peakRequirement })}
-        errors={errors}
-      />
-      <fieldset aria-describedby={errors.describedBy('classRestriction')}>
-        <legend>Restrição de classe</legend>
-        {errors.errorText('classRestriction')}
-        {classOrder.map((playerClass) => (
-          <CheckboxField
-            key={playerClass}
-            label={playerClassLabels[playerClass]}
-            checked={values.classRestriction.includes(playerClass)}
-            onChange={(checked) =>
-              set({
-                ...values,
-                classRestriction: classOrder.filter((c) =>
-                  c === playerClass
-                    ? checked
-                    : values.classRestriction.includes(c),
-                ),
-              })
-            }
-          />
-        ))}
-      </fieldset>
-      <CheckboxField
-        label="Bloqueia escudo"
-        checked={values.blocksShield}
-        onChange={(blocksShield) => set({ ...values, blocksShield })}
-      />
+      <HelpBadges>
+        <TextField
+          label="Pico mínimo"
+          help={peakRequirementHelp}
+          path="peakRequirement"
+          value={values.peakRequirement}
+          onChange={(peakRequirement) => set({ ...values, peakRequirement })}
+          errors={errors}
+        />
+        <fieldset aria-describedby={errors.describedBy('classRestriction')}>
+          <legend>Restrição de classe</legend>
+          <HelpBadge label="Restrição de classe">
+            {classRestrictionHelp}
+          </HelpBadge>
+          {errors.errorText('classRestriction')}
+          {classOrder.map((playerClass) => (
+            <CheckboxField
+              key={playerClass}
+              label={playerClassLabels[playerClass]}
+              checked={values.classRestriction.includes(playerClass)}
+              onChange={(checked) =>
+                set({
+                  ...values,
+                  classRestriction: classOrder.filter((c) =>
+                    c === playerClass
+                      ? checked
+                      : values.classRestriction.includes(c),
+                  ),
+                })
+              }
+            />
+          ))}
+        </fieldset>
+        <CheckboxField
+          label="Bloqueia escudo"
+          help={blocksShieldHelp}
+          checked={values.blocksShield}
+          onChange={(blocksShield) => set({ ...values, blocksShield })}
+        />
+        <TextField
+          label="Ajuste de preço"
+          help={priceAdjustmentHelp}
+          path="priceMultiplier"
+          value={values.priceMultiplier}
+          onChange={(priceMultiplier) => set({ ...values, priceMultiplier })}
+          errors={errors}
+        />
+        <TextField
+          label="Coletada com"
+          help={scavengeToolHelp}
+          path="scavengeTool"
+          value={values.scavengeTool}
+          onChange={(scavengeTool) => set({ ...values, scavengeTool })}
+          errors={errors}
+        />
+      </HelpBadges>
       <AbilityFields
         equipment
         sourceCardId={cardId}
@@ -1701,22 +1735,6 @@ function EquipmentFields({
             )}
           />
         )}
-        <TextField
-          label="Ajuste de preço"
-          help={priceAdjustmentHelp}
-          path="priceMultiplier"
-          value={values.priceMultiplier}
-          onChange={(priceMultiplier) => set({ ...values, priceMultiplier })}
-          errors={errors}
-        />
-        <TextField
-          label="Coletada com"
-          help={scavengeToolHelp}
-          path="scavengeTool"
-          value={values.scavengeTool}
-          onChange={(scavengeTool) => set({ ...values, scavengeTool })}
-          errors={errors}
-        />
       </HelpBadges>
     </>
   )
@@ -3240,10 +3258,10 @@ export function CardForm({
   )
 
   return (
-    <section aria-labelledby={titleId}>
-      <h2 id={titleId}>Carta</h2>
-      <p role="status">{message}</p>
-      <div className="lab-card-detail">
+    <div className="lab-card-detail">
+      <section aria-labelledby={titleId}>
+        <h2 id={titleId}>Carta</h2>
+        <p role="status">{message}</p>
         <form className="lab-card-fields" noValidate onSubmit={onSubmit}>
           {values.type !== 'zone' && identifier}
           {values.type === 'attribute' && (
@@ -3265,6 +3283,147 @@ export function CardForm({
               errors={errors}
             />
           )}
+          <fieldset className="lab-card-art">
+            <legend>Arte</legend>
+            {values.type === 'attribute' &&
+              values.attributeKind === 'basic' && (
+                <SelectField
+                  label="Classificação da arte"
+                  path="attributeArt"
+                  value={values.attributeArt}
+                  options={[
+                    { value: 'standard', label: 'Padrão' },
+                    { value: 'exclusive', label: 'Exclusiva' },
+                  ]}
+                  onChange={(attributeArt) => {
+                    if (attributeArt === '') return
+                    setValues({
+                      ...values,
+                      attributeArt,
+                      artAssetId:
+                        attributeArt === 'standard' ? '' : values.artAssetId,
+                    })
+                  }}
+                  errors={errors}
+                  emptyLabel={null}
+                />
+              )}
+            {usesLinkedArt && (
+              <div className="lab-art-field">
+                {linkedLibrary.isPending && (
+                  <p role="status">Carregando artes…</p>
+                )}
+                {legacyLibrary.isError && (
+                  <p role="status">Não foi possível carregar as artes.</p>
+                )}
+                <EditorPicker
+                  label="Arte"
+                  listLabel="Artes disponíveis"
+                  selectedId={values.artAssetId}
+                  options={[
+                    {
+                      id: '',
+                      value: 'Sem arte',
+                      label: 'Sem arte',
+                      keywords: ['Sem arte'],
+                    },
+                    ...artOptions,
+                  ]}
+                  onChoose={(artAssetId) =>
+                    setValues((current) => ({ ...current, artAssetId }))
+                  }
+                  emptyMessage="Nenhuma arte encontrada."
+                  describedBy={errors.describedBy('artAssetId')}
+                />
+                {errors.errorText('artAssetId')}
+                <label>
+                  Enviar imagem
+                  <input
+                    type="file"
+                    accept=".png,.jpg,.jpeg,.webp"
+                    disabled={busy}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0]
+                      event.target.value = ''
+                      if (file === undefined) return
+                      upload.mutate(file, {
+                        onSuccess: (asset) => {
+                          setUploadedArt(asset)
+                          setValues((current) => ({
+                            ...current,
+                            artAssetId:
+                              current.type === 'attribute' &&
+                              current.attributeArt === 'standard'
+                                ? current.artAssetId
+                                : asset.id,
+                          }))
+                        },
+                      })
+                    }}
+                  />
+                </label>
+                {upload.isPending && <p aria-live="polite">Enviando imagem…</p>}
+                {upload.isError && (
+                  <p role="alert">
+                    {upload.error instanceof ApiError
+                      ? upload.error.message
+                      : unavailable}
+                  </p>
+                )}
+              </div>
+            )}
+            {imageUrl === null ? (
+              <p className="lab-art-empty">Esta carta não tem arte vinculada</p>
+            ) : (
+              <div className="lab-art-preview">
+                <button
+                  type="button"
+                  ref={artTrigger}
+                  aria-label="Ampliar arte da carta"
+                  aria-haspopup="dialog"
+                  onClick={openArt}
+                  onContextMenu={(event) => {
+                    event.preventDefault()
+                    openArt()
+                  }}
+                  onKeyDown={(event) => {
+                    if (
+                      event.key === 'ContextMenu' ||
+                      (event.shiftKey && event.key === 'F10')
+                    ) {
+                      event.preventDefault()
+                      openArt()
+                    }
+                  }}
+                >
+                  <img src={imageUrl} alt="Arte da carta" />
+                </button>
+                <dialog
+                  ref={artDialog}
+                  className="lab-art-dialog"
+                  aria-label={`Carta ampliada: ${cardName(values)}`}
+                  onClick={closeArt}
+                  onContextMenu={(event) => {
+                    event.preventDefault()
+                    closeArt()
+                  }}
+                  onCancel={(event) => {
+                    event.preventDefault()
+                    closeArt()
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') {
+                      event.preventDefault()
+                      event.stopPropagation()
+                      closeArt()
+                    }
+                  }}
+                >
+                  <img src={imageUrl} alt="Arte da carta" />
+                </dialog>
+              </div>
+            )}
+          </fieldset>
           <TypeFields
             values={values}
             set={setValues}
@@ -3295,6 +3454,7 @@ export function CardForm({
                 </span>
               )}
             </Tooltip>
+            <HelpBadge label="rascunho">{saveDraftHelp}</HelpBadge>
             <Tooltip text="A API valida a publicação. Se aprovada, a carta fica disponível no catálogo e no jogo.">
               {(props) => (
                 <span
@@ -3317,6 +3477,7 @@ export function CardForm({
                 </span>
               )}
             </Tooltip>
+            <HelpBadge label="publicação">{publishHelp}</HelpBadge>
             <button
               type="button"
               disabled={isNew || cardId === null || busy}
@@ -3366,147 +3527,14 @@ export function CardForm({
             onCancel={() => setConfirming(null)}
           />
         )}
-        <fieldset className="lab-card-art">
-          <legend>Arte</legend>
-          {values.type === 'attribute' && values.attributeKind === 'basic' && (
-            <SelectField
-              label="Classificação da arte"
-              path="attributeArt"
-              value={values.attributeArt}
-              options={[
-                { value: 'standard', label: 'Padrão' },
-                { value: 'exclusive', label: 'Exclusiva' },
-              ]}
-              onChange={(attributeArt) => {
-                if (attributeArt === '') return
-                setValues({
-                  ...values,
-                  attributeArt,
-                  artAssetId:
-                    attributeArt === 'standard' ? '' : values.artAssetId,
-                })
-              }}
-              errors={errors}
-              emptyLabel={null}
-            />
-          )}
-          {usesLinkedArt && (
-            <div className="lab-art-field">
-              {linkedLibrary.isPending && (
-                <p role="status">Carregando artes…</p>
-              )}
-              {legacyLibrary.isError && (
-                <p role="status">Não foi possível carregar as artes.</p>
-              )}
-              <EditorPicker
-                label="Arte"
-                listLabel="Artes disponíveis"
-                selectedId={values.artAssetId}
-                options={[
-                  {
-                    id: '',
-                    value: 'Sem arte',
-                    label: 'Sem arte',
-                    keywords: ['Sem arte'],
-                  },
-                  ...artOptions,
-                ]}
-                onChoose={(artAssetId) =>
-                  setValues((current) => ({ ...current, artAssetId }))
-                }
-                emptyMessage="Nenhuma arte encontrada."
-                describedBy={errors.describedBy('artAssetId')}
-              />
-              {errors.errorText('artAssetId')}
-              <label>
-                Enviar imagem
-                <input
-                  type="file"
-                  accept=".png,.jpg,.jpeg,.webp"
-                  disabled={busy}
-                  onChange={(event) => {
-                    const file = event.target.files?.[0]
-                    event.target.value = ''
-                    if (file === undefined) return
-                    upload.mutate(file, {
-                      onSuccess: (asset) => {
-                        setUploadedArt(asset)
-                        setValues((current) => ({
-                          ...current,
-                          artAssetId:
-                            current.type === 'attribute' &&
-                            current.attributeArt === 'standard'
-                              ? current.artAssetId
-                              : asset.id,
-                        }))
-                      },
-                    })
-                  }}
-                />
-              </label>
-              {upload.isPending && <p aria-live="polite">Enviando imagem…</p>}
-              {upload.isError && (
-                <p role="alert">
-                  {upload.error instanceof ApiError
-                    ? upload.error.message
-                    : unavailable}
-                </p>
-              )}
-            </div>
-          )}
-          {imageUrl === null ? (
-            <p className="lab-art-empty">Esta carta não tem arte vinculada</p>
-          ) : (
-            <div className="lab-art-preview">
-              <button
-                type="button"
-                ref={artTrigger}
-                aria-label="Ampliar arte da carta"
-                aria-haspopup="dialog"
-                onClick={openArt}
-                onContextMenu={(event) => {
-                  event.preventDefault()
-                  openArt()
-                }}
-                onKeyDown={(event) => {
-                  if (
-                    event.key === 'ContextMenu' ||
-                    (event.shiftKey && event.key === 'F10')
-                  ) {
-                    event.preventDefault()
-                    openArt()
-                  }
-                }}
-              >
-                <img src={imageUrl} alt="Arte da carta" />
-              </button>
-              <dialog
-                ref={artDialog}
-                className="lab-art-dialog"
-                aria-label={`Carta ampliada: ${cardName(values)}`}
-                onClick={closeArt}
-                onContextMenu={(event) => {
-                  event.preventDefault()
-                  closeArt()
-                }}
-                onCancel={(event) => {
-                  event.preventDefault()
-                  closeArt()
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Escape') {
-                    event.preventDefault()
-                    event.stopPropagation()
-                    closeArt()
-                  }
-                }}
-              >
-                <img src={imageUrl} alt="Arte da carta" />
-              </dialog>
-            </div>
-          )}
-        </fieldset>
-      </div>
-    </section>
+      </section>
+      {registrationCancel === undefined && (
+        <CardPreview
+          input={input}
+          collectionId={collectionId}
+          imageUrl={imageUrl}
+        />
+      )}
+    </div>
   )
 }

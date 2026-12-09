@@ -252,6 +252,12 @@
   gap: var(--space-3) var(--space-4);
 }
 
+/* Formulário da carta: uma só coluna, campos um embaixo do outro (REQ-224). */
+.lab-editor .lab-card-fields,
+.lab-editor .lab-card-fields fieldset:not(.lab-filters fieldset) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .lab-editor fieldset:not(.lab-filters fieldset) {
   min-inline-size: 0;
   margin: 0;
@@ -361,7 +367,7 @@
   background: var(--color-bg);
 }
 
-/* Carta aberta: formulário e arte lado a lado quando há espaço. */
+/* Carta aberta: formulário em coluna e prévia ao lado quando há espaço (REQ-224). */
 .lab-card-detail {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -371,10 +377,6 @@
 
 .lab-card-header {
   margin-block: var(--space-3);
-}
-
-.lab-editor .lab-card-detail > .lab-card-art {
-  grid-template-columns: minmax(0, 1fr);
 }
 
 .lab-card-art .editor-picker {
@@ -459,7 +461,7 @@
 
 @media (min-width: 60rem) {
   .lab-card-detail {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
   }
 }
 
