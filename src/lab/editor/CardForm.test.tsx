@@ -1404,9 +1404,8 @@ describe('REQ-21: equipamento', () => {
     await waitFor(() =>
       expect(formStatus()).toHaveTextContent('Conteúdo inválido.'),
     )
-    expect(form()).toHaveTextContent(
-      'modifiers.1.value: O valor do modificador deve ser inteiro.',
-    )
+    expect(form()).toHaveTextContent('O valor do modificador deve ser inteiro.')
+    expect(form()).not.toHaveTextContent('modifiers.1.value')
     expect(rowsOf('Modificadores')[1]).toHaveTextContent(/Precisão.*1/)
   })
 })
@@ -1768,9 +1767,8 @@ describe('REQ-21: evento aleatório', () => {
     type('Coisa ruim', 'Ruim.')
     addRequirement('Algo.')
     fireEvent.click(saveButton())
-    await waitFor(() =>
-      expect(form()).toHaveTextContent('requirements.0.text: Texto vazio.'),
-    )
+    await waitFor(() => expect(form()).toHaveTextContent('Texto vazio.'))
+    expect(form()).not.toHaveTextContent('requirements.0.text')
     expect(field('Coisa boa')).toHaveAccessibleDescription('Muito longo.')
     expect(listRegion('Requisitos')).toHaveTextContent('Algo.')
   })
@@ -2217,11 +2215,7 @@ describe('REQ-31: Carta de Dimensão e forma das setas', () => {
     type('ID da coleção', 'older')
     fireEvent.click(extended.getByRole('button', { name: 'Confirmar' }))
     fireEvent.click(saveButton())
-    await waitFor(() =>
-      expect(form()).toHaveTextContent(
-        'reprintCollectionIds.0: Coleção própria.',
-      ),
-    )
+    await waitFor(() => expect(form()).toHaveTextContent('Coleção própria.'))
     reject = false
     const reprint = within(listRegion('Reprints'))
     fireEvent.click(
@@ -2677,13 +2671,12 @@ it('REQ-70 opens a zone quest draft with editable stages', async () => {
   type('Título da zona de destino', 'Porto')
   type('ID do evento da coleção', 'fixture.road-ambush')
   fireEvent.click(saveButton())
-  const error = await screen.findByText(
-    /deve ser um evento aleatório executável/,
+  await waitFor(() =>
+    expect(field('ID do evento da coleção')).toHaveAccessibleDescription(
+      /deve ser um evento aleatório executável/,
+    ),
   )
   expect(bodies[0].body).not.toHaveProperty('imageUrl')
-  expect(field('ID do evento da coleção')).toHaveAccessibleDescription(
-    error.textContent,
-  )
   type('ID do evento da coleção', 'fixture.wounded-traveler')
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent(/salv/i))

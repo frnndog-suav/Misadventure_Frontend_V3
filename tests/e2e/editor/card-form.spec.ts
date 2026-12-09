@@ -59,6 +59,13 @@ test('REQ-21: CONTENT_INVALID liga o texto ao campo (MSW)', async ({
   await expect(attributes).toHaveAccessibleDescription(
     'Carta básica tem exatamente 1 atributo.',
   )
+  const toast = page.getByRole('region', {
+    name: 'Notificações do laboratório',
+  })
+  await expect(toast).toContainText(
+    'Atributos: Carta básica tem exatamente 1 atributo.',
+  )
+  await expect(toast).not.toContainText('attributes')
 })
 
 test('REQ-24 e REQ-164: carta com alterações pergunta antes de voltar à coleção (MSW)', async ({

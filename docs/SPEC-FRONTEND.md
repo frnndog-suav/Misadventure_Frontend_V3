@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.13 · **Data:** 2026-12-09
+> **Versão da spec:** 2.14 · **Data:** 2026-12-09
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1794,6 +1794,7 @@ Altera o REQ-225.
 
 - **D-117 — Revisão do autor de 2026-12-09 (segunda pasta FIXES):** (1) As setas de conexão passam a gravar os lados escolhidos no contrato (escolha do autor, entre isso, só quantidade e forma, ou prévia igual ao editor sem salvar); o gerador continua girando a carta (README 3.5). Feita pela `/contrato` na T-228, com Aviso de backend. (2) O modal de habilidade ganha quatro etapas (escolha do autor, entre isso e uma etapa com seções). (3) O id da coleção fica ao lado do nome, com "Copiar id" (escolha do autor). (4) Uma tarefa por vez, com parada (escolha do autor). (5) A mesa deixa de mostrar o título (altera a D-108 (2)). (6) As imagens da revisão ficam em `docs/visual-references/correcoes-editor-2026-12-09/`. *(Decisões do autor em 2026-12-09.)*
 - **D-118 — Frame e ícones de ajuda (T-222, REQ-228):** (1) O "?" sumia porque `.lab-editor button` dava padding e borda ao botão de 1,5rem; `.lab-editor button.help-badge` zera os dois. (2) A cópia do letreiro usa a mesma tag do texto (`h3` no título), com `aria-hidden`; antes era `span` e herdava outra fonte da regra `.lab-editor h3`. (3) `cardFace` manda `standardArt` (os atributos da carta) para toda carta de atributo com `imageUrl: null`, de qualquer tipo; o frame mostra o fundo padrão com os ícones no centro. (4) O frame compacto não tem cabeçalho; o nome segue no `aria-label` do `article`. (5) O Vitest passa a ler `EditorPage.css` com `?raw`. *(Decisões de implementação, sem pergunta ao autor.)*
+- **D-119 — Erros legíveis (T-223, REQ-229):** (1) `fieldPathLabel` (`src/lab/editor/fieldPaths.ts`) troca o caminho por nomes em pt-BR separados por "›", com índice contando de 1 ("Refino › Material 1 › Carta"); segmento sem nome vira texto legível ("innerValue" → "Inner value"). (2) O detalhe do toast é a `message` de `details` (se distinta do título) seguida de uma linha "Nome: mensagem" por campo. (3) O campo do formulário mostra só a `message`, também nas linhas de lista. Os testes que fixavam `modifiers.1.value: …` foram atualizados à nova regra. *(Decisões de implementação, sem pergunta ao autor.)*
 
 ## 4. Tarefas
 
@@ -2217,7 +2218,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW e sem backend. A pasta `FIXES/` �
 Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 
 - [x] **T-222 — Frame e ícones de ajuda** (REQ-228). "?" sem padding do Editor; fonte única no letreiro; texto da carta do topo com rolagem; mesa sem título; arte padrão do atributo no frame.
-- [ ] **T-223 — Erros legíveis** (REQ-229). Nomes dos campos no detalhe do toast e no formulário.
+- [x] **T-223 — Erros legíveis** (REQ-229). Nomes dos campos no detalhe do toast e no formulário.
 - [ ] **T-224 — Telas de criação divididas** (REQ-230). Duas colunas em todos os tipos; prévia sempre visível.
 - [ ] **T-225 — Modal de habilidade e tabelas** (REQ-231, REQ-232). Quatro etapas, custo da habilidade no formulário, textos das opções; colunas ajustadas e "Ver" limpo.
 - [ ] **T-226 — Missão de zona** (REQ-233). Etapas e recompensas em tabela com modal, ajudas e descrições; auditoria dos "?" nas telas de criação.
@@ -2434,6 +2435,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.08 | 2026-12-09 | T-218 concluída: formulário da carta em coluna com a arte dentro dele, prévia ao vivo e fixa à direita, campos gerais do equipamento antes das listas e Encantamento por último, "?" com README e exemplo em Pico mínimo, Restrição de classe, Bloqueia escudo, rascunho e publicação (REQ-224). D-113. |
 | 2.09 | 2026-12-09 | T-219 concluída: tabela de listas (`ListTable`) em Habilidades e Efeitos, com Ver/Editar/Remover (com confirmação), alça de reordenação e "?" de como importar (REQ-225). D-114. |
 | 2.10 | 2026-12-09 | T-220 concluída: Materiais do refino e Slots do encantamento em tabela (`TableField`), com Ver/Editar/Remover e modais de Adicionar/Editar; frase de abertura do Refino e "?" em Nível máximo e Materiais (REQ-225). D-115. |
+| 2.14 | 2026-12-09 | T-223 concluída: nomes em pt-BR dos campos no detalhe do toast e só a mensagem no campo do formulário (REQ-229). D-119. |
 | 2.13 | 2026-12-09 | T-222 concluída: "?" com a imagem em todo o Editor, letreiro com fonte única, texto da carta do topo com rolagem, mesa sem título e arte padrão do atributo sem arte (REQ-228). D-118. |
 | 2.12 | 2026-12-09 | Segunda revisão do autor de 2026-12-09 (pasta FIXES): REQ-228 a REQ-234, D-117, T-222 a T-228. |
 | 2.11 | 2026-12-09 | T-221 concluída: rota `/regras` com a Parte I do README, sumário e âncoras; "Regras" na tela inicial e no Menu; citações do README nos "?" viram popover com links que abrem o modal na seção (REQ-226). Lib `marked` instalada. Pasta `FIXES/` apagada. D-116. |

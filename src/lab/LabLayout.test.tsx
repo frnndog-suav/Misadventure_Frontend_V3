@@ -91,6 +91,43 @@ it.each([
   client.clear()
 })
 
+it('REQ-229: o detalhe do toast lista cada campo com o nome em pt-BR e a mensagem', async () => {
+  const client = new QueryClient()
+  render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <LabLayout />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  const error = new ApiError('CONTENT_INVALID', 'Conteúdo inválido.', {
+    fields: [
+      { path: 'refinement.materials.0.cardId', message: 'Carta inexistente.' },
+      { path: 'name', message: 'Informe o nome.' },
+    ],
+  })
+  await act(async () => {
+    await expect(
+      client
+        .getMutationCache()
+        .build(client, {
+          mutationFn: async () => {
+            throw error
+          },
+          meta: { labToast: { success: 'Operação concluída.' } },
+        })
+        .execute(undefined),
+    ).rejects.toBe(error)
+  })
+  const alert = screen.getByRole('alert')
+  expect(alert).toHaveTextContent(
+    'Refino › Material 1 › Carta: Carta inexistente.',
+  )
+  expect(alert).toHaveTextContent('Nome: Informe o nome.')
+  expect(alert).not.toHaveTextContent('refinement.materials')
+  client.clear()
+})
+
 function UnsavedPage() {
   const { dialog } = useUnsavedGuard(true, 'desta carta')
   return (

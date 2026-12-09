@@ -20,7 +20,7 @@ export function useFieldErrors(fields: FieldErrors) {
         (f) =>
           f.path === path || (includeChildren && f.path.startsWith(path + '.')),
       )
-      .map((f) => (f.path === path ? f.message : `${f.path}: ${f.message}`))
+      .map((f) => f.message)
   return {
     describedBy: (path: string, includeChildren?: boolean) =>
       messages(path, includeChildren).length > 0 ? idOf(path) : undefined,

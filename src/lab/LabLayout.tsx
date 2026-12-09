@@ -10,6 +10,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom'
 import { ApiError } from '../api/http'
 import type {} from '../api/labMutationMeta'
 import { Modal } from '../ui/overlays/Modal'
+import { fieldIssueLines } from './editor/fieldPaths'
 import { LabToastContext, type LabToastNotice } from './useLabToast'
 import './LabToasts.css'
 import './LabHub.css'
@@ -62,12 +63,14 @@ function LabToast({
 }
 
 function distinctDetail(title: string, value: unknown): string | undefined {
+  const issues = fieldIssueLines(value)
+  let text = value
   if (typeof value === 'object' && value !== null && 'message' in value) {
-    value = value.message
+    text = value.message
   }
-  if (typeof value !== 'string') return undefined
-  const detail = value.trim()
-  return detail && detail !== title.trim() ? detail : undefined
+  const detail = typeof text === 'string' ? text.trim() : ''
+  const parts = detail && detail !== title.trim() ? [detail, ...issues] : issues
+  return parts.length > 0 ? parts.join(' ') : undefined
 }
 
 export function LabLayout() {
