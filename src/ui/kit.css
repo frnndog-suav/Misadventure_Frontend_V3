@@ -301,13 +301,15 @@ button.help-badge {
 }
 
 .list-table table {
-  inline-size: 100%;
-  min-inline-size: max-content;
+  inline-size: max-content;
+  max-inline-size: none;
   border-collapse: collapse;
 }
 
 .list-table th,
 .list-table td {
+  max-inline-size: 24rem;
+  overflow-wrap: anywhere;
   padding: var(--space-1) var(--space-2);
   border-block-end: 1px solid var(--color-border);
   text-align: start;
@@ -373,4 +375,41 @@ button.help-badge {
   color: inherit;
   text-decoration: underline;
   cursor: pointer;
+}
+
+/* "Ver" nas tabelas do formulário: rótulo e valor embaixo (REQ-232). */
+.read-only-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.read-only-fields dt {
+  color: var(--color-text-muted);
+  font-family: var(--font-title);
+}
+
+.read-only-fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Controles confortáveis no modal de habilidade (REQ-231). */
+.ability-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ability-step :is(input:not([type='checkbox']), select) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 2.5rem;
+  padding: var(--space-1) var(--space-2);
+}
+
+.ability-step textarea {
+  min-block-size: 8rem;
 }

@@ -10,11 +10,15 @@ import { z } from 'zod'
 import { Modal as OverlayModal } from '../../ui/overlays/Modal'
 import { HelpIcon } from '../../ui/HelpIcon'
 import { ListTable, type ListTableColumn } from '../../ui/ListTable'
-import { StepperModal, StepSection } from '../../ui/StepperModal'
-import { InStepper } from '../../ui/stepperContext'
+import {
+  StepperModal,
+  StepSection,
+  type StepperStep,
+} from '../../ui/StepperModal'
+import { ReadOnlyFields, type ReadOnlyEntry } from '../../ui/ReadOnlyFields'
 import type { Errors } from './formHelpers'
 
-const guidedSteps = [
+const guidedSteps: readonly StepperStep[] = [
   { id: 'description', label: 'Descrição' },
   { id: 'configuration', label: 'Configuração' },
 ]
@@ -94,6 +98,8 @@ export function GuidedList<Item, Data>({
   columns,
   fields,
   aside,
+  steps = guidedSteps,
+  view,
   ready,
   schema,
   fromData,
@@ -119,6 +125,10 @@ export function GuidedList<Item, Data>({
   ) => ReactNode
   /** Seção à direita da configuração (última etapa), como o resumo do efeito (REQ-202). */
   aside?: (draft: Item) => ReactNode
+  /** Etapas do modal; a primeira é a descrição (padrão: Descrição e Configuração). */
+  steps?: readonly StepperStep[]
+  /** Campos do modal "Ver" (REQ-232); sem isso, uma entrada por coluna da tabela. */
+  view?: (item: Item) => readonly ReadOnlyEntry[]
   ready: (item: Item, step: number) => boolean
   schema: z.ZodType<Data>
   fromData: (data: Data) => Item
@@ -277,34 +287,23 @@ export function GuidedList<Item, Data>({
           title={`Ver ${singular}`}
           onClose={() => setViewing(null)}
         >
-          <InStepper.Provider value>
-            <fieldset disabled className="lab-guided-view">
-              <StepSection title={guidedSteps[0].label}>
-                {fields(
-                  items[viewing],
-                  () => undefined,
-                  `${path}.${viewing}`,
-                  1,
-                )}
-              </StepSection>
-              <StepSection title={guidedSteps[1].label}>
-                {fields(
-                  items[viewing],
-                  () => undefined,
-                  `${path}.${viewing}`,
-                  2,
-                )}
-              </StepSection>
-              {aside?.(items[viewing])}
-            </fieldset>
-          </InStepper.Provider>
+          <ReadOnlyFields
+            entries={
+              view
+                ? view(items[viewing])
+                : columns.map((column): ReadOnlyEntry => [
+                    column.header,
+                    column.cell(items[viewing], viewing),
+                  ])
+            }
+          />
         </OverlayModal>
       )}
       {!disabled && draft && (
         <StepperModal
           open
           title={`${draft.index < items.length ? 'Editar' : 'Adicionar'} ${singular}`}
-          steps={guidedSteps}
+          steps={steps}
           stepIndex={draft.step - 1}
           nextDisabled={!ready(draft.item, draft.step)}
           onStepChange={(index) => setDraft({ ...draft, step: index + 1 })}
@@ -317,23 +316,25 @@ export function GuidedList<Item, Data>({
           onClose={() => setDraft(null)}
         >
           <div
-            className={aside && draft.step === 2 ? 'guided-split' : undefined}
+            className={
+              aside && draft.step === steps.length ? 'guided-split' : undefined
+            }
           >
-            <StepSection title={guidedSteps[draft.step - 1].label}>
+            <StepSection title={steps[draft.step - 1].label}>
               {fields(
                 draft.item,
                 (item) => setDraft({ ...draft, item }),
                 `${path}.${draft.index}`,
                 draft.step,
               )}
-              {draft.step === 2 && !ready(draft.item, 2) && (
+              {draft.step >= 2 && !ready(draft.item, draft.step) && (
                 <p role="status">
                   Revise os campos obrigatórios e os valores numéricos antes de
                   concluir.
                 </p>
               )}
             </StepSection>
-            {aside && draft.step === 2 && aside(draft.item)}
+            {aside && draft.step === steps.length && aside(draft.item)}
           </div>
         </StepperModal>
       )}

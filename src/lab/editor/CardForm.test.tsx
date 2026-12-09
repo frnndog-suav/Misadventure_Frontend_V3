@@ -208,12 +208,50 @@ function addRule(
   type('Texto', text)
   fireEvent.click(dialogButton('Avançar'))
   configure?.()
+  goToStep()
   fireEvent.click(dialogButton('Concluir'))
 }
 
-function editRule(section: HTMLElement) {
+/** Etapa atual (1, 2…) do modal em etapas aberto. */
+function currentStep(): number {
+  const items = within(
+    screen.getByRole('list', { name: 'Etapas' }),
+  ).getAllByRole('listitem')
+  return items.findIndex((item) => item.hasAttribute('aria-current')) + 1
+}
+
+/** Vai para a etapa pedida (REQ-231); sem etapa, até a última. */
+function goToStep(target = Number.POSITIVE_INFINITY): void {
+  const dialog = within(screen.getByRole('dialog'))
+  for (;;) {
+    const from = currentStep()
+    const name = from < target ? 'Avançar' : 'Voltar'
+    if (
+      from === target ||
+      (name === 'Avançar' && !dialog.queryByRole('button', { name }))
+    )
+      return
+    fireEvent.click(dialogButton(name))
+    if (currentStep() === from)
+      throw new Error('Não saiu da etapa ' + from + ': ' + name + ' desligado?')
+  }
+}
+
+const usageLabels = ['Forma', 'Alvo', 'Momento de uso']
+
+/** Muda um campo das etapas Uso ou Números e custo e volta à última etapa (REQ-231). */
+function setAt(label: string, value: string): void {
+  goToStep(usageLabels.includes(label) ? 2 : 3)
+  fireEvent.change(
+    within(screen.getByRole('dialog')).getByLabelText(label, { exact: true }),
+    { target: { value } },
+  )
+  goToStep()
+}
+
+function editRule(section: HTMLElement, step?: number) {
   fireEvent.click(within(section).getByRole('button', { name: 'Editar' }))
-  fireEvent.click(dialogButton('Avançar'))
+  goToStep(step)
 }
 
 async function chooseFixture(): Promise<void> {
@@ -737,15 +775,22 @@ describe('REQ-21: listas', () => {
     expect(values()).toEqual(['A', 'C'])
   })
 
-  it('REQ-225: "Ver" abre o modal de leitura da habilidade, sem campos editáveis', async () => {
+  it('REQ-232: "Ver" abre o modal de leitura da habilidade, com cada campo e o valor logo abaixo, sem controles', async () => {
     renderEditor()
     await newCard('Montaria')
     const abilities = rulesGroup('Habilidades')
     addRule(abilities, 'Ataca o oponente.', 'Golpe')
     fireEvent.click(within(abilities).getByRole('button', { name: 'Ver' }))
     const dialog = screen.getByRole('dialog', { name: 'Ver habilidade' })
-    expect(within(dialog).getByLabelText('Nome')).toHaveValue('Golpe')
-    expect(within(dialog).getByLabelText('Nome')).toBeDisabled()
+    const term = within(dialog).getByText('Nome', { selector: 'dt' })
+    expect(term.nextElementSibling).toHaveTextContent('Golpe')
+    expect(within(dialog).getByText('Texto', { selector: 'dt' })).toBeVisible()
+    expect(within(dialog).getByText('Habilidade executável')).toBeVisible()
+    expect(
+      within(dialog).queryByRole('textbox') ??
+        within(dialog).queryByRole('checkbox') ??
+        within(dialog).queryByRole('combobox'),
+    ).toBeNull()
     expect(
       within(dialog).queryByRole('button', { name: 'Concluir' }),
     ).toBeNull()
@@ -2626,16 +2671,17 @@ it('REQ-60: sends executable combat content and links an indexed MSW refusal', a
   renderEditor()
   await openCard('Lobos Uivantes · Evento de combate · Publicada')
   const abilities = rulesGroup('Habilidades do inimigo 1')
-  editRule(abilities)
+  editRule(abilities, 2)
   type('Forma', 'channeled')
   type('Cargas necessárias', '3')
+  goToStep()
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await within(abilities).findByText(/Número de cargas inválido/)
   expect(within(abilities).getAllByRole('row')[1]).toHaveAccessibleDescription(
     /Número de cargas inválido/,
   )
-  editRule(abilities)
+  editRule(abilities, 2)
   expect(field('Cargas necessárias')).toHaveValue(3)
   expect(sent).toHaveBeenCalledWith(
     expect.objectContaining({
@@ -3128,13 +3174,17 @@ describe('REQ-78: campos do ferreiro no editor', () => {
       )
     })
 
-    it('REQ-225: "Ver" abre os campos do material só para leitura; "Editar" muda o valor; "Remover" pede confirmação', async () => {
+    it('REQ-232: "Ver" abre os campos do material só para leitura, com o valor logo abaixo; "Editar" muda o valor; "Remover" pede confirmação', async () => {
       renderEditor()
       await openCard('Espada Curta · Equipamento · Publicada')
       const materials = group('Materiais')
       fireEvent.click(within(materials).getByRole('button', { name: 'Ver' }))
       const view = screen.getByRole('dialog', { name: 'Ver material' })
-      expect(within(view).getByLabelText('Material 1')).toBeDisabled()
+      expect(
+        within(view).getByText('Material', { selector: 'dt' })
+          .nextElementSibling,
+      ).toHaveTextContent('fixture.iron-ore')
+      expect(within(view).queryByRole('textbox')).toBeNull()
       expect(
         within(view).queryByRole('button', { name: 'Concluir' }),
       ).toBeNull()
@@ -4424,16 +4474,14 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
   expect(
     finalDialog.getByRole('group', { name: 'Ativações em Preparar' }),
   ).toHaveTextContent('Equipamentos do próprio usuário')
-  const target = finalDialog.getByLabelText('Alvo', { exact: true })
-  const timing = finalDialog.getByLabelText('Momento de uso')
-  fireEvent.change(target, { target: { value: 'opponent' } })
+  setAt('Alvo', 'opponent')
   expect(
     finalDialog.queryByRole('button', { name: 'Adicionar ganho de ouro' }),
   ).toBeNull()
   expect(
     finalDialog.queryByRole('button', { name: 'Adicionar dano de efeito' }),
   ).toBeNull()
-  fireEvent.change(timing, { target: { value: 'combat' } })
+  setAt('Momento de uso', 'combat')
   fireEvent.click(
     finalDialog.getByRole('button', { name: 'Adicionar dano de efeito' }),
   )
@@ -4521,12 +4569,11 @@ it('REQ-194: edita custos de efeitos diretos e preserva a habilidade legada na r
   const name = 'Pônei de Guerra · Montaria · Publicada'
   await openCard(name)
   editRule(rulesGroup('Habilidades'))
-  const form = within(screen.getByRole('dialog')).getByLabelText('Forma')
-  fireEvent.change(form, { target: { value: 'passive' } })
+  setAt('Forma', 'passive')
   expect(
     screen.queryByRole('group', { name: 'Custos por efeito' }),
   ).not.toBeInTheDocument()
-  fireEvent.change(form, { target: { value: 'targeted' } })
+  setAt('Forma', 'targeted')
   const costs = within(
     screen.getByRole('group', { name: 'Custos do efeito 1' }),
   )
@@ -4631,16 +4678,15 @@ it('REQ-194: cria cura reativa de Água e reabre gatilhos sem alterar o efeito i
   await openCard(name)
   editRule(rulesGroup('Habilidades'))
   const dialog = within(screen.getByRole('dialog'))
-  const timing = dialog.getByLabelText('Momento de uso')
   const addReactiveHealing = 'Adicionar cura ao receber dano de Água'
-  fireEvent.change(timing, { target: { value: 'outsideCombat' } })
+  setAt('Momento de uso', 'outsideCombat')
   expect(dialog.queryByRole('button', { name: addReactiveHealing })).toBeNull()
   expect(
     dialog
       .getByLabelText('Tipo de gatilho do efeito 1')
       .querySelector('option[value="onElementDamageTaken"]'),
   ).toBeNull()
-  fireEvent.change(timing, { target: { value: 'both' } })
+  setAt('Momento de uso', 'both')
   fireEvent.click(dialog.getByRole('button', { name: addReactiveHealing }))
   fireEvent.change(dialog.getByLabelText('Pontos de vida da cura 4.1'), {
     target: { value: '4' },
@@ -4771,10 +4817,9 @@ it('REQ-194: cria dano por vantagem elemental em área e preserva o efeito legad
     ['Elemento', '', 'water'],
     ['Poder', '', '16'],
   ]) {
-    const field = dialog.getByLabelText(label, { exact: true })
-    fireEvent.change(field, { target: { value: excluded } })
+    setAt(label, excluded)
     expect(dialog.queryByRole('button', { name: action })).toBeNull()
-    fireEvent.change(field, { target: { value: eligible } })
+    setAt(label, eligible)
   }
   fireEvent.click(dialog.getByRole('button', { name: action }))
   const amountLabel = 'Quantidade de dano de efeito 2.1'
@@ -4856,10 +4901,9 @@ it('REQ-194: cria cura reativa a Fogo com pagamento opcional e preserva o efeito
     ['Alvo', 'opponent', 'self'],
     ['Momento de uso', 'outsideCombat', 'combat'],
   ]) {
-    const field = dialog.getByLabelText(label, { exact: true })
-    fireEvent.change(field, { target: { value: excluded } })
+    setAt(label, excluded)
     expect(dialog.queryByRole('button', { name: action })).toBeNull()
-    fireEvent.change(field, { target: { value: eligible } })
+    setAt(label, eligible)
   }
   fireEvent.click(dialog.getByRole('button', { name: action }))
   const amountLabel = 'Pontos de vida da cura 2.1'
@@ -5065,10 +5109,9 @@ it('REQ-194: cria Defesa de passiva inimiga por contagem de vivos e reabre o efe
     ['Alvo', 'opponent', 'self'],
     ['Momento de uso', 'outsideCombat', 'combat'],
   ]) {
-    const field = dialog.getByLabelText(label, { exact: true })
-    fireEvent.change(field, { target: { value: excluded } })
+    setAt(label, excluded)
     expect(dialog.queryByRole('button', { name: action })).toBeNull()
-    fireEvent.change(field, { target: { value: eligible } })
+    setAt(label, eligible)
   }
   fireEvent.click(dialog.getByRole('button', { name: action }))
   expect(
@@ -5201,10 +5244,9 @@ it('REQ-194: cria Defesa de passiva inimiga por histórico elemental e reabre o 
     ['Alvo', 'opponent', 'self'],
     ['Momento de uso', 'outsideCombat', 'combat'],
   ]) {
-    const field = dialog.getByLabelText(label, { exact: true })
-    fireEvent.change(field, { target: { value: excluded } })
+    setAt(label, excluded)
     expect(dialog.queryByRole('button', { name: action })).toBeNull()
-    fireEvent.change(field, { target: { value: eligible } })
+    setAt(label, eligible)
   }
   fireEvent.click(dialog.getByRole('button', { name: action }))
   expect(
@@ -5312,10 +5354,9 @@ it('REQ-194: cria modificador por turnos de combate próprios na arma, troca par
     ['Momento de uso', 'outsideCombat', 'combat'],
     ['Momento de uso', 'both', 'combat'],
   ]) {
-    const field = dialog.getByLabelText(label, { exact: true })
-    fireEvent.change(field, { target: { value: excluded } })
+    setAt(label, excluded)
     expect(dialog.queryByRole('button', { name: action })).toBeNull()
-    fireEvent.change(field, { target: { value: eligible } })
+    setAt(label, eligible)
   }
   fireEvent.click(dialog.getByRole('button', { name: action }))
   const modifierLabel = 'Modificador do efeito 2'
@@ -5640,7 +5681,7 @@ it('REQ-194: oferece «Enquanto esta habilidade contínua estiver ativa» só co
       name: 'Editar',
     })[0],
   )
-  fireEvent.click(dialogButton('Avançar'))
+  goToStep()
   const dialog = within(screen.getByRole('dialog'))
   fireEvent.click(
     dialog.getByRole('button', {
@@ -5687,7 +5728,7 @@ it('REQ-194: oferece «Enquanto esta habilidade contínua estiver ativa» só co
       name: 'Editar',
     })[0],
   )
-  fireEvent.click(dialogButton('Avançar'))
+  goToStep()
   const reopened = within(screen.getByRole('dialog'))
   expect(reopened.getByLabelText('Duração do efeito 1')).toHaveValue(
     'whileAbilityActive',
@@ -6485,7 +6526,7 @@ it('REQ-194: oferece a duração da habilidade Contínua (turnos seus ou ciclos 
   renderEditor()
   const name = 'Espada Curta · Equipamento · Publicada'
   await openCard(name)
-  editRule(rulesGroup('Habilidades'))
+  editRule(rulesGroup('Habilidades'), 2)
   const dialog = within(screen.getByRole('dialog'))
   expect(dialog.queryByLabelText('Duração da habilidade')).toBeNull()
   fireEvent.change(dialog.getByLabelText('Forma'), {
@@ -6504,6 +6545,7 @@ it('REQ-194: oferece a duração da habilidade Contínua (turnos seus ou ciclos 
   fireEvent.change(dialog.getByLabelText('Ciclos de combate da habilidade'), {
     target: { value: '2' },
   })
+  goToStep()
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
@@ -6516,7 +6558,7 @@ it('REQ-194: oferece a duração da habilidade Contínua (turnos seus ou ciclos 
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
-  editRule(rulesGroup('Habilidades'))
+  editRule(rulesGroup('Habilidades'), 2)
   const reopened = within(screen.getByRole('dialog'))
   expect(reopened.getByLabelText('Duração da habilidade')).toHaveValue(
     'forCombatCycles',
@@ -6528,6 +6570,7 @@ it('REQ-194: oferece a duração da habilidade Contínua (turnos seus ou ciclos 
     target: { value: 'targeted' },
   })
   expect(reopened.queryByLabelText('Duração da habilidade')).toBeNull()
+  goToStep()
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await waitFor(() => expect(bodies).toHaveLength(2))
@@ -6561,7 +6604,7 @@ describe('REQ-201: steppers do Editor', () => {
       within(indicator)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['1Descrição', '2Configuração'])
+    ).toEqual(['1Descrição', '2Uso', '3Números e custo', '4Efeitos'])
     expect(within(indicator).getAllByRole('listitem')[0]).toHaveAttribute(
       'aria-current',
       'step',
@@ -6582,18 +6625,17 @@ describe('REQ-201: steppers do Editor', () => {
     type('Nome', 'Golpe')
     type('Texto', 'Ataca o oponente.')
     fireEvent.click(dialogButton('Avançar'))
-    expect(
-      stepper().getByRole('region', { name: 'Configuração' }),
-    ).toBeVisible()
+    expect(stepper().getByRole('region', { name: 'Uso' })).toBeVisible()
     expect(dialogButton('Voltar')).toBeEnabled()
+    goToStep()
     expect(
       within(screen.getByRole('dialog')).queryByRole('button', {
         name: 'Avançar',
       }),
     ).toBeNull()
-    fireEvent.click(dialogButton('Voltar'))
+    goToStep(1)
     expect(field('Nome')).toHaveValue('Golpe')
-    fireEvent.click(dialogButton('Avançar'))
+    goToStep()
     fireEvent.click(dialogButton('Concluir'))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(rulesGroup('Habilidades')).toHaveTextContent('Golpe')
@@ -6662,6 +6704,199 @@ describe('REQ-201: steppers do Editor', () => {
       expect(
         dialog.getByRole('button', { name: `Ajuda: ${name}` }),
       ).toBeInTheDocument()
+  })
+})
+
+describe('REQ-231: modal de habilidade em etapas', () => {
+  const dialog = () =>
+    within(screen.getByRole('dialog', { name: 'Adicionar habilidade' }))
+
+  async function openAbility(): Promise<void> {
+    renderEditor()
+    await newCard('Equipamento')
+    fireEvent.click(
+      within(rulesGroup('Habilidades')).getByRole('button', {
+        name: 'Adicionar',
+      }),
+    )
+    type('Nome', 'Golpe')
+    type('Texto', 'Ataca o oponente.')
+  }
+
+  const explanation = (label: string): string =>
+    dialog()
+      .getByLabelText(label)
+      .closest('div')!
+      .querySelector('.option-explanation')?.textContent ?? ''
+
+  it('REQ-231: "Uso" tem identificador, executável, forma, alvo e momento de uso, um embaixo do outro, cada um com "?"', async () => {
+    await openAbility()
+    goToStep(2)
+    expect(dialog().getByRole('region', { name: 'Uso' })).toBeVisible()
+    fireEvent.click(field('Habilidade executável'))
+    const labels = [
+      'Habilidade executável',
+      'Identificador da habilidade',
+      'Forma',
+      'Alvo',
+      'Momento de uso',
+    ]
+    const controls = labels.map((label) => dialog().getByLabelText(label))
+    controls.slice(1).forEach((control, index) => {
+      expect(
+        controls[index].compareDocumentPosition(control) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    })
+    for (const label of labels)
+      expect(
+        dialog().getByRole('button', { name: `Ajuda: ${label}` }),
+      ).toBeInTheDocument()
+    expect(dialog().queryByLabelText('Poder')).toBeNull()
+  })
+
+  it('REQ-231: a opção escolhida de forma, alvo, momento de uso e elemento tem texto embaixo, citando o README', async () => {
+    await openAbility()
+    goToStep(2)
+    fireEvent.click(field('Habilidade executável'))
+    type('Identificador da habilidade', 'golpe')
+    expect(explanation('Forma')).toMatch(
+      /Escolhe 1 alvo.*exemplo.*README 17\.4/i,
+    )
+    type('Forma', 'area')
+    expect(explanation('Forma')).toMatch(/todos os inimigos.*README 17\.4/i)
+    expect(explanation('Alvo')).toMatch(/README 17/)
+    type('Alvo', 'self')
+    expect(explanation('Alvo')).toMatch(/próprio usuário/i)
+    expect(explanation('Momento de uso')).toMatch(
+      /turno de combate.*README 17/i,
+    )
+    type('Momento de uso', 'outsideCombat')
+    expect(explanation('Momento de uso')).toMatch(/Preparar.*README 17/i)
+    goToStep(3)
+    expect(explanation('Elemento')).toMatch(/neutro.*README 16/i)
+    type('Elemento', 'fire')
+    expect(explanation('Elemento')).toMatch(/Fogo.*README 16/i)
+  })
+
+  it('REQ-231: "Números e custo" tem poder, recarga, usos por turno, elemento e o custo, com "Sem custo"', async () => {
+    await openAbility()
+    goToStep(2)
+    fireEvent.click(field('Habilidade executável'))
+    type('Identificador da habilidade', 'golpe')
+    goToStep(3)
+    expect(
+      dialog().getByRole('region', { name: 'Números e custo' }),
+    ).toBeVisible()
+    for (const label of ['Poder', 'Recarga', 'Usos por turno', 'Elemento'])
+      expect(
+        dialog().getByRole('button', { name: `Ajuda: ${label}` }),
+      ).toBeInTheDocument()
+    const cost = dialog().getByLabelText('Tipo de custo da habilidade')
+    expect(cost).toHaveValue('none')
+    expect(
+      within(cost)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toContain('Sem custo')
+    expect(dialog().queryByLabelText('Forma')).toBeNull()
+  })
+
+  it('REQ-231: o custo da habilidade escolhido no formulário é gravado e reaberto', async () => {
+    const bodies = recordBodies()
+    if (warPonyFixture.type !== 'mount') throw new Error('Fixture de montaria')
+    const ability = {
+      ...warPonyFixture.abilities[0],
+      id: 'postura',
+      cost: [],
+      effects: [],
+    }
+    let card = cardSchema.parse({ ...shortSwordFixture, abilities: [ability] })
+    const url = '*/lab/content/cards/fixture.short-sword'
+    server.use(
+      http.get(url, () => HttpResponse.json({ status: 'published', card })),
+      http.put(url, async ({ request }) => {
+        const draft = (await request.json()) as Record<string, unknown>
+        card = cardSchema.parse({ ...card, ...draft })
+        return HttpResponse.json({ status: 'published', card })
+      }),
+    )
+    renderEditor()
+    const name = 'Espada Curta · Equipamento · Publicada'
+    await openCard(name)
+    editRule(rulesGroup('Habilidades'), 3)
+    expect(
+      within(screen.getByRole('dialog')).getByLabelText(
+        'Tipo de custo da habilidade',
+      ),
+    ).toHaveValue('none')
+    type('Tipo de custo da habilidade', 'spendVigor')
+    type('Custo da habilidade · quantidade', 'number')
+    type('Valor fixo', '4')
+    goToStep()
+    fireEvent.click(dialogButton('Concluir'))
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+    expect(bodies[0].body).toHaveProperty('abilities.0.cost', [
+      { kind: 'spendVigor', amount: 4 },
+    ])
+    fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
+    await openCard(name)
+    editRule(rulesGroup('Habilidades'), 3)
+    expect(
+      within(screen.getByRole('dialog')).getByLabelText(
+        'Tipo de custo da habilidade',
+      ),
+    ).toHaveValue('spendVigor')
+  })
+
+  it('REQ-231: "Efeitos" mostra cada ativação num bloco com "Limpar" (zera os custos) e "Remover" (apaga o efeito)', async () => {
+    if (warPonyFixture.type !== 'mount') throw new Error('Fixture de montaria')
+    const direct: Effect = {
+      text: 'Recupera vida.',
+      trigger: null,
+      cost: [{ kind: 'spendVigor', amount: 2 }],
+      activation: [{ kind: 'heal', amount: 2 }],
+      duration: { kind: 'immediate' },
+      mark: null,
+    }
+    const ability = {
+      ...warPonyFixture.abilities[0],
+      form: 'targeted' as const,
+      target: 'self' as const,
+      timing: 'combat' as const,
+      power: null,
+      element: null,
+      effects: [direct, { ...direct, text: 'Outra cura.', cost: [] }],
+    }
+    const card = cardSchema.parse({ ...warPonyFixture, abilities: [ability] })
+    server.use(
+      http.get('*/lab/content/cards/fixture.war-pony', () =>
+        HttpResponse.json({ status: 'published', card }),
+      ),
+    )
+    renderEditor()
+    await openCard('Pônei de Guerra · Montaria · Publicada')
+    editRule(rulesGroup('Habilidades'))
+    expect(
+      within(screen.getByRole('dialog')).getByRole('region', {
+        name: 'Efeitos',
+      }),
+    ).toBeVisible()
+    const costs = () =>
+      screen.getByRole('group', { name: 'Custos do efeito 1' })
+    expect(within(costs()).getByLabelText('Valor fixo')).toHaveValue('2')
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Limpar custos do efeito 1' }),
+    )
+    expect(
+      screen.queryByRole('button', { name: 'Limpar custos do efeito 1' }),
+    ).toBeNull()
+    expect(within(costs()).queryByLabelText('Valor fixo')).toBeNull()
+    expect(screen.getAllByText('Outra cura.')[0]).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'Remover efeito 1' }))
+    expect(screen.queryByText('Recupera vida.')).toBeNull()
+    expect(screen.getAllByText('Outra cura.')[0]).toBeVisible()
   })
 })
 

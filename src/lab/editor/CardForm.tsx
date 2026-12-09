@@ -61,6 +61,7 @@ import { ConfirmDialog } from './ConfirmDialog'
 import { ModifiersList, TagsList, TextEntriesList } from './ListEditors'
 import { EditorPicker } from './EditorPicker'
 import { GuidedList } from './GuidedList'
+import { ReadOnlyFields, type ReadOnlyEntry } from '../../ui/ReadOnlyFields'
 import { EventRuleList } from './eventRuleControls'
 import {
   ZoneReference,
@@ -70,6 +71,11 @@ import {
 } from './ZoneReference'
 import { AbilityControls, EffectPartControl } from './ruleControls'
 import { effectOptionHelp, partKindLabel } from './effectOptionHelp'
+import {
+  abilityFormLabels,
+  abilityTargetLabels,
+  abilityTimingLabels,
+} from './abilityOptionHelp'
 import {
   behaviorHelp,
   enemyCategoryHelp,
@@ -468,11 +474,12 @@ function TableField<T>({
         onClose={() => setViewing(null)}
       >
         {viewing !== null && items[viewing] !== undefined && (
-          <InStepper.Provider value>
-            <fieldset disabled>
-              {renderItem(items[viewing], viewing, () => undefined)}
-            </fieldset>
-          </InStepper.Provider>
+          <ReadOnlyFields
+            entries={columns.map((column): ReadOnlyEntry => [
+              column.header,
+              column.cell(items[viewing], viewing),
+            ])}
+          />
         )}
       </OverlayModal>
       <OverlayModal
@@ -566,6 +573,19 @@ function EffectFields({
         })),
       ]}
       aside={(effect) => <EffectSummary effect={effect} />}
+      view={(effect) => [
+        ['Texto', effect.text],
+        ...effectParts.map((part): ReadOnlyEntry => [
+          effectPartLabels[part],
+          effectPartText(effect, part),
+        ]),
+        polarized
+          ? ['Polaridade', effectPolarityLabels[effect.polarity]]
+          : [
+              'Marcação',
+              effect.mark ? effectMarkLabels[effect.mark] : 'Sem marca',
+            ],
+      ]}
       schema={schema}
       fromData={effectToForm}
       examples={[example]}
@@ -681,6 +701,42 @@ function EffectSummary({ effect }: { effect: EffectForm }) {
   )
 }
 
+const abilitySteps = [
+  { id: 'description', label: 'Descrição' },
+  { id: 'usage', label: 'Uso' },
+  { id: 'numbers', label: 'Números e custo' },
+  { id: 'effects', label: 'Efeitos' },
+]
+
+/** Campos do "Ver" da habilidade, cada um com o valor logo abaixo (REQ-232). */
+function abilityView(ability: AbilityForm): ReadOnlyEntry[] {
+  const data = toAbilities([ability])?.[0]
+  const entries: ReadOnlyEntry[] = [
+    ['Nome', ability.name],
+    ['Texto', ability.text],
+    ['Habilidade executável', data && 'id' in data ? 'Sim' : 'Não'],
+  ]
+  if (data && 'id' in data)
+    entries.push(
+      ['Identificador da habilidade', data.id],
+      ['Forma', abilityFormLabels[data.form]],
+      ['Alvo', abilityTargetLabels[data.target]],
+      ['Momento de uso', abilityTimingLabels[data.timing]],
+      ['Poder', data.power === null ? '' : String(data.power)],
+      ['Recarga', String(data.cooldown)],
+      ['Usos por turno', String(data.usesPerTurn)],
+      ['Elemento', data.element ? elementLabels[data.element] : 'Sem elemento'],
+      [
+        'Custo da habilidade',
+        data.cost.length
+          ? data.cost.map(({ kind }) => partKindLabel('cost', kind)).join(', ')
+          : 'Sem custo',
+      ],
+      ['Efeitos', data.effects.map(({ text }) => text).join('\n')],
+    )
+  return entries
+}
+
 function AbilityFields({
   items,
   onChange,
@@ -744,6 +800,8 @@ function AbilityFields({
           },
         },
       ]}
+      steps={abilitySteps}
+      view={abilityView}
       schema={abilitySchema}
       fromData={abilityFromCard}
       examples={[
@@ -786,6 +844,7 @@ function AbilityFields({
           </>
         ) : (
           <AbilityControls
+            step={step}
             mount={mount}
             equipment={equipment}
             enemy={enemy}

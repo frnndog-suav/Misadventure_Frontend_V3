@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.15 · **Data:** 2026-12-09
+> **Versão da spec:** 2.16 · **Data:** 2026-12-09
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1797,6 +1797,7 @@ Altera o REQ-225.
 - **D-119 — Erros legíveis (T-223, REQ-229):** (1) `fieldPathLabel` (`src/lab/editor/fieldPaths.ts`) troca o caminho por nomes em pt-BR separados por "›", com índice contando de 1 ("Refino › Material 1 › Carta"); segmento sem nome vira texto legível ("innerValue" → "Inner value"). (2) O detalhe do toast é a `message` de `details` (se distinta do título) seguida de uma linha "Nome: mensagem" por campo. (3) O campo do formulário mostra só a `message`, também nas linhas de lista. Os testes que fixavam `modifiers.1.value: …` foram atualizados à nova regra. *(Decisões de implementação, sem pergunta ao autor.)*
 
 - **D-120 — Telas de criação divididas (T-224, REQ-230):** (1) `.lab-card-detail` vira duas colunas iguais (`repeat(2, minmax(0, 1fr))`), campos à esquerda e a prévia fixa à direita, em todos os tipos; abaixo de 60rem (tela estreita, REQ-192) as colunas empilham. A prévia continua fora do cadastro dentro do modal de zona (`registrationCancel`, D-113). (2) `previewInput` (`cardFormValues.ts`) escolhe o corpo da prévia, na ordem: o formulário como está; o formulário com provisórios ("Sem título", `sem-id`, primeira opção das escolhas obrigatórias, `1` nos números obrigatórios, um inimigo provisório no evento de combate); e, se ainda não formar uma carta válida, sem as listas incompletas (habilidades, efeitos, modificadores, refino, encantamento, receita, inimigos, regras executáveis do evento). Cada candidato só vale se passar no `cardSchema`; os provisórios nunca são enviados (Salvar/Publicar seguem usando `toInput`). (3) "A prévia aparece quando o formulário estiver completo." fica só para o caso sem carta possível. *(Decisões de implementação, sem pergunta ao autor.)*
+- **D-121 — Modal de habilidade em quatro etapas e "Ver" de leitura (T-225, REQ-231, REQ-232):** (1) `GuidedList` ganha `steps` (padrão Descrição e Configuração, usado pelo efeito) e `view`; a habilidade usa "Descrição", "Uso", "Números e custo" e "Efeitos". "Avançar" exige a habilidade válida a partir da etapa "Uso". Em "Uso" ficam executável, identificador, forma, a liberação da canalizada, alvo, momento de uso e a duração da Contínua; em "Números e custo", poder, recarga, usos por turno, elemento e o custo da habilidade (`EffectPartControl` de custo, origem equipamento, com "Sem custo"). (2) "Limpar" (decidido com o autor) zera os custos do efeito e fica em "Custos do efeito n" quando há custo; "Remover" apaga o efeito e fica no fim do bloco da ativação em "Efeitos". (3) Os textos das opções de forma, alvo, momento de uso e elemento vêm de `abilityOptionHelp.ts` (README 16.1, 17.1, 17.2 e 17.4; o do elemento é genérico, sem repetir a tabela de vantagens). (4) `ReadOnlyFields` (`src/ui/`) mostra o rótulo e o valor logo abaixo; "Ver" usa as colunas da tabela (material e slot) ou `view` (habilidade e efeito). (5) A tabela do `ListTable` passa a `inline-size: max-content` e as células a `max-inline-size: 24rem` com quebra. *(Decisões de implementação; só "Limpar" foi perguntada.)*
 
 ## 4. Tarefas
 
@@ -2222,7 +2223,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-222 — Frame e ícones de ajuda** (REQ-228). "?" sem padding do Editor; fonte única no letreiro; texto da carta do topo com rolagem; mesa sem título; arte padrão do atributo no frame.
 - [x] **T-223 — Erros legíveis** (REQ-229). Nomes dos campos no detalhe do toast e no formulário.
 - [x] **T-224 — Telas de criação divididas** (REQ-230). Duas colunas em todos os tipos; prévia sempre visível.
-- [ ] **T-225 — Modal de habilidade e tabelas** (REQ-231, REQ-232). Quatro etapas, custo da habilidade no formulário, textos das opções; colunas ajustadas e "Ver" limpo.
+- [x] **T-225 — Modal de habilidade e tabelas** (REQ-231, REQ-232). Quatro etapas, custo da habilidade no formulário, textos das opções; colunas ajustadas e "Ver" limpo.
 - [ ] **T-226 — Missão de zona** (REQ-233). Etapas e recompensas em tabela com modal, ajudas e descrições; auditoria dos "?" nas telas de criação.
 - [ ] **T-227 — Id da coleção** (REQ-234).
 - [ ] **T-228 — Lados das setas de conexão** (D-117 (1)). `/contrato`, Aviso de backend; prévia e editor com os lados salvos.
@@ -2439,6 +2440,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.10 | 2026-12-09 | T-220 concluída: Materiais do refino e Slots do encantamento em tabela (`TableField`), com Ver/Editar/Remover e modais de Adicionar/Editar; frase de abertura do Refino e "?" em Nível máximo e Materiais (REQ-225). D-115. |
 | 2.14 | 2026-12-09 | T-223 concluída: nomes em pt-BR dos campos no detalhe do toast e só a mensagem no campo do formulário (REQ-229). D-119. |
 | 2.15 | 2026-12-09 | T-224 concluída: tela de criação dividida ao meio em todos os tipos de carta, com a prévia sempre visível e textos provisórios no que falta (REQ-230). D-120. |
+| 2.16 | 2026-12-09 | T-225 concluída: modal de habilidade em quatro etapas com custo da habilidade e textos das opções, tabelas compactas e "Ver" de leitura (REQ-231, REQ-232). D-121. |
 | 2.13 | 2026-12-09 | T-222 concluída: "?" com a imagem em todo o Editor, letreiro com fonte única, texto da carta do topo com rolagem, mesa sem título e arte padrão do atributo sem arte (REQ-228). D-118. |
 | 2.12 | 2026-12-09 | Segunda revisão do autor de 2026-12-09 (pasta FIXES): REQ-228 a REQ-234, D-117, T-222 a T-228. |
 | 2.11 | 2026-12-09 | T-221 concluída: rota `/regras` com a Parte I do README, sumário e âncoras; "Regras" na tela inicial e no Menu; citações do README nos "?" viram popover com links que abrem o modal na seção (REQ-226). Lib `marked` instalada. Pasta `FIXES/` apagada. D-116. |

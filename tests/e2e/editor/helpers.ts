@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 /** Lista de cartas da coleção `fixture` na aba "Coleções" (REQ-164). */
 async function cardList(page: Page) {
@@ -34,4 +34,21 @@ export async function newCard(page: Page, typeLabel: string) {
 export async function chooseCollection(page: Page, name: string | RegExp) {
   await page.getByRole('combobox', { name: 'Coleção' }).click()
   await page.getByRole('option', { name }).click()
+}
+
+/**
+ * Vai à etapa pedida do modal em etapas (REQ-231): 1 Descrição, 2 Uso,
+ * 3 Números e custo, 4 Efeitos. Navega só pelos botões "Avançar" e "Voltar".
+ */
+export async function goToStep(dialog: Locator, target: number) {
+  const current = async () =>
+    Number(
+      await dialog
+        .locator('[aria-current="step"] .stepper__number')
+        .textContent(),
+    )
+  while ((await current()) < target)
+    await dialog.getByRole('button', { name: 'Avançar' }).click()
+  while ((await current()) > target)
+    await dialog.getByRole('button', { name: 'Voltar' }).click()
 }

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { chooseCollection, newCard, openCard } from './helpers'
+import { chooseCollection, goToStep, newCard, openCard } from './helpers'
 
 for (const section of ['Efeitos', 'Habilidades']) {
   test(`REQ-178: edita, cancela, reordena e importa ${section}`, async ({
@@ -59,7 +59,7 @@ for (const section of ['Efeitos', 'Habilidades']) {
     if (section === 'Habilidades')
       await dialog.getByLabel('Nome', { exact: true }).fill('Trote')
     await dialog.getByLabel('Texto', { exact: true }).fill('Primeiro')
-    await dialog.getByRole('button', { name: 'Avançar' }).click()
+    await goToStep(dialog, section === 'Efeitos' ? 2 : 4)
     await dialog.getByRole('button', { name: 'Concluir' }).click()
     await expect(rows).toHaveCount(1)
     await rows.first().getByRole('button', { name: 'Editar' }).click()
@@ -71,7 +71,7 @@ for (const section of ['Efeitos', 'Habilidades']) {
     ).toBeFocused()
     await rows.first().getByRole('button', { name: 'Editar' }).click()
     await dialog.getByLabel('Texto', { exact: true }).fill('Editado')
-    await dialog.getByRole('button', { name: 'Avançar' }).click()
+    await goToStep(dialog, section === 'Efeitos' ? 2 : 4)
     await dialog.getByRole('button', { name: 'Concluir' }).click()
     await expect(rows.first()).toContainText('Editado')
 
@@ -162,7 +162,7 @@ test('REQ-194: configura gatilho e ativação de habilidade pelo teclado', async
   await dialog.getByRole('button', { name: 'Importar', exact: true }).click()
   const edit = list.getByRole('button', { name: 'Editar' })
   await edit.press('Enter')
-  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await goToStep(dialog, 4)
   const trigger = dialog.getByLabel('Tipo de gatilho do efeito 1', {
     exact: true,
   })
@@ -183,24 +183,31 @@ test('REQ-194: configura gatilho e ativação de habilidade pelo teclado', async
   await expect(edit).toBeFocused()
 
   await edit.press('Enter')
-  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await goToStep(dialog, 4)
   const addDamage = dialog.getByRole('button', {
     name: 'Adicionar dano de efeito',
   })
   await expect(addDamage).toHaveCount(0)
+  await goToStep(dialog, 2)
   await dialog.getByLabel('Forma', { exact: true }).press('Home')
   const target = dialog.getByLabel('Alvo', { exact: true })
   await target.press('Home')
+  await goToStep(dialog, 4)
   await expect(addDamage).toHaveCount(0)
+  await goToStep(dialog, 2)
   await target.press('ArrowDown')
   await expect(target).toHaveValue('opponent')
+  await goToStep(dialog, 4)
   await expect(
     dialog.getByRole('button', { name: 'Adicionar cura imediata' }),
   ).toHaveCount(0)
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
+  await addDamage.focus()
   await expect(addDamage).toBeFocused()
   await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  await expect(
+    dialog.getByRole('button', { name: 'Remover efeito 1' }),
+  ).toBeFocused()
   await page.keyboard.press('Tab')
   const amount = dialog.getByLabel('Quantidade de dano de efeito 2.1', {
     exact: true,
@@ -210,13 +217,16 @@ test('REQ-194: configura gatilho e ativação de habilidade pelo teclado', async
   await dialog.getByRole('button', { name: 'Concluir' }).press('Enter')
   await expect(edit).toBeFocused()
   await edit.press('Enter')
-  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await goToStep(dialog, 4)
   await expect(amount).toHaveValue('2')
 
+  await goToStep(dialog, 2)
   await dialog.getByLabel('Forma', { exact: true }).selectOption('area')
   await target.selectOption('allOpponents')
+  await goToStep(dialog, 3)
   await dialog.getByLabel('Elemento', { exact: true }).selectOption('water')
   await dialog.getByLabel('Poder', { exact: true }).fill('16')
+  await goToStep(dialog, 4)
   await addDamage.focus()
   await page.keyboard.press('Tab')
   const addAdvantageDamage = dialog.getByRole('button', {
@@ -225,7 +235,9 @@ test('REQ-194: configura gatilho e ativação de habilidade pelo teclado', async
   await expect(addAdvantageDamage).toBeFocused()
   await page.keyboard.press('Enter')
   await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
   await expect(amount).toBeFocused()
+  await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
   const advantageAmount = dialog.getByLabel(
     'Quantidade de dano de efeito 3.1',
@@ -262,10 +274,11 @@ test('REQ-194: cria cura de Fogo e custo em ouro pelo teclado', async ({
   const timing = dialog.getByLabel('Momento de uso', { exact: true })
   await timing.press('Home')
   await expect(timing).toHaveValue('combat')
-  await page.keyboard.press('Tab')
+  await goToStep(dialog, 4)
   const add = dialog.getByRole('button', {
     name: 'Adicionar cura ao receber dano de Fogo',
   })
+  await add.focus()
   await expect(add).toBeFocused()
   await page.keyboard.press('Enter')
   await page.keyboard.press('Tab')
@@ -339,10 +352,11 @@ test('REQ-194: cria Defesa por contagem de inimigos vivos pelo teclado', async (
   await dialog.getByLabel('Forma', { exact: true }).press('End')
   await dialog.getByLabel('Alvo', { exact: true }).press('Home')
   await dialog.getByLabel('Momento de uso', { exact: true }).press('Home')
-  await page.keyboard.press('Tab')
+  await goToStep(dialog, 4)
   const add = dialog.getByRole('button', {
     name: 'Adicionar Defesa por contagem de inimigos vivos',
   })
+  await add.focus()
   await expect(add).toBeFocused()
   await page.keyboard.press('Enter')
   await page.keyboard.press('Tab')
@@ -355,7 +369,7 @@ test('REQ-194: cria Defesa por contagem de inimigos vivos pelo teclado', async (
   await dialog.getByRole('button', { name: 'Concluir' }).press('Enter')
   const edit = list.getByRole('button', { name: 'Editar' }).last()
   await edit.press('Enter')
-  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await goToStep(dialog, 4)
   await expect(amount).toHaveValue('5')
   await expect(dialog.getByLabel('Comparação', { exact: true })).toHaveValue(
     'eq',
@@ -388,11 +402,11 @@ test('REQ-194: cria Defesa por histórico elemental pelo teclado', async ({
   await dialog.getByLabel('Forma', { exact: true }).press('End')
   await dialog.getByLabel('Alvo', { exact: true }).press('Home')
   await dialog.getByLabel('Momento de uso', { exact: true }).press('Home')
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
+  await goToStep(dialog, 4)
   const add = dialog.getByRole('button', {
     name: 'Adicionar Defesa por histórico elemental',
   })
+  await add.focus()
   await expect(add).toBeFocused()
   await page.keyboard.press('Enter')
   await page.keyboard.press('Tab')
@@ -405,7 +419,7 @@ test('REQ-194: cria Defesa por histórico elemental pelo teclado', async ({
   await dialog.getByRole('button', { name: 'Concluir' }).press('Enter')
   const edit = list.getByRole('button', { name: 'Editar' }).last()
   await edit.press('Enter')
-  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await goToStep(dialog, 4)
   await expect(amount).toHaveValue('5')
   await expect(
     dialog.getByText(/Um uso sem elemento ou de outro elemento/),
@@ -433,6 +447,7 @@ test('REQ-194: cria modificador por turnos de combate próprios pelo teclado', a
   await dialog.getByLabel('Forma', { exact: true }).press('Home')
   await dialog.getByLabel('Alvo', { exact: true }).press('Home')
   await dialog.getByLabel('Momento de uso', { exact: true }).press('Home')
+  await goToStep(dialog, 4)
   const add = dialog.getByRole('button', {
     name: 'Adicionar modificador por turnos de combate próprios',
   })
@@ -450,7 +465,7 @@ test('REQ-194: cria modificador por turnos de combate próprios pelo teclado', a
   await expect(turns).toHaveValue('3')
   await dialog.getByRole('button', { name: 'Concluir' }).press('Enter')
   await list.getByRole('button', { name: 'Editar' }).last().press('Enter')
-  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await goToStep(dialog, 4)
   await expect(turns).toHaveValue('3')
   await expect(modifier).toHaveValue('defense')
   await expect(
@@ -494,7 +509,7 @@ test('REQ-194: cria modificador por turnos de combate próprios pelo teclado', a
   }
   await dialog.getByRole('button', { name: 'Concluir' }).press('Enter')
   await list.getByRole('button', { name: 'Editar' }).last().press('Enter')
-  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await goToStep(dialog, 4)
   await expect(duration).toHaveValue('untilPartyEnd')
 })
 
@@ -519,6 +534,7 @@ test('REQ-194: oferece «Enquanto esta habilidade contínua estiver ativa» pelo
   await dialog.getByLabel('Forma', { exact: true }).press('Home')
   for (let i = 0; i < 3; i++)
     await dialog.getByLabel('Forma', { exact: true }).press('ArrowDown')
+  await goToStep(dialog, 4)
   await dialog.getByRole('button', { name: 'Concluir' }).press('Enter')
   await list.getByRole('button', { name: 'Adicionar' }).press('Enter')
   await dialog.getByLabel('Nome', { exact: true }).fill('Impulso')
@@ -533,6 +549,7 @@ test('REQ-194: oferece «Enquanto esta habilidade contínua estiver ativa» pelo
   await dialog.getByLabel('Forma', { exact: true }).press('Home')
   await dialog.getByLabel('Alvo', { exact: true }).press('Home')
   await dialog.getByLabel('Momento de uso', { exact: true }).press('Home')
+  await goToStep(dialog, 4)
   const add = dialog.getByRole('button', {
     name: 'Adicionar modificador por turnos de combate próprios',
   })
@@ -563,7 +580,7 @@ test('REQ-194: oferece «Enquanto esta habilidade contínua estiver ativa» pelo
   ).toBeVisible()
   await dialog.getByRole('button', { name: 'Concluir' }).press('Enter')
   await list.getByRole('button', { name: 'Editar' }).last().press('Enter')
-  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await goToStep(dialog, 4)
   await expect(duration).toHaveValue('whileAbilityActive')
 })
 
@@ -603,9 +620,10 @@ test('REQ-194: configura pelo teclado a duração da habilidade Contínua e reab
   })
   await cycles.press('ArrowUp')
   await expect(cycles).toHaveValue('2')
+  await goToStep(dialog, 4)
   await dialog.getByRole('button', { name: 'Concluir' }).press('Enter')
   await list.getByRole('button', { name: 'Editar' }).last().press('Enter')
-  await dialog.getByRole('button', { name: 'Avançar' }).press('Enter')
+  await goToStep(dialog, 2)
   await expect(duration).toHaveValue('forCombatCycles')
   await expect(cycles).toHaveValue('2')
 })

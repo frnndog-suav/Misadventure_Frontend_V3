@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ComponentProps } from 'react'
 import { z } from 'zod'
 import { elementSchema } from '../../api/catalog'
 import {
@@ -23,6 +23,12 @@ import { StepperHelp } from './StepperHelp'
 import { basicParts, effectOptionHelp, type Part } from './effectOptionHelp'
 import { OptionExplanation } from '../../ui/OptionExplanation'
 import { defaultAbilityConfig } from './cardFormValues'
+import {
+  abilityFormChoices,
+  abilityOptionHelp,
+  abilityTargetChoices,
+  abilityTimingChoices,
+} from './abilityOptionHelp'
 
 type Choice<T extends string> = readonly [T, string]
 type Restriction = Extract<Activation, { kind: 'restrictPayment' }>
@@ -642,6 +648,13 @@ function AbilityActivationFields({
                 }
               />
             )}
+          <button
+            type="button"
+            aria-label={`Remover efeito ${index + 1}`}
+            onClick={() => onChange(effects.filter((_, i) => i !== index))}
+          >
+            Remover
+          </button>
         </div>
       ))}
     </fieldset>
@@ -744,6 +757,15 @@ function AbilityEffectCosts({
     <fieldset>
       <legend>Custos do efeito {index + 1}</legend>
       <p>{effect.text}</p>
+      {effect.cost.length > 0 && (
+        <button
+          type="button"
+          aria-label={`Limpar custos do efeito ${index + 1}`}
+          onClick={() => onChange([])}
+        >
+          Limpar
+        </button>
+      )}
       {goldOnly && (
         <p className="lab-field-help">
           Sem custo, a cura é automática. Com custo em ouro, o jogador escolhe
@@ -1586,7 +1608,27 @@ function AbilityEffectTrigger({
   )
 }
 
+/** Campo de número ou texto com o "?" no rótulo, dentro do modal em etapas (REQ-231). */
+function HelpedInput({
+  label,
+  help,
+  ...input
+}: {
+  label: string
+  help: string
+} & Omit<ComponentProps<'input'>, 'id'>) {
+  const id = useId()
+  return (
+    <div>
+      <label htmlFor={id}>{label}</label>
+      <StepperHelp label={label} help={help} />
+      <input id={id} {...input} />
+    </div>
+  )
+}
+
 export function AbilityControls({
+  step,
   value,
   onChange,
   mount = false,
@@ -1596,6 +1638,8 @@ export function AbilityControls({
   path,
   errors,
 }: {
+  /** Etapa do modal: 2 Uso, 3 Números e custo, 4 Efeitos (REQ-231). */
+  step: number
   value: typeof defaultAbilityConfig | null
   onChange: (value: typeof defaultAbilityConfig | null) => void
   mount?: boolean
@@ -1680,198 +1724,59 @@ export function AbilityControls({
   const advantageDamage =
     activationKinds.includes('effectDamage') &&
     reactionKinds.includes('onElementalAdvantageHit')
-  return (
-    <>
-      <label>
-        <input
-          type="checkbox"
-          checked={value !== null}
-          onChange={(event) =>
-            onChange(event.target.checked ? defaultAbilityConfig : null)
-          }
+  if (step === 2)
+    return (
+      <div className="ability-step">
+        <label>
+          <input
+            type="checkbox"
+            checked={value !== null}
+            onChange={(event) =>
+              onChange(event.target.checked ? defaultAbilityConfig : null)
+            }
+          />
+          Habilidade executável
+        </label>
+        <StepperHelp
+          label="Habilidade executável"
+          help="Marcada: a habilidade passa a ter regras que o jogo executa (forma, alvo, ativação), configuradas abaixo. Desmarcada: ela é só texto na carta e o jogo não faz nada ao usá-la. Exemplo: “Golpe” executável causa o dano sozinha."
         />
-        Habilidade executável
-      </label>
-      <StepperHelp
-        label="Habilidade executável"
-        help="Marcada: a habilidade passa a ter regras que o jogo executa (forma, alvo, ativação), configuradas abaixo. Desmarcada: ela é só texto na carta e o jogo não faz nada ao usá-la. Exemplo: “Golpe” executável causa o dano sozinha."
-      />
-      {value && (
-        <>
-          <label>
-            Identificador da habilidade
-            <input
+        {value && (
+          <>
+            <HelpedInput
+              label="Identificador da habilidade"
+              help="Nome interno único da habilidade, sem espaços. O jogo o usa para reconhecer a habilidade. Exemplo: “golpe-flamejante”."
               value={value.id}
               onChange={(event) =>
                 onChange({ ...value, id: event.target.value })
               }
             />
-          </label>
-          <Choices
-            label="Forma"
-            value={value.form}
-            choices={[
-              ['targeted', 'Direcionada'],
-              ['projectile', 'Projétil'],
-              ['area', 'Área'],
-              ['continuous', 'Contínua'],
-              ['channeled', 'Canalizada'],
-              ['passive', 'Passiva'],
-            ]}
-            onChange={(form) =>
-              onChange({
-                ...value,
-                form,
-                channel:
-                  form === 'channeled'
-                    ? { chargesRequired: 1, releaseForm: 'targeted' }
-                    : null,
-                duration:
-                  form === 'continuous'
-                    ? { kind: 'forOwnCombatTurns', turns: 1 }
-                    : null,
-              })
-            }
-          />
-          <Choices
-            label="Alvo"
-            value={value.target}
-            choices={[
-              ['self', 'Próprio usuário'],
-              ['opponent', 'Oponente'],
-              ['ally', 'Aliado'],
-              ['allOpponents', 'Todos os oponentes'],
-            ]}
-            onChange={(target) => onChange({ ...value, target })}
-          />
-          <Choices
-            label="Momento de uso"
-            value={value.timing}
-            choices={[
-              ['combat', 'Em combate'],
-              ['outsideCombat', 'Fora de combate'],
-              ['both', 'A qualquer momento'],
-            ]}
-            onChange={(timing) => onChange({ ...value, timing })}
-          />
-          {value.form === 'continuous' && (
-            <ContinuousDurationFields
-              value={value.duration}
-              onChange={(duration) => onChange({ ...value, duration })}
-            />
-          )}
-          {(activationKinds.length > 0 ||
-            reactiveHealing ||
-            reactiveHealingElement) && (
-            <AbilityActivationFields
-              effects={value.effects}
-              kinds={activationKinds}
-              reactiveHealing={reactiveHealing}
-              reactiveHealingElement={reactiveHealingElement}
-              advantageDamage={advantageDamage}
-              canAddAdvantageDamage={
-                advantageDamage &&
-                value.form === 'area' &&
-                value.target === 'allOpponents'
-              }
-              preparing={preparing}
-              path={`${path}.effects`}
-              errors={errors}
-              onChange={(effects) => onChange({ ...value, effects })}
-            />
-          )}
-          {equipment &&
-            !enemy &&
-            value.form === 'targeted' &&
-            value.target === 'self' &&
-            value.timing === 'combat' && (
-              <GuidedBuffFields
-                effects={value.effects}
-                path={`${path}.effects`}
-                abilityActiveCardId={abilityActiveCardId}
-                errors={errors}
-                onChange={(effects) => onChange({ ...value, effects })}
-              />
-            )}
-          {enemy && passive && combat && value.target === 'self' && (
-            <>
-              <GuidedDefenseFields
-                initialTrigger={{ kind: 'whileEnemyCount', count: 1, op: 'eq' }}
-                title="Defesa por contagem de inimigos vivos"
-                help="O bônus vale enquanto a contagem satisfizer a comparação. O próprio inimigo conta enquanto estiver vivo."
-                effects={value.effects}
-                path={`${path}.effects`}
-                errors={errors}
-                onChange={(effects) => onChange({ ...value, effects })}
-              />
-              <GuidedDefenseFields
-                initialTrigger={{ kind: 'whileUsedAbilitiesSameElement' }}
-                title="Defesa por histórico elemental"
-                help="O bônus começa após o primeiro uso elemental deste inimigo no combate. Um uso sem elemento ou de outro elemento desativa a condição."
-                effects={value.effects}
-                path={`${path}.effects`}
-                errors={errors}
-                onChange={(effects) => onChange({ ...value, effects })}
-              />
-            </>
-          )}
-          <Choices
-            label="Elemento"
-            value={value.element ?? ''}
-            choices={[
-              ['', 'Sem elemento'],
-              ...elementSchema.options.map(
-                (element): Choice<typeof element> => [
-                  element,
-                  elementLabels[element],
-                ],
-              ),
-            ]}
-            onChange={(element) =>
-              onChange({ ...value, element: element || null })
-            }
-          />
-          <label>
-            Poder
-            <input
-              type="number"
-              min={0}
-              value={value.power ?? ''}
-              onChange={(event) =>
+            <Choices
+              label="Forma"
+              help="Como a habilidade atinge o alvo. A forma define o acerto, o dano e se ela precisa de ativação."
+              explanations={abilityOptionHelp.form}
+              value={value.form}
+              choices={abilityFormChoices}
+              onChange={(form) =>
                 onChange({
                   ...value,
-                  power:
-                    event.target.value === ''
-                      ? null
-                      : event.target.valueAsNumber,
+                  form,
+                  channel:
+                    form === 'channeled'
+                      ? { chargesRequired: 1, releaseForm: 'targeted' }
+                      : null,
+                  duration:
+                    form === 'continuous'
+                      ? { kind: 'forOwnCombatTurns', turns: 1 }
+                      : null,
                 })
               }
             />
-          </label>
-          {(
-            [
-              ['cooldown', 'Recarga', 0],
-              ['usesPerTurn', 'Usos por turno', 1],
-            ] as const
-          ).map(([key, label, min]) => (
-            <label key={key}>
-              {label}
-              <input
-                type="number"
-                min={min}
-                value={value[key]}
-                onChange={(event) => {
-                  if (event.target.value !== '')
-                    onChange({ ...value, [key]: event.target.valueAsNumber })
-                }}
-              />
-            </label>
-          ))}
-          {value.channel && (
-            <>
-              <label>
-                Cargas necessárias
-                <input
+            {value.channel && (
+              <>
+                <HelpedInput
+                  label="Cargas necessárias"
+                  help="Quantas vezes a habilidade precisa ser usada para carregar antes de disparar (README 17.4). Exemplo: 2."
                   type="number"
                   min={1}
                   value={value.channel.chargesRequired}
@@ -1886,100 +1791,267 @@ export function AbilityControls({
                       })
                   }}
                 />
-              </label>
-              <Choices
-                label="Forma de liberação"
-                value={value.channel.releaseForm}
-                choices={[
-                  ['targeted', 'Direcionada'],
-                  ['projectile', 'Projétil'],
-                  ['area', 'Área'],
-                ]}
-                onChange={(releaseForm) => {
-                  if (value.channel)
-                    onChange({
-                      ...value,
-                      channel: { ...value.channel, releaseForm },
-                    })
-                }}
+                <Choices
+                  label="Forma de liberação"
+                  help="Forma que a habilidade assume ao disparar a carga final."
+                  value={value.channel.releaseForm}
+                  choices={[
+                    ['targeted', 'Direcionada'],
+                    ['projectile', 'Projétil'],
+                    ['area', 'Área'],
+                  ]}
+                  onChange={(releaseForm) => {
+                    if (value.channel)
+                      onChange({
+                        ...value,
+                        channel: { ...value.channel, releaseForm },
+                      })
+                  }}
+                />
+              </>
+            )}
+            <Choices
+              label="Alvo"
+              help="Quem a habilidade afeta ao ser usada."
+              explanations={abilityOptionHelp.target}
+              value={value.target}
+              choices={abilityTargetChoices}
+              onChange={(target) => onChange({ ...value, target })}
+            />
+            <Choices
+              label="Momento de uso"
+              help="Quando a habilidade pode ser usada: no combate, fora dele ou nos dois."
+              explanations={abilityOptionHelp.timing}
+              value={value.timing}
+              choices={abilityTimingChoices}
+              onChange={(timing) => onChange({ ...value, timing })}
+            />
+            {value.form === 'continuous' && (
+              <ContinuousDurationFields
+                value={value.duration}
+                onChange={(duration) => onChange({ ...value, duration })}
               />
-            </>
-          )}
-          {direct && value.effects.some(({ trigger }) => trigger === null) && (
-            <fieldset>
-              <legend>Custos por efeito</legend>
-              <p className="lab-field-help">
-                Estes custos são pagos separadamente do custo da habilidade. Se
-                o pagamento falhar, o efeito correspondente é omitido.
-              </p>
-              {value.effects.map(
-                (effect, index) =>
-                  effect.trigger === null && (
-                    <AbilityEffectCosts
-                      key={index}
-                      effect={effect}
-                      index={index}
-                      path={`${path}.effects.${index}.cost`}
-                      errors={errors}
-                      onChange={(cost) =>
-                        onChange({
-                          ...value,
-                          effects: value.effects.map((entry, i) =>
-                            i === index ? { ...entry, cost } : entry,
-                          ),
-                        })
-                      }
-                    />
-                  ),
-              )}
-            </fieldset>
-          )}
-          {value.effects.map((effect, index) => {
-            const kinds = [...reactionKinds]
-            if (
-              combat &&
-              (enemy ? passive : selfReaction) &&
-              effect.cost.length === 0 &&
-              effect.activation.some(
-                ({ kind }) =>
-                  kind === 'modifierFlat' ||
-                  kind === 'modifierPercent' ||
-                  (enemy && kind === 'enemyModifierFlat'),
-              )
-            ) {
-              kinds.push('whileEnemyCount', 'whileUsedAbilitiesSameElement')
-            }
-            if (kinds.length === 0 && effect.trigger === null) return null
-            return (
-              <AbilityEffectTrigger
-                key={index}
-                effect={effect}
-                index={index}
-                kinds={kinds}
-                path={`${path}.effects.${index}.trigger`}
-                errors={errors}
-                onChange={(trigger) =>
-                  onChange({
-                    ...value,
-                    effects: value.effects.map((entry, i) =>
-                      i === index
-                        ? syncGuidedDefenseText(entry, {
-                            ...entry,
-                            trigger,
-                          })
-                        : entry,
-                    ),
-                  })
-                }
-              />
-            )
-          })}
-          <p>
-            Use a importação JSON para configurar o custo da habilidade, outros
-            dados de efeitos, duração e restrições de classe.
-          </p>
+            )}
+          </>
+        )}
+      </div>
+    )
+  if (step === 3)
+    return value ? (
+      <div className="ability-step">
+        <HelpedInput
+          label="Poder"
+          help="Valor somado ao Ataque quando a habilidade causa dano (README 17.1). Exemplo: 40."
+          type="number"
+          min={0}
+          value={value.power ?? ''}
+          onChange={(event) =>
+            onChange({
+              ...value,
+              power:
+                event.target.value === '' ? null : event.target.valueAsNumber,
+            })
+          }
+        />
+        {(
+          [
+            [
+              'cooldown',
+              'Recarga',
+              0,
+              'Quantos turnos de combate do usuário é preciso esperar para usar a habilidade de novo; 0 permite usar no turno seguinte (README 17.1). Exemplo: 1.',
+            ],
+            [
+              'usesPerTurn',
+              'Usos por turno',
+              1,
+              'Quantas vezes a habilidade pode ser usada por turno de combate; o padrão é 1 (README 17.2). Exemplo: 1.',
+            ],
+          ] as const
+        ).map(([key, label, min, help]) => (
+          <HelpedInput
+            key={key}
+            label={label}
+            help={help}
+            type="number"
+            min={min}
+            value={value[key]}
+            onChange={(event) => {
+              if (event.target.value !== '')
+                onChange({ ...value, [key]: event.target.valueAsNumber })
+            }}
+          />
+        ))}
+        <Choices
+          label="Elemento"
+          help="Elemento da habilidade, se tiver. Define a efetividade contra o elemento do inimigo."
+          explanations={abilityOptionHelp.element}
+          value={value.element ?? ''}
+          choices={[
+            ['', 'Sem elemento'],
+            ...elementSchema.options.map((element): Choice<typeof element> => [
+              element,
+              elementLabels[element],
+            ]),
+          ]}
+          onChange={(element) =>
+            onChange({ ...value, element: element || null })
+          }
+        />
+        <EffectPartControl
+          label="Custo da habilidade"
+          part="cost"
+          source="equipment"
+          value={value.cost}
+          onChange={(cost) => onChange({ ...value, cost: cost as Cost[] })}
+          path={`${path}.cost`}
+          errors={errors}
+        />
+      </div>
+    ) : (
+      <p>
+        Marque “Habilidade executável” na etapa Uso para configurar números e
+        custo.
+      </p>
+    )
+  return value ? (
+    <div className="ability-step">
+      <p className="lab-field-help">
+        Os efeitos disponíveis dependem da forma, do alvo e do momento de uso
+        escolhidos na etapa Uso.
+      </p>
+      {(activationKinds.length > 0 ||
+        reactiveHealing ||
+        reactiveHealingElement) && (
+        <AbilityActivationFields
+          effects={value.effects}
+          kinds={activationKinds}
+          reactiveHealing={reactiveHealing}
+          reactiveHealingElement={reactiveHealingElement}
+          advantageDamage={advantageDamage}
+          canAddAdvantageDamage={
+            advantageDamage &&
+            value.form === 'area' &&
+            value.target === 'allOpponents'
+          }
+          preparing={preparing}
+          path={`${path}.effects`}
+          errors={errors}
+          onChange={(effects) => onChange({ ...value, effects })}
+        />
+      )}
+      {equipment &&
+        !enemy &&
+        value.form === 'targeted' &&
+        value.target === 'self' &&
+        value.timing === 'combat' && (
+          <GuidedBuffFields
+            effects={value.effects}
+            path={`${path}.effects`}
+            abilityActiveCardId={abilityActiveCardId}
+            errors={errors}
+            onChange={(effects) => onChange({ ...value, effects })}
+          />
+        )}
+      {enemy && passive && combat && value.target === 'self' && (
+        <>
+          <GuidedDefenseFields
+            initialTrigger={{ kind: 'whileEnemyCount', count: 1, op: 'eq' }}
+            title="Defesa por contagem de inimigos vivos"
+            help="O bônus vale enquanto a contagem satisfizer a comparação. O próprio inimigo conta enquanto estiver vivo."
+            effects={value.effects}
+            path={`${path}.effects`}
+            errors={errors}
+            onChange={(effects) => onChange({ ...value, effects })}
+          />
+          <GuidedDefenseFields
+            initialTrigger={{ kind: 'whileUsedAbilitiesSameElement' }}
+            title="Defesa por histórico elemental"
+            help="O bônus começa após o primeiro uso elemental deste inimigo no combate. Um uso sem elemento ou de outro elemento desativa a condição."
+            effects={value.effects}
+            path={`${path}.effects`}
+            errors={errors}
+            onChange={(effects) => onChange({ ...value, effects })}
+          />
         </>
       )}
-    </>
+      {direct && value.effects.some(({ trigger }) => trigger === null) && (
+        <fieldset>
+          <legend>Custos por efeito</legend>
+          <p className="lab-field-help">
+            Estes custos são pagos separadamente do custo da habilidade. Se o
+            pagamento falhar, o efeito correspondente é omitido.
+          </p>
+          {value.effects.map(
+            (effect, index) =>
+              effect.trigger === null && (
+                <AbilityEffectCosts
+                  key={index}
+                  effect={effect}
+                  index={index}
+                  path={`${path}.effects.${index}.cost`}
+                  errors={errors}
+                  onChange={(cost) =>
+                    onChange({
+                      ...value,
+                      effects: value.effects.map((entry, i) =>
+                        i === index ? { ...entry, cost } : entry,
+                      ),
+                    })
+                  }
+                />
+              ),
+          )}
+        </fieldset>
+      )}
+      {value.effects.map((effect, index) => {
+        const kinds = [...reactionKinds]
+        if (
+          combat &&
+          (enemy ? passive : selfReaction) &&
+          effect.cost.length === 0 &&
+          effect.activation.some(
+            ({ kind }) =>
+              kind === 'modifierFlat' ||
+              kind === 'modifierPercent' ||
+              (enemy && kind === 'enemyModifierFlat'),
+          )
+        ) {
+          kinds.push('whileEnemyCount', 'whileUsedAbilitiesSameElement')
+        }
+        if (kinds.length === 0 && effect.trigger === null) return null
+        return (
+          <AbilityEffectTrigger
+            key={index}
+            effect={effect}
+            index={index}
+            kinds={kinds}
+            path={`${path}.effects.${index}.trigger`}
+            errors={errors}
+            onChange={(trigger) =>
+              onChange({
+                ...value,
+                effects: value.effects.map((entry, i) =>
+                  i === index
+                    ? syncGuidedDefenseText(entry, {
+                        ...entry,
+                        trigger,
+                      })
+                    : entry,
+                ),
+              })
+            }
+          />
+        )
+      })}
+      <p>
+        Use a importação JSON para configurar outros dados de efeitos, duração e
+        restrições de classe.
+      </p>
+    </div>
+  ) : (
+    <p>
+      Marque “Habilidade executável” na etapa Uso para configurar os efeitos.
+    </p>
   )
 }
