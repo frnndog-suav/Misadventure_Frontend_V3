@@ -344,4 +344,26 @@ describe('CardFrame — carta de atributo (REQ-221)', () => {
       /\.ma-attribute-icons\s*\{[^}]*flex-direction:\s*column[^}]*align-self:\s*flex-start/,
     )
   })
+  it('REQ-222: o frame compacto tem bordas, cantoneiras, título e arte; sem sub-linha, caixa de texto, medalhão nem ícones', () => {
+    const { container } = render(
+      <CardFrame
+        {...base}
+        compact
+        peak={30}
+        effectText="Efeito."
+        flavorText="Frase."
+        attributeIcons={[{ id: 'strength', label: 'Força' }]}
+      />,
+    )
+    expect(screen.getByRole('heading', { name: 'Cajado Rúnico' })).toBeVisible()
+    expect(container.querySelector('.ma-psx-ornate-border')).not.toBeNull()
+    expect(container.querySelectorAll('.ma-corner')).toHaveLength(4)
+    expect(container.querySelector('.ma-art-image')).not.toBeNull()
+    expect(screen.queryByText('Arma · cajado')).toBeNull()
+    expect(container.querySelector('.ma-lower-third')).toBeNull()
+    expect(container.querySelector('.ma-peak-medal')).toBeNull()
+    expect(container.querySelector('.ma-rarity-pips')).toBeNull()
+    expect(container.querySelector('.ma-attribute-icons')).toBeNull()
+    expect(container.querySelector('[tabindex]')).toBeNull()
+  })
 })

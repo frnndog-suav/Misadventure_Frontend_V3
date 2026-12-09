@@ -54,7 +54,7 @@ const slotOf = (name: RegExp) =>
   screen.getByRole('button', { name }).parentElement as HTMLElement
 
 describe('CardTable', () => {
-  it('REQ-166 e REQ-192: a miniatura sem arte tem título e mantém o nome acessível', () => {
+  it('REQ-166 e REQ-222: a carta usa o frame compacto e mantém o nome acessível', () => {
     renderTable()
     const list = screen.getByRole('list', { name: 'Cartas' })
     expect(list.querySelectorAll('[data-card-id]')).toHaveLength(3)
@@ -62,8 +62,11 @@ describe('CardTable', () => {
       name: 'Força · Atributo · Publicada',
     })
     expect(card).toHaveAttribute('tabindex', '0')
-    expect(within(card).getByText('Força')).toBeVisible()
-    expect(card.querySelector('img')).toBeNull()
+    expect(within(card).getByRole('heading', { name: 'Força' })).toBeVisible()
+    expect(card.querySelector('.ma-psx-ornate-border')).not.toBeNull()
+    expect(card.querySelector('.ma-header-sub')).toBeNull()
+    expect(card.querySelector('.ma-lower-third')).toBeNull()
+    expect(card.querySelector('.ma-attribute-icons')).toBeNull()
   })
 
   it('REQ-166: grade inicial na ordem recebida, e as posições ficam guardadas', () => {

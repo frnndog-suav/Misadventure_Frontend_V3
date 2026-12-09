@@ -21,6 +21,8 @@ import './CardFrame.css'
  */
 export type CardFrameProps = Omit<CardFaceData, 'imageUrl'> & {
   imageUrl: string | null
+  /** Frame compacto da mesa (REQ-222): bordas, cantoneiras, título e arte. */
+  compact?: boolean
 }
 
 /** Raridade só em losangos (REQ-220); o nome vai no tooltip e no nome acessível. */
@@ -247,15 +249,18 @@ export function CardFrame({
   flavorText,
   zoneArrows,
   imageUrl,
+  compact = false,
 }: CardFrameProps) {
   const reducedMotion = useReducedMotion()
   const reduced = reducedMotion ?? false
-  const hasText = Boolean(
-    modifiersLine ||
-    effectText ||
-    flavorText ||
-    (abilities !== undefined && abilities.length > 0),
-  )
+  const hasText =
+    !compact &&
+    Boolean(
+      modifiersLine ||
+      effectText ||
+      flavorText ||
+      (abilities !== undefined && abilities.length > 0),
+    )
 
   return (
     <article
@@ -340,7 +345,7 @@ export function CardFrame({
         )}
 
       <div className="ma-hud-overlay">
-        {peak > 0 && (
+        {!compact && peak > 0 && (
           <Hint label={`Pico mínimo: ${peak}`} className="ma-peak-medal">
             {peak}
           </Hint>
@@ -355,42 +360,46 @@ export function CardFrame({
               reduced={reduced}
             />
           </div>
-          <div className="ma-header-sub">
-            <Marquee
-              as="span"
-              text={subtitle}
-              viewportClass="ma-subtitle-viewport"
-              textClass="ma-subtitle-text"
-              reduced={reduced}
-            />
-            {rarity !== undefined && (
-              <Hint
-                label={`Raridade: ${rarityDisplay[rarity].name}`}
-                className="ma-rarity-pips"
-              >
-                {rarityDisplay[rarity].pips}
-              </Hint>
-            )}
-          </div>
+          {!compact && (
+            <div className="ma-header-sub">
+              <Marquee
+                as="span"
+                text={subtitle}
+                viewportClass="ma-subtitle-viewport"
+                textClass="ma-subtitle-text"
+                reduced={reduced}
+              />
+              {rarity !== undefined && (
+                <Hint
+                  label={`Raridade: ${rarityDisplay[rarity].name}`}
+                  className="ma-rarity-pips"
+                >
+                  {rarityDisplay[rarity].pips}
+                </Hint>
+              )}
+            </div>
+          )}
         </div>
 
-        {attributeIcons !== undefined && attributeIcons.length > 0 && (
-          <div className="ma-attribute-icons">
-            {attributeIcons.map((attribute) => (
-              <Hint
-                key={attribute.id}
-                label={attribute.label}
-                className="ma-attribute-icon"
-              >
-                <img
-                  src={attributeIconSrc[attribute.id]}
-                  alt=""
-                  draggable={false}
-                />
-              </Hint>
-            ))}
-          </div>
-        )}
+        {!compact &&
+          attributeIcons !== undefined &&
+          attributeIcons.length > 0 && (
+            <div className="ma-attribute-icons">
+              {attributeIcons.map((attribute) => (
+                <Hint
+                  key={attribute.id}
+                  label={attribute.label}
+                  className="ma-attribute-icon"
+                >
+                  <img
+                    src={attributeIconSrc[attribute.id]}
+                    alt=""
+                    draggable={false}
+                  />
+                </Hint>
+              ))}
+            </div>
+          )}
 
         {hasText && (
           <section className="ma-lower-third">

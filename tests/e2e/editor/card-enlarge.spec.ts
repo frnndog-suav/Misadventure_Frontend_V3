@@ -188,3 +188,22 @@ test('REQ-197: o visualizador mostra o nome da carta de atributo e o tipo abaixo
   expect(label!.startsWith(`${name}. `)).toBe(true)
   expect(label).toMatch(/\. Atributo (básico|sinérgico|aprimorado)$/)
 })
+
+test('REQ-222: o menu de contexto da mesa mostra as ações em coluna (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor?colecao=fixture')
+  const card = page
+    .getByRole('region', { name: 'Mesa de cartas' })
+    .getByRole('list', { name: 'Cartas' })
+    .getByRole('button')
+    .first()
+  await expect(card).toBeVisible()
+  await card.click({ button: 'right' })
+  const items = page.getByRole('menu').getByRole('menuitem')
+  await expect(items).toHaveCount(2)
+  const first = (await items.nth(0).boundingBox())!
+  const second = (await items.nth(1).boundingBox())!
+  expect(second.y).toBeGreaterThanOrEqual(first.y + first.height - 1)
+  expect(Math.abs(second.x - first.x)).toBeLessThan(2)
+})

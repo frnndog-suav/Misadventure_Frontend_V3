@@ -6,7 +6,7 @@ async function box(locator: Locator) {
   return rect
 }
 
-test('REQ-166 e REQ-192: mesa com cartas, arrasto, pan, zoom e arranjo guardado (MSW)', async ({
+test('REQ-166 e REQ-222: mesa com cartas, arrasto, pan, zoom e arranjo guardado (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
@@ -20,17 +20,11 @@ test('REQ-166 e REQ-192: mesa com cartas, arrasto, pan, zoom e arranjo guardado 
   const first = list.getByRole('button').first()
   const second = list.getByRole('button').nth(1)
   await expect(first).toBeVisible()
-  const title = first.locator('.card-table__title')
-  await expect(title).toBeVisible()
-  await expect(title).toHaveCSS('backdrop-filter', 'blur(4px)')
-  await expect(first).toHaveCSS('border-top-left-radius', '6px')
-  const withArt = list.getByRole('button', { name: /^Lâmina do Crepúsculo ·/ })
-  const image = withArt.locator('img')
-  await expect(image).toHaveCSS('object-fit', 'contain')
-  await expect(image).toHaveCSS('object-position', '50% 50%')
-  await expect(
-    list.getByRole('button', { name: /^Força ·/ }).locator('img'),
-  ).toHaveCount(0)
+  // REQ-222: frame compacto, com título e sem sub-linha nem caixa de texto.
+  await expect(first.getByRole('heading')).toBeVisible()
+  await expect(first.locator('.ma-psx-ornate-border')).toBeAttached()
+  await expect(first.locator('.ma-header-sub')).toHaveCount(0)
+  await expect(first.locator('.ma-lower-third')).toHaveCount(0)
 
   // Grade inicial: a segunda carta fica à direita da primeira, na mesma linha.
   const a = await box(first)
@@ -103,7 +97,6 @@ test('REQ-166 e REQ-192: mesa com cartas, arrasto, pan, zoom e arranjo guardado 
   await expect(table.getByRole('button', { name: '110%' })).toBeVisible()
   const again = await box(list.getByRole('button').first())
   const againVp = await box(vp)
-  await expect(image).toHaveCSS('object-position', '50% 50%')
   expect(again.x - againVp.x).toBeCloseTo(kept.x - keptVp.x, 0)
   expect(again.y - againVp.y).toBeCloseTo(kept.y - keptVp.y, 0)
 

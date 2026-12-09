@@ -11,6 +11,8 @@ import {
   type Ref,
 } from 'react'
 import type { EditorCard, EditorCardFilters } from '../../api/editor'
+import { CardFrame } from '../../ui/CardFrame'
+import { cardFace } from '../../ui/cards/cardFace'
 import { cardTypeLabels } from '../../ui/labels'
 import {
   cardSize,
@@ -409,17 +411,7 @@ export function CardTable({
                     })
                   }}
                 >
-                  {card.imageUrl && (
-                    <img
-                      className="card-table__art"
-                      src={card.imageUrl}
-                      alt=""
-                      draggable={false}
-                    />
-                  )}
-                  <span className="card-table__title" aria-hidden>
-                    {name}
-                  </span>
+                  <CardFrame {...cardFace(card)} compact />
                 </div>
               </li>
             )

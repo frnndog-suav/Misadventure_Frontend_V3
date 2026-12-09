@@ -341,3 +341,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 302 | T-213 | [Ícones da interface](302-t-213-icones-da-interface.md) | revisão de 2026-12-09 planejada (REQ-219 a REQ-227, D-108); ícones em `src/assets/abilities/` e `ui/help.webp`; "?" em imagem; Criatura em tooltip |
 | 303 | T-214 | [Frame da carta](303-t-214-frame-da-carta.md) | carrossel da direita para a esquerda (inclui modificadores), medalhão do pico, raridade só em losangos com tooltip, blocos de habilidade com ícones de forma e recarga; D-109 |
 | 304 | T-215 | [Carta de atributo e visualizador](304-t-215-carta-de-atributo.md) | atributo só com arte e ícones empilhados com tooltip; visualizador sem "Dados completos", id e situação abaixo do frame; commit sugerido em inglês; D-110 |
+| 305 | T-216 | [Mesa do Editor](305-t-216-mesa-do-editor.md) | frame compacto na mesa; menu de contexto em coluna; MSW da `fixture` filtra por tipo; D-111 |

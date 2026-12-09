@@ -1438,7 +1438,10 @@ function editorCardsScenario(collectionId: string, url: URL): Response {
     )
     return HttpResponse.json(
       type
-        ? [...fixtures, ...registered]
+        ? [
+            ...fixtures.filter((entry) => entry.card.type === type),
+            ...registered,
+          ]
         : [...fixtures, ...quests, ...registered],
     )
   }
