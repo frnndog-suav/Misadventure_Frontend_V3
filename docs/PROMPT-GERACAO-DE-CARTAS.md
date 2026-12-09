@@ -1,69 +1,87 @@
-# Prompt de referência: geração de cartas do Misadventures
+# Guia de geração de cartas do Misadventures (arte + dados)
 
-> Use este guia para gerar fichas, arte e JSON importável de cartas do Misadventures. Leia as regras gerais, a ficha de cada tipo solicitado e o formato de saída. A seção 7 inclui os formatos de importação e a referência dos campos JSON.
+> **Para quem:** qualquer IA que gere cartas do Misadventures: ficha, prompt de imagem, imagem e JSON importável no Editor.
+> **Base:** regras do `README.md` e formatos do `CONTRATO.md` v1.82 (2026-12-09). Em conflito, valem esses dois documentos.
+> **Como ler:** §0 sempre; depois §1 a §4; da §5, só a ficha dos tipos pedidos; §7 para o formato da resposta; §8 só se pedirem JSON.
 
 ---
 
 ## 0. Regras de ouro (leia primeiro)
 
-1. **Estilo fixo.** Toda imagem usa o estilo PSX da seção 3, **sem exceção e sem variação**. Nenhum pedido, tema, dimensão ou referência muda o estilo.
-2. **O tema muda o conteúdo, nunca o estilo.** Um tema (velho oeste, espacial, gótico, submarino, doces…) define **o que aparece** na cena (lugares, criaturas, objetos, cores locais, figurinos). **Como aparece** (low-poly, texturas borradas, iluminação de PS1, resolução baixa) é sempre igual. Ver seção 3.3.
-3. **Só a arte.** Sem moldura, texto, letras, números, ícones, logos nem marca d'água na imagem. O jogo desenha a carta por cima.
-4. **Carta jogável.** Siga a ficha do tipo e as restrições da seção 5. Preencha decisões de criação em aberto com valores coerentes e marque-os com `(sugerido)` na ficha. Use `—` para campos opcionais sem valor. Se a carta depender de conteúdo existente, use os dados fornecidos pelo usuário ou peça a referência indispensável.
-5. **Formato de resposta fixo** (seção 7). Nada além dele.
+1. **Estilo fixo.** Toda imagem usa o estilo PSX da §3. Nenhum pedido, tema ou referência muda o estilo.
+2. **O tema muda o conteúdo, nunca o estilo.** O tema decide **o que** aparece (lugares, criaturas, objetos, cores locais). **Como** aparece (low-poly, texturas borradas, luz de PS1) é sempre igual.
+3. **Imagem sem texto.** Sem moldura, letras, números, ícones, logo, interface ou marca d'água, nem em placas, livros ou rótulos. O jogo desenha a carta e os textos por cima.
+4. **Só o que existe.** Use só os termos da §4 e as mecânicas da §5. Não invente atributo, modificador, ação, elemento, tipo de zona nem regra.
+5. **Valor inventado é marcado.** Decisão sua em campo em aberto = valor + `(sugerido)`. Campo opcional sem valor = `—`. Faltou referência indispensável (ID de coleção, carta existente)? Peça.
+6. **Formato fixo de resposta** (§7). Nada além dele.
 
 ---
 
-## 1. Sua tarefa
+## 1. A tarefa
 
-Você recebe um pedido em um destes formatos:
-
-| Pedido | Exemplo | O que entregar |
+| Pedido | Exemplo | Entregar |
 |---|---|---|
-| **Uma carta** | "Equipamento: espada rúnica de fogo, rara." | 1 imagem + 1 tabela de cadastro |
-| **Lote de um ou mais tipos** | "3 eventos Pantanosos e 2 equipamentos." | 5 fichas completas no formato da seção 7 |
-| **Todas as zonas** | "Todas as zonas de uma dimensão de velho oeste." | Uma ficha por zona + checagem do mapa (seção 6) |
-| **Dimensão completa** | "Crie uma dimensão submarina jogável." | Carta de Dimensão, mapa e cartas necessárias para jogar e concluir a dimensão (seção 6) |
+| Uma carta | "Equipamento: espada rúnica de fogo, rara." | 1 ficha (§7) |
+| Lote | "3 eventos Pantanosos e 2 equipamentos." | Resumo + 5 fichas |
+| Zonas de uma dimensão | "Todas as zonas de uma dimensão de velho oeste." | Resumo + 1 ficha por zona + validação do mapa (§6) |
+| Dimensão completa | "Crie uma dimensão submarina jogável." | Ficha de tema + todas as cartas para jogar e concluir + validação (§6) |
+| JSON | "…e me dê o JSON para importar." | Fichas + JSON (§8); se pedir só JSON, só JSON |
 
-Separe quantidade, tipos de carta, tema, faixa de Pico e referências existentes. Respeite as quantidades por tipo e mantenha a ordem pedida. Trate “inimigo” como pedido de evento de combate, salvo se o usuário indicar que é um inimigo de missão ou chefe final. Para limites de imagem ou de resposta, siga a seção 7.
-
----
-
-## 2. O jogo em poucas linhas
-
-- **TCG/RPG cooperativo** de fantasia, jogado em vezes alternadas, de 1 a 6 jogadores. Não existe combate entre jogadores.
-- Os aventureiros chegam a uma **dimensão** (um mundo com um **tema**), formada por **cartas de zona** (lugares) montadas em mapa aleatório. A dimensão é concluída numa zona indicada pela **Carta de Dimensão**, com **itens de conclusão** e, às vezes, um **chefe final**.
-- Na sua vez (3 pontos de ação), o jogador se move entre zonas, inicia **eventos** (desafios e combates), cumpre **missões**, usa serviços (mercado, ferreiro, estábulo, cofre) e coleta **recursos** (equipamentos, itens, montarias).
-- Cada jogador tem um **deck de atributos** (Força, Destreza, Resistência, Inteligência, Sabedoria, Carisma, Espírito, Sanidade, Sorte). As cartas da mão pagam requisitos de eventos e custos de efeitos.
-- **Início de campanha:** Pico 10, Vigor 10, 22 de vida, 10 moedas de ouro e 7 cartas de atributo na mão. O jogador escolhe uma classe e começa a primeira dimensão sem equipamentos, recursos ou montaria.
-- **Modificadores** (combate): Ataque, Defesa, Precisão, Esquiva, Celeridade (ordem de ação), Perfuração (ignora Defesa), Reflexão (devolve dano).
-- **Tom:** aventura de fantasia nostálgica, às vezes estranha ou sombria.
-
-### Como as cartas entram no jogo
-
-- **Mapa e decks.** Zonas do mesmo tipo compartilham os decks de eventos e recompensas na dimensão. Um evento pode estar associado a vários tipos de zona. O deck de recompensas aceita atributos, equipamentos, itens, inclusive boosters, e montarias. O deck de missões pertence à zona que contém os IDs das missões.
-- **Desafios e combate.** O jogador usa cartas da mão e outros recursos para resolver eventos aleatórios. Um evento de combate é resolvido com vitória. Os inimigos ficam na própria carta de evento, de missão ou de dimensão. As habilidades ofensivas somam seu Poder ao Ataque e são ações adicionais ao ataque padrão.
-- **Tempo.** Fora do combate, uma **vez** é a oportunidade de um jogador agir e uma **rodada** passa quando todos jogam sua vez. Em combate, um **turno de combate** pertence a um participante e um **ciclo de combate** passa quando todos os participantes agem. Use essas unidades nas durações e use turnos do usuário ou vezes do usuário para recarga, conforme o contexto.
-- **Progressão.** O Pico afeta a escala de vida e modificadores e pode liberar o uso de equipamentos. Vigor é um recurso gasto em habilidades. Use a faixa de Pico pretendida para dimensionar recompensa, penalidade e custo, especialmente em conteúdo inicial.
+Antes de escrever, extraia do pedido: **quantidade por tipo, tipos, tema, faixa de Pico, raridade, coleção de destino e cartas existentes citadas**. Mantenha a ordem pedida. "Inimigo" sem contexto = **evento de combate** (salvo se o usuário disser inimigo de missão ou chefe final).
 
 ---
 
-## 3. Estilo visual obrigatório: PSX (PlayStation 1)
+## 2. Por onde começar (ordem recomendada)
 
-### 3.1 Especificação técnica da imagem
+Cartas dependem umas das outras: a Dimensão cita zonas, itens e eventos; zonas citam itens e missões; eventos citam recompensas. Crie das que não dependem de nada para as que dependem de tudo.
+
+| Passo | O que criar | Por que nesta ordem |
+|---|---|---|
+| 0 | **Ficha de tema** da dimensão (abaixo) | Fixa paleta, materiais e criaturas para todas as artes. Sem ela, as cartas do lote não parecem do mesmo mundo. |
+| 1 | **Itens** (consumíveis, materiais básicos, ferramentas) e **Equipamentos Comuns/Incomuns** | Não citam outras cartas. A arte é um objeto isolado: a mais fácil de acertar no PSX. **Melhor ponto de partida** para calibrar estilo e formato. |
+| 2 | **Eventos aleatórios** | Núcleo do jogo (desafios pagos com cartas da mão) e o maior volume (~30 por tipo de zona). Dependem só das recompensas do passo 1. Comece pelos de zona **Urbana**: é o único tipo garantido em toda dimensão. |
+| 3 | **Eventos de combate** | Usam os mesmos decks e recompensas. Comece por Comuns; Elite e Chefe de evento depois. |
+| 4 | **Missões de zona** | Citam títulos e tipos de zona que vão existir. |
+| 5 | **Zonas** | Listam estoque do mercado (itens), montarias do estábulo e missões. Crie a **Urbana de chegada** primeiro: ela vira a referência visual da dimensão. |
+| 6 | **Montarias** e cartas raras (Épica/Lendária) | Opcionais para jogar; dependem do balanço anterior. |
+| 7 | **Carta de Dimensão** | Por último: liga zonas, decks de eventos e recompensas, itens de conclusão e chefe final. |
+
+Não comece por: Dimensão ou Missão (dependem de tudo), atributo **Básico padrão** (já existe e não leva arte) nem classes (raras e fora do escopo de cartas).
+
+**Ficha de tema** (obrigatória em lote de dimensão; recomendada em qualquer lote com tema):
+
+| Campo | Exemplo (velho oeste) |
+|---|---|
+| Tema em uma frase | Fronteira árida assombrada por um sol que não se põe |
+| Paleta dominante (3–4 cores) | ocre, vermelho-ferrugem, azul-desbotado, preto |
+| Materiais e arquitetura | tábuas secas, adobe, ferro enferrujado, lona |
+| Figurinos e criaturas típicas | chapéus de aba larga, ponchos; coiotes, espíritos de poeira |
+| Luz e clima | sol baixo alaranjado, poeira no ar, névoa de calor |
+| Tipos de zona predominantes | Desértica, Campestre, Habitada, Subterrânea (+ Urbana obrigatória) |
+| Frase de tema para prompts (inglês) | `dusty frontier, adobe and weathered planks, rusty iron, ochre and rust-red palette, low orange sun` |
+
+Repita a **frase de tema** em todo prompt do lote.
+
+---
+
+## 3. Arte: estilo PSX (PlayStation 1)
+
+### 3.1 Especificação da imagem
 
 | Item | Valor |
 |---|---|
-| Conteúdo | **Só a arte.** Sem moldura, texto, letras, números, ícones, bordas, logo ou marca d'água. |
-| Formato final | **WebP**, qualidade ~85 (se não puder, **PNG**) |
-| Tamanho final | **512 × 768 px**, proporção **2:3, retrato (vertical)** |
-| Pipeline ideal | Renderizar em **256 × 384** e ampliar **2× por vizinho mais próximo** (nearest neighbor, sem suavização) |
-| Composição | Assunto central, legível em miniatura (~200 px de largura). **Terço inferior** com menos detalhe (a UI escreve ali). Nada importante encostado nas bordas. |
-| Fundo | Cena completa (não transparente), salvo pedido contrário. |
+| Conteúdo | Só a arte, sem nenhum texto ou elemento de interface (regra de ouro 3). |
+| Tamanho final | **512 × 768 px**, **2:3 retrato** (vertical). |
+| Formato | **WebP** qualidade ~85; sem WebP, **PNG**. Aceitos pelo jogo: PNG, JPEG ou WebP, **até 2 MB**. |
+| Pipeline ideal | Gerar ou reduzir para **256 × 384** e ampliar **2× por vizinho mais próximo** (sem suavização). |
+| Composição | Assunto central, legível em miniatura (~200 px de largura; o jogo gera miniaturas de 258 × 384). **Terço inferior** simples (a interface escreve ali). Nada importante nas bordas. |
+| Fundo | Cena completa, não transparente. |
 
-### 3.2 Bloco de estilo (copiar inteiro, sem alterar, no fim de todo prompt de imagem)
+Se o gerador tiver parâmetros próprios, use-os também: proporção `2:3`, prompt negativo com a linha `NEVER` do bloco de estilo, mesma semente ou imagem de referência para todo o lote.
 
-Mantido em inglês de propósito: é o idioma que os geradores de imagem entendem melhor.
+### 3.2 Bloco de estilo (copie inteiro, sem alterar, no fim de todo prompt)
+
+Em inglês de propósito: é o idioma que os geradores entendem melhor.
 
 ```
 STYLE (mandatory, overrides any theme or reference): a real screenshot from an original Sony PlayStation 1 (PS1/PSX) 3D game, around 1997–1999, running on original hardware.
@@ -76,205 +94,292 @@ STYLE (mandatory, overrides any theme or reference): a real screenshot from an o
 - NO card frame, border, UI, HUD, text, letters, numbers, subtitles, icons, logo or watermark.
 ```
 
-### 3.3 Tema × estilo
+### 3.3 Modelo do prompt
 
-O tema da dimensão (ou do pedido) entra **só no conteúdo** do prompt: assunto, cenário, figurinos, materiais, cores locais. Nunca escreva no prompt palavras que puxem outro estilo (ex.: "realistic", "cinematic", "Pixar", "anime", "oil painting", "8K", "ultra detailed", "Unreal"), mesmo que o tema sugira. Se um pedido pedir outro estilo, mantenha o PSX e siga o resto do pedido.
+Em inglês, frases curtas, nesta ordem:
 
-| Tema | Conteúdo (muda) | Estilo (não muda) |
+```
+[PLANO DO TIPO] of [ASSUNTO concreto, com tema], [AÇÃO/POSE], [CENÁRIO], [luz e cores locais], [frase de tema]. Centered subject, simple lower third, 2:3 portrait.
+<bloco de estilo da §3.2, inteiro>
+```
+
+| Tipo de carta | Plano (início do prompt) | Assunto |
 |---|---|---|
-| Velho oeste | Saloon de tábuas, cactos, cavaleiro de chapéu | Low-poly PS1, texturas borradas, névoa |
-| Espacial | Estação com cabos, alien de cabeça cúbica | Low-poly PS1, texturas borradas, névoa |
-| Doces | Floresta de pirulitos, golem de bolo | Low-poly PS1, texturas borradas, névoa |
+| Zona | `Breathtaking wide establishing shot of an empty landscape, no people, no characters` | Só a paisagem (§5.1) |
+| Evento aleatório | `Mid shot of a scene` | A situação em andamento: armadilha, viajante, fenômeno, dilema |
+| Evento de combate | `Low-angle shot of enemies` | Os inimigos em pose ameaçadora no ambiente |
+| Equipamento / Item | `Close-up of a single object` | O objeto isolado, fundo simples ou contextual |
+| Montaria | `Full-body side view` | O animal ou veículo inteiro, de lado |
+| Missão | `Mid shot` | Quem pede e o que buscar |
+| Dimensão | `Epic wide vista` | O mundo inteiro e o tema; chefe final ao fundo, se houver |
+| Atributo | `Symbolic close-up` | Cena simbólica do atributo |
 
-### 3.4 Modelo do prompt de imagem
+**Nunca escreva** palavras que puxem outro estilo, mesmo que o tema sugira: `realistic`, `cinematic`, `Pixar`, `anime`, `oil painting`, `8K`, `4K`, `HD`, `ultra detailed`, `Unreal`, `octane`, `trending on artstation`. Pedido de outro estilo: mantenha o PSX e siga o resto. Objeto que normalmente teria escrita (placa, livro, rótulo, mapa): descreva-o com `blank`, `unreadable symbols` ou `abstract marks`.
 
-Escreva o prompt em inglês, nesta ordem, em frases curtas:
+### 3.4 Checklist de aceitação da imagem
 
-```
-[TIPO DE PLANO] of [ASSUNTO PRINCIPAL, com tema e detalhes concretos], [AÇÃO/POSE], [CENÁRIO], [cores e luz locais]. Centered subject, simple lower third, 2:3 portrait.
-<bloco de estilo da seção 3.2, inteiro>
-```
+Refaça a imagem se qualquer item falhar:
 
-Planos por tipo de carta: Zona = `Breathtaking wide establishing shot of an empty landscape, no people, no characters` (e incluir no prompt o primeiro plano, o marco, a luz, o céu e o clima da ficha de Zona, 5.3); Evento = `Mid shot of a scene`; Combate = `Low-angle shot of enemies`; Equipamento/Item = `Close-up of a single object`; Montaria = `Full-body side view`; Missão = `Mid shot`; Dimensão = `Epic wide vista`; Atributo = `Symbolic close-up`.
+- [ ] Parece captura de jogo de PS1: polígonos visíveis, textura borrada, serrilhado, sem brilho moderno.
+- [ ] Nenhuma letra, número, símbolo legível, moldura ou interface.
+- [ ] 2:3 retrato; assunto central reconhecível em miniatura; terço inferior simples.
+- [ ] Assunto certo para o tipo (zona sem personagens; objeto isolado em item/equipamento).
+- [ ] Paleta e materiais da ficha de tema.
 
 ---
 
 ## 4. Vocabulário fixo (use exatamente estes termos)
 
-| Lista | Valores |
+| Lista | Valores (pt-BR na ficha · chave JSON) |
 |---|---|
-| **Raridades** | Comum, Incomum, Rara, Épica, Lendária (uma por carta) |
-| **Atributos** | Físicos: Força, Destreza, Resistência. Mentais/sociais: Inteligência, Sabedoria, Carisma. Metafísicos: Espírito, Sanidade, Sorte |
-| **Modificadores** | Ataque, Defesa, Precisão, Esquiva, Celeridade, Perfuração, Reflexão |
-| **Tipos de zona** | Montanhosa, Florestal, Costeira, Lacustre, Pantanosa, Campestre, Desértica, Vulcânica, Fluvial, Subterrânea, Urbana, Rural, Habitada, Fortificada, Religiosa, Industrial |
-| **Elementos** | Básicos: Terra, Água, Fogo, Ar, Gélido, Elétrico. Avançados: Orgânico, Tóxico, Arcano, Obscuro, Celestial, Dracônico, Cósmico, Sônico, Psíquico, Sanguíneo, Espiritual |
-| **Tipos de inimigo** | Fera, Humanoide, Morto-vivo, Espírito, Demônio, Celestial, Elemental, Constructo, Dracônico, Aberração, Planta |
-| **Categorias de inimigo** | Comum, Elite, Chefe (o chefe final fica na Carta de Dimensão) |
-| **Comportamentos** | Agressivo, Defensivo, Suporte, Caçador |
-| **Classes** | Guerreiro, Mago, Ladino, Clérigo, Patrulheiro, Druida, Monge, Bardo, Alquimista, Artífice, Bruxo, Feiticeiro |
-| **Categorias de equipamento** | Cabeça, Tronco, Inferior, Calçado, Capa, Arma, Escudo, Acessório |
-| **Categorias de item** | Consumível, Material, Relíquia, Ferramenta, Tesouro, Documento, Booster, Objeto especial |
-| **Formas de habilidade** | Direcionada, Projétil, Área, Contínua, Canalizada, Passiva |
-| **Ações de zona locais** | Vasculhar, Usar cofre, Ir ao Mercado (com ou sem Estábulo), Ir ao Ferreiro, Treinar com mentor, Salvar ponto de respawn, Pegar missão |
+| **Raridades** | Comum `common`, Incomum `uncommon`, Rara `rare`, Épica `epic`, Lendária `legendary` (uma por carta) |
+| **Atributos** | Força `strength`, Destreza `dexterity`, Resistência `endurance`, Inteligência `intelligence`, Sabedoria `wisdom`, Carisma `charisma`, Espírito `spirit`, Sanidade `sanity`, Sorte `luck` |
+| **Modificadores** | Ataque `attack`, Defesa `defense`, Precisão `accuracy`, Esquiva `evasion`, Celeridade `celerity`, Perfuração `piercing`, Reflexão `reflection` |
+| **Tipos de zona** | Montanhosa `mountainous`, Florestal `forest`, Costeira `coastal`, Lacustre `lacustrine`, Pantanosa `swamp`, Campestre `grassland`, Desértica `desert`, Vulcânica `volcanic`, Fluvial `fluvial`, Subterrânea `underground`, Urbana `urban`, Rural `rural`, Habitada `inhabited`, Fortificada `fortified`, Religiosa `religious`, Industrial `industrial` |
+| **Elementos** | Básicos: Terra `earth`, Água `water`, Fogo `fire`, Ar `air`, Gélido `frost`, Elétrico `electric`. Avançados: Orgânico `organic`, Tóxico `toxic`, Arcano `arcane`, Obscuro `dark`, Celestial `celestial`, Dracônico `draconic`, Cósmico `cosmic`, Sônico `sonic`, Psíquico `psychic`, Sanguíneo `blood`, Espiritual `spiritual` |
+| **Tipos de inimigo** (e de montaria) | Fera `beast`, Humanoide `humanoid`, Morto-vivo `undead`, Espírito `spirit`, Demônio `demon`, Celestial `celestial`, Elemental `elemental`, Constructo `construct`, Dracônico `draconic`, Aberração `aberration`, Planta `plant` |
+| **Categorias de inimigo** | Comum `common`, Elite `elite`, Chefe `boss` |
+| **Comportamentos** | Agressivo `aggressive`, Defensivo `defensive`, Suporte `support`, Caçador `hunter` |
+| **Classes** | Guerreiro `warrior`, Mago `mage`, Ladino `rogue`, Clérigo `cleric`, Patrulheiro `ranger`, Druida `druid`, Monge `monk`, Bardo `bard`, Alquimista `alchemist`, Artífice `artificer`, Bruxo `warlock`, Feiticeiro `sorcerer` |
+| **Categorias de equipamento** | Cabeça `head`, Tronco `torso`, Inferior `legs`, Calçado `feet`, Capa `cape`, Arma `weapon`, Escudo `shield`, Acessório `accessory` |
+| **Categorias de item** | Consumível `consumable`, Material `material`, Relíquia `relic`, Ferramenta `tool`, Tesouro `treasure`, Documento `document`, Booster `booster`, Objeto especial `special` |
+| **Formas de habilidade** | Direcionada `targeted`, Projétil `projectile`, Área `area`, Contínua `continuous`, Canalizada `channeled`, Passiva `passive` |
+| **Ações locais** (impressas na zona) | Vasculhar `scavenge`, Usar cofre `useVault`, Ir ao Mercado `visitMarket` (com ou sem Estábulo), Ir ao Ferreiro `visitBlacksmith`, Treinar com mentor `trainWithMentor`, Salvar ponto de respawn `saveRespawnPoint`, Pegar missão `takeQuest`. Mais **Iniciar evento** `startEvent`, universal mas listada no JSON. |
 
-Locais por tipo de zona (o campo **Local** é uma palavra só): Montanhosa (montanha, colina, vale, pico), Florestal (floresta, bosque, mata, selva), Costeira (praia, falésia, enseada, porto, doca), Lacustre (lago, lagoa, margem), Pantanosa (pântano, brejo, manguezal, charco), Campestre (campo, pradaria, planície), Desértica (deserto, duna, oásis), Vulcânica (vulcão, cratera, campo de lava), Fluvial (rio, riacho, cachoeira, corredeira), Subterrânea (caverna, gruta, túnel, mina, abismo), Urbana (cidade, metrópole), Rural (fazenda, plantação), Habitada (vila, aldeia, povoado, acampamento), Fortificada (castelo, fortaleza, cidadela, muralha), Religiosa (templo, santuário, monastério), Industrial (fábrica, oficina, complexo).
+**Local** (uma palavra, coerente com o tipo): Montanhosa (montanha, colina, vale, pico, cordilheira) · Florestal (floresta, bosque, mata, selva) · Costeira (praia, falésia, enseada, litoral, porto, doca, ancoradouro) · Lacustre (lago, lagoa, margem) · Pantanosa (pântano, brejo, manguezal, charco) · Campestre (campo, pradaria, pastagem, planície) · Desértica (deserto, duna, oásis) · Vulcânica (vulcão, cratera, campo de lava) · Fluvial (rio, riacho, cachoeira, corredeira) · Subterrânea (caverna, gruta, túnel, mina, abismo) · Urbana (cidade, metrópole) · Rural (fazenda, plantação) · Habitada (vila, aldeia, povoado, assentamento, acampamento) · Fortificada (castelo, fortaleza, cidadela, muralha) · Religiosa (templo, santuário, monastério) · Industrial (fábrica, oficina, complexo).
 
 ---
 
-## 5. Tipos de carta: o que ilustrar, campos e regras
+## 5. Regras de conteúdo
 
-### 5.1 Como escrever efeitos (vale para todas as cartas)
+### 5.0 O jogo em poucas linhas (contexto para balancear)
 
-Todo efeito segue: **gatilho (opcional) → custo (opcional) → ativação → duração**.
+- TCG/RPG **cooperativo** de fantasia, 1 a 6 jogadores, em vezes alternadas. Sem combate entre jogadores.
+- Uma **dimensão** (mundo com tema) é um mapa aleatório de **cartas de zona**. Ela é concluída numa zona indicada pela **Carta de Dimensão**, com **itens de conclusão** e, opcionalmente, um **chefe final**.
+- Na vez (3 pontos de ação), o jogador se move, inicia **eventos** (aleatórios ou de combate), faz **missões**, usa serviços (mercado, ferreiro, estábulo, cofre) e coleta **recursos** (equipamentos, itens, montarias).
+- Cada jogador tem um **deck de atributos**. As cartas da mão pagam requisitos de eventos e custos de efeitos.
+- **Início de campanha:** Pico 10, Vigor 10, 22 de vida, 10 de ouro (bolsa de 300), 7 cartas na mão, inventário de 10 slots, sem equipamentos, recursos nem montaria.
+- **Pico** é o "nível": escala vida e modificadores e libera equipamentos. **Vigor** (nunca acima do Pico) paga habilidades e efeitos.
+- **Tempo:** fora de combate, **vez** (de um jogador) e **rodada** (todos jogaram). Em combate, **turno de combate** (de um participante) e **ciclo de combate** (todos agiram).
+- **Tom:** fantasia nostálgica, às vezes estranha ou sombria.
+
+**Como as cartas entram no jogo:** zonas do mesmo tipo compartilham o **deck de eventos** e o **deck de recompensas** (definidos na Carta de Dimensão por tipo de zona). O deck de recompensas aceita atributos, equipamentos, itens (inclusive boosters) e montarias. Cada zona com missões tem o **próprio deck de missões**. Inimigos ficam **impressos** na carta de evento de combate, de missão ou de dimensão; não existem cartas de inimigo.
+
+### 5.1 Como escrever efeitos (todas as cartas)
+
+Todo efeito: **gatilho (opcional) → custo (opcional) → ativação → duração**.
 Ex.: *"Ao entrar numa zona Montanhosa, descarte 1 carta de Força: ganhe +5 de Defesa até sair desta zona."*
 
 | Parte | Exemplos válidos |
 |---|---|
 | **Gatilho** | Ao entrar nesta zona; ao derrotar um inimigo; na fase de antecipação; se tiver 1 carta de Sanidade na mão; ao usar uma habilidade de Fogo; ao enfrentar um Morto-vivo |
 | **Custo** | Atributos (ex.: 2 Força + 1 qualquer); descartar cartas; doar vida; pagar ouro; gastar Vigor; reduzir o Pico (raro); oferecer recurso do inventário (vai para o limbo); abdicar de equipamento em uso (vai para o limbo); manipular cartas do deck |
-| **Ativação** | Ganhar/perder ouro, vida, Vigor, Pico; ±modificador; comprar/descartar cartas; anular efeitos ou habilidades; mudar uma regra (ex.: Recuperar cura 25%); mexer em elementos; ataque extra; teleportar para o respawn |
+| **Ativação** | Ganhar/perder ouro, vida, Vigor, Pico; ±modificador; comprar/descartar cartas; anular efeitos ou habilidades; mudar uma regra (ex.: Recuperar cura 25%); mexer em elementos; ataque extra; teleportar para o respawn; bloquear tipos de pagamento |
 | **Duração** | Imediata; infinita; até o fim da vez; durante N rodadas; enquanto estiver nesta zona; até o fim deste evento; durante N turnos de combate; até o fim da partida |
 
-Na ativação, diga **quem** recebe o efeito, **quanto** ganha ou perde e, para cartas, **de onde saem e para onde vão**. Use `Imediata` para uma ação pontual. Um efeito de jogador com gatilho e custo permite decidir se paga quando o gatilho ocorre. Com gatilho e sem custo, dispara automaticamente. Sem gatilho, o custo indica ativação pelo jogador. Sem gatilho nem custo, é passivo e exige uma fonte que permaneça ativa. Efeitos de zona, dimensão, evento e inimigo são obrigatórios. Se impõem um custo para uma ação, pagar é condição para realizá-la. Consumíveis são usados por escolha do jogador.
+Diga **quem** recebe, **quanto** e, para cartas, **de onde saem e para onde vão**.
 
-**Restrições (uma carta que quebre isto não entra no jogo):**
+| Gatilho | Custo | Funcionamento |
+|---|---|---|
+| Não | Não | **Passivo**: vale enquanto a fonte estiver ativa (equipamento em uso, relíquia no inventário). Consumível nunca é passivo. |
+| Não | Sim | **Ativado pelo jogador** (Preparar, antecipação ou encontro de evento, ou o próprio turno de combate). |
+| Sim | Não | **Automático e obrigatório.** |
+| Sim | Sim | **Opcional**: o jogo pergunta se o jogador quer pagar. |
 
-- Efeitos só citam: **categoria**, **etiqueta** (campo Tipos), **tipo de zona**, **local** ou **nome exato** de uma carta (zona = pelo **título**). Nada de grupos vagos ("zonas naturais", "armas mágicas"): liste por extenso.
-- Só **inimigos** quebram equipamentos. Cartas de jogador nunca quebram equipamentos.
-- Efeitos movem só **o próprio jogador**; nunca puxam/empurram outro jogador nem recrutam de outras zonas.
-- Preserve os **valores iniciais** (ouro, mão, Pico e Vigor iniciais), a capacidade do inventário e a da pasta de TCG. Os espaços extras da montaria são separados.
-- Não existe multi-elemento. Jogadores, zonas, recursos e equipamentos **não têm elemento** (equipamento pode dar **bônus** de elemento, ex.: "+10% de efetividade em habilidades de Fogo").
-- Itens de conclusão nunca são consumidos, vendidos nem perdidos.
-- Nada essencial para progredir depende de um tipo de zona além do **Urbano** (só bônus e gatilhos podem depender).
-- Efeito com duração é marcado **buff** (bom para quem recebe) ou **debuff** (ruim); efeitos de zona e dimensão, **positivo** ou **negativo**. Efeito misto vira duas partes.
-- Não existem modos competitivos, PvP, raças de jogador nem exploração (todas as zonas ficam viradas para cima).
+Efeitos de **zona, dimensão, evento e inimigo** são sempre obrigatórios; se pedem custo para uma ação, pagar é condição para fazê-la. Usar consumível é sempre ativação do jogador e a carta vai para o limbo.
 
-### 5.2 Habilidade (dentro de equipamentos e inimigos)
+**Restrições (carta que quebre qualquer uma não entra no jogo):**
 
-Campos: **Nome · Forma · Elemento (0 ou 1) · Custo (Vigor + extras) · Poder (+N somado ao Ataque quando causa dano) · Efeitos · Recarga (turnos de combate em combate, vezes fora de combate) · Momento de uso (em combate / fora / ambos) · Restrição de classe (opcional)**.
+1. Efeitos só citam **categoria**, **etiqueta** (campo Tipos), **tipo de zona**, **local**, **criatura** ou **nome exato** de carta (zona = **título**). Sem grupos vagos ("zonas naturais", "armas mágicas"): liste por extenso.
+2. Só **inimigos** quebram equipamentos. Cartas de jogador nunca quebram, nem por encantamento.
+3. Efeitos movem só **o próprio jogador**; nunca puxam ou empurram outro jogador nem recrutam de outras zonas.
+4. Nenhum efeito muda **valores iniciais** (ouro, mão, Pico, Vigor iniciais) nem a capacidade da **pasta de TCG**.
+5. Não existe multi-elemento. Jogadores, zonas, recursos e equipamentos **não têm elemento**; equipamento pode dar **bônus** de elemento (ex.: "+10% de efetividade em habilidades de Fogo").
+6. Cartas de atributo em jogo nunca vão para o limbo: escreva "pilha de descarte de atributos".
+7. Itens de conclusão nunca são consumidos, vendidos, oferecidos nem perdidos.
+8. Nada **essencial para progredir** depende de tipo de zona além de **Urbana** (bônus e gatilhos podem depender).
+9. Efeito com duração é **buff** ou **debuff**; efeito de zona e dimensão é **positivo** ou **negativo**. Efeito misto vira duas partes.
+10. Toda carta que manda **buscar** uma carta no deck de recompensas também manda **embaralhá-lo**.
+11. Bloqueio de pontos de ação que só expira ao sair da zona exige que a zona tenha uma saída sem custo de PA; senão o jogador fica preso.
+12. Não existem: PvP, modos competitivos, raças de jogador, raides, exploração (todas as zonas ficam viradas para cima), zonas viradas para baixo.
+
+### 5.2 Habilidade (dentro de equipamentos, montarias e inimigos)
+
+Campos: **Nome · Forma · Elemento (0 ou 1) · Custo (Vigor + extras) · Poder (+N somado ao Ataque quando causa dano) · Efeitos · Recarga · Momento de uso (em combate / fora / ambos) · Alvo · Restrição de classe (opcional)**.
 Ex.: *Corte Flamejante — Direcionada, Fogo, 20 Vigor, Poder +40, recarga 1, em combate.*
-Regras: Direcionada escolhe um alvo e rola acerto normalmente. Projétil escolhe um alvo com +10% de Precisão e escudo funcional reduz seu dano pela metade. Área atinge todos os oponentes sem rolar acerto e causa metade do dano por alvo. Em geral, compense Área com uma desvantagem ou canalização. Contínua paga uma vez e dura N turnos de combate, com uma ativa por equipamento. Canalizada especifica quantas cargas leva para disparar. Passiva vale enquanto a fonte estiver ativa e dispensa custo de ativação. Classes têm efeitos. Habilidades ficam em equipamentos ou inimigos.
 
-### 5.3 Fichas por tipo de carta
+| Forma | Regra |
+|---|---|
+| Direcionada | 1 alvo; rola acerto normal. |
+| Projétil | 1 alvo; +10% de Precisão; escudo do alvo reduz o dano à metade. |
+| Área | Todos os oponentes, sem rolar acerto, metade do dano por alvo. Compense com desvantagem ou canalização. |
+| Contínua | Paga uma vez e dura **N turnos de combate do usuário ou N ciclos de combate** (só essas duas durações). Uma ativa por equipamento. |
+| Canalizada | Indique quantas cargas precisa e a forma do disparo (Direcionada, Projétil ou Área). |
+| Passiva | Sem custo nem ativação; vale com a fonte ativa. |
 
-#### Zona
+- Recarga: em **turnos de combate do usuário** no combate; em **vezes** fora dele. Uso padrão: 1 vez por turno de combate, 1 vez por vez fora.
+- Efeitos de habilidade **não** usam a duração "enquanto a fonte estiver ativa".
+- Classes não têm habilidades (só efeitos). A habilidade usa o Requisito de Pico do equipamento.
+- Arma de munição (arco, pistola): a habilidade consome "X de munição"; o ataque básico, não.
 
-- **Ilustrar:** **só a paisagem** do lugar, em plano aberto, com o tema da dimensão. **Sem jogadores, aventureiros, personagens ou inimigos** em destaque. No máximo silhuetas minúsculas e distantes de moradores ou animais, quando o lugar pedir (ex.: fumaça de chaminés numa vila), nunca como assunto.
-- **Capricho visual:** a zona é a carta mais bonita do jogo; trate cada uma como um cartão-postal da dimensão, **dentro do estilo PSX** (o capricho está na composição e na atmosfera, nunca em mais polígonos ou resolução):
-  - **Composição em camadas:** primeiro plano com um elemento que enquadra (rocha, galho, cerca, pilar), plano médio com o marco do local, fundo com horizonte e névoa.
-  - **Marco memorável:** um elemento único que identifique a zona à primeira vista (árvore gigante torta, farol solitário, ponte de pedra arqueada, torre em ruínas).
-  - **Luz e hora do dia** escolhidas a dedo: pôr do sol alaranjado, aurora fria, lua cheia, céu tempestuoso, raios de luz entre nuvens, brilho de lava.
-  - **Céu expressivo:** gradiente de cores, nuvens baixas, estrelas, auroras, sol ou lua visíveis.
-  - **Clima e partículas:** neblina, chuva, neve, vaga-lumes, cinzas, folhas ao vento, quando combinar com o lugar.
-  - **Paleta harmoniosa** de 3 a 4 cores dominantes, coerente com o tema e com as outras zonas da dimensão.
-  - **Sensação de escala e profundidade:** caminho ou rio que leva o olhar ao fundo, horizonte amplo.
-- **Campos:** Título (nome próprio, **único na dimensão**) · Tipo de zona · Local · Setas de conexão (1 a 4; com 2, indique se são opostas ou vizinhas) · Ações locais · Efeitos (com marca positivo/negativo) · Ofertas dos serviços (se houver) · Tem missões? (sim/não)
-- **Regras:**
-  - Toda zona tem **Iniciar evento** (universal, não precisa listar). Ações locais só as da seção 4.
-  - **Urbana:** sempre **4 setas** e sempre **Usar cofre**, **Salvar ponto de respawn** e **Treinar com mentor**; costuma ter Mercado e/ou Ferreiro.
-  - **Habitada:** tem Treinar com mentor. Todo Mercado de zona Rural ou Habitada inclui **Estábulo**, exclusivo desses dois tipos.
-  - **Vasculhar** precisa de ferramenta coerente (picareta: Subterrânea/Montanhosa; vara de pesca: Fluvial/Lacustre/Costeira; foice: Florestal/Rural).
-  - Ofertas: Mercado lista consumíveis, materiais básicos e ferramentas do estoque e indica se tem vitrine de singles. Estábulo lista montarias à venda. Ferreiro lista encantamentos (tipo e custo em materiais/relíquias).
-  - Maioria com **2 setas**; poucas com 1 ("beco") ou 3 ("encruzilhada").
+### 5.3 Escalas de referência (sugestões; o autor balanceia)
 
-Para eventos aleatórios e de combate, gere apenas a ilustração. A imagem deve vir sem texto de qualquer tipo, inclusive em placas, objetos ou no fundo. Exclua título, descrição, legenda, letras, números, moldura e interface. Entregue a descrição e os demais campos da carta separadamente. O jogo adiciona esses textos à carta via código.
+| O quê | Valores |
+|---|---|
+| Equipamento, modificador principal | Comum +3 a +8 · Incomum +6 a +12 · Rara +10 a +18 · Épica +16 a +28 · Lendária +25 ou mais |
+| Requisito de Pico | Sobe com a raridade (ex.: Rara ~30). Conteúdo inicial: sem requisito ou ≤ 20. |
+| Inimigo Comum (Pico 10–30) | Vida 15–40 · Ataque 5–15 · Defesa 2–8 · Elite ×2 · Chefe ×4 a ×6. Dimensões avançadas multiplicam tudo. |
+| Pico por fonte (padrão do jogo) | Evento aleatório resolvido +1 · inimigo Comum +1, Elite +3, Chefe +15 · missão de zona +3 · conclusão da dimensão +25 · revés em evento −1 |
+| Preço base de estoque (ouro) | Munição (lote de 10) 3 · poção de vida pequena 6 · poção de Vigor pequena 8 · antídoto 5 · material básico 4 · ferramenta 20 |
+| Tesouro (valor de venda) | Comum 10 · Incomum 25 · Rara 60 · Épica 150 · Lendária 400 |
+| Montaria (preço base) | Comum 80 · Incomum 150 · Rara 280 · Épica 550 · Lendária 1.100 |
+| Ajuste de preço da carta | ×0,8 a ×1,5 (padrão ×1) |
+| Recompensa de evento inicial | 1–2 compras do deck de recompensas, 3–15 de ouro ou um buff curto |
 
-#### Evento aleatório
-
-- **Ilustrar:** a situação em andamento (armadilha, viajante, fenômeno, dilema), com o aventureiro ou a figura central em destaque.
-- **Campos:** Título · Tipo(s) de zona do deck · Flavor text (1 a 2 frases) · Requisitos de resolução · Coisa boa · Coisa ruim · Sem fuga (sim/não)
-- **Regras:** requisitos podem combinar atributos (específicos ou "N quaisquer"), descartar cartas, doar vida, pagar ouro, gastar Vigor, oferecer recurso, abdicar de equipamento, manipular cartas e verificações (Pico/Vigor mínimo, modificador mínimo). Coisa boa e coisa ruim são efeitos obrigatórios. Às vezes resolver só evita a coisa ruim. Recompensa típica: "compre N recompensas da zona", ouro, buff. Toda carta que manda **buscar** uma carta no deck de recompensas também manda **embaralhá-lo**.
-- **Resolução:** cumprir todos os requisitos aplica a coisa boa. Recusar ou desistir aplica a coisa ruim. Separe custos pagos de verificações de valor mínimo. Registre `Evita a coisa ruim` quando o êxito não der outra recompensa.
-
-#### Evento de combate
-
-- **Ilustrar:** os inimigos em pose ameaçadora no ambiente.
-- **Campos da carta:** Título · Tipo(s) de zona do deck · Flavor text · Coisa boa (recompensas) · Coisa ruim (penalidade de quem for nocauteado) · Sem fuga
-- **Campos por inimigo:** Nome · Quantidade · Criatura (texto livre, misturas valem: "Rato-leão-pombo") · Tipo(s) · Categoria · Elemento (0 ou 1) · Vida · Ataque · Defesa · Precisão · Esquiva · Celeridade · Perfuração · Reflexão · Vigor (opcional) · Habilidades · Comportamento
-- **Regras:** inimigos ficam na carta, com valores finais, sem equipamento, classe ou fuga. Pode haver vários **Chefes** de evento na dimensão. Cada carta de Chefe de evento sai de jogo após sua primeira derrota por qualquer jogador. Chefes de missão são enfrentados por missão individual. Elite é raro e paga melhor.
-- **Escala de referência** (sugestão; o autor balanceia): início (Pico 10–30) Comum com Vida 15–40, Ataque 5–15, Defesa 2–8; Elite ×2; Chefe ×4 a ×6. Dimensões avançadas multiplicam tudo.
-
-#### Atributo
-
-- **Ilustrar:** cena simbólica do atributo (Força = guerreiro erguendo uma rocha; Sorte = moeda caindo de pé entre dados). Sinérgico mistura os temas.
-- **Campos:** Nome · Tipo (Básico / Sinérgico / Aprimorado) · Classificação da arte (Padrão / Exclusiva) · Raridade · Atributo(s) · Ajuste de preço · Efeito (só Aprimorado, com o próprio gatilho)
-- **Regras:** Básico vale 1 do atributo. Sinérgico vale 2 a 4 atributos **diferentes**, 1 de cada. Todos são fornecidos no mesmo pagamento. Para requisitos que contam cartas, um Sinérgico conta como uma carta. Aprimorado vale 1 e tem efeito.
-
-#### Equipamento
-
-- **Ilustrar:** o objeto isolado em destaque, fundo simples ou contextual.
-- **Campos:** Nome · Categoria · Tipos (etiquetas livres, ex.: Espada, Pesada, Duas mãos, Armadura) · Raridade · Modificadores (o 1º é o principal) · Requisito de Pico · Restrição de classe · Bloqueia escudo (só armas) · Habilidades · Efeitos · Refino (refinável?, máx. até +10, materiais por tentativa) · Encantamentos (quantos, tipo, refino mínimo) · Ajuste de preço (×0,8 a ×1,5)
-- **Regras:** sem elemento próprio. Desvantagem de arma pesada vem impressa como efeito (ex.: "−10% de Celeridade") com a etiqueta Pesada. Amuletos/talismãs podem ser Arma (foco mágico), Acessório (passivo) ou Relíquia (item).
-- **Escala de referência:** Comum +3 a +8 no principal; Incomum +6 a +12; Rara +10 a +18; Épica +16 a +28; Lendária +25 ou mais. Requisito de Pico sobe com a raridade (ex.: Rara ~30).
-
-#### Item
-
-- **Ilustrar:** o objeto isolado (poção borbulhando com rótulo sem letras, mapa rasgado, moeda mordida).
-- **Campos:** Nome · Categoria · Tipos (etiquetas, ex.: Poção, Erva, Bomba, Minério) · Raridade · Efeito ("Usar: …" para consumíveis) · Ferramenta de coleta (se for coletável com Vasculhar)
-- **Regras:** usar um consumível é sempre ativação do jogador; a carta vai para o limbo. Booster: pacote de 8 cartas novas da coleção, nunca traz montaria, tesouro ou outro booster. Itens de conclusão são "Objeto especial" e não ocupam slot.
-
-#### Montaria
-
-- **Ilustrar:** o animal ou veículo em pé, corpo inteiro, de lado.
-- **Campos:** Nome · Tipo(s) (como os de inimigo) · Criatura · Raridade · Slots extras (padrão: inventário +4, pasta +10) · Efeitos secundários (ex.: +Celeridade, bônus em fuga)
-- **Regras:** todo jogador tem no máximo 1. Benefícios padrão: Movimentar até 2 zonas, +4 slots de inventário separado e pasta extra de 10 cartas. Pode ser comprada no Estábulo ou concedida por evento ou missão. Fica fora dos boosters. Preço base: Comum 80, Incomum 150, Rara 280, Épica 550, Lendária 1.100 ouro.
-
-#### Missão (de zona)
-
-- **Ilustrar:** quem pede e o que buscar (ancião da vila pedindo um amuleto perdido numa caverna).
-- **Campos:** Título · Zona de origem (título) · Objetivo · Etapas (cada uma num tipo de zona ou numa zona pelo título) · Recompensa (ouro, recursos ou cartas do deck de recompensas) · Inimigo/chefe (bloco de inimigo, se houver)
-- **Regras:** missão é individual e não se repete por jogador. Só cita tipos de zona e títulos que existem na dimensão. NPCs são só flavor text: "falar com X na zona Y" = ação Continuar missão na zona Y.
-
-#### Dimensão (Carta de Dimensão)
-
-- **Ilustrar:** vista épica do mundo inteiro e do tema, com o chefe final ao fundo (se houver).
-- **Campos:** Nome · Tema · Efeitos da dimensão (0 ou mais, marcados positivo/negativo) · Condição de conclusão (zona pelo título) · Itens de conclusão (lista, ex.: 3 Fragmentos de X) · Prêmio máximo · Chefe final (bloco de inimigo, opcional; Sem fuga?) · Zona de chegada (zona **Urbana** pelo título, opcional)
-- **Regras:** use apenas a posse dos itens de conclusão como requisito para liberar **Concluir dimensão** na zona indicada. Um único jogador precisa ter todos os itens, que são verificáveis sem consumo e podem ser negociados. Sem chefe final, a ação conclui a dimensão imediatamente. Com chefe final, é preciso vencer o combate. Cada jogador recebe o prêmio máximo. Registre a fonte e a quantidade de cada item de conclusão obtido em missões ou eventos da dimensão.
+O jogador começa com 10 de ouro: conteúdo inicial deve dar e cobrar pouco ouro.
 
 ---
 
-## 6. Gerar em lote (dimensão nova, todas as zonas, conjunto de cartas)
+## 6. Fichas por tipo de carta
 
-1. **Monte a lista antes de escrever as fichas.** Use a quantidade solicitada por tipo. Para pedidos abertos sem quantidade, proponha uma composição, indique a contagem como sugerida e entregue as fichas. Em todo lote, confira quantidade, campos, vocabulário, custos, durações e referências cruzadas.
-2. **Use a dimensão como contexto quando o pedido envolver uma.** Para um mapa novo, combine tipos de zona com o tema e inclua pelo menos uma Urbana. Com 16 zonas, uma distribuição possível é 3 Urbanas de 4 setas, 9 zonas de 2 setas, 2 de 3 setas e 2 de 1 seta (38 setas). O laboratório também prevê testar mapas de 12 e 20 zonas.
-3. **Feche as dependências da dimensão completa.** Defina chegada, conclusão, itens e fontes antes de escrever as cartas. Inclua eventos e recompensas para os tipos usados no mapa e missões nas zonas anunciadas. Confira que um jogador tem como obter a quantidade exigida de cada item e chegar à conclusão. Use as quantidades solicitadas de outras cartas. Se o pedido for apenas um mapa ou um conjunto parcial, valide o que está no escopo e marque as checagens externas como `Pendente — dados da dimensão` quando faltarem dados.
-4. **Mostre a validação pertinente ao pedido** no resumo de lotes com mapa ou dimensão. Informe o valor encontrado em cada checagem (por exemplo, `38 ≥ 30`):
+Cada ficha diz o que **ilustrar**, os **campos** (na ordem da tabela da §7) e as **regras**.
+
+### 6.1 Zona
+
+- **Ilustrar:** **só a paisagem**, plano aberto, com o tema. **Sem personagens nem inimigos**; no máximo silhuetas minúsculas e distantes (fumaça de chaminés, animais ao longe).
+- **Capricho:** a zona é a carta mais bonita do jogo, um cartão-postal da dimensão, **dentro do PSX** (o capricho está na composição, nunca em mais polígonos). Inclua no prompt:
+  - camadas: primeiro plano que enquadra (rocha, galho, cerca), plano médio com o **marco** do local, fundo com horizonte e névoa;
+  - **marco memorável** e único (árvore gigante torta, farol solitário, ponte de pedra arqueada);
+  - **luz e hora** escolhidas (pôr do sol, aurora fria, lua cheia, tempestade, brilho de lava) e **céu expressivo**;
+  - **clima** (neblina, chuva, neve, vaga-lumes, cinzas) quando combinar;
+  - paleta de 3–4 cores da ficha de tema; caminho ou rio levando o olhar ao fundo.
+- **Campos:** Título (nome próprio, **único na dimensão**) · Tipo de zona · Local · Setas de conexão (1 a 4; com 2, **opostas** ou **vizinhas**) · Ações locais · Efeitos (positivo/negativo) · Mercado (estoque, vitrine de singles sim/não, montarias do Estábulo) · Ferreiro (encantamentos: nome, tipo, custo em materiais/relíquias) · Missões (títulos, em ordem)
+- **Regras:**
+  - Toda zona tem **Iniciar evento**. Ações locais só as da §4.
+  - **Urbana:** sempre **4 setas**, **Usar cofre**, **Salvar ponto de respawn** e **Treinar com mentor**. Só Urbana salva respawn. Costuma ter Mercado e/ou Ferreiro.
+  - **Habitada:** tem **Treinar com mentor**.
+  - **Estábulo:** existe em todo Mercado de zona **Rural** ou **Habitada**, e só nelas.
+  - **Vasculhar** exige uma ferramenta que vasculhe aquele tipo de zona (picareta: Subterrânea/Montanhosa; vara de pesca: Fluvial/Lacustre/Costeira; foice: Florestal/Rural) e cartas coletáveis por ela no deck de recompensas do tipo.
+  - Estoque do Mercado: só **consumíveis, materiais básicos e ferramentas** com preço de estoque. Munição e poções em todo mercado.
+  - Setas: maioria com **2**; poucas com 1 ("beco") ou 3 ("encruzilhada").
+
+### 6.2 Evento aleatório
+
+- **Ilustrar:** a situação em andamento, com a figura central em destaque.
+- **Campos:** Título · Tipo(s) de zona do deck · Flavor text (1–2 frases) · Requisitos de resolução · Coisa boa · Coisa ruim · Sem fuga (sim/não) · Valor de fuga (padrão: maior que 10 no D20)
+- **Requisitos possíveis:** atributos (específicos e/ou "N quaisquer"), descartar cartas, doar vida, pagar ouro, gastar Vigor, oferecer recurso, abdicar de equipamento, manipular cartas e **verificações** (Pico, Vigor ou modificador mínimo; não consomem nada). Pelo menos 1 requisito.
+- **Regras:** cumprir tudo aplica a **coisa boa**; recusar, desistir ou falhar na fuga aplica a **coisa ruim**. As duas são obrigatórias. Se o êxito só evita a coisa ruim, escreva `Evita a coisa ruim`. Recompensa típica: "compre N recompensas da zona", ouro ou buff. Requisitos devem ser pagáveis com uma mão de 7 cartas.
+
+### 6.3 Evento de combate
+
+- **Ilustrar:** os inimigos em pose ameaçadora no ambiente.
+- **Campos da carta:** Título · Tipo(s) de zona do deck · Flavor text · Coisa boa (recompensa da vitória) · Coisa ruim (penalidade de quem for nocauteado) · Sem fuga · Valor de fuga
+- **Campos por inimigo:** Nome · Quantidade · Criatura (texto livre; misturas valem: "Rato-leão-pombo") · Tipo(s) · Categoria · Elemento (0 ou 1) · Vida · Ataque · Defesa · Precisão · Esquiva · Celeridade · Perfuração · Reflexão · Vigor (opcional) · Habilidades · Comportamento
+- **Regras:** valores **finais** (o Pico não se aplica); sem equipamento, classe ou fuga. Elite é raro e paga melhor. **Chefe de evento** sai do jogo após a primeira derrota por qualquer jogador; pode haver vários na dimensão. Desfechos de combate não usam as durações "até o fim deste evento" nem "até o fim da fase".
+
+### 6.4 Atributo
+
+- **Ilustrar:** cena simbólica (Força = guerreiro erguendo uma rocha; Sorte = moeda caindo de pé entre dados). Sinérgico mistura os temas.
+- **Campos:** Nome · Tipo (Básico / Sinérgico / Aprimorado) · Arte (Padrão / Exclusiva) · Raridade · Atributo(s) · Ajuste de preço · Efeito (só Aprimorado, com gatilho próprio)
+- **Regras:** Básico vale 1 e é sempre **Comum**. Sinérgico vale 2 a 4 atributos **diferentes**, 1 de cada, entregues no mesmo pagamento; conta como 1 carta. Aprimorado vale 1 e tem ao menos um efeito. Arte **Padrão** só para Básico sem imagem; os demais são **Exclusiva** e precisam de imagem para publicar.
+
+### 6.5 Equipamento
+
+- **Ilustrar:** o objeto isolado em destaque.
+- **Campos:** Nome · Categoria · Tipos (etiquetas livres: Espada, Pesada, Duas mãos, Armadura…) · Raridade · Modificadores (o 1º é o principal, usado no refino) · Requisito de Pico · Restrição de classe · Bloqueia escudo (só armas) · Habilidades · Efeitos · Refino (refinável?, máx. até +10, materiais por tentativa) · Encantamentos (quantos, tipo elemento/efeito, refino mínimo) · Ajuste de preço · Ferramenta de coleta (se for coletável por Vasculhar)
+- **Regras:** sem elemento próprio. Desvantagem de arma pesada vem impressa como efeito (ex.: "−10% de Celeridade") com a etiqueta Pesada. Amuleto/talismã: Arma (foco mágico), Acessório (passivo) ou Relíquia (item). Equipamento refinável sempre lista os materiais.
+
+### 6.6 Item
+
+- **Ilustrar:** o objeto isolado (poção borbulhando com rótulo em branco, mapa rasgado, moeda mordida).
+- **Campos:** Nome · Categoria · Tipos (etiquetas: Poção, Erva, Bomba, Minério…) · Raridade · Efeito ("Usar: …" para consumíveis) · Preço de estoque e cópias por compra (só consumível, material ou ferramenta vendidos no mercado) · Ferramenta: tipo e tipos de zona onde vasculha (só Ferramenta) · Ferramenta de coleta (se coletável) · Receita (só Documento: equipamento, materiais, ouro, consumida?) · Coleção do booster (só Booster) · Item de conclusão (sim/não)
+- **Regras:** consumível usado vai para o limbo. **Booster:** 8 cartas novas da coleção; nunca traz montaria, tesouro, booster nem item de conclusão. **Tesouro** só como recompensa, nunca em loja. **Item de conclusão** é Objeto especial, não ocupa slot, fica fora de boosters e singles.
+
+### 6.7 Montaria
+
+- **Ilustrar:** o animal ou veículo em pé, corpo inteiro, de lado.
+- **Campos:** Nome · Tipo(s) (os de inimigo) · Criatura · Raridade · Efeitos secundários (ex.: +Celeridade, bônus em fuga) · Habilidades
+- **Regras:** máximo 1 por jogador. Benefícios fixos do jogo (não vão na carta): Movimentar até 2 zonas, +4 slots de inventário e pasta extra de 10 cartas. Vem do Estábulo ou de evento/missão; nunca de booster. Tipo de montaria não tem mecânica própria.
+
+### 6.8 Missão de zona
+
+- **Ilustrar:** quem pede e o que buscar (ancião pedindo um amuleto perdido numa caverna).
+- **Campos:** Título · Zona de origem (título) · Resumo · Etapas (cada uma com local = tipo de zona ou título, e tipo: interação, objetivos [N eventos aleatórios resolvidos + N combates vencidos], evento aleatório específico ou combate com inimigos) · Recompensas
+- **Regras:** individual: só quem pegou a missão a avança e finaliza. Concluída, a carta sai do jogo na partida. Só cita tipos de zona e títulos que existem na dimensão. NPCs são só flavor: "falar com X na zona Y" = Continuar missão na zona Y.
+
+### 6.9 Dimensão (Carta de Dimensão)
+
+- **Ilustrar:** vista épica do mundo e do tema, com o chefe final ao fundo (se houver).
+- **Campos:** Nome · Tema · Ordem de lançamento · Efeitos da dimensão (positivo/negativo) · Zona de chegada (Urbana, pelo título; opcional) · Zona de conclusão (título) · Itens de conclusão (carta e quantidade) · Prêmio máximo (cartas e ouro) · Chefe final (bloco de inimigo, Sem fuga?; opcional) · Deck de eventos por tipo de zona (cartas e cópias) · Deck de recompensas por tipo de zona (cartas e cópias) · Coleções estendidas / reimpressas (opcional)
+- **Regras:** a posse de **todos** os itens de conclusão por **um único jogador** libera **Concluir dimensão** na zona indicada. Sem chefe final, conclui na hora; com chefe, é preciso vencer. Todos recebem o prêmio máximo. Cada item de conclusão precisa de fonte (missão ou evento) e quantidade suficiente. Todo tipo de zona usado no mapa precisa de deck de eventos (~30 cartas, contando cópias) e de recompensas.
+
+---
+
+## 7. Formato da resposta
+
+Para **cada carta**, este bloco, nesta ordem:
+
+1. **Imagem** (§3). Sem imagem nesta resposta: escreva `Imagem pendente` no mesmo lugar.
+2. **Tabela Markdown** `Campo | Valor`, em pt-BR. Primeira linha: `Tipo de carta`. Depois os campos da ficha (§6) na ordem listada. Vazio = `—`. Valor seu = valor + `(sugerido)`. Inimigos: uma tabela por inimigo logo abaixo, com a quantidade.
+3. `Prompt usado:` + o prompt de imagem num bloco de código `text`, em inglês, terminando com o **bloco de estilo integral** (§3.2), repetido em cada carta.
+
+**Lotes:** abra com um resumo (quantidade por tipo, tema e, se houver, a ficha de tema). Separe fichas com linha horizontal. Conte só cartas principais. Limite de resposta: divida entre fichas e diga no resumo a faixa entregue e quantas faltam. Limite de imagens: entregue todas as fichas e prompts, na ordem.
+
+**Mapa ou dimensão:** inclua esta validação, com o valor encontrado (ex.: `38 ≥ 30`):
 
 | Checagem | Regra |
 |---|---|
 | Pelo menos 1 zona Urbana | obrigatório |
-| Títulos únicos | obrigatório |
+| Títulos de zona únicos | obrigatório |
 | Soma das setas ≥ 2 × (zonas − 1) | obrigatório (16 zonas → ≥ 30) |
-| Zona de chegada indicada existe e é Urbana. Se omitida, há uma Urbana sem efeito negativo | obrigatório |
+| Toda Urbana com 4 setas, cofre, respawn e mentor | obrigatório |
+| Zona de chegada existe e é Urbana; se omitida, há Urbana sem efeito negativo | obrigatório |
 | Zona de conclusão existe (pelo título) | obrigatório |
-| Cada item de conclusão tem origem (missão/evento) e quantidade suficiente | obrigatório |
+| Cada item de conclusão tem fonte e quantidade suficiente | obrigatório |
+| Todo tipo de zona do mapa tem deck de eventos e de recompensas | obrigatório (dimensão completa) |
+| Vasculhar só onde existe ferramenta e coletável para o tipo | obrigatório |
 | Mercado, Ferreiro e Estábulo existem em algum lugar | recomendado |
 
-5. **Consistência visual do lote:** use o mesmo bloco de estilo (3.2) em todas as cartas e repita no prompt de cada uma os mesmos elementos de tema (paleta local, materiais, arquitetura), para que pareçam do mesmo jogo e do mesmo mundo.
+Mapa de 16 zonas sugerido: 3 Urbanas (4 setas), 9 com 2 setas, 2 com 3, 2 com 1 (38 setas). O jogo também testa 12 e 20 zonas. Pedido parcial (só o mapa, só eventos): valide o que está no escopo e marque o resto `Pendente — dados da dimensão`.
 
 ---
 
-## 7. Formato obrigatório da resposta
+## 8. JSON para importar no Editor
 
-Use a mesma ficha para uma carta avulsa e para cada carta de um lote. Repita este bloco inteiro, na ordem:
+Entregue JSON **só quando pedirem**. Fichas e JSON com o mesmo conteúdo; JSON em bloco ou arquivo separado. Peça só o que faltar: ID da coleção de destino, IDs de cartas existentes, ID real da arte.
 
-1. A **imagem** (seção 3). Se a imagem não estiver disponível nesta resposta, escreva `Imagem pendente` neste mesmo lugar.
-2. Uma **tabela Markdown de duas colunas** (`Campo | Valor`), em **pt-BR**. A primeira linha de dados é `Tipo de carta`, seguida dos campos da ficha (5.3) na ordem listada. Campo vazio = `—`. Valor definido por você = valor + `(sugerido)`. Para inimigos, coloque uma tabela por ficha de inimigo logo abaixo da principal e indique a quantidade nela.
-3. A linha `Prompt usado:` seguida do prompt de imagem em um bloco de código de texto. Escreva a descrição em inglês e termine com o bloco de estilo **integral** da seção 3.2, repetido em cada carta. Se a imagem estiver pendente, o prompt deve sair igualmente pronto para uso.
+**Regras gerais:**
 
-Em **lotes**, abra com um resumo curto com a quantidade por tipo e, quando houver, a dimensão ou o tema comum. Inclua a tabela de validação para mapas e dimensões. Separe fichas consecutivas com uma linha horizontal. Conte apenas as cartas principais, não as tabelas de inimigos. Se houver limite de resposta, divida somente entre fichas e informe no resumo a faixa entregue e quantas faltam. Para limite de imagens, priorize entregar todas as fichas e seus prompts e mantenha a ordem.
+- JSON válido, sem comentários nem marcadores de template. Textos para o jogador em **pt-BR**; chaves e valores técnicos em inglês (tabela da §4).
+- IDs e slugs em **kebab-case** (sem hífen nas pontas nem repetido). ID de carta = `<collectionId>.<slug>`.
+- Prefira a forma **executável** de requisitos, desfechos e habilidades; a forma só textual é legado. Desfecho sem ação = `steps: []`.
+- Cada requisito executável tem `id` único na carta e `text` em pt-BR. `minimum` verifica sem consumir. `escapeThreshold: null` = fuga padrão; explícito, inteiro de 0 a 20.
+- Efeitos dentro de desfechos e recompensas de missão: só `text`, `activation`, `duration`, `mark` (sem gatilho nem custo).
+- Desfechos de **combate** (carta, missão ou chefe final) recusam `untilEventEnd` e `untilEventPhaseEnd`; eventos aleatórios aceitam.
+- Habilidades: `duration` só na **Contínua**, e só `forOwnCombatTurns` ou `forCombatCycles`; nas outras formas, `duration: null`. `channel` só na Canalizada (senão `null`). Efeitos de habilidade não usam `whileSourceActive`.
+- Atributo: `attributeArt: "standard"` só para Básica sem arte; demais `"exclusive"` (precisam de `artAssetId` para publicar). Básicas e Sinérgicas: `effects: []`; Aprimoradas: ao menos 1 efeito.
+- Zona: `arrowLayout` `"straight"` (2 setas opostas) ou `"corner"` (2 vizinhas); `null` com 1, 3 ou 4. Inclua `startEvent` em `zoneActions`. `market` e `blacksmith` existem só se a ação correspondente estiver em `zoneActions`; senão `null`. `market.stock` = IDs de itens com `stockPrice`; `market.mounts` = IDs de montarias. Encantamentos com IDs únicos na zona; encantamento `effect` exige ao menos um efeito ou habilidade.
+- Ferramenta: `toolKind` (kebab-case) só em itens `tool`, com `scavengeZoneTypes` não vazia; coletável: `scavengeTool` = `toolKind` da ferramenta. `stockQuantity` > 1 só com `stockPrice`.
+- Missão: ligada à zona por `questDeck` (ordem inicial). Não repita o ID da missão no mapa. Etapa `randomEvent` exige evento executável da mesma coleção.
+- Dimensão: `eventDecks` e `rewardDecks` por tipo de zona, com IDs completos. Itens de conclusão: `completionItem: true` no item e `{ cardId, count }` em `completion.requirement`. `completion.finalBoss` usa o bloco de inimigos, sem desfechos.
+- `status: "draft"` por padrão; `"published"` só se pedirem e se as dependências estiverem publicadas.
+- Imagem já cadastrada: `artAssetId`. Sem imagem: `artAssetId: null` e `imageUrl: null`.
 
-Entregue JSON importável somente quando o usuário o pedir expressamente. Siga a seção 7.1. Se o pedido incluir fichas e JSON, mantenha o mesmo conteúdo nos dois formatos e entregue o JSON em um bloco ou arquivo separado. Se pedir somente JSON, entregue somente o JSON.
+### 8.1 Três formas de importar
 
-### 7.1 JSON para importar no Editor
+| Forma | Quando | Envelope |
+|---|---|---|
+| **Coleção** | Coleção nova inteira | `CollectionExport` v2 (v1 continua válida, sem `assets`) |
+| **Lote de cartas** | Acrescentar cartas à coleção aberta | `{ formatVersion: 1, mode: "cards", collectionId, cards: CardInput[] }`, 1 a 500 cartas |
+| **Lote de coleções** | Várias coleções | `{ formatVersion: 1, mode: "collections", collections: CollectionExport[] }`, 1 a 20 coleções, até 500 cartas no total |
 
-Use as regras das seções 2, 4, 5 e 6, a referência de tipos da seção 7.2 e o envelope abaixo correspondente ao destino. Campos em português nas fichas viram as chaves e os valores técnicos da seção 7.2. Peça apenas os dados do pedido que estiverem faltando, como o ID da coleção de destino, as referências existentes ou o ID real da arte. Use IDs e slugs em kebab-case, sem hífens nas pontas nem repetidos.
+- **Coleção:** cada carta `{ status, card }`, com `card.id = <collectionId>.<slug>` e `card.collectionId = collection.id`. Use `classes: []` e `assets: []` quando não houver. O Editor recusa ID de coleção ocupado. Um erro recusa a coleção inteira.
+- **Lote de cartas (`CardInput`):** cada carta usa os campos do seu tipo **mais `slug`**, **sem** `id`, `collectionId` e `imageUrl`. A API cria rascunhos `<collectionId>.<slug>`. Ordene dependências antes de quem as usa (itens → eventos → missões → zonas → dimensão). Slugs ocupados são recusados.
+- **Converter `CardInput` em entrada de coleção:** retire `slug`; preencha `id`, `collectionId`, `artAssetId`, `imageUrl`; envolva em `{ "status": "draft", "card": … }`.
+- **Imagens no arquivo (`assets`, v2):** `{ id, contentType, base64 }`. `id` = SHA-256 em hex minúsculo dos bytes + `.png`/`.jpg`/`.webp`; `base64` sem prefixo `data:`. Só com o arquivo real em mãos; nunca invente hash. Até 2 MB por imagem e 50 MiB por lote.
+- A prévia do Editor simula sem gravar; ao confirmar, revalida e mostra o resultado por posição. Corrija os caminhos apontados.
 
-#### Importar uma coleção
-
-Entregue um objeto `CollectionExport` por arquivo. Para novos arquivos, use a versão 2. A versão 1 continua válida, sem `assets`. O ID de cada carta deve ser `<collectionId>.<slug>` e seu `collectionId` deve ser igual a `collection.id`. Use `draft` para rascunhos e `published` só quando solicitado e quando a carta cumprir as regras de publicação. Publicações ficam disponíveis no catálogo e no jogo. Use `classes: []` e `assets: []` quando uma coleção v2 não incluir classes ou imagens.
-
-O Editor recusa um ID de coleção ocupado por padrão. A substituição é uma opção explícita do fluxo individual e segue as proteções de conteúdo em uso. Um erro invalida a coleção inteira.
+### 8.2 Exemplo: coleção
 
 ```json
 {
@@ -309,11 +414,11 @@ O Editor recusa um ID de coleção ocupado por padrão. A substituição é uma 
 }
 ```
 
-#### Acrescentar cartas à coleção aberta
+Lote de coleções: o mesmo objeto acima dentro de `{ "formatVersion": 1, "mode": "collections", "collections": [ … ] }`.
 
-Em **Importar lote**, use `formatVersion: 1`, `mode: "cards"`, o `collectionId` da coleção selecionada e 1 a 500 objetos `CardInput` em `cards`. Cada carta usa os campos de seu tipo, mais `slug`. Omita `id`, `collectionId` e `imageUrl` de cada carta. A API cria rascunhos com ID `<collectionId>.<slug>`. A arte, se usada, já deve estar cadastrada.
+### 8.3 Exemplo: lote de cartas (os nove tipos)
 
-Este lote exemplifica os nove tipos em rascunho. A coleção `vale-exemplo` precisa existir e os slugs precisam estar livres. São exemplos de autoria parcial. A Dimensão não configura uma campanha completa.
+Exemplo de autoria parcial: a coleção `vale-exemplo` precisa existir e os slugs precisam estar livres. A Dimensão não forma uma campanha completa.
 
 ```json
 {
@@ -334,18 +439,18 @@ Este lote exemplifica os nove tipos em rascunho. A coleção `vale-exemplo` prec
       "priceMultiplier": 1
     },
     {
-      "slug": "lanterna",
+      "slug": "foice",
       "type": "item",
-      "name": "Lanterna",
+      "name": "Foice",
       "flavorText": null,
       "rarity": "common",
       "itemCategory": "tool",
       "tags": [],
       "effects": [],
-      "toolKind": "lanterna",
-      "scavengeZoneTypes": ["rural"],
+      "toolKind": "foice",
+      "scavengeZoneTypes": ["forest", "rural"],
       "scavengeTool": null,
-      "stockPrice": 10,
+      "stockPrice": 20,
       "stockQuantity": 1,
       "priceMultiplier": 1,
       "boosterCollectionId": null,
@@ -383,26 +488,7 @@ Este lote exemplifica os nove tipos em rascunho. A coleção `vale-exemplo` prec
       "abilities": []
     },
     {
-      "slug": "vila",
-      "type": "zone",
-      "title": "Vila das Lanternas",
-      "zoneType": "urban",
-      "location": "Vila",
-      "connectionArrows": 4,
-      "arrowLayout": null,
-      "zoneActions": [
-        "startEvent",
-        "useVault",
-        "saveRespawnPoint",
-        "trainWithMentor"
-      ],
-      "questDeck": [],
-      "effects": [],
-      "market": null,
-      "blacksmith": null
-    },
-    {
-      "slug": "percurso",
+      "slug": "ponte-bamba",
       "type": "randomEvent",
       "title": "A Ponte Bamba",
       "flavorText": "As cordas rangem.",
@@ -483,13 +569,13 @@ Este lote exemplifica os nove tipos em rascunho. A coleção `vale-exemplo` prec
     {
       "slug": "recado",
       "type": "zoneQuest",
-      "title": "Recado na Vila",
+      "title": "Recado na Cidade",
       "summary": "Leve um recado à zeladora.",
       "stages": [
         {
           "type": "interaction",
           "text": "Entregue o recado.",
-          "location": { "type": "zoneTitle", "title": "Vila das Lanternas" }
+          "location": { "type": "zoneTitle", "title": "Cidade das Lanternas" }
         }
       ],
       "rewards": [
@@ -505,12 +591,26 @@ Este lote exemplifica os nove tipos em rascunho. A coleção `vale-exemplo` prec
       ]
     },
     {
+      "slug": "cidade",
+      "type": "zone",
+      "title": "Cidade das Lanternas",
+      "zoneType": "urban",
+      "location": "Cidade",
+      "connectionArrows": 4,
+      "arrowLayout": null,
+      "zoneActions": ["startEvent", "useVault", "saveRespawnPoint", "trainWithMentor"],
+      "questDeck": [],
+      "effects": [],
+      "market": null,
+      "blacksmith": null
+    },
+    {
       "slug": "vale",
       "type": "dimension",
       "name": "Vale das Lanternas",
       "flavorText": null,
       "releaseOrder": 1,
-      "arrivalZoneTitle": "Vila das Lanternas",
+      "arrivalZoneTitle": "Cidade das Lanternas",
       "extendedCollectionIds": [],
       "reprintCollectionIds": [],
       "completion": null,
@@ -522,71 +622,9 @@ Este lote exemplifica os nove tipos em rascunho. A coleção `vale-exemplo` prec
 }
 ```
 
-#### Importar várias coleções
+### 8.4 Referência de tipos (contrato v1.82)
 
-Em **Importar lote**, use `formatVersion: 1`, `mode: "collections"` e 1 a 20 objetos `CollectionExport` v1 ou v2 em `collections`. Para incluir os nove tipos neste formato, use as mesmas cartas do lote acima e faça a conversão descrita após o exemplo.
-
-```json
-{
-  "formatVersion": 1,
-  "mode": "collections",
-  "collections": [
-    {
-      "formatVersion": 2,
-      "collection": {
-        "id": "vale-exemplo",
-        "name": "Vale das Lanternas",
-        "description": ""
-      },
-      "cards": [
-        {
-          "status": "draft",
-          "card": {
-            "id": "vale-exemplo.forca",
-            "collectionId": "vale-exemplo",
-            "artAssetId": null,
-            "imageUrl": null,
-            "type": "attribute",
-            "name": "Força",
-            "flavorText": null,
-            "rarity": "common",
-            "attributeKind": "basic",
-            "attributeArt": "standard",
-            "attributes": ["strength"],
-            "effects": [],
-            "priceMultiplier": 1
-          }
-        }
-      ],
-      "classes": [],
-      "assets": []
-    }
-  ]
-}
-```
-
-Para converter qualquer exemplo do lote de cartas em uma entrada de `CollectionExport.cards`, retire `slug`, preencha `id`, `collectionId`, `artAssetId` e `imageUrl`, e envolva a carta em `{ "status": "draft", "card": ... }`. Use `null` nos campos de arte sem imagem. Se trocar o ID da coleção, ajuste também as referências afetadas. O exemplo individual e o exemplo do lote de coleções são alternativas para importar a mesma coleção nova.
-
-#### Arte, ordem e validação
-
-- Use `artAssetId` para ligar arte existente ou, em coleção v2, incluída em `assets`. Uma entrada de `assets` tem `id`, `contentType` e os bytes em `base64` sem o prefixo `data:`. O ID é o SHA-256 em hexadecimal minúsculo dos bytes, seguido de `.png`, `.jpg` ou `.webp`, conforme o tipo. Use os valores reais do arquivo. A URL pública é resolvida pelo backend. Preserve uma URL conhecida de uma exportação ou use `null`.
-- Um asset existente é reutilizado pelo hash e mantém seu apelido. Um asset novo entra sem apelido. Cada imagem pode ter até 2 MB e deve ser PNG, JPEG ou WebP. O limite dos lotes é 50 MiB de JSON, incluindo base64. No lote de coleções, some até 500 posições internas de `cards`, incluindo entradas inválidas e coleções recusadas.
-- As referências precisam respeitar tipo, coleção e estado exigidos para o campo. No lote, ordene as dependências antes dos itens que as usam. Uma coleção resolve também as referências entre seus itens internos; um erro em uma carta, classe ou imagem recusa aquela coleção inteira.
-- IDs ocupados são recusados no lote. Uma falha recuperável desfaz a unidade afetada. Itens seguintes podem usar apenas conteúdo existente ou aceito em posições anteriores. A prévia simula os aceites sem gravar. Ao confirmar, o Editor revalida o lote completo e mostra o resultado por posição. Corrija os caminhos apontados no recibo efetivo.
-- Entregue JSON válido, sem comentários nem marcadores de template. Confira os tipos da seção 7.2, as regras de autoria e a presença de todas as dependências antes de entregar.
-
-### 7.2 Referência dos campos e valores JSON
-
-Esta referência corresponde aos formatos do Editor até o contrato v1.58. A notação abaixo descreve os dados. Entregue objetos e listas em JSON. `?` indica campo que pode ser omitido, `null` é um valor explícito, `|` indica alternativas, `&` exige os campos dos dois lados e `Int` é um inteiro. `T['campo']` significa usar o tipo desse campo. Os comentários de mínimo e máximo valem para o número ou para o tamanho da lista que precedem.
-
-- As formas `Card` incluem o ID completo e a coleção. Para `CardInput`, aplique a conversão da seção 7.1. Campos da ficha que descrevem arte, tema ou contexto só entram no JSON se tiverem chave definida.
-- Prefira requisitos, resultados e habilidades executáveis em conteúdo novo. A forma somente textual existe para conteúdo legado. Para um resultado executável sem ação, use `steps: []`. Para efeitos de resultado e de missão, use o formato de `EventOutcome.steps`, sem gatilho nem custo no efeito.
-- Cada requisito executável tem ID único na carta e texto em pt-BR. Em `specific`, as chaves são atributos e os valores são quantidades positivas. `any` conta os atributos livres adicionais. O requisito de atributos pede ao menos um símbolo. `minimum` verifica o valor sem consumir recurso. Use `null` para o limiar de fuga padrão. Em combate, um limiar explícito é inteiro de 0 a 20.
-- Use `attributeArt: "standard"` somente para Básica sem arte vinculada. Básicas com arte, Sinérgicas e Aprimoradas são `exclusive`, e precisam de arte para publicação. Ajuste de preço padrão `1`. Básicas e Sinérgicas têm `effects: []`; Aprimoradas têm ao menos um efeito.
-- Em Zona, use `arrowLayout: "straight"` para setas opostas e `"corner"` para vizinhas quando houver duas. Use `null` com 1, 3 ou 4. Inclua `startEvent` em `zoneActions`. `market` e `blacksmith` devem existir quando suas ações locais estiverem presentes e ficar `null` nos demais casos. Estoque usa IDs de consumíveis, materiais ou ferramentas com `stockPrice`; Estábulo usa IDs de montarias. Encantamentos têm IDs únicos na zona. Encantamento de efeito exige pelo menos um efeito ou habilidade.
-- A missão é ligada pela zona em `questDeck`, em ordem inicial. Evite repetir o ID da missão no mapa. Use títulos de zona únicos nas referências de chegada, etapas ou conclusão. Etapa de evento aleatório exige uma carta executável da mesma coleção. Para publicar ou editar conteúdo publicado, use dependências publicadas quando a regra exigir.
-- A associação de eventos aos tipos de zona fica em `DimensionCard.eventDecks`. Use as listas da Dimensão para compor os decks por tipo e os IDs completos para suas cartas. Itens de conclusão usam `completionItem: true` e referências com quantidades em `completion.requirement`. `completion.finalBoss` tem o bloco de inimigos, sem desfechos próprios da carta de evento.
-- Habilidades canalizadas exigem `channel` e as demais usam `null`. IDs de habilidades preferidas em `combatRules` devem existir naquele inimigo. Campos legados opcionais da referência podem ser omitidos quando se deseja o padrão vigente.
+Notação: `?` = pode ser omitido; `null` = valor explícito; `|` = alternativas; `&` = junta os campos dos dois lados; `Int` = inteiro. Comentários de mín./máx. valem para o número ou o tamanho da lista anterior. As formas `Card` trazem `id` e `collectionId`; para `CardInput`, aplique a conversão da §8.1. Campos da ficha sem chave aqui (Tema, Zona de origem da missão) não entram no JSON.
 
 #### Vocabulário do JSON
 
@@ -975,6 +1013,12 @@ type Activation =
   | { kind: 'removeDebuffs'; target: 'self' | 'allyInZone' | 'enemy' }
   | { kind: 'removeBuffs'; target: 'self' | 'allyInZone' | 'enemy' }
   | { kind: 'loseMount' }
+  | {
+      // Bloqueia tipos de pagamento do jogador (ex.: com 'whileInThisZone'). Listas sem repetição; ao menos uma não vazia.
+      kind: 'restrictPayment'
+      costKinds: Array<Cost['kind'] | 'attributes' | 'actionPoints'>
+      attributes: Array<Attribute>
+    }
 
 type Duration =
   | { kind: 'immediate' }
@@ -1142,7 +1186,7 @@ type ExecutableAbility = {
   classRestriction: Array<PlayerClass>
   usesPerTurn: Int
   target: 'self' | 'opponent' | 'ally' | 'allOpponents'
-  duration: Duration | null
+  duration: Duration | null // só em 'continuous': forOwnCombatTurns | forCombatCycles; nas demais, null
   channel: { chargesRequired: Int; releaseForm: 'targeted' | 'projectile' | 'area' } | null
 }
 
@@ -1469,10 +1513,17 @@ type ClassDefinition = {
     additionalAttributes: Array<Attribute> /* máx 2 */
     reinforcedAttributes: Array<Attribute>
     effects: Array<Effect>
+    description: string | null
+    flavorText: string | null
   }>
   playerClass: PlayerClass
   collectionId: string
   name: string
+  description: string | null // pt-BR, até 600 caracteres
+  flavorText: string | null
+  attributeAffinity: Record<Attribute, 'essential' | 'high' | 'medium' | 'low'> // 'essential' só nos essenciais
+  artAssetId: string | null
+  imageUrl: string | null
   essentialAttributes: Array<Attribute> /* mín 1, máx 2 */
   baseModifiers: ModifierValues
   starterDeck: Array<{ cardId: string; copies: Int /* mín 1 */ }>
@@ -1488,15 +1539,16 @@ type AssetFile = { id: string; contentType: 'image/png' | 'image/jpeg' | 'image/
 
 type CollectionExport = {
   formatVersion: 1 | 2
-  collection: { id: string; name: string; description: string }
+  collection: { id: string; name: string; description: string; coverAssetId?: string | null }
   cards: Array<EditorCard>
   classes?: Array<EditorClass>
   assets?: Array<AssetFile>
 }
 ```
 
+---
 
-### Exemplo de ficha Markdown
+## 9. Exemplo de ficha completa
 
 **Pedido:** "Equipamento: uma espada rúnica de fogo, rara."
 
