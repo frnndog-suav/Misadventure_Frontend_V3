@@ -81,6 +81,8 @@ import { StepSection } from '../../ui/StepperModal'
 import { OptionExplanation } from '../../ui/OptionExplanation'
 import { StepperHelp } from './StepperHelp'
 import { HelpBadge } from '../../ui/HelpBadge'
+import { ListTable, type ListTableColumn } from '../../ui/ListTable'
+import { Modal as OverlayModal } from '../../ui/overlays/Modal'
 import { InStepper, useInStepper } from '../../ui/stepperContext'
 import {
   attributeOptions,
@@ -397,6 +399,114 @@ export function ListField<T>({
   )
 }
 
+/**
+ * Lista em tabela com "Ver", "Editar" e "Remover" (REQ-225, D-115): "Adicionar" e
+ * "Editar" abrem um modal com os campos do item, que só entra na lista em
+ * "Concluir"; "Ver" abre os mesmos campos só para leitura. A ordem se muda pela alça.
+ */
+function TableField<T>({
+  label,
+  noun,
+  path,
+  items,
+  onChange,
+  newItem,
+  columns,
+  getName,
+  renderItem,
+  errors,
+  help,
+}: {
+  label: string
+  /** Singular em minúsculas, para os títulos dos modais e as ações. */
+  noun: string
+  path: string
+  items: readonly T[]
+  onChange: (items: T[]) => void
+  newItem: () => T
+  columns: readonly ListTableColumn<T>[]
+  getName: (item: T) => string
+  renderItem: (item: T, index: number, set: (item: T) => void) => ReactNode
+  errors: Errors
+  help: string
+}) {
+  const [draft, setDraft] = useState<{ index: number; item: T } | null>(null)
+  const [viewing, setViewing] = useState<number | null>(null)
+  const labelId = useId()
+  return (
+    <fieldset
+      aria-labelledby={labelId}
+      aria-describedby={errors.describedBy(path)}
+    >
+      <legend>
+        <span id={labelId}>{label}</span>
+        <HelpBadge label={label}>{help}</HelpBadge>
+      </legend>
+      {errors.errorText(path)}
+      <ListTable
+        label={label}
+        noun={noun}
+        columns={columns}
+        items={items}
+        getName={getName}
+        onChange={onChange}
+        onView={setViewing}
+        onEdit={(index) => setDraft({ index, item: items[index] })}
+        rowDescribedBy={(index) => errors.describedBy(`${path}.${index}`, true)}
+        rowNote={(index) => errors.errorText(`${path}.${index}`, true)}
+      />
+      <button
+        type="button"
+        onClick={() => setDraft({ index: items.length, item: newItem() })}
+      >
+        Adicionar
+      </button>
+      <OverlayModal
+        open={viewing !== null && items[viewing] !== undefined}
+        title={`Ver ${noun}`}
+        onClose={() => setViewing(null)}
+      >
+        {viewing !== null && items[viewing] !== undefined && (
+          <InStepper.Provider value>
+            <fieldset disabled>
+              {renderItem(items[viewing], viewing, () => undefined)}
+            </fieldset>
+          </InStepper.Provider>
+        )}
+      </OverlayModal>
+      <OverlayModal
+        open={draft !== null}
+        title={`${draft !== null && draft.index < items.length ? 'Editar' : 'Adicionar'} ${noun}`}
+        onClose={() => setDraft(null)}
+      >
+        {draft !== null && (
+          <InStepper.Provider value>
+            {renderItem(draft.item, draft.index, (item) =>
+              setDraft({ ...draft, item }),
+            )}
+            <div className="lab-actions">
+              <button type="button" onClick={() => setDraft(null)}>
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const next = [...items]
+                  next[draft.index] = draft.item
+                  onChange(next)
+                  setDraft(null)
+                }}
+              >
+                Concluir
+              </button>
+            </div>
+          </InStepper.Provider>
+        )}
+      </OverlayModal>
+    </fieldset>
+  )
+}
+
 const polarityOptions = options(['positive', 'negative'], effectPolarityLabels)
 const markOptions = options(['buff', 'debuff'], effectMarkLabels)
 
@@ -703,13 +813,78 @@ function MaterialsField({
   onChange,
   errors,
   references,
+  table = false,
 }: {
   path: string
   items: MaterialForm[]
   onChange: (items: MaterialForm[]) => void
   errors: Errors
   references?: ZoneReferences
+  /** Em tabela, com "Ver", "Editar" e "Remover" (refino do equipamento, REQ-225). */
+  table?: boolean
 }) {
+  const renderItem = (
+    material: MaterialForm,
+    index: number,
+    setMaterial: (material: MaterialForm) => void,
+  ) => (
+    <>
+      {references ? (
+        <ZoneReference
+          kind="material"
+          label={`Material ${index + 1}`}
+          path={`${path}.${index}.cardId`}
+          value={material.cardId}
+          excluded={items
+            .filter((_, i) => i !== index)
+            .map(({ cardId }) => cardId)}
+          onChange={(cardId) => setMaterial({ ...material, cardId })}
+          references={references}
+          errors={errors}
+        />
+      ) : (
+        <TextField
+          label={`Material ${index + 1}`}
+          path={`${path}.${index}.cardId`}
+          value={material.cardId}
+          onChange={(cardId) => setMaterial({ ...material, cardId })}
+          errors={errors}
+          help={table ? materialIdHelp : undefined}
+        />
+      )}
+      <TextField
+        label={`Quantidade ${index + 1}`}
+        path={`${path}.${index}.quantity`}
+        value={material.quantity}
+        onChange={(quantity) => setMaterial({ ...material, quantity })}
+        errors={errors}
+        help={table ? materialQuantityHelp : undefined}
+      />
+    </>
+  )
+  if (table)
+    return (
+      <TableField<MaterialForm>
+        label="Materiais"
+        noun="material"
+        path={path}
+        items={items}
+        onChange={onChange}
+        newItem={() => ({ cardId: '', quantity: '' })}
+        errors={errors}
+        help={refinementMaterialsHelp}
+        columns={[
+          { id: 'material', header: 'Material', cell: (item) => item.cardId },
+          {
+            id: 'quantity',
+            header: 'Quantidade',
+            cell: (item) => item.quantity,
+          },
+        ]}
+        getName={(item) => item.cardId || 'sem identificador'}
+        renderItem={renderItem}
+      />
+    )
   return (
     <ListField<MaterialForm>
       label="Materiais"
@@ -727,42 +902,19 @@ function MaterialsField({
           detail={material.quantity && '× ' + material.quantity}
         />
       )}
-      renderItem={(material, index, setMaterial) => (
-        <>
-          {references ? (
-            <ZoneReference
-              kind="material"
-              label={`Material ${index + 1}`}
-              path={`${path}.${index}.cardId`}
-              value={material.cardId}
-              excluded={items
-                .filter((_, i) => i !== index)
-                .map(({ cardId }) => cardId)}
-              onChange={(cardId) => setMaterial({ ...material, cardId })}
-              references={references}
-              errors={errors}
-            />
-          ) : (
-            <TextField
-              label={`Material ${index + 1}`}
-              path={`${path}.${index}.cardId`}
-              value={material.cardId}
-              onChange={(cardId) => setMaterial({ ...material, cardId })}
-              errors={errors}
-            />
-          )}
-          <TextField
-            label={`Quantidade ${index + 1}`}
-            path={`${path}.${index}.quantity`}
-            value={material.quantity}
-            onChange={(quantity) => setMaterial({ ...material, quantity })}
-            errors={errors}
-          />
-        </>
-      )}
+      renderItem={renderItem}
     />
   )
 }
+
+const refinementMaterialsHelp =
+  'Materiais que cada tentativa de refino consome, com a quantidade de cada um (README 25.2). Uma tentativa leva um conjunto; só o ouro escala com o nível. Exemplo: 1 minério de ferro e 1 gema bruta.'
+const materialIdHelp =
+  'Identificador da carta de material que cada tentativa de refino consome. Exemplo: fixture.iron-ore.'
+const materialQuantityHelp =
+  'Quantas unidades desse material cada tentativa consome. Exemplo: 2.'
+const refinementMaxLevelHelp =
+  'Nível mais alto a que o equipamento pode ser refinado (README 5.1, 25.2). Exemplo: 10 deixa refinar até +10.'
 
 const enchantmentKindOptions = options(
   ['element', 'effect'] as const,
@@ -1687,6 +1839,10 @@ function EquipmentFields({
         paymentSource="equipment"
         help="Efeitos próprios do equipamento: cada um diz quando ativa, o que custa, o que faz e por quanto tempo."
       />
+      <p className="lab-section-intro">
+        Define se este equipamento pode ser refinado no Ferreiro, até que nível
+        e com quais materiais.
+      </p>
       <CheckboxField
         label="Refino"
         checked={values.refinement.enabled}
@@ -1695,9 +1851,10 @@ function EquipmentFields({
         }
       />
       {values.refinement.enabled && (
-        <>
+        <HelpBadges>
           <TextField
             label="Nível máximo"
+            help={refinementMaxLevelHelp}
             path="refinement.maxLevel"
             value={values.refinement.maxLevel}
             onChange={(maxLevel) =>
@@ -1706,6 +1863,7 @@ function EquipmentFields({
             errors={errors}
           />
           <MaterialsField
+            table
             path="refinement.materials"
             items={values.refinement.materials}
             onChange={(materials) =>
@@ -1716,7 +1874,7 @@ function EquipmentFields({
             }
             errors={errors}
           />
-        </>
+        </HelpBadges>
       )}
       <p className="lab-section-intro">
         Define se este equipamento pode ser encantado no Ferreiro, quantos
@@ -1732,7 +1890,8 @@ function EquipmentFields({
           }
         />
         {values.enchantment.enabled && (
-          <ListField<SlotForm>
+          <TableField<SlotForm>
+            noun="slot"
             label="Slots"
             help="Cada slot é uma vaga de encantamento, com o tipo aceito e o refino mínimo. O equipamento só recebe tantos encantamentos quantos slots tiver. Exemplo: um slot de elemento a partir do refino +3."
             path="enchantment.slots"
@@ -1742,6 +1901,22 @@ function EquipmentFields({
             }
             newItem={() => ({ kind: '', minRefinement: '' })}
             errors={errors}
+            columns={[
+              {
+                id: 'kind',
+                header: 'Tipo',
+                cell: (slot) =>
+                  slot.kind ? enchantmentKindLabels[slot.kind] : '—',
+              },
+              {
+                id: 'minRefinement',
+                header: 'Refino mínimo',
+                cell: (slot) => slot.minRefinement,
+              },
+            ]}
+            getName={(slot) =>
+              slot.kind ? enchantmentKindLabels[slot.kind] : 'sem tipo'
+            }
             renderItem={(slot, index, setSlot) => (
               <>
                 <SelectField

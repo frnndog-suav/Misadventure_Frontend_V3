@@ -99,7 +99,7 @@ test('REQ-21: cria um equipamento com refino (MSW)', async ({ page }) => {
 
   await form.getByLabel('Refino').check()
   await expect(save).toBeDisabled()
-  await form.getByLabel('Nível máximo').fill('3')
+  await form.getByLabel('Nível máximo', { exact: true }).fill('3')
   await expect(save).toBeEnabled()
 
   await save.click()
@@ -506,17 +506,25 @@ test('REQ-78: equipamento, item e zona têm os campos do ferreiro (MSW)', async 
 
   await openCard(page, 'Espada Curta · Equipamento · Publicada')
   const materials = form.getByRole('group', { name: 'Materiais' })
-  await expect(materials.getByLabel('Material 1')).toHaveValue(
-    'fixture.iron-ore',
-  )
-  await expect(materials.getByLabel('Quantidade 1')).toHaveValue('1')
-  const slots = form.getByRole('group', { name: 'Slots' })
-  await expect(slots.getByLabel('Tipo 1', { exact: true })).toHaveValue(
-    'element',
-  )
   await expect(
-    slots.getByLabel('Refino mínimo 1', { exact: true }),
-  ).toHaveValue('2')
+    materials.getByRole('row', { name: /fixture.iron-ore/ }),
+  ).toContainText('1')
+  const slots = form.getByRole('group', { name: 'Slots' })
+  await expect(slots.getByRole('row', { name: /Elemento/ })).toContainText('2')
+
+  // REQ-225: "Editar" abre o modal, "Concluir" grava na tabela; "Remover" pede confirmação.
+  await materials.getByRole('button', { name: 'Editar' }).click()
+  const editor = page.getByRole('dialog', { name: 'Editar material' })
+  await editor.getByLabel('Quantidade 1', { exact: true }).fill('3')
+  await editor.getByRole('button', { name: 'Concluir' }).click()
+  await expect(
+    materials.getByRole('row', { name: /fixture.iron-ore/ }),
+  ).toContainText('3')
+  await materials.getByRole('button', { name: 'Remover' }).click()
+  await page.getByRole('button', { name: 'Confirmar remoção' }).click()
+  await expect(
+    materials.getByRole('row', { name: /fixture.iron-ore/ }),
+  ).toHaveCount(0)
 
   await openCard(page, 'Projeto: Espada Curta · Item · Publicada')
   await expect(form.getByLabel('Receita')).toBeChecked()

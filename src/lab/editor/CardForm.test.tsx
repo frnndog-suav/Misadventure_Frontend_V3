@@ -102,7 +102,7 @@ const form = () => screen.getByRole('region', { name: 'Carta' })
 const formStatus = () => within(form()).getByRole('status')
 const stepperDialog = () =>
   screen.queryByRole('dialog', {
-    name: /^(Adicionar|Editar) (habilidade|efeito)/,
+    name: /^(Adicionar|Editar) (habilidade|efeito|material|slot)/,
   })
 const field = (label: string) =>
   within(stepperDialog() ?? form()).getByLabelText(label)
@@ -2961,6 +2961,38 @@ describe('REQ-78: campos do ferreiro no editor', () => {
   const add = (list: HTMLElement) =>
     fireEvent.click(within(list).getByRole('button', { name: 'Adicionar' }))
 
+  /** Células de dados de cada linha da tabela (sem a alça nem "Ações"). */
+  const tableRows = (list: HTMLElement) =>
+    within(list)
+      .queryAllByRole('row')
+      .slice(1)
+      .map((row) =>
+        within(row)
+          .getAllByRole('cell')
+          .slice(1, -1)
+          .map((cell) => cell.textContent),
+      )
+  const concludeDialog = () =>
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Concluir',
+      }),
+    )
+  function addMaterial(list: HTMLElement, cardId: string, quantity: string) {
+    add(list)
+    const index = within(list).queryAllByRole('row').length
+    type(`Material ${index}`, cardId)
+    type(`Quantidade ${index}`, quantity)
+    concludeDialog()
+  }
+  function addSlot(list: HTMLElement, kind: string, minRefinement: string) {
+    add(list)
+    const index = within(list).queryAllByRole('row').length
+    type(`Tipo ${index}`, kind)
+    type(`Refino mínimo ${index}`, minRefinement)
+    concludeDialog()
+  }
+
   describe('equipamento: "Materiais" do "Refino" e "Slots" do "Encantamento"', () => {
     it('REQ-78: equipamento refinável abre com os materiais e os slots, e salvar não os apaga', async () => {
       const bodies = recordBodies()
@@ -2969,14 +3001,11 @@ describe('REQ-78: campos do ferreiro no editor', () => {
       expect(field('Refino')).toBeChecked()
       expect(field('Nível máximo')).toHaveValue('10')
       const materials = group('Materiais')
-      expect(within(materials).getByLabelText('Material 1')).toHaveValue(
-        'fixture.iron-ore',
-      )
-      expect(within(materials).getByLabelText('Quantidade 1')).toHaveValue('1')
+      expect(within(materials).getByRole('table')).toBeVisible()
+      expect(tableRows(materials)).toEqual([['fixture.iron-ore', '1']])
       expect(field('Encantamento')).toBeChecked()
       const slots = group('Slots')
-      expect(within(slots).getByLabelText('Tipo 1')).toHaveValue('element')
-      expect(within(slots).getByLabelText('Refino mínimo 1')).toHaveValue('2')
+      expect(tableRows(slots)).toEqual([['Elemento', '2']])
       expect(screen.queryByLabelText('Texto do encantamento')).toBeNull()
       type('Nome', 'Espada Curta Boa')
       fireEvent.click(saveButton())
@@ -3003,46 +3032,21 @@ describe('REQ-78: campos do ferreiro no editor', () => {
       fireEvent.click(field('Refino'))
       type('Nível máximo', '3')
       const materials = group('Materiais')
-      add(materials)
-      add(materials)
-      fireEvent.change(within(materials).getByLabelText('Material 1'), {
-        target: { value: 'fixture.iron-ore' },
-      })
-      fireEvent.change(within(materials).getByLabelText('Quantidade 1'), {
-        target: { value: '2' },
-      })
-      fireEvent.change(within(materials).getByLabelText('Material 2'), {
-        target: { value: 'fixture.ember-shard' },
-      })
-      fireEvent.change(within(materials).getByLabelText('Quantidade 2'), {
-        target: { value: '1' },
-      })
-      fireEvent.click(
-        within(within(materials).getAllByRole('listitem')[1]).getByRole(
-          'button',
-          { name: 'Subir' },
-        ),
-      )
-      expect(within(materials).getByLabelText('Material 1')).toHaveValue(
-        'fixture.ember-shard',
-      )
+      addMaterial(materials, 'fixture.iron-ore', '2')
+      addMaterial(materials, 'fixture.ember-shard', '1')
+      expect(tableRows(materials)).toEqual([
+        ['fixture.iron-ore', '2'],
+        ['fixture.ember-shard', '1'],
+      ])
 
       fireEvent.click(field('Encantamento'))
       const slots = group('Slots')
-      add(slots)
-      add(slots)
-      fireEvent.change(within(slots).getByLabelText('Tipo 1'), {
-        target: { value: 'element' },
-      })
-      fireEvent.change(within(slots).getByLabelText('Refino mínimo 1'), {
-        target: { value: '2' },
-      })
-      fireEvent.change(within(slots).getByLabelText('Tipo 2'), {
-        target: { value: 'effect' },
-      })
-      fireEvent.change(within(slots).getByLabelText('Refino mínimo 2'), {
-        target: { value: '0' },
-      })
+      addSlot(slots, 'element', '2')
+      addSlot(slots, 'effect', '0')
+      expect(tableRows(slots)).toEqual([
+        ['Elemento', '2'],
+        ['Efeito', '0'],
+      ])
       fireEvent.click(saveButton())
       await waitFor(() =>
         expect(within(notifications()).getByRole('status')).toHaveTextContent(
@@ -3053,8 +3057,8 @@ describe('REQ-78: campos do ferreiro no editor', () => {
         refinement: {
           maxLevel: 3,
           materials: [
-            { cardId: 'fixture.ember-shard', quantity: 1 },
             { cardId: 'fixture.iron-ore', quantity: 2 },
+            { cardId: 'fixture.ember-shard', quantity: 1 },
           ],
         },
         enchantment: {
@@ -3073,33 +3077,23 @@ describe('REQ-78: campos do ferreiro no editor', () => {
       expect(saveButton()).toBeEnabled()
       fireEvent.click(field('Refino'))
       type('Nível máximo', '3')
-      add(group('Materiais'))
+      addMaterial(group('Materiais'), 'fixture.iron-ore', 'duas')
       expect(saveButton()).toBeDisabled()
-      const materials = group('Materiais')
-      fireEvent.change(within(materials).getByLabelText('Material 1'), {
-        target: { value: 'fixture.iron-ore' },
-      })
-      expect(saveButton()).toBeDisabled()
-      fireEvent.change(within(materials).getByLabelText('Quantidade 1'), {
-        target: { value: 'duas' },
-      })
-      expect(saveButton()).toBeDisabled()
-      fireEvent.change(within(materials).getByLabelText('Quantidade 1'), {
-        target: { value: '2' },
-      })
+      fireEvent.click(
+        within(group('Materiais')).getByRole('button', { name: 'Editar' }),
+      )
+      type('Quantidade 1', '2')
+      concludeDialog()
       expect(saveButton()).toBeEnabled()
 
       fireEvent.click(field('Encantamento'))
-      add(group('Slots'))
+      addSlot(group('Slots'), 'element', '')
       expect(saveButton()).toBeDisabled()
-      const slots = group('Slots')
-      fireEvent.change(within(slots).getByLabelText('Tipo 1'), {
-        target: { value: 'element' },
-      })
-      expect(saveButton()).toBeDisabled()
-      fireEvent.change(within(slots).getByLabelText('Refino mínimo 1'), {
-        target: { value: '0' },
-      })
+      fireEvent.click(
+        within(group('Slots')).getByRole('button', { name: 'Editar' }),
+      )
+      type('Refino mínimo 1', '0')
+      concludeDialog()
       expect(saveButton()).toBeEnabled()
     })
 
@@ -3119,11 +3113,62 @@ describe('REQ-78: campos do ferreiro no editor', () => {
           'Defina os materiais.',
         ),
       )
-      expect(
-        within(group('Slots')).getByLabelText('Refino mínimo 1'),
-      ).toHaveAccessibleDescription(
+      const [row] = within(group('Slots')).getAllByRole('row').slice(1)
+      expect(row).toHaveAccessibleDescription(
         expect.stringContaining('O refino mínimo passa do máximo.'),
       )
+    })
+
+    it('REQ-225: "Ver" abre os campos do material só para leitura; "Editar" muda o valor; "Remover" pede confirmação', async () => {
+      renderEditor()
+      await openCard('Espada Curta · Equipamento · Publicada')
+      const materials = group('Materiais')
+      fireEvent.click(within(materials).getByRole('button', { name: 'Ver' }))
+      const view = screen.getByRole('dialog', { name: 'Ver material' })
+      expect(within(view).getByLabelText('Material 1')).toBeDisabled()
+      expect(
+        within(view).queryByRole('button', { name: 'Concluir' }),
+      ).toBeNull()
+      fireEvent.click(within(view).getByRole('button', { name: 'Fechar' }))
+
+      fireEvent.click(within(materials).getByRole('button', { name: 'Editar' }))
+      expect(
+        screen.getByRole('dialog', { name: 'Editar material' }),
+      ).toBeVisible()
+      type('Quantidade 1', '4')
+      concludeDialog()
+      expect(tableRows(materials)).toEqual([['fixture.iron-ore', '4']])
+
+      fireEvent.click(
+        within(materials).getByRole('button', { name: 'Remover' }),
+      )
+      expect(tableRows(materials)).toHaveLength(1)
+      fireEvent.click(
+        within(screen.getByRole('dialog')).getByRole('button', {
+          name: 'Confirmar remoção',
+        }),
+      )
+      expect(tableRows(materials)).toEqual([])
+    })
+
+    it('REQ-225: cancelar o modal de "Adicionar" não acrescenta o slot; os slots têm alça e sem "Subir" nem "Descer"', async () => {
+      renderEditor()
+      await openCard('Espada Curta · Equipamento · Publicada')
+      const slots = group('Slots')
+      fireEvent.click(within(slots).getByRole('button', { name: 'Adicionar' }))
+      expect(
+        screen.getByRole('dialog', { name: 'Adicionar slot' }),
+      ).toBeVisible()
+      fireEvent.click(
+        within(screen.getByRole('dialog')).getByRole('button', {
+          name: 'Cancelar',
+        }),
+      )
+      expect(tableRows(slots)).toHaveLength(1)
+      expect(
+        within(slots).getAllByRole('button', { name: /^Reordenar slot/ }),
+      ).toHaveLength(1)
+      expect(within(slots).queryByRole('button', { name: 'Subir' })).toBeNull()
     })
   })
 
@@ -6745,8 +6790,29 @@ describe('REQ-204: encantamento e efeitos do equipamento explicados', () => {
     fireEvent.click(
       within(rulesGroup('Slots')).getByRole('button', { name: 'Adicionar' }),
     )
-    tip('Tipo 1', /elemento.*Exemplo/s)
-    tip('Refino mínimo 1', /refino.*desligado.*Exemplo/is)
+    const dialog = within(
+      screen.getByRole('dialog', { name: 'Adicionar slot' }),
+    )
+    for (const [name, text] of [
+      ['Tipo 1', /elemento.*Exemplo/s],
+      ['Refino mínimo 1', /refino.*desligado.*Exemplo/is],
+    ] as const) {
+      const badge = dialog.getByRole('button', { name: `Ajuda: ${name}` })
+      fireEvent.focus(badge)
+      expect(screen.getByRole('tooltip')).toHaveTextContent(text)
+      fireEvent.blur(badge)
+    }
+  })
+
+  it('REQ-225: "Refino" abre com uma frase; "Nível máximo" e "Materiais" têm "?" com o que são e exemplo', async () => {
+    renderEditor()
+    await newCard('Equipamento')
+    expect(
+      within(form()).getByText(/Define se este equipamento pode ser refinado/),
+    ).toBeVisible()
+    fireEvent.click(field('Refino'))
+    tip('Nível máximo', /nível.*Exemplo/is)
+    tip('Materiais', /materiais.*Exemplo/is)
   })
 
   it('REQ-204: "Ajuste de preço" e "Coletada com" dizem o valor, onde aparece e dão exemplo', async () => {
