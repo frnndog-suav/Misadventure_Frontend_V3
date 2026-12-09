@@ -655,7 +655,7 @@ describe('REQ-55: efeitos estruturados', () => {
     expect(saveButton()).toBeEnabled()
     fireEvent.click(saveButton())
     await within(effects).findByText(new RegExp(message))
-    expect(within(effects).getByRole('listitem')).toHaveAccessibleDescription(
+    expect(within(effects).getAllByRole('row')[1]).toHaveAccessibleDescription(
       expect.stringContaining(message),
     )
     expect(bodies).toEqual([
@@ -695,29 +695,47 @@ describe('REQ-55: efeitos estruturados', () => {
 })
 
 describe('REQ-21: listas', () => {
-  it('REQ-21: "Adicionar", "Remover", "Subir" e "Descer"', async () => {
+  it('REQ-225: "Adicionar" e "Remover" (com confirmação) na tabela; sem "Subir" nem "Descer"', async () => {
     renderEditor()
     await newCard('Atributo')
     type('Tipo', 'enhanced')
     const effects = within(form()).getByRole('group', { name: 'Efeitos' })
     for (const text of ['A', 'B', 'C']) addRule(effects, text)
-    const items = () => within(effects).getAllByRole('listitem')
+    const rows = () => within(effects).getAllByRole('row').slice(1)
     const values = () =>
-      items().map((item) => item.querySelector('p')?.textContent)
+      rows().map((row) => within(row).getAllByRole('cell')[1].textContent)
 
+    expect(values()).toEqual(['A', 'B', 'C'])
+    expect(within(effects).queryByRole('button', { name: 'Subir' })).toBeNull()
+    expect(within(effects).queryByRole('button', { name: 'Descer' })).toBeNull()
     expect(
-      within(items()[0]).getByRole('button', { name: 'Subir' }),
-    ).toBeDisabled()
-    expect(
-      within(items()[2]).getByRole('button', { name: 'Descer' }),
-    ).toBeDisabled()
+      within(effects).getAllByRole('button', { name: /^Reordenar efeito/ }),
+    ).toHaveLength(3)
 
-    fireEvent.click(within(items()[0]).getByRole('button', { name: 'Descer' }))
-    expect(values()).toEqual(['B', 'A', 'C'])
-    fireEvent.click(within(items()[2]).getByRole('button', { name: 'Subir' }))
-    expect(values()).toEqual(['B', 'C', 'A'])
-    fireEvent.click(within(items()[1]).getByRole('button', { name: 'Remover' }))
-    expect(values()).toEqual(['B', 'A'])
+    fireEvent.click(within(rows()[1]).getByRole('button', { name: 'Remover' }))
+    expect(values()).toEqual(['A', 'B', 'C'])
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Confirmar remoção',
+      }),
+    )
+    expect(values()).toEqual(['A', 'C'])
+  })
+
+  it('REQ-225: "Ver" abre o modal de leitura da habilidade, sem campos editáveis', async () => {
+    renderEditor()
+    await newCard('Montaria')
+    const abilities = rulesGroup('Habilidades')
+    addRule(abilities, 'Ataca o oponente.', 'Golpe')
+    fireEvent.click(within(abilities).getByRole('button', { name: 'Ver' }))
+    const dialog = screen.getByRole('dialog', { name: 'Ver habilidade' })
+    expect(within(dialog).getByLabelText('Nome')).toHaveValue('Golpe')
+    expect(within(dialog).getByLabelText('Nome')).toBeDisabled()
+    expect(
+      within(dialog).queryByRole('button', { name: 'Concluir' }),
+    ).toBeNull()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 })
 
@@ -891,7 +909,7 @@ describe('REQ-21: salvar', () => {
     addRule(effects, 'B')
     fireEvent.click(saveButton())
     await within(effects).findByText(/Texto vazio\./)
-    const [first, second] = within(effects).getAllByRole('listitem')
+    const [, first, second] = within(effects).getAllByRole('row')
     expect(second).toHaveAccessibleDescription(/Texto vazio.*Valor recusado/)
     expect(first).not.toHaveAttribute('aria-describedby')
   })
@@ -2604,7 +2622,7 @@ it('REQ-60: sends executable combat content and links an indexed MSW refusal', a
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
   await within(abilities).findByText(/Número de cargas inválido/)
-  expect(within(abilities).getByRole('listitem')).toHaveAccessibleDescription(
+  expect(within(abilities).getAllByRole('row')[1]).toHaveAccessibleDescription(
     /Número de cargas inválido/,
   )
   editRule(abilities)
@@ -6525,9 +6543,8 @@ describe('REQ-201: steppers do Editor', () => {
     fireEvent.click(dialogButton('Avançar'))
     fireEvent.click(dialogButton('Concluir'))
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(rulesGroup('Habilidades')).toHaveTextContent(
-      'Golpe · Ataca o oponente.',
-    )
+    expect(rulesGroup('Habilidades')).toHaveTextContent('Golpe')
+    expect(rulesGroup('Habilidades')).toHaveTextContent('Ataca o oponente.')
   })
 
   it('REQ-201: "Fechar" e Esc descartam a habilidade em edição', async () => {

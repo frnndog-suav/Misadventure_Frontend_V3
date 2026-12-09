@@ -446,6 +446,14 @@ function EffectFields({
       empty={emptyEffect}
       errors={errors}
       summary={(effect) => effect.text}
+      columns={[
+        { id: 'text', header: 'Texto', cell: (effect) => effect.text },
+        ...effectParts.map((part) => ({
+          id: part,
+          header: effectPartLabels[part],
+          cell: (effect: EffectForm) => effectPartText(effect, part),
+        })),
+      ]}
       aside={(effect) => <EffectSummary effect={effect} />}
       schema={schema}
       fromData={effectToForm}
@@ -532,25 +540,31 @@ function EffectFields({
 }
 
 /** Resumo do efeito em edição, ao lado da configuração (REQ-202). */
+/** Tipos escolhidos numa parte do efeito, por extenso, para o resumo e a tabela. */
+function effectPartText(
+  effect: EffectForm,
+  part: (typeof effectParts)[number],
+) {
+  const value = parseEffectPart(effect[part])
+  const kinds = (Array.isArray(value) ? value : [value]).map(
+    (entry) => (entry as { kind?: string } | null)?.kind ?? 'none',
+  )
+  return (kinds.length ? kinds : ['none'])
+    .map((kind) => partKindLabel(part, kind))
+    .join(', ')
+}
+
 function EffectSummary({ effect }: { effect: EffectForm }) {
   return (
     <StepSection title="Resumo do efeito">
       <p>{effect.text}</p>
       <ul>
-        {effectParts.map((part) => {
-          const value = parseEffectPart(effect[part])
-          const kinds = (Array.isArray(value) ? value : [value]).map(
-            (entry) => (entry as { kind?: string } | null)?.kind ?? 'none',
-          )
-          return (
-            <li key={part}>
-              <strong>{effectPartLabels[part]}:</strong>{' '}
-              {(kinds.length ? kinds : ['none'])
-                .map((kind) => partKindLabel(part, kind))
-                .join(', ')}
-            </li>
-          )
-        })}
+        {effectParts.map((part) => (
+          <li key={part}>
+            <strong>{effectPartLabels[part]}:</strong>{' '}
+            {effectPartText(effect, part)}
+          </li>
+        ))}
       </ul>
     </StepSection>
   )
@@ -601,6 +615,24 @@ function AbilityFields({
       empty={(): AbilityForm => ({ name: '', text: '' })}
       errors={errors}
       summary={(ability) => `${ability.name} · ${ability.text}`}
+      columns={[
+        { id: 'name', header: 'Nome', cell: (ability) => ability.name },
+        { id: 'text', header: 'Texto', cell: (ability) => ability.text },
+        {
+          id: 'power',
+          header: 'Poder',
+          cell: (ability) => {
+            const config: unknown = ability.executable
+              ? JSON.parse(ability.executable)
+              : null
+            const power =
+              typeof config === 'object' && config !== null && 'power' in config
+                ? config.power
+                : null
+            return typeof power === 'number' ? String(power) : '—'
+          },
+        },
+      ]}
       schema={abilitySchema}
       fromData={abilityFromCard}
       examples={[

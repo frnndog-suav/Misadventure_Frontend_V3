@@ -8,7 +8,10 @@ import {
 } from 'react'
 import { z } from 'zod'
 import { Modal as OverlayModal } from '../../ui/overlays/Modal'
+import { HelpIcon } from '../../ui/HelpIcon'
+import { ListTable, type ListTableColumn } from '../../ui/ListTable'
 import { StepperModal, StepSection } from '../../ui/StepperModal'
+import { InStepper } from '../../ui/stepperContext'
 import type { Errors } from './formHelpers'
 
 const guidedSteps = [
@@ -88,6 +91,7 @@ export function GuidedList<Item, Data>({
   errors,
   empty,
   summary,
+  columns,
   fields,
   aside,
   ready,
@@ -105,6 +109,8 @@ export function GuidedList<Item, Data>({
   errors: Errors
   empty: () => Item
   summary: (item: Item) => string
+  /** Colunas da tabela, uma por informação principal (REQ-225). */
+  columns: readonly ListTableColumn<Item>[]
   fields: (
     draft: Item,
     set: (draft: Item) => void,
@@ -126,6 +132,7 @@ export function GuidedList<Item, Data>({
     step: number
   } | null>(null)
   const [pending, setPending] = useState<Item[] | null>(null)
+  const [viewing, setViewing] = useState<number | null>(null)
   const [reading, setReading] = useState(false)
   const [issue, setIssue] = useState('')
   const [explaining, setExplaining] = useState(false)
@@ -179,13 +186,6 @@ export function GuidedList<Item, Data>({
     }
   }
 
-  function move(from: number, to: number) {
-    const next = [...items]
-    const [item] = next.splice(from, 1)
-    next.splice(to, 0, item)
-    onChange(next)
-  }
-
   return (
     <fieldset
       className="lab-guided-list"
@@ -195,66 +195,20 @@ export function GuidedList<Item, Data>({
       <legend>{label}</legend>
       {help && <p className="lab-field-help">{help}</p>}
       {errors.errorText(path)}
-      {items.length > 0 && (
-        <ol>
-          {items.map((item, index) => (
-            <li
-              key={index}
-              aria-describedby={errors.describedBy(`${path}.${index}`, true)}
-            >
-              <p>{summary(item)}</p>
-              {errors.errorText(`${path}.${index}`, true)}
-              <div className="lab-actions">
-                <button
-                  type="button"
-                  disabled={reading}
-                  onClick={() => setDraft({ index, item, step: 1 })}
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onChange(items.filter((_, i) => i !== index))}
-                >
-                  Remover
-                </button>
-                <button
-                  type="button"
-                  disabled={index === 0}
-                  onClick={() => move(index, index - 1)}
-                >
-                  Subir
-                </button>
-                <button
-                  type="button"
-                  disabled={index === items.length - 1}
-                  onClick={() => move(index, index + 1)}
-                >
-                  Descer
-                </button>
-              </div>
-            </li>
-          ))}
-        </ol>
-      )}
-      <button
-        type="button"
-        disabled={reading}
-        onClick={() =>
-          setDraft({ index: items.length, item: empty(), step: 1 })
-        }
-      >
-        Adicionar
-      </button>
-      {!disabled && (
-        <button
-          type="button"
-          ref={explainRef}
-          onClick={() => setExplaining(true)}
-        >
-          Como importar
-        </button>
-      )}
+      <ListTable
+        label={label}
+        noun={singular}
+        columns={columns}
+        items={items}
+        getName={summary}
+        onChange={onChange}
+        onView={setViewing}
+        onEdit={(index) => {
+          if (!reading) setDraft({ index, item: items[index], step: 1 })
+        }}
+        rowDescribedBy={(index) => errors.describedBy(`${path}.${index}`, true)}
+        rowNote={(index) => errors.errorText(`${path}.${index}`, true)}
+      />
       <label>
         Importar JSON
         <input
@@ -270,6 +224,26 @@ export function GuidedList<Item, Data>({
           }}
         />
       </label>
+      {!disabled && (
+        <button
+          type="button"
+          className="help-badge"
+          ref={explainRef}
+          aria-label="Como importar"
+          onClick={() => setExplaining(true)}
+        >
+          <HelpIcon />
+        </button>
+      )}
+      <button
+        type="button"
+        disabled={reading}
+        onClick={() =>
+          setDraft({ index: items.length, item: empty(), step: 1 })
+        }
+      >
+        Adicionar
+      </button>
       {reading && <p role="status">Lendo arquivo…</p>}
       {issue && <p role="alert">{issue}</p>}
       {!disabled && (
@@ -295,6 +269,35 @@ export function GuidedList<Item, Data>({
             erro, nada é importado. O servidor valida as regras da carta ao
             salvar.
           </p>
+        </OverlayModal>
+      )}
+      {viewing !== null && items[viewing] !== undefined && (
+        <OverlayModal
+          open
+          title={`Ver ${singular}`}
+          onClose={() => setViewing(null)}
+        >
+          <InStepper.Provider value>
+            <fieldset disabled className="lab-guided-view">
+              <StepSection title={guidedSteps[0].label}>
+                {fields(
+                  items[viewing],
+                  () => undefined,
+                  `${path}.${viewing}`,
+                  1,
+                )}
+              </StepSection>
+              <StepSection title={guidedSteps[1].label}>
+                {fields(
+                  items[viewing],
+                  () => undefined,
+                  `${path}.${viewing}`,
+                  2,
+                )}
+              </StepSection>
+              {aside?.(items[viewing])}
+            </fieldset>
+          </InStepper.Provider>
         </OverlayModal>
       )}
       {!disabled && draft && (

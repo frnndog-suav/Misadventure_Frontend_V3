@@ -52,7 +52,7 @@ for (const section of ['Efeitos', 'Habilidades']) {
         buffer: Buffer.from(data),
       })
     const upload = (data: unknown) => uploadRaw(JSON.stringify(data))
-    const rows = list.getByRole('listitem')
+    const rows = list.locator('tbody tr')
 
     await list.getByRole('button', { name: 'Adicionar' }).click()
     await expect(dialog).toBeVisible()
@@ -88,8 +88,18 @@ for (const section of ['Efeitos', 'Habilidades']) {
     await upload([entry('Segundo'), entry('Removível')])
     await dialog.getByRole('button', { name: 'Importar', exact: true }).click()
     await rows.last().getByRole('button', { name: 'Remover' }).click()
+    await expect(dialog).toContainText('não pode ser desfeita')
+    await expect(rows).toHaveCount(3)
+    await dialog.getByRole('button', { name: 'Confirmar remoção' }).click()
     await expect(rows).toHaveCount(2)
-    await rows.last().getByRole('button', { name: 'Subir' }).click()
+    const handle = rows.last().getByRole('button', { name: /^Reordenar/ })
+    await handle.focus()
+    await page.keyboard.press('Space')
+    // O dnd-kit mede as linhas depois de pegar a alça.
+    await page.waitForTimeout(200)
+    await page.keyboard.press('ArrowUp')
+    await page.waitForTimeout(200)
+    await page.keyboard.press('Space')
     await expect(rows.first()).toContainText('Segundo')
     await expect(rows.last()).toContainText('Editado')
     const saved = page.waitForRequest(
