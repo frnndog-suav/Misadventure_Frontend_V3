@@ -34,7 +34,13 @@ describe('Term', () => {
   })
 
   it('REQ-03 (T-13): o catálogo tem os 9 atributos e os 7 modificadores, cada um com nome e texto', () => {
-    const ids: TermId[] = [...attributeIds, ...modifierIds, 'actionPoints']
+    const ids: TermId[] = [
+      ...attributeIds,
+      ...modifierIds,
+      'actionPoints',
+      'vigor', // REQ-223 (T-217)
+      'power',
+    ]
     expect(Object.keys(termCatalog).sort()).toEqual([...ids].sort())
     expect(termCatalog.attack.name).toBe('Ataque')
     expect(termCatalog.reflection.name).toBe('Reflexão')

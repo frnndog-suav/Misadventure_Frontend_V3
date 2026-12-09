@@ -4,6 +4,7 @@ import type { Rarity } from '../api/catalog'
 import defaultCardArt from './cards/default-card-art.webp'
 import type { AbilityBlock, CardFaceData } from './cards/cardFace'
 import { Tooltip } from './overlays/Tooltip'
+import { TermText } from './TermText'
 import { RemoteImage } from './RemoteImage'
 import { attributeIcons as attributeIconSrc } from './attributeIcons'
 import areaIcon from '../assets/abilities/area.png'
@@ -98,7 +99,9 @@ function AbilityBlockView({ ability }: { ability: AbilityBlock }) {
           <span className="ma-ability-power">{ability.power}</span>
         )}
       </div>
-      <p className="ma-ability-text">{ability.text}</p>
+      <p className="ma-ability-text">
+        <TermText text={ability.text} />
+      </p>
     </div>
   )
 }
@@ -419,7 +422,11 @@ export function CardFrame({
                 {abilities?.map((ability, index) => (
                   <AbilityBlockView key={index} ability={ability} />
                 ))}
-                {effectText && <p className="ma-effect-body">{effectText}</p>}
+                {effectText && (
+                  <p className="ma-effect-body">
+                    <TermText text={effectText} />
+                  </p>
+                )}
                 {flavorText && (
                   <div className="ma-flavor-text">{flavorText}</div>
                 )}

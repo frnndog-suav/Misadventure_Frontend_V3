@@ -114,3 +114,22 @@ test('REQ-221: carta de atributo sem caixa de texto, ícones com tooltip; id e s
   await icon.focus()
   await expect(page.getByRole('tooltip')).toContainText('Destreza')
 })
+
+test('REQ-223: termo do catálogo no efeito da carta aparece em destaque, com tooltip (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor?colecao=fixture')
+  await page
+    .getByRole('region', { name: 'Mesa de cartas' })
+    .getByRole('button', { name: /^Tônico de Força · / })
+    .click()
+  const frame = page
+    .getByRole('region', { name: 'Visualizador' })
+    .locator('article.ma-card-root')
+  const term = frame.locator('.ma-effect-body .term', { hasText: 'Ataque' })
+  await expect(term).toBeVisible()
+  await term.focus()
+  await expect(page.getByRole('tooltip')).toContainText(
+    'O valor do ataque desferido no oponente.',
+  )
+})

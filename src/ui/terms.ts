@@ -81,13 +81,26 @@ export const termCatalog = {
     name: 'Reflexão',
     description: 'Quantos pontos do dano recebido são devolvidos ao atacante.',
   },
+  // Energia (README 7.2) e habilidade (README 17), T-217.
+  vigor: {
+    name: 'Vigor',
+    description:
+      'A energia atual: é gasta em habilidades, efeitos e recursos, e nunca passa do Pico.',
+  },
+  power: {
+    name: 'Poder',
+    description: 'Valor somado ao Ataque quando a habilidade causa dano.',
+  },
   // A vez (README 11.1), T-39.
   actionPoints: {
     name: 'Pontos de ação',
     description:
       'O que o jogador pode gastar na vez com ações de zona, como Movimentar. Renovam a cada vez.',
   },
-} as const satisfies Record<Attribute | Modifier | 'actionPoints', TermEntry>
+} as const satisfies Record<
+  Attribute | Modifier | 'actionPoints' | 'vigor' | 'power',
+  TermEntry
+>
 
 export type TermId = keyof typeof termCatalog
 
