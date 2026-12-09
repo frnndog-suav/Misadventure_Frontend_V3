@@ -1,3 +1,4 @@
+import { HelpIcon } from '../ui/HelpIcon'
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ApiError } from '../api/http'
@@ -176,11 +177,11 @@ function HelpButton({ label, text }: { label: string; text: string }) {
       {(props) => (
         <button
           type="button"
-          className="lab-help"
+          className="help-badge lab-help"
           aria-label={`Sobre ${label}`}
           {...props}
         >
-          ?
+          <HelpIcon />
         </button>
       )}
     </Tooltip>

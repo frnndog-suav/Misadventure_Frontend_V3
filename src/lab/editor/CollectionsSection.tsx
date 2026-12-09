@@ -1,3 +1,4 @@
+import { HelpIcon } from '../../ui/HelpIcon'
 import { useId, useRef, useState, type ChangeEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
@@ -234,13 +235,13 @@ export function CollectionsSection() {
         <button
           ref={helpButton}
           type="button"
-          className="lab-help"
+          className="help-badge lab-help"
           aria-label="Ajuda da mesa"
           aria-expanded={openPopover === 'help'}
           aria-haspopup="dialog"
           onClick={() => setOpenPopover(openPopover === 'help' ? null : 'help')}
         >
-          ?
+          <HelpIcon />
         </button>
         <Popover
           open={canOrganize && openPopover === 'organize'}

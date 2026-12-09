@@ -3772,10 +3772,13 @@ describe('REQ-177: edição de carta', () => {
       within(discard()).getByRole('button', { name: 'Descartar' }),
     )
     expect(field('Identificador')).toHaveValue('')
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Ajuda sobre Criatura' }),
-    )
-    expect(screen.getByText(/Rato-leão-pombo/)).toBeVisible()
+    const creatureHelp = screen.getByRole('button', {
+      name: 'Ajuda sobre Criatura',
+    })
+    // REQ-219: o texto abre num tooltip, por foco ou hover.
+    expect(creatureHelp).not.toHaveTextContent('?')
+    fireEvent.focus(creatureHelp)
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/Rato-leão-pombo/)
   })
 
   it('REQ-177: seleciona o asset devolvido e preserva os campos quando outro envio falha', async () => {

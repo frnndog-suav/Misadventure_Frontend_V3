@@ -1,3 +1,4 @@
+import { HelpIcon } from '../../ui/HelpIcon'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
@@ -240,12 +241,13 @@ function CollectionAction({
       <button
         ref={anchor}
         type="button"
+        className="help-badge"
         aria-label={`Ajuda de ${label}`}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        ?
+        <HelpIcon />
       </button>
       <Popover
         open={open}

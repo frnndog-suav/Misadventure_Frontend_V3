@@ -1,3 +1,4 @@
+import { HelpIcon } from '../../ui/HelpIcon'
 import {
   useEffect,
   useId,
@@ -190,26 +191,21 @@ export function TextField({
   )
 }
 
+/** Ajuda de "Criatura" num tooltip (REQ-219). */
 function CreatureHelp() {
-  const id = useId()
-  const [open, setOpen] = useState(false)
   return (
-    <>
-      <button
-        type="button"
-        aria-label="Ajuda sobre Criatura"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen(!open)}
-      >
-        ?
-      </button>
-      <p id={id} hidden={!open}>
-        Use um nome livre para indicar o que a criatura é. Vale misturar
-        criaturas, como em “Rato-leão-pombo”. Efeitos e habilidades podem
-        interagir com uma criatura específica, como dano extra contra Goblins.
-      </p>
-    </>
+    <Tooltip text="Use um nome livre para indicar o que a criatura é. Vale misturar criaturas, como em “Rato-leão-pombo”. Efeitos e habilidades podem interagir com uma criatura específica, como dano extra contra Goblins.">
+      {(props) => (
+        <button
+          {...props}
+          type="button"
+          className="help-badge"
+          aria-label="Ajuda sobre Criatura"
+        >
+          <HelpIcon />
+        </button>
+      )}
+    </Tooltip>
   )
 }
 
@@ -326,11 +322,11 @@ export function ListField<T>({
             {(props) => (
               <button
                 {...props}
-                className="lab-list-help"
+                className="help-badge lab-list-help"
                 type="button"
                 aria-label={'Ajuda sobre ' + label}
               >
-                ?
+                <HelpIcon />
               </button>
             )}
           </Tooltip>

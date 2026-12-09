@@ -23,6 +23,7 @@ Instruções obrigatórias:
 - Cartas mostram a categoria com ícone, imagem e label (README II.4).
 - **PC primeiro** (spec D-09); controles reais operáveis por teclado, com `focus-visible`; resultados dinâmicos em `aria-live="polite"`.
 - Tokens do tema, nunca cores soltas. A aparência fina é do `ux-designer`; o movimento, do `motion-dev`.
+- **Movimento por partes (REQ-227):** se a área que a tarefa toca ainda não tem movimento, acrescente nela (e só nela) entradas, saídas e transições com `@react-spring/web`, nas regras do `motion-dev`.
 - `src/lab/` só existe no dev (spec D-07); nada do laboratório fora dele.
 - Sem `any`, sem `Math.random`.
 

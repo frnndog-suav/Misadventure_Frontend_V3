@@ -58,6 +58,7 @@ Implemente você mesmo; siga as regras de `.claude/agents/client-dev.md` e `.cla
 - **Nunca altere um teste para fazê-lo passar.** Se o teste contradiz a spec, pare e pergunte.
 - Nenhuma regra do jogo no frontend; nenhuma regra nos handlers do MSW.
 - Nada fora do escopo.
+- **Movimento por partes (REQ-227, D-108):** se a área da UI que a tarefa toca ainda não tem animação nem transição, acrescente, **só nessa área**, entradas, saídas e transições com `@react-spring/web` (D-85), seguindo as regras do `motion-dev` (`useReducedMotion`, sem bloquear a entrada). Não anime áreas que a tarefa não toca, nem refaça tudo de uma vez.
 
 ## 6. Verificação
 

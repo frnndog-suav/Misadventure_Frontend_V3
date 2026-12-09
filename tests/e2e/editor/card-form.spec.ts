@@ -687,8 +687,13 @@ test('REQ-177: envia arte, consulta Criatura e confirma troca de tipo e aba (MSW
   const red = `${'1'.repeat(64)}.png`
 
   await slug.fill('pendente')
-  await form.getByRole('button', { name: 'Ajuda sobre Criatura' }).click()
-  await expect(form.getByText(/Rato-leão-pombo/)).toBeVisible()
+  // REQ-219: ícone de ajuda em imagem, texto no tooltip ao passar o mouse.
+  const creatureHelp = form.getByRole('button', {
+    name: 'Ajuda sobre Criatura',
+  })
+  await expect(creatureHelp.locator('img')).toHaveAttribute('src', /help/)
+  await creatureHelp.hover()
+  await expect(page.getByRole('tooltip')).toContainText('Rato-leão-pombo')
   await upload.setInputFiles({
     name: 'red.png',
     mimeType: 'image/png',
