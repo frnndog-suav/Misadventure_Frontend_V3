@@ -28,6 +28,76 @@ describe('cardFace', () => {
     expect(face.flavorText).toBeUndefined()
   })
 
+  it('REQ-220: habilidades viram blocos (nome, poder, texto, forma e recarga) e saem do texto de efeito', () => {
+    if (shortSwordFixture.type !== 'equipment') throw new Error('fixture')
+    const face = cardFace({
+      ...shortSwordFixture,
+      abilities: [
+        {
+          id: 'a1',
+          name: 'Golpe Rúnico',
+          text: 'Causa dano.',
+          form: 'targeted',
+          element: null,
+          cost: [],
+          power: 5,
+          effects: [],
+          cooldown: 2,
+          timing: 'combat',
+          classRestriction: [],
+          usesPerTurn: 1,
+          target: 'opponent',
+          duration: null,
+          channel: null,
+        },
+        { name: 'Antiga', text: 'Só texto.' },
+      ],
+    })
+    expect(face.abilities).toEqual([
+      {
+        name: 'Golpe Rúnico',
+        power: 'Poder 5',
+        text: 'Causa dano.',
+        form: { id: 'targeted', label: 'Direcionada' },
+        recharge: 2,
+      },
+      { name: 'Antiga', text: 'Só texto.' },
+    ])
+    expect(face.effectText).not.toContain('Golpe Rúnico')
+    expect(face.effectText).toContain('Refino: até +10')
+  })
+
+  it('REQ-220: habilidade sem recarga não leva o campo', () => {
+    if (shortSwordFixture.type !== 'equipment') throw new Error('fixture')
+    const face = cardFace({
+      ...shortSwordFixture,
+      abilities: [
+        {
+          id: 'a1',
+          name: 'Passo',
+          text: 'Move.',
+          form: 'passive',
+          element: null,
+          cost: [],
+          power: null,
+          effects: [],
+          cooldown: 0,
+          timing: 'both',
+          classRestriction: [],
+          usesPerTurn: 1,
+          target: 'self',
+          duration: null,
+          channel: null,
+        },
+      ],
+    })
+    expect(face.abilities?.[0]).toEqual({
+      name: 'Passo',
+      text: 'Move.',
+      form: { id: 'passive', label: 'Passiva' },
+    })
+  })
+
   it('REQ-196: equipamento com Pico exigido leva o valor ao cabeçalho', () => {
     if (shortSwordFixture.type !== 'equipment') throw new Error('fixture')
     expect(cardFace({ ...shortSwordFixture, peakRequirement: 30 }).peak).toBe(

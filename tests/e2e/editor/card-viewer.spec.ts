@@ -65,3 +65,26 @@ test('REQ-167: visualizador mostra a coleção, a carta sob o ponteiro e a carta
   await list.getByRole('button').first().dblclick()
   await expect(page).toHaveURL(/\/lab\/editor\/colecoes\/fixture\/cartas\//)
 })
+
+test('REQ-220: o frame do visualizador mostra a raridade só em losangos, com o nome no tooltip (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor?colecao=fixture')
+  const card = page
+    .getByRole('region', { name: 'Mesa de cartas' })
+    .getByRole('list', { name: 'Cartas' })
+    .getByRole('button')
+    .first()
+  await card.click()
+  const frame = page
+    .getByRole('region', { name: 'Visualizador' })
+    .getByRole('article')
+    .first()
+  const pips = frame.getByRole('img', { name: /^Raridade: / })
+  await expect(pips).toHaveText(/^◆+$/)
+  await expect(frame).not.toContainText(/PICO|COMUM|INCOMUM|RARA|ÉPICA/)
+  await pips.focus()
+  await expect(page.getByRole('tooltip')).toContainText(
+    /Comum|Incomum|Rara|Épica|Lendária/,
+  )
+})

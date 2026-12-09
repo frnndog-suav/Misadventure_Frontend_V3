@@ -1,9 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useReducedMotion } from '@react-spring/web'
 import type { Rarity } from '../api/catalog'
 import defaultCardArt from './cards/default-card-art.webp'
-import type { CardFaceData } from './cards/cardFace'
+import type { AbilityBlock, CardFaceData } from './cards/cardFace'
+import { Tooltip } from './overlays/Tooltip'
 import { RemoteImage } from './RemoteImage'
+import areaIcon from '../assets/abilities/area.png'
+import channeledIcon from '../assets/abilities/channeled.png'
+import continuousIcon from '../assets/abilities/continuous.png'
+import passiveIcon from '../assets/abilities/passive.png'
+import projectileIcon from '../assets/abilities/projectile.png'
+import rechargeIcon from '../assets/abilities/recharge.png'
+import targetedIcon from '../assets/abilities/targeted.png'
 import './CardFrame.css'
 
 /**
@@ -14,13 +22,83 @@ export type CardFrameProps = Omit<CardFaceData, 'imageUrl'> & {
   imageUrl: string | null
 }
 
+/** Raridade só em losangos (REQ-220); o nome vai no tooltip e no nome acessível. */
 const rarityDisplay = {
-  common: 'COMUM ◆',
-  uncommon: 'INCOMUM ◆◆',
-  rare: 'RARA ◆◆◆',
-  epic: 'ÉPICA ◆◆◆◆',
-  legendary: 'LENDÁRIA ◆◆◆◆◆',
-} as const satisfies Record<Rarity, string>
+  common: { pips: '◆', name: 'Comum' },
+  uncommon: { pips: '◆◆', name: 'Incomum' },
+  rare: { pips: '◆◆◆', name: 'Rara' },
+  epic: { pips: '◆◆◆◆', name: 'Épica' },
+  legendary: { pips: '◆◆◆◆◆', name: 'Lendária' },
+} as const satisfies Record<Rarity, { pips: string; name: string }>
+
+const formIcons = {
+  targeted: targetedIcon,
+  projectile: projectileIcon,
+  area: areaIcon,
+  continuous: continuousIcon,
+  channeled: channeledIcon,
+  passive: passiveIcon,
+} as const satisfies Record<NonNullable<AbilityBlock['form']>['id'], string>
+
+/** Elemento focável com tooltip e nome acessível (REQ-220). */
+function Hint({
+  label,
+  className,
+  children,
+}: {
+  label: string
+  className: string
+  children: ReactNode
+}) {
+  return (
+    <Tooltip text={label}>
+      {(trigger) => (
+        <span
+          role="img"
+          aria-label={label}
+          tabIndex={0}
+          className={className}
+          {...trigger}
+        >
+          {children}
+        </span>
+      )}
+    </Tooltip>
+  )
+}
+
+function AbilityBlockView({ ability }: { ability: AbilityBlock }) {
+  return (
+    <div className="ma-ability-block">
+      <div className="ma-ability-icons">
+        {ability.recharge !== undefined && (
+          <Hint
+            label={`Recarga: ${ability.recharge}`}
+            className="ma-ability-icon ma-ability-recharge"
+          >
+            <img src={rechargeIcon} alt="" draggable={false} />
+            <span className="ma-ability-recharge-n">{ability.recharge}</span>
+          </Hint>
+        )}
+        {ability.form !== undefined && (
+          <Hint
+            label={`Forma: ${ability.form.label}`}
+            className="ma-ability-icon"
+          >
+            <img src={formIcons[ability.form.id]} alt="" draggable={false} />
+          </Hint>
+        )}
+      </div>
+      <div className="ma-ability-head">
+        <span className="ma-ability-name">{ability.name}</span>
+        {ability.power !== undefined && (
+          <span className="ma-ability-power">{ability.power}</span>
+        )}
+      </div>
+      <p className="ma-ability-text">{ability.text}</p>
+    </div>
+  )
+}
 
 const arrowGlyphs = {
   top: '▲',
@@ -30,7 +108,7 @@ const arrowGlyphs = {
 } as const
 
 /**
- * Texto que desliza para a direita enquanto o cursor está sobre ele, só se não
+ * Texto que desliza da direita para a esquerda enquanto o cursor está sobre ele, só se não
  * couber (REQ-196). Com movimento reduzido, nunca desliza.
  */
 function Marquee({
@@ -53,7 +131,7 @@ function Marquee({
   return (
     <div
       ref={viewportRef}
-      className={`${viewportClass}${sliding ? ' is-sliding' : ''}`}
+      className={`ma-marquee ${viewportClass}${sliding ? ' is-sliding' : ''}`}
       onPointerEnter={() => {
         const viewport = viewportRef.current
         const track = trackRef.current
@@ -163,13 +241,19 @@ export function CardFrame({
   peak,
   modifiersLine,
   effectText,
+  abilities,
   flavorText,
   zoneArrows,
   imageUrl,
 }: CardFrameProps) {
   const reducedMotion = useReducedMotion()
   const reduced = reducedMotion ?? false
-  const hasText = Boolean(modifiersLine || effectText || flavorText)
+  const hasText = Boolean(
+    modifiersLine ||
+    effectText ||
+    flavorText ||
+    (abilities !== undefined && abilities.length > 0),
+  )
 
   return (
     <article
@@ -254,6 +338,11 @@ export function CardFrame({
         )}
 
       <div className="ma-hud-overlay">
+        {peak > 0 && (
+          <Hint label={`Pico mínimo: ${peak}`} className="ma-peak-medal">
+            {peak}
+          </Hint>
+        )}
         <div className="ma-header-box">
           <div className="ma-header-top">
             <Marquee
@@ -263,7 +352,6 @@ export function CardFrame({
               textClass="ma-card-title"
               reduced={reduced}
             />
-            {peak > 0 && <span className="ma-peak-badge">PICO {peak}</span>}
           </div>
           <div className="ma-header-sub">
             <Marquee
@@ -274,7 +362,12 @@ export function CardFrame({
               reduced={reduced}
             />
             {rarity !== undefined && (
-              <span className="ma-rarity-pips">{rarityDisplay[rarity]}</span>
+              <Hint
+                label={`Raridade: ${rarityDisplay[rarity].name}`}
+                className="ma-rarity-pips"
+              >
+                {rarityDisplay[rarity].pips}
+              </Hint>
             )}
           </div>
         </div>
@@ -284,8 +377,19 @@ export function CardFrame({
             <div className="ma-rpg-window">
               <div className="ma-scroll-area">
                 {modifiersLine && (
-                  <div className="ma-modifiers-bar">{modifiersLine}</div>
+                  <div className="ma-modifiers-bar">
+                    <Marquee
+                      as="span"
+                      text={modifiersLine}
+                      viewportClass="ma-modifiers-viewport"
+                      textClass="ma-modifiers-text"
+                      reduced={reduced}
+                    />
+                  </div>
                 )}
+                {abilities?.map((ability, index) => (
+                  <AbilityBlockView key={index} ability={ability} />
+                ))}
                 {effectText && <p className="ma-effect-body">{effectText}</p>}
                 {flavorText && (
                   <div className="ma-flavor-text">{flavorText}</div>

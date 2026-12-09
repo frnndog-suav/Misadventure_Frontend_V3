@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CardFrame, type CardFrameProps } from './CardFrame'
+import css from './CardFrame.css?raw'
 
 const base: CardFrameProps = {
   title: 'Cajado Rúnico',
@@ -27,33 +28,143 @@ describe('CardFrame (D-84)', () => {
       within(card).getByRole('heading', { name: 'Cajado Rúnico' }),
     ).toBeVisible()
     expect(card).toHaveTextContent('Arma · cajado')
-    expect(card).toHaveTextContent('RARA ◆◆◆')
+    expect(card).toHaveTextContent('◆◆◆')
+    expect(card).not.toHaveTextContent('RARA')
     expect(card).toHaveAttribute('data-rarity', 'rare')
     expect(card.querySelector('.ma-peak-badge')).toBeNull()
     expect(card.querySelector('footer')).toBeNull()
   })
 
   it.each([
-    ['common', 'COMUM ◆'],
-    ['uncommon', 'INCOMUM ◆◆'],
-    ['rare', 'RARA ◆◆◆'],
-    ['epic', 'ÉPICA ◆◆◆◆'],
-    ['legendary', 'LENDÁRIA ◆◆◆◆◆'],
-  ] as const)('REQ-196: raridade %s mostra %s', (rarity, text) => {
-    render(<CardFrame {...base} rarity={rarity} />)
-    expect(screen.getByText(text)).toBeVisible()
-  })
+    ['common', '◆', 'Comum'],
+    ['uncommon', '◆◆', 'Incomum'],
+    ['rare', '◆◆◆', 'Rara'],
+    ['epic', '◆◆◆◆', 'Épica'],
+    ['legendary', '◆◆◆◆◆', 'Lendária'],
+  ] as const)(
+    'REQ-220: raridade %s mostra só %s, com o nome no nome acessível e no tooltip',
+    async (rarity, pips, name) => {
+      render(<CardFrame {...base} rarity={rarity} />)
+      const pipsEl = screen.getByRole('img', { name: `Raridade: ${name}` })
+      expect(pipsEl.textContent).toBe(pips)
+      fireEvent.focus(pipsEl)
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(name)
+    },
+  )
 
   it('REQ-196: sem raridade, nada de losangos', () => {
     render(<CardFrame {...base} rarity={undefined} />)
     expect(screen.getByRole('article').textContent).not.toContain('◆')
   })
 
-  it('REQ-196: "PICO {n}" só quando o Pico exigido é maior que 0', () => {
+  it('REQ-220: o Pico exigido (> 0) vira um medalhão só com o número, tooltip "Pico mínimo: {n}"', async () => {
     const { rerender } = render(<CardFrame {...base} peak={30} />)
-    expect(screen.getByText('PICO 30')).toBeVisible()
+    const card = screen.getByRole('article')
+    const medal = screen.getByRole('img', { name: 'Pico mínimo: 30' })
+    expect(medal.textContent).toBe('30')
+    expect(card.textContent).not.toContain('PICO')
+    expect(
+      card.querySelector('.ma-hud-overlay > .ma-peak-medal'),
+    ).not.toBeNull()
+    fireEvent.focus(medal)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Pico mínimo: 30',
+    )
     rerender(<CardFrame {...base} peak={0} />)
-    expect(screen.queryByText(/PICO/)).toBeNull()
+    expect(screen.queryByRole('img', { name: /Pico mínimo/ })).toBeNull()
+  })
+
+  it('REQ-220: o carrossel também vale para a linha de modificadores', () => {
+    mockWidths(300, 100)
+    render(<CardFrame {...base} modifiersLine="+2 Ataque · +1 Defesa" />)
+    const viewport = screen
+      .getByRole('article')
+      .querySelector('.ma-modifiers-viewport') as HTMLElement
+    expect(viewport).not.toBeNull()
+    fireEvent.pointerEnter(viewport)
+    expect(viewport).toHaveClass('is-sliding')
+    fireEvent.pointerLeave(viewport)
+    expect(viewport).not.toHaveClass('is-sliding')
+  })
+
+  it('REQ-220: o carrossel desliza da direita para a esquerda, sem trocar de fonte', () => {
+    const keyframes = /@keyframes ma-marquee[\w-]*\s*\{([\s\S]*?)\}\s*\}/.exec(
+      css,
+    )
+    expect(keyframes).not.toBeNull()
+    const body = (keyframes as RegExpExecArray)[1] as string
+    expect(body).toMatch(/0%\s*\{\s*transform:\s*translateX\(0%\)/)
+    expect(body).toMatch(/100%\s*\{\s*transform:\s*translateX\(-50%\)/)
+    expect(css).not.toMatch(/\.is-sliding[^{]*\{[^}]*font-(family|size)/)
+  })
+
+  it('REQ-220: cada habilidade é um bloco: nome e poder na primeira linha, texto na seguinte', () => {
+    render(
+      <CardFrame
+        {...base}
+        abilities={[
+          {
+            name: 'Golpe Rúnico',
+            power: 'Poder 5',
+            text: 'Causa dano ao alvo.',
+            form: { id: 'targeted', label: 'Direcionada' },
+            recharge: 2,
+          },
+          { name: 'Sem forma', text: 'Só texto.' },
+        ]}
+      />,
+    )
+    const card = screen.getByRole('article')
+    const blocks = card.querySelectorAll('.ma-ability-block')
+    expect(blocks).toHaveLength(2)
+    const first = blocks[0] as HTMLElement
+    expect(first.querySelector('.ma-ability-name')).toHaveTextContent(
+      'Golpe Rúnico',
+    )
+    expect(first.querySelector('.ma-ability-power')).toHaveTextContent(
+      'Poder 5',
+    )
+    expect(first.querySelector('.ma-ability-text')).toHaveTextContent(
+      'Causa dano ao alvo.',
+    )
+    expect(
+      within(first).getByRole('img', { name: 'Forma: Direcionada' }),
+    ).toBeVisible()
+    const recharge = within(first).getByRole('img', { name: 'Recarga: 2' })
+    expect(recharge.textContent).toBe('2')
+    const second = blocks[1] as HTMLElement
+    expect(second.querySelector('.ma-ability-power')).toBeNull()
+    expect(within(second).queryByRole('img')).toBeNull()
+  })
+
+  it('REQ-220: o ícone da forma usa src/assets/abilities/{forma}.png e tem tooltip', async () => {
+    render(
+      <CardFrame
+        {...base}
+        abilities={[
+          {
+            name: 'Disparo',
+            text: 'Atira.',
+            form: { id: 'projectile', label: 'Projétil' },
+          },
+        ]}
+      />,
+    )
+    const icon = screen.getByRole('img', { name: 'Forma: Projétil' })
+    expect(icon.querySelector('img')?.getAttribute('src')).toContain(
+      'projectile',
+    )
+    fireEvent.focus(icon)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Forma: Projétil',
+    )
+  })
+
+  it('REQ-220: habilidades sozinhas já abrem a caixa de texto', () => {
+    render(<CardFrame {...base} abilities={[{ name: 'A', text: 'B' }]} />)
+    expect(
+      screen.getByRole('article').querySelector('.ma-lower-third'),
+    ).not.toBeNull()
   })
 
   it('REQ-196: sem modificadores, efeito nem flavor, a janela de vidro não aparece', () => {
@@ -74,7 +185,9 @@ describe('CardFrame (D-84)', () => {
     )
     const card = screen.getByRole('article')
     expect(card.querySelector('.ma-lower-third .ma-scroll-area')).not.toBeNull()
-    expect(within(card).getByText('+2 Ataque')).toBeVisible()
+    expect(
+      card.querySelector('.ma-modifiers-text:not([aria-hidden])'),
+    ).toHaveTextContent('+2 Ataque')
     expect(card).toHaveTextContent('Linha 1')
     expect(within(card).getByText('Uma frase.')).toBeVisible()
   })

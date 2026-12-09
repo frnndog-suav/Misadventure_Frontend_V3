@@ -26,6 +26,18 @@ import { formatNumber, formatSigned } from './format'
  * Campos da face da carta no frame PSX (D-84, docs/referencias/frame-de-carta-psx.md §3).
  * Só texto montado com o que o backend mandou: nenhuma conta, nenhuma regra.
  */
+/** Bloco de habilidade da caixa de texto (REQ-220). Só texto e ids que o backend mandou. */
+export type AbilityBlock = {
+  name: string
+  /** "Poder {n}", só quando a habilidade tem poder. */
+  power?: string
+  text: string
+  /** Só habilidade executável: ícone em `src/assets/abilities/{id}.png`. */
+  form?: { id: Extract<Ability, { form: string }>['form']; label: string }
+  /** Recarga (`cooldown`) maior que 0. */
+  recharge?: number
+}
+
 export type CardFaceData = {
   title: string
   /** Sub-linha: tipo e etiquetas, separados por " · ". */
@@ -36,6 +48,8 @@ export type CardFaceData = {
   peak: number
   modifiersLine?: string
   effectText?: string
+  /** Habilidades em blocos próprios (REQ-220); ficam fora de `effectText`. */
+  abilities?: AbilityBlock[]
   flavorText?: string
   zoneArrows?: { top: boolean; right: boolean; bottom: boolean; left: boolean }
   imageUrl: string | null
@@ -72,6 +86,24 @@ function join(
 /** Vazio vira `undefined`: a janela de vidro só aparece com texto. */
 function lines(parts: readonly (string | false | null | undefined)[]) {
   return join(parts, '\n') || undefined
+}
+
+export function abilityBlock(ability: Ability): AbilityBlock {
+  if (!('id' in ability)) return { name: ability.name, text: ability.text }
+  return {
+    name: ability.name,
+    ...(ability.power !== null && {
+      power: `Poder ${formatNumber(ability.power)}`,
+    }),
+    text: ability.text,
+    form: { id: ability.form, label: abilityFormLabels[ability.form] },
+    ...(ability.cooldown > 0 && { recharge: ability.cooldown }),
+  }
+}
+
+/** Vazio vira `undefined`: a caixa de texto só aparece com conteúdo. */
+function blocks(abilities: readonly Ability[]): AbilityBlock[] | undefined {
+  return abilities.length > 0 ? abilities.map(abilityBlock) : undefined
 }
 
 export function abilityLine(ability: Ability): string {
@@ -121,7 +153,6 @@ function arrowsOf(
 
 function equipmentRules(card: EquipmentCard): string[] {
   return [
-    ...card.abilities.map(abilityLine),
     ...card.effects.map(effectLine),
     card.classRestriction.length > 0 &&
       `Classes: ${card.classRestriction.map((c) => playerClassLabels[c]).join(', ')}`,
@@ -169,6 +200,7 @@ export function cardFace(card: Card): CardFaceData {
             ' · ',
           ) || undefined,
         effectText: lines(equipmentRules(card)),
+        abilities: blocks(card.abilities),
         flavorText: card.flavorText ?? undefined,
         imageUrl: card.imageUrl,
       }
@@ -215,7 +247,6 @@ export function cardFace(card: Card): CardFaceData {
             `Comportamento: ${behaviorLabels[enemy.behavior]}`,
             enemy.enemyTypes.length > 0 &&
               `Tipos: ${enemy.enemyTypes.map((t) => enemyTypeLabels[t]).join(', ')}`,
-            ...enemy.abilities.map(abilityLine),
           ]),
           `Coisa boa: ${card.goodOutcome.text}`,
           `Coisa ruim: ${card.badOutcome.text}`,
@@ -223,6 +254,7 @@ export function cardFace(card: Card): CardFaceData {
           card.escapeThreshold != null &&
             `Limiar de fuga: ${card.escapeThreshold}`,
         ]),
+        abilities: blocks(card.enemies.flatMap((enemy) => enemy.abilities)),
         flavorText: card.flavorText ?? undefined,
         imageUrl: card.imageUrl,
       }
@@ -283,10 +315,8 @@ export function cardFace(card: Card): CardFaceData {
         ),
         rarity: card.rarity,
         peak: 0,
-        effectText: lines([
-          ...card.effects.map(effectLine),
-          ...card.abilities.map(abilityLine),
-        ]),
+        effectText: lines(card.effects.map(effectLine)),
+        abilities: blocks(card.abilities),
         flavorText: card.flavorText ?? undefined,
         imageUrl: card.imageUrl,
       }
