@@ -1346,7 +1346,7 @@ A T-170 já entregou o REQ-174. Os requisitos abaixo especificam as etapas resta
 #### REQ-182 — Face e detalhe da carta de atributo
 
 - **Dado** qualquer carta de atributo, **quando** exibida na mão, catálogo, mercado, cofre, build, Editor, prévia ou outra superfície de cartas, **então** sua face mostra somente a arte e o título superior correspondente ao tipo: “Atributo Básico”, “Atributo Sinérgico” ou “Atributo Aprimorado”.
-- **Dado** uma básica padrão, **quando** exibida, **então** usa o fundo fornecido em `ICONS_ATTRIBUTE` com o ícone do atributo centralizado. Os nove ícones e o fundo passam a integrar os assets do frontend.
+- **Dado** uma básica padrão, **quando** exibida, **então** usa o fundo fornecido em `src/assets/attributes/` com o ícone do atributo centralizado. Os nove ícones e o fundo passam a integrar os assets do frontend.
 - **Dado** uma básica exclusiva, sinérgica ou aprimorada, **quando** exibida, **então** usa a arte exclusiva vinculada no Editor. Se a URL faltar ou falhar, exibe a arte genérica “?” já empacotada em `src/ui/cards/default-card-art.webp`.
 - **Dado** o detalhe ampliado de uma carta de atributo, **quando** aberto, **então** o jogador pode consultar os atributos e os efeitos presentes.
 
