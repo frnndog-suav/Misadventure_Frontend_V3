@@ -374,12 +374,18 @@
   background: var(--color-bg);
 }
 
-/* Carta aberta: formulário em coluna e prévia ao lado quando há espaço (REQ-224). */
+/* Carta aberta: a tela se divide ao meio, campos à esquerda e frame à direita (REQ-230). */
 .lab-card-detail {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
   align-items: start;
+}
+
+@media (max-width: 59.99rem) {
+  .lab-card-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .lab-card-header {
@@ -464,12 +470,6 @@
   inline-size: 100%;
   max-block-size: 75vh;
   object-fit: contain;
-}
-
-@media (min-width: 60rem) {
-  .lab-card-detail {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
-  }
 }
 
 /* Diálogo de confirmação: centralizado, com o fundo escurecido. */

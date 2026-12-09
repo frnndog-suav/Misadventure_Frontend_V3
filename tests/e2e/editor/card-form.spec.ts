@@ -889,3 +889,21 @@ test('REQ-224: a prévia acompanha o formulário e as ajudas citam o README (MSW
     page.getByRole('dialog', { name: 'Ajuda: publicação' }),
   ).toContainText('Regras 27')
 })
+
+test('REQ-230: a tela se divide ao meio e a prévia aparece já na carta nova (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await newCard(page, 'Item')
+  const form = page.getByRole('region', { name: 'Carta', exact: true })
+  const preview = page.getByRole('complementary', { name: 'Prévia da carta' })
+  await expect(preview).toContainText('Sem título')
+  await form.getByLabel('Nome', { exact: true }).fill('Poção Nova')
+  await expect(preview).toContainText('Poção Nova')
+  const left = await form.boundingBox()
+  const right = await preview.boundingBox()
+  if (left === null || right === null) throw new Error('sem caixa')
+  expect(right.x).toBeGreaterThanOrEqual(left.x + left.width - 1)
+  expect(Math.abs(left.width - right.width)).toBeLessThan(40)
+})

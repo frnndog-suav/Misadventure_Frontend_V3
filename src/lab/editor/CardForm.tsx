@@ -109,6 +109,7 @@ import {
   requiredZoneActions,
   sameForm,
   toAbilities,
+  previewInput,
   toInput,
   zoneActionOrder,
   type AbilityForm,
@@ -3737,7 +3738,7 @@ export function CardForm({
       </section>
       {registrationCancel === undefined && (
         <CardPreview
-          input={input}
+          input={previewInput(values)}
           collectionId={collectionId}
           imageUrl={imageUrl}
         />

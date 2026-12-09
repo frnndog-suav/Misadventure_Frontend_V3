@@ -43,6 +43,7 @@ import { LabLayout } from '../LabLayout'
 import { EditorPage } from './EditorPage'
 import { chooseCollection } from './collectionPickerTesting'
 import previewCss from './CardPreview.css?raw'
+import editorCss from './EditorPage.css?raw'
 
 const server = setupServer(...handlers)
 
@@ -7038,11 +7039,36 @@ describe('REQ-224: formulário em coluna, com prévia ao vivo', () => {
     expect(preview()).not.toHaveTextContent('Lâmina do Crepúsculo')
   })
 
-  it('REQ-224: com o formulário incompleto, a prévia avisa em vez de mostrar uma carta', async () => {
+  it('REQ-230: com o formulário incompleto, a prévia já mostra a carta com textos provisórios e acompanha o que é digitado', async () => {
     renderEditor()
     await newCard('Item')
-    expect(preview()).toHaveTextContent(
-      'A prévia aparece quando o formulário estiver completo.',
+    expect(preview()).not.toHaveTextContent('A prévia aparece quando')
+    expect(preview()).toHaveTextContent('Sem título')
+    type('Nome', 'Poção Nova')
+    expect(preview()).toHaveTextContent('Poção Nova')
+    expect(preview()).not.toHaveTextContent('Sem título')
+  })
+
+  it.each([
+    'Equipamento',
+    'Item',
+    'Montaria',
+    'Atributo',
+    'Evento aleatório',
+    'Evento de combate',
+  ])(
+    'REQ-230: em "%s" novo, a prévia aparece desde o início, sem aviso',
+    async (typeLabel) => {
+      renderEditor()
+      await newCard(typeLabel)
+      expect(preview()).not.toHaveTextContent('A prévia aparece quando')
+      expect(preview()).toHaveTextContent('Sem título')
+    },
+  )
+
+  it('REQ-230: a tela se divide ao meio, campos à esquerda e frame à direita', () => {
+    expect(editorCss).toMatch(
+      /\.lab-card-detail\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/,
     )
   })
 

@@ -8,7 +8,15 @@ import {
 import {
   type executableAbilitySchema,
   attributeArtOf,
+  attributeSchema,
+  cardSchema,
+  enemyBehaviorSchema,
+  enemyCategorySchema,
+  equipmentSlotSchema,
+  itemCategorySchema,
   modifierSchema,
+  raritySchema,
+  zoneTypeSchema,
   zoneQuestCardSchema,
   type Ability,
   type CombatEventCard,
@@ -1519,6 +1527,201 @@ function typeInput(form: CardForm): CardInput | null {
       return _exhaustive
     }
   }
+}
+
+const PLACEHOLDER_TITLE = 'Sem título'
+
+/** Texto digitado, ou o provisório quando está vazio. */
+const orPlaceholder = (text: string, placeholder: string): string =>
+  filled(text) ? text : placeholder
+
+function placeholderEnemy(enemy: EnemyForm): EnemyForm {
+  return {
+    ...enemy,
+    name: orPlaceholder(enemy.name, PLACEHOLDER_TITLE),
+    count: filled(enemy.count) ? enemy.count : '1',
+    enemyTypes:
+      enemy.enemyTypes.length > 0 ? enemy.enemyTypes : [enemyTypeOrder[0]],
+    creature: orPlaceholder(enemy.creature, '…'),
+    enemyCategory:
+      enemy.enemyCategory === ''
+        ? enemyCategorySchema.options[0]
+        : enemy.enemyCategory,
+    health: filled(enemy.health) ? enemy.health : '1',
+    behavior:
+      enemy.behavior === '' ? enemyBehaviorSchema.options[0] : enemy.behavior,
+  }
+}
+
+/**
+ * Corpo para a prévia (REQ-230): o que foi digitado, com textos e escolhas
+ * provisórios no que falta. Só apresentação: nunca é enviado ao backend.
+ */
+function placeholderForm(form: CardForm): CardForm {
+  const common = { slug: orPlaceholder(form.slug, 'sem-id') }
+  const rarity = (value: Rarity | ''): Rarity =>
+    value === '' ? raritySchema.options[0] : value
+  switch (form.type) {
+    case 'zoneQuest':
+      return {
+        ...form,
+        ...common,
+        title: orPlaceholder(form.title, PLACEHOLDER_TITLE),
+      }
+    case 'zone':
+      return {
+        ...form,
+        ...common,
+        title: orPlaceholder(form.title, PLACEHOLDER_TITLE),
+        location: orPlaceholder(form.location, PLACEHOLDER_TITLE),
+        zoneType:
+          form.zoneType === '' ? zoneTypeSchema.options[0] : form.zoneType,
+        connectionArrows: filled(form.connectionArrows)
+          ? form.connectionArrows
+          : '1',
+      }
+    case 'mount':
+      return {
+        ...form,
+        ...common,
+        name: orPlaceholder(form.name, PLACEHOLDER_TITLE),
+        rarity: rarity(form.rarity),
+        mountTypes:
+          form.mountTypes.length > 0 ? form.mountTypes : [enemyTypeOrder[0]],
+      }
+    case 'attribute':
+      return {
+        ...form,
+        ...common,
+        name: orPlaceholder(form.name, PLACEHOLDER_TITLE),
+        rarity: rarity(form.rarity),
+        attributeKind: form.attributeKind === '' ? 'basic' : form.attributeKind,
+        attributes: (form.attributes.length === 0 &&
+        form.attributeKind !== 'enhanced'
+          ? ['']
+          : form.attributes
+        ).map((value) => (value === '' ? attributeSchema.options[0] : value)),
+        priceMultiplier: filled(form.priceMultiplier)
+          ? form.priceMultiplier
+          : '1',
+      }
+    case 'equipment':
+      return {
+        ...form,
+        ...common,
+        name: orPlaceholder(form.name, PLACEHOLDER_TITLE),
+        rarity: rarity(form.rarity),
+        slot: form.slot === '' ? equipmentSlotSchema.options[0] : form.slot,
+        priceMultiplier: filled(form.priceMultiplier)
+          ? form.priceMultiplier
+          : '1',
+      }
+    case 'item':
+      return {
+        ...form,
+        ...common,
+        name: orPlaceholder(form.name, PLACEHOLDER_TITLE),
+        rarity: rarity(form.rarity),
+        itemCategory:
+          form.itemCategory === ''
+            ? itemCategorySchema.options[0]
+            : form.itemCategory,
+        priceMultiplier: filled(form.priceMultiplier)
+          ? form.priceMultiplier
+          : '1',
+        stockQuantity: filled(form.stockQuantity) ? form.stockQuantity : '0',
+      }
+    case 'randomEvent':
+      return {
+        ...form,
+        ...common,
+        title: orPlaceholder(form.title, PLACEHOLDER_TITLE),
+        requirements: (form.requirements.length > 0
+          ? form.requirements
+          : ['']
+        ).map((text) => orPlaceholder(text, '…')),
+        goodOutcome: orPlaceholder(form.goodOutcome, '…'),
+        badOutcome: orPlaceholder(form.badOutcome, '…'),
+      }
+    case 'combatEvent':
+      return {
+        ...form,
+        ...common,
+        title: orPlaceholder(form.title, PLACEHOLDER_TITLE),
+        enemies: (form.enemies.length > 0 ? form.enemies : [emptyEnemy()]).map(
+          placeholderEnemy,
+        ),
+        goodOutcome: orPlaceholder(form.goodOutcome, '…'),
+        badOutcome: orPlaceholder(form.badOutcome, '…'),
+      }
+    case 'dimension':
+      return {
+        ...form,
+        ...common,
+        name: orPlaceholder(form.name, PLACEHOLDER_TITLE),
+        releaseOrder: filled(form.releaseOrder) ? form.releaseOrder : '0',
+      }
+    default: {
+      const _exhaustive: never = form
+      return _exhaustive
+    }
+  }
+}
+
+/** Listas ainda incompletas saem da prévia, para o resto da carta aparecer. */
+function withoutIncompleteLists(form: CardForm): CardForm {
+  switch (form.type) {
+    case 'mount':
+      return { ...form, effects: [], abilities: [] }
+    case 'attribute':
+      return { ...form, effects: [] }
+    case 'equipment':
+      return {
+        ...form,
+        abilities: [],
+        effects: [],
+        modifiers: [],
+        refinement: { ...form.refinement, enabled: false },
+        enchantment: { ...form.enchantment, enabled: false },
+      }
+    case 'item':
+      return { ...form, effects: [], recipeEnabled: false }
+    case 'combatEvent':
+      return { ...form, enemies: [emptyEnemy()].map(placeholderEnemy) }
+    case 'zone':
+    case 'dimension':
+      return { ...form, effects: [] }
+    case 'randomEvent':
+      return { ...form, rules: undefined }
+    case 'zoneQuest':
+      return form
+    default: {
+      const _exhaustive: never = form
+      return _exhaustive
+    }
+  }
+}
+
+/**
+ * O `CardInput` que a prévia mostra (REQ-230): o corpo do formulário quando
+ * está completo; senão o digitado com provisórios, e por último sem as listas
+ * incompletas. `null` só quando nem assim há uma carta.
+ */
+export function previewInput(form: CardForm): CardInput | null {
+  const filledForm = placeholderForm(form)
+  const shown = (candidate: CardForm): CardInput | null => {
+    const input = toInput(candidate)
+    return input !== null &&
+      cardSchema.safeParse({ ...inputToCard(input, 'preview'), imageUrl: null })
+        .success
+      ? input
+      : null
+  }
+  return (
+    shown(form) ??
+    shown(filledForm) ??
+    shown(withoutIncompleteLists(filledForm))
+  )
 }
 
 /** A carta que o `CardInput` formaria na coleção (para a pré-visualização). */

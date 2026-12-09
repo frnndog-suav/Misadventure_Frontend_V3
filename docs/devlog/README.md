@@ -350,3 +350,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 311 | REQ-181 | [Revisão do guia de geração de cartas](311-revisao-guia-geracao-de-cartas.md) | guia alinhado ao contrato v1.82 e ao README; ordem de criação, ficha de tema, checklist de arte e vocabulário com chaves JSON |
 | 312 | T-222 | [Frame e ícones de ajuda](312-t-222-frame-e-icones-de-ajuda.md) | "?" com a imagem no Editor, letreiro com fonte única, texto da carta do topo com rolagem, mesa sem título, arte padrão do atributo; D-118 |
 | 313 | T-223 | [Erros legíveis](313-t-223-erros-legiveis.md) | nomes em pt-BR dos campos no detalhe do toast e só a mensagem no campo do formulário; D-119 |
+| 314 | T-224 | [Telas de criação divididas](314-t-224-telas-de-criacao-divididas.md) | duas colunas em todos os tipos de carta e prévia sempre visível com textos provisórios (`previewInput`); D-120 |
