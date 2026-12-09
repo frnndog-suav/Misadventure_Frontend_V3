@@ -32,4 +32,4 @@ Cores, fontes, tokens (pede ao `ux-designer`); textos, ARIA, controles, fluxo, r
 
 ## Resposta
 
-Arquivos; tabela **animação → gatilho (dado recebido) → duração/easing → comportamento com reduced motion**; roteiro (repetir com _Emulate prefers-reduced-motion_); a mensagem de commit recomendada no formato `tipo/descrição curta em minúsculas` (quem faz o commit é o autor).
+Arquivos; tabela **animação → gatilho (dado recebido) → duração/easing → comportamento com reduced motion**; roteiro (repetir com _Emulate prefers-reduced-motion_); a mensagem de commit recomendada no formato `type/short description in lowercase`, **em inglês** (ex.: `feat/t-215 attribute card and viewer`) (quem faz o commit é o autor).

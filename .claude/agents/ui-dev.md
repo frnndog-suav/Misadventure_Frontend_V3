@@ -34,4 +34,4 @@ Instruções obrigatórias:
 
 ## Ao terminar
 
-`npm run format`, testes afetados, `npm run typecheck`, `npm run lint`, a guarda (quando existirem). Responda com arquivos, **roteiro de verificação manual** (rodar `npm run dev`, tela X, controle Y pelo nome visível e tipo, esperar Z), resultado dos comandos e a mensagem de commit recomendada no formato `tipo/descrição curta em minúsculas` (quem faz o commit é o autor).
+`npm run format`, testes afetados, `npm run typecheck`, `npm run lint`, a guarda (quando existirem). Responda com arquivos, **roteiro de verificação manual** (rodar `npm run dev`, tela X, controle Y pelo nome visível e tipo, esperar Z), resultado dos comandos e a mensagem de commit recomendada no formato `type/short description in lowercase`, **em inglês** (ex.: `feat/t-215 attribute card and viewer`) (quem faz o commit é o autor).

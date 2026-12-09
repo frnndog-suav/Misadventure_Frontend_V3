@@ -60,4 +60,4 @@ Compare com a cópia daqui (`git diff --no-index` ou leitura das seções mudada
 - o que foi aplicado (arquivos e versões);
 - o que ficou pendente e com quem;
 - Aviso de backend, se houver;
-- commit sugerido (`tipo/descrição curta em minúsculas`).
+- commit sugerido (`type/short description in lowercase`, **em inglês**, ex.: `feat/t-215 attribute card and viewer`).

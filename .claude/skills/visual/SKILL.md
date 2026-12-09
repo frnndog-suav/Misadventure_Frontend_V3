@@ -44,5 +44,5 @@ O prompt de cada agente leva: a mudança, os arquivos e telas, as decisões ante
 
 1. Decisão durável → `D-xx`, versão, histórico, guia atualizado.
 2. **/registrar-etapa** com id `UX-nn`.
-3. Responda com: o que mudou; **roteiro de testes** (tela/card, nome visível e tipo de cada controle, onde olhar, o que aparece, incluindo _reduced motion_ e a menor resolução suportada; execute antes o que puder); checks; commit sugerido.
+3. Responda com: o que mudou; **roteiro de testes** (tela/card, nome visível e tipo de cada controle, onde olhar, o que aparece, incluindo _reduced motion_ e a menor resolução suportada; execute antes o que puder); checks; commit sugerido (`type/short description in lowercase`, **em inglês**).
 4. Pergunte se pode seguir. **Não comece a próxima.**

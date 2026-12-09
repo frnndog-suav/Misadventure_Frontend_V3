@@ -311,3 +311,37 @@ describe('CardFrame (D-84)', () => {
     expect(raf).not.toHaveBeenCalled()
   })
 })
+
+describe('CardFrame — carta de atributo (REQ-221)', () => {
+  it('REQ-221: sem caixa de texto; ícones empilhados abaixo do cabeçalho, com nome acessível e tooltip', async () => {
+    render(
+      <CardFrame
+        {...base}
+        title="Força"
+        subtitle="Atributo básico"
+        attributeIcons={[
+          { id: 'strength', label: 'Força' },
+          { id: 'wisdom', label: 'Sabedoria' },
+        ]}
+      />,
+    )
+    const card = screen.getByRole('article', { name: /Força/ })
+    expect(card.querySelector('.ma-lower-third')).toBeNull()
+    const stack = card.querySelector('.ma-attribute-icons')
+    expect(stack).not.toBeNull()
+    expect(card.querySelector('.ma-header-box')?.nextElementSibling).toBe(stack)
+    const icons = within(stack as HTMLElement).getAllByRole('img')
+    expect(icons.map((i) => i.getAttribute('aria-label'))).toEqual([
+      'Força',
+      'Sabedoria',
+    ])
+    fireEvent.focus(icons[1]!)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Sabedoria')
+  })
+
+  it('REQ-221: o empilhamento é vertical e fica na lateral esquerda', () => {
+    expect(css).toMatch(
+      /\.ma-attribute-icons\s*\{[^}]*flex-direction:\s*column[^}]*align-self:\s*flex-start/,
+    )
+  })
+})

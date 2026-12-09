@@ -25,4 +25,4 @@ O devlog existe para que **outra IA consiga replicar o projeto** lendo as entrad
 
 - Datas absolutas (AAAA-MM-DD).
 - Não copie código longo; aponte o arquivo. Comandos, sim, por inteiro.
-- Só **sugira** o commit (`tipo/descrição curta em minúsculas`).
+- Só **sugira** o commit (`type/short description in lowercase`, **em inglês**, ex.: `feat/t-215 attribute card and viewer`).

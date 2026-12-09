@@ -1,16 +1,5 @@
-import { expect, test, type Locator } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { testImageUrl, withImages } from '../images'
-
-/**
- * REQ-196: o visualizador mostra o frame e, abaixo, "Dados completos" com a
- * face detalhada (recolhida). Abre o bloco e devolve a face pelo nome exato.
- */
-async function fullFace(section: Locator, name: string) {
-  const details = section.locator('details.card-viewer__full')
-  const open = await details.evaluate((el) => (el as HTMLDetailsElement).open)
-  if (!open) await details.getByText('Dados completos').click()
-  return section.getByRole('article', { name, exact: true })
-}
 
 test('REQ-05: no build de dev, /lab abre a tela com o título "Laboratório"', async ({
   page,
@@ -166,20 +155,6 @@ test('REQ-27: a configuração mostra os campos da FEAT-06 (MSW)', async ({
   ).toBeVisible()
 })
 
-test('REQ-28: o visualizador mostra a Carta de Dimensão publicada (MSW)', async ({
-  page,
-}) => {
-  await page.goto('/lab/editor?colecao=fixture')
-  const section = page.getByRole('region', { name: 'Visualizador' })
-  const list = page.getByRole('list', { name: 'Cartas' })
-  await list
-    .getByRole('button', { name: 'Dimensão de Teste · Dimensão · Publicada' })
-    .click()
-  const card = await fullFace(section, 'Dimensão de Teste')
-  await expect(card.getByText('Ordem de lançamento 1')).toBeVisible()
-  await expect(card.getByText('Zona de chegada: Porto Cinzento')).toBeVisible()
-})
-
 test('REQ-43: "Capacidade do inventário" e "Capacidade da bolsa" com padrão e limites (MSW)', async ({
   page,
 }) => {
@@ -208,63 +183,6 @@ test('REQ-47: os 3 campos do cofre com padrão e limites (MSW)', async ({
   await expect(
     region.getByRole('spinbutton', { name: 'Capacidade de ouro do cofre' }),
   ).toBeVisible()
-})
-
-test('REQ-48: ferramenta, "Coletada com" e "Decks de recompensas" no visualizador (MSW)', async ({
-  page,
-}) => {
-  await page.goto('/lab/editor?colecao=fixture')
-  const section = page.getByRole('region', { name: 'Visualizador' })
-  const list = page.getByRole('list', { name: 'Cartas' })
-
-  await list
-    .getByRole('button', { name: 'Vara de Pesca · Item · Publicada' })
-    .click()
-  const rod = await fullFace(section, 'Vara de Pesca')
-  await expect(rod.getByText('Ferramenta: fishing-rod')).toBeVisible()
-  await expect(
-    rod.getByText('Vasculha em: Costeira, Fluvial, Lacustre, Urbana'),
-  ).toBeVisible()
-
-  await list
-    .getByRole('button', { name: 'Peixe Prateado · Item · Publicada' })
-    .click()
-  await expect(
-    (await fullFace(section, 'Peixe Prateado')).getByText(
-      'Coletada com: fishing-rod',
-    ),
-  ).toBeVisible()
-
-  await list
-    .getByRole('button', { name: 'Dimensão de Teste · Dimensão · Publicada' })
-    .click()
-  const decks = (await fullFace(section, 'Dimensão de Teste')).getByRole(
-    'list',
-    { name: 'Urbana' },
-  )
-  await expect(decks.getByRole('listitem')).toHaveText([
-    '1× Peixe Prateado',
-    '1× Minério de Ferro',
-    '2× Poção de Cura',
-  ])
-})
-
-test('REQ-53: mostra a marca e o texto recebido no visualizador (MSW)', async ({
-  page,
-}) => {
-  await page.goto('/lab/editor?colecao=fixture')
-  const catalog = page.getByRole('region', { name: 'Visualizador' })
-  await page
-    .getByRole('list', { name: 'Cartas' })
-    .getByRole('button', { name: 'Tônico de Força · Item · Publicada' })
-    .click()
-  const effects = (await fullFace(catalog, 'Tônico de Força')).getByRole(
-    'list',
-    { name: 'Efeitos' },
-  )
-  await expect(effects.getByRole('listitem')).toHaveText(
-    'Buff: +3 de Ataque durante 2 vezes suas.',
-  )
 })
 
 test('REQ-46: doa carta e ouro na seção "Doação" (MSW)', async ({ page }) => {
@@ -319,25 +237,6 @@ test('REQ-71: a configuração mostra as chaves do mercado com padrão e limites
   ).toBeVisible()
 })
 
-test('REQ-72: o visualizador mostra o preço da carta e o mercado da zona (MSW)', async ({
-  page,
-}) => {
-  await page.goto('/lab/editor?colecao=fixture')
-  const section = page.getByRole('region', { name: 'Visualizador' })
-  const list = page.getByRole('list', { name: 'Cartas' })
-  await list.getByRole('button', { name: 'Flechas · Item · Publicada' }).click()
-  const arrows = await fullFace(section, 'Flechas')
-  await expect(arrows.getByText('Preço ×1')).toBeVisible()
-  await expect(arrows.getByText('Preço de estoque 3')).toBeVisible()
-
-  await list
-    .getByRole('button', { name: 'Porto Cinzento · Zona · Publicada' })
-    .click()
-  const harbor = await fullFace(section, 'Porto Cinzento')
-  await expect(harbor.getByRole('list', { name: 'Estoque' })).toBeVisible()
-  await expect(harbor.getByText('Vende singles')).toBeVisible()
-})
-
 test('REQ-77: a configuração mostra as chaves do ferreiro com padrão e limites (MSW)', async ({
   page,
 }) => {
@@ -357,47 +256,6 @@ test('REQ-77: a configuração mostra as chaves do ferreiro com padrão e limite
     region.getByRole('spinbutton', {
       name: 'Desconto do conserto na Oficina (%)',
     }),
-  ).toBeVisible()
-})
-
-test('REQ-78: o visualizador mostra Refino, Encantamento, Receita e Ferreiro (MSW)', async ({
-  page,
-}) => {
-  await page.goto('/lab/editor?colecao=fixture')
-  const section = page.getByRole('region', { name: 'Visualizador' })
-  const list = page.getByRole('list', { name: 'Cartas' })
-
-  await list
-    .getByRole('button', { name: 'Espada Curta · Equipamento · Publicada' })
-    .click()
-  const sword = await fullFace(section, 'Espada Curta')
-  const refine = sword.getByRole('region', { name: 'Refino' })
-  await expect(refine.getByText('Até +10')).toBeVisible()
-  await expect(
-    refine.getByRole('list', { name: 'Materiais por tentativa' }),
-  ).toContainText('1× Minério de Ferro')
-  await expect(
-    sword
-      .getByRole('region', { name: 'Encantamento' })
-      .getByText('Slot 1: elemento, a partir do refino +2'),
-  ).toBeVisible()
-
-  await list
-    .getByRole('button', { name: 'Projeto: Espada Curta · Item · Publicada' })
-    .click()
-  const blueprint = await fullFace(section, 'Projeto: Espada Curta')
-  const recipe = blueprint.getByRole('region', { name: 'Receita' })
-  await expect(recipe.getByText('Cria Espada Curta')).toBeVisible()
-  await expect(recipe.getByText('15 de ouro')).toBeVisible()
-
-  await list
-    .getByRole('button', { name: 'Porto Cinzento · Zona · Publicada' })
-    .click()
-  const harbor = await fullFace(section, 'Porto Cinzento')
-  await expect(
-    harbor
-      .getByRole('region', { name: 'Ferreiro' })
-      .getByText('Fio de Brasa — elemento Fogo (+10%)'),
   ).toBeVisible()
 })
 
@@ -427,78 +285,6 @@ test('REQ-82: a configuração mostra as chaves da montaria e a doação lista a
   await card.selectOption({ label: 'Pônei de Guerra · Montaria' })
   await section.getByRole('button', { name: 'Doar' }).click()
   await expect(section.getByRole('status')).toContainText('Doação feita.')
-})
-
-test('REQ-83: o visualizador mostra a carta de montaria e o Estábulo da zona (MSW)', async ({
-  page,
-}) => {
-  await page.goto('/lab/editor?colecao=fixture')
-  const section = page.getByRole('region', { name: 'Visualizador' })
-  const list = page.getByRole('list', { name: 'Cartas' })
-  await list
-    .getByRole('button', { name: 'Pônei de Guerra · Montaria · Publicada' })
-    .click()
-  const pony = await fullFace(section, 'Pônei de Guerra')
-  await expect(pony.getByText('Montaria', { exact: true })).toBeVisible()
-  await expect(pony.getByText('Tipos: Fera')).toBeVisible()
-  await expect(pony.getByText('Criatura: Pônei')).toBeVisible()
-  await expect(pony.getByRole('list', { name: 'Habilidades' })).toContainText(
-    'Trote',
-  )
-
-  await list
-    .getByRole('button', { name: 'Mina Velha · Zona · Publicada' })
-    .click()
-  const mine = await fullFace(section, 'Mina Velha')
-  await expect(mine.getByRole('list', { name: 'Estábulo' })).toHaveText(
-    'Cavalo de Arado',
-  )
-})
-
-test('REQ-90 e REQ-91: valores, doação e visualização da conclusão', async ({
-  page,
-}) => {
-  await page.goto('/lab/configuracoes')
-  await expect(
-    page.getByLabel('Pico de derrotar um Chefe', { exact: true }),
-  ).toHaveValue('15')
-  await expect(
-    page.getByLabel('Pico de concluir a dimensão', { exact: true }),
-  ).toHaveValue('25')
-  await page.goto('/lab/editor?colecao=fixture')
-  const catalog = page.getByRole('region', { name: 'Visualizador' })
-  await page
-    .getByRole('list', { name: 'Cartas' })
-    .getByRole('button', {
-      name: 'Dimensão de Teste · Dimensão · Publicada',
-      exact: true,
-    })
-    .click()
-  await fullFace(catalog, 'Dimensão de Teste')
-  await expect(catalog.getByText('Zona de conclusão: Mina Velha')).toBeVisible()
-  await expect(catalog.getByText('100 de ouro', { exact: true })).toBeVisible()
-  await expect(catalog.getByRole('list', { name: 'Requisito' })).toHaveText(
-    '3× Fragmento',
-  )
-  await page
-    .getByRole('list', { name: 'Cartas' })
-    .getByRole('button', { name: 'Fragmento · Item · Publicada', exact: true })
-    .click()
-  await expect(
-    catalog.getByText('Item de conclusão', { exact: true }),
-  ).toBeVisible()
-  await page.goto('/lab/ferramentas/doacao')
-  const grant = page.getByRole('region', { name: 'Doação' })
-  await grant.getByRole('radio', { name: 'Os Teimosos (Lia)' }).check()
-  await grant
-    .getByRole('combobox', { name: 'Carta' })
-    .selectOption({ label: 'Fragmento · item de conclusão' })
-  await grant.getByLabel('Quantidade', { exact: true }).fill('3')
-  await grant.getByRole('button', { name: 'Doar' }).click()
-  await expect(grant.getByRole('status')).toContainText('Doação feita.')
-  await expect(
-    grant.getByRole('list', { name: 'Itens de conclusão' }),
-  ).toHaveText('3× Fragmento')
 })
 
 test('REQ-125 a REQ-127: chaves da simulação, simulação e erro na seção "Métricas da IA" (MSW)', async ({
@@ -684,4 +470,26 @@ test('REQ-179: o menu cobre a página e leva à ferramenta de doação', async (
   await expect(page.getByRole('region', { name: 'Configuração' })).toHaveCount(
     0,
   )
+})
+
+test('REQ-90 e REQ-91: valores e doação da conclusão', async ({ page }) => {
+  await page.goto('/lab/configuracoes')
+  await expect(
+    page.getByLabel('Pico de derrotar um Chefe', { exact: true }),
+  ).toHaveValue('15')
+  await expect(
+    page.getByLabel('Pico de concluir a dimensão', { exact: true }),
+  ).toHaveValue('25')
+  await page.goto('/lab/ferramentas/doacao')
+  const grant = page.getByRole('region', { name: 'Doação' })
+  await grant.getByRole('radio', { name: 'Os Teimosos (Lia)' }).check()
+  await grant
+    .getByRole('combobox', { name: 'Carta' })
+    .selectOption({ label: 'Fragmento · item de conclusão' })
+  await grant.getByLabel('Quantidade', { exact: true }).fill('3')
+  await grant.getByRole('button', { name: 'Doar' }).click()
+  await expect(grant.getByRole('status')).toContainText('Doação feita.')
+  await expect(
+    grant.getByRole('list', { name: 'Itens de conclusão' }),
+  ).toHaveText('3× Fragmento')
 })

@@ -6,6 +6,7 @@ import type {
   Rarity,
 } from '../../api/catalog'
 import type { Effect, ZoneEffect } from '../../api/effects'
+import type { Attribute } from '../../api/vocabulary'
 import { categoryCatalog } from '../categories'
 import {
   attributeCardTypeLabels,
@@ -50,6 +51,8 @@ export type CardFaceData = {
   effectText?: string
   /** Habilidades em blocos próprios (REQ-220); ficam fora de `effectText`. */
   abilities?: AbilityBlock[]
+  /** Carta de atributo (REQ-221): ícones dos atributos fornecidos; sem caixa de texto. */
+  attributeIcons?: { id: Attribute; label: string }[]
   flavorText?: string
   zoneArrows?: { top: boolean; right: boolean; bottom: boolean; left: boolean }
   imageUrl: string | null
@@ -281,9 +284,10 @@ export function cardFace(card: Card): CardFaceData {
         subtitle: attributeCardTypeLabels[card.attributeKind],
         rarity: card.rarity,
         peak: 0,
-        modifiersLine: `Fornece: ${card.attributes.map((a) => termCatalog[a].name).join(', ')}`,
-        effectText: lines(card.effects.map(effectLine)),
-        flavorText: card.flavorText ?? undefined,
+        attributeIcons: card.attributes.map((id) => ({
+          id,
+          label: termCatalog[id].name,
+        })),
         imageUrl: card.imageUrl,
       }
     case 'item': {

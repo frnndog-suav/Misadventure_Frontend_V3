@@ -40,4 +40,4 @@ WCAG AA com a razão calculada; faixa de resoluções de PC do guia; foco visív
 
 ## Resposta
 
-Arquivos; tokens (nome → valor → uso); pares de contraste com a razão; decisões para `D-xx`; roteiro curto (tela, controle pelo nome e tipo, o que aparece, menor resolução suportada); a mensagem de commit recomendada no formato `tipo/descrição curta em minúsculas` (quem faz o commit é o autor).
+Arquivos; tokens (nome → valor → uso); pares de contraste com a razão; decisões para `D-xx`; roteiro curto (tela, controle pelo nome e tipo, o que aparece, menor resolução suportada); a mensagem de commit recomendada no formato `type/short description in lowercase`, **em inglês** (ex.: `feat/t-215 attribute card and viewer`) (quem faz o commit é o autor).

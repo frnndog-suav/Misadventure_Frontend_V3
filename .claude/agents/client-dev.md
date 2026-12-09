@@ -37,4 +37,4 @@ Não mexa nas telas (é do `ui-dev`), mas exporte pela API pública de `src/api/
 
 ## Ao terminar
 
-`npm run format`, testes afetados (`npx vitest related --run <arquivos>`), `npm run typecheck`, `npm run lint` e a guarda (`node .claude/hooks/client-guard.mjs --all`), quando já existirem. Responda com arquivos, resumo, resultado dos comandos, decisões/dúvidas para a spec, lacunas do contrato (que viram Aviso de backend) e a mensagem de commit recomendada no formato `tipo/descrição curta em minúsculas` (quem faz o commit é o autor).
+`npm run format`, testes afetados (`npx vitest related --run <arquivos>`), `npm run typecheck`, `npm run lint` e a guarda (`node .claude/hooks/client-guard.mjs --all`), quando já existirem. Responda com arquivos, resumo, resultado dos comandos, decisões/dúvidas para a spec, lacunas do contrato (que viram Aviso de backend) e a mensagem de commit recomendada no formato `type/short description in lowercase`, **em inglês** (ex.: `feat/t-215 attribute card and viewer`) (quem faz o commit é o autor).

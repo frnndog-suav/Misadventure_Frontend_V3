@@ -5,6 +5,7 @@ import defaultCardArt from './cards/default-card-art.webp'
 import type { AbilityBlock, CardFaceData } from './cards/cardFace'
 import { Tooltip } from './overlays/Tooltip'
 import { RemoteImage } from './RemoteImage'
+import { attributeIcons as attributeIconSrc } from './attributeIcons'
 import areaIcon from '../assets/abilities/area.png'
 import channeledIcon from '../assets/abilities/channeled.png'
 import continuousIcon from '../assets/abilities/continuous.png'
@@ -242,6 +243,7 @@ export function CardFrame({
   modifiersLine,
   effectText,
   abilities,
+  attributeIcons,
   flavorText,
   zoneArrows,
   imageUrl,
@@ -371,6 +373,24 @@ export function CardFrame({
             )}
           </div>
         </div>
+
+        {attributeIcons !== undefined && attributeIcons.length > 0 && (
+          <div className="ma-attribute-icons">
+            {attributeIcons.map((attribute) => (
+              <Hint
+                key={attribute.id}
+                label={attribute.label}
+                className="ma-attribute-icon"
+              >
+                <img
+                  src={attributeIconSrc[attribute.id]}
+                  alt=""
+                  draggable={false}
+                />
+              </Hint>
+            ))}
+          </div>
+        )}
 
         {hasText && (
           <section className="ma-lower-third">

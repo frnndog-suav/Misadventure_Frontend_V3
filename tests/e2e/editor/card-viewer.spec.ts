@@ -88,3 +88,29 @@ test('REQ-220: o frame do visualizador mostra a raridade só em losangos, com o 
     /Comum|Incomum|Rara|Épica|Lendária/,
   )
 })
+
+test('REQ-221: carta de atributo sem caixa de texto, ícones com tooltip; id e situação abaixo do frame, sem "Dados completos" (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor?colecao=fixture')
+  await page
+    .getByRole('region', { name: 'Mesa de cartas' })
+    .getByRole('button', { name: /^Destreza · Atributo · / })
+    .click()
+  const viewer = page.getByRole('region', { name: 'Visualizador' })
+  const frame = viewer.locator('article.ma-card-root')
+  await expect(frame).toBeVisible()
+  await expect(frame.locator('.ma-lower-third')).toHaveCount(0)
+  await expect(viewer.getByText('Dados completos')).toHaveCount(0)
+  await expect(viewer.getByText('fixture.dexterity-basic')).toBeVisible()
+  await expect(viewer.getByText('Publicada')).toBeVisible()
+
+  const icon = frame.getByRole('img', { name: 'Destreza' })
+  await expect(icon).toBeVisible()
+  const header = (await frame.locator('.ma-header-box').boundingBox())!
+  const box = (await icon.boundingBox())!
+  expect(box.y).toBeGreaterThanOrEqual(header.y + header.height)
+  expect(box.x).toBeLessThan(header.x + header.width / 3)
+  await icon.focus()
+  await expect(page.getByRole('tooltip')).toContainText('Destreza')
+})

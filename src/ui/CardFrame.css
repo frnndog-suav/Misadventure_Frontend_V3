@@ -913,3 +913,32 @@
     animation: none !important;
   }
 }
+
+/* Carta de atributo (REQ-221): ícones empilhados à esquerda, logo abaixo do cabeçalho. */
+.ma-attribute-icons {
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  gap: 4px;
+  margin-block: 6px auto;
+  pointer-events: auto;
+}
+
+.ma-attribute-icon {
+  display: grid;
+  place-items: center;
+  inline-size: clamp(18px, 3.6cqi, 30px);
+  aspect-ratio: 1;
+  background: var(--title-bg);
+  border: 2px solid var(--frame-outer-dark);
+  box-shadow:
+    inset 1px 1px 0 var(--textbox-border-light),
+    inset -1px -1px 0 var(--textbox-border-dark);
+}
+
+.ma-attribute-icon img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}

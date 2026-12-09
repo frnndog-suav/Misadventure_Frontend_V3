@@ -83,16 +83,16 @@ describe('CardViewer', () => {
     expect(screen.queryByRole('link', { name: 'Editar coleção' })).toBeNull()
   })
 
-  it('REQ-196: a carta aparece no frame PSX e a face detalhada fica em "Dados completos", recolhida', () => {
+  it('REQ-221: sem "Dados completos"; o id e a situação ficam logo abaixo do frame', () => {
     render(<CardViewer collection={collection} card={entry} />, { wrapper })
-    const frame = document.querySelector('article.ma-card-root')
-    expect(frame).not.toBeNull()
-    const details = document.querySelector('details.card-viewer__full')
-    expect(details).not.toBeNull()
-    expect(details).not.toHaveAttribute('open')
-    expect(
-      within(details as HTMLElement).getByText('Dados completos'),
-    ).toBeVisible()
-    expect(details?.querySelector('article.game-card')).not.toBeNull()
+    expect(screen.queryByText('Dados completos')).toBeNull()
+    expect(document.querySelector('article.game-card')).toBeNull()
+    const frameGroup = document.querySelector('article.ma-card-root')
+      ?.parentElement as HTMLElement
+    const id = frameGroup.nextElementSibling
+    expect(id).toHaveTextContent(entry.card.id)
+    expect(id?.nextElementSibling).toHaveTextContent(
+      entry.status === 'draft' ? 'Rascunho' : 'Publicada',
+    )
   })
 })

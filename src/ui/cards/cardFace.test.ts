@@ -203,12 +203,22 @@ describe('cardFace', () => {
     )
   })
 
-  it('REQ-196: atributo — tipo no subtítulo, "Fornece" e carta básica sem efeito', () => {
-    const face = cardFace(strengthBasicFixture)
+  it('REQ-221: atributo — sem caixa de texto; os atributos fornecidos viram ícones com nome', () => {
+    if (strengthBasicFixture.type !== 'attribute') throw new Error('fixture')
+    const face = cardFace({
+      ...strengthBasicFixture,
+      attributes: ['strength', 'wisdom'],
+      flavorText: 'Sabor.',
+    })
     expect(face.title).toBe('Força')
     expect(face.subtitle).toBe('Atributo básico')
-    expect(face.modifiersLine).toBe('Fornece: Força')
+    expect(face.modifiersLine).toBeUndefined()
     expect(face.effectText).toBeUndefined()
+    expect(face.flavorText).toBeUndefined()
+    expect(face.attributeIcons).toEqual([
+      { id: 'strength', label: 'Força' },
+      { id: 'wisdom', label: 'Sabedoria' },
+    ])
     expect(face.rarity).toBe('common')
   })
 

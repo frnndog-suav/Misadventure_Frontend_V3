@@ -97,7 +97,7 @@ TypeScript 6 (spec D-11), Vite 8, React 19 (com React Compiler), TanStack Query,
 - **Erros do backend:** chegam no formato de `docs/CONTRATO.md` §1.4; a UI mostra a mensagem em pt-BR e nunca lança exceção por erro esperado.
 - **Estilo:** Prettier (a partir da T-01). Rode `npm run format` antes de terminar.
 - **Verificação:** cada tarefa é verificada pelos testes, pelo próprio produto e pelo roteiro de testes. Nenhuma tarefa cria painel de desenvolvimento fora do laboratório.
-- **Commits:** o autor faz. O agente só sugere a mensagem, no formato `tipo/descrição curta em minúsculas` (ex.: `chore/updating rules and doc`).
+- **Commits:** o autor faz. O agente só sugere a mensagem, no formato `type/short description in lowercase`, **em inglês** (ex.: `chore/updating rules and doc`).
 - **Datas** absolutas (AAAA-MM-DD) em tudo o que é registrado.
 
 ## Guardas automáticas (a partir da T-02)
