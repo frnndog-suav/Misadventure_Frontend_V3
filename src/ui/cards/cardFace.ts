@@ -1,6 +1,7 @@
 import type {
   Ability,
   Card,
+  Direction,
   Enemy,
   EquipmentCard,
   Rarity,
@@ -131,29 +132,16 @@ export function effectLine(effect: Effect | ZoneEffect): string {
   return label ? `[${label}] ${effect.text}` : effect.text
 }
 
+/** Orientação da carta sem girar: os lados gravados no contrato (`arrowSides`). */
 function arrowsOf(
-  count: number,
-  layout: 'straight' | 'corner' | null,
+  arrowSides: readonly Direction[],
 ): NonNullable<CardFaceData['zoneArrows']> {
-  // Orientação da carta sem girar; o contrato só informa quantidade e forma.
-  const sides = (
-    top: boolean,
-    right: boolean,
-    bottom: boolean,
-    left: boolean,
-  ) => ({
-    top,
-    right,
-    bottom,
-    left,
-  })
-  if (count >= 4) return sides(true, true, true, true)
-  if (count === 3) return sides(true, true, false, true)
-  if (count === 2)
-    return layout === 'corner'
-      ? sides(true, true, false, false)
-      : sides(true, false, true, false)
-  return sides(true, false, false, false)
+  return {
+    top: arrowSides.includes('north'),
+    right: arrowSides.includes('east'),
+    bottom: arrowSides.includes('south'),
+    left: arrowSides.includes('west'),
+  }
 }
 
 function equipmentRules(card: EquipmentCard): string[] {
@@ -223,7 +211,7 @@ export function cardFace(card: Card): CardFaceData {
           card.market !== null && 'Mercado',
           card.blacksmith !== null && 'Ferreiro',
         ]),
-        zoneArrows: arrowsOf(card.connectionArrows, card.arrowLayout),
+        zoneArrows: arrowsOf(card.arrowSides),
         imageUrl: card.imageUrl,
       }
     case 'combatEvent':

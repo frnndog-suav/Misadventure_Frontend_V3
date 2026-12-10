@@ -326,8 +326,46 @@ describe('REQ-188: zona, vínculos e serviços', () => {
       expect(bodies[0]?.body).toMatchObject({
         connectionArrows: 3,
         arrowLayout: null,
+        arrowSides: ['north', 'east', 'south'],
       }),
     )
+  })
+
+  it('REQ-193: os lados gravados voltam marcados ao abrir a zona', async () => {
+    renderEditor()
+    await openCard('Curva de Pedra · Zona · Publicada')
+    const arrows = within(rulesGroup('Setas de conexão'))
+    expect(arrows.getByRole('button', { name: 'Norte' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(arrows.getByRole('button', { name: 'Leste' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(arrows.getByRole('button', { name: 'Sul' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    expect(arrows.getByRole('button', { name: 'Oeste' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+  })
+
+  it('REQ-193: arrowSides vai na ordem norte, leste, sul, oeste, qualquer que seja a ordem dos cliques', async () => {
+    const bodies = recordBodies()
+    renderEditor()
+    await openCard('Mina Velha · Zona · Publicada')
+    const arrows = within(rulesGroup('Setas de conexão'))
+    fireEvent.click(arrows.getByRole('button', { name: 'Oeste' }))
+    fireEvent.click(arrows.getByRole('button', { name: 'Leste' }))
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(bodies).toHaveLength(1))
+    expect(bodies[0].body).toMatchObject({
+      connectionArrows: 3,
+      arrowSides: ['north', 'east', 'west'],
+    })
   })
 
   it('filtra o estoque por elegibilidade e ID e mostra o nome do vínculo', async () => {
@@ -869,6 +907,7 @@ describe('REQ-21: salvar', () => {
       location: 'Cidade',
       connectionArrows: 4,
       arrowLayout: null,
+      arrowSides: ['north', 'east', 'south', 'west'],
       zoneActions: [
         'startEvent',
         'scavenge',
@@ -2380,7 +2419,10 @@ describe('REQ-31: Carta de Dimensão e forma das setas', () => {
     expect(saveButton()).toBeEnabled()
     fireEvent.click(saveButton())
     await waitFor(() => expect(bodies).toHaveLength(1))
-    expect(bodies[0].body).toMatchObject({ arrowLayout: 'corner' })
+    expect(bodies[0].body).toMatchObject({
+      arrowLayout: 'corner',
+      arrowSides: ['north', 'east'],
+    })
   })
 
   it('REQ-31 e REQ-188: mudar para uma seta envia arrowLayout null', async () => {
@@ -2394,7 +2436,10 @@ describe('REQ-31: Carta de Dimensão e forma das setas', () => {
     )
     fireEvent.click(saveButton())
     await waitFor(() => expect(bodies).toHaveLength(1))
-    expect(bodies[0].body).toMatchObject({ arrowLayout: null })
+    expect(bodies[0].body).toMatchObject({
+      arrowLayout: null,
+      arrowSides: ['north'],
+    })
   })
 })
 

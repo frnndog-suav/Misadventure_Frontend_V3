@@ -267,9 +267,22 @@ test('REQ-31 e REQ-193: abre a Carta de Dimensão e escolhe a forma das setas pe
   await openCard(page, 'Bosque Sussurrante · Zona · Publicada')
   const arrows = form.getByRole('group', { name: 'Setas de conexão' })
   await expect(arrows).toContainText('Opostas')
+  // T-228: os lados gravados (arrowSides) voltam marcados.
+  await expect(arrows.getByRole('button', { name: 'Norte' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(arrows.getByRole('button', { name: 'Leste' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
   await arrows.getByRole('button', { name: 'Leste' }).press('Space')
   await arrows.getByRole('button', { name: 'Sul' }).press('Space')
   await expect(arrows).toContainText('Vizinhas')
+  await expect(arrows.getByRole('button', { name: 'Sul' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
   await form.getByRole('button', { name: 'Salvar rascunho' }).click()
   await expect(form.getByRole('status')).toHaveText('Carta salva.')
 })

@@ -965,6 +965,7 @@ describe('REQ-31: Carta de Dimensão e forma das setas no CardInput', () => {
       location: 'Serra',
       connectionArrows: 2,
       arrowLayout: 'corner',
+      arrowSides: ['north', 'east'],
       zoneActions: ['startEvent'],
       effects: [],
     }

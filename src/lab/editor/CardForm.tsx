@@ -137,6 +137,7 @@ import {
   type QuestForm,
   type QuestStageForm,
   emptyQuestStage,
+  allDirections,
 } from './cardFormValues'
 import {
   questLocationHelp,
@@ -1119,26 +1120,21 @@ function ZoneArrows({
   set: (values: ZoneForm) => void
   errors: Errors
 }) {
-  const [positions, setPositions] = useState(() =>
-    values.connectionArrows === '2' && values.arrowLayout !== 'corner'
-      ? [0, 2]
-      : arrowDirections
-          .slice(0, Number(values.connectionArrows) || 1)
-          .map((_, index) => index),
-  )
   const urban = values.zoneType === 'urban'
-  const active =
-    urban || values.connectionArrows === '4' ? [0, 1, 2, 3] : positions
+  const active = urban
+    ? [0, 1, 2, 3]
+    : values.arrowSides.map((side) => allDirections.indexOf(side))
 
-  function update(next: number[]) {
+  function update(chosen: number[]) {
+    const next = [...chosen].sort((a, b) => a - b)
     const arrowLayout =
-      next.length === 2
-        ? Math.abs(next[0] - next[1]) === 2
-          ? 'straight'
-          : 'corner'
-        : ''
-    setPositions(next)
-    set({ ...values, connectionArrows: String(next.length), arrowLayout })
+      next.length === 2 ? (next[1] - next[0] === 2 ? 'straight' : 'corner') : ''
+    set({
+      ...values,
+      connectionArrows: String(next.length),
+      arrowLayout,
+      arrowSides: next.map((index) => allDirections[index]),
+    })
   }
 
   function randomize() {
@@ -1464,6 +1460,7 @@ function ZoneFields({
               ...(zoneType === 'urban' && {
                 connectionArrows: '4',
                 arrowLayout: '',
+                arrowSides: [...allDirections],
               }),
             })
           }

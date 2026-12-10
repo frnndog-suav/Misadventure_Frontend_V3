@@ -225,6 +225,7 @@ describe('REQ-83: carta de montaria e Estábulo da zona', () => {
       location: 'L',
       connectionArrows: 4,
       arrowLayout: null,
+      arrowSides: ['north', 'east', 'south', 'west'],
       zoneActions: [],
       effects: [],
       market: { stock: [], singles: true },

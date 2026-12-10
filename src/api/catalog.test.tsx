@@ -199,6 +199,22 @@ describe('REQ-08: schema de Card (CONTRATO §3 FEAT-04)', () => {
         .success,
     ).toBe(false)
   })
+
+  it('REQ-193: arrowSides é obrigatório e só aceita lados conhecidos', () => {
+    const zone: Record<string, unknown> = { ...whisperingGroveFixture }
+    delete zone.arrowSides
+    expect(cardSchema.safeParse(zone).success).toBe(false)
+    expect(
+      cardSchema.safeParse({ ...whisperingGroveFixture, arrowSides: ['up'] })
+        .success,
+    ).toBe(false)
+    expect(
+      cardSchema.safeParse({
+        ...whisperingGroveFixture,
+        arrowSides: ['north', 'south'],
+      }).success,
+    ).toBe(true)
+  })
 })
 
 describe('REQ-08: useCollections (GET /catalog/collections)', () => {

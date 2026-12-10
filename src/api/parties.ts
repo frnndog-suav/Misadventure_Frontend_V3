@@ -45,7 +45,13 @@ import {
   type CombatDecisionAction,
   type ResolveTriggeredEffectAction,
 } from './combat'
-import type { EquipmentSlot, Modifier, PlayerClass } from './catalog'
+import {
+  directionSchema,
+  type Direction,
+  type EquipmentSlot,
+  type Modifier,
+  type PlayerClass,
+} from './catalog'
 import { ApiError, requestJson } from './http'
 import { receiveSpaceSchema } from './vocabulary'
 import { activatableEffectSchema, playerStatusSchema } from './effects'
@@ -88,9 +94,7 @@ export interface CreatePartyRequest {
 
 const nonNegativeInt = z.number().int().min(0)
 
-/** Direção na mesa (não da carta). `y` cresce para o sul. */
-export const directionSchema = z.enum(['north', 'east', 'south', 'west'])
-export type Direction = z.infer<typeof directionSchema>
+export { directionSchema, type Direction }
 
 /** README 3.5: zonas viradas para cima e travessias. */
 export const partyMapSchema = z.object({

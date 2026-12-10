@@ -172,6 +172,10 @@ export const modifierValuesSchema = z.object({
   reflection: nonNegativeInt,
 }) satisfies z.ZodType<Record<Modifier, number>>
 
+/** Direção na mesa (não da carta). `y` cresce para o sul. */
+export const directionSchema = z.enum(['north', 'east', 'south', 'west'])
+export type Direction = z.infer<typeof directionSchema>
+
 /** README 3.4 */
 export const zoneCardSchema = z.object({
   type: z.literal('zone'),
@@ -182,6 +186,8 @@ export const zoneCardSchema = z.object({
   connectionArrows: z.number().int().min(1).max(4),
   /** FEAT-06: só com 2 setas; `null` nos outros casos (o backend confere). */
   arrowLayout: z.enum(['straight', 'corner']).nullable(),
+  /** FEAT-06 (v1.84): lados das setas, na ordem norte, leste, sul, oeste. */
+  arrowSides: z.array(directionSchema),
   zoneActions: z.array(zoneActionSchema),
   questDeck: z.array(z.string()).default([]),
   effects: z.array(zoneEffectSchema),

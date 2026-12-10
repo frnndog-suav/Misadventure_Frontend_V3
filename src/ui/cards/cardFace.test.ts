@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Card } from '../../api/catalog'
+import type { Direction } from '../../api/catalog'
 import {
   healingPotionFixture,
   howlingWolvesFixture,
@@ -136,36 +137,35 @@ describe('cardFace', () => {
     )
   })
 
-  it('REQ-196: setas da zona pela quantidade e pela forma enviadas pelo backend', () => {
-    const arrows = (
-      connectionArrows: number,
-      arrowLayout: 'straight' | 'corner' | null,
-    ) => cardFace(zone({ connectionArrows, arrowLayout })).zoneArrows
-    expect(arrows(1, null)).toEqual({
+  it('REQ-196 e REQ-193: setas da zona nos lados gravados (arrowSides)', () => {
+    const arrows = (arrowSides: Direction[]) =>
+      cardFace(zone({ connectionArrows: arrowSides.length, arrowSides }))
+        .zoneArrows
+    expect(arrows(['north'])).toEqual({
       top: true,
       right: false,
       bottom: false,
       left: false,
     })
-    expect(arrows(2, 'straight')).toEqual({
-      top: true,
-      right: false,
-      bottom: true,
-      left: false,
-    })
-    expect(arrows(2, 'corner')).toEqual({
-      top: true,
-      right: true,
-      bottom: false,
-      left: false,
-    })
-    expect(arrows(3, null)).toEqual({
-      top: true,
+    expect(arrows(['east', 'west'])).toEqual({
+      top: false,
       right: true,
       bottom: false,
       left: true,
     })
-    expect(arrows(4, null)).toEqual({
+    expect(arrows(['east', 'south'])).toEqual({
+      top: false,
+      right: true,
+      bottom: true,
+      left: false,
+    })
+    expect(arrows(['south', 'west'])).toEqual({
+      top: false,
+      right: false,
+      bottom: true,
+      left: true,
+    })
+    expect(arrows(['north', 'east', 'south', 'west'])).toEqual({
       top: true,
       right: true,
       bottom: true,

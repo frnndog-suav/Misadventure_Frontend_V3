@@ -170,6 +170,7 @@ export const whisperingGroveFixture: Card = {
   location: 'Terras Selvagens',
   connectionArrows: 2,
   arrowLayout: 'straight',
+  arrowSides: ['north', 'south'],
   questDeck: [],
   zoneActions: ['startEvent'],
   effects: [],
@@ -191,6 +192,7 @@ export const grayHarborFixture: Card = {
   location: 'Costa Cinzenta',
   connectionArrows: 4,
   arrowLayout: null,
+  arrowSides: ['north', 'east', 'south', 'west'],
   questDeck: [],
   // FEAT-16 (CONTRATO v0.81): mercado com estoque e singles.
   zoneActions: [
@@ -228,6 +230,8 @@ export const respawnTownFixture: Card = {
   id: 'fixture.respawn-town',
   title: 'Vila do Retorno',
   connectionArrows: 2,
+  arrowLayout: 'straight',
+  arrowSides: ['north', 'south'],
   // Só o Porto Cinzento tem mercado na `fixture` (FEAT-16).
   zoneActions: ['startEvent', 'scavenge', 'useVault', 'saveRespawnPoint'],
   market: null,
@@ -248,6 +252,7 @@ export const stoneBendFixture: Card = {
   location: 'Terras Selvagens',
   connectionArrows: 2,
   arrowLayout: 'corner',
+  arrowSides: ['north', 'east'],
   questDeck: [],
   zoneActions: ['startEvent'],
   effects: [],
@@ -267,6 +272,7 @@ export const oldMineFixture: Card = {
   location: 'Terras Selvagens',
   connectionArrows: 1,
   arrowLayout: null,
+  arrowSides: ['north'],
   questDeck: [],
   zoneActions: ['startEvent', 'visitMarket'],
   effects: [],

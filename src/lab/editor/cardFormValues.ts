@@ -37,9 +37,18 @@ import {
   type ZoneAction,
   type BlacksmithEnchantment,
   type MaterialRequirement,
+  type Direction,
   type ZoneCard,
   type ZoneType,
 } from '../../api/catalog'
+
+/** Ordem fixa dos lados no contrato (CONTRATO, aditivo T-228). */
+export const allDirections: readonly Direction[] = [
+  'north',
+  'east',
+  'south',
+  'west',
+]
 
 import type { CardInput } from '../../api/editor'
 import {
@@ -132,6 +141,8 @@ export interface ZoneForm {
   connectionArrows: string
   /** `''` = "Não se aplica" (`null`, REQ-31). */
   arrowLayout: NonNullable<ZoneCard['arrowLayout']> | ''
+  /** Lados marcados, na ordem norte, leste, sul, oeste (T-228). */
+  arrowSides: Direction[]
   questDeck?: string[]
   zoneActions: ZoneAction[]
   effects: EffectForm[]
@@ -676,6 +687,7 @@ function emptyTypeForm(type: FormCardType): TypeForm {
         location: '',
         connectionArrows: '1',
         arrowLayout: '',
+        arrowSides: ['north'],
         zoneActions: [],
         effects: [],
         blacksmithEnchantments: [],
@@ -874,6 +886,8 @@ function typeFormFromCard(card: Card): TypeForm {
           card.zoneType !== 'urban' && card.connectionArrows === 2
             ? (card.arrowLayout ?? 'straight')
             : '',
+        arrowSides:
+          card.zoneType === 'urban' ? [...allDirections] : card.arrowSides,
         questDeck: card.questDeck.length ? card.questDeck : undefined,
         zoneActions: zoneActionOrder.filter((a) =>
           card.zoneActions.includes(a),
@@ -1208,6 +1222,8 @@ function typeInput(form: CardForm): CardInput | null {
         connectionArrows: arrows,
         arrowLayout:
           arrows === 2 && form.arrowLayout !== '' ? form.arrowLayout : null,
+        arrowSides:
+          form.zoneType === 'urban' ? [...allDirections] : form.arrowSides,
         ...(form.questDeck !== undefined ? { questDeck: form.questDeck } : {}),
         zoneActions: zoneActionOrder.filter(
           (action) =>
