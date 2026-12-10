@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { cardSchema } from '../../api/catalog'
 import type { CardInput } from '../../api/editor'
 import { FramedCard } from '../../ui/cards/FramedCard'
@@ -18,12 +19,45 @@ export function CardPreview({
   collectionId: string
   imageUrl: string | null
 }) {
+  const previewRef = useRef<HTMLElement>(null)
+
+  useLayoutEffect(() => {
+    const preview = previewRef.current
+    const layout = preview?.parentElement
+    if (!preview || !layout) return
+
+    // A coluna começa abaixo dos controles do editor e sobe até o limite sticky.
+    const updateTop = () => {
+      preview.style.setProperty(
+        '--lab-preview-top',
+        `${layout.getBoundingClientRect().top}px`,
+      )
+    }
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(updateTop)
+    observer?.observe(layout)
+    updateTop()
+    window.addEventListener('scroll', updateTop, { passive: true })
+    window.addEventListener('resize', updateTop)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('scroll', updateTop)
+      window.removeEventListener('resize', updateTop)
+    }
+  }, [])
+
   const parsed =
     input === null
       ? null
       : cardSchema.safeParse({ ...inputToCard(input, collectionId), imageUrl })
   return (
-    <aside className="lab-card-preview" aria-label="Prévia da carta">
+    <aside
+      ref={previewRef}
+      className="lab-card-preview"
+      aria-label="Prévia da carta"
+    >
       {parsed?.success ? (
         <FramedCard card={parsed.data} />
       ) : (

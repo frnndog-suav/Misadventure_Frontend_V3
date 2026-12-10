@@ -7482,6 +7482,16 @@ describe('REQ-224: formulário em coluna, com prévia ao vivo', () => {
     )
   })
 
+  it('REQ-236: o frame fica centralizado e limitado pela coluna e pela altura visível', () => {
+    expect(previewCss).toMatch(
+      /\.lab-card-preview\s*\{[^}]*block-size:\s*var\(--lab-preview-height\)[^}]*place-items:\s*center/,
+    )
+    expect(previewCss).toMatch(
+      /\.lab-card-preview > \.ma-card-root\s*\{[^}]*inline-size:\s*min\(\s*100%,\s*var\(--lab-preview-height\)\s*\*\s*var\(--ma-base-w\)\s*\/\s*var\(--ma-base-h\)\s*\)/,
+    )
+    expect(previewCss).toContain('100dvh')
+  })
+
   it('REQ-224: a coluna da prévia fica fixa na tela durante a rolagem', () => {
     expect(previewCss).toMatch(
       /\.lab-card-preview\s*\{[^}]*position:\s*sticky[^}]*\}/,

@@ -2245,7 +2245,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 ### Revisão do autor de 2026-12-10 (FIXES)
 
 - [x] **T-229 — Ícones do frame** (REQ-235).
-- [ ] **T-230 — Prévia e tabelas do editor** (REQ-236).
+- [x] **T-230 — Prévia e tabelas do editor** (REQ-236).
 - [ ] **T-231 — Destaques, Vigor e Pico** (REQ-237).
 - [ ] **T-232 — Ampliação no visualizador** (REQ-238).
 - [ ] **T-233 — Lista de ações da zona** (REQ-239).

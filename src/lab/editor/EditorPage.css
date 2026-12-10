@@ -265,6 +265,12 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+.lab-card-fields
+  .list-table
+  table:is([aria-label^='Habilidades'], [aria-label='Efeitos']) {
+  min-inline-size: 100%;
+}
+
 .lab-editor fieldset:not(.lab-filters fieldset) {
   min-inline-size: 0;
   margin: 0;
