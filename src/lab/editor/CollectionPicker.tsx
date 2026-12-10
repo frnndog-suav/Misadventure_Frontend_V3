@@ -1,8 +1,12 @@
 import type { EditorCollectionSummary } from '../../api/editor'
 import { EditorPicker } from './EditorPicker'
 
-const optionText = (c: EditorCollectionSummary) =>
-  `${c.name} · ${c.publishedCount} publicadas · ${c.draftCount} rascunhos`
+const optionText = (c: EditorCollectionSummary) => (
+  <>
+    {`${c.name} · ${c.publishedCount} publicadas · ${c.draftCount} rascunhos `}
+    <code className="editor-id">{c.id}</code>
+  </>
+)
 
 /**
  * Campo "Coleção" (REQ-165): combobox com busca pelo nome; setas, Enter

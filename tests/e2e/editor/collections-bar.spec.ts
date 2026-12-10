@@ -15,7 +15,7 @@ test('REQ-165 e REQ-171: busca pelo teclado e comandos da mesa (MSW)', async ({
   await picker.fill('COLECAO')
   await expect(
     page.getByRole('option', {
-      name: 'Coleção de Teste · 13 publicadas · 1 rascunhos',
+      name: 'Coleção de Teste · 13 publicadas · 1 rascunhos fixture',
     }),
   ).toBeVisible()
   await picker.press('Enter')

@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent } from 'react'
+import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
 
 const normalize = (text: string) =>
   text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
@@ -16,7 +16,7 @@ export function EditorPicker({
   listLabel: string
   options: readonly {
     id: string
-    label: string
+    label: ReactNode
     value: string
     keywords: readonly string[]
   }[]

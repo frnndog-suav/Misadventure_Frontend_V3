@@ -135,6 +135,21 @@ it.each([
   expect(help).toHaveFocus()
 })
 
+describe('REQ-234: id no cabeçalho da coleção', () => {
+  it('REQ-234: a página da coleção mostra o id e "Copiar id"', async () => {
+    await chooseCollection(/Coleção de Teste/)
+    fireEvent.click(await screen.findByRole('link', { name: 'Editar coleção' }))
+    const heading = await screen.findByRole('heading', {
+      name: 'Coleção de Teste',
+    })
+    const header = heading.parentElement!
+    expect(within(header).getByText('fixture')).toBeInTheDocument()
+    expect(
+      within(header).getByRole('button', { name: 'Copiar id' }),
+    ).toBeInTheDocument()
+  })
+})
+
 describe('REQ-25: validar coleção como dimensão', () => {
   it('REQ-25: sem coleção escolhida não há "Validar como dimensão" nem "Exportar"', async () => {
     await waitCollections()

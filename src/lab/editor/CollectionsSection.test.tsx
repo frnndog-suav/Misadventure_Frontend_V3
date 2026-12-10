@@ -82,6 +82,21 @@ const divider = () =>
 const optionTexts = () =>
   screen.queryAllByRole('option').map((option) => option.textContent)
 
+describe('REQ-234: id no seletor', () => {
+  it('REQ-234: cada opção mostra o id ao lado do nome, em <code>', async () => {
+    server.use(
+      http.get(collectionsUrl, () => HttpResponse.json(twoCollections)),
+    )
+    renderEditor()
+    await waitCollections()
+    fireEvent.click(collectionPicker())
+    const options = screen.getAllByRole('option')
+    expect(
+      options.map((option) => option.querySelector('code')?.textContent),
+    ).toEqual(['fixture', 'bosque'])
+  })
+})
+
 describe('REQ-165: barra da tela de coleções', () => {
   it('REQ-165 e REQ-170: a barra compacta tem os controles na ordem especificada', async () => {
     renderEditor()
@@ -114,10 +129,12 @@ describe('REQ-165: barra da tela de coleções', () => {
     await waitCollections()
     fireEvent.change(collectionPicker(), { target: { value: 'ACIDO' } })
     expect(collectionPicker()).toHaveAttribute('aria-expanded', 'true')
-    expect(optionTexts()).toEqual(['Bosque Ácido · 2 publicadas · 0 rascunhos'])
+    expect(optionTexts()).toEqual([
+      'Bosque Ácido · 2 publicadas · 0 rascunhos bosque',
+    ])
     fireEvent.change(collectionPicker(), { target: { value: 'colecao' } })
     expect(optionTexts()).toEqual([
-      'Coleção de Teste · 13 publicadas · 1 rascunhos',
+      'Coleção de Teste · 13 publicadas · 1 rascunhos fixture',
     ])
     fireEvent.change(collectionPicker(), { target: { value: 'xyz' } })
     expect(optionTexts()).toEqual([])

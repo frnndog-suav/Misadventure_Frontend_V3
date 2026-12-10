@@ -135,7 +135,7 @@ describe('REQ-19: lista de coleções', () => {
     fireEvent.click(collectionPicker())
     expect(
       screen.getByRole('option', {
-        name: 'Coleção de Teste · 13 publicadas · 1 rascunhos',
+        name: 'Coleção de Teste · 13 publicadas · 1 rascunhos fixture',
       }),
     ).toHaveAttribute('aria-selected', 'false')
     expect(status()).toHaveTextContent('')

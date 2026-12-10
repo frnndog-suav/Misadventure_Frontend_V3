@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { EditorCollection } from '../../api/editor'
 import { fixtureEditorListFixture } from '../../mocks/editorFixtures'
 import { CardViewer } from './CardViewer'
@@ -65,6 +65,16 @@ describe('CardViewer', () => {
     expect(
       screen.getByRole('link', { name: 'Editar coleção' }),
     ).toHaveAttribute('href', '/lab/editor/colecoes/fixture')
+  })
+
+  it('REQ-234: o painel da coleção tem "Copiar id", que copia o id', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    render(<CardViewer collection={collection} card={null} />, { wrapper })
+    fireEvent.click(screen.getByRole('button', { name: 'Copiar id' }))
+    expect(writeText).toHaveBeenCalledWith('fixture')
+    expect(await screen.findByText('Id copiado.')).toBeVisible()
+    vi.unstubAllGlobals()
   })
 
   it('REQ-167: sem coleção, "Escolha uma coleção."', () => {

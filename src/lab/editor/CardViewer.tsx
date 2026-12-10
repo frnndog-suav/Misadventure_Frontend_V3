@@ -3,6 +3,7 @@ import type { CardType, Rarity } from '../../api/catalog'
 import type { EditorCard, EditorCollection } from '../../api/editor'
 import { FullCard } from '../../ui/cards/FullCard'
 import { cardTypeLabels, rarityLabels } from '../../ui/labels'
+import { CopyIdButton } from './CopyIdButton'
 import { editorPaths, statusLabels } from './editorPaths'
 
 /**
@@ -53,7 +54,8 @@ export function CardViewer({
     <div className="lab-panel">
       <h3>{collection.name}</h3>
       <p>
-        <code>{collection.id}</code>
+        <code className="editor-id">{collection.id}</code>
+        <CopyIdButton id={collection.id} />
       </p>
       {collection.description && <p>{collection.description}</p>}
       <p>{`${collection.publishedCount} publicadas · ${collection.draftCount} rascunhos`}</p>

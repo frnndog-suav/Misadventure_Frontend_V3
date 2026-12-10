@@ -16,6 +16,7 @@ import { Popover } from '../../ui/overlays/Popover'
 import { AssetPicker } from './AssetPicker'
 import { ClassesSection } from './ClassesSection'
 import { ConfirmDialog } from './ConfirmDialog'
+import { CopyIdButton } from './CopyIdButton'
 import { downloadJson } from './downloadJson'
 import { editorPaths, errorText, type EditorNotice } from './editorPaths'
 import { useUnsavedGuard } from './useUnsavedGuard'
@@ -347,6 +348,12 @@ export function CollectionPage() {
           <h2 id="editor-collection-title">
             {selected.isSuccess ? selected.data.name : 'Coleção'}
           </h2>
+          {selected.isSuccess && (
+            <>
+              <code className="editor-id">{selected.data.id}</code>
+              <CopyIdButton id={selected.data.id} />
+            </>
+          )}
         </div>
         {selected.isSuccess && (
           <div className="lab-actions">

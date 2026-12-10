@@ -353,3 +353,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 314 | T-224 | [Telas de criação divididas](314-t-224-telas-de-criacao-divididas.md) | duas colunas em todos os tipos de carta e prévia sempre visível com textos provisórios (`previewInput`); D-120 |
 | 315 | T-225 | [Modal de habilidade e tabelas](315-t-225-modal-de-habilidade-e-tabelas.md) | habilidade em quatro etapas (Uso, Números e custo, Efeitos), custo no formulário, textos das opções, "Ver" de leitura e tabelas compactas; D-121 |
 | 316 | T-226 | [Missão de zona](316-t-226-missao-de-zona.md) | etapas e recompensas em tabela com modal, "?" e textos do tipo e dos campos; modal dentro de `<dialog>` nativo; auditoria dos "?"; D-122 |
+| 317 | T-227 | [Id da coleção](317-t-227-id-da-colecao.md) | id em `<code>` no seletor, painel e cabeçalho da coleção, com "Copiar id"; D-123 |

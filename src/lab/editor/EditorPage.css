@@ -1049,3 +1049,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Id da coleção (REQ-234): menor e monoespaçado, ao lado do nome. */
+.editor-id {
+  font-family: ui-monospace, 'Courier New', monospace;
+  font-size: var(--text-sm);
+}
