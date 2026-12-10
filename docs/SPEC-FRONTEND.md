@@ -2249,7 +2249,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-231 — Destaques, Vigor e Pico** (REQ-237).
 - [x] **T-232 — Ampliação no visualizador** (REQ-238).
 - [x] **T-233 — Lista de ações da zona** (REQ-239).
-- [ ] **T-234 — Toasts e upload de capa** (REQ-240).
+- [x] **T-234 — Toasts e upload de capa** (REQ-240).
 - [ ] **T-235 — Origem da arte nos seletores** (REQ-241, aditivo FEAT-35 / FEAT-37).
 - [ ] **T-236 — Fundos e ajuda dos itens** (REQ-242).
 - [ ] **T-237 — Revisar os fluxos e arquivar as referências**. Verificar a composição pelos prints e vídeo, arquivar os registros em `docs/visual-references/` e remover `FIXES` após as correções. Conferir os fluxos visuais em 1280×720 e 2560×1440.

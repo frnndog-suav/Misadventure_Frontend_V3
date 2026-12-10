@@ -25,7 +25,6 @@ export function CardsSection({
   filters,
   cards,
   tableRef,
-  notice,
   pinnedId,
   onPin,
   onPreview,
@@ -40,7 +39,6 @@ export function CardsSection({
   cards: ReturnType<typeof useEditorCards>
   tableRef: Ref<CardTableHandle>
   /** "Carta excluída." trazido da página da carta (REQ-23). */
-  notice: string
   /** Carta fixada no visualizador (REQ-167). */
   pinnedId: string | null
   onPin: (card: EditorCard | null) => void
@@ -54,7 +52,7 @@ export function CardsSection({
   const navigate = useNavigate()
   const availableCards = cards.data ?? []
 
-  let statusText = notice
+  let statusText = ''
   if (cards.isPending) statusText = 'Carregando cartas…'
   else if (cards.isError) statusText = errorText(cards.error)
 

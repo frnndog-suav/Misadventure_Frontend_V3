@@ -1,3 +1,5 @@
+import { LabLayout } from '../LabLayout'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   fireEvent,
@@ -45,13 +47,20 @@ function renderSection() {
   })
   render(
     <QueryClientProvider client={queryClient}>
-      <AvatarsSection />
+      <MemoryRouter>
+        <Routes>
+          <Route element={<LabLayout />}>
+            <Route index element={<AvatarsSection />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
     </QueryClientProvider>,
   )
 }
 
 const section = () => screen.getByRole('region', { name: 'Avatares' })
-const status = () => within(section()).getAllByRole('status')[0]
+const notifications = () =>
+  screen.getByRole('region', { name: 'Notificações do laboratório' })
 const gallery = () => within(section()).getByRole('list', { name: 'Avatares' })
 const field = (label: string) => within(section()).getByLabelText(label)
 const button = (name: string) => within(section()).getByRole('button', { name })
@@ -140,7 +149,9 @@ describe('REQ-158: formulário', () => {
     )
     await fillNew('lia', 'Lia')
     fireEvent.click(button('Criar avatar'))
-    await waitFor(() => expect(status()).toHaveTextContent('Avatar criado.'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Avatar criado.'),
+    )
     expect(
       await within(section()).findByRole('button', {
         name: 'Lia · lia',
@@ -191,7 +202,9 @@ describe('REQ-158: formulário', () => {
     type('Imagem', redAssetFixture.id)
     type('Identificador', 'lia')
     fireEvent.click(button('Salvar avatar'))
-    await waitFor(() => expect(status()).toHaveTextContent('Avatar salvo.'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Avatar salvo.'),
+    )
     expect(path).toBe('test-avatar-b')
   })
 
@@ -211,7 +224,7 @@ describe('REQ-158: formulário', () => {
     type('Identificador', 'outro')
     fireEvent.click(button('Salvar avatar'))
     await waitFor(() =>
-      expect(status()).toHaveTextContent(
+      expect(notifications()).toHaveTextContent(
         'Este conteúdo é usado por algum save e não pode ser apagado.',
       ),
     )
@@ -262,7 +275,9 @@ describe('REQ-158: excluir', () => {
     )
     const dialog = await openDelete()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Excluir' }))
-    await waitFor(() => expect(status()).toHaveTextContent('Avatar excluído.'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Avatar excluído.'),
+    )
     expect(within(section()).queryByLabelText('Nome')).toBeNull()
     await waitFor(() => expect(gets).toBe(2))
   })
@@ -276,7 +291,7 @@ describe('REQ-158: excluir', () => {
     const dialog = await openDelete()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Excluir' }))
     await waitFor(() =>
-      expect(status()).toHaveTextContent('Avatar não encontrado.'),
+      expect(notifications()).toHaveTextContent('Avatar não encontrado.'),
     )
     expect(gallery()).toBeInTheDocument()
   })

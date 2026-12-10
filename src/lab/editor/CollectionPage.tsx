@@ -8,7 +8,9 @@ import {
   useEditorCollection,
   useExportCollection,
   useUpdateCollection,
+  useUploadAsset,
   useValidateDimension,
+  type Asset,
   type CollectionInput,
   type EditorCollection,
 } from '../../api/editor'
@@ -18,7 +20,7 @@ import { ClassesSection } from './ClassesSection'
 import { ConfirmDialog } from './ConfirmDialog'
 import { CopyIdButton } from './CopyIdButton'
 import { downloadJson } from './downloadJson'
-import { editorPaths, errorText, type EditorNotice } from './editorPaths'
+import { editorPaths, errorText } from './editorPaths'
 import { useUnsavedGuard } from './useUnsavedGuard'
 
 type FieldKey = 'id' | 'name' | 'description'
@@ -42,22 +44,15 @@ const emptyValues: CollectionValues = {
 }
 
 /** Navegação feita depois que a guarda já vê o formulário salvo. */
-interface Leave {
-  collectionId: string | null
-  notice: EditorNotice
-}
-
-function useLeave(): (leave: Leave) => void {
+function useLeave(): (collectionId: string | null) => void {
   const navigate = useNavigate()
-  const [leave, setLeave] = useState<Leave | null>(null)
+  const [leave, setLeave] = useState<{ collectionId: string | null } | null>(
+    null,
+  )
   useEffect(() => {
-    // Cada pedido é um objeto novo; a página sai da rota ao navegar.
-    if (leave === null) return
-    navigate(editorPaths.home(leave.collectionId), {
-      state: { notice: leave.notice },
-    })
+    if (leave !== null) navigate(editorPaths.home(leave.collectionId))
   }, [leave, navigate])
-  return setLeave
+  return (collectionId) => setLeave({ collectionId })
 }
 
 /** Formulário "Nova coleção" ou "Editar coleção" (REQ-19). */
@@ -66,17 +61,17 @@ function CollectionForm({
   start,
   onDirtyChange,
   onCreated,
-  onSaved,
 }: {
   mode: 'new' | 'edit'
   start: CollectionValues
   onDirtyChange: (dirty: boolean) => void
   onCreated: (collection: EditorCollection) => void
-  onSaved: (text: string) => void
 }) {
   const navigate = useNavigate()
   const create = useCreateCollection()
   const update = useUpdateCollection()
+  const upload = useUploadAsset()
+  const [uploadedCover, setUploadedCover] = useState<Asset>()
   const [initial, setInitial] = useState(start)
   const [values, setValues] = useState(start)
   const submit = mode === 'edit' ? update : create
@@ -91,14 +86,13 @@ function CollectionForm({
 
   function onSubmit(event: FormEvent): void {
     event.preventDefault()
-    onSaved('')
+    if (submit.isPending || upload.isPending) return
     if (mode === 'new') {
       create.mutate(values, {
         onSuccess: (collection) => {
           onDirtyChange(false)
           onCreated(collection)
         },
-        onError: (error) => onSaved(errorText(error)),
       })
     } else {
       update.mutate(
@@ -111,11 +105,7 @@ function CollectionForm({
           },
         },
         {
-          onSuccess: () => {
-            setInitial(values)
-            onSaved('Coleção salva.')
-          },
-          onError: (error) => onSaved(errorText(error)),
+          onSuccess: () => setInitial(values),
         },
       )
     }
@@ -159,6 +149,7 @@ function CollectionForm({
           label="Capa"
           listLabel="Capas disponíveis"
           noneLabel="Sem capa"
+          uploadedAsset={uploadedCover}
           selectedId={values.coverAssetId ?? ''}
           onChoose={(id) => setValues({ ...values, coverAssetId: id || null })}
           describedBy={
@@ -167,6 +158,32 @@ function CollectionForm({
               : undefined
           }
         />
+        <label>
+          Enviar capa
+          <input
+            type="file"
+            accept=".png,.jpg,.jpeg,.webp"
+            aria-describedby="collection-cover-upload-help"
+            disabled={upload.isPending || submit.isPending}
+            onChange={(event) => {
+              const file = event.target.files?.[0]
+              event.target.value = ''
+              if (file) {
+                upload.mutate(file, {
+                  onSuccess: (asset) => {
+                    setUploadedCover(asset)
+                    setValues((current) => ({
+                      ...current,
+                      coverAssetId: asset.id,
+                    }))
+                  },
+                })
+              }
+            }}
+          />
+        </label>
+        <p id="collection-cover-upload-help">PNG, JPEG ou WebP, até 2 MB.</p>
+        {upload.isPending && <p aria-live="polite">Enviando capa…</p>}
         {fieldErrors.some((f) => f.path === 'coverAssetId') && (
           <p id="collection-coverAssetId-error">
             {fieldErrors
@@ -177,7 +194,7 @@ function CollectionForm({
         )}
       </div>
       <div className="lab-actions">
-        <button type="submit" disabled={submit.isPending}>
+        <button type="submit" disabled={submit.isPending || upload.isPending}>
           {mode === 'new' ? 'Criar coleção' : 'Salvar coleção'}
         </button>
         <button
@@ -197,7 +214,6 @@ function CollectionForm({
 export function NewCollectionPage() {
   const [dirty, setDirty] = useState(false)
   const { dialog } = useUnsavedGuard(dirty, 'desta coleção')
-  const [message, setMessage] = useState('')
   const leave = useLeave()
   return (
     <section aria-labelledby="editor-collection-title">
@@ -205,18 +221,11 @@ export function NewCollectionPage() {
         <Link to={editorPaths.home()}>Voltar às coleções</Link>
       </nav>
       <h2 id="editor-collection-title">Nova coleção</h2>
-      <p role="status">{message}</p>
       <CollectionForm
         mode="new"
         start={emptyValues}
         onDirtyChange={setDirty}
-        onSaved={setMessage}
-        onCreated={(collection) =>
-          leave({
-            collectionId: collection.id,
-            notice: { area: 'collections', text: 'Coleção criada.' },
-          })
-        }
+        onCreated={(collection) => leave(collection.id)}
       />
       {dialog}
     </section>
@@ -280,60 +289,40 @@ export function CollectionPage() {
     collectionDirty || classDirty,
     collectionDirty ? 'desta coleção' : 'desta classe',
   )
-  const [message, setMessage] = useState('')
   const [problems, setProblems] = useState<string[]>([])
   const [confirmingDelete, setConfirmingDelete] = useState(false)
 
   function validateSelected(): void {
-    setMessage('')
     setProblems([])
     validate.mutate(collectionId, {
-      onSuccess: (result) => {
-        if (result.valid) {
-          setMessage('A coleção forma uma dimensão válida.')
-        } else {
-          setMessage('A coleção não forma uma dimensão válida.')
-          setProblems(result.problems)
-        }
-      },
-      onError: (error) => setMessage(errorText(error)),
+      onSuccess: (result) => setProblems(result.problems),
     })
   }
 
   function exportSelected(): void {
-    setMessage('')
     setProblems([])
     exportCollection.mutate(collectionId, {
       onSuccess: (data) => {
         downloadJson(`${collectionId}.json`, data)
-        setMessage('Coleção exportada.')
       },
-      onError: (error) => setMessage(errorText(error)),
     })
   }
 
   function confirmDelete(): void {
     setConfirmingDelete(false)
-    setMessage('')
     remove.mutate(collectionId, {
       onSuccess: () => {
         setCollectionDirty(false)
         setClassDirty(false)
-        leave({
-          collectionId: null,
-          notice: { area: 'collections', text: 'Coleção excluída.' },
-        })
+        leave(null)
       },
-      onError: (error) => setMessage(errorText(error)),
     })
   }
 
-  let status = message
-  if (!status) {
-    if (validate.isPending) status = 'Validando…'
-    else if (selected.isPending) status = 'Carregando coleção…'
-    else if (selected.isError) status = errorText(selected.error)
-  }
+  let status = ''
+  if (validate.isPending) status = 'Validando…'
+  else if (selected.isPending) status = 'Carregando coleção…'
+  else if (selected.isError) status = errorText(selected.error)
 
   return (
     <>
@@ -399,7 +388,6 @@ export function CollectionPage() {
                 coverAssetId: selected.data.coverAssetId,
               }}
               onDirtyChange={setCollectionDirty}
-              onSaved={setMessage}
               onCreated={() => undefined}
             />
           </>

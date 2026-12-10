@@ -1,6 +1,40 @@
 import { expect, test } from '@playwright/test'
 import { chooseCollection } from './helpers'
 
+test('REQ-240: enviar uma imagem seleciona a capa no formulário (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await page.getByRole('button', { name: 'Nova coleção' }).click()
+  const cover = page.getByRole('combobox', { name: 'Capa' })
+  const blueId = `${'2'.repeat(64)}.webp`
+  await cover.fill('webp')
+  await page.getByRole('option', { name: blueId }).click()
+  await expect(cover).toHaveValue(blueId)
+
+  const upload = page.getByLabel('Enviar capa')
+  const toasts = page.getByRole('region', {
+    name: 'Notificações do laboratório',
+  })
+  await upload.setInputFiles({
+    name: 'red.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('image'),
+  })
+  await expect(toasts.getByText('Imagem enviada.')).toBeVisible()
+  await expect(cover).toHaveValue(`${'1'.repeat(64)}.png`)
+
+  await upload.setInputFiles({
+    name: 'fake.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('invalid'),
+  })
+  await expect(toasts.getByRole('alert')).toContainText(
+    'Envie uma imagem PNG, JPEG ou WebP.',
+  )
+  await expect(cover).toHaveValue(`${'1'.repeat(64)}.png`)
+})
+
 test('REQ-18: /lab leva ao editor e o editor volta ao laboratório', async ({
   page,
 }) => {
@@ -19,10 +53,6 @@ test('REQ-18: /lab leva ao editor e o editor volta ao laboratório', async ({
 
 test('REQ-19: escolhe, cria e exclui coleção (MSW)', async ({ page }) => {
   await page.goto('/lab/editor')
-  const status = page
-    .getByRole('region', { name: 'Coleções' })
-    .getByRole('status')
-    .first()
 
   await chooseCollection(page, /Coleção de Teste/)
   await expect(
@@ -34,8 +64,10 @@ test('REQ-19: escolhe, cria e exclui coleção (MSW)', async ({ page }) => {
   await page.getByLabel('Identificador').fill('Bosque X')
   await page.getByRole('button', { name: 'Criar coleção' }).click()
   await expect(
-    page.getByRole('region', { name: 'Nova coleção' }).getByRole('status'),
-  ).toHaveText('Conteúdo inválido.')
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Conteúdo inválido.', { exact: true }),
+  ).toBeVisible()
   await expect(page.getByLabel('Identificador')).toHaveAccessibleDescription(
     'Use só letras minúsculas, números e hífens.',
   )
@@ -43,7 +75,11 @@ test('REQ-19: escolhe, cria e exclui coleção (MSW)', async ({ page }) => {
   await page.getByLabel('Identificador').fill('bosque')
   await page.getByLabel('Nome', { exact: true }).fill('Bosque Sombrio')
   await page.getByRole('button', { name: 'Criar coleção' }).click()
-  await expect(status).toHaveText('Coleção criada.')
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Coleção criada.', { exact: true }),
+  ).toBeVisible()
   await expect(page).toHaveURL(/\/lab\/editor\?colecao=bosque$/)
   await page.getByRole('banner').getByRole('heading', { level: 1 }).hover()
   await expect(
@@ -55,7 +91,11 @@ test('REQ-19: escolhe, cria e exclui coleção (MSW)', async ({ page }) => {
   await page.getByRole('button', { name: 'Excluir coleção' }).click()
   const dialog = page.getByRole('dialog', { name: 'Excluir “Bosque Antigo”?' })
   await dialog.getByRole('button', { name: 'Excluir' }).click()
-  await expect(status).toHaveText('Coleção excluída.')
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Coleção excluída.', { exact: true }),
+  ).toBeVisible()
   await expect(page).toHaveURL(/\/lab\/editor$/)
 })
 
@@ -168,9 +208,11 @@ test('REQ-25 / REQ-31: valida a coleção `fixture` como dimensão válida (MSW)
   await page
     .getByRole('button', { name: 'Validar como dimensão', exact: true })
     .click()
-  await expect(section.getByRole('status')).toHaveText(
-    'A coleção forma uma dimensão válida.',
-  )
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('A coleção forma uma dimensão válida.', { exact: true }),
+  ).toBeVisible()
   await expect(section.getByRole('list', { name: 'Problemas' })).toHaveCount(0)
 })
 
@@ -180,8 +222,10 @@ test('REQ-26: exporta a coleção para {id}.json (MSW)', async ({ page }) => {
   await page.getByRole('button', { name: 'Exportar', exact: true }).click()
   expect((await download).suggestedFilename()).toBe('fixture.json')
   await expect(
-    page.getByRole('region', { name: 'Coleção de Teste' }).getByRole('status'),
-  ).toHaveText('Coleção exportada.')
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Coleção exportada.', { exact: true }),
+  ).toBeVisible()
 })
 
 test('REQ-26, REQ-171 e REQ-191: importa coleção e fecha os problemas pelo teclado (MSW)', async ({
@@ -204,7 +248,11 @@ test('REQ-26, REQ-171 e REQ-191: importa coleção e fecha os problemas pelo tec
   })
   await expect(dialog).toHaveCount(0)
   await expect(trigger).toBeFocused()
-  await expect(status).toHaveText('O arquivo não é um JSON válido.')
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('O arquivo não é um JSON válido.', { exact: true }),
+  ).toBeVisible()
 
   await trigger.click()
 

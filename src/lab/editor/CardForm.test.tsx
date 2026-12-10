@@ -100,7 +100,6 @@ const cardUrl = '*/lab/content/cards/:cardId'
 
 const cards = () => screen.getByRole('region', { name: 'Cartas' })
 const form = () => screen.getByRole('region', { name: 'Carta' })
-const formStatus = () => within(form()).getByRole('status')
 
 /**
  * Texto de uma ajuda (REQ-199, REQ-226): tooltip por foco; com citação do README, o
@@ -434,7 +433,9 @@ describe('REQ-188: zona, vínculos e serviços', () => {
       target: { value: 'common' },
     })
     fireEvent.click(fields.getByRole('button', { name: 'Salvar rascunho' }))
-    await fields.findByText('Identificador em uso.')
+    expect(await fields.findByRole('alert')).toHaveTextContent(
+      'Identificador em uso.',
+    )
     fireEvent.click(fields.getByRole('button', { name: 'Cancelar' }))
     expect(field('Título')).toHaveValue('Zona em edição')
     expect(within(stock).getByLabelText('Carta 1')).toHaveValue('')
@@ -937,7 +938,9 @@ describe('REQ-21: salvar', () => {
     await openCard('Força · Atributo · Publicada')
     type('Nome', 'Força Bruta')
     fireEvent.click(saveButton())
-    await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Carta salva.'),
+    )
     expect(bodies[0].method).toBe('PUT')
     expect(bodies[0].url).toBe(
       'http://localhost:3000/lab/content/cards/fixture.strength-basic',
@@ -967,7 +970,7 @@ describe('REQ-21: salvar', () => {
     fillForca('forca-sorte')
     fireEvent.click(saveButton())
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('Conteúdo inválido.'),
+      expect(notifications()).toHaveTextContent('Conteúdo inválido.'),
     )
     const attributes = within(form()).getByRole('group', { name: 'Atributos' })
     const text = forcaSorteInvalidFixture.error.details.fields[0].message
@@ -1167,7 +1170,9 @@ describe('REQ-24: alterações não salvas na carta', () => {
   it('REQ-24: depois de salvar, sair não pergunta', async () => {
     const router = await dirtyCard()
     fireEvent.click(saveButton())
-    await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Carta salva.'),
+    )
     fireEvent.click(screen.getByRole('link', { name: 'Voltar ao laboratório' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/lab'))
   })
@@ -1487,7 +1492,7 @@ describe('REQ-21: equipamento', () => {
     await openCard('Lâmina do Crepúsculo · Equipamento · Publicada')
     fireEvent.click(saveButton())
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('Conteúdo inválido.'),
+      expect(notifications()).toHaveTextContent('Conteúdo inválido.'),
     )
     expect(form()).toHaveTextContent('O valor do modificador deve ser inteiro.')
     expect(form()).not.toHaveTextContent('modifiers.1.value')
@@ -2053,7 +2058,7 @@ describe('REQ-21: evento de combate', () => {
     type('Ataque do inimigo 1', '2.5')
     fireEvent.click(saveButton())
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('Conteúdo inválido.'),
+      expect(notifications()).toHaveTextContent('Conteúdo inválido.'),
     )
     expect(field('Ataque do inimigo 1')).toHaveAccessibleDescription(
       'Use um número inteiro.',
@@ -2122,7 +2127,7 @@ describe('REQ-23: publicar, duplicar e excluir', () => {
     const dialog = screen.getByRole('dialog', { name: 'Publicar “Força”?' })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Publicar' }))
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('Carta publicada.'),
+      expect(notifications()).toHaveTextContent('Carta publicada.'),
     )
     expect(urls).toContain(
       'http://localhost:3000/lab/content/cards/bosque.forca/publish',
@@ -2146,7 +2151,7 @@ describe('REQ-23: publicar, duplicar e excluir', () => {
       ).getByRole('button', { name: 'Publicar' }),
     )
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('Conteúdo inválido.'),
+      expect(notifications()).toHaveTextContent('Conteúdo inválido.'),
     )
     const attributes = within(form()).getByRole('group', { name: 'Atributos' })
     const text = forcaSorteInvalidFixture.error.details.fields[0].message
@@ -2161,7 +2166,9 @@ describe('REQ-23: publicar, duplicar e excluir', () => {
     renderEditor()
     await openCard('Força · Atributo · Publicada')
     fireEvent.click(duplicateButton())
-    await waitFor(() => expect(formStatus()).toHaveTextContent('Cópia criada.'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Cópia criada.'),
+    )
     expect(field('Identificador')).toHaveValue('forca-bruta-copia')
     expect(field('Identificador')).not.toHaveAttribute('readonly')
     expect(field('Nome')).toHaveValue('Força Bruta')
@@ -2189,11 +2196,11 @@ describe('REQ-23: publicar, duplicar e excluir', () => {
     ).toHaveFocus()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Excluir' }))
     await waitFor(() =>
-      expect(within(cards()).getAllByRole('status')[0]).toHaveTextContent(
-        'Carta excluída.',
-      ),
+      expect(notifications()).toHaveTextContent('Carta excluída.'),
     )
-    expect(screen.queryByRole('region', { name: 'Carta' })).toBeNull()
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'Carta' })).toBeNull(),
+    )
     await waitFor(() => expect(listCalls).toBeGreaterThan(before))
   })
 
@@ -2238,7 +2245,7 @@ describe('REQ-23: publicar, duplicar e excluir', () => {
       }),
     )
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent(
+      expect(notifications()).toHaveTextContent(
         'Este conteúdo é usado por algum save e não pode ser apagado.',
       ),
     )
@@ -2311,7 +2318,9 @@ describe('REQ-31: Carta de Dimensão e forma das setas', () => {
     type('ID da coleção', 'another')
     fireEvent.click(reprint.getByRole('button', { name: 'Confirmar' }))
     fireEvent.click(saveButton())
-    await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Carta salva.'),
+    )
     expect(saved).toMatchObject({
       extendedCollectionIds: [
         ...circulationDimension.extendedCollectionIds,
@@ -2786,7 +2795,7 @@ it('REQ-70 opens a zone quest draft with editable stages', async () => {
     ),
   )
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent(/salv/i))
+  await waitFor(() => expect(notifications()).toHaveTextContent(/salv/i))
 })
 
 describe('REQ-233: missão de zona em tabelas, com ajudas', () => {
@@ -3887,7 +3896,7 @@ describe('REQ-83: montaria no editor', () => {
       }),
     )
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent(
+      expect(notifications()).toHaveTextContent(
         'Esta montaria está no Estábulo de uma zona.',
       ),
     )
@@ -4000,7 +4009,9 @@ describe('REQ-157: arte no formulário de carta', () => {
       redAssetFixture.url,
     )
     fireEvent.click(saveButton())
-    await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Carta salva.'),
+    )
     expect(bodies).toHaveLength(1)
     const body = bodies[0]?.body as Record<string, unknown>
     expect(body.artAssetId).toBe(redAssetFixture.id)
@@ -4537,7 +4548,7 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
   )
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].method).toBe('PUT')
   const editedEffects: Effect[] = [
     {
@@ -4548,6 +4559,7 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
   ]
   expect(bodies[0].body).toHaveProperty('abilities.0.effects', editedEffects)
   const readsBeforeReopen = reads
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   await waitFor(() => expect(reads).toBeGreaterThan(readsBeforeReopen))
@@ -4621,6 +4633,7 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
     'abilities.0.effects',
     effectsWithRepair,
   )
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   editRule(rulesGroup('Habilidades'))
@@ -4662,7 +4675,8 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
       mark: null,
     },
   ])
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   editRule(rulesGroup('Habilidades'))
@@ -4758,7 +4772,7 @@ it('REQ-194: edita custos de efeitos diretos e preserva a habilidade legada na r
   fireEvent.click(costs.getByRole('button', { name: 'Remover custo 4' }))
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].method).toBe('PUT')
   expect(bodies[0].body).toHaveProperty('abilities.0', {
     ...ability,
@@ -4775,6 +4789,7 @@ it('REQ-194: edita custos de efeitos diretos e preserva a habilidade legada na r
     ],
   })
   const readsBeforeReopen = reads
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   await waitFor(() => expect(reads).toBeGreaterThan(readsBeforeReopen))
@@ -4886,7 +4901,7 @@ it('REQ-194: cria cura reativa de Água e reabre gatilhos sem alterar o efeito i
   })
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].method).toBe('PUT')
   expect(bodies[0].body).toHaveProperty('abilities.0', {
     ...ability,
@@ -4910,6 +4925,7 @@ it('REQ-194: cria cura reativa de Água e reabre gatilhos sem alterar o efeito i
     ],
   })
   const reads = read.mock.calls.length
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
@@ -4986,7 +5002,7 @@ it('REQ-194: cria dano por vantagem elemental em área e preserva o efeito legad
   })
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0', {
     ...ability,
     effects: [
@@ -5002,6 +5018,7 @@ it('REQ-194: cria dano por vantagem elemental em área e preserva o efeito legad
     ],
   })
   const reads = read.mock.calls.length
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
@@ -5083,7 +5100,7 @@ it('REQ-194: cria cura reativa a Fogo com pagamento opcional e preserva o efeito
   addGold()
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0', {
     ...ability,
     effects: [
@@ -5099,6 +5116,7 @@ it('REQ-194: cria cura reativa a Fogo com pagamento opcional e preserva o efeito
     ],
   })
   const reads = read.mock.calls.length
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
@@ -5176,7 +5194,7 @@ it('REQ-194: fixa cura sem marca nos desfechos de êxito e revés do evento alea
     expect(steps.getAllByText(/cura imediata, sem marca/i).at(-1)).toBeVisible()
   }
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   const steps = [
     {
       type: 'effect',
@@ -5276,7 +5294,7 @@ it('REQ-194: cria Defesa de passiva inimiga por contagem de vivos e reabre o efe
   ).toBeVisible()
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('enemies.0.abilities.0.effects', [
     imported,
     {
@@ -5290,6 +5308,7 @@ it('REQ-194: cria Defesa de passiva inimiga por contagem de vivos e reabre o efe
       mark: null,
     },
   ])
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   editRule(rulesGroup('Habilidades do inimigo 1'))
@@ -5320,7 +5339,7 @@ it('REQ-194: cria Defesa de passiva inimiga por contagem de vivos e reabre o efe
   })
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[1].body).toHaveProperty('enemies.0.abilities.0.effects', [
     imported,
     {
@@ -5335,6 +5354,7 @@ it('REQ-194: cria Defesa de passiva inimiga por contagem de vivos e reabre o efe
     },
   ])
   const reads = read.mock.calls.length
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
@@ -5413,7 +5433,7 @@ it('REQ-194: cria Defesa de passiva inimiga por histórico elemental e reabre o 
   ).toBeVisible()
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('enemies.0.abilities.0.effects', [
     imported,
     {
@@ -5427,6 +5447,7 @@ it('REQ-194: cria Defesa de passiva inimiga por histórico elemental e reabre o 
       mark: null,
     },
   ])
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   editRule(rulesGroup('Habilidades do inimigo 1'))
@@ -5442,7 +5463,7 @@ it('REQ-194: cria Defesa de passiva inimiga por histórico elemental e reabre o 
   fireEvent.change(amount, { target: { value: '5' } })
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[1].body).toHaveProperty('enemies.0.abilities.0.effects', [
     imported,
     {
@@ -5457,6 +5478,7 @@ it('REQ-194: cria Defesa de passiva inimiga por histórico elemental e reabre o 
     },
   ])
   const reads = read.mock.calls.length
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
@@ -5546,7 +5568,7 @@ it('REQ-194: cria modificador por turnos de combate próprios na arma, troca par
   })
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0', {
     ...ability,
     effects: [
@@ -5567,6 +5589,7 @@ it('REQ-194: cria modificador por turnos de combate próprios na arma, troca par
     ],
   })
   const reads = read.mock.calls.length
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
@@ -5662,7 +5685,7 @@ it('REQ-194: troca a duração do modificador para ciclos de combate e fim do tu
   expect(dialog.queryByLabelText('Ciclos de combate do efeito 2')).toBeNull()
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   const buff = (text: string, duration: Effect['duration']) => ({
     text,
     trigger: null,
@@ -5686,6 +5709,7 @@ it('REQ-194: troca a duração do modificador para ciclos de combate e fim do tu
     ],
   })
   const reads = read.mock.calls.length
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
@@ -5762,7 +5786,7 @@ it('REQ-194: grava a duração até fazer um ataque sem quantidade e reabre', as
   ).not.toHaveLength(0)
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0', {
     ...ability,
     effects: [
@@ -5782,6 +5806,7 @@ it('REQ-194: grava a duração até fazer um ataque sem quantidade e reabre', as
     ],
   })
   const reads = read.mock.calls.length
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
@@ -5862,7 +5887,7 @@ it('REQ-194: oferece «Enquanto esta habilidade contínua estiver ativa» só co
   ).not.toHaveLength(0)
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0.effects', [
     {
       text: 'Ataque +2 enquanto a habilidade contínua estiver ativa.',
@@ -5877,6 +5902,7 @@ it('REQ-194: oferece «Enquanto esta habilidade contínua estiver ativa» só co
   ])
   expect(bodies[0].body).toHaveProperty('abilities.1', continuous)
   const reads = read.mock.calls.length
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
@@ -5981,7 +6007,9 @@ it.each([
     expect(dialog.getAllByText(text)).not.toHaveLength(0)
     fireEvent.click(dialogButton('Concluir'))
     fireEvent.click(saveButton())
-    await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Carta salva.'),
+    )
     expect(bodies[0].body).toHaveProperty('abilities.0', {
       ...ability,
       effects: [
@@ -6001,6 +6029,7 @@ it.each([
       ],
     })
     const reads = read.mock.calls.length
+    await waitFor(() => expect(saveButton()).toBeEnabled())
     fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
     await openCard(name)
     await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
@@ -6070,7 +6099,7 @@ it('REQ-194: grava a duração por combates contando este e reabre', async () =>
   })
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0', {
     ...ability,
     effects: [
@@ -6090,6 +6119,7 @@ it('REQ-194: grava a duração por combates contando este e reabre', async () =>
     ],
   })
   const reads = read.mock.calls.length
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
@@ -6161,7 +6191,7 @@ it('REQ-194: grava a duração por vezes suas contando esta e reabre', async () 
   })
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0', {
     ...ability,
     effects: [
@@ -6181,6 +6211,7 @@ it('REQ-194: grava a duração por vezes suas contando esta e reabre', async () 
     ],
   })
   const reads = read.mock.calls.length
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
@@ -6252,7 +6283,7 @@ it('REQ-194: grava a duração por rodadas contando esta e reabre', async () => 
   })
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0', {
     ...ability,
     effects: [
@@ -6272,6 +6303,7 @@ it('REQ-194: grava a duração por rodadas contando esta e reabre', async () => 
     ],
   })
   const reads = read.mock.calls.length
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
@@ -6343,7 +6375,7 @@ it('REQ-194: grava a duração por habilidades usadas e reabre', async () => {
   })
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0', {
     ...ability,
     effects: [
@@ -6363,6 +6395,7 @@ it('REQ-194: grava a duração por habilidades usadas e reabre', async () => {
     ],
   })
   const reads = read.mock.calls.length
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
@@ -6439,7 +6472,7 @@ it('REQ-194: grava a duração até usar uma habilidade, com elemento, e reabre'
   ).not.toHaveLength(0)
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0', {
     ...ability,
     effects: [
@@ -6459,6 +6492,7 @@ it('REQ-194: grava a duração até usar uma habilidade, com elemento, e reabre'
     ],
   })
   const reads = read.mock.calls.length
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
@@ -6535,7 +6569,7 @@ it('REQ-194: edita desfechos de combate e preserva cura legada', async () => {
   })
   steps[0].effect.activation[1].amount = 7
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toMatchObject({
     goodOutcome: { steps: [...steps, { type: 'drawRewards', count: 1 }] },
     badOutcome: { steps },
@@ -6649,8 +6683,9 @@ it('REQ-194 edita recompensas de missão e preserva passos legados ao reabrir', 
     { type: 'drawRewards', count: 1 },
   ]
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Rascunho salvo.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('rewards', expected)
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   const reopened = within(rulesGroup('Recompensas'))
@@ -6723,13 +6758,14 @@ it('REQ-194: oferece a duração da habilidade Contínua (turnos seus ou ciclos 
   goToStep()
   fireEvent.click(dialogButton('Concluir'))
   fireEvent.click(saveButton())
-  await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
   expect(bodies[0].body).toHaveProperty('abilities.0.form', 'continuous')
   expect(bodies[0].body).toHaveProperty('abilities.0.duration', {
     kind: 'forCombatCycles',
     cycles: 2,
   })
   const reads = read.mock.calls.length
+  await waitFor(() => expect(saveButton()).toBeEnabled())
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(name)
   await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
@@ -7011,10 +7047,13 @@ describe('REQ-231: modal de habilidade em etapas', () => {
     goToStep()
     fireEvent.click(dialogButton('Concluir'))
     fireEvent.click(saveButton())
-    await waitFor(() => expect(formStatus()).toHaveTextContent('Carta salva.'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Carta salva.'),
+    )
     expect(bodies[0].body).toHaveProperty('abilities.0.cost', [
       { kind: 'spendVigor', amount: 4 },
     ])
+    await waitFor(() => expect(saveButton()).toBeEnabled())
     fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
     await openCard(name)
     editRule(rulesGroup('Habilidades'), 3)

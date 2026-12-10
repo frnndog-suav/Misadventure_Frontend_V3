@@ -5,12 +5,7 @@ import { useEditorCard, type EditorCard } from '../../api/editor'
 import { cardTypeLabels } from '../../ui/labels'
 import { CardForm } from './CardForm'
 import { emptyForm, formFromCard } from './cardFormValues'
-import {
-  editorPaths,
-  errorText,
-  newCardId,
-  type EditorNotice,
-} from './editorPaths'
+import { editorPaths, errorText, newCardId } from './editorPaths'
 import { useUnsavedGuard } from './useUnsavedGuard'
 
 const cardTypes = Object.keys(cardTypeLabels) as CardType[]
@@ -79,7 +74,6 @@ function OpenedForm({ opened, ...props }: FormProps & { opened: Opened }) {
             status: opened.copy.status,
             values: formFromCard(opened.copy.card),
             imageUrl: opened.copy.card.imageUrl,
-            message: 'Cópia criada.',
           }}
         />
       )
@@ -97,7 +91,7 @@ function openedFor(cardId: string): Opened | null {
 /** Navegação pedida pela página, feita depois que a guarda já vê o formulário salvo. */
 type Leave =
   | { kind: 'card'; cardId: string; replace: boolean }
-  | { kind: 'home'; notice?: EditorNotice }
+  | { kind: 'home'; replace: boolean }
 
 /**
  * Página da carta (REQ-21 a REQ-23, REQ-31, REQ-157, REQ-164). A carta nova e
@@ -135,8 +129,7 @@ export function CardPage() {
       })
     } else {
       navigate(editorPaths.home(collectionId), {
-        replace: leave.notice === undefined,
-        state: { notice: leave.notice },
+        replace: leave.replace,
       })
     }
   }, [leave, collectionId, navigate])
@@ -180,7 +173,7 @@ export function CardPage() {
           onDirtyChange={setDirty}
           onSaved={(id) => {
             if (opened.kind === 'new') {
-              setLeave({ kind: 'home' })
+              setLeave({ kind: 'home', replace: true })
               return
             }
             if (id === cardId) return
@@ -197,7 +190,7 @@ export function CardPage() {
             setDirty(false)
             setLeave({
               kind: 'home',
-              notice: { area: 'cards', text: 'Carta excluída.' },
+              replace: false,
             })
           }}
         />

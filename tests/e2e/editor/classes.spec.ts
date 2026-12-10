@@ -52,7 +52,11 @@ test('REQ-32: cria, publica (erro do deck) e exclui uma classe (MSW)', async ({
   await deck.getByLabel('Carta 1').fill('bosque.forca-bruta')
   await deck.getByLabel('Cópias 1').fill('60')
   await save.click()
-  await expect(form.getByRole('status')).toHaveText('Classe salva.')
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Classe salva.', { exact: true }),
+  ).toBeVisible()
 
   await form.getByRole('button', { name: 'Publicar classe' }).click()
   await page
@@ -69,8 +73,10 @@ test('REQ-32: cria, publica (erro do deck) e exclui uma classe (MSW)', async ({
     .getByRole('button', { name: 'Excluir' })
     .click()
   await expect(
-    page.getByRole('region', { name: 'Classes' }).getByRole('status'),
-  ).toHaveText('Classe excluída.')
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Classe excluída.', { exact: true }),
+  ).toBeVisible()
   await expect(form).toHaveCount(0)
 })
 

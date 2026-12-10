@@ -3,7 +3,8 @@ import { expect, test } from '@playwright/test'
 test('REQ-158: cria (com erro), salva e exclui (com erro) avatares (MSW)', async ({
   page,
 }) => {
-  await page.goto('/lab/editor?aba=avatares')
+  await page.goto('/lab/editor')
+  await page.getByRole('tab', { name: 'Avatares' }).click()
   const section = page.getByRole('region', { name: 'Avatares' })
   const items = section
     .getByRole('list', { name: 'Avatares' })
@@ -11,7 +12,6 @@ test('REQ-158: cria (com erro), salva e exclui (com erro) avatares (MSW)', async
   await expect(items).toHaveCount(2)
   await expect(items.first()).toContainText('Sem imagem')
 
-  const status = section.getByRole('status').first()
   await section.getByRole('button', { name: 'Novo avatar' }).click()
   const create = section.getByRole('button', { name: 'Criar avatar' })
   await expect(create).toBeDisabled()
@@ -24,14 +24,22 @@ test('REQ-158: cria (com erro), salva e exclui (com erro) avatares (MSW)', async
   )
   await section.getByLabel('Identificador').fill('lia')
   await create.click()
-  await expect(status).toHaveText('Avatar criado.')
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Avatar criado.', { exact: true }),
+  ).toBeVisible()
 
   await section
     .getByRole('button', { name: 'Avatar A · test-avatar-a' })
     .click()
   await section.getByLabel('Imagem').selectOption(`${'1'.repeat(64)}.png`)
   await section.getByRole('button', { name: 'Salvar avatar' }).click()
-  await expect(status).toHaveText('Avatar salvo.')
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Avatar salvo.', { exact: true }),
+  ).toBeVisible()
 
   await section
     .getByRole('button', { name: 'Avatar A · test-avatar-a' })
@@ -39,9 +47,14 @@ test('REQ-158: cria (com erro), salva e exclui (com erro) avatares (MSW)', async
   await section.getByRole('button', { name: 'Excluir avatar' }).click()
   const dialog = page.getByRole('dialog', { name: 'Excluir “Avatar A”?' })
   await dialog.getByRole('button', { name: 'Excluir' }).click()
-  await expect(status).toHaveText(
-    'Este conteúdo é usado por algum save e não pode ser apagado.',
-  )
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText(
+        'Este conteúdo é usado por algum save e não pode ser apagado.',
+        { exact: true },
+      ),
+  ).toBeVisible()
 
   await section
     .getByRole('button', { name: 'Avatar B · test-avatar-b' })
@@ -51,6 +64,10 @@ test('REQ-158: cria (com erro), salva e exclui (com erro) avatares (MSW)', async
     .getByRole('dialog', { name: 'Excluir “Avatar B”?' })
     .getByRole('button', { name: 'Excluir' })
     .click()
-  await expect(status).toHaveText('Avatar excluído.')
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Avatar excluído.', { exact: true }),
+  ).toBeVisible()
   await expect(section.getByLabel('Nome')).toHaveCount(0)
 })

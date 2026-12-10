@@ -27,6 +27,7 @@ import {
 } from 'vitest'
 import {
   editorCollectionsFixture,
+  fixtureCollectionFixture,
   fixtureEditorListFixture,
 } from '../../mocks/editorFixtures'
 import { internalErrorFixture } from '../../mocks/fixtures'
@@ -39,6 +40,7 @@ import {
 } from './collectionPickerTesting'
 import { EditorPage } from './EditorPage'
 import { labRoute } from '../labRoute'
+import { LabLayout } from '../LabLayout'
 
 const server = setupServer(...handlers)
 
@@ -65,7 +67,10 @@ function renderEditor(path = '/lab/editor', fullLab = false) {
     fullLab
       ? createRoutesFromElements(labRoute)
       : [
-          { path: '/lab/editor/*', element: <EditorPage /> },
+          {
+            element: <LabLayout />,
+            children: [{ path: '/lab/editor/*', element: <EditorPage /> }],
+          },
           { path: '/lab', element: <h1>Laboratório</h1> },
         ],
     { initialEntries: ['/lab', path], initialIndex: 1 },
@@ -78,6 +83,92 @@ function renderEditor(path = '/lab/editor', fullLab = false) {
   return router
 }
 
+it.each([
+  ['/lab/editor/colecoes/nova', 'Criar coleção'],
+  ['/lab/editor/colecoes/fixture', 'Salvar coleção'],
+])(
+  'REQ-240: pesquisa a capa e seleciona o upload em %s',
+  async (path, action) => {
+    const uploaded = {
+      id: 'new-cover.png',
+      url: 'https://example.com/new-cover.png',
+      contentType: 'image/png',
+      bytes: 100,
+      width: 10,
+      height: 10,
+      nickname: 'Capa enviada',
+    }
+    const save = vi.fn()
+    const rejected = 'Envie uma imagem PNG, JPEG ou WebP.'
+    let uploadCount = 0
+    server.use(
+      http.get('*/lab/content/assets', () =>
+        HttpResponse.json([
+          {
+            ...uploaded,
+            id: 'old-cover.png',
+            nickname: 'Capa antiga',
+          },
+        ]),
+      ),
+      http.post('*/lab/content/assets', () => {
+        uploadCount += 1
+        return uploadCount === 1
+          ? HttpResponse.json(uploaded, { status: 201 })
+          : HttpResponse.json(
+              { error: { code: 'ASSET_INVALID', message: rejected } },
+              { status: 400 },
+            )
+      }),
+      http.post('*/lab/content/collections', async ({ request }) => {
+        save(await request.json())
+        return HttpResponse.json(fixtureCollectionFixture, { status: 201 })
+      }),
+      http.patch('*/lab/content/collections/fixture', async ({ request }) => {
+        save(await request.json())
+        return HttpResponse.json(fixtureCollectionFixture)
+      }),
+    )
+    renderEditor(path, true)
+    const cover = await screen.findByRole('combobox', { name: 'Capa' })
+    fireEvent.change(cover, { target: { value: 'antiga' } })
+    fireEvent.click(await screen.findByRole('option', { name: /Capa antiga/ }))
+    expect(cover).toHaveValue('Capa antiga')
+    fireEvent.change(screen.getByLabelText('Enviar capa'), {
+      target: {
+        files: [new File(['image'], 'cover.png', { type: 'image/png' })],
+      },
+    })
+    await waitFor(() => expect(cover).toHaveValue('Capa enviada'))
+    const toasts = screen.getByRole('region', {
+      name: 'Notificações do laboratório',
+    })
+    expect(within(toasts).getByText('Imagem enviada.')).toBeVisible()
+    fireEvent.change(screen.getByLabelText('Enviar capa'), {
+      target: {
+        files: [new File(['invalid'], 'invalid.png', { type: 'image/png' })],
+      },
+    })
+    expect(await within(toasts).findByText(rejected)).toBeVisible()
+    expect(cover).toHaveValue('Capa enviada')
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: action })).toBeEnabled(),
+    )
+    fireEvent.click(screen.getByRole('button', { name: action }))
+    await waitFor(() =>
+      expect(save).toHaveBeenCalledWith(
+        expect.objectContaining({
+          coverAssetId: uploaded.id,
+        }),
+      ),
+    )
+    const saved =
+      action === 'Criar coleção' ? 'Coleção criada.' : 'Coleção salva.'
+    expect(await within(toasts).findByText(saved)).toBeVisible()
+    expect(screen.getAllByText(saved)).toHaveLength(1)
+  },
+)
+
 const collectionsUrl = '*/lab/content/collections'
 const collectionUrl = '*/lab/content/collections/:collectionId'
 const unavailable = 'Servidor indisponível. Tente novamente.'
@@ -85,6 +176,8 @@ const unavailable = 'Servidor indisponível. Tente novamente.'
 /** Aba "Coleções" ou a página de edição aberta (REQ-164). */
 const section = () =>
   screen.getByRole('region', { name: /^(Coleç|Nova coleção)/ })
+const notifications = () =>
+  screen.getByRole('region', { name: 'Notificações do laboratório' })
 const status = () => within(section()).getByRole('status')
 async function chooseFixture(): Promise<void> {
   await chooseCollection(/Coleção de Teste/)
@@ -304,7 +397,9 @@ describe('REQ-19: criar coleção', () => {
     openNew()
     fill('bosque', 'Bosque Sombrio', 'Um bosque.')
     fireEvent.click(screen.getByRole('button', { name: 'Criar coleção' }))
-    await waitFor(() => expect(status()).toHaveTextContent('Coleção criada.'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Coleção criada.'),
+    )
     expect(body).toEqual({
       id: 'bosque',
       name: 'Bosque Sombrio',
@@ -326,7 +421,7 @@ describe('REQ-19: criar coleção', () => {
     fill('Bosque X', '')
     fireEvent.click(screen.getByRole('button', { name: 'Criar coleção' }))
     await waitFor(() =>
-      expect(status()).toHaveTextContent('Conteúdo inválido.'),
+      expect(notifications()).toHaveTextContent('Conteúdo inválido.'),
     )
     expect(screen.getByLabelText('Identificador')).toHaveValue('Bosque X')
     expect(screen.getByLabelText('Identificador')).toHaveAccessibleDescription(
@@ -351,7 +446,9 @@ describe('REQ-19: criar coleção', () => {
         screen.getByLabelText('Identificador'),
       ).toHaveAccessibleDescription(/.+/),
     )
-    expect(status()).toHaveTextContent('Este identificador já está em uso.')
+    expect(notifications()).toHaveTextContent(
+      'Este identificador já está em uso.',
+    )
   })
 
   it('REQ-18: durante o envio, "Criar coleção" fica desabilitado', async () => {
@@ -409,7 +506,9 @@ describe('REQ-19: editar coleção', () => {
       target: { value: 'Coleção Nova' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Salvar coleção' }))
-    await waitFor(() => expect(status()).toHaveTextContent('Coleção salva.'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Coleção salva.'),
+    )
     expect(body).toEqual({
       name: 'Coleção Nova',
       description: '',
@@ -461,7 +560,9 @@ describe('REQ-19: excluir coleção', () => {
     const dialog = await openDelete()
     const before = listCalls
     fireEvent.click(within(dialog).getByRole('button', { name: 'Excluir' }))
-    await waitFor(() => expect(status()).toHaveTextContent('Coleção excluída.'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Coleção excluída.'),
+    )
     await waitFor(() => expect(listCalls).toBeGreaterThan(before))
     expect(lastRouter.state.location.pathname).toBe('/lab/editor')
     expect(lastRouter.state.location.search).toBe('')
@@ -487,7 +588,9 @@ describe('REQ-19: excluir coleção', () => {
     const dialog = await openDelete()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Excluir' }))
     await waitFor(() =>
-      expect(status()).toHaveTextContent('A coleção é usada por um save.'),
+      expect(notifications()).toHaveTextContent(
+        'A coleção é usada por um save.',
+      ),
     )
     expect(
       screen.getByRole('button', { name: 'Excluir coleção' }),
@@ -935,9 +1038,7 @@ describe('REQ-164: abas e páginas de edição', () => {
       ),
     )
     expect(router.state.historyAction).toBe('PUSH')
-    expect(
-      within(screen.getByRole('region', { name: 'Carta' })).getByRole('status'),
-    ).toHaveTextContent('Cópia criada.')
+    expect(notifications()).toHaveTextContent('Cópia criada.')
   })
 })
 

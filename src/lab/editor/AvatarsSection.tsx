@@ -29,12 +29,10 @@ function AvatarForm({
   opened,
   onSaved,
   onDeleted,
-  onStatus,
 }: {
   opened: Opened
-  onSaved: (avatar: AvatarOption, text: string) => void
+  onSaved: (avatar: AvatarOption) => void
   onDeleted: () => void
-  onStatus: (text: string) => void
 }) {
   const assets = useEditorAssets().data ?? []
   const create = useCreateAvatar()
@@ -56,44 +54,35 @@ function AvatarForm({
   const pending = create.isPending || save.isPending || remove.isPending
 
   function onError(error: Error): void {
-    if (error instanceof ContentInvalidError) {
-      setFields(error.fields)
-      onStatus('')
-    } else {
-      setFields([])
-      onStatus(errorText(error))
-    }
+    setFields(error instanceof ContentInvalidError ? error.fields : [])
   }
 
-  function done(avatar: AvatarOption, text: string): void {
+  function done(avatar: AvatarOption): void {
     setFields([])
     setSaved(avatar)
-    onSaved(avatar, text)
+    onSaved(avatar)
   }
 
   function onSubmit(event: FormEvent): void {
     event.preventDefault()
     if (!complete) return
-    onStatus('')
     if (saved === null) {
       create.mutate(values, {
-        onSuccess: (avatar) => done(avatar, 'Avatar criado.'),
+        onSuccess: done,
         onError,
       })
     } else {
       save.mutate(
         { avatarId: saved.id, input: values },
-        { onSuccess: (avatar) => done(avatar, 'Avatar salvo.'), onError },
+        { onSuccess: done, onError },
       )
     }
   }
 
   function confirmDelete(avatarId: string): void {
     setDeleting(false)
-    onStatus('')
     remove.mutate(avatarId, {
       onSuccess: onDeleted,
-      onError: (error) => onStatus(errorText(error)),
     })
   }
 
@@ -169,16 +158,14 @@ export function AvatarsSection() {
   const [selected, setSelected] = useState<string | null>(null)
   const [opened, setOpened] = useState<Opened | null>(null)
   const [formKey, setFormKey] = useState(0)
-  const [notice, setNotice] = useState('')
 
   function open(next: Opened): void {
     setSelected(next.saved?.id ?? null)
     setOpened(next)
     setFormKey((key) => key + 1)
-    setNotice('')
   }
 
-  let statusText = notice
+  let statusText = ''
   if (avatars.isPending) statusText = 'Carregando avatares…'
   else if (avatars.isError) statusText = errorText(avatars.error)
 
@@ -231,15 +218,12 @@ export function AvatarsSection() {
           <AvatarForm
             key={formKey}
             opened={opened}
-            onStatus={setNotice}
-            onSaved={(avatar, text) => {
+            onSaved={(avatar) => {
               setSelected(avatar.id)
-              setNotice(text)
             }}
             onDeleted={() => {
               setSelected(null)
               setOpened(null)
-              setNotice('Avatar excluído.')
             }}
           />
         )}

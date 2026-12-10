@@ -15,7 +15,6 @@ import {
   type ContentStatus,
   type EditorClass,
 } from '../../api/editor'
-import { ApiError } from '../../api/http'
 import { affinityText } from '../../features/party/affinity'
 import { playerClassLabels } from '../../ui/labels'
 import { termCatalog } from '../../ui/terms'
@@ -35,8 +34,6 @@ import {
 } from './classFormValues'
 import { AssetPicker } from './AssetPicker'
 import { ConfirmDialog } from './ConfirmDialog'
-
-const unavailable = 'Servidor indisponível. Tente novamente.'
 
 const classOptions = options(classOrder, playerClassLabels)
 
@@ -75,7 +72,6 @@ export function ClassForm({
   const [status, setStatus] = useState(opened.status)
   const [initial, setInitial] = useState(opened.values)
   const [values, setValues] = useState(opened.values)
-  const [message, setMessage] = useState('')
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>([])
   const [confirming, setConfirming] = useState<Confirming>(null)
   const create = useCreateClass()
@@ -96,23 +92,20 @@ export function ClassForm({
 
   const input = toClassInput(values)
 
-  function show(result: EditorClass, text: string): void {
+  function onSuccess(result: EditorClass): void {
     const next = formFromClass(result)
     setInitial(next)
     setValues(next)
     setPlayerClass(result.classDefinition.playerClass)
     setStatus(result.status)
-    setMessage(text)
     onSaved(result.classDefinition.playerClass)
   }
 
   function startRequest(): void {
-    setMessage('')
     setFieldErrors([])
   }
 
   function onError(error: Error): void {
-    setMessage(error instanceof ApiError ? error.message : unavailable)
     setFieldErrors(error instanceof ContentInvalidError ? error.fields : [])
   }
 
@@ -120,7 +113,6 @@ export function ClassForm({
     event.preventDefault()
     if (input === null) return
     startRequest()
-    const onSuccess = (result: EditorClass) => show(result, 'Classe salva.')
     if (playerClass === null) {
       create.mutate({ collectionId, input }, { onSuccess, onError })
     } else {
@@ -135,7 +127,7 @@ export function ClassForm({
     startRequest()
     if (action === 'publish') {
       publish.mutate(playerClass, {
-        onSuccess: (result) => show(result, 'Classe publicada.'),
+        onSuccess,
         onError,
       })
     } else {
@@ -146,7 +138,6 @@ export function ClassForm({
   return (
     <section aria-labelledby="editor-class-title">
       <h2 id="editor-class-title">Classe</h2>
-      <p role="status">{message}</p>
       <form noValidate onSubmit={onSubmit}>
         <SelectField
           label="Classe"

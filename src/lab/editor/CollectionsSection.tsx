@@ -1,7 +1,7 @@
 import { HelpIcon } from '../../ui/HelpIcon'
 import { useId, useRef, useState, type ChangeEvent } from 'react'
 import { flushSync } from 'react-dom'
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ContentInvalidError,
   useEditorCards,
@@ -26,7 +26,7 @@ import { CardEnlargement } from './CardEnlargement'
 import { CardViewer } from './CardViewer'
 import { CollectionPicker } from './CollectionPicker'
 import { EditorSplit } from './EditorSplit'
-import { editorPaths, errorText, newCardId, noticeFrom } from './editorPaths'
+import { editorPaths, errorText, newCardId } from './editorPaths'
 import type { TableOrganization } from './tableLayout'
 
 const organizationOptions = {
@@ -53,7 +53,6 @@ const tableCommands = [
  * coleção escolhida em `?colecao=`. A edição fica nas páginas próprias.
  */
 export function CollectionsSection() {
-  const location = useLocation()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const selectedId = params.get('colecao')
@@ -92,10 +91,7 @@ export function CollectionsSection() {
   const helpButton = useRef<HTMLButtonElement>(null)
   const replaceDescription = useId()
   const [replace, setReplace] = useState(false)
-  const [notice] = useState(() => noticeFrom(location.state))
-  const [message, setMessage] = useState(
-    notice?.area === 'collections' ? notice.text : '',
-  )
+  const [message, setMessage] = useState('')
 
   function choose(id: string): void {
     if (id === selectedId) return
@@ -127,7 +123,6 @@ export function CollectionsSection() {
       content = JSON.parse(await file.text())
     } catch {
       const message = 'O arquivo não é um JSON válido.'
-      setMessage(message)
       notify({ variant: 'error', message })
       return
     }
@@ -141,7 +136,6 @@ export function CollectionsSection() {
           )
         },
         onError: (error) => {
-          setMessage(errorText(error))
           if (error instanceof ContentInvalidError) {
             setProblems(error.fields)
             setProblemsOpen(error.fields.length > 0)
@@ -349,7 +343,6 @@ export function CollectionsSection() {
                 filters={cardFilters.state.filters}
                 cards={cards}
                 tableRef={tableRef}
-                notice={notice?.area === 'cards' ? notice.text : ''}
                 pinnedId={pinned?.card.id ?? null}
                 onPin={setPinned}
                 onPreview={setPreview}

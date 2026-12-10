@@ -1,3 +1,4 @@
+import { LabLayout } from '../LabLayout'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   fireEvent,
@@ -57,7 +58,10 @@ beforeEach(() => {
   })
   const router = createMemoryRouter(
     [
-      { path: '/lab/editor/*', element: <EditorPage /> },
+      {
+        element: <LabLayout />,
+        children: [{ path: '/lab/editor/*', element: <EditorPage /> }],
+      },
       { path: '/lab', element: <h1>Laboratório</h1> },
     ],
     { initialEntries: ['/lab', '/lab/editor'], initialIndex: 1 },
@@ -75,6 +79,8 @@ const importUrl = '*/lab/content/import'
 
 /** Aba "Coleções" ou página da coleção escolhida (REQ-164). */
 const section = () => screen.getByRole('region', { name: /^Coleç/ })
+const notifications = () =>
+  screen.getByRole('region', { name: 'Notificações do laboratório' })
 const status = () => within(section()).getByRole('status')
 
 async function chooseFixture(): Promise<void> {
@@ -180,7 +186,7 @@ describe('REQ-25: validar coleção como dimensão', () => {
     )
     expect(status()).toHaveTextContent('Validando…')
     await waitFor(() =>
-      expect(status()).toHaveTextContent(
+      expect(notifications()).toHaveTextContent(
         'A coleção não forma uma dimensão válida.',
       ),
     )
@@ -206,7 +212,7 @@ describe('REQ-25: validar coleção como dimensão', () => {
       screen.getByRole('button', { name: 'Validar como dimensão' }),
     )
     await waitFor(() =>
-      expect(status()).toHaveTextContent(
+      expect(notifications()).toHaveTextContent(
         'A coleção forma uma dimensão válida.',
       ),
     )
@@ -235,7 +241,7 @@ describe('REQ-25: validar coleção como dimensão', () => {
       screen.getByRole('button', { name: 'Validar como dimensão' }),
     )
     await waitFor(() =>
-      expect(status()).toHaveTextContent(
+      expect(notifications()).toHaveTextContent(
         'A coleção forma uma dimensão válida.',
       ),
     )
@@ -263,7 +269,7 @@ describe('REQ-25: validar coleção como dimensão', () => {
       screen.getByRole('button', { name: 'Validar como dimensão' }),
     )
     await waitFor(() =>
-      expect(status()).toHaveTextContent('Coleção não encontrada.'),
+      expect(notifications()).toHaveTextContent('Coleção não encontrada.'),
     )
   })
 })
@@ -296,7 +302,7 @@ describe('REQ-26: exportar coleção', () => {
     await chooseFixture()
     fireEvent.click(screen.getByRole('button', { name: 'Exportar' }))
     await waitFor(() =>
-      expect(status()).toHaveTextContent('Coleção exportada.'),
+      expect(notifications()).toHaveTextContent('Coleção exportada.'),
     )
     expect(downloads).toEqual(['fixture.json'])
     expect(created).toHaveLength(1)
@@ -308,7 +314,7 @@ describe('REQ-26: exportar coleção', () => {
     await chooseFixture()
     fireEvent.click(screen.getByRole('button', { name: 'Exportar' }))
     await waitFor(() =>
-      expect(status()).toHaveTextContent('Coleção exportada.'),
+      expect(notifications()).toHaveTextContent('Coleção exportada.'),
     )
     const file: unknown = JSON.parse(await created[0].text())
     expect(file).toMatchObject({ classes: fixtureExportFixture.classes })
@@ -333,7 +339,7 @@ describe('REQ-26: exportar coleção', () => {
     await chooseFixture()
     fireEvent.click(screen.getByRole('button', { name: 'Exportar' }))
     await waitFor(() =>
-      expect(status()).toHaveTextContent('Coleção não encontrada.'),
+      expect(notifications()).toHaveTextContent('Coleção não encontrada.'),
     )
     expect(downloads).toEqual([])
   })
@@ -374,7 +380,9 @@ describe('REQ-26: importar coleção', () => {
     )
     await waitCollections()
     chooseFile(jsonFile(JSON.stringify(content)))
-    await waitFor(() => expect(status()).toHaveTextContent('Coleção importada'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Coleção importada'),
+    )
     expect(received).toEqual(content)
     fireEvent.doubleClick(
       await screen.findByRole('button', {
@@ -493,7 +501,9 @@ describe('REQ-26: importar coleção', () => {
     await waitCollections()
     chooseFile(jsonFile(JSON.stringify(bosqueExportFixture)))
     await waitFor(() =>
-      expect(status()).toHaveTextContent(importIdTakenFixture.error.message),
+      expect(notifications()).toHaveTextContent(
+        importIdTakenFixture.error.message,
+      ),
     )
     expect(
       screen.queryByRole('link', { name: 'Editar coleção' }),
@@ -511,7 +521,9 @@ describe('REQ-26: importar coleção', () => {
     await waitCollections()
     chooseFile(jsonFile('{isto não é json'))
     await waitFor(() =>
-      expect(status()).toHaveTextContent('O arquivo não é um JSON válido.'),
+      expect(notifications()).toHaveTextContent(
+        'O arquivo não é um JSON válido.',
+      ),
     )
     expect(calls).toBe(0)
   })
@@ -520,7 +532,9 @@ describe('REQ-26: importar coleção', () => {
     await waitCollections()
     chooseFile(jsonFile('{}'))
     await waitFor(() =>
-      expect(status()).toHaveTextContent(importInvalidFixture.error.message),
+      expect(notifications()).toHaveTextContent(
+        importInvalidFixture.error.message,
+      ),
     )
     const list = within(await importProblems()).getByRole('list', {
       name: 'Problemas',
@@ -556,7 +570,7 @@ describe('REQ-159: exportar e importar com imagens', () => {
     await chooseFixture()
     fireEvent.click(screen.getByRole('button', { name: 'Exportar' }))
     await waitFor(() =>
-      expect(status()).toHaveTextContent('Coleção exportada.'),
+      expect(notifications()).toHaveTextContent('Coleção exportada.'),
     )
     expect(JSON.parse(await created[0].text())).toMatchObject({
       formatVersion: 2,
@@ -581,7 +595,9 @@ describe('REQ-159: exportar e importar com imagens', () => {
     chooseFile(
       jsonFile(JSON.stringify({ collection: { id: 'novo' }, cards: [] })),
     )
-    await waitFor(() => expect(status()).toHaveTextContent('Coleção importada'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Coleção importada'),
+    )
     fireEvent.click(screen.getByRole('tab', { name: 'Imagens' }))
     await waitFor(() => expect(assetCalls).toBeGreaterThan(before))
     server.events.removeAllListeners()
@@ -596,7 +612,9 @@ describe('REQ-159: exportar e importar com imagens', () => {
     await waitCollections()
     chooseFile(jsonFile(JSON.stringify(bosqueExportFixture)))
     await waitFor(() =>
-      expect(status()).toHaveTextContent(importTooLargeFixture.error.message),
+      expect(notifications()).toHaveTextContent(
+        importTooLargeFixture.error.message,
+      ),
     )
     expect(
       within(section()).queryByRole('list', { name: 'Problemas' }),
@@ -627,7 +645,9 @@ describe('REQ-159: exportar e importar com imagens', () => {
     ).toEqual([
       `assets.0: ${importAssetInvalidFixture.error.details.fields[0].message}`,
     ])
-    expect(status()).toHaveTextContent(importAssetInvalidFixture.error.message)
+    expect(notifications()).toHaveTextContent(
+      importAssetInvalidFixture.error.message,
+    )
   })
 })
 
@@ -651,7 +671,9 @@ it.each([
   const errors =
     body === '{}'
       ? await importProblems()
-      : await screen.findByRole('dialog', { name: 'Importar lote' })
+      : await screen.findByRole('region', {
+          name: 'Notificações do laboratório',
+        })
   expect(await within(errors).findByText(new RegExp(problem))).toBeVisible()
   expect(
     screen.queryByRole('button', { name: 'Confirmar importação' }),
@@ -828,7 +850,9 @@ it('REQ-180: o limite soma 501 posições de cartas mesmo com coleções inváli
       ],
     },
   })
-  expect(await screen.findByText(/lote ultrapassa 500 cartas/)).toBeVisible()
+  expect(
+    within(await importProblems()).getByText(/lote ultrapassa 500 cartas/),
+  ).toBeVisible()
   expect(
     screen.queryByRole('button', { name: 'Confirmar importação' }),
   ).toBeNull()

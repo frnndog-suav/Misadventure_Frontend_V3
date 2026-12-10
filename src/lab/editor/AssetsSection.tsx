@@ -22,7 +22,6 @@ export function AssetsSection() {
   const upload = useUploadAsset()
   const remove = useDeleteAsset()
   const rename = useRenameAsset()
-  const [notice, setNotice] = useState('')
   const [deleting, setDeleting] = useState<Asset | null>(null)
   const [editing, setEditing] = useState<{
     asset: Asset
@@ -38,7 +37,6 @@ export function AssetsSection() {
       {
         onSuccess: () => {
           setEditing(null)
-          setNotice(nickname === null ? 'Apelido removido.' : 'Apelido salvo.')
         },
         onError: (error) => setRenameProblem(errorText(error)),
       },
@@ -46,23 +44,15 @@ export function AssetsSection() {
   }
 
   function send(file: File): void {
-    setNotice('')
-    upload.mutate(file, {
-      onSuccess: (asset) => setNotice(`Imagem enviada: ${asset.id}.`),
-      onError: (error) => setNotice(errorText(error)),
-    })
+    upload.mutate(file)
   }
 
   function confirmDelete(asset: Asset): void {
     setDeleting(null)
-    setNotice('')
-    remove.mutate(asset.id, {
-      onSuccess: () => setNotice('Imagem excluída.'),
-      onError: (error) => setNotice(errorText(error)),
-    })
+    remove.mutate(asset.id)
   }
 
-  let statusText = notice
+  let statusText = ''
   if (assets.isPending) statusText = 'Carregando imagens…'
   else if (assets.isError) statusText = errorText(assets.error)
 

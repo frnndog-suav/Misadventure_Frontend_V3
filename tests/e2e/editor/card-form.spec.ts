@@ -55,7 +55,11 @@ test('REQ-21: CONTENT_INVALID liga o texto ao campo (MSW)', async ({
   await attributes.getByLabel('Atributo 1').selectOption({ label: 'Força' })
   await form.getByRole('button', { name: 'Salvar rascunho' }).click()
 
-  await expect(form.getByRole('status')).toHaveText('Conteúdo inválido.')
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Conteúdo inválido.', { exact: true }),
+  ).toBeVisible()
   await expect(attributes).toHaveAccessibleDescription(
     'Carta básica tem exatamente 1 atributo.',
   )
@@ -204,7 +208,6 @@ test('REQ-23 e REQ-187: publica carta nova, duplica e exclui uma carta (MSW)', a
 }) => {
   await page.goto('/lab/editor')
   await chooseCollection(page, /Coleção de Teste/)
-  const cards = page.getByRole('region', { name: 'Cartas' })
   await newCard(page, 'Atributo')
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   const publish = form.getByRole('button', { name: 'Publicar' })
@@ -235,7 +238,11 @@ test('REQ-23 e REQ-187: publica carta nova, duplica e exclui uma carta (MSW)', a
   await openCard(page, 'Força · Atributo · Publicada')
 
   await form.getByRole('button', { name: 'Duplicar' }).click()
-  await expect(form.getByRole('status')).toHaveText('Cópia criada.')
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Cópia criada.', { exact: true }),
+  ).toBeVisible()
   await expect(form.getByLabel('Identificador')).toHaveValue(
     'forca-bruta-copia',
   )
@@ -250,7 +257,11 @@ test('REQ-23 e REQ-187: publica carta nova, duplica e exclui uma carta (MSW)', a
   )
   await deleteDialog.getByRole('button', { name: 'Excluir' }).click()
   await expect(form).toHaveCount(0)
-  await expect(cards.getByRole('status').first()).toHaveText('Carta excluída.')
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Carta excluída.', { exact: true }),
+  ).toBeVisible()
 })
 
 test('REQ-31 e REQ-193: abre a Carta de Dimensão e escolhe a forma das setas pelo teclado (MSW)', async ({
@@ -284,7 +295,11 @@ test('REQ-31 e REQ-193: abre a Carta de Dimensão e escolhe a forma das setas pe
     'false',
   )
   await form.getByRole('button', { name: 'Salvar rascunho' }).click()
-  await expect(form.getByRole('status')).toHaveText('Carta salva.')
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Carta salva.', { exact: true }),
+  ).toBeVisible()
 })
 
 test('REQ-193: ajuda das ações e do Mercado por foco e hover (MSW)', async ({
@@ -327,7 +342,11 @@ test('REQ-193: reabre estoque reordenado e serviços reativados vazios (MSW)', a
   const save = form.getByRole('button', { name: 'Salvar rascunho' })
   const back = page.getByRole('link', { name: 'Voltar à coleção' })
   await save.click()
-  await expect(form.getByRole('status').first()).toHaveText('Carta salva.')
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Carta salva.', { exact: true }),
+  ).toBeVisible()
   await back.click()
   await expect(
     page.getByRole('list', { name: 'Cartas', exact: true }),
@@ -341,7 +360,11 @@ test('REQ-193: reabre estoque reordenado e serviços reativados vazios (MSW)', a
     await form.getByLabel(action).check()
   }
   await save.click()
-  await expect(form.getByRole('status').first()).toHaveText('Carta salva.')
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Carta salva.', { exact: true }),
+  ).toBeVisible()
   await back.click()
   await expect(
     page.getByRole('list', { name: 'Cartas', exact: true }),
@@ -465,7 +488,11 @@ test('REQ-55: edita e salva o efeito estruturado (MSW)', async ({ page }) => {
         '/lab/content/cards/fixture.strength-tonic',
   )
   await save.click()
-  await expect(form.getByRole('status')).toHaveText('Carta salva.')
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Carta salva.', { exact: true }),
+  ).toBeVisible()
   expect((await request).postDataJSON()).toMatchObject({
     effects: [
       {
@@ -508,7 +535,11 @@ test('REQ-49: ferramenta do item e decks de recompensas da dimensão (MSW)', asy
   ).toHaveValue('fixture.silver-fish')
   await deckCards.getByLabel('Cópias da carta 1 do deck 1').fill('2')
   await form.getByRole('button', { name: 'Salvar rascunho' }).click()
-  await expect(form.getByRole('status')).toHaveText('Carta salva.')
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Carta salva.', { exact: true }),
+  ).toBeVisible()
 })
 
 test('REQ-72: item e zona têm os campos do mercado (MSW)', async ({ page }) => {
@@ -642,7 +673,11 @@ test('REQ-91: edita a conclusão e o chefe final', async ({ page }) => {
   )
   await form.getByRole('button', { name: 'Salvar rascunho' }).click()
   expect((await request).postDataJSON().completion.grandPrize.gold).toBe(125)
-  await expect(form.getByRole('status')).toHaveText('Carta salva.')
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Carta salva.', { exact: true }),
+  ).toBeVisible()
   await openCard(page, 'Fragmento · Item · Publicada')
   await expect(
     form.getByLabel('Item de conclusão', { exact: true }),
@@ -708,7 +743,11 @@ test('REQ-157 e REQ-177: escolhe a arte da carta, vê ampliada e salva (MSW)', a
   await expect(trigger).toBeFocused()
 
   await form.getByRole('button', { name: 'Salvar rascunho' }).click()
-  await expect(form.getByRole('status')).toHaveText('Carta salva.')
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Carta salva.', { exact: true }),
+  ).toBeVisible()
   await expect(art).toHaveValue('Lâmina do Crepúsculo')
 })
 

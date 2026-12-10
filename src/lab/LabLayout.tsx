@@ -7,11 +7,16 @@ import {
   type CSSProperties,
 } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
+import { createPortal } from 'react-dom'
 import { ApiError } from '../api/http'
 import type {} from '../api/labMutationMeta'
 import { Modal } from '../ui/overlays/Modal'
 import { fieldIssueLines } from './editor/fieldPaths'
-import { LabToastContext, type LabToastNotice } from './useLabToast'
+import {
+  LabToastContainerContext,
+  LabToastContext,
+  type LabToastNotice,
+} from './useLabToast'
 import './LabToasts.css'
 import './LabHub.css'
 
@@ -30,6 +35,7 @@ const editorQueryErrors: Record<string, string> = {
 
 interface Toast extends LabToastNotice {
   id: number
+  expiresAt: number
 }
 
 function LabToast({
@@ -39,10 +45,16 @@ function LabToast({
   toast: Toast
   dismiss: (id: number) => void
 }) {
+  const [elapsed] = useState(() =>
+    Math.max(0, toastDuration - (toast.expiresAt - Date.now())),
+  )
   useEffect(() => {
-    const timer = window.setTimeout(() => dismiss(toast.id), toastDuration)
+    const timer = window.setTimeout(
+      () => dismiss(toast.id),
+      Math.max(0, toast.expiresAt - Date.now()),
+    )
     return () => window.clearTimeout(timer)
-  }, [dismiss, toast.id])
+  }, [dismiss, toast.expiresAt, toast.id])
 
   return (
     <li className="lab-toast" data-variant={toast.variant}>
@@ -57,7 +69,11 @@ function LabToast({
       >
         ×
       </button>
-      <div className="lab-toast__time" aria-hidden="true" />
+      <div
+        className="lab-toast__time"
+        aria-hidden="true"
+        style={{ animationDelay: `-${elapsed}ms` }}
+      />
     </li>
   )
 }
@@ -80,9 +96,14 @@ export function LabLayout() {
   const queryClient = useQueryClient()
   const cache = queryClient.getMutationCache()
   const [toasts, setToasts] = useState<Toast[]>([])
+  const [toastContainer, setToastContainer] = useState<HTMLElement | null>(null)
   const nextToastId = useRef(0)
   const notify = useCallback((notice: LabToastNotice) => {
-    const toast = { ...notice, id: nextToastId.current++ }
+    const toast = {
+      ...notice,
+      id: nextToastId.current++,
+      expiresAt: Date.now() + toastDuration,
+    }
     setToasts((active) => [...active, toast])
   }, [])
   const dismiss = useCallback((id: number) => {
@@ -179,7 +200,9 @@ export function LabLayout() {
           </button>
           <Link to="/">Voltar ao início</Link>
         </div>
-        <Outlet />
+        <LabToastContainerContext.Provider value={setToastContainer}>
+          <Outlet />
+        </LabToastContainerContext.Provider>
       </div>
       <Modal
         open={menuOpen}
@@ -204,21 +227,23 @@ export function LabLayout() {
           </NavLink>
         </nav>
       </Modal>
-      {toasts.length > 0 && (
-        <section
-          className="lab-toasts"
-          aria-label="Notificações do laboratório"
-          style={
-            { '--lab-toast-duration': `${toastDuration}ms` } as CSSProperties
-          }
-        >
-          <ul>
-            {toasts.map((toast) => (
-              <LabToast key={toast.id} toast={toast} dismiss={dismiss} />
-            ))}
-          </ul>
-        </section>
-      )}
+      {toasts.length > 0 &&
+        createPortal(
+          <section
+            className="lab-toasts"
+            aria-label="Notificações do laboratório"
+            style={
+              { '--lab-toast-duration': `${toastDuration}ms` } as CSSProperties
+            }
+          >
+            <ul>
+              {toasts.map((toast) => (
+                <LabToast key={toast.id} toast={toast} dismiss={dismiss} />
+              ))}
+            </ul>
+          </section>,
+          toastContainer ?? document.body,
+        )}
     </LabToastContext.Provider>
   )
 }

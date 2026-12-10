@@ -33,7 +33,9 @@ test('REQ-159: exporta com imagens e mostra assets.0 em "Problemas" (MSW)', asyn
   await expect(
     section.getByRole('list', { name: 'Problemas' }).getByRole('listitem'),
   ).toHaveText(['assets.0: Imagem inválida ou corrompida.'])
-  await expect(section.getByRole('status').first()).toHaveText(
-    'Conteúdo inválido.',
-  )
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByText('Conteúdo inválido.', { exact: true }),
+  ).toBeVisible()
 })

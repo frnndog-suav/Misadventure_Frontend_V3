@@ -363,3 +363,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 324 | T-231 | [Destaques, Vigor e Pico](324-t-231-destaques-vigor-e-pico.md) | REQ-237 concluído; revisão visual em conjunto na T-237 |
 | 325 | T-232 | [Ampliação no visualizador](325-t-232-ampliacao-no-visualizador.md) | REQ-238 concluído, com verificação no Chromium |
 | 326 | T-233 | [Lista de ações da zona](326-t-233-lista-de-acoes-da-zona.md) | REQ-239 concluído, com verificação de rolagem no Chromium |
+| 327 | T-234 | [Toasts e upload de capa](327-t-234-toasts-e-upload-de-capa.md) | REQ-240 concluído, com busca e envio verificados com MSW |

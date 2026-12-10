@@ -1,4 +1,4 @@
-import { useEditorAssets } from '../../api/editor'
+import { useEditorAssets, type Asset } from '../../api/editor'
 import { EditorPicker } from './EditorPicker'
 
 /**
@@ -12,6 +12,7 @@ export function AssetPicker({
   selectedId,
   onChoose,
   describedBy,
+  uploadedAsset,
 }: {
   label: string
   listLabel: string
@@ -19,8 +20,13 @@ export function AssetPicker({
   selectedId: string
   onChoose: (id: string) => void
   describedBy?: string
+  uploadedAsset?: Asset
 }) {
-  const assets = useEditorAssets().data ?? []
+  const library = useEditorAssets().data ?? []
+  const assets =
+    uploadedAsset && !library.some(({ id }) => id === uploadedAsset.id)
+      ? [...library, uploadedAsset]
+      : library
   return (
     <EditorPicker
       label={label}

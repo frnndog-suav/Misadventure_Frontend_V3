@@ -1,3 +1,4 @@
+import { LabLayout } from '../LabLayout'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   fireEvent,
@@ -58,7 +59,12 @@ beforeEach(() => {
     defaultOptions: { queries: { retry: false } },
   })
   const router = createMemoryRouter(
-    [{ path: '/lab/editor/*', element: <EditorPage /> }],
+    [
+      {
+        element: <LabLayout />,
+        children: [{ path: '/lab/editor/*', element: <EditorPage /> }],
+      },
+    ],
     { initialEntries: ['/lab/editor'] },
   )
   render(
@@ -74,7 +80,8 @@ const classUrl = '*/lab/content/classes/:playerClass'
 const classes = () => screen.getByRole('region', { name: 'Classes' })
 const classesStatus = () => within(classes()).getByRole('status')
 const form = () => screen.getByRole('region', { name: 'Classe' })
-const formStatus = () => within(form()).getByRole('status')
+const notifications = () =>
+  screen.getByRole('region', { name: 'Notificações do laboratório' })
 const saveButton = () => screen.getByRole('button', { name: 'Salvar classe' })
 
 async function openCollectionPage(name: RegExp): Promise<void> {
@@ -318,7 +325,9 @@ describe('REQ-32: salvar classe', () => {
     await waitFor(() => expect(listRequests).toBe(1))
     fillNewClass('mage')
     fireEvent.click(saveButton())
-    await waitFor(() => expect(formStatus()).toHaveTextContent('Classe salva.'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Classe salva.'),
+    )
     expect(body).toEqual({
       description: null,
       flavorText: null,
@@ -361,7 +370,9 @@ describe('REQ-32: salvar classe', () => {
     await openClass('Mago · Rascunho')
     type('Nome', 'Mago Velho')
     fireEvent.click(saveButton())
-    await waitFor(() => expect(formStatus()).toHaveTextContent('Classe salva.'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Classe salva.'),
+    )
     expect(method).toBe('PUT')
   })
 
@@ -432,7 +443,7 @@ describe('REQ-32: publicar e excluir classe', () => {
       }),
     )
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('Classe publicada.'),
+      expect(notifications()).toHaveTextContent('Classe publicada.'),
     )
     expect(screen.getByRole('combobox', { name: 'Classe' })).toBeDisabled()
   })
@@ -467,7 +478,7 @@ describe('REQ-32: publicar e excluir classe', () => {
     )
     fireEvent.click(within(dialog).getByRole('button', { name: 'Excluir' }))
     await waitFor(() =>
-      expect(classesStatus()).toHaveTextContent('Classe excluída.'),
+      expect(notifications()).toHaveTextContent('Classe excluída.'),
     )
     expect(screen.queryByRole('region', { name: 'Classe' })).toBeNull()
   })
@@ -495,7 +506,9 @@ describe('REQ-32: publicar e excluir classe', () => {
       }),
     )
     await waitFor(() =>
-      expect(formStatus()).toHaveTextContent('A classe está em uso num save.'),
+      expect(notifications()).toHaveTextContent(
+        'A classe está em uso num save.',
+      ),
     )
     expect(within(form()).getByLabelText('Nome')).toHaveValue('Mago')
   })
@@ -562,8 +575,6 @@ describe('REQ-32: CONTENT_REFERENCED no formulário de carta', () => {
     )
     await screen.findByRole('button', { name: 'Salvar rascunho' })
   }
-  const cardStatus = () =>
-    within(screen.getByRole('region', { name: 'Carta' })).getByRole('status')
 
   it('REQ-32: excluir carta do deck pré-pronto mostra a message e nada muda', async () => {
     await openDexterity()
@@ -574,7 +585,7 @@ describe('REQ-32: CONTENT_REFERENCED no formulário de carta', () => {
       }),
     )
     await waitFor(() =>
-      expect(cardStatus()).toHaveTextContent(
+      expect(notifications()).toHaveTextContent(
         'Esta carta está no deck pré-pronto de uma classe e não pode ser apagada nem renomeada.',
       ),
     )
@@ -597,7 +608,7 @@ describe('REQ-32: CONTENT_REFERENCED no formulário de carta', () => {
     await openDexterity()
     fireEvent.click(screen.getByRole('button', { name: 'Salvar rascunho' }))
     await waitFor(() =>
-      expect(cardStatus()).toHaveTextContent(
+      expect(notifications()).toHaveTextContent(
         'Carta referenciada por uma classe.',
       ),
     )
@@ -682,7 +693,9 @@ describe('REQ-218: textos, afinidades e arte da classe; capa da coleção', () =
     await waitFor(() => expect(field('Arte')).toHaveValue(redAssetFixture.id))
     type('Nome', 'Mago Velho')
     fireEvent.click(saveButton())
-    await waitFor(() => expect(formStatus()).toHaveTextContent('Classe salva.'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Classe salva.'),
+    )
     expect(put.body()).toMatchObject({
       description: 'Conjura à distância.',
       flavorText: 'O saber é poder.',
@@ -709,7 +722,9 @@ describe('REQ-218: textos, afinidades e arte da classe; capa da coleção', () =
       ).getByRole('option', { name: 'Sem arte' }),
     )
     fireEvent.click(saveButton())
-    await waitFor(() => expect(formStatus()).toHaveTextContent('Classe salva.'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Classe salva.'),
+    )
     const body = put.body()
     expect(body.description).toBeNull()
     expect(body.artAssetId).toBeNull()

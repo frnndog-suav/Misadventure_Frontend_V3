@@ -1,3 +1,5 @@
+import { LabLayout } from '../LabLayout'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   fireEvent,
@@ -6,7 +8,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import {
   afterAll,
@@ -58,12 +60,20 @@ function renderSection() {
   })
   render(
     <QueryClientProvider client={queryClient}>
-      <AssetsSection />
+      <MemoryRouter>
+        <Routes>
+          <Route element={<LabLayout />}>
+            <Route index element={<AssetsSection />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
     </QueryClientProvider>,
   )
 }
 
 const section = () => screen.getByRole('region', { name: 'Imagens' })
+const notifications = () =>
+  screen.getByRole('region', { name: 'Notificações do laboratório' })
 const status = () => within(section()).getByRole('status')
 const list = () => within(section()).getByRole('list', { name: 'Imagens' })
 const fileInput = () => within(section()).getByLabelText('Enviar imagem')
@@ -112,25 +122,27 @@ describe('REQ-156: lista de imagens', () => {
 })
 
 describe('REQ-156: enviar imagem', () => {
-  it('REQ-156: o campo sugere os formatos e o sucesso mostra o id e consulta a lista de novo', async () => {
+  it('REQ-156: o campo sugere os formatos e o sucesso aparece em toast e consulta a lista de novo', async () => {
     let gets = 0
     server.use(
       http.get(assetsUrl, () => {
         gets += 1
         return HttpResponse.json([redAssetFixture, blueAssetFixture])
       }),
+      http.post(assetsUrl, async () => {
+        await delay(100)
+        return HttpResponse.json(redAssetFixture, { status: 201 })
+      }),
     )
     renderSection()
     await within(section()).findAllByRole('listitem')
     expect(fileInput()).toHaveAttribute('accept', '.png,.jpg,.jpeg,.webp')
     choose('red.png')
-    expect(fileInput()).toBeDisabled()
+    await waitFor(() => expect(fileInput()).toBeDisabled())
     await waitFor(() =>
-      expect(status()).toHaveTextContent(
-        `Imagem enviada: ${redAssetFixture.id}.`,
-      ),
+      expect(notifications()).toHaveTextContent('Imagem enviada.'),
     )
-    expect(fileInput()).toBeEnabled()
+    await waitFor(() => expect(fileInput()).toBeEnabled())
     await waitFor(() => expect(gets).toBe(2))
   })
 
@@ -143,7 +155,7 @@ describe('REQ-156: enviar imagem', () => {
       renderSection()
       await within(section()).findAllByRole('listitem')
       choose(name)
-      await waitFor(() => expect(status()).toHaveTextContent(message))
+      await waitFor(() => expect(notifications()).toHaveTextContent(message))
       expect(within(list()).getAllByRole('listitem')).toHaveLength(2)
     },
   )
@@ -181,7 +193,9 @@ describe('REQ-156: excluir imagem', () => {
     )
     const dialog = await openDelete(1)
     fireEvent.click(within(dialog).getByRole('button', { name: 'Excluir' }))
-    await waitFor(() => expect(status()).toHaveTextContent('Imagem excluída.'))
+    await waitFor(() =>
+      expect(notifications()).toHaveTextContent('Imagem excluída.'),
+    )
     await waitFor(() =>
       expect(within(list()).getAllByRole('listitem')).toHaveLength(1),
     )
@@ -192,7 +206,7 @@ describe('REQ-156: excluir imagem', () => {
     const dialog = await openDelete(0)
     fireEvent.click(within(dialog).getByRole('button', { name: 'Excluir' }))
     await waitFor(() =>
-      expect(status()).toHaveTextContent(
+      expect(notifications()).toHaveTextContent(
         'Esta imagem é usada por uma carta ou avatar e não pode ser apagada.',
       ),
     )
@@ -208,7 +222,7 @@ describe('REQ-156: excluir imagem', () => {
     const dialog = await openDelete(1)
     fireEvent.click(within(dialog).getByRole('button', { name: 'Excluir' }))
     await waitFor(() =>
-      expect(status()).toHaveTextContent('Imagem não encontrada.'),
+      expect(notifications()).toHaveTextContent('Imagem não encontrada.'),
     )
     expect(within(list()).getAllByRole('listitem')).toHaveLength(2)
   })

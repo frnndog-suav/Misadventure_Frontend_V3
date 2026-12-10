@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import type { EditorCollection } from '../../api/editor'
 import { fixtureEditorListFixture } from '../../mocks/editorFixtures'
+import { LabToastContext } from '../useLabToast'
 import { CardViewer } from './CardViewer'
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -70,10 +71,20 @@ describe('CardViewer', () => {
   it('REQ-234: o painel da coleção tem "Copiar id", que copia o id', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { clipboard: { writeText } })
-    render(<CardViewer collection={collection} card={null} />, { wrapper })
+    const notify = vi.fn()
+    render(
+      <LabToastContext.Provider value={notify}>
+        <CardViewer collection={collection} card={null} />
+      </LabToastContext.Provider>,
+      { wrapper },
+    )
     fireEvent.click(screen.getByRole('button', { name: 'Copiar id' }))
     expect(writeText).toHaveBeenCalledWith('fixture')
-    expect(await screen.findByText('Id copiado.')).toBeVisible()
+    await Promise.resolve()
+    expect(notify).toHaveBeenCalledWith({
+      variant: 'success',
+      message: 'Id copiado.',
+    })
     vi.unstubAllGlobals()
   })
 

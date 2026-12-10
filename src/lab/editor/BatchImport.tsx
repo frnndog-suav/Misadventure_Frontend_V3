@@ -13,7 +13,6 @@ import {
   ImportProblems,
   type ImportProblem,
 } from './ImportProblems'
-import { errorText } from './editorPaths'
 
 const itemLabels = {
   accepted: 'Aceito na prévia',
@@ -73,15 +72,12 @@ function BatchImportDialog({
   const [receipt, setReceipt] = useState<BatchImport | null>(null)
   const [fileName, setFileName] = useState('')
   const [problems, setProblems] = useState<ImportProblem[]>([])
-  const [message, setMessage] = useState('')
 
   function report(error: unknown) {
-    setMessage(errorText(error instanceof Error ? error : new Error()))
     if (error instanceof ContentInvalidError) setProblems(error.fields)
   }
 
   function reportFileError(message: string) {
-    setMessage(message)
     notify({ variant: 'error', message })
   }
 
@@ -113,7 +109,6 @@ function BatchImportDialog({
     setPreview(null)
     setReceipt(null)
     setProblems([])
-    setMessage('')
     setFileName(file.name)
     try {
       if (file.size > 50 * 1024 * 1024) {
@@ -158,7 +153,6 @@ function BatchImportDialog({
     if (preview === null || busy !== null) return
     setBusy('write')
     setProblems([])
-    setMessage('')
     setPreview(null)
     try {
       const result = await write.mutateAsync(preview.content)
@@ -239,7 +233,6 @@ function BatchImportDialog({
           {busy === 'validate' ? 'Validando lote…' : 'Importando lote…'}
         </p>
       )}
-      {message && <p>{message}</p>}
       {result && (
         <>
           <h3>

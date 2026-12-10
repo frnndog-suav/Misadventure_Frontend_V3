@@ -1,5 +1,6 @@
 import { HelpIcon } from '../../ui/HelpIcon'
 import {
+  useContext,
   useEffect,
   useId,
   useRef,
@@ -56,6 +57,7 @@ import {
   zoneTypeLabels,
 } from '../../ui/labels'
 import { termCatalog } from '../../ui/terms'
+import { LabToastContainerContext } from '../useLabToast'
 import { CardPreview } from './CardPreview'
 import { ConfirmDialog } from './ConfirmDialog'
 import { ModifiersList, TagsList, TextEntriesList } from './ListEditors'
@@ -3279,7 +3281,6 @@ export interface OpenedCard {
   values: CardFormValues
   imageUrl?: string | null
   /** Texto inicial da área de status (ex.: "Cópia criada.", REQ-23). */
-  message?: string
 }
 
 /** Nome da carta nos diálogos do REQ-23: "Nome" ou "Título" do tipo. */
@@ -3304,6 +3305,7 @@ function ZoneRegistration({
   trigger: HTMLInputElement | null
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const setToastContainer = useContext(LabToastContainerContext)
   const headingId = useId()
   const { label, type } = registration[kind]
   const [savedDraft, setSavedDraft] = useState(false)
@@ -3315,12 +3317,15 @@ function ZoneRegistration({
   })
   useEffect(() => {
     const dialog = ref.current
-    dialog?.showModal()
+    if (dialog === null) return
+    dialog.showModal()
+    setToastContainer(dialog)
     return () => {
-      dialog?.close()
+      setToastContainer(null)
+      dialog.close()
       trigger?.focus()
     }
-  }, [trigger])
+  }, [setToastContainer, trigger])
   return createPortal(
     <dialog
       ref={ref}
@@ -3400,7 +3405,6 @@ export function CardForm({
   const [initial, setInitial] = useState(opened.values)
   const [savedImageUrl, setSavedImageUrl] = useState(opened.imageUrl ?? null)
   const [values, setValues] = useState(opened.values)
-  const [message, setMessage] = useState(opened.message ?? '')
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>([])
   const [confirming, setConfirming] = useState<Confirming>(null)
   const create = useCreateCard()
@@ -3480,28 +3484,19 @@ export function CardForm({
     artTrigger.current?.focus()
   }
 
-  function show(result: EditorCard, text: string): void {
+  function onSuccess(result: EditorCard): void {
     const next = formFromCard(result.card)
     setInitial(next)
     setSavedImageUrl(result.card.imageUrl)
     setValues(next)
     setCardId(result.card.id)
     setStatus(result.status)
-    setMessage(text)
     onDirtyChange(false)
     onSaved(result.card.id, result.status)
   }
 
-  function onSuccess(result: EditorCard): void {
-    show(
-      result,
-      result.status === 'published' ? 'Carta salva.' : 'Rascunho salvo.',
-    )
-  }
-
-  /** Limpa a área de status e os erros por campo antes de um envio. */
+  /** Limpa os erros por campo antes de um envio. */
   function startRequest(): void {
-    setMessage('')
     setFieldErrors([])
   }
 
@@ -3524,13 +3519,13 @@ export function CardForm({
           },
         },
         {
-          onSuccess: (result) => show(result, 'Carta publicada.'),
+          onSuccess,
           onError,
         },
       )
     } else if (action === 'publish' && cardId !== null) {
       publish.mutate(cardId, {
-        onSuccess: (result) => show(result, 'Carta publicada.'),
+        onSuccess,
         onError,
       })
     } else if (action === 'delete' && cardId !== null) {
@@ -3545,7 +3540,6 @@ export function CardForm({
   }
 
   function onError(error: Error): void {
-    setMessage(error instanceof ApiError ? error.message : unavailable)
     setFieldErrors(error instanceof ContentInvalidError ? error.fields : [])
   }
 
@@ -3580,7 +3574,6 @@ export function CardForm({
     <div className="lab-card-detail">
       <section aria-labelledby={titleId}>
         <h2 id={titleId}>Carta</h2>
-        <p role="status">{message}</p>
         <form className="lab-card-fields" noValidate onSubmit={onSubmit}>
           {values.type !== 'zone' && identifier}
           {values.type === 'attribute' && (

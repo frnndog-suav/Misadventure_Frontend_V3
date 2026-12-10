@@ -75,22 +75,19 @@ export function ClassesSection({
   const [opened, setOpened] = useState<Selection>(null)
   const [formKey, setFormKey] = useState(0)
   /** "Classe excluída." depois que o formulário fecha. */
-  const [notice, setNotice] = useState('')
 
   function open(next: NonNullable<Selection>): void {
     setSelection(next)
     setOpened(next)
     setFormKey((key) => key + 1)
-    setNotice('')
   }
 
   function closeDeleted(): void {
     setSelection(null)
     setOpened(null)
-    setNotice('Classe excluída.')
   }
 
-  let statusText = notice
+  let statusText = ''
   if (classes.isPending) statusText = 'Carregando classes…'
   else if (classes.isError) statusText = errorText(classes.error)
 
