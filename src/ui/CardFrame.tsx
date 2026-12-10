@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useReducedMotion } from '@react-spring/web'
-import type { Rarity } from '../api/catalog'
+import type { CardType, Rarity } from '../api/catalog'
 import defaultCardArt from './cards/default-card-art.webp'
 import attributeBackground from '../assets/attributes/attribute_background_image.webp'
 import type { AbilityBlock, CardFaceData } from './cards/cardFace'
@@ -15,7 +15,29 @@ import passiveIcon from '../assets/abilities/passive.png'
 import projectileIcon from '../assets/abilities/projectile.png'
 import rechargeIcon from '../assets/abilities/recharge.png'
 import targetedIcon from '../assets/abilities/targeted.png'
+import attributeTypeIcon from '../assets/card-types/attribute.webp'
+import combatEventTypeIcon from '../assets/card-types/combat-event.webp'
+import dimensionTypeIcon from '../assets/card-types/dimension.webp'
+import equipmentTypeIcon from '../assets/card-types/equipment.webp'
+import itemTypeIcon from '../assets/card-types/item.webp'
+import mountTypeIcon from '../assets/card-types/mount.webp'
+import randomEventTypeIcon from '../assets/card-types/random-event.webp'
+import zoneQuestTypeIcon from '../assets/card-types/zone-quest.webp'
+import zoneTypeIcon from '../assets/card-types/zone.webp'
+import { cardTypeLabels } from './labels'
 import './CardFrame.css'
+
+const cardTypeIcons = {
+  attribute: attributeTypeIcon,
+  combatEvent: combatEventTypeIcon,
+  dimension: dimensionTypeIcon,
+  equipment: equipmentTypeIcon,
+  item: itemTypeIcon,
+  mount: mountTypeIcon,
+  randomEvent: randomEventTypeIcon,
+  zoneQuest: zoneQuestTypeIcon,
+  zone: zoneTypeIcon,
+} satisfies Record<CardType, string>
 
 /**
  * Frame de carta PSX (REQ-196, D-84). Só apresenta os campos que recebe;
@@ -23,6 +45,7 @@ import './CardFrame.css'
  */
 export type CardFrameProps = Omit<CardFaceData, 'imageUrl'> & {
   imageUrl: string | null
+  cardType?: CardType
   /** Frame compacto da mesa (REQ-228): bordas, cantoneiras e arte, sem título. */
   compact?: boolean
 }
@@ -244,6 +267,7 @@ function Particles({
 export function CardFrame({
   title,
   subtitle,
+  cardType,
   rarity,
   peak,
   modifiersLine,
@@ -379,6 +403,11 @@ export function CardFrame({
         {!compact && (
           <div className="ma-header-box">
             <div className="ma-header-top">
+              {cardType !== undefined && (
+                <Hint label={cardTypeLabels[cardType]} className="ma-card-type">
+                  <img src={cardTypeIcons[cardType]} alt="" draggable={false} />
+                </Hint>
+              )}
               <Marquee
                 as="h3"
                 text={title}
@@ -388,13 +417,15 @@ export function CardFrame({
               />
             </div>
             <div className="ma-header-sub">
-              <Marquee
-                as="span"
-                text={subtitle}
-                viewportClass="ma-subtitle-viewport"
-                textClass="ma-subtitle-text"
-                reduced={reduced}
-              />
+              {subtitle && (
+                <Marquee
+                  as="span"
+                  text={subtitle}
+                  viewportClass="ma-subtitle-viewport"
+                  textClass="ma-subtitle-text"
+                  reduced={reduced}
+                />
+              )}
               {rarity !== undefined && (
                 <Hint
                   label={`Raridade: ${rarityDisplay[rarity].name}`}

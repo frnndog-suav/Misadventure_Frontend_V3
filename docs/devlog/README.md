@@ -358,3 +358,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 319 | T-228 | [Lados das setas](319-t-228-lados-das-setas.md) | `arrowSides` no schema, fixtures, prévia e editor; D-124; aguardando validação no backend |
 | 320 | T-228 | [Lados das setas (validação)](320-t-228-validacao-lados-das-setas.md) | cenários contra o backend real; contrato v1.86 `validado` |
 | 321 | — | [Guia de cartas: lados das setas](321-guia-cartas-lados-das-setas.md) | guia de geração de cartas alinhado ao contrato v1.86 (`arrowSides`) |
+| 322 | T-229 | [Ícones das cartas com frame](322-t-229-icones-do-frame.md) | REQ-235 concluído; revisão visual em conjunto na T-237 |

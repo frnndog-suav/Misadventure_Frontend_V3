@@ -108,7 +108,7 @@ describe('cardFace', () => {
 
   it('REQ-196: zona — "Zona {Tipo} · {Local}", ações, sem raridade e sem flavor', () => {
     const face = cardFace(whisperingGroveFixture)
-    expect(face.subtitle).toBe('Zona Florestal · Terras Selvagens')
+    expect(face.subtitle).toBe('Florestal · Terras Selvagens')
     expect(face.modifiersLine).toBe('Ações: Iniciar evento')
     expect(face.rarity).toBeUndefined()
     expect(face.flavorText).toBeUndefined()
@@ -179,7 +179,7 @@ describe('cardFace', () => {
 
   it('REQ-196: evento de combate — criatura e categoria, atributos e desfechos', () => {
     const face = cardFace(howlingWolvesFixture)
-    expect(face.subtitle).toBe('Combate · Lobo · Comum')
+    expect(face.subtitle).toBe('Lobo · Comum')
     expect(face.modifiersLine).toBe(
       '2× Lobo Cinzento · Vida 6 · Ataque 2 · Defesa 1 · Precisão 2 · Esquiva 2 · Celeridade 3',
     )
@@ -196,7 +196,7 @@ describe('cardFace', () => {
 
   it('REQ-196: evento aleatório — requisito, coisa boa e coisa ruim', () => {
     const face = cardFace(woundedTravelerFixture)
-    expect(face.subtitle).toBe('Evento aleatório')
+    expect(face.subtitle).toBe('')
     expect(face.modifiersLine).toBe('Requisito: Possuir uma Poção de Cura.')
     expect(face.effectText).toBe(
       'Coisa boa: O viajante agradece e revela um atalho.\nCoisa ruim: Era uma emboscada; o grupo perde suprimentos.',
@@ -211,7 +211,7 @@ describe('cardFace', () => {
       flavorText: 'Sabor.',
     })
     expect(face.title).toBe('Força')
-    expect(face.subtitle).toBe('Atributo básico')
+    expect(face.subtitle).toBe('básico')
     expect(face.modifiersLine).toBeUndefined()
     expect(face.effectText).toBeUndefined()
     expect(face.flavorText).toBeUndefined()
@@ -239,11 +239,11 @@ describe('cardFace', () => {
   })
 
   it.each([
-    ['basic', 'Atributo básico'],
-    ['synergy', 'Atributo sinérgico'],
-    ['enhanced', 'Atributo aprimorado'],
+    ['basic', 'básico'],
+    ['synergy', 'sinérgico'],
+    ['enhanced', 'aprimorado'],
   ] as const)(
-    'REQ-197: atributo %s — o tipo abaixo da arte é "%s"',
+    'REQ-235: atributo %s — a linha inferior preserva o subtipo "%s"',
     (attributeKind, subtitle) => {
       if (strengthBasicFixture.type !== 'attribute') throw new Error('fixture')
       const face = cardFace({ ...strengthBasicFixture, attributeKind })
@@ -254,13 +254,13 @@ describe('cardFace', () => {
 
   it('REQ-196: item — categoria e etiquetas', () => {
     const face = cardFace(healingPotionFixture)
-    expect(face.subtitle.startsWith('Item · Consumíveis')).toBe(true)
+    expect(face.subtitle.startsWith('Consumíveis')).toBe(true)
     expect(face.modifiersLine).toBe('Categoria: Consumíveis')
   })
 
   it('REQ-196: dimensão — ordem no subtítulo e zona de conclusão', () => {
     const face = cardFace(testDimensionFixture)
-    expect(face.subtitle).toBe('Dimensão · Ordem #1')
+    expect(face.subtitle).toBe('Ordem #1')
     expect(face.modifiersLine).toBe('Conclusão: Mina Velha')
   })
 })

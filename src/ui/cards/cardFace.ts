@@ -200,7 +200,7 @@ export function cardFace(card: Card): CardFaceData {
     case 'zone':
       return {
         title: card.title,
-        subtitle: `Zona ${zoneTypeLabels[card.zoneType]} · ${card.location}`,
+        subtitle: `${zoneTypeLabels[card.zoneType]} · ${card.location}`,
         peak: 0,
         modifiersLine:
           card.zoneActions.length > 0
@@ -219,7 +219,6 @@ export function cardFace(card: Card): CardFaceData {
         title: card.title,
         subtitle: join(
           [
-            'Combate',
             [...new Set(card.enemies.map((e) => e.creature))].join(', '),
             [
               ...new Set(
@@ -254,7 +253,7 @@ export function cardFace(card: Card): CardFaceData {
     case 'randomEvent':
       return {
         title: card.title,
-        subtitle: 'Evento aleatório',
+        subtitle: '',
         peak: 0,
         modifiersLine: `Requisito: ${card.requirements.map((r) => r.text).join('; ')}`,
         effectText: lines([
@@ -271,7 +270,10 @@ export function cardFace(card: Card): CardFaceData {
     case 'attribute':
       return {
         title: card.name,
-        subtitle: attributeCardTypeLabels[card.attributeKind],
+        subtitle: attributeCardTypeLabels[card.attributeKind].replace(
+          'Atributo ',
+          '',
+        ),
         rarity: card.rarity,
         peak: 0,
         attributeIcons: card.attributes.map((id) => ({
@@ -285,7 +287,7 @@ export function cardFace(card: Card): CardFaceData {
       const category = categoryCatalog[card.itemCategory].label
       return {
         title: card.name,
-        subtitle: join(['Item', category, ...card.tags], ' · '),
+        subtitle: join([category, ...card.tags], ' · '),
         rarity: card.rarity,
         peak: 0,
         modifiersLine: `Categoria: ${category}`,
@@ -302,7 +304,6 @@ export function cardFace(card: Card): CardFaceData {
         title: card.name,
         subtitle: join(
           [
-            'Montaria',
             card.creature,
             card.mountTypes.map((t) => enemyTypeLabels[t]).join(', '),
           ],
@@ -318,7 +319,7 @@ export function cardFace(card: Card): CardFaceData {
     case 'zoneQuest':
       return {
         title: card.title,
-        subtitle: 'Missão de zona',
+        subtitle: '',
         peak: 0,
         modifiersLine: `Etapas: ${card.stages.length}`,
         effectText: card.summary || undefined,
@@ -327,7 +328,7 @@ export function cardFace(card: Card): CardFaceData {
     case 'dimension':
       return {
         title: card.name,
-        subtitle: `Dimensão · Ordem #${card.releaseOrder}`,
+        subtitle: `Ordem #${card.releaseOrder}`,
         peak: 0,
         modifiersLine:
           card.completion !== null

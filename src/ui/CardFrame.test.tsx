@@ -21,6 +21,17 @@ function mockWidths(text: number, viewport: number) {
 }
 
 describe('CardFrame (D-84)', () => {
+  it('REQ-235: mostra o tipo como ícone com tooltip acessível antes do título', async () => {
+    render(<CardFrame {...base} cardType="equipment" />)
+    const icon = screen.getByRole('img', { name: 'Equipamento' })
+    expect(icon.querySelector('img')).toHaveAttribute(
+      'src',
+      expect.stringContaining('equipment.webp'),
+    )
+    expect(icon.nextElementSibling).toHaveTextContent(base.title)
+    fireEvent.focus(icon)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Equipamento')
+  })
   it('REQ-196: cabeçalho só com título e sub-linha; raridade em losangos', () => {
     render(<CardFrame {...base} />)
     const card = screen.getByRole('article', { name: /Cajado Rúnico/ })

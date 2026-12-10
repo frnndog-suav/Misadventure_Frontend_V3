@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.20 · **Data:** 2026-12-09
+> **Versão da spec:** 2.21 · **Data:** 2026-12-10
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1664,6 +1664,17 @@ Altera o REQ-225.
 
 - **Dado** o nome de uma coleção no Editor (seletor, painel e cabeçalho da coleção), **então** o id aparece ao lado, menor e em fonte monoespaçada; no painel e no cabeçalho há "Copiar id".
 
+### Revisão do autor de 2026-12-10 (FIXES)
+
+- **REQ-235 — Ícones do frame.** Dada uma carta com frame completo, quando exibida, então o tipo aparece à esquerda do título, com fundo e tooltip por foco ou ponteiro. A linha inferior conserva os detalhes específicos da carta. Os ícones laterais existentes aparecem maiores, diretamente sobre a arte.
+- **REQ-236 — Prévia e tabelas do editor.** Dado um formulário de carta, quando aberto, então as tabelas de habilidades e efeitos ocupam a largura disponível e a prévia fica centralizada, no maior tamanho que caiba na coluna e na altura visível, mantendo a proporção.
+- **REQ-237 — Leitura de habilidades e Pico.** Dada uma carta com habilidade, efeito ou requisito de Pico, quando exibida, então a habilidade mostra o custo de Vigor ao lado do nome, os termos da descrição são destacados, incluindo forma, recarga e momento, e o tooltip do medalhão explica o requisito de Pico.
+- **REQ-238 — Ampliação.** Dado o visualizador do editor, quando o usuário abre a ampliação, então uma sobreposição na área de cartas mostra a carta completa por padrão, com alternador para arte no canto inferior direito. O menu da grade oferece Editar carta, Visualizar arte (abre diretamente em arte) e Ampliar visualização. Esc fecha e devolve o foco.
+- **REQ-239 — Ações de zona.** Dada uma carta de zona com ações, quando exibida, então as ações aparecem uma por linha, na ordem recebida, com rolagem vertical na caixa de texto quando necessário.
+- **REQ-240 — Avisos e upload de capa.** Dado um fluxo do Editor de Conteúdo, quando produzir um aviso transitório, então ele aparece em toast. Criar e editar coleção permite pesquisar capas ou selecionar automaticamente o resultado do upload. Orientações de campo e resultados detalhados continuam disponíveis no contexto da operação.
+- **REQ-241 — Origem da arte.** Dado um upload pelo formulário de carta, classe ou coleção com nome ou título e ID preenchidos, quando uma imagem nova for criada, então o backend registra os dois valores como origem. Reutilizar a imagem ou reenviar os mesmos bytes preserva a origem. Os seletores exibem e pesquisam alias de origem, ID de origem e ID da imagem, omitindo segmentos ausentes. Persistência e tratamento de uploads concorrentes dependem de acordo de contrato.
+- **REQ-242 — Fundo e ajuda de item.** Dado um item, quando exibido no frame, então recebe o fundo da sua categoria, com a arte enviada centralizada acima. Uma imagem transparente deixa o fundo aparecer e uma arte opaca no formato da carta o cobre. O editor explica preço de estoque, lote e coleção do booster, com exemplos e o efeito no jogo.
+
 ## Decisões
 
 - **D-83 — Apresentação e origem das cartas de atributo (FEAT-38):** o frontend usa a classificação acordada com a API para distinguir básicas padrão e exclusivas. Para desenvolver o componente visual, a classificação pode vir de fixtures locais com os dois casos. O formulário reutiliza a configuração de atributos e o vínculo de arte existentes. Dados de posse e validações da build seguem as regras do README §4.3 e a proposta do CONTRATO §3.38.
@@ -2231,6 +2242,18 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-227 — Id da coleção** (REQ-234).
 - [x] **T-228 — Lados das setas de conexão** (D-117 (1), D-124; REQ-193, REQ-196). `/contrato` feito em 2026-12-09 (CONTRATO v1.83, aditivo FEAT-06 / FEAT-31 `acordado` na v1.84: `ZoneCard.arrowSides`, com as mensagens de `CONTENT_INVALID`); segue com MSW; validação real após `implementado (BE)`. Depois: schema e fixtures com `arrowSides`, prévia e editor com os lados salvos.
 
+### Revisão do autor de 2026-12-10 (FIXES)
+
+- [x] **T-229 — Ícones do frame** (REQ-235).
+- [ ] **T-230 — Prévia e tabelas do editor** (REQ-236).
+- [ ] **T-231 — Destaques, Vigor e Pico** (REQ-237).
+- [ ] **T-232 — Ampliação no visualizador** (REQ-238).
+- [ ] **T-233 — Lista de ações da zona** (REQ-239).
+- [ ] **T-234 — Toasts e upload de capa** (REQ-240).
+- [ ] **T-235 — Origem da arte nos seletores** (REQ-241, aditivo FEAT-35 / FEAT-37).
+- [ ] **T-236 — Fundos e ajuda dos itens** (REQ-242).
+- [ ] **T-237 — Revisar os fluxos e arquivar as referências**. Verificar a composição pelos prints e vídeo, arquivar os registros em `docs/visual-references/` e remover `FIXES` após as correções. Conferir os fluxos visuais em 1280×720 e 2560×1440.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -2444,6 +2467,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.14 | 2026-12-09 | T-223 concluída: nomes em pt-BR dos campos no detalhe do toast e só a mensagem no campo do formulário (REQ-229). D-119. |
 | 2.15 | 2026-12-09 | T-224 concluída: tela de criação dividida ao meio em todos os tipos de carta, com a prévia sempre visível e textos provisórios no que falta (REQ-230). D-120. |
 | 2.20 | 2026-12-09 | T-228 concluída no frontend: `arrowSides` no schema, nas fixtures, na prévia e no editor (D-124); validação real após `implementado (BE)`. |
+| 2.21 | 2026-12-10 | Revisão do autor aprovada, REQ-235 a REQ-242 e T-229 a T-237. T-229 concluída no frame compartilhado. |
 | 2.19 | 2026-12-09 | T-228: lado do contrato feito (CONTRATO v1.83, `ZoneCard.arrowSides`, `proposto (FE)`); tarefa segue aberta até o retorno do backend. |
 | 2.18 | 2026-12-09 | T-227 concluída: id da coleção em `<code>` no seletor, no painel e no cabeçalho, com "Copiar id" (REQ-234). D-123. |
 | 2.17 | 2026-12-09 | T-226 concluída: etapas e recompensas da Missão de Zona em tabela com modal, "?" e textos do tipo e dos campos; modal dentro de `<dialog>` nativo; auditoria dos "?" registrada (REQ-233). D-122. |
