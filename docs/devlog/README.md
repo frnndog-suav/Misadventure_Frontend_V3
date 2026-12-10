@@ -357,3 +357,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 318 | T-228 | [Lados das setas (contrato)](318-t-228-lados-das-setas-contrato.md) | aditivo FEAT-06 / FEAT-31 no contrato v1.83 (`ZoneCard.arrowSides`); aguardando o backend |
 | 319 | T-228 | [Lados das setas](319-t-228-lados-das-setas.md) | `arrowSides` no schema, fixtures, prévia e editor; D-124; aguardando validação no backend |
 | 320 | T-228 | [Lados das setas (validação)](320-t-228-validacao-lados-das-setas.md) | cenários contra o backend real; contrato v1.86 `validado` |
+| 321 | — | [Guia de cartas: lados das setas](321-guia-cartas-lados-das-setas.md) | guia de geração de cartas alinhado ao contrato v1.86 (`arrowSides`) |

@@ -1,7 +1,7 @@
 # Guia de geração de cartas do Misadventures (arte + dados)
 
 > **Para quem:** qualquer IA que gere cartas do Misadventures: ficha, prompt de imagem, imagem e JSON importável no Editor.
-> **Base:** regras do `README.md` e formatos do `CONTRATO.md` v1.82 (2026-12-09). Em conflito, valem esses dois documentos.
+> **Base:** regras do `README.md` e formatos do `CONTRATO.md` v1.86 (2026-12-09). Em conflito, valem esses dois documentos.
 > **Como ler:** §0 sempre; depois §1 a §4; da §5, só a ficha dos tipos pedidos; §7 para o formato da resposta; §8 só se pedirem JSON.
 
 ---
@@ -253,10 +253,10 @@ Cada ficha diz o que **ilustrar**, os **campos** (na ordem da tabela da §7) e a
   - **luz e hora** escolhidas (pôr do sol, aurora fria, lua cheia, tempestade, brilho de lava) e **céu expressivo**;
   - **clima** (neblina, chuva, neve, vaga-lumes, cinzas) quando combinar;
   - paleta de 3–4 cores da ficha de tema; caminho ou rio levando o olhar ao fundo.
-- **Campos:** Título (nome próprio, **único na dimensão**) · Tipo de zona · Local · Setas de conexão (1 a 4; com 2, **opostas** ou **vizinhas**) · Ações locais · Efeitos (positivo/negativo) · Mercado (estoque, vitrine de singles sim/não, montarias do Estábulo) · Ferreiro (encantamentos: nome, tipo, custo em materiais/relíquias) · Missões (títulos, em ordem)
+- **Campos:** Título (nome próprio, **único na dimensão**) · Tipo de zona · Local · Setas de conexão (1 a 4) · Lados das setas (Norte, Leste, Sul, Oeste; um por seta; com 2, **opostos** ou **vizinhos**) · Ações locais · Efeitos (positivo/negativo) · Mercado (estoque, vitrine de singles sim/não, montarias do Estábulo) · Ferreiro (encantamentos: nome, tipo, custo em materiais/relíquias) · Missões (títulos, em ordem)
 - **Regras:**
   - Toda zona tem **Iniciar evento**. Ações locais só as da §4.
-  - **Urbana:** sempre **4 setas**, **Usar cofre**, **Salvar ponto de respawn** e **Treinar com mentor**. Só Urbana salva respawn. Costuma ter Mercado e/ou Ferreiro.
+  - **Urbana:** sempre **4 setas** (os quatro lados), **Usar cofre**, **Salvar ponto de respawn** e **Treinar com mentor**. Só Urbana salva respawn. Costuma ter Mercado e/ou Ferreiro.
   - **Habitada:** tem **Treinar com mentor**.
   - **Estábulo:** existe em todo Mercado de zona **Rural** ou **Habitada**, e só nelas.
   - **Vasculhar** exige uma ferramenta que vasculhe aquele tipo de zona (picareta: Subterrânea/Montanhosa; vara de pesca: Fluvial/Lacustre/Costeira; foice: Florestal/Rural) e cartas coletáveis por ela no deck de recompensas do tipo.
@@ -358,7 +358,7 @@ Entregue JSON **só quando pedirem**. Fichas e JSON com o mesmo conteúdo; JSON 
 - Desfechos de **combate** (carta, missão ou chefe final) recusam `untilEventEnd` e `untilEventPhaseEnd`; eventos aleatórios aceitam.
 - Habilidades: `duration` só na **Contínua**, e só `forOwnCombatTurns` ou `forCombatCycles`; nas outras formas, `duration: null`. `channel` só na Canalizada (senão `null`). Efeitos de habilidade não usam `whileSourceActive`.
 - Atributo: `attributeArt: "standard"` só para Básica sem arte; demais `"exclusive"` (precisam de `artAssetId` para publicar). Básicas e Sinérgicas: `effects: []`; Aprimoradas: ao menos 1 efeito.
-- Zona: `arrowLayout` `"straight"` (2 setas opostas) ou `"corner"` (2 vizinhas); `null` com 1, 3 ou 4. Inclua `startEvent` em `zoneActions`. `market` e `blacksmith` existem só se a ação correspondente estiver em `zoneActions`; senão `null`. `market.stock` = IDs de itens com `stockPrice`; `market.mounts` = IDs de montarias. Encantamentos com IDs únicos na zona; encantamento `effect` exige ao menos um efeito ou habilidade.
+- Zona: `arrowSides` obrigatório: lados das setas, sem repetir, na ordem `north`, `east`, `south`, `west`, um por seta (tamanho = `connectionArrows`); Urbana com os quatro. `arrowLayout` derivado dos lados: 2 opostos (`north`+`south` ou `east`+`west`) = `"straight"`; 2 vizinhos = `"corner"`; `null` com 1, 3 ou 4 lados. Envie os dois, coerentes. Inclua `startEvent` em `zoneActions`. `market` e `blacksmith` existem só se a ação correspondente estiver em `zoneActions`; senão `null`. `market.stock` = IDs de itens com `stockPrice`; `market.mounts` = IDs de montarias. Encantamentos com IDs únicos na zona; encantamento `effect` exige ao menos um efeito ou habilidade.
 - Ferramenta: `toolKind` (kebab-case) só em itens `tool`, com `scavengeZoneTypes` não vazia; coletável: `scavengeTool` = `toolKind` da ferramenta. `stockQuantity` > 1 só com `stockPrice`.
 - Missão: ligada à zona por `questDeck` (ordem inicial). Não repita o ID da missão no mapa. Etapa `randomEvent` exige evento executável da mesma coleção.
 - Dimensão: `eventDecks` e `rewardDecks` por tipo de zona, com IDs completos. Itens de conclusão: `completionItem: true` no item e `{ cardId, count }` em `completion.requirement`. `completion.finalBoss` usa o bloco de inimigos, sem desfechos.
@@ -598,6 +598,7 @@ Exemplo de autoria parcial: a coleção `vale-exemplo` precisa existir e os slug
       "location": "Cidade",
       "connectionArrows": 4,
       "arrowLayout": null,
+      "arrowSides": ["north", "east", "south", "west"],
       "zoneActions": ["startEvent", "useVault", "saveRespawnPoint", "trainWithMentor"],
       "questDeck": [],
       "effects": [],
@@ -622,7 +623,7 @@ Exemplo de autoria parcial: a coleção `vale-exemplo` precisa existir e os slug
 }
 ```
 
-### 8.4 Referência de tipos (contrato v1.82)
+### 8.4 Referência de tipos (contrato v1.86)
 
 Notação: `?` = pode ser omitido; `null` = valor explícito; `|` = alternativas; `&` = junta os campos dos dois lados; `Int` = inteiro. Comentários de mín./máx. valem para o número ou o tamanho da lista anterior. As formas `Card` trazem `id` e `collectionId`; para `CardInput`, aplique a conversão da §8.1. Campos da ficha sem chave aqui (Tema, Zona de origem da missão) não entram no JSON.
 
@@ -729,6 +730,8 @@ type Attribute =
   | 'luck'
 
 type Modifier = 'attack' | 'defense' | 'accuracy' | 'evasion' | 'celerity' | 'piercing' | 'reflection'
+
+type Direction = 'north' | 'east' | 'south' | 'west'
 
 type ZoneAction =
   | 'move'
@@ -1237,7 +1240,8 @@ type ZoneCard = {
   zoneType: ZoneType
   location: string
   connectionArrows: Int /* mín 1, máx 4 */
-  arrowLayout: 'straight' | 'corner' | null
+  arrowLayout: 'straight' | 'corner' | null /* derivado de arrowSides */
+  arrowSides: Array<Direction> /* sem repetir, ordem north, east, south, west; tamanho = connectionArrows; urban = os quatro */
   zoneActions: Array<ZoneAction>
   questDeck?: Array<string>
   effects: Array<ZoneEffect>
