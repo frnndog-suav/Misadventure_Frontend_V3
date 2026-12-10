@@ -2248,7 +2248,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-230 — Prévia e tabelas do editor** (REQ-236).
 - [x] **T-231 — Destaques, Vigor e Pico** (REQ-237).
 - [x] **T-232 — Ampliação no visualizador** (REQ-238).
-- [ ] **T-233 — Lista de ações da zona** (REQ-239).
+- [x] **T-233 — Lista de ações da zona** (REQ-239).
 - [ ] **T-234 — Toasts e upload de capa** (REQ-240).
 - [ ] **T-235 — Origem da arte nos seletores** (REQ-241, aditivo FEAT-35 / FEAT-37).
 - [ ] **T-236 — Fundos e ajuda dos itens** (REQ-242).

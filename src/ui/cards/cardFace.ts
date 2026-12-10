@@ -52,6 +52,7 @@ export type CardFaceData = {
   /** Pico exigido; 0 quando a carta não exige. */
   peak: number
   modifiersLine?: string
+  zoneActions?: string[]
   effectText?: string
   /** Habilidades em blocos próprios (REQ-220); ficam fora de `effectText`. */
   abilities?: AbilityBlock[]
@@ -214,10 +215,7 @@ export function cardFace(card: Card): CardFaceData {
         title: card.title,
         subtitle: `${zoneTypeLabels[card.zoneType]} · ${card.location}`,
         peak: 0,
-        modifiersLine:
-          card.zoneActions.length > 0
-            ? `Ações: ${card.zoneActions.map((a) => zoneActionLabels[a]).join(', ')}`
-            : undefined,
+        zoneActions: card.zoneActions.map((action) => zoneActionLabels[action]),
         effectText: lines([
           ...card.effects.map(effectLine),
           card.market !== null && 'Mercado',

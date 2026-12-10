@@ -130,10 +130,24 @@ describe('cardFace', () => {
   it('REQ-196: zona — "Zona {Tipo} · {Local}", ações, sem raridade e sem flavor', () => {
     const face = cardFace(whisperingGroveFixture)
     expect(face.subtitle).toBe('Florestal · Terras Selvagens')
-    expect(face.modifiersLine).toBe('Ações: Iniciar evento')
+    expect(face.zoneActions).toEqual(['Iniciar evento'])
     expect(face.rarity).toBeUndefined()
     expect(face.flavorText).toBeUndefined()
     expect(face.peak).toBe(0)
+  })
+
+  it('REQ-239: mantém as ações de zona na ordem recebida', () => {
+    const face = cardFace(
+      zone({ zoneActions: ['useVault', 'startEvent', 'scavenge'] }),
+    )
+
+    expect(face.zoneActions).toEqual([
+      'Usar cofre',
+      'Iniciar evento',
+      'Vasculhar',
+    ])
+    expect(face.modifiersLine).toBeUndefined()
+    expect(cardFace(zone({ zoneActions: [] })).zoneActions).toEqual([])
   })
 
   it('REQ-196: zona — efeitos com polaridade em texto e serviços da zona', () => {

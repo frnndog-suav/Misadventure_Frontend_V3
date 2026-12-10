@@ -836,6 +836,11 @@
   padding-right: 2.4em;
 }
 
+.ma-zone-actions {
+  margin: 0;
+  list-style: none;
+}
+
 /* Bloco de habilidade (REQ-220). */
 .ma-ability-block {
   position: relative;

@@ -283,6 +283,7 @@ export function CardFrame({
   rarity,
   peak,
   modifiersLine,
+  zoneActions,
   effectText,
   abilities,
   attributeIcons,
@@ -294,10 +295,12 @@ export function CardFrame({
 }: CardFrameProps) {
   const reducedMotion = useReducedMotion()
   const reduced = reducedMotion ?? false
+  const hasZoneActions = zoneActions !== undefined && zoneActions.length > 0
   const hasText =
     !compact &&
     Boolean(
       modifiersLine ||
+      hasZoneActions ||
       effectText ||
       flavorText ||
       (abilities !== undefined && abilities.length > 0),
@@ -488,6 +491,17 @@ export function CardFrame({
                       reduced={reduced}
                     />
                   </div>
+                )}
+                {hasZoneActions && (
+                  <ul
+                    className="ma-zone-actions ma-modifiers-bar"
+                    role="list"
+                    aria-label="Ações de zona"
+                  >
+                    {zoneActions.map((action, index) => (
+                      <li key={index}>{action}</li>
+                    ))}
+                  </ul>
                 )}
                 {abilities?.map((ability, index) => (
                   <AbilityBlockView key={index} ability={ability} />

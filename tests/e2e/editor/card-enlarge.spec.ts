@@ -1,5 +1,45 @@
 import { expect, test } from '@playwright/test'
 
+test('REQ-239: ações da zona ocupam linhas separadas e a caixa de texto rola (MSW)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/lab/editor?colecao=fixture')
+  const table = page.getByRole('region', { name: 'Mesa de cartas' })
+  const card = table.getByRole('button', { name: /^Porto Cinzento ·/ })
+  await card.click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Ampliar visualização' }).click()
+
+  const dialog = page.getByRole('dialog', {
+    name: 'Carta ampliada: Porto Cinzento',
+  })
+  const actions = dialog
+    .getByRole('list', { name: 'Ações de zona' })
+    .getByRole('listitem')
+  await expect(actions).toHaveText([
+    'Iniciar evento',
+    'Vasculhar',
+    'Usar cofre',
+    'Ir ao Ferreiro',
+    'Ir ao Mercado',
+    'Salvar ponto de respawn',
+  ])
+  expect(
+    await actions.evaluateAll((items) => {
+      const rows = items.map((item) => item.getBoundingClientRect())
+      return rows.slice(1).every((row, index) => row.top >= rows[index].bottom)
+    }),
+  ).toBe(true)
+
+  const textBox = dialog.locator('.ma-scroll-area')
+  await textBox.hover()
+  await page.mouse.wheel(0, 150)
+  await expect
+    .poll(() => textBox.evaluate((box) => box.scrollTop))
+    .toBeGreaterThan(0)
+  await expect(actions.last()).toBeInViewport()
+})
+
 test('REQ-238: botão direito no visualizador abre a carta completa sobre a mesa (MSW)', async ({
   page,
 }) => {
