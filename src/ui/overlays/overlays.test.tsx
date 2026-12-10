@@ -72,6 +72,29 @@ describe('REQ-137: modal', () => {
     expect(dialog).toContainElement(document.activeElement as HTMLElement)
   })
 
+  it('REQ-233: aberto de dentro de um <dialog> aberto, entra nele para ficar acima da camada do topo', () => {
+    function Host() {
+      const [open, setOpen] = useState(false)
+      return (
+        <dialog open aria-label="Nativo">
+          <button type="button" onClick={() => setOpen(true)}>
+            Abrir
+          </button>
+          <Modal open={open} title="Interno" onClose={() => setOpen(false)}>
+            <p>Conteúdo</p>
+          </Modal>
+        </dialog>
+      )
+    }
+    render(<Host />)
+    const opener = screen.getByRole('button', { name: 'Abrir' })
+    opener.focus()
+    fireEvent.click(opener)
+    expect(screen.getByRole('dialog', { name: 'Nativo' })).toContainElement(
+      screen.getByRole('dialog', { name: 'Interno' }),
+    )
+  })
+
   it('REQ-137: Tab fica preso dentro do modal', () => {
     render(<ModalHarness />)
     fireEvent.click(screen.getByRole('button', { name: 'Abrir' }))

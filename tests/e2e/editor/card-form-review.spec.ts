@@ -190,21 +190,23 @@ for (const viewport of [
             .getByRole('group', { name: 'Etapas da missão' })
             .getByRole('button', { name: 'Adicionar' })
             .click()
-          await form
+          const stage = page.getByRole('dialog', { name: 'Adicionar etapa' })
+          await stage
             .getByLabel('Tipo de etapa', { exact: true })
             .selectOption('randomEvent')
-          await form
+          await stage
             .getByLabel('Texto da etapa', { exact: true })
             .fill('Ajude o viajante')
-          await form
+          await stage
             .getByLabel('Identificar destino por', { exact: true })
             .selectOption('zoneTitle')
-          await form
+          await stage
             .getByLabel('Título da zona de destino', { exact: true })
             .fill('Porto')
-          await form
+          await stage
             .getByLabel('ID do evento da coleção', { exact: true })
             .fill('fixture.wounded-traveler')
+          await stage.getByRole('button', { name: 'Concluir' }).click()
           await form
             .getByRole('button', { name: 'Salvar rascunho' })
             .press('Enter')

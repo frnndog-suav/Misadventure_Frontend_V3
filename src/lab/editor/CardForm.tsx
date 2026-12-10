@@ -135,8 +135,16 @@ import {
   type TypeForm,
   type ZoneForm,
   type QuestForm,
+  type QuestStageForm,
   emptyQuestStage,
 } from './cardFormValues'
+import {
+  questLocationHelp,
+  questStageFieldHelp,
+  questStageTypeHelp,
+  questStagesHelp,
+  questSummaryHelp,
+} from './questHelp'
 
 const unavailable = 'Servidor indisponível. Tente novamente.'
 
@@ -411,7 +419,7 @@ export function ListField<T>({
  * "Editar" abrem um modal com os campos do item, que só entra na lista em
  * "Concluir"; "Ver" abre os mesmos campos só para leitura. A ordem se muda pela alça.
  */
-function TableField<T>({
+export function TableField<T>({
   label,
   noun,
   path,
@@ -3009,7 +3017,29 @@ function ZoneDeckFields({
   )
 }
 
-/** Campos do tipo da carta (REQ-21). */
+const questStageTypeOptions = [
+  { value: 'interaction', label: 'Interação' },
+  { value: 'objectives', label: 'Objetivos' },
+  { value: 'randomEvent', label: 'Evento aleatório' },
+  { value: 'combatEvent', label: 'Combate' },
+] as const satisfies readonly {
+  value: QuestStageForm['type']
+  label: string
+}[]
+
+const questLocationOptions = [
+  { value: 'zoneType', label: 'Tipo da zona' },
+  { value: 'zoneTitle', label: 'Título da zona' },
+] as const
+
+/** Destino da etapa por extenso, para a tabela (REQ-233). */
+function questStageDestination(stage: QuestStageForm): string {
+  if (stage.locationType === 'zoneTitle') return stage.title
+  const zoneType = zoneTypeOptions.find(({ value }) => value === stage.zoneType)
+  return zoneType ? zoneType.label : ''
+}
+
+/** Campos do tipo da carta (REQ-21, REQ-233). */
 function QuestFields({
   values,
   set,
@@ -3019,6 +3049,7 @@ function QuestFields({
   set: (value: QuestForm) => void
   errors: Errors
 }) {
+  const stageHelp = questStageFieldHelp
   return (
     <>
       <TextField
@@ -3035,14 +3066,33 @@ function QuestFields({
         onChange={(summary) => set({ ...values, summary })}
         errors={errors}
         multiline
+        labelAction={<HelpBadge label="Resumo">{questSummaryHelp}</HelpBadge>}
       />
-      <ListField
+      <TableField<QuestStageForm>
         label="Etapas da missão"
+        noun="etapa"
         path="stages"
         items={values.stages}
         onChange={(stages) => set({ ...values, stages })}
         newItem={emptyQuestStage}
         errors={errors}
+        help={questStagesHelp}
+        columns={[
+          {
+            id: 'type',
+            header: 'Tipo',
+            cell: (stage) =>
+              questStageTypeOptions.find(({ value }) => value === stage.type)
+                ?.label ?? '',
+          },
+          { id: 'text', header: 'Texto', cell: (stage) => stage.text },
+          {
+            id: 'destination',
+            header: 'Destino',
+            cell: questStageDestination,
+          },
+        ]}
+        getName={(stage) => stage.text || 'sem texto'}
         renderItem={(stage, index, update) => {
           const path = `stages.${index}`
           return (
@@ -3051,12 +3101,10 @@ function QuestFields({
                 label="Tipo de etapa"
                 path={`${path}.type`}
                 value={stage.type}
-                options={[
-                  { value: 'interaction', label: 'Interação' },
-                  { value: 'objectives', label: 'Objetivos' },
-                  { value: 'randomEvent', label: 'Evento aleatório' },
-                  { value: 'combatEvent', label: 'Combate' },
-                ]}
+                options={questStageTypeOptions}
+                emptyLabel={null}
+                help={stageHelp.type}
+                explanations={questStageTypeHelp}
                 onChange={(type) => {
                   if (type) update({ ...stage, type })
                 }}
@@ -3069,15 +3117,16 @@ function QuestFields({
                 onChange={(text) => update({ ...stage, text })}
                 errors={errors}
                 multiline
+                help={stageHelp.text}
               />
               <SelectField
                 label="Identificar destino por"
                 path={`${path}.location.type`}
                 value={stage.locationType}
-                options={[
-                  { value: 'zoneType', label: 'Tipo da zona' },
-                  { value: 'zoneTitle', label: 'Título da zona' },
-                ]}
+                options={questLocationOptions}
+                emptyLabel={null}
+                help={stageHelp.locationType}
+                explanations={questLocationHelp}
                 onChange={(locationType) => {
                   if (locationType) update({ ...stage, locationType })
                 }}
@@ -3090,6 +3139,7 @@ function QuestFields({
                   value={stage.title}
                   onChange={(title) => update({ ...stage, title })}
                   errors={errors}
+                  help={stageHelp.title}
                 />
               ) : (
                 <SelectField
@@ -3099,6 +3149,7 @@ function QuestFields({
                   options={zoneTypeOptions}
                   onChange={(zoneType) => update({ ...stage, zoneType })}
                   errors={errors}
+                  help={stageHelp.zoneType}
                 />
               )}
               {stage.type === 'objectives' && (
@@ -3111,6 +3162,7 @@ function QuestFields({
                       update({ ...stage, randomEventSuccesses })
                     }
                     errors={errors}
+                    help={stageHelp.randomEventSuccesses}
                   />
                   <TextField
                     label="Vitórias de pé"
@@ -3120,6 +3172,7 @@ function QuestFields({
                       update({ ...stage, combatVictories })
                     }
                     errors={errors}
+                    help={stageHelp.combatVictories}
                   />
                 </>
               )}
@@ -3130,6 +3183,7 @@ function QuestFields({
                   value={stage.eventCardId}
                   onChange={(eventCardId) => update({ ...stage, eventCardId })}
                   errors={errors}
+                  help={stageHelp.eventCardId}
                 />
               )}
               {stage.type === 'combatEvent' && (
@@ -3141,6 +3195,7 @@ function QuestFields({
                   errors={errors}
                   multiline
                   includeChildErrors
+                  help={stageHelp.combat}
                 />
               )}
             </>

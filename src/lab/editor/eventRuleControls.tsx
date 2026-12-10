@@ -5,10 +5,15 @@ import {
   eventOutcomeSchema,
   eventRequirementSchema,
 } from '../../api/randomEvents'
-import { ListField, SelectField, TextField } from './CardForm'
+import { ListField, SelectField, TableField, TextField } from './CardForm'
 import { initialValue } from './ruleFieldDefaults'
 import type { Errors } from './formHelpers'
 import { PaymentRestrictionFields, zoneDurationHelp } from './ruleControls'
+import {
+  questRewardFieldHelp,
+  questRewardTypeHelp,
+  questRewardsHelp,
+} from './questHelp'
 
 const labels: Record<string, string> = {
   head: 'Cabeça',
@@ -229,6 +234,11 @@ const questRewardHelp: Record<string, string> = {
     'A soma dos ganhos explícitos de Pico substitui o ganho padrão da missão.',
 }
 
+/** "?" de um campo complementar da recompensa de missão (REQ-233). */
+function questFieldHelp(quest: boolean | undefined, path: string) {
+  return quest ? questRewardFieldHelp[path.split('.').at(-1) ?? ''] : undefined
+}
+
 function localized(key: string) {
   return labels[key] ?? key.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()
 }
@@ -370,25 +380,30 @@ function UnionControl({
                 : undefined,
         )
       }}
+      explanations={
+        quest && schema === outcomeStepSchema ? questRewardTypeHelp : undefined
+      }
       help={
-        schema === eventRequirementSchema
-          ? current
-            ? requirementHelp[current.value]
-            : emptyChoiceHelp
-          : schema === durationSchema
-            ? current?.value === 'whileInThisZone'
-              ? zoneDurationHelp
-              : combat
-                ? 'A duração determina a marca e as ativações disponíveis neste efeito.'
-                : 'Define por quanto tempo o efeito atua. Imediata aplica a ação uma vez; as demais mantêm o efeito até o prazo escolhido terminar.'
-            : (questHelp ??
-              (discriminator === 'type' && !legacyQuestEffect
-                ? current
-                  ? stepHelp[current.value]
-                  : emptyChoiceHelp
-                : discriminator
-                  ? undefined
-                  : 'Escolha como o valor é definido: valor fixo, fórmula ou sem valor, conforme as opções oferecidas.'))
+        quest && schema === outcomeStepSchema
+          ? questRewardFieldHelp.type
+          : schema === eventRequirementSchema
+            ? current
+              ? requirementHelp[current.value]
+              : emptyChoiceHelp
+            : schema === durationSchema
+              ? current?.value === 'whileInThisZone'
+                ? zoneDurationHelp
+                : combat
+                  ? 'A duração determina a marca e as ativações disponíveis neste efeito.'
+                  : 'Define por quanto tempo o efeito atua. Imediata aplica a ação uma vez; as demais mantêm o efeito até o prazo escolhido terminar.'
+              : (questHelp ??
+                (discriminator === 'type' && !legacyQuestEffect
+                  ? current
+                    ? stepHelp[current.value]
+                    : emptyChoiceHelp
+                  : discriminator
+                    ? undefined
+                    : 'Escolha como o valor é definido: valor fixo, fórmula ou sem valor, conforme as opções oferecidas.'))
       }
     />
   )
@@ -583,6 +598,7 @@ export function RuleField({
           (schema.element instanceof z.ZodUnion ? {} : '')
         }
         onChange={set}
+        help={questFieldHelp(quest, path)}
         renderItem={(item, index, update) => (
           <RuleField
             schema={schema.element as z.ZodType}
@@ -665,6 +681,7 @@ export function RuleField({
       path={path}
       errors={errors}
       multiline={path.endsWith('.text')}
+      help={questFieldHelp(quest, path)}
       value={
         typeof value === 'string' || typeof value === 'number'
           ? String(value)
@@ -687,6 +704,32 @@ export function RuleField({
   )
 }
 
+/** Resumo de um passo de recompensa da missão, para a tabela (REQ-233). */
+function rewardDetail(item: unknown): string {
+  const step = asFields(item)
+  switch (step.type) {
+    case 'effect': {
+      const activation = asFields(step.effect).activation
+      return (Array.isArray(activation) ? activation : [])
+        .map((entry) => {
+          const { kind, amount } = asFields(entry)
+          return [typeof kind === 'string' ? localized(kind) : '', amount]
+            .filter((part) => part !== undefined && part !== '')
+            .join(' ')
+        })
+        .join(', ')
+    }
+    case 'drawRewards':
+      return String(step.count ?? '')
+    case 'searchReward':
+      return String(step.cardId ?? '')
+    case 'grantReward':
+      return `${String(step.cardId ?? '')} × ${String(step.copies ?? '')}`
+    default:
+      return ''
+  }
+}
+
 export function EventRuleList({
   label,
   path,
@@ -706,6 +749,42 @@ export function EventRuleList({
 }) {
   const requirements = path === 'requirements'
   const schema = requirements ? eventRequirementSchema : outcomeStepSchema
+  if (quest)
+    return (
+      <TableField<unknown>
+        label={label}
+        noun="recompensa"
+        path={path}
+        items={value}
+        onChange={onChange}
+        newItem={() => ({})}
+        errors={errors}
+        help={questRewardsHelp}
+        columns={[
+          {
+            id: 'type',
+            header: 'Tipo de passo',
+            cell: (item) => {
+              const type = asFields(item).type
+              return typeof type === 'string' ? localized(type) : ''
+            },
+          },
+          { id: 'detail', header: 'Detalhe', cell: rewardDetail },
+        ]}
+        getName={(item) => rewardDetail(item) || 'sem detalhe'}
+        renderItem={(item, index, set) => (
+          <UnionControl
+            quest
+            schema={outcomeStepSchema}
+            value={asFields(item)}
+            set={(next) => set(next ?? {})}
+            label="Tipo de passo"
+            path={`${path}.${index}`}
+            errors={errors}
+          />
+        )}
+      />
+    )
   return (
     <ListField
       label={label}
@@ -715,9 +794,7 @@ export function EventRuleList({
       help={
         requirements
           ? 'Adicione os requisitos na ordem da carta. Use um identificador único e descreva o que o jogador precisa fazer.'
-          : quest
-            ? 'Ordene os passos da entrega. Sem ganho explícito de Pico, a missão usa o padrão de zona.'
-            : 'Adicione os passos na ordem em que devem acontecer. Uma lista vazia resolve sem aplicar passos.'
+          : 'Adicione os passos na ordem em que devem acontecer. Uma lista vazia resolve sem aplicar passos.'
       }
       newItem={() => ({})}
       onChange={onChange}

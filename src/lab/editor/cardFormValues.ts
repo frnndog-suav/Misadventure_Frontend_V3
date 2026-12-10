@@ -1598,7 +1598,7 @@ function placeholderForm(form: CardForm): CardForm {
         attributeKind: form.attributeKind === '' ? 'basic' : form.attributeKind,
         attributes: (form.attributes.length === 0 &&
         form.attributeKind !== 'enhanced'
-          ? ['']
+          ? ([''] as const)
           : form.attributes
         ).map((value) => (value === '' ? attributeSchema.options[0] : value)),
         priceMultiplier: filled(form.priceMultiplier)

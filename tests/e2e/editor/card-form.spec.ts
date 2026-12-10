@@ -356,18 +356,29 @@ test('REQ-188: cadastra uma missão sem sair do formulário de zona (MSW)', asyn
   const dialog = page.getByRole('dialog', { name: 'Cadastrar missão' })
   await dialog.getByLabel('Identificador').fill('ajuda-t185')
   await dialog.getByLabel('Título', { exact: true }).fill('Ajuda no Porto')
-  await dialog.getByLabel('Resumo').fill('Socorra o viajante')
+  await dialog.getByLabel('Resumo', { exact: true }).fill('Socorra o viajante')
   await dialog
     .getByRole('group', { name: 'Etapas da missão' })
     .getByRole('button', { name: 'Adicionar' })
     .click()
-  await dialog.getByLabel('Tipo de etapa').selectOption('randomEvent')
-  await dialog.getByLabel('Texto da etapa').fill('Ajude o viajante')
-  await dialog.getByLabel('Identificar destino por').selectOption('zoneTitle')
-  await dialog.getByLabel('Título da zona de destino').fill('Porto')
-  await dialog
-    .getByLabel('ID do evento da coleção')
+  const stage = page.getByRole('dialog', { name: 'Adicionar etapa' })
+  await stage
+    .getByLabel('Tipo de etapa', { exact: true })
+    .selectOption('randomEvent')
+  await stage
+    .getByLabel('Texto da etapa', { exact: true })
+    .fill('Ajude o viajante')
+  await stage
+    .getByLabel('Identificar destino por', { exact: true })
+    .selectOption('zoneTitle')
+  await stage
+    .getByLabel('Título da zona de destino', { exact: true })
+    .fill('Porto')
+  await stage
+    .getByLabel('ID do evento da coleção', { exact: true })
     .fill('fixture.wounded-traveler')
+  await stage.getByRole('button', { name: 'Concluir' }).click()
+  await expect(stage).toHaveCount(0)
   await dialog.getByRole('button', { name: 'Salvar rascunho' }).click()
   await expect(dialog).toHaveCount(0)
   await expect(zone.getByLabel('Título', { exact: true })).toHaveValue(

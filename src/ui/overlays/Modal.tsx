@@ -1,11 +1,19 @@
-import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import { createPortal } from 'react-dom'
 import { focusables, trapTab } from './focus'
 import './overlays.css'
 
 /**
  * Modal sobre a tela inteira (REQ-137): no `body`, `aria-modal`, foco preso,
- * "Fechar" e Esc fecham e devolvem o foco a quem abriu.
+ * "Fechar" e Esc fecham e devolvem o foco a quem abriu. Aberto de dentro de um
+ * `<dialog>` modal, entra nele, para não ficar por baixo da camada do topo (REQ-233).
  */
 export function Modal({
   open,
@@ -61,6 +69,9 @@ function ModalContent({
 }) {
   const titleId = useId()
   const ref = useRef<HTMLDivElement>(null)
+  const [container] = useState(
+    () => document.activeElement?.closest('dialog[open]') ?? document.body,
+  )
 
   useEffect(() => {
     const opener = returnFocusRef?.current ?? document.activeElement
@@ -107,6 +118,6 @@ function ModalContent({
         <div className="overlay-modal__body">{children}</div>
       </div>
     </div>,
-    document.body,
+    container,
   )
 }

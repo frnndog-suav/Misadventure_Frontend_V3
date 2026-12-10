@@ -117,7 +117,7 @@ function helpText(badge: HTMLElement): HTMLElement {
 }
 const stepperDialog = () =>
   screen.queryByRole('dialog', {
-    name: /^(Adicionar|Editar) (habilidade|efeito|material|slot)/,
+    name: /^(Adicionar|Editar) (habilidade|efeito|material|slot|etapa|recompensa)/,
   })
 const field = (label: string) =>
   within(stepperDialog() ?? form()).getByLabelText(label)
@@ -2717,16 +2717,128 @@ it('REQ-70 opens a zone quest draft with editable stages', async () => {
   type('Identificar destino por', 'zoneTitle')
   type('Título da zona de destino', 'Porto')
   type('ID do evento da coleção', 'fixture.road-ambush')
-  fireEvent.click(saveButton())
-  await waitFor(() =>
-    expect(field('ID do evento da coleção')).toHaveAccessibleDescription(
-      /deve ser um evento aleatório executável/,
+  fireEvent.click(
+    within(screen.getByRole('dialog', { name: 'Adicionar etapa' })).getByRole(
+      'button',
+      { name: 'Concluir' },
     ),
   )
+  fireEvent.click(saveButton())
+  const [row] = await waitFor(() => {
+    const rows = within(stages).getAllByRole('row').slice(1)
+    expect(rows[0]).toHaveAccessibleDescription(
+      expect.stringMatching(/deve ser um evento aleatório executável/),
+    )
+    return rows
+  })
   expect(bodies[0].body).not.toHaveProperty('imageUrl')
+  fireEvent.click(within(row).getByRole('button', { name: 'Editar' }))
   type('ID do evento da coleção', 'fixture.wounded-traveler')
+  fireEvent.click(
+    within(screen.getByRole('dialog', { name: 'Editar etapa' })).getByRole(
+      'button',
+      { name: 'Concluir' },
+    ),
+  )
   fireEvent.click(saveButton())
   await waitFor(() => expect(formStatus()).toHaveTextContent(/salv/i))
+})
+
+describe('REQ-233: missão de zona em tabelas, com ajudas', () => {
+  const conclude = () =>
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Concluir',
+      }),
+    )
+  const rows = (group: HTMLElement) =>
+    within(group)
+      .queryAllByRole('row')
+      .slice(1)
+      .map((row) =>
+        within(row)
+          .getAllByRole('cell')
+          .slice(1, -1)
+          .map((cell) => cell.textContent),
+      )
+
+  it('REQ-233: "Resumo", "Etapas da missão" e "Recompensas" têm "?" com o que são, exemplo e efeito; a ordem é explicada', async () => {
+    renderEditor()
+    await newCard('Missão de zona')
+    const help = (label: string, text: RegExp) => {
+      const badge = within(form()).getByRole('button', {
+        name: `Ajuda: ${label}`,
+      })
+      expect(helpText(badge)).toHaveTextContent(text)
+      fireEvent.blur(badge)
+      if (screen.queryByRole('dialog')) fireEvent.click(badge)
+    }
+    help('Resumo', /Exemplo/)
+    help('Etapas da missão', /ordem de cumprimento.*Exemplo/)
+    help('Recompensas', /ordem de entrega.*Exemplo/)
+  })
+
+  it('REQ-233: etapas em tabela com modal; o tipo e cada campo complementar têm texto e "?"; a linha tem alça', async () => {
+    renderEditor()
+    await newCard('Missão de zona')
+    const stages = rulesGroup('Etapas da missão')
+    expect(within(stages).getByRole('table')).toBeInTheDocument()
+    fireEvent.click(within(stages).getByRole('button', { name: 'Adicionar' }))
+    const dialog = within(
+      screen.getByRole('dialog', { name: 'Adicionar etapa' }),
+    )
+    type('Tipo de etapa', 'objectives')
+    expect(
+      dialog.getByText(/Objetivos: a etapa só se cumpre/),
+    ).toBeInTheDocument()
+    for (const label of [
+      'Tipo de etapa',
+      'Texto da etapa',
+      'Identificar destino por',
+      'Tipo da zona de destino',
+      'Êxitos em eventos',
+      'Vitórias de pé',
+    ])
+      expect(
+        dialog.getByRole('button', { name: `Ajuda: ${label}` }),
+      ).toBeInTheDocument()
+    type('Texto da etapa', 'Ganhe experiência')
+    type('Êxitos em eventos', '2')
+    type('Vitórias de pé', '1')
+    conclude()
+    expect(rows(stages)).toEqual([
+      ['Objetivos', 'Ganhe experiência', expect.any(String)],
+    ])
+    expect(
+      within(stages).getByRole('button', {
+        name: 'Reordenar etapa Ganhe experiência',
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('REQ-233: recompensas em tabela com modal; o tipo de passo e os campos complementares têm texto e "?"', async () => {
+    renderEditor()
+    await newCard('Missão de zona')
+    const rewards = rulesGroup('Recompensas')
+    fireEvent.click(within(rewards).getByRole('button', { name: 'Adicionar' }))
+    const dialog = within(
+      screen.getByRole('dialog', { name: 'Adicionar recompensa' }),
+    )
+    type('Tipo de passo', 'grantReward')
+    expect(
+      dialog.getByText(/Conceder cópias de uma carta: entrega/),
+    ).toBeInTheDocument()
+    for (const label of ['Tipo de passo', 'ID da carta', 'Cópias'])
+      expect(
+        dialog.getByRole('button', { name: `Ajuda: ${label}` }),
+      ).toBeInTheDocument()
+    type('ID da carta', 'fixture.potion')
+    type('Cópias', '2')
+    conclude()
+    expect(rows(rewards)).toEqual([
+      ['Conceder cópias de uma carta', 'fixture.potion × 2'],
+    ])
+  })
 })
 
 describe('REQ-72: campos do mercado no editor', () => {
@@ -6446,7 +6558,16 @@ it('REQ-194 edita recompensas de missão e preserva passos legados ao reabrir', 
   const name = /Entrega guiada.*Rascunho/
   await openCard(name)
   const rewards = within(rulesGroup('Recompensas'))
-  const [heal, gold] = rewards.getAllByLabelText('Tipo de ativação')
+  const editReward = (index: number) => {
+    fireEvent.click(
+      within(rewards.getAllByRole('row')[index + 1]).getByRole('button', {
+        name: 'Editar',
+      }),
+    )
+    return within(screen.getByRole('dialog', { name: 'Editar recompensa' }))
+  }
+  let dialog = editReward(0)
+  const [heal, gold] = dialog.getAllByLabelText('Tipo de ativação')
   expect(heal).toHaveValue('heal')
   expect(
     Array.from(
@@ -6454,18 +6575,19 @@ it('REQ-194 edita recompensas de missão e preserva passos legados ao reabrir', 
       (option) => option.value,
     ).filter(Boolean),
   ).toEqual(['gainGold', 'gainPeak'])
-  fireEvent.change(rewards.getByLabelText('Valor'), { target: { value: '7' } })
-  fireEvent.click(rewards.getAllByRole('button', { name: 'Adicionar' })[0])
-  const activation = rewards.getAllByLabelText('Tipo de ativação')[2]
+  fireEvent.change(dialog.getByLabelText('Valor'), { target: { value: '7' } })
+  fireEvent.click(dialog.getAllByRole('button', { name: 'Adicionar' })[0])
+  const activation = dialog.getAllByLabelText('Tipo de ativação')[2]
   fireEvent.change(activation, { target: { value: 'gainPeak' } })
-  fireEvent.click(rewards.getAllByRole('button', { name: 'Adicionar' }).at(-1)!)
-  const step = rewards.getAllByLabelText(
-    'Tipo de passo',
-  )[2] as HTMLSelectElement
+  fireEvent.click(dialog.getByRole('button', { name: 'Concluir' }))
+  fireEvent.click(rewards.getByRole('button', { name: 'Adicionar' }))
+  dialog = within(screen.getByRole('dialog', { name: 'Adicionar recompensa' }))
+  const step = dialog.getByLabelText('Tipo de passo') as HTMLSelectElement
   expect(
     Array.from(step.options, (option) => option.value).filter(Boolean),
   ).toEqual(['effect', 'drawRewards', 'searchReward', 'grantReward'])
   fireEvent.change(step, { target: { value: 'drawRewards' } })
+  fireEvent.click(dialog.getByRole('button', { name: 'Concluir' }))
   const expected = [
     {
       type: 'effect',
@@ -6488,14 +6610,22 @@ it('REQ-194 edita recompensas de missão e preserva passos legados ao reabrir', 
   await openCard(name)
   const reopened = within(rulesGroup('Recompensas'))
   expect(
-    reopened
+    within(reopened.getAllByRole('row')[3]).getAllByRole('cell')[1],
+  ).toHaveTextContent('Comprar recompensas')
+  fireEvent.click(
+    within(reopened.getAllByRole('row')[1]).getByRole('button', {
+      name: 'Editar',
+    }),
+  )
+  const again = within(
+    screen.getByRole('dialog', { name: 'Editar recompensa' }),
+  )
+  expect(
+    again
       .getAllByLabelText('Tipo de ativação')
       .map((input) => (input as HTMLSelectElement).value),
   ).toEqual(['heal', 'gainGold', 'gainPeak'])
-  expect(reopened.getAllByLabelText('Valor')[0]).toHaveValue('7')
-  expect(reopened.getAllByLabelText('Tipo de passo')[2]).toHaveValue(
-    'drawRewards',
-  )
+  expect(again.getAllByLabelText('Valor')[0]).toHaveValue('7')
 })
 
 it('REQ-194: oferece a duração da habilidade Contínua (turnos seus ou ciclos de combate), grava e reabre; outra forma grava null', async () => {
