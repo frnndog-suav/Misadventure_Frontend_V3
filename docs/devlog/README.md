@@ -354,3 +354,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 315 | T-225 | [Modal de habilidade e tabelas](315-t-225-modal-de-habilidade-e-tabelas.md) | habilidade em quatro etapas (Uso, Números e custo, Efeitos), custo no formulário, textos das opções, "Ver" de leitura e tabelas compactas; D-121 |
 | 316 | T-226 | [Missão de zona](316-t-226-missao-de-zona.md) | etapas e recompensas em tabela com modal, "?" e textos do tipo e dos campos; modal dentro de `<dialog>` nativo; auditoria dos "?"; D-122 |
 | 317 | T-227 | [Id da coleção](317-t-227-id-da-colecao.md) | id em `<code>` no seletor, painel e cabeçalho da coleção, com "Copiar id"; D-123 |
+| 318 | T-228 | [Lados das setas (contrato)](318-t-228-lados-das-setas-contrato.md) | aditivo FEAT-06 / FEAT-31 no contrato v1.83 (`ZoneCard.arrowSides`); aguardando o backend |

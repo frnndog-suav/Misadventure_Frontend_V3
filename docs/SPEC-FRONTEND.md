@@ -2228,7 +2228,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-225 — Modal de habilidade e tabelas** (REQ-231, REQ-232). Quatro etapas, custo da habilidade no formulário, textos das opções; colunas ajustadas e "Ver" limpo.
 - [x] **T-226 — Missão de zona** (REQ-233). Etapas e recompensas em tabela com modal, ajudas e descrições; auditoria dos "?" nas telas de criação.
 - [x] **T-227 — Id da coleção** (REQ-234).
-- [ ] **T-228 — Lados das setas de conexão** (D-117 (1)). `/contrato`, Aviso de backend; prévia e editor com os lados salvos.
+- [ ] **T-228 — Lados das setas de conexão** (D-117 (1)). `/contrato` feito em 2026-12-09 (CONTRATO v1.83, aditivo FEAT-06 / FEAT-31 `proposto (FE)`: `ZoneCard.arrowSides`); **aguarda o backend** (`/retorno-backend`). Depois: schema e fixtures com `arrowSides`, prévia e editor com os lados salvos.
 
 ## 8. Histórico
 
@@ -2442,6 +2442,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.10 | 2026-12-09 | T-220 concluída: Materiais do refino e Slots do encantamento em tabela (`TableField`), com Ver/Editar/Remover e modais de Adicionar/Editar; frase de abertura do Refino e "?" em Nível máximo e Materiais (REQ-225). D-115. |
 | 2.14 | 2026-12-09 | T-223 concluída: nomes em pt-BR dos campos no detalhe do toast e só a mensagem no campo do formulário (REQ-229). D-119. |
 | 2.15 | 2026-12-09 | T-224 concluída: tela de criação dividida ao meio em todos os tipos de carta, com a prévia sempre visível e textos provisórios no que falta (REQ-230). D-120. |
+| 2.19 | 2026-12-09 | T-228: lado do contrato feito (CONTRATO v1.83, `ZoneCard.arrowSides`, `proposto (FE)`); tarefa segue aberta até o retorno do backend. |
 | 2.18 | 2026-12-09 | T-227 concluída: id da coleção em `<code>` no seletor, no painel e no cabeçalho, com "Copiar id" (REQ-234). D-123. |
 | 2.17 | 2026-12-09 | T-226 concluída: etapas e recompensas da Missão de Zona em tabela com modal, "?" e textos do tipo e dos campos; modal dentro de `<dialog>` nativo; auditoria dos "?" registrada (REQ-233). D-122. |
 | 2.16 | 2026-12-09 | T-225 concluída: modal de habilidade em quatro etapas com custo da habilidade e textos das opções, tabelas compactas e "Ver" de leitura (REQ-231, REQ-232). D-121. |
