@@ -2228,7 +2228,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-225 — Modal de habilidade e tabelas** (REQ-231, REQ-232). Quatro etapas, custo da habilidade no formulário, textos das opções; colunas ajustadas e "Ver" limpo.
 - [x] **T-226 — Missão de zona** (REQ-233). Etapas e recompensas em tabela com modal, ajudas e descrições; auditoria dos "?" nas telas de criação.
 - [x] **T-227 — Id da coleção** (REQ-234).
-- [ ] **T-228 — Lados das setas de conexão** (D-117 (1)). `/contrato` feito em 2026-12-09 (CONTRATO v1.83, aditivo FEAT-06 / FEAT-31 `proposto (FE)`: `ZoneCard.arrowSides`); **aguarda o backend** (`/retorno-backend`). Depois: schema e fixtures com `arrowSides`, prévia e editor com os lados salvos.
+- [ ] **T-228 — Lados das setas de conexão** (D-117 (1)). `/contrato` feito em 2026-12-09 (CONTRATO v1.83, aditivo FEAT-06 / FEAT-31 `acordado` na v1.84: `ZoneCard.arrowSides`, com as mensagens de `CONTENT_INVALID`); segue com MSW; validação real após `implementado (BE)`. Depois: schema e fixtures com `arrowSides`, prévia e editor com os lados salvos.
 
 ## 8. Histórico
 
