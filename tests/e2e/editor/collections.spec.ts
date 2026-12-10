@@ -1,5 +1,38 @@
 import { expect, test } from '@playwright/test'
-import { chooseCollection } from './helpers'
+import { chooseCollection, observeAssetUpload } from './helpers'
+
+test('REQ-241: envia a origem da capa e encontra a mesma arte pelos três campos (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await page.getByRole('button', { name: 'Nova coleção' }).click()
+  const form = page.getByRole('form', { name: 'Nova coleção' })
+  await form.locator('#collection-name').fill('Coleção nova')
+  await form.locator('#collection-id').fill('colecao-nova')
+  const upload = await observeAssetUpload(page)
+  await form.getByLabel('Enviar capa').setInputFiles({
+    name: 'arte-com-origem.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('arte'),
+  })
+  await expect(upload).toHaveAttribute(
+    'data-asset-upload',
+    JSON.stringify(['Coleção nova', 'colecao-nova']),
+  )
+  const cover = form.getByRole('combobox', { name: 'Capa' })
+  const imageId = `${'3'.repeat(64)}.png`
+  const label = `Lâmina de origem | fixture.lamina-de-origem | ID ${imageId}`
+  await expect(cover).toHaveValue(label)
+  for (const query of [
+    'lamina de origem',
+    'fixture.lamina-de-origem',
+    imageId,
+  ]) {
+    await cover.fill(query)
+    await page.getByRole('option', { name: label, exact: true }).click()
+    await expect(cover).toHaveValue(label)
+  }
+})
 
 test('REQ-240: enviar uma imagem seleciona a capa no formulário (MSW)', async ({
   page,

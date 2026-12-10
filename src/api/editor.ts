@@ -146,6 +146,8 @@ export const assetSchema = z.object({
   width: count,
   height: count,
   nickname: z.string().nullable().default(null),
+  originAlias: z.string().nullable().default(null),
+  originId: z.string().nullable().default(null),
 })
 export type Asset = z.infer<typeof assetSchema>
 
@@ -823,14 +825,26 @@ export function useRenameAsset() {
   })
 }
 
-/** Envia o arquivo como `multipart/form-data`, campo `file` (D-79). */
-export function useUploadAsset(): UseMutationResult<Asset, Error, File> {
+type AssetUpload = File | { file: File; origin: { alias: string; id: string } }
+
+/** Envia o arquivo e, quando completo, o par de origem (REQ-241). */
+export function useUploadAsset(): UseMutationResult<Asset, Error, AssetUpload> {
   const invalidate = useInvalidateEditor()
   return useMutation({
     meta: { labToast: { success: 'Imagem enviada.' } },
-    mutationFn: (file: File) => {
+    mutationFn: (input: AssetUpload) => {
       const form = new FormData()
-      form.append('file', file)
+      if (input instanceof File) {
+        form.append('file', input)
+      } else {
+        form.append('file', input.file)
+        const alias = input.origin.alias.trim()
+        const id = input.origin.id.trim()
+        if (alias && id) {
+          form.append('originAlias', alias)
+          form.append('originId', id)
+        }
+      }
       return readContent(assetSchema, () =>
         postForm('/lab/content/assets', form),
       )

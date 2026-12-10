@@ -364,3 +364,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 325 | T-232 | [Ampliação no visualizador](325-t-232-ampliacao-no-visualizador.md) | REQ-238 concluído, com verificação no Chromium |
 | 326 | T-233 | [Lista de ações da zona](326-t-233-lista-de-acoes-da-zona.md) | REQ-239 concluído, com verificação de rolagem no Chromium |
 | 327 | T-234 | [Toasts e upload de capa](327-t-234-toasts-e-upload-de-capa.md) | REQ-240 concluído, com busca e envio verificados com MSW |
+| 328 | T-235 | [Proposta de origem da arte](328-t-235-proposta-origem-da-arte.md) | proposta v1.87 aceita pelo backend na v1.88 |
+| 329 | T-235 | [Origem da arte com MSW e API real](329-t-235-origem-da-arte-msw.md) | concluída com API real; CONTRATO v1.90 validado |

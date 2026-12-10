@@ -153,6 +153,7 @@ import {
   assetNotFoundFixture,
   assetReferencedFixture,
   assetsFixture,
+  assetWithOriginFixture,
   assetTooLargeFixture,
   avatarIdTakenFixture,
   contentInUseFixture,
@@ -1902,12 +1903,39 @@ const assetHandlers: RequestHandler[] = [
     return HttpResponse.json({ ...asset, nickname })
   }),
   http.post('*/lab/content/assets', async ({ request }) => {
-    const file = (await request.formData()).get('file')
+    const form = await request.formData()
+    const file = form.get('file')
     if (!(file instanceof File) || file.name === 'fake.png')
       return HttpResponse.json(assetInvalidFixture, { status: 400 })
     if (file.name === 'big.png')
       return HttpResponse.json(assetTooLargeFixture, { status: 413 })
-    return HttpResponse.json(redAssetFixture, { status: 201 })
+    const originFields = ['originAlias', 'originId']
+    if (originFields.some((part) => form.has(part))) {
+      const fields = originFields.flatMap((path) => {
+        const parts = form.getAll(path)
+        return parts.length === 1 &&
+          typeof parts[0] === 'string' &&
+          parts[0].trim()
+          ? []
+          : [{ path, message: 'Informe o campo de origem uma única vez.' }]
+      })
+      if (fields.length)
+        return HttpResponse.json(
+          {
+            error: {
+              code: 'CONTENT_INVALID',
+              message: 'Dados inválidos.',
+              details: { fields },
+            },
+          },
+          { status: 400 },
+        )
+    }
+    const asset =
+      file.name === 'arte-com-origem.png'
+        ? assetWithOriginFixture
+        : redAssetFixture
+    return HttpResponse.json(asset, { status: 201 })
   }),
   http.delete('*/lab/content/assets/:assetId', ({ params }) => {
     if (params.assetId === 'nope.png')

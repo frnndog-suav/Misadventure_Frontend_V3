@@ -1,5 +1,6 @@
 import { useEditorAssets, type Asset } from '../../api/editor'
 import { EditorPicker } from './EditorPicker'
+import { assetPickerOption } from './assetPickerOption'
 
 /**
  * Escolha de uma imagem já enviada ao editor (REQ-218): arte da classe e capa
@@ -34,14 +35,7 @@ export function AssetPicker({
       selectedId={selectedId}
       options={[
         { id: '', value: noneLabel, label: noneLabel, keywords: [noneLabel] },
-        ...assets.map((asset) => ({
-          id: asset.id,
-          value: asset.nickname ?? asset.id,
-          label: asset.nickname
-            ? `${asset.nickname} | ID ${asset.id}`
-            : asset.id,
-          keywords: [asset.id, asset.url, asset.nickname ?? ''],
-        })),
+        ...assets.map((asset) => assetPickerOption(asset)),
       ]}
       onChoose={onChoose}
       emptyMessage="Nenhuma imagem encontrada."

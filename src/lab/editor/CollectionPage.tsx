@@ -169,15 +169,21 @@ function CollectionForm({
               const file = event.target.files?.[0]
               event.target.value = ''
               if (file) {
-                upload.mutate(file, {
-                  onSuccess: (asset) => {
-                    setUploadedCover(asset)
-                    setValues((current) => ({
-                      ...current,
-                      coverAssetId: asset.id,
-                    }))
+                upload.mutate(
+                  {
+                    file,
+                    origin: { alias: values.name, id: values.id },
                   },
-                })
+                  {
+                    onSuccess: (asset) => {
+                      setUploadedCover(asset)
+                      setValues((current) => ({
+                        ...current,
+                        coverAssetId: asset.id,
+                      }))
+                    },
+                  },
+                )
               }
             }}
           />

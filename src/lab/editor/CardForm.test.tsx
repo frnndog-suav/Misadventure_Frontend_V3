@@ -1077,7 +1077,7 @@ describe('REQ-182 e REQ-183: arte exclusiva', () => {
     ).toBeDisabled()
     type('Classificação da arte', 'exclusive')
     await waitFor(() =>
-      expect(artOptions().getAllByRole('option')).toHaveLength(3),
+      expect(artOptions().getAllByRole('option')).toHaveLength(4),
     )
     chooseArt(redAssetFixture.id)
     fireEvent.click(saveButton())
@@ -1102,7 +1102,7 @@ describe('REQ-182 e REQ-183: arte exclusiva', () => {
     )
 
     await waitFor(() =>
-      expect(artOptions().getAllByRole('option')).toHaveLength(3),
+      expect(artOptions().getAllByRole('option')).toHaveLength(4),
     )
     chooseArt('')
     fireEvent.click(saveButton())
@@ -3981,7 +3981,7 @@ describe('REQ-157: arte no formulário de carta', () => {
     fillForca('forca')
     type('Classificação da arte', 'exclusive')
     await waitFor(() =>
-      expect(artOptions().getAllByRole('option')).toHaveLength(3),
+      expect(artOptions().getAllByRole('option')).toHaveLength(4),
     )
     expect(art()).toHaveValue('Sem arte')
     expect(
@@ -3992,6 +3992,7 @@ describe('REQ-157: arte no formulário de carta', () => {
       'Sem arte',
       'Lâmina do Crepúsculo | ID ' + redAssetFixture.id,
       blueAssetFixture.id,
+      `Lâmina de origem | fixture.lamina-de-origem | ID ${'3'.repeat(64)}.png`,
     ])
   })
 
@@ -4000,7 +4001,7 @@ describe('REQ-157: arte no formulário de carta', () => {
     renderEditor()
     await openCard('Lâmina do Crepúsculo · Equipamento · Publicada')
     await waitFor(() =>
-      expect(artOptions().getAllByRole('option')).toHaveLength(3),
+      expect(artOptions().getAllByRole('option')).toHaveLength(4),
     )
     expect(art()).toHaveValue('Sem arte')
     chooseArt(redAssetFixture.id)
@@ -4029,7 +4030,7 @@ describe('REQ-157: arte no formulário de carta', () => {
     renderEditor()
     await openCard('Lâmina do Crepúsculo · Equipamento · Publicada')
     await waitFor(() =>
-      expect(artOptions().getAllByRole('option')).toHaveLength(3),
+      expect(artOptions().getAllByRole('option')).toHaveLength(4),
     )
     chooseArt(redAssetFixture.id)
     fireEvent.click(saveButton())
@@ -4072,7 +4073,7 @@ describe('REQ-177: edição de carta', () => {
     expect(screen.getByRole('tooltip')).toHaveTextContent(/Rato-leão-pombo/)
   })
 
-  it('REQ-177: seleciona o asset devolvido e preserva os campos quando outro envio falha', async () => {
+  it('REQ-177 / REQ-241: envia a origem da carta e preserva a seleção quando outro envio falha', async () => {
     // Usa o multipart nativo do Node, como os testes do cliente de imagens.
     const nativeForm = await new Response(new URLSearchParams()).formData()
     vi.stubGlobal('FormData', nativeForm.constructor)
@@ -4083,12 +4084,19 @@ describe('REQ-177: edição de carta', () => {
       File: typeof File
     }
     vi.stubGlobal('File', NodeFile)
-    const asset = { ...redAssetFixture, id: `${'3'.repeat(64)}.png` }
+    const asset = {
+      ...redAssetFixture,
+      id: 'arte-nova.png',
+      originAlias: 'Força antiga',
+      originId: 'fixture.forca-antiga',
+    }
     let attempts = 0
     server.use(
       http.post('*/lab/content/assets', async ({ request }) => {
-        const file = (await request.formData()).get('file')
-        expect(file).toMatchObject({ name: 'arte.png' })
+        const multipart = await request.formData()
+        expect(multipart.get('file')).toMatchObject({ name: 'arte.png' })
+        expect(multipart.get('originAlias')).toBe('Força atual')
+        expect(multipart.get('originId')).toBe('fixture.pendente')
         return attempts++ === 0
           ? HttpResponse.json(asset, { status: 201 })
           : HttpResponse.json(
@@ -4101,6 +4109,7 @@ describe('REQ-177: edição de carta', () => {
     await newCard('Atributo')
     type('Identificador', 'pendente')
     type('Tipo', 'synergy')
+    type('Nome', 'Força atual')
     const upload = () =>
       fireEvent.change(field('Enviar imagem'), {
         target: {
@@ -4108,12 +4117,13 @@ describe('REQ-177: edição de carta', () => {
         },
       })
     upload()
-    await waitFor(() => expect(field('Arte')).toHaveValue(asset.id))
+    const label = `Força antiga | fixture.forca-antiga | ID ${asset.id}`
+    await waitFor(() => expect(field('Arte')).toHaveValue(label))
     upload()
     expect(await within(form()).findByRole('alert')).toHaveTextContent(
       'Imagem inválida.',
     )
-    expect(field('Arte')).toHaveValue(asset.id)
+    expect(field('Arte')).toHaveValue(label)
     expect(field('Identificador')).toHaveValue('pendente')
   })
 })
@@ -4280,7 +4290,7 @@ describe('REQ-186 e REQ-187', () => {
       renderEditor()
       await openCard('Lâmina do Crepúsculo · Equipamento · Publicada')
       await waitFor(() =>
-        expect(artOptions().getAllByRole('option')).toHaveLength(3),
+        expect(artOptions().getAllByRole('option')).toHaveLength(4),
       )
       chooseArt(redAssetFixture.id)
       const image = screen.getByRole('img', { name: 'Arte da carta' })

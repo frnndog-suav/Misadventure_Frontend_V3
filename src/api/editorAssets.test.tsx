@@ -35,6 +35,7 @@ import { ApiError } from './http'
 import { fixtureCardsFixture } from '../mocks/catalogFixtures'
 import {
   assetInvalidFixture,
+  assetWithOriginFixture,
   assetNotFoundFixture,
   assetReferencedFixture,
   assetsFixture,
@@ -227,9 +228,89 @@ describe('REQ-156: imagens do editor', () => {
     expect(invalidated([...editorKey, 'collections'])).toBe(true)
   })
 
+  it('REQ-241: envia o par de origem e usa a origem persistida devolvida pelo MSW', async () => {
+    const persisted = {
+      ...redAssetFixture,
+      originAlias: 'Arte original',
+      originId: 'fixture.original',
+    }
+    const requests: FormData[] = []
+    server.use(
+      http.post('*/lab/content/assets', async ({ request }) => {
+        requests.push(await request.formData())
+        return HttpResponse.json(persisted, { status: 201 })
+      }),
+    )
+    const { result } = renderHook(() => useUploadAsset(), { wrapper })
+    const uploads = await Promise.all([
+      result.current.mutateAsync({
+        file: pngFile(),
+        origin: { alias: ' Carta A ', id: 'fixture.a' },
+      }),
+      result.current.mutateAsync({
+        file: pngFile(),
+        origin: { alias: 'Carta B', id: 'fixture.b' },
+      }),
+    ])
+    expect(uploads).toEqual([persisted, persisted])
+    expect(requests.map((form) => form.get('originAlias')).sort()).toEqual([
+      'Carta A',
+      'Carta B',
+    ])
+    expect(requests.map((form) => form.get('originId')).sort()).toEqual([
+      'fixture.a',
+      'fixture.b',
+    ])
+    await result.current.mutateAsync({
+      file: pngFile(),
+      origin: { alias: 'Sem identificador', id: ' ' },
+    })
+    expect(requests[2]?.has('originAlias')).toBe(false)
+    expect(requests[2]?.has('originId')).toBe(false)
+  })
+
   it('REQ-156: o handler padrão responde 201 com a fixture do upload', async () => {
     const { result } = renderHook(() => useUploadAsset(), { wrapper })
     expect(await result.current.mutateAsync(pngFile())).toEqual(redAssetFixture)
+  })
+
+  it('REQ-241: o MSW reproduz a origem persistida na lista, no PATCH e no reenvio', async () => {
+    const { id } = assetWithOriginFixture
+    const { result } = renderHook(() => useUploadAsset(), { wrapper })
+    const file = pngFile('arte-com-origem.png')
+    const first = await result.current.mutateAsync(file)
+    const reused = await result.current.mutateAsync({
+      file,
+      origin: { alias: 'Outra origem', id: 'fixture.outra' },
+    })
+    expect(first).toEqual(assetWithOriginFixture)
+    expect(reused).toEqual(first)
+
+    const list = await fetch(
+      'http://localhost/lab/content/assets?include=linkedCards',
+    )
+    expect(await list.json()).toContainEqual({ ...first, linkedCards: [] })
+    const patched = await fetch(`http://localhost/lab/content/assets/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nickname: 'Novo apelido' }),
+    })
+    expect(await patched.json()).toEqual({ ...first, nickname: 'Novo apelido' })
+
+    const invalid = new FormData()
+    invalid.append('file', file)
+    invalid.append('originAlias', ' ')
+    const rejected = await fetch('http://localhost/lab/content/assets', {
+      method: 'POST',
+      body: invalid,
+    })
+    expect(rejected.status).toBe(400)
+    expect(await rejected.json()).toMatchObject({
+      error: {
+        code: 'CONTENT_INVALID',
+        details: { fields: [{ path: 'originAlias' }, { path: 'originId' }] },
+      },
+    })
   })
 
   it('REQ-156: upload de `fake.png` → ASSET_INVALID; `big.png` → ASSET_TOO_LARGE; nada é invalidado', async () => {

@@ -52,3 +52,23 @@ export async function goToStep(dialog: Locator, target: number) {
   while ((await current()) > target)
     await dialog.getByRole('button', { name: 'Voltar' }).click()
 }
+/** O service worker intercepta a chamada antes de o Playwright expor o corpo. */
+export async function observeAssetUpload(page: Page) {
+  await page.evaluate(() => {
+    const fetchAsset = window.fetch
+    window.fetch = (input, init) => {
+      if (
+        String(input).endsWith('/lab/content/assets') &&
+        init?.body instanceof FormData
+      ) {
+        document.documentElement.dataset.assetUpload = JSON.stringify([
+          init.body.get('originAlias'),
+          init.body.get('originId'),
+        ])
+        window.fetch = fetchAsset
+      }
+      return fetchAsset(input, init)
+    }
+  })
+  return page.locator('html')
+}

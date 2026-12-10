@@ -62,6 +62,7 @@ import { CardPreview } from './CardPreview'
 import { ConfirmDialog } from './ConfirmDialog'
 import { ModifiersList, TagsList, TextEntriesList } from './ListEditors'
 import { EditorPicker } from './EditorPicker'
+import { assetPickerOption } from './assetPickerOption'
 import { GuidedList } from './GuidedList'
 import { ReadOnlyFields, type ReadOnlyEntry } from '../../ui/ReadOnlyFields'
 import { EventRuleList } from './eventRuleControls'
@@ -3453,16 +3454,9 @@ export function CardForm({
       linkedCards.map(({ name }) => name),
     ]),
   )
-  const artOptions = assets.map((asset) => {
-    const names = linkedNames.get(asset.id) ?? []
-    const name = asset.nickname ?? names[0]
-    return {
-      id: asset.id,
-      value: name ?? asset.id,
-      label: name ? `${name} | ID ${asset.id}` : asset.id,
-      keywords: [asset.id, asset.url, asset.nickname ?? '', ...names],
-    }
-  })
+  const artOptions = assets.map((asset) =>
+    assetPickerOption(asset, linkedNames.get(asset.id)),
+  )
 
   const input = toInput(values)
   const imageUrl = usesLinkedArt
@@ -3658,19 +3652,30 @@ export function CardForm({
                       const file = event.target.files?.[0]
                       event.target.value = ''
                       if (file === undefined) return
-                      upload.mutate(file, {
-                        onSuccess: (asset) => {
-                          setUploadedArt(asset)
-                          setValues((current) => ({
-                            ...current,
-                            artAssetId:
-                              current.type === 'attribute' &&
-                              current.attributeArt === 'standard'
-                                ? current.artAssetId
-                                : asset.id,
-                          }))
+                      upload.mutate(
+                        {
+                          file,
+                          origin: {
+                            alias: cardName(values),
+                            id: values.slug.trim()
+                              ? `${collectionId}.${values.slug.trim()}`
+                              : '',
+                          },
                         },
-                      })
+                        {
+                          onSuccess: (asset) => {
+                            setUploadedArt(asset)
+                            setValues((current) => ({
+                              ...current,
+                              artAssetId:
+                                current.type === 'attribute' &&
+                                current.attributeArt === 'standard'
+                                  ? current.artAssetId
+                                  : asset.id,
+                            }))
+                          },
+                        },
+                      )
                     }}
                   />
                 </label>

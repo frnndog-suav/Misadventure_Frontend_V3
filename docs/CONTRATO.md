@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.86 · **Data:** 2026-12-09
+> **Versão do contrato:** 1.90 · **Data:** 2026-12-10
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -5001,6 +5001,25 @@ Mudanças:
 
 Para o editor: um botão por lado (já existe), gravando `arrowSides` na ordem fixa; a forma de 2 setas passa a ser só consequência dos lados. A prévia desenha as setas nos lados gravados.
 
+### Aditivo FEAT-35 / FEAT-37 — Origem da arte — `validado`
+
+Origem da proposta — SPEC-FRONTEND v2.21, REQ-241 / T-235, retomada do devlog FE 327.
+
+- `POST /lab/content/assets` aceita duas partes de texto opcionais no multipart, `originAlias` e `originId`, além de `file`. Nos formulários de carta, classe e coleção, o frontend envia o par quando ambos os valores estiverem preenchidos. O alias é o nome ou título e o ID é o identificador da origem no formulário no momento do envio. A origem é um registro histórico e pode vir de um formulário ainda sem entidade salva.
+- O backend aceita o par ausente ou as duas partes presentes uma vez cada, com valores não vazios após remover espaços nas pontas. Par incompleto, vazio ou repetido retorna `400 CONTENT_INVALID` com os caminhos das partes inválidas ou ausentes em `details.fields[].path`, sem gravar a imagem. A validação das partes vale também para pedidos com hash existente.
+- `Asset` passa a devolver `originAlias: string | null` e `originId: string | null` no POST, nas duas listagens (com e sem `include=linkedCards`) e no PATCH de apelido. Imagens antigas e imagens criadas sem origem retornam ambos como `null`. `nickname` e `linkedCards` mantêm seus significados.
+- A primeira criação bem-sucedida para o hash grava a imagem e a origem como uma unidade. Reenviar os mesmos bytes devolve `201` com o mesmo ID e a origem já gravada, inclusive se for nula. Selecionar ou vincular uma imagem existente, renomear a entidade de origem ou editar o apelido preserva o par histórico. `AssetFile` e `CollectionExport` mantêm o formato vigente. Importar um hash existente preserva a origem e importar um hash novo cria a imagem com origem nula.
+- Em uploads válidos concorrentes do mesmo hash, vence a primeira criação concluída com sucesso. As duas respostas de sucesso devolvem `201`, o mesmo ID e o mesmo par persistido, inclusive quando o vencedor envia só `file`. A origem vem inteira de um único pedido. Um pedido que falha antes de concluir a criação deixa o hash disponível para outro pedido, sem publicar uma imagem com metadados parciais. Uploads de hashes distintos têm origens independentes.
+- Nos seletores, o frontend exibe alias de origem, ID de origem e ID da imagem, nessa ordem, omitindo segmentos ausentes, e permite busca por qualquer um deles. Os critérios de busca existentes da FEAT-37 continuam disponíveis.
+
+| Cenário para validação após o acordo | Resultado esperado |
+| --- | --- |
+| Enviar imagem inédita com o par de um formulário de carta, classe ou coleção antes de salvá-lo | `201` e as listagens devolvem o par enviado. O par persiste após reiniciar o backend. |
+| Enviar somente `file` ou listar imagem anterior ao aditivo | Ambos os campos vêm como `null`. Reenviar os mesmos bytes com o par mantém os campos nulos. |
+| Enviar par incompleto, vazio ou repetido com arquivo válido | `400 CONTENT_INVALID` com os caminhos pertinentes. Nenhum asset novo é gravado. |
+| Vincular a imagem a outro conteúdo, editar seu apelido, reenviar com outro par e importar uma imagem de mesmo hash | A origem gravada no primeiro upload permanece em todas as leituras. O reenvio retorna o mesmo ID. |
+| Enviar em paralelo bytes inéditos iguais com origens diferentes e repetir com um pedido sem origem | Dois `201`, um único asset na lista e um único par nas duas respostas e na leitura posterior. Em caso de falha antes da criação, o pedido bem-sucedido determina a origem. |
+
 ## 4. Códigos de erro
 
 | Código | Quando acontece | FEAT |
@@ -5228,3 +5247,7 @@ Para o editor: um botão por lado (já existe), gravando `arrowSides` na ordem f
 | 1.84 | 2026-12-09 | BE | Aditivo FEAT-06 / FEAT-31 de lados das setas `acordado`, sem mudança de formato; acrescentadas as quatro mensagens pt-BR de `CONTENT_INVALID` em `arrowSides`. |
 | 1.85 | 2026-12-09 | BE | Aditivo FEAT-06 / FEAT-31 de lados das setas `implementado (BE)` (T-172): `arrowSides` gravado e validado em criar, editar, publicar e importar; zonas sem o campo preenchidas pela migração; `content/base` e `fixture` regravadas. Sem mudança de formato. |
 | 1.86 | 2026-12-09 | FE | Aditivo FEAT-06 / FEAT-31 de lados das setas `validado`: com chamadas HTTP contra o backend real (health 1.85, `fixture`): as 4 zonas da fixture com os lados esperados; criar com `["east","west"]`/`straight` → 201 e leitura igual; forma incoerente (inclusive `null` com 2 lados), quantidade errada, repetição, ordem, Urbana com 3 lados e campo ausente → 400 em `arrowSides` com as mensagens do contrato; export com `arrowSides`; import antigo `corner` sem o campo → `["north","east"]`. Coleções temporárias apagadas. Sem mudança de formato. |
+| 1.87 | 2026-12-10 | FE | Aditivo FEAT-35 / FEAT-37 de origem da arte `proposto (FE)` para REQ-241 / T-235: alias e ID de origem no upload, preservação por hash e resolução de uploads concorrentes. |
+| 1.88 | 2026-12-10 | BE | Aditivo FEAT-35 / FEAT-37 de origem da arte `acordado` para REQ-241 / T-235 do frontend. Aceita a proposta v1.87, incluindo validação multipart, compatibilidade legada e preservação da primeira origem por hash em uploads concorrentes. |
+| 1.89 | 2026-12-10 | BE | Aditivo FEAT-35 / FEAT-37 de origem da arte `implementado (BE)` para REQ-241 / T-235. Validação multipart, persistência, compatibilidade legada, importação e concorrência verificadas nos E2E do backend. |
+| 1.90 | 2026-12-10 | FE | Aditivo FEAT-35 / FEAT-37 de origem da arte `validado` na T-235 com MSW desligado e API real (health 1.89). Verificados legado, multipart, concorrência, persistência, busca, vínculo, apelido e importação com hash existente e recriado. Evidências no devlog FE 329. |

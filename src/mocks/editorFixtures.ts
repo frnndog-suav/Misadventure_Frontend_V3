@@ -415,6 +415,8 @@ export const contentReferencedFixture: ErrorEnvelope = {
 /** `<red>`: PNG 4×2 do cenário de upload. */
 export const redAssetFixture: Asset = {
   nickname: null,
+  originAlias: null,
+  originId: null,
   id: `${'1'.repeat(64)}.png`,
   url: `/test-assets/${'1'.repeat(64)}.png`,
   contentType: 'image/png',
@@ -426,6 +428,8 @@ export const redAssetFixture: Asset = {
 /** `<blue>`: WebP 1×1 do cenário de exclusão. */
 export const blueAssetFixture: Asset = {
   nickname: null,
+  originAlias: null,
+  originId: null,
   id: `${'2'.repeat(64)}.webp`,
   url: `/test-assets/${'2'.repeat(64)}.webp`,
   contentType: 'image/webp',
@@ -434,8 +438,20 @@ export const blueAssetFixture: Asset = {
   height: 1,
 }
 
+/** REQ-241: resposta para os reenvios de arte-com-origem.png. */
+export const assetWithOriginFixture: Asset = {
+  ...redAssetFixture,
+  id: `${'3'.repeat(64)}.png`,
+  originAlias: 'Lâmina de origem',
+  originId: 'fixture.lamina-de-origem',
+}
+
 /** GET /lab/content/assets (ordem de `id`). */
-export const assetsFixture: Asset[] = [redAssetFixture, blueAssetFixture]
+export const assetsFixture: Asset[] = [
+  redAssetFixture,
+  blueAssetFixture,
+  assetWithOriginFixture,
+]
 
 function plain(code: string, message: string): ErrorEnvelope {
   return { error: { code, message } }

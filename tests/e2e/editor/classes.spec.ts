@@ -1,4 +1,28 @@
 import { expect, test } from '@playwright/test'
+import { observeAssetUpload } from './helpers'
+
+test('REQ-241: envia nome e identificador de uma classe ainda não salva (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor/colecoes/fixture')
+  await page.getByRole('button', { name: 'Nova classe' }).click()
+  const form = page.getByRole('region', { name: 'Classe', exact: true })
+  await form.getByLabel('Classe').selectOption('mage')
+  await form.getByLabel('Nome', { exact: true }).fill('Maga de teste')
+  const upload = await observeAssetUpload(page)
+  await form.getByLabel('Enviar imagem').setInputFiles({
+    name: 'arte-com-origem.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('arte'),
+  })
+  await expect(upload).toHaveAttribute(
+    'data-asset-upload',
+    JSON.stringify(['Maga de teste', 'mage']),
+  )
+  await expect(form.getByRole('combobox', { name: 'Arte' })).toHaveValue(
+    `Lâmina de origem | fixture.lamina-de-origem | ID ${'3'.repeat(64)}.png`,
+  )
+})
 
 test('REQ-32: lista as classes e abre uma publicada com "Classe" travada (MSW)', async ({
   page,

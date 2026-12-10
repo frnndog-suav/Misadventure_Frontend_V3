@@ -12,6 +12,8 @@ import {
   useEditorCards,
   usePublishClass,
   useSaveClass,
+  useUploadAsset,
+  type Asset,
   type ContentStatus,
   type EditorClass,
 } from '../../api/editor'
@@ -78,8 +80,14 @@ export function ClassForm({
   const save = useSaveClass()
   const publish = usePublishClass()
   const remove = useDeleteClass()
+  const upload = useUploadAsset()
+  const [uploadedArt, setUploadedArt] = useState<Asset>()
   const busy =
-    create.isPending || save.isPending || publish.isPending || remove.isPending
+    upload.isPending ||
+    create.isPending ||
+    save.isPending ||
+    publish.isPending ||
+    remove.isPending
   const errors = useFieldErrors(fieldErrors)
   // sugestões de "Carta {n}": as cartas de atributo da coleção (o backend filtra)
   const attributeCards =
@@ -218,11 +226,40 @@ export function ClassForm({
           label="Arte"
           listLabel="Artes disponíveis"
           noneLabel="Sem arte"
+          uploadedAsset={uploadedArt}
           selectedId={values.artAssetId}
           onChoose={(artAssetId) => setValues({ ...values, artAssetId })}
           describedBy={errors.describedBy('artAssetId')}
         />
         {errors.errorText('artAssetId')}
+        <label>
+          Enviar imagem
+          <input
+            type="file"
+            accept=".png,.jpg,.jpeg,.webp"
+            disabled={busy}
+            onChange={(event) => {
+              const file = event.target.files?.[0]
+              event.target.value = ''
+              if (!file) return
+              upload.mutate(
+                {
+                  file,
+                  origin: { alias: values.name, id: values.playerClass },
+                },
+                {
+                  onSuccess: (asset) => {
+                    setUploadedArt(asset)
+                    setValues((current) => ({
+                      ...current,
+                      artAssetId: asset.id,
+                    }))
+                  },
+                },
+              )
+            }}
+          />
+        </label>
         <fieldset aria-describedby={errors.describedBy('baseModifiers')}>
           <legend>Modificadores base</legend>
           {errors.errorText('baseModifiers')}
