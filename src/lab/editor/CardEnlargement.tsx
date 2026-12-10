@@ -1,16 +1,20 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Card } from '../../api/catalog'
 import defaultCardArt from '../../ui/cards/default-card-art.webp'
+import { FullCard } from '../../ui/cards/FullCard'
 import { RemoteImage } from '../../ui/RemoteImage'
 
 export function CardEnlargement({
   card,
+  startWithArt = false,
   onClose,
 }: {
   card: Card
+  startWithArt?: boolean
   onClose: () => void
 }) {
   const ref = useRef<HTMLDivElement>(null)
+  const [showArt, setShowArt] = useState(startWithArt)
   useEffect(() => ref.current?.focus({ preventScroll: true }), [])
 
   return (
@@ -28,13 +32,30 @@ export function CardEnlargement({
       onKeyDown={(event) => {
         if (event.key !== 'Escape') return
         event.preventDefault()
+        event.stopPropagation()
         onClose()
       }}
     >
-      <RemoteImage
-        src={card.imageUrl}
-        fallback={<img src={defaultCardArt} alt="" />}
-      />
+      <div className="card-table__enlarged-content">
+        {showArt ? (
+          <RemoteImage
+            src={card.imageUrl}
+            fallback={<img src={defaultCardArt} alt="" />}
+          />
+        ) : (
+          <FullCard card={card} framed />
+        )}
+      </div>
+      <button
+        type="button"
+        aria-pressed={showArt}
+        onClick={(event) => {
+          event.stopPropagation()
+          setShowArt((shown) => !shown)
+        }}
+      >
+        Mostrar somente a arte
+      </button>
     </div>
   )
 }

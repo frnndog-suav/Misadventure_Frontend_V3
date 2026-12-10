@@ -252,14 +252,14 @@ describe('CardTable · visualizador', () => {
 })
 
 describe('CardTable — ações rápidas', () => {
-  it('REQ-173 e REQ-197: botão direito abre o menu com "Editar carta" e "Visualizar arte"', () => {
+  it('REQ-238: botão direito abre o menu com as três ações', () => {
     const onOpen = renderTable()
     const card = screen.getByRole('button', { name: /^Força ·/ })
     expect(fireEvent.contextMenu(card)).toBe(false)
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(
       screen.getAllByRole('menuitem').map((item) => item.textContent),
-    ).toEqual(['Editar carta Força', 'Visualizar arte'])
+    ).toEqual(['Editar carta Força', 'Visualizar arte', 'Ampliar visualização'])
     const action = screen.getByRole('menuitem', { name: 'Editar carta Força' })
     expect(action).toHaveFocus()
     expect(action.querySelector('strong')).toHaveTextContent('Força')
@@ -354,17 +354,17 @@ const viewerCard = () =>
   screen.getByRole('group', { name: 'Força, ampliar com o botão direito' })
 
 describe('Visualizador — ampliar a carta', () => {
-  it('REQ-168 e REQ-197: botão direito abre só a arte da carta de atributo, sem moldura', () => {
+  it('REQ-238: botão direito no visualizador abre a carta completa', () => {
     renderViewer()
     const event = fireEvent.contextMenu(viewerCard())
     expect(event).toBe(false)
     const dialog = screen.getByRole('dialog', {
       name: 'Carta ampliada: Força',
     })
-    expect(dialog.querySelectorAll('img')).toHaveLength(1)
-    expect(dialog.querySelector('.attribute-card-icon')).toBeNull()
-    expect(within(dialog).queryByRole('list')).toBeNull()
-    expect(dialog.querySelector('article')).toBeNull()
+    expect(within(dialog).getByRole('article')).toHaveClass('ma-card-root')
+    expect(
+      within(dialog).getByRole('button', { name: 'Mostrar somente a arte' }),
+    ).toHaveAttribute('aria-pressed', 'false')
     expect(dialog).toHaveFocus()
   })
 
@@ -383,7 +383,11 @@ describe('Visualizador — ampliar a carta', () => {
     const entry = cards[0]!
     renderViewer({ ...entry, card: { ...entry.card, imageUrl: '/arte.webp' } })
     fireEvent.contextMenu(viewerCard())
-    const img = screen.getByRole('dialog').querySelector('img')!
+    const dialog = screen.getByRole('dialog')
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Mostrar somente a arte' }),
+    )
+    const img = dialog.querySelector('img')!
     expect(img.getAttribute('src')).toBe('/arte.webp')
     fireEvent.error(img)
     expect(

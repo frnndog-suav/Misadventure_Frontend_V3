@@ -861,9 +861,10 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: var(--space-1);
+  padding: var(--space-2);
   background: var(--color-bg);
   border: 1px solid var(--color-border);
 }
@@ -873,17 +874,29 @@
   outline-offset: -2px;
 }
 
-/* Do maior tamanho que cabe na mesa sem cortar (REQ-168). */
-.card-table__enlarged > img {
+.card-table__enlarged-content {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+.card-table__enlarged-content > img {
   inline-size: 100%;
   block-size: 100%;
   object-fit: contain;
   image-rendering: pixelated;
 }
 
-.card-table__enlarged > .game-card {
-  max-block-size: 100%;
-  overflow: auto;
+.card-table__enlarged-content > .ma-card-root {
+  inline-size: min(100%, calc(100cqh * 848 / 1264));
+}
+
+.card-table__enlarged > button {
+  justify-self: end;
+}
+
+.card-table__enlarged > button[aria-pressed='true'] {
+  border-color: var(--color-focus);
 }
 
 .card-table__zoom {

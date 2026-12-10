@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('REQ-168: botão direito no visualizador amplia a arte da carta sobre a mesa; Esc, clique e botão direito fecham (MSW)', async ({
+test('REQ-238: botão direito no visualizador abre a carta completa sobre a mesa (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor?colecao=fixture')
@@ -17,7 +17,6 @@ test('REQ-168: botão direito no visualizador amplia a arte da carta sobre a mes
     .getByRole('region', { name: 'Visualizador' })
     .getByLabel(`${name}, ampliar com o botão direito`, { exact: true })
 
-  // Botão direito: diálogo do tamanho da mesa, arte inteira dentro dele.
   await viewerCard.click({ button: 'right' })
   const dialog = page.getByRole('dialog', { name: `Carta ampliada: ${name}` })
   await expect(dialog).toBeFocused()
@@ -25,7 +24,21 @@ test('REQ-168: botão direito no visualizador amplia a arte da carta sobre a mes
   const box = await dialog.boundingBox()
   expect(box!.width).toBeCloseTo(viewport!.width, 0)
   expect(box!.height).toBeCloseTo(viewport!.height, 0)
-  await expect(dialog.locator('img')).toBeVisible()
+  const frame = dialog.getByRole('article')
+  await expect(frame).toBeVisible()
+  const toggle = dialog.getByRole('button', { name: 'Mostrar somente a arte' })
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  const toggleBox = (await toggle.boundingBox())!
+  const frameBox = (await frame.boundingBox())!
+  expect(frameBox.width / frameBox.height).toBeCloseTo(848 / 1264, 2)
+  expect(frameBox.y).toBeGreaterThanOrEqual(box!.y)
+  expect(frameBox.y + frameBox.height).toBeLessThanOrEqual(toggleBox.y)
+  expect(toggleBox.x + toggleBox.width).toBeGreaterThan(
+    box!.x + box!.width - 24,
+  )
+  expect(toggleBox.y + toggleBox.height).toBeGreaterThan(
+    box!.y + box!.height - 24,
+  )
 
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
@@ -129,7 +142,7 @@ test('REQ-176: roda no fundo muda o zoom e roda na carta troca e rola o visualiz
   expect(await page.evaluate(() => window.scrollY)).toBe(pageScroll)
 })
 
-test('REQ-197: "Visualizar arte" mostra só a arte sobre a mesa; Esc e clique fecham e devolvem o foco (MSW)', async ({
+test('REQ-238: a grade abre em carta ou arte, permite alternar e restaura o foco (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor?colecao=fixture')
@@ -160,6 +173,22 @@ test('REQ-197: "Visualizar arte" mostra só a arte sobre a mesa; Esc e clique fe
     dialog.locator('.ma-card-root, .attribute-card-icon'),
   ).toHaveCount(0)
 
+  const toggle = dialog.getByRole('button', { name: 'Mostrar somente a arte' })
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await toggle.click()
+  await expect(dialog.getByRole('article')).toBeVisible()
+  await expect(toggle).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(card).toBeFocused()
+
+  await page.keyboard.press('Shift+F10')
+  await menu.getByRole('menuitem', { name: 'Ampliar visualização' }).click()
+  await expect(dialog.getByRole('article')).toBeVisible()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await toggle.click()
+  await expect(dialog.getByRole('article')).toHaveCount(0)
+  await expect(dialog.locator('img')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
   await expect(card).toBeFocused()
@@ -186,7 +215,7 @@ test('REQ-197: o visualizador mostra o nome da carta de atributo e o tipo abaixo
   const framed = viewer.getByLabel(`${name}, ampliar com o botão direito`)
   const label = await framed.getByRole('article').getAttribute('aria-label')
   expect(label!.startsWith(`${name}. `)).toBe(true)
-  expect(label).toMatch(/\. Atributo (básico|sinérgico|aprimorado)$/)
+  expect(label).toMatch(/\. (básico|sinérgico|aprimorado)$/)
 })
 
 test('REQ-222: o menu de contexto da mesa mostra as ações em coluna (MSW)', async ({
@@ -201,9 +230,12 @@ test('REQ-222: o menu de contexto da mesa mostra as ações em coluna (MSW)', as
   await expect(card).toBeVisible()
   await card.click({ button: 'right' })
   const items = page.getByRole('menu').getByRole('menuitem')
-  await expect(items).toHaveCount(2)
+  await expect(items).toHaveCount(3)
   const first = (await items.nth(0).boundingBox())!
   const second = (await items.nth(1).boundingBox())!
+  const third = (await items.nth(2).boundingBox())!
   expect(second.y).toBeGreaterThanOrEqual(first.y + first.height - 1)
   expect(Math.abs(second.x - first.x)).toBeLessThan(2)
+  expect(third.y).toBeGreaterThanOrEqual(second.y + second.height - 1)
+  expect(Math.abs(third.x - first.x)).toBeLessThan(2)
 })

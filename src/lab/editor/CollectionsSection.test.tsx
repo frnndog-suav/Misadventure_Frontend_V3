@@ -82,6 +82,47 @@ const divider = () =>
 const optionTexts = () =>
   screen.queryAllByRole('option').map((option) => option.textContent)
 
+it.each([
+  ['Ampliar visualização', true],
+  ['Visualizar arte', false],
+] as const)(
+  'REQ-238: %s abre pela grade e Esc devolve o foco',
+  async (action, startsWithCard) => {
+    renderEditor()
+    await waitCollections()
+    await chooseCollection(/Coleção de Teste/)
+    const grid = await screen.findByRole('list', { name: 'Cartas' })
+    const card = within(grid).getAllByRole('button')[0]!
+    fireEvent.contextMenu(card)
+    fireEvent.click(screen.getByRole('menuitem', { name: action }))
+    expect(screen.queryByRole('menu')).toBeNull()
+
+    const dialog = within(
+      screen.getByRole('region', { name: 'Mesa de cartas' }),
+    ).getByRole('dialog')
+    expect(dialog).toHaveFocus()
+    const content = within(dialog)
+    const toggle = content.getByRole('button', {
+      name: 'Mostrar somente a arte',
+    })
+    expect(toggle).toHaveAttribute('aria-pressed', String(!startsWithCard))
+    expect(Boolean(content.queryByRole('article'))).toBe(startsWithCard)
+    if (!startsWithCard) expect(dialog.querySelector('img')).toBeVisible()
+
+    toggle.focus()
+    fireEvent.click(toggle)
+    expect(toggle).toHaveFocus()
+    expect(toggle).toHaveAttribute('aria-pressed', String(startsWithCard))
+    expect(Boolean(content.queryByRole('article'))).toBe(!startsWithCard)
+    fireEvent.click(toggle)
+    expect(Boolean(content.queryByRole('article'))).toBe(startsWithCard)
+
+    fireEvent.keyDown(toggle, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(card).toHaveFocus()
+  },
+)
+
 describe('REQ-234: id no seletor', () => {
   it('REQ-234: cada opção mostra o id ao lado do nome, em <code>', async () => {
     server.use(
@@ -237,7 +278,7 @@ describe('REQ-165: barra da tela de coleções', () => {
       'Clique: fixa a carta no visualizador.',
       'Duplo clique ou Enter: abre a edição.',
       'Botão direito na carta: ações rápidas.',
-      'Botão direito na carta do visualizador: amplia a arte.',
+      'Botão direito na carta do visualizador: amplia a carta.',
       'Organizar: arruma as cartas em grade ou pilhas.',
     ])
     fireEvent.keyDown(document.activeElement!, { key: 'Escape' })

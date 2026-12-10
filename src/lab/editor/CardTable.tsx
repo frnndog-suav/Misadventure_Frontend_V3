@@ -54,6 +54,7 @@ export function CardTable({
   complete,
   onOpen,
   onViewArt = () => {},
+  onEnlarge = () => {},
   pinnedId = null,
   onPin = () => {},
   onPreview = () => {},
@@ -69,6 +70,7 @@ export function CardTable({
   onOpen: (cardId: string) => void
   /** "Visualizar arte" do menu de ações rápidas (REQ-197). */
   onViewArt?: (card: EditorCard['card'], from: HTMLElement) => void
+  onEnlarge?: (card: EditorCard['card'], from: HTMLElement) => void
   /** Carta fixada no visualizador (REQ-167). */
   pinnedId?: string | null
   /** Fixa uma carta, ou solta com `null`. */
@@ -449,6 +451,16 @@ export function CardTable({
             }}
           >
             Visualizar arte
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setMenu(null)
+              onEnlarge(activeMenu.card, activeMenu.from)
+            }}
+          >
+            Ampliar visualização
           </button>
         </div>
       )}

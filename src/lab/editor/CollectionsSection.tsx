@@ -43,7 +43,7 @@ const tableCommands = [
   'Clique: fixa a carta no visualizador.',
   'Duplo clique ou Enter: abre a edição.',
   'Botão direito na carta: ações rápidas.',
-  'Botão direito na carta do visualizador: amplia a arte.',
+  'Botão direito na carta do visualizador: amplia a carta.',
   'Organizar: arruma as cartas em grade ou pilhas.',
 ]
 
@@ -86,6 +86,7 @@ export function CollectionsSection() {
   const [enlarged, setEnlarged] = useState<{
     card: EditorCard['card']
     from: HTMLElement
+    startWithArt?: boolean
   } | null>(null)
   const importButton = useRef<HTMLButtonElement>(null)
   const helpButton = useRef<HTMLButtonElement>(null)
@@ -352,7 +353,10 @@ export function CollectionsSection() {
                 pinnedId={pinned?.card.id ?? null}
                 onPin={setPinned}
                 onPreview={setPreview}
-                onViewArt={(card, from) => setEnlarged({ card, from })}
+                onViewArt={(card, from) =>
+                  setEnlarged({ card, from, startWithArt: true })
+                }
+                onEnlarge={(card, from) => setEnlarged({ card, from })}
                 onViewerWheel={(card, delta, mode) => {
                   const viewer = viewerRef.current
                   if (viewer === null) return
@@ -366,6 +370,7 @@ export function CollectionsSection() {
                   enlarged !== null && (
                     <CardEnlargement
                       card={enlarged.card}
+                      startWithArt={enlarged.startWithArt}
                       onClose={() => {
                         setEnlarged(null)
                         enlarged.from.focus({ preventScroll: true })
