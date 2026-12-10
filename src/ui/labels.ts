@@ -15,6 +15,12 @@ import type {
   ZoneType,
 } from '../api/catalog'
 
+export const abilityTimingLabels = {
+  combat: 'Em combate',
+  outsideCombat: 'Fora de combate',
+  both: 'A qualquer momento',
+} as const
+
 export const cardTypeLabels = {
   zone: 'Zona',
   attribute: 'Atributo',

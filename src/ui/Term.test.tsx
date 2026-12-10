@@ -40,6 +40,9 @@ describe('Term', () => {
       'actionPoints',
       'vigor', // REQ-223 (T-217)
       'power',
+      'abilityForm',
+      'cooldown',
+      'abilityTiming',
     ]
     expect(Object.keys(termCatalog).sort()).toEqual([...ids].sort())
     expect(termCatalog.attack.name).toBe('Ataque')

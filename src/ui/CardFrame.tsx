@@ -71,15 +71,17 @@ const formIcons = {
 /** Elemento focável com tooltip e nome acessível (REQ-220). */
 function Hint({
   label,
+  description,
   className,
   children,
 }: {
   label: string
+  description?: string
   className: string
   children: ReactNode
 }) {
   return (
-    <Tooltip text={label}>
+    <Tooltip text={description ? `${label}. ${description}` : label}>
       {(trigger) => (
         <span
           role="img"
@@ -119,10 +121,20 @@ function AbilityBlockView({ ability }: { ability: AbilityBlock }) {
       </div>
       <div className="ma-ability-head">
         <span className="ma-ability-name">{ability.name}</span>
+        {ability.vigorCost !== undefined && (
+          <span className="ma-ability-vigor">{ability.vigorCost}</span>
+        )}
         {ability.power !== undefined && (
           <span className="ma-ability-power">{ability.power}</span>
         )}
       </div>
+      {ability.form && ability.timing && (
+        <p className="ma-ability-text">
+          <TermText
+            text={`Forma: ${ability.form.label} · Recarga: ${ability.recharge ?? 0} · Momento de uso: ${ability.timing}`}
+          />
+        </p>
+      )}
       <p className="ma-ability-text">
         <TermText text={ability.text} />
       </p>
@@ -396,7 +408,11 @@ export function CardFrame({
 
       <div className="ma-hud-overlay">
         {!compact && peak > 0 && (
-          <Hint label={`Pico mínimo: ${peak}`} className="ma-peak-medal">
+          <Hint
+            label={`Pico mínimo: ${peak}`}
+            description="Equipamentos exigem esse Pico para equipar e usar. Se o Pico cair abaixo do mínimo, o equipamento fica no slot com bônus, habilidades e efeitos desativados até o Pico voltar ao requisito."
+            className="ma-peak-medal"
+          >
             {peak}
           </Hint>
         )}

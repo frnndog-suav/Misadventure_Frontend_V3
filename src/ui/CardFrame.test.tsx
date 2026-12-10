@@ -68,7 +68,7 @@ describe('CardFrame (D-84)', () => {
     expect(screen.getByRole('article').textContent).not.toContain('◆')
   })
 
-  it('REQ-220: o Pico exigido (> 0) vira um medalhão só com o número, tooltip "Pico mínimo: {n}"', async () => {
+  it('REQ-220 / REQ-237: o medalhão mantém o número e explica o Pico mínimo no tooltip', async () => {
     const { rerender } = render(<CardFrame {...base} peak={30} />)
     const card = screen.getByRole('article')
     const medal = screen.getByRole('img', { name: 'Pico mínimo: 30' })
@@ -81,8 +81,40 @@ describe('CardFrame (D-84)', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent(
       'Pico mínimo: 30',
     )
+    expect(screen.getByRole('tooltip')).toHaveTextContent(
+      'Equipamentos exigem esse Pico para equipar e usar.',
+    )
     rerender(<CardFrame {...base} peak={0} />)
     expect(screen.queryByRole('img', { name: /Pico mínimo/ })).toBeNull()
+  })
+
+  it('REQ-237: mostra Vigor junto ao nome e destaca os termos nos detalhes e efeitos', () => {
+    render(
+      <CardFrame
+        {...base}
+        abilities={[
+          {
+            name: 'Disparo',
+            vigorCost: '2 Vigor',
+            text: 'Soma Poder.',
+            form: { id: 'projectile', label: 'Projétil' },
+            recharge: 1,
+            timing: 'Em combate',
+          },
+        ]}
+        effectText="Recarga reduzida."
+      />,
+    )
+    expect(screen.getByText('Disparo').nextElementSibling).toHaveTextContent(
+      '2 Vigor',
+    )
+    for (const term of ['Forma', 'Momento de uso', 'Poder']) {
+      expect(screen.getByText(term)).toHaveClass('term')
+    }
+    expect(screen.getAllByText('Recarga')).toHaveLength(2)
+    for (const term of screen.getAllByText('Recarga')) {
+      expect(term).toHaveClass('term')
+    }
   })
 
   it('REQ-220: o carrossel também vale para a linha de modificadores', () => {

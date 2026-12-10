@@ -29,7 +29,7 @@ describe('cardFace', () => {
     expect(face.flavorText).toBeUndefined()
   })
 
-  it('REQ-220: habilidades viram blocos (nome, poder, texto, forma e recarga) e saem do texto de efeito', () => {
+  it('REQ-220 / REQ-237: projeta os dados da habilidade e preserva o texto legado', () => {
     if (shortSwordFixture.type !== 'equipment') throw new Error('fixture')
     const face = cardFace({
       ...shortSwordFixture,
@@ -40,7 +40,10 @@ describe('cardFace', () => {
           text: 'Causa dano.',
           form: 'targeted',
           element: null,
-          cost: [],
+          cost: [
+            { kind: 'payGold', amount: 3 },
+            { kind: 'spendVigor', amount: 2 },
+          ],
           power: 5,
           effects: [],
           cooldown: 2,
@@ -57,6 +60,8 @@ describe('cardFace', () => {
     expect(face.abilities).toEqual([
       {
         name: 'Golpe Rúnico',
+        vigorCost: '2 Vigor',
+        timing: 'Em combate',
         power: 'Poder 5',
         text: 'Causa dano.',
         form: { id: 'targeted', label: 'Direcionada' },
@@ -68,36 +73,52 @@ describe('cardFace', () => {
     expect(face.effectText).toContain('Refino: até +10')
   })
 
-  it('REQ-220: habilidade sem recarga não leva o campo', () => {
-    if (shortSwordFixture.type !== 'equipment') throw new Error('fixture')
-    const face = cardFace({
-      ...shortSwordFixture,
-      abilities: [
+  it.each([
+    { cost: [], vigorCost: '0 Vigor' },
+    {
+      cost: [
         {
-          id: 'a1',
-          name: 'Passo',
-          text: 'Move.',
-          form: 'passive',
-          element: null,
-          cost: [],
-          power: null,
-          effects: [],
-          cooldown: 0,
-          timing: 'both',
-          classRestriction: [],
-          usesPerTurn: 1,
-          target: 'self',
-          duration: null,
-          channel: null,
+          kind: 'spendVigor',
+          amount: { base: 'halfVigor', multiplier: 1, minimum: 0 },
         },
-      ],
-    })
-    expect(face.abilities?.[0]).toEqual({
-      name: 'Passo',
-      text: 'Move.',
-      form: { id: 'passive', label: 'Passiva' },
-    })
-  })
+      ] as const,
+      vigorCost: 'Vigor variável',
+    },
+  ])(
+    'REQ-220 / REQ-237: omite ícone de recarga zero e mostra $vigorCost',
+    ({ cost, vigorCost }) => {
+      if (shortSwordFixture.type !== 'equipment') throw new Error('fixture')
+      const face = cardFace({
+        ...shortSwordFixture,
+        abilities: [
+          {
+            id: 'a1',
+            name: 'Passo',
+            text: 'Move.',
+            form: 'passive',
+            element: null,
+            cost: [...cost],
+            power: null,
+            effects: [],
+            cooldown: 0,
+            timing: 'both',
+            classRestriction: [],
+            usesPerTurn: 1,
+            target: 'self',
+            duration: null,
+            channel: null,
+          },
+        ],
+      })
+      expect(face.abilities?.[0]).toEqual({
+        name: 'Passo',
+        vigorCost,
+        timing: 'A qualquer momento',
+        text: 'Move.',
+        form: { id: 'passive', label: 'Passiva' },
+      })
+    },
+  )
 
   it('REQ-196: equipamento com Pico exigido leva o valor ao cabeçalho', () => {
     if (shortSwordFixture.type !== 'equipment') throw new Error('fixture')

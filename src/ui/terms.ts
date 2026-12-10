@@ -91,6 +91,21 @@ export const termCatalog = {
     name: 'Poder',
     description: 'Valor somado ao Ataque quando a habilidade causa dano.',
   },
+  abilityForm: {
+    name: 'Forma',
+    description:
+      'Define como a habilidade é executada e como alcança os alvos.',
+  },
+  cooldown: {
+    name: 'Recarga',
+    description:
+      'Espera até usar a habilidade de novo. Conta em turnos do usuário em combate e em vezes do usuário fora de combate.',
+  },
+  abilityTiming: {
+    name: 'Momento de uso',
+    description:
+      'Indica se a habilidade pode ser usada em combate, fora de combate ou em ambos.',
+  },
   // A vez (README 11.1), T-39.
   actionPoints: {
     name: 'Pontos de ação',
@@ -98,7 +113,14 @@ export const termCatalog = {
       'O que o jogador pode gastar na vez com ações de zona, como Movimentar. Renovam a cada vez.',
   },
 } as const satisfies Record<
-  Attribute | Modifier | 'actionPoints' | 'vigor' | 'power',
+  | Attribute
+  | Modifier
+  | 'actionPoints'
+  | 'vigor'
+  | 'power'
+  | 'abilityForm'
+  | 'cooldown'
+  | 'abilityTiming',
   TermEntry
 >
 

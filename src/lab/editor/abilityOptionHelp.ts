@@ -1,5 +1,7 @@
 import { elementSchema } from '../../api/catalog'
-import { elementLabels } from '../../ui/labels'
+import { abilityTimingLabels, elementLabels } from '../../ui/labels'
+
+export { abilityTimingLabels }
 
 /**
  * Nomes e explicações das opções do modal de habilidade (REQ-231, D-121).
@@ -24,9 +26,9 @@ export const abilityTargetChoices = [
 ] as const
 
 export const abilityTimingChoices = [
-  ['combat', 'Em combate'],
-  ['outsideCombat', 'Fora de combate'],
-  ['both', 'A qualquer momento'],
+  ['combat', abilityTimingLabels.combat],
+  ['outsideCombat', abilityTimingLabels.outsideCombat],
+  ['both', abilityTimingLabels.both],
 ] as const
 
 function labelsOf<T extends string>(
@@ -37,7 +39,6 @@ function labelsOf<T extends string>(
 
 export const abilityFormLabels = labelsOf(abilityFormChoices)
 export const abilityTargetLabels = labelsOf(abilityTargetChoices)
-export const abilityTimingLabels = labelsOf(abilityTimingChoices)
 
 export const abilityOptionHelp = {
   form: {

@@ -10,6 +10,7 @@ import type { Effect, ZoneEffect } from '../../api/effects'
 import type { Attribute } from '../../api/vocabulary'
 import { categoryCatalog } from '../categories'
 import {
+  abilityTimingLabels,
   attributeCardTypeLabels,
   behaviorLabels,
   effectMarkLabels,
@@ -31,6 +32,8 @@ import { formatNumber, formatSigned } from './format'
 /** Bloco de habilidade da caixa de texto (REQ-220). Só texto e ids que o backend mandou. */
 export type AbilityBlock = {
   name: string
+  vigorCost?: string
+  timing?: string
   /** "Poder {n}", só quando a habilidade tem poder. */
   power?: string
   text: string
@@ -96,8 +99,17 @@ function lines(parts: readonly (string | false | null | undefined)[]) {
 
 export function abilityBlock(ability: Ability): AbilityBlock {
   if (!('id' in ability)) return { name: ability.name, text: ability.text }
+  const vigorCosts = ability.cost
+    .filter((cost) => cost.kind === 'spendVigor')
+    .map(({ amount }) =>
+      typeof amount === 'number'
+        ? `${formatNumber(amount)} Vigor`
+        : 'Vigor variável',
+    )
   return {
     name: ability.name,
+    vigorCost: vigorCosts.join(' + ') || '0 Vigor',
+    timing: abilityTimingLabels[ability.timing],
     ...(ability.power !== null && {
       power: `Poder ${formatNumber(ability.power)}`,
     }),
