@@ -6,6 +6,23 @@ const anchor = (top: number, bottom: number) =>
   ({ top, bottom, left: 100, right: 200 }) as DOMRect
 
 describe('REQ-137: posição do popover', () => {
+  it('REQ-244: prefere a lateral com mais espaço', () => {
+    expect(
+      placeBelowOrAbove(
+        anchor(100, 150),
+        { width: 300, height: 200 },
+        view,
+        true,
+      ),
+    ).toEqual({ top: 100, left: 208, maxHeight: 704 })
+  })
+
+  it('REQ-244: centraliza se a âncora não deixa espaço legível', () => {
+    const bounds = { top: 50, bottom: 670, left: 100, right: 1180 } as DOMRect
+    expect(
+      placeBelowOrAbove(bounds, { width: 400, height: 400 }, view, true),
+    ).toEqual({ top: 160, left: 440, maxHeight: 704 })
+  })
   it('REQ-137: cabe abaixo → fica abaixo da âncora', () => {
     expect(
       placeBelowOrAbove(anchor(100, 150), { width: 300, height: 200 }, view),

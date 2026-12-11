@@ -369,3 +369,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 330 | T-236 | [Fundos e ajuda dos itens](330-t-236-fundos-e-ajuda-dos-itens.md) | REQ-242 concluído com composição verificada no Chromium |
 | 331 | T-237 | [Revisão visual e roteiro da campanha com IA](331-t-237-revisao-visual-e-pausa.md) | teste do autor com API real aprovado; aguardando autorização para o Momento 3 |
 | 332 | T-238 | [Revisão visual das cartas](332-t-238-revisao-visual-das-cartas.md) | REQ-243 concluído com MSW |
+| 333 | T-239 | [Popover e menu das cartas](333-t-239-popover-e-menu-das-cartas.md) | REQ-244 concluído com MSW |

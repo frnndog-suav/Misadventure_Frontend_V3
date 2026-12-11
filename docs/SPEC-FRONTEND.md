@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.25 · **Data:** 2026-12-11
+> **Versão da spec:** 2.26 · **Data:** 2026-12-11
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1684,6 +1684,13 @@ Altera o REQ-225.
   - **Dada** uma habilidade executável que aceita Vigor, **quando** o usuário abre **Números e custo**, **então** pode informar **Vigor a pagar** usando o campo estruturado existente.
   - **Dada** uma página longa já rolada, **quando** o usuário aciona **Voltar ao topo**, **então** a área principal retorna ao início.
 
+- **REQ-244 — Camada e conteúdo das informações da carta.** Complementa REQ-137 e REQ-243.
+  - **Dada** uma carta com informações, **quando** abre o detalhe, **então** o popover mais largo fica acima das camadas da tela e prioriza a lateral com largura suficiente e maior espaço. Sem lateral disponível, usa o maior espaço acima ou abaixo. Se nenhuma posição oferecer altura legível, centraliza dentro da janela. Só o conteúdo excedente rola na vertical.
+  - **Dado** o detalhe, **então** a raridade aparece em texto sem espaço reservado à arte, cada habilidade tem um card com seus campos e efeitos, e as ações de zona têm tooltip com descrição, impacto e exemplo.
+  - **Dado** um tooltip no detalhe, **quando** recebe foco ou cursor, **então** aparece acima do popover sem alterar sua rolagem. Esc fecha primeiro o tooltip.
+  - **Dada** uma carta de atributo, **então** os acessos às informações são omitidos. A caixa de título, categoria e etiquetas da face usa o mesmo vidro fosco da caixa de texto.
+  - **Dada** a mesa do Editor, **quando** uma carta recebe clique esquerdo, **então** ela é fixada no visualizador. Clique direito ou o atalho de contexto abre o menu de ações rápidas.
+
 ## Decisões
 
 - **D-83 — Apresentação e origem das cartas de atributo (FEAT-38):** o frontend usa a classificação acordada com a API para distinguir básicas padrão e exclusivas. Para desenvolver o componente visual, a classificação pode vir de fixtures locais com os dois casos. O formulário reutiliza a configuração de atributos e o vínculo de arte existentes. Dados de posse e validações da build seguem as regras do README §4.3 e a proposta do CONTRATO §3.38.
@@ -2264,6 +2271,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-237 — Revisar os fluxos e arquivar as referências** (devlog 331). Composição verificada pelos prints e vídeo, fluxos visuais conferidos em 1280×720 e 2560×1440, referências arquivadas em `docs/visual-references/` e `FIXES` removida. Roteiro entregue para o teste do autor na pausa do Momento 2.
 
 - [x] **T-238 — Revisão visual complementar do Momento 2** (REQ-243, devlog 332). Verificada em 1280×720 e 2560×1440. Referências arquivadas e FIXES removida.
+- [x] **T-239 — Corrigir o popover e o menu das cartas** (REQ-244, devlog 333). Verificada em Chromium nas duas resoluções da revisão. Seis prints arquivados e FIXES removida.
 
 ## 8. Histórico
 
@@ -2482,6 +2490,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.22 | 2026-12-10 | T-235 concluída com MSW desligado e API real (health 1.89), incluindo recriação de imagem com origem nula. CONTRATO v1.90 e devlog 329. |
 | 2.24 | 2026-12-10 | T-237 concluída com revisão visual em duas resoluções, arquivo das referências e roteiro da campanha com IA para a pausa do Momento 2 (devlog 331). |
 | 2.25 | 2026-12-11 | Revisão complementar do Momento 2 aprovada: T-238 e REQ-243 para cartas, Editor e retorno ao topo. Contrato sem mudança. |
+| 2.26 | 2026-12-11 | T-239 e REQ-244 aprovados pelo autor e concluídos. Popover, tooltips, vidro fosco e menu verificados com MSW. |
 | 2.23 | 2026-12-10 | T-236 concluída com fundos por categoria e ajuda dos campos de mercado no Editor (REQ-242, devlog 330). |
 | 2.19 | 2026-12-09 | T-228: lado do contrato feito (CONTRATO v1.83, `ZoneCard.arrowSides`, `proposto (FE)`); tarefa segue aberta até o retorno do backend. |
 | 2.18 | 2026-12-09 | T-227 concluída: id da coleção em `<code>` no seletor, no painel e no cabeçalho, com "Copiar id" (REQ-234). D-123. |

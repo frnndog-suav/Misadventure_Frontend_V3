@@ -19,25 +19,31 @@ import './overlays.css'
 export function Popover({
   open,
   anchor,
+  returnFocusRef,
   title,
   onClose,
   restoreFocusOnOutsidePress = false,
+  preferSide = false,
   children,
 }: {
   open: boolean
   anchor: RefObject<HTMLElement | null>
+  returnFocusRef?: RefObject<HTMLElement | null>
   title: string
   onClose: () => void
   restoreFocusOnOutsidePress?: boolean
+  preferSide?: boolean
   children: ReactNode
 }) {
   if (!open) return null
   return (
     <PopoverContent
       anchor={anchor}
+      returnFocusRef={returnFocusRef}
       title={title}
       onClose={onClose}
       restoreFocusOnOutsidePress={restoreFocusOnOutsidePress}
+      preferSide={preferSide}
     >
       {children}
     </PopoverContent>
@@ -46,15 +52,19 @@ export function Popover({
 
 function PopoverContent({
   anchor,
+  returnFocusRef,
   title,
   onClose,
   restoreFocusOnOutsidePress = false,
+  preferSide,
   children,
 }: {
   anchor: RefObject<HTMLElement | null>
+  returnFocusRef?: RefObject<HTMLElement | null>
   title: string
   onClose: () => void
   restoreFocusOnOutsidePress?: boolean
+  preferSide: boolean
   children: ReactNode
 }) {
   const titleId = useId()
@@ -79,8 +89,15 @@ function PopoverContent({
         placeBelowOrAbove(
           target.getBoundingClientRect(),
           // Altura natural: com `maxHeight` o retângulo fica menor que o conteúdo.
-          { width: own.width, height: Math.max(own.height, self.scrollHeight) },
+          {
+            width: own.width,
+            height: Math.max(
+              own.height,
+              self.scrollHeight + self.offsetHeight - self.clientHeight,
+            ),
+          },
           { width: window.innerWidth, height: window.innerHeight },
+          preferSide,
         ),
       )
     }
@@ -98,16 +115,23 @@ function PopoverContent({
       window.removeEventListener('resize', place)
       window.removeEventListener('scroll', place, true)
     }
-  }, [anchor])
+  }, [anchor, preferSide])
 
   useEffect(() => {
     const target = anchor.current
+    const opener = returnFocusRef?.current ?? target
     const self = ref.current
-    if (self !== null) (focusables(self)[0] ?? self).focus()
+    if (self !== null)
+      (focusables(self)[0] ?? self).focus({ preventScroll: true })
     function outside(event: PointerEvent) {
       const node = event.target
       if (!(node instanceof Node)) return
-      if (self?.contains(node) || target?.contains(node)) return
+      if (
+        self?.contains(node) ||
+        target?.contains(node) ||
+        opener?.contains(node)
+      )
+        return
       // A ação padrão do ponteiro pode tirar o foco devolvido à âncora.
       if (restoreFocusOnOutsidePress) event.preventDefault()
       closeRef.current()
@@ -115,14 +139,16 @@ function PopoverContent({
     document.addEventListener('pointerdown', outside)
     return () => {
       document.removeEventListener('pointerdown', outside)
-      target?.focus({ preventScroll: true })
+      opener?.focus({ preventScroll: true })
     }
-  }, [anchor, restoreFocusOnOutsidePress])
+  }, [anchor, returnFocusRef, restoreFocusOnOutsidePress])
 
   return createPortal(
     <div
       ref={ref}
-      className="overlay-popover"
+      className={
+        preferSide ? 'overlay-popover overlay-popover--card' : 'overlay-popover'
+      }
       role="dialog"
       aria-labelledby={titleId}
       tabIndex={-1}
@@ -149,6 +175,6 @@ function PopoverContent({
       </div>
       {children}
     </div>,
-    anchor.current?.closest('.overlay-modal') ?? document.body,
+    anchor.current?.closest('.overlay-modal, dialog[open]') ?? document.body,
   )
 }

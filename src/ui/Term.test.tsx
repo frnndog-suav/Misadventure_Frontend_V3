@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { Term } from './Term'
 import { termCatalog, type TermId } from './terms'
-import css from './Term.css?raw'
 
 const attributeIds: TermId[] = [
   'strength',
@@ -109,11 +108,11 @@ describe('Term', () => {
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
   })
 
-  it('REQ-03: tooltip fica abaixo do termo, sem cobri-lo', () => {
-    // jsdom não mede layout: confere a regra de posição do CSS.
-    const rule = /\.term-tooltip\s*\{[^}]*\}/.exec(css)?.[0] ?? ''
-    expect(rule).toMatch(/position:\s*absolute/)
-    expect(rule).toMatch(/top:\s*100%/)
+  it('REQ-03, REQ-244: tooltip é renderizado fora do conteúdo do termo', () => {
+    const { container } = render(<Term id="strength" />)
+    fireEvent.focus(screen.getByText('Força'))
+    expect(screen.getByRole('tooltip').parentElement).toBe(document.body)
+    expect(container).not.toContainElement(screen.getByRole('tooltip'))
   })
 
   it('REQ-03: id fora do catálogo não compila', () => {

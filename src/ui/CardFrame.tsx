@@ -1,6 +1,6 @@
 import combatTimingIcon from '../assets/abilities/in-combat.png'
 import outsideCombatTimingIcon from '../assets/abilities/outside-combat.png'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useReducedMotion } from '@react-spring/web'
 import type { CardType, Rarity } from '../api/catalog'
 import type { ItemCategory } from '../api/vocabulary'
@@ -68,6 +68,7 @@ const cardTypeIcons = {
 export type CardFrameProps = Omit<CardFaceData, 'imageUrl'> & {
   imageUrl: string | null
   cardType?: CardType
+  ref?: Ref<HTMLElement>
   /** Frame compacto da mesa (REQ-228): bordas, cantoneiras e arte, sem título. */
   compact?: boolean
 }
@@ -347,6 +348,7 @@ export function CardFrame({
   itemCategory,
   imageUrl,
   compact = false,
+  ref,
 }: CardFrameProps) {
   const reducedMotion = useReducedMotion()
   const reduced = reducedMotion ?? false
@@ -363,6 +365,7 @@ export function CardFrame({
 
   return (
     <article
+      ref={ref}
       className="ma-card-root"
       data-rarity={rarity ?? 'none'}
       data-border="iron"

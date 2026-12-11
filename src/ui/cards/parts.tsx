@@ -50,26 +50,28 @@ export function CardFrame({
   children?: ReactNode
 }) {
   const titleId = useId()
+  const showInfo = useContext(CardInfoContext)
   return (
     <article className="game-card" aria-labelledby={titleId}>
       <h3 id={titleId} className="game-card-name">
         {name}
       </h3>
       {/* Arte decorativa pela URL do backend; `null` ou falha → arte padrão "?" (REQ-155, D-79). */}
-      {art ?? (
-        <RemoteImage
-          src={imageUrl}
-          className="game-card-art"
-          fallback={
-            <img
-              className="game-card-art game-card-art--pending"
-              src={defaultCardArt}
-              alt=""
-              aria-hidden="true"
-            />
-          }
-        />
-      )}
+      {!showInfo &&
+        (art ?? (
+          <RemoteImage
+            src={imageUrl}
+            className="game-card-art"
+            fallback={
+              <img
+                className="game-card-art game-card-art--pending"
+                src={defaultCardArt}
+                alt=""
+                aria-hidden="true"
+              />
+            }
+          />
+        ))}
       {rarity !== undefined && (
         <p className="game-card-rarity">{rarityLabels[rarity]}</p>
       )}
@@ -165,7 +167,7 @@ function AbilityField({
 function AbilityInfo({ ability }: { ability: Ability }) {
   const summary = abilityBlock(ability)
   return (
-    <>
+    <section className="card-info-ability" aria-label={ability.name}>
       <h4>{ability.name}</h4>
       <dl>
         <AbilityField
@@ -257,7 +259,7 @@ function AbilityInfo({ ability }: { ability: Ability }) {
           </>
         )}
       </dl>
-    </>
+    </section>
   )
 }
 

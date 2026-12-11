@@ -1,6 +1,9 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { whisperingGroveFixture } from '../../mocks/catalogFixtures'
+import {
+  shortSwordFixture,
+  whisperingGroveFixture,
+} from '../../mocks/catalogFixtures'
 import { DetailCard } from './DetailCard'
 
 function target() {
@@ -8,6 +11,40 @@ function target() {
 }
 
 describe('DetailCard', () => {
+  it('REQ-244: agrupa as habilidades e mantém o tooltip de modificador fora do detalhe', () => {
+    if (shortSwordFixture.type !== 'equipment')
+      throw new Error('Equipamento esperado')
+    render(
+      <DetailCard
+        framed
+        card={{
+          ...shortSwordFixture,
+          refinement: null,
+          enchantment: null,
+          abilities: [
+            { name: 'Golpe', text: 'Faz um corte.' },
+            { name: 'Guarda', text: 'Assume posição defensiva.' },
+          ],
+        }}
+      />,
+    )
+    fireEvent.click(screen.getByRole('group', { name: 'Espada Curta' }))
+    const dialog = screen.getByRole('dialog', {
+      name: 'Informações: Espada Curta',
+    })
+    const info = within(dialog)
+    expect(info.getByText('Comum')).toBeVisible()
+    expect(dialog.querySelector('.game-card-art')).toBeNull()
+    expect(info.getByRole('region', { name: 'Golpe' })).toHaveTextContent(
+      'Faz um corte.',
+    )
+    expect(info.getByRole('region', { name: 'Guarda' })).toHaveTextContent(
+      'Assume posição defensiva.',
+    )
+    fireEvent.focus(info.getByText('Ataque'))
+    expect(screen.getByRole('tooltip').parentElement).toBe(document.body)
+  })
+
   it('REQ-129: clique direito abre o modal com a carta e impede o menu do navegador', () => {
     render(<DetailCard card={whisperingGroveFixture} />)
     expect(fireEvent.contextMenu(target())).toBe(false)

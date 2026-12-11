@@ -57,6 +57,7 @@ import {
   zoneTypeLabels,
 } from '../../ui/labels'
 import { termCatalog } from '../../ui/terms'
+import { zoneActionHelp } from '../../ui/zoneActionHelp'
 import { LabToastContainerContext } from '../useLabToast'
 import { CardPreview } from './CardPreview'
 import { ConfirmDialog } from './ConfirmDialog'
@@ -1227,36 +1228,6 @@ const contextualZoneActions = [
   'artificerWorkshop',
   'completeDimension',
 ] as const
-
-const zoneActionHelp: Record<keyof typeof zoneActionLabels, string> = {
-  move: 'Ação universal. Na partida, as travessias disponíveis e a autorização da API determinam quando é possível movimentar.',
-  recover: 'Permite recuperar recursos do personagem.',
-  prepare: 'Permite organizar e usar os recursos do personagem.',
-  adjustDeck: 'Permite alterar a composição do deck.',
-  negotiate: 'Permite negociar com outro integrante do grupo.',
-  abandonQuest:
-    'Disponível em qualquer zona, na própria vez, fora de combate, para quem tem uma missão em aberto.',
-  artificerWorkshop:
-    'Dá acesso aos serviços da Oficina quando Artífice está ativo.',
-  startEvent: 'Revela um evento do deck da zona. Toda zona oferece esta ação.',
-  scavenge: 'Permite procurar recursos na zona.',
-  useVault: 'Dá acesso ao cofre. Obrigatória em zona Urbana.',
-  takeQuest: 'Disponível conforme as missões oferecidas pelo deck da zona.',
-  continueQuest:
-    'Disponível na zona indicada pela etapa de uma missão em aberto.',
-  finishQuest:
-    'Disponível ao cumprir os requisitos na zona indicada pela missão. Provação e mentor podem ser finalizadas em qualquer zona Urbana ou Habitada.',
-  takeTrialQuest:
-    'Disponível em qualquer zona Urbana ou Habitada quando o jogador cumpre os requisitos da provação.',
-  completeDimension:
-    'Permite concluir a dimensão quando o requisito é cumprido.',
-  visitBlacksmith: 'Abre os serviços do Ferreiro configurado na zona.',
-  visitMarket: 'Abre o Mercado configurado na zona.',
-  trainWithMentor:
-    'Dá acesso à missão do mentor. Obrigatória em zonas Urbanas e Habitadas.',
-  saveRespawnPoint:
-    'Define onde o personagem volta após cair. Exclusiva e obrigatória em zona Urbana.',
-}
 
 function ZoneReferenceList({
   label,

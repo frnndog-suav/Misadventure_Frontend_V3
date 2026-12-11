@@ -290,16 +290,6 @@ export function CardTable({
     if (current !== null && !current.moved && event.type === 'pointerup')
       onPin(current.kind === 'card' ? current.id : null)
     const target = event.target as Element
-    if (
-      current?.kind === 'card' &&
-      !current.moved &&
-      event.type === 'pointerup'
-    ) {
-      const from = target.closest<HTMLElement>('[data-card-id]')
-      const entry = cards.find(({ card }) => card.id === current.id)
-      if (from && entry && onInfo)
-        openMenu(entry.card, from, { x: event.clientX, y: event.clientY })
-    }
     if (target.hasPointerCapture(event.pointerId))
       target.releasePointerCapture(event.pointerId)
   }
@@ -478,7 +468,7 @@ export function CardTable({
           >
             Ampliar visualização
           </button>
-          {onInfo && (
+          {onInfo && activeMenu.card.type !== 'attribute' && (
             <button
               type="button"
               role="menuitem"

@@ -114,6 +114,8 @@ test('REQ-173: menu oferece edição e fecha com Esc, clique fora ou botão dire
   const menu = page.getByRole('menu')
   const edit = menu.getByRole('menuitem', { name: `Editar carta ${name}` })
   await card.click()
+  await expect(menu).toBeHidden()
+  await card.click({ button: 'right' })
   await expect(edit).toBeFocused()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.keyboard.press('Escape')
@@ -217,7 +219,7 @@ test('REQ-238: a grade abre em carta ou arte, permite alternar e restaura o foco
   await expect(card).toBeFocused()
 })
 
-test('REQ-197: o visualizador mostra o nome da carta de atributo e o tipo abaixo da arte (MSW)', async ({
+test('REQ-197, REQ-244: visualizador de atributo mostra o tipo abaixo da arte e não abre informações (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor?colecao=fixture')
@@ -233,6 +235,16 @@ test('REQ-197: o visualizador mostra o nome da carta de atributo e o tipo abaixo
   const label = await framed.getByRole('article').getAttribute('aria-label')
   expect(label!.startsWith(`${name}. `)).toBe(true)
   expect(label).toMatch(/\. (básico|sinérgico|aprimorado)$/)
+  await framed.click()
+  await expect(page.getByRole('dialog', { name: /^Informações:/ })).toHaveCount(
+    0,
+  )
+  await card.click({ button: 'right' })
+  const menu = page.getByRole('menu')
+  await expect(menu).toBeVisible()
+  await expect(
+    menu.getByRole('menuitem', { name: 'Ver informações da carta' }),
+  ).toHaveCount(0)
 })
 
 test('REQ-222: o menu de contexto da mesa mostra as ações em coluna (MSW)', async ({
@@ -261,25 +273,48 @@ for (const [width, height] of [
   [1280, 720],
   [2560, 1440],
 ] as const) {
-  test(`REQ-243: informações e arte na mesa em ${width}×${height}`, async ({
+  test(`REQ-244: informações e arte na mesa em ${width}×${height}`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height })
     await page.goto('/lab/editor?colecao=fixture')
     const table = page.getByRole('region', { name: 'Mesa de cartas' })
-    const card = table
-      .getByRole('list', { name: 'Cartas' })
-      .getByRole('button')
-      .first()
+    const card = table.getByRole('button', { name: /^Porto Cinzento ·/ })
     await card.click()
+    await expect(table.getByRole('menu')).toHaveCount(0)
+    await card.click({ button: 'right' })
     await page
       .getByRole('menuitem', { name: 'Ver informações da carta' })
       .click()
     const info = page.getByRole('dialog', { name: /^Informações:/ })
     await expect(info).toBeVisible()
+    const bounds = (await info.boundingBox())!
+    const anchor = (await card.boundingBox())!
+    expect(
+      bounds.x >= anchor.x + anchor.width ||
+        bounds.x + bounds.width <= anchor.x,
+    ).toBe(true)
+    await info.getByText('Iniciar evento', { exact: true }).focus()
+    const tooltip = page.getByRole('tooltip')
+    await expect(tooltip).toContainText('Exemplo')
+    await expect(info.getByRole('tooltip')).toHaveCount(0)
+    expect(await info.evaluate((node) => node.scrollWidth)).toBe(
+      await info.evaluate((node) => node.clientWidth),
+    )
+    await page.keyboard.press('Escape')
+    await expect(tooltip).toHaveCount(0)
+    await expect(info).toBeVisible()
     await info.getByRole('button', { name: 'Fechar' }).click()
     await expect(card).toBeFocused()
     const viewer = page.getByRole('region', { name: 'Visualizador' })
+    const frame = viewer.locator('.ma-header-box')
+    const textWindow = viewer.locator('.ma-rpg-window')
+    await expect(frame).toHaveCSS(
+      'backdrop-filter',
+      await textWindow.evaluate(
+        (node) => getComputedStyle(node).backdropFilter,
+      ),
+    )
     await viewer.getByRole('group').click()
     await expect(info).toBeVisible()
     await page.keyboard.press('Escape')

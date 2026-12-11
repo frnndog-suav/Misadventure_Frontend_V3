@@ -29,14 +29,22 @@ export function CardViewer({
           role="group"
           tabIndex={0}
           aria-label={`${'name' in card.card ? card.card.name : card.card.title}, ampliar com o botão direito`}
-          onClick={(event) => onInfo?.(card.card, event.currentTarget)}
+          onClick={
+            card.card.type === 'attribute'
+              ? undefined
+              : (event) => onInfo?.(card.card, event.currentTarget)
+          }
           onContextMenu={(event) => {
             event.preventDefault()
             onEnlarge?.(card.card, event.currentTarget)
           }}
           onKeyDown={(event) => {
             if (event.target !== event.currentTarget) return
-            if (onInfo && (event.key === 'Enter' || event.key === ' ')) {
+            if (
+              onInfo &&
+              card.card.type !== 'attribute' &&
+              (event.key === 'Enter' || event.key === ' ')
+            ) {
               event.preventDefault()
               onInfo(card.card, event.currentTarget)
               return

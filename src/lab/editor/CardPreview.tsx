@@ -21,6 +21,7 @@ export function CardPreview({
   imageUrl: string | null
 }) {
   const infoAnchor = useRef<HTMLButtonElement>(null)
+  const previewCard = useRef<HTMLElement>(null)
   const [infoOpen, setInfoOpen] = useState(false)
   const previewRef = useRef<HTMLElement>(null)
 
@@ -63,17 +64,20 @@ export function CardPreview({
     >
       {parsed?.success ? (
         <>
-          <FramedCard card={parsed.data} />
-          <button
-            ref={infoAnchor}
-            type="button"
-            onClick={() => setInfoOpen(true)}
-          >
-            Ver informações da carta
-          </button>
+          <FramedCard card={parsed.data} ref={previewCard} />
+          {parsed.data.type !== 'attribute' && (
+            <button
+              ref={infoAnchor}
+              type="button"
+              onClick={() => setInfoOpen(true)}
+            >
+              Ver informações da carta
+            </button>
+          )}
           <CardInfoPopover
             card={infoOpen ? parsed.data : null}
-            anchor={infoAnchor}
+            anchor={previewCard}
+            returnFocusRef={infoAnchor}
             onClose={() => setInfoOpen(false)}
           />
         </>

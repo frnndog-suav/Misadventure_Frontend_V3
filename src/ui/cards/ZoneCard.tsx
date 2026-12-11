@@ -1,5 +1,9 @@
+import { useContext } from 'react'
 import type { ZoneCard as ZoneCardData } from '../../api/catalog'
 import { elementLabels, zoneActionLabels, zoneTypeLabels } from '../labels'
+import { Tooltip } from '../overlays/Tooltip'
+import { zoneActionExamples, zoneActionHelp } from '../zoneActionHelp'
+import { CardInfoContext } from './cardInfoContext'
 import { formatNumber } from './format'
 import { CardFrame, CardName, Effects, LabeledList, Materials } from './parts'
 
@@ -11,6 +15,7 @@ const arrowLayoutLabels = {
 
 /** Carta de zona (REQ-12, README 3.4). Polaridade com texto, não só cor. */
 export function ZoneCard({ card }: { card: ZoneCardData }) {
+  const showInfo = useContext(CardInfoContext)
   return (
     <CardFrame imageUrl={card.imageUrl} name={card.title}>
       <p className="game-card-kind">{zoneTypeLabels[card.zoneType]}</p>
@@ -22,7 +27,21 @@ export function ZoneCard({ card }: { card: ZoneCardData }) {
       <LabeledList
         label="Ações de zona"
         items={card.zoneActions}
-        render={(a) => zoneActionLabels[a]}
+        render={(action) =>
+          showInfo ? (
+            <Tooltip
+              text={`${zoneActionHelp[action]} Exemplo: ${zoneActionExamples[action]}`}
+            >
+              {(trigger) => (
+                <span {...trigger} className="term" tabIndex={0}>
+                  {zoneActionLabels[action]}
+                </span>
+              )}
+            </Tooltip>
+          ) : (
+            zoneActionLabels[action]
+          )
+        }
       />
       <Effects effects={card.effects} />
       {card.market !== null && <Market market={card.market} />}

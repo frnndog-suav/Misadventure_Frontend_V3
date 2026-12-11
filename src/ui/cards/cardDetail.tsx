@@ -8,6 +8,7 @@ import {
 import type { Card } from '../../api/catalog'
 import { Modal } from '../overlays/Modal'
 import { CardInfoPopover } from './CardInfoPopover'
+import { FramedCard } from './FramedCard'
 import { FullCard } from './FullCard'
 
 export function cardTitle(card: Card): string {
@@ -26,7 +27,9 @@ export function useCardDetail<T extends HTMLElement>(
   const [open, setOpen] = useState(false)
   const [infoOpen, setInfoOpen] = useState(false)
   const infoAnchor = useRef<HTMLButtonElement>(null)
+  const enlargedCard = useRef<HTMLElement>(null)
   const ref = useRef<T>(null)
+  const hasInfo = framed && card !== undefined && card.type !== 'attribute'
 
   function close() {
     setOpen(false)
@@ -55,7 +58,7 @@ export function useCardDetail<T extends HTMLElement>(
   const modal: ReactNode =
     card !== undefined ? (
       <Modal open={open} title={`Detalhe: ${cardTitle(card)}`} onClose={close}>
-        {framed && (
+        {hasInfo && (
           <>
             <button
               ref={infoAnchor}
@@ -66,13 +69,18 @@ export function useCardDetail<T extends HTMLElement>(
             </button>
             <CardInfoPopover
               card={infoOpen ? card : null}
-              anchor={infoAnchor}
+              anchor={enlargedCard}
+              returnFocusRef={infoAnchor}
               onClose={() => setInfoOpen(false)}
             />
           </>
         )}
         <div className="detail-card-zoom">
-          <FullCard card={card} expanded framed={framed} />
+          {framed ? (
+            <FramedCard card={card} ref={enlargedCard} />
+          ) : (
+            <FullCard card={card} expanded />
+          )}
         </div>
       </Modal>
     ) : null
@@ -81,8 +89,9 @@ export function useCardDetail<T extends HTMLElement>(
     ref,
     handlers,
     modal,
+    hasInfo,
     openInfo: () => {
-      setInfoOpen(true)
+      if (hasInfo) setInfoOpen(true)
     },
     info: (
       <CardInfoPopover

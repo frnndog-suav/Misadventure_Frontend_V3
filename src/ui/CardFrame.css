@@ -31,11 +31,6 @@
   --rarity-label-color: #c7cedb;
   --textbox-border-light: rgba(178, 186, 204, 0.65);
   --textbox-border-dark: rgba(12, 14, 20, 0.88);
-  --title-bg: linear-gradient(
-    180deg,
-    rgba(46, 50, 62, 0.92) 0%,
-    rgba(20, 22, 29, 0.95) 100%
-  );
   --badge-bg: #22252e;
   --badge-text: #fde68a;
 
@@ -586,9 +581,15 @@
   pointer-events: none;
 }
 
-.ma-header-box {
-  background: var(--title-bg);
+.ma-header-box,
+.ma-rpg-window {
+  background: rgba(10, 12, 18, 0.23);
+  backdrop-filter: blur(4px) saturate(115%);
+  -webkit-backdrop-filter: blur(4px) saturate(115%);
   border: 2px solid var(--frame-outer-dark);
+}
+
+.ma-header-box {
   box-shadow:
     inset 2px 2px 0 var(--textbox-border-light),
     inset -2px -2px 0 var(--textbox-border-dark),
@@ -776,10 +777,6 @@
 
 .ma-rpg-window {
   height: 100%;
-  background: rgba(10, 12, 18, 0.23);
-  backdrop-filter: blur(4px) saturate(115%);
-  -webkit-backdrop-filter: blur(4px) saturate(115%);
-  border: 2px solid var(--frame-outer-dark);
   box-shadow:
     inset 2px 2px 0 var(--textbox-border-light),
     inset -2px -2px 0 var(--textbox-border-dark),

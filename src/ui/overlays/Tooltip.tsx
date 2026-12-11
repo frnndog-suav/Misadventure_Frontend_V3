@@ -36,6 +36,18 @@ export function Tooltip({
   const id = useId()
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
 
+  useLayoutEffect(() => {
+    if (!open || !anchor?.closest('.overlay-popover')) return
+    function dismiss(event: globalThis.KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      setOpen(false)
+    }
+    document.addEventListener('keydown', dismiss, true)
+    return () => document.removeEventListener('keydown', dismiss, true)
+  }, [anchor, open])
+
   return (
     <>
       {children({
@@ -70,19 +82,33 @@ function TooltipBubble({
   text: ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
-  const [position, setPosition] = useState({ top: 0, left: 0 })
+  const [position, setPosition] = useState({ top: 0, left: 0, visible: true })
 
   useLayoutEffect(() => {
-    const self = ref.current
-    if (self === null) return
-    const own = self.getBoundingClientRect()
-    setPosition(
-      placeBelowOrAbove(
-        anchor.getBoundingClientRect(),
-        { width: own.width, height: own.height },
-        { width: window.innerWidth, height: window.innerHeight },
-      ),
-    )
+    const popover = anchor.closest('.overlay-popover')
+    function place() {
+      const self = ref.current
+      if (self === null) return
+      const own = self.getBoundingClientRect()
+      const target = anchor.getBoundingClientRect()
+      const clip = popover?.getBoundingClientRect()
+      setPosition({
+        ...placeBelowOrAbove(
+          target,
+          { width: own.width, height: own.height },
+          { width: window.innerWidth, height: window.innerHeight },
+        ),
+        visible:
+          !clip || (target.bottom >= clip.top && target.top <= clip.bottom),
+      })
+    }
+    place()
+    window.addEventListener('resize', place)
+    window.addEventListener('scroll', place, true)
+    return () => {
+      window.removeEventListener('resize', place)
+      window.removeEventListener('scroll', place, true)
+    }
   }, [anchor])
 
   return createPortal(
@@ -91,10 +117,14 @@ function TooltipBubble({
       id={id}
       role="tooltip"
       className="overlay-tooltip"
-      style={{ top: `${position.top}px`, left: `${position.left}px` }}
+      style={{
+        top: `${position.top}px`,
+        left: `${position.left}px`,
+        visibility: position.visible ? undefined : 'hidden',
+      }}
     >
       {text}
     </div>,
-    document.body,
+    anchor.closest('dialog[open]') ?? document.body,
   )
 }

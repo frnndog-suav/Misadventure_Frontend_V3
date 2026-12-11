@@ -10,17 +10,17 @@ export function DetailCard({
   card: Card
   framed?: boolean
 }) {
-  const { ref, handlers, modal, openInfo, info } =
+  const { ref, handlers, modal, hasInfo, openInfo, info } =
     useCardDetail<HTMLDivElement>(card, framed)
   return (
     <>
       <div
         ref={ref}
         {...handlers}
-        onClick={framed ? openInfo : undefined}
+        onClick={hasInfo ? openInfo : undefined}
         onKeyDown={(event) => {
           if (
-            framed &&
+            hasInfo &&
             event.target === event.currentTarget &&
             (event.key === 'Enter' || event.key === ' ')
           ) {
@@ -36,7 +36,7 @@ export function DetailCard({
         <FullCard card={card} framed={framed} />
       </div>
       {modal}
-      {framed && info}
+      {hasInfo && info}
     </>
   )
 }
