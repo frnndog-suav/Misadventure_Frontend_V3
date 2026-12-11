@@ -2,30 +2,48 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
 
+const mainScroller = 'main, [role="main"], [data-main-scroll]'
+
+function isScrolled(element: Element): boolean {
+  const scrollRange = element.scrollHeight - element.clientHeight
+  const threshold = Math.min(400, element.clientHeight / 2, scrollRange / 2)
+  return threshold > 0 && element.scrollTop > threshold
+}
+
 export function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { key } = useLocation()
   const [scroller, setScroller] = useState<Element | null>(null)
 
   useEffect(() => {
     function update(event?: Event) {
       const root = document.scrollingElement
       const target = event?.target
-      const element = target instanceof HTMLElement ? target : root
-      if (!element) return
-      if (
-        element !== root &&
-        !element.matches('main, [role="main"], main > .editor-page')
-      )
-        return
-      const threshold = Math.min(400, element.clientHeight / 2)
+      const element = target instanceof Element ? target : root
+      if (element && element !== root && !element.matches(mainScroller)) return
+
+      const candidates = [
+        element,
+        root,
+        ...document.querySelectorAll(mainScroller),
+      ]
       setScroller(
-        element.scrollTop > threshold && threshold > 0 ? element : null,
+        candidates.find((candidate) => candidate && isScrolled(candidate)) ??
+          null,
       )
     }
     update()
     window.addEventListener('scroll', update, true)
     return () => window.removeEventListener('scroll', update, true)
-  }, [pathname])
+  }, [key])
+
+  useEffect(() => {
+    if (!scroller || scroller === document.scrollingElement) return
+    const observer = new MutationObserver(() => {
+      if (!scroller.isConnected) setScroller(null)
+    })
+    observer.observe(document.body, { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [scroller])
 
   if (!scroller?.isConnected) return null
   return createPortal(

@@ -2,6 +2,22 @@ import { expect, test } from '@playwright/test'
 import { chooseCollection, openCard } from '../editor/helpers'
 
 test.describe('REQ-226: regras do jogo (MSW)', () => {
+  test('REQ-243: Voltar ao topo restaura a rolagem da página de regras', async ({
+    page,
+  }) => {
+    await page.goto('/regras')
+    await expect(
+      page.getByRole('navigation', { name: 'Sumário' }),
+    ).toBeVisible()
+    const backToTop = page.getByRole('button', { name: /Voltar ao topo/ })
+    await expect(backToTop).toBeHidden()
+    await page.evaluate(() => window.scrollTo(0, 800))
+    await expect(backToTop).toBeVisible()
+    await backToTop.click()
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+    await expect(backToTop).toBeHidden()
+  })
+
   test('REQ-226: a tela inicial leva a /regras e o sumário leva a uma seção', async ({
     page,
   }) => {

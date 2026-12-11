@@ -133,6 +133,7 @@ export function NewGameClass({
       <section
         className="new-game__class-details glass-panel"
         aria-label="Detalhes da classe"
+        data-main-scroll=""
       >
         {chosen ? (
           <ClassDetails definition={chosen} />

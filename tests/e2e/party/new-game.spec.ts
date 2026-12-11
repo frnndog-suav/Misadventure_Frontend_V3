@@ -135,6 +135,40 @@ test.describe('REQ-212: novo jogo em etapas (MSW)', () => {
 })
 
 test.describe('REQ-213: classe (MSW)', () => {
+  test('REQ-243: Voltar ao topo restaura a rolagem dos detalhes da classe', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 520 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/novo')
+    await identity(page)
+    await next(page).click()
+    await page.getByRole('radio', { name: /^Guerreiro/ }).check()
+    const details = page.getByRole('region', { name: 'Detalhes da classe' })
+    const backToTop = page.getByRole('button', { name: /Voltar ao topo/ })
+    await expect(backToTop).toBeHidden()
+    const pageOffset = await page.evaluate(() => window.scrollY)
+    await details.evaluate((element) => {
+      element.scrollTop = element.scrollHeight
+    })
+    await expect
+      .poll(() => details.evaluate((el) => el.scrollTop))
+      .toBeGreaterThan(0)
+    await expect(backToTop).toBeVisible()
+    await backToTop.click()
+    await expect.poll(() => details.evaluate((el) => el.scrollTop)).toBe(0)
+    expect(await page.evaluate(() => window.scrollY)).toBe(pageOffset)
+    await expect(backToTop).toBeHidden()
+
+    await details.evaluate((element) => {
+      element.scrollTop = element.scrollHeight
+    })
+    await expect(backToTop).toBeVisible()
+    await page.getByRole('button', { name: 'Voltar', exact: true }).click()
+    await expect(details).toHaveCount(0)
+    await expect(backToTop).toBeHidden()
+  })
+
   test('REQ-213: a classe mostra descrição, afinidades e especializações', async ({
     page,
   }) => {

@@ -24,3 +24,15 @@ Roteiro em Chromium com MSW, no Editor com a coleção de teste, a 1280×720 e 2
 Em um formulário de equipamento, informe 12 em **Vigor a pagar**, conclua a habilidade e reabra sua edição. Espere o mesmo valor. Role a página e use **Voltar ao topo**. Como caso de borda, uma habilidade disponível a qualquer momento fica sem ícone de momento de uso. O teste da face cobre também recarga zero e Vigor variável.
 
 A aprovação da campanha com API real está registrada no devlog 331. A revisão complementar usa MSW e a pausa do Momento 2 segue vigente.
+
+## Retomada do retorno ao topo
+
+**Data** — 2026-12-11 · **Horas** — `null`
+
+Em Novo jogo, o painel **Detalhes da classe** rolava sem acionar o botão. O novo cenário do REQ-243 reproduziu a falha no Chromium com MSW, enquanto o cenário da página de Regras passou.
+
+`src/features/party/NewGameClass.tsx` identifica o painel como área principal de rolagem. `src/ui/ScrollToTop.tsx` considera essa área, limita o limiar à metade do percurso disponível quando ele é curto e atualiza o destino ao navegar. O botão desaparece se a etapa for fechada enquanto o painel estiver rolado.
+
+Em `tests/e2e/rules/rules.spec.ts` e `tests/e2e/party/new-game.spec.ts`, os cenários verificam que o botão começa oculto, aparece ao rolar, zera a posição da área correta e volta a ficar oculto. Em Novo jogo, o teste usa movimento reduzido, confere que a posição da página é preservada e volta à etapa Identidade com o painel ainda rolado para verificar que o botão desaparece.
+
+Passaram os 15 cenários dos dois arquivos no Chromium com MSW e, após acrescentar o caso de troca de etapa, os dois cenários do REQ-243 passaram novamente. A checagem de tipos e o ESLint dos quatro arquivos TypeScript alterados passaram. As instâncias Vite iniciadas nesta retomada foram encerradas e a porta 5173 foi liberada. A pausa do Momento 2 segue vigente.
