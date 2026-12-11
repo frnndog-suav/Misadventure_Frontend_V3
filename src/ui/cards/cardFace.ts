@@ -8,6 +8,7 @@ import type {
 } from '../../api/catalog'
 import type { Effect, ZoneEffect } from '../../api/effects'
 import type { Attribute } from '../../api/vocabulary'
+import type { ItemCategory } from '../../api/vocabulary'
 import { categoryCatalog } from '../categories'
 import {
   abilityTimingLabels,
@@ -62,6 +63,7 @@ export type CardFaceData = {
   zoneArrows?: { top: boolean; right: boolean; bottom: boolean; left: boolean }
   /** Carta de atributo sem arte (REQ-228): ícones centralizados sobre o fundo padrão. */
   standardArt?: Attribute[]
+  itemCategory?: ItemCategory
   imageUrl: string | null
 }
 
@@ -296,6 +298,7 @@ export function cardFace(card: Card): CardFaceData {
     case 'item': {
       const category = categoryCatalog[card.itemCategory].label
       return {
+        itemCategory: card.itemCategory,
         title: card.name,
         subtitle: join([category, ...card.tags], ' · '),
         rarity: card.rarity,

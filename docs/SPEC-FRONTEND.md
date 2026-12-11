@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.22 · **Data:** 2026-12-10
+> **Versão da spec:** 2.23 · **Data:** 2026-12-10
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2251,7 +2251,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-233 — Lista de ações da zona** (REQ-239).
 - [x] **T-234 — Toasts e upload de capa** (REQ-240).
 - [x] **T-235 — Origem da arte nos seletores** (REQ-241, aditivo FEAT-35 / FEAT-37 validado no CONTRATO v1.90; devlog 329).
-- [ ] **T-236 — Fundos e ajuda dos itens** (REQ-242).
+- [x] **T-236 — Fundos e ajuda dos itens** (REQ-242, devlog 330).
 - [ ] **T-237 — Revisar os fluxos e arquivar as referências**. Verificar a composição pelos prints e vídeo, arquivar os registros em `docs/visual-references/` e remover `FIXES` após as correções. Conferir os fluxos visuais em 1280×720 e 2560×1440.
 
 ## 8. Histórico
@@ -2469,6 +2469,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.20 | 2026-12-09 | T-228 concluída no frontend: `arrowSides` no schema, nas fixtures, na prévia e no editor (D-124); validação real após `implementado (BE)`. |
 | 2.21 | 2026-12-10 | Revisão do autor aprovada, REQ-235 a REQ-242 e T-229 a T-237. T-229 concluída no frame compartilhado. |
 | 2.22 | 2026-12-10 | T-235 concluída com MSW desligado e API real (health 1.89), incluindo recriação de imagem com origem nula. CONTRATO v1.90 e devlog 329. |
+| 2.23 | 2026-12-10 | T-236 concluída com fundos por categoria e ajuda dos campos de mercado no Editor (REQ-242, devlog 330). |
 | 2.19 | 2026-12-09 | T-228: lado do contrato feito (CONTRATO v1.83, `ZoneCard.arrowSides`, `proposto (FE)`); tarefa segue aberta até o retorno do backend. |
 | 2.18 | 2026-12-09 | T-227 concluída: id da coleção em `<code>` no seletor, no painel e no cabeçalho, com "Copiar id" (REQ-234). D-123. |
 | 2.17 | 2026-12-09 | T-226 concluída: etapas e recompensas da Missão de Zona em tabela com modal, "?" e textos do tipo e dos campos; modal dentro de `<dialog>` nativo; auditoria dos "?" registrada (REQ-233). D-122. |

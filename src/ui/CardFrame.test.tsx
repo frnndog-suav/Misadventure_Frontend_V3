@@ -21,6 +21,45 @@ function mockWidths(text: number, viewport: number) {
 }
 
 describe('CardFrame (D-84)', () => {
+  it.each([
+    'consumable',
+    'material',
+    'relic',
+    'tool',
+    'treasure',
+    'document',
+    'booster',
+    'special',
+  ] as const)(
+    'REQ-242: mantém o fundo %s sob a arte e após falha de carga',
+    (itemCategory) => {
+      const { container } = render(
+        <CardFrame
+          {...base}
+          itemCategory={itemCategory}
+          imageUrl="/arte.webp"
+        />,
+      )
+      const background = container.querySelector('.ma-item-background')
+      const art = container.querySelector('img[src="/arte.webp"]')
+      expect(background).toHaveAttribute(
+        'src',
+        expect.stringContaining(`${itemCategory}.webp`),
+      )
+      expect(background?.nextElementSibling).toBe(art)
+      expect(art).toHaveClass('ma-item-art')
+      fireEvent.error(art!)
+      expect(container.querySelector('.ma-item-background')).toBe(background)
+      expect(container.querySelector('.ma-art-image--pending')).toBeNull()
+    },
+  )
+
+  it('REQ-242: centraliza a arte inteira sobre o fundo da categoria', () => {
+    expect(css).toMatch(
+      /\.ma-item-art\s*\{[^}]*object-fit: contain[^}]*object-position: center/,
+    )
+  })
+
   it('REQ-235: mostra o tipo como ícone com tooltip acessível antes do título', async () => {
     render(<CardFrame {...base} cardType="equipment" />)
     const icon = screen.getByRole('img', { name: 'Equipamento' })

@@ -2127,6 +2127,7 @@ function ItemFields({
       />
       <TextField
         label="Preço de estoque"
+        help="Preço base em ouro por compra de um lote no estoque do Mercado. Exemplo: uma base de 3 ouros vira 4 ouros com o fator de 115%, arredondando para cima. Deixe vazio para um item sem oferta de estoque. Só consumíveis, materiais e ferramentas podem ter esse preço."
         path="stockPrice"
         value={values.stockPrice}
         onChange={(stockPrice) => set({ ...values, stockPrice })}
@@ -2134,6 +2135,7 @@ function ItemFields({
       />
       <TextField
         label="Lote"
+        help="Quantidade de cópias por compra no estoque e por lote na revenda. Exemplo: com lote 10, o jogador recebe 10 flechas por compra e vende em grupos de 10. O lote começa em 1 e só pode ser maior com preço de estoque."
         path="stockQuantity"
         value={values.stockQuantity}
         onChange={(stockQuantity) => set({ ...values, stockQuantity })}
@@ -2141,6 +2143,7 @@ function ItemFields({
       />
       <SelectField
         label="Coleção do booster"
+        help="Define de qual coleção saem as cartas quando o jogador abre o booster. Exemplo: ao escolher Bosque, o booster sorteia entre as cartas publicadas elegíveis de Bosque. Todo booster precisa de uma coleção. Para as demais categorias, deixe em Nenhuma."
         path="boosterCollectionId"
         value={values.boosterCollectionId}
         options={(collections ?? []).map((c) => ({

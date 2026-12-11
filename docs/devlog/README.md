@@ -366,3 +366,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 327 | T-234 | [Toasts e upload de capa](327-t-234-toasts-e-upload-de-capa.md) | REQ-240 concluído, com busca e envio verificados com MSW |
 | 328 | T-235 | [Proposta de origem da arte](328-t-235-proposta-origem-da-arte.md) | proposta v1.87 aceita pelo backend na v1.88 |
 | 329 | T-235 | [Origem da arte com MSW e API real](329-t-235-origem-da-arte-msw.md) | concluída com API real; CONTRATO v1.90 validado |
+| 330 | T-236 | [Fundos e ajuda dos itens](330-t-236-fundos-e-ajuda-dos-itens.md) | REQ-242 concluído com composição verificada no Chromium |

@@ -293,6 +293,10 @@ describe('cardFace', () => {
     expect(face.modifiersLine).toBe('Categoria: Consumíveis')
   })
 
+  it('REQ-242: entrega a categoria do item ao frame', () => {
+    expect(cardFace(healingPotionFixture).itemCategory).toBe('consumable')
+  })
+
   it('REQ-196: dimensão — ordem no subtítulo e zona de conclusão', () => {
     const face = cardFace(testDimensionFixture)
     expect(face.subtitle).toBe('Ordem #1')

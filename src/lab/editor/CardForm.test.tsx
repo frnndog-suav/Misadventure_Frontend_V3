@@ -2954,12 +2954,21 @@ describe('REQ-72: campos do mercado no editor', () => {
     })
   })
 
-  it('REQ-72: item novo tem preço, "Preço de estoque" vazio, "Lote" 1 e coleção "Nenhuma"', async () => {
+  it('REQ-72 e REQ-242: item novo tem valores iniciais e ajuda nos campos do mercado', async () => {
     const bodies = recordBodies()
     renderEditor()
     await newCard('Item')
     expect(field('Ajuste de preço')).toHaveValue('1')
     expect(field('Preço de estoque')).toHaveValue('')
+    expect(field('Preço de estoque')).toHaveAccessibleDescription(
+      /base de 3 ouros.*4 ouros/,
+    )
+    expect(field('Lote')).toHaveAccessibleDescription(
+      /10 flechas por compra e vende em grupos de 10/,
+    )
+    expect(field('Coleção do booster')).toHaveAccessibleDescription(
+      /Bosque.*cartas publicadas elegíveis/,
+    )
     expect(field('Lote')).toHaveValue('1')
     expect(field('Coleção do booster')).toHaveValue('')
     await waitFor(() =>
@@ -3129,7 +3138,7 @@ describe('REQ-72: campos do mercado no editor', () => {
     fireEvent.click(saveButton())
     await waitFor(() =>
       expect(field('Lote')).toHaveAccessibleDescription(
-        'O lote deve ser inteiro.',
+        /O lote deve ser inteiro\.$/,
       ),
     )
   })

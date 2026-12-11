@@ -143,6 +143,13 @@
   image-rendering: crisp-edges;
 }
 
+.ma-item-art {
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+  object-position: center;
+}
+
 .ma-psx-dither {
   position: absolute;
   inset: 0;

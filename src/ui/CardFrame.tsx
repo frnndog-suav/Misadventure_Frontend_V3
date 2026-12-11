@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useReducedMotion } from '@react-spring/web'
 import type { CardType, Rarity } from '../api/catalog'
+import type { ItemCategory } from '../api/vocabulary'
+import consumableBackground from '../assets/item-backgrounds/consumable.webp'
+import materialBackground from '../assets/item-backgrounds/material.webp'
+import relicBackground from '../assets/item-backgrounds/relic.webp'
+import toolBackground from '../assets/item-backgrounds/tool.webp'
+import treasureBackground from '../assets/item-backgrounds/treasure.webp'
+import documentBackground from '../assets/item-backgrounds/document.webp'
+import boosterBackground from '../assets/item-backgrounds/booster.webp'
+import specialBackground from '../assets/item-backgrounds/special.webp'
 import defaultCardArt from './cards/default-card-art.webp'
 import attributeBackground from '../assets/attributes/attribute_background_image.webp'
 import type { AbilityBlock, CardFaceData } from './cards/cardFace'
@@ -26,6 +35,17 @@ import zoneQuestTypeIcon from '../assets/card-types/zone-quest.webp'
 import zoneTypeIcon from '../assets/card-types/zone.webp'
 import { cardTypeLabels } from './labels'
 import './CardFrame.css'
+
+const itemBackgrounds = {
+  consumable: consumableBackground,
+  material: materialBackground,
+  relic: relicBackground,
+  tool: toolBackground,
+  treasure: treasureBackground,
+  document: documentBackground,
+  booster: boosterBackground,
+  special: specialBackground,
+} satisfies Record<ItemCategory, string>
 
 const cardTypeIcons = {
   attribute: attributeTypeIcon,
@@ -290,6 +310,7 @@ export function CardFrame({
   flavorText,
   zoneArrows,
   standardArt,
+  itemCategory,
   imageUrl,
   compact = false,
 }: CardFrameProps) {
@@ -314,11 +335,25 @@ export function CardFrame({
       aria-label={`${title}. ${subtitle}`}
     >
       <div className="ma-art-viewport">
+        {itemCategory !== undefined && (
+          <img
+            src={itemBackgrounds[itemCategory]}
+            className="ma-art-image ma-item-background"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        )}
         <RemoteImage
           src={imageUrl}
-          className="ma-art-image"
+          className={
+            itemCategory === undefined
+              ? 'ma-art-image'
+              : 'ma-art-image ma-item-art'
+          }
           fallback={
-            standardArt !== undefined && standardArt.length > 0 ? (
+            itemCategory !== undefined ? null : standardArt !== undefined &&
+              standardArt.length > 0 ? (
               <div className="ma-standard-art" aria-hidden="true">
                 <img
                   className="ma-art-image ma-standard-art__background"
