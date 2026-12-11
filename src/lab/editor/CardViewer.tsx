@@ -14,9 +14,11 @@ export function CardViewer({
   collection,
   card,
   onEnlarge,
+  onInfo,
 }: {
   collection: EditorCollection | null
   card: EditorCard | null
+  onInfo?: (card: EditorCard['card'], from: HTMLElement) => void
   onEnlarge?: (card: EditorCard['card'], from: HTMLElement) => void
 }) {
   if (collection === null) return <p>Escolha uma coleção.</p>
@@ -27,12 +29,18 @@ export function CardViewer({
           role="group"
           tabIndex={0}
           aria-label={`${'name' in card.card ? card.card.name : card.card.title}, ampliar com o botão direito`}
+          onClick={(event) => onInfo?.(card.card, event.currentTarget)}
           onContextMenu={(event) => {
             event.preventDefault()
             onEnlarge?.(card.card, event.currentTarget)
           }}
           onKeyDown={(event) => {
             if (event.target !== event.currentTarget) return
+            if (onInfo && (event.key === 'Enter' || event.key === ' ')) {
+              event.preventDefault()
+              onInfo(card.card, event.currentTarget)
+              return
+            }
             if (
               event.key !== 'ContextMenu' &&
               !(event.key === 'F10' && event.shiftKey)

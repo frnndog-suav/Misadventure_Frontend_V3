@@ -114,7 +114,6 @@ test('REQ-173: menu oferece edição e fecha com Esc, clique fora ou botão dire
   const menu = page.getByRole('menu')
   const edit = menu.getByRole('menuitem', { name: `Editar carta ${name}` })
   await card.click()
-  await card.click({ button: 'right' })
   await expect(edit).toBeFocused()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.keyboard.press('Escape')
@@ -141,45 +140,23 @@ test('REQ-173: menu oferece edição e fecha com Esc, clique fora ou botão dire
   )
 })
 
-test('REQ-176: roda no fundo muda o zoom e roda na carta troca e rola o visualizador', async ({
+test('REQ-243: roda sobre cartas aplica zoom e o visualizador rola com carta fixada', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1200, height: 560 })
+  await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/lab/editor?colecao=fixture')
   const table = page.getByTestId('card-table-viewport')
   const viewer = page.getByRole('region', { name: 'Visualizador' })
-  const first = table.getByRole('button').first()
-  const second = table.getByRole('button').nth(1)
-  await first.click()
-  const firstId = (await first.getAttribute('data-card-id'))!
-  const secondId = (await second.getAttribute('data-card-id'))!
-  const firstBox = (await first.boundingBox())!
-  const scrollTop = () => viewer.evaluate((node) => node.scrollTop)
-  const pageScroll = await page.evaluate(() => window.scrollY)
-  await page.mouse.move(firstBox.x + firstBox.width + 4, firstBox.y + 12)
+  const card = table.getByRole('button').first()
+  await card.hover()
   await page.mouse.wheel(0, 100)
   await expect(page.getByRole('button', { name: '90%' })).toBeVisible()
-  await expect(first).toHaveAttribute('aria-pressed', 'true')
-  await expect(viewer.locator('code')).toHaveText(firstId)
-  await expect.poll(scrollTop).toBe(0)
-
-  // A primeira roda na segunda carta funciona mesmo sem um movimento anterior.
-  await second.dispatchEvent('wheel', { deltaY: 180, cancelable: true })
-  await expect(viewer.locator('code')).toHaveText(secondId)
-  await expect.poll(scrollTop).toBeGreaterThan(0)
-  await expect(viewer.getByRole('link', { name: 'Editar carta' })).toHaveCount(
-    0,
-  )
-  await expect(first).toHaveAttribute('aria-pressed', 'true')
-  await viewer.evaluate((node) => {
-    node.scrollTop = 0
-  })
-  await second.hover()
-  await page.mouse.wheel(0, 180)
-  await expect.poll(scrollTop).toBeGreaterThan(0)
-  await expect(page.getByRole('button', { name: '90%' })).toBeVisible()
-  expect(await table.evaluate((node) => node.scrollTop)).toBe(0)
-  expect(await page.evaluate(() => window.scrollY)).toBe(pageScroll)
+  await expect(viewer).toHaveCSS('overflow-y', 'hidden')
+  await card.click()
+  await expect(card).toHaveAttribute('aria-pressed', 'true')
+  await expect(viewer).toHaveCSS('overflow-y', 'auto')
+  await card.dispatchEvent('wheel', { deltaY: -100, cancelable: true })
+  await expect(page.getByRole('button', { name: '100%' })).toBeVisible()
 })
 
 test('REQ-238: a grade abre em carta ou arte, permite alternar e restaura o foco (MSW)', async ({
@@ -270,7 +247,7 @@ test('REQ-222: o menu de contexto da mesa mostra as ações em coluna (MSW)', as
   await expect(card).toBeVisible()
   await card.click({ button: 'right' })
   const items = page.getByRole('menu').getByRole('menuitem')
-  await expect(items).toHaveCount(3)
+  await expect(items).toHaveCount(4)
   const first = (await items.nth(0).boundingBox())!
   const second = (await items.nth(1).boundingBox())!
   const third = (await items.nth(2).boundingBox())!
@@ -278,4 +255,69 @@ test('REQ-222: o menu de contexto da mesa mostra as ações em coluna (MSW)', as
   expect(Math.abs(second.x - first.x)).toBeLessThan(2)
   expect(third.y).toBeGreaterThanOrEqual(second.y + second.height - 1)
   expect(Math.abs(third.x - first.x)).toBeLessThan(2)
+})
+
+for (const [width, height] of [
+  [1280, 720],
+  [2560, 1440],
+] as const) {
+  test(`REQ-243: informações e arte na mesa em ${width}×${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/lab/editor?colecao=fixture')
+    const table = page.getByRole('region', { name: 'Mesa de cartas' })
+    const card = table
+      .getByRole('list', { name: 'Cartas' })
+      .getByRole('button')
+      .first()
+    await card.click()
+    await page
+      .getByRole('menuitem', { name: 'Ver informações da carta' })
+      .click()
+    const info = page.getByRole('dialog', { name: /^Informações:/ })
+    await expect(info).toBeVisible()
+    await info.getByRole('button', { name: 'Fechar' }).click()
+    await expect(card).toBeFocused()
+    const viewer = page.getByRole('region', { name: 'Visualizador' })
+    await viewer.getByRole('group').click()
+    await expect(info).toBeVisible()
+    await page.keyboard.press('Escape')
+    await card.click({ button: 'right' })
+    await page.getByRole('menuitem', { name: 'Visualizar arte' }).click()
+    const art = table
+      .getByRole('dialog', { name: /^Carta ampliada:/ })
+      .locator('img')
+    await expect(art).toBeVisible()
+    expect(
+      await art.evaluate((image) => {
+        const bounds = image.getBoundingClientRect()
+        const parent = image.parentElement!.getBoundingClientRect()
+        return bounds.width <= parent.width && bounds.height <= parent.height
+      }),
+    ).toBe(true)
+    await page.getByRole('combobox', { name: 'Coleção' }).click()
+    await expect(page.getByRole('listbox')).toBeVisible()
+  })
+}
+
+test('REQ-243: arrasta a carta pela imagem', async ({ page }) => {
+  await page.goto('/lab/editor?colecao=fixture')
+  const card = page
+    .getByTestId('card-table-viewport')
+    .getByRole('button', { name: /^Porto Cinzento ·/ })
+  await card.click()
+  await page.keyboard.press('Escape')
+  const art = card.locator('.ma-art-image').first()
+  await art.hover()
+  const before = (await card.boundingBox())!
+  const image = (await art.boundingBox())!
+  const start = { x: image.x + image.width / 2, y: image.y + image.height / 2 }
+  await page.mouse.down()
+  await page.mouse.move(start.x + 64, start.y + 35, { steps: 6 })
+  await page.mouse.up()
+  await expect
+    .poll(async () => (await card.boundingBox())!.x)
+    .toBeCloseTo(before.x + 64, 0)
+  await expect(page.getByRole('menu')).toHaveCount(0)
 })

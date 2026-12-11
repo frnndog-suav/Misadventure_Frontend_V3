@@ -10,12 +10,24 @@ export function DetailCard({
   card: Card
   framed?: boolean
 }) {
-  const { ref, handlers, modal } = useCardDetail<HTMLDivElement>(card, framed)
+  const { ref, handlers, modal, openInfo, info } =
+    useCardDetail<HTMLDivElement>(card, framed)
   return (
     <>
       <div
         ref={ref}
         {...handlers}
+        onClick={framed ? openInfo : undefined}
+        onKeyDown={(event) => {
+          if (
+            framed &&
+            event.target === event.currentTarget &&
+            (event.key === 'Enter' || event.key === ' ')
+          ) {
+            event.preventDefault()
+            openInfo()
+          } else handlers.onKeyDown(event)
+        }}
         className="detail-card"
         role="group"
         aria-label={cardTitle(card)}
@@ -24,6 +36,7 @@ export function DetailCard({
         <FullCard card={card} framed={framed} />
       </div>
       {modal}
+      {framed && info}
     </>
   )
 }

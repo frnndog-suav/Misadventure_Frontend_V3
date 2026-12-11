@@ -9,12 +9,15 @@
   block-size: var(--lab-preview-height);
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: var(--space-2);
 }
 
 .lab-card-preview > .ma-card-root {
   inline-size: min(
     100%,
-    var(--lab-preview-height) * var(--ma-base-w) / var(--ma-base-h)
+    max(0px, var(--lab-preview-height) - 3rem) * var(--ma-base-w) /
+      var(--ma-base-h)
   );
 }
 

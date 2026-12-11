@@ -62,6 +62,7 @@ describe('cardFace', () => {
         name: 'Golpe Rúnico',
         vigorCost: '2 Vigor',
         timing: 'Em combate',
+        timingIcon: 'combat',
         power: 'Poder 5',
         text: 'Causa dano.',
         form: { id: 'targeted', label: 'Direcionada' },
@@ -85,7 +86,7 @@ describe('cardFace', () => {
       vigorCost: 'Vigor variável',
     },
   ])(
-    'REQ-220 / REQ-237: omite ícone de recarga zero e mostra $vigorCost',
+    'REQ-243: exibe recarga zero, omite o ícone de momento livre e mostra $vigorCost',
     ({ cost, vigorCost }) => {
       if (shortSwordFixture.type !== 'equipment') throw new Error('fixture')
       const face = cardFace({
@@ -114,6 +115,7 @@ describe('cardFace', () => {
         name: 'Passo',
         vigorCost,
         timing: 'A qualquer momento',
+        recharge: 0,
         text: 'Move.',
         form: { id: 'passive', label: 'Passiva' },
       })
@@ -290,7 +292,7 @@ describe('cardFace', () => {
   it('REQ-196: item — categoria e etiquetas', () => {
     const face = cardFace(healingPotionFixture)
     expect(face.subtitle.startsWith('Consumíveis')).toBe(true)
-    expect(face.modifiersLine).toBe('Categoria: Consumíveis')
+    expect(face.modifiersLine).toBeUndefined()
   })
 
   it('REQ-242: entrega a categoria do item ao frame', () => {

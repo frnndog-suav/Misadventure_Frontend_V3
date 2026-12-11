@@ -35,12 +35,13 @@ export type AbilityBlock = {
   name: string
   vigorCost?: string
   timing?: string
+  timingIcon?: 'combat' | 'outsideCombat'
   /** "Poder {n}", só quando a habilidade tem poder. */
   power?: string
   text: string
   /** Só habilidade executável: ícone em `src/assets/abilities/{id}.png`. */
   form?: { id: Extract<Ability, { form: string }>['form']; label: string }
-  /** Recarga (`cooldown`) maior que 0. */
+  /** Recarga da habilidade executável. */
   recharge?: number
 }
 
@@ -113,12 +114,13 @@ export function abilityBlock(ability: Ability): AbilityBlock {
     name: ability.name,
     vigorCost: vigorCosts.join(' + ') || '0 Vigor',
     timing: abilityTimingLabels[ability.timing],
+    ...(ability.timing !== 'both' && { timingIcon: ability.timing }),
     ...(ability.power !== null && {
       power: `Poder ${formatNumber(ability.power)}`,
     }),
     text: ability.text,
     form: { id: ability.form, label: abilityFormLabels[ability.form] },
-    ...(ability.cooldown > 0 && { recharge: ability.cooldown }),
+    recharge: ability.cooldown,
   }
 }
 
@@ -303,7 +305,6 @@ export function cardFace(card: Card): CardFaceData {
         subtitle: join([category, ...card.tags], ' · '),
         rarity: card.rarity,
         peak: 0,
-        modifiersLine: `Categoria: ${category}`,
         effectText: lines([
           ...card.effects.map(effectLine),
           card.scavengeTool !== null && `Coletada com: ${card.scavengeTool}`,

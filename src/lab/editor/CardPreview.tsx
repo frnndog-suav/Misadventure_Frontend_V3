@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { cardSchema } from '../../api/catalog'
 import type { CardInput } from '../../api/editor'
+import { CardInfoPopover } from '../../ui/cards/CardInfoPopover'
 import { FramedCard } from '../../ui/cards/FramedCard'
 import { inputToCard } from './cardFormValues'
 import './CardPreview.css'
@@ -19,6 +20,8 @@ export function CardPreview({
   collectionId: string
   imageUrl: string | null
 }) {
+  const infoAnchor = useRef<HTMLButtonElement>(null)
+  const [infoOpen, setInfoOpen] = useState(false)
   const previewRef = useRef<HTMLElement>(null)
 
   useLayoutEffect(() => {
@@ -59,7 +62,21 @@ export function CardPreview({
       aria-label="Prévia da carta"
     >
       {parsed?.success ? (
-        <FramedCard card={parsed.data} />
+        <>
+          <FramedCard card={parsed.data} />
+          <button
+            ref={infoAnchor}
+            type="button"
+            onClick={() => setInfoOpen(true)}
+          >
+            Ver informações da carta
+          </button>
+          <CardInfoPopover
+            card={infoOpen ? parsed.data : null}
+            anchor={infoAnchor}
+            onClose={() => setInfoOpen(false)}
+          />
+        </>
       ) : (
         <p>A prévia aparece quando o formulário estiver completo.</p>
       )}

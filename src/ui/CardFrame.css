@@ -536,7 +536,8 @@
   z-index: 8;
   width: 28px;
   height: 28px;
-  background: var(--title-bg);
+  background: rgba(10, 12, 18, 0.23);
+  backdrop-filter: blur(4px) saturate(115%);
   border: 2px solid var(--frame-outer-dark);
   box-shadow:
     inset 1px 1px 0 var(--frame-bevel-light),
@@ -611,7 +612,7 @@
   display: grid;
   place-items: center;
   flex: none;
-  inline-size: clamp(26px, 9cqi, 60px);
+  inline-size: clamp(26px, 5.2cqi, 44px);
   aspect-ratio: 1;
   padding: clamp(2px, 0.7cqi, 5px);
   background: var(--frame-outer-dark);
@@ -775,9 +776,9 @@
 
 .ma-rpg-window {
   height: 100%;
-  background: rgba(10, 12, 18, 0.28);
-  backdrop-filter: blur(6px) saturate(115%);
-  -webkit-backdrop-filter: blur(6px) saturate(115%);
+  background: rgba(10, 12, 18, 0.23);
+  backdrop-filter: blur(4px) saturate(115%);
+  -webkit-backdrop-filter: blur(4px) saturate(115%);
   border: 2px solid var(--frame-outer-dark);
   box-shadow:
     inset 2px 2px 0 var(--textbox-border-light),
@@ -850,15 +851,15 @@
 
 /* Bloco de habilidade (REQ-220). */
 .ma-ability-block {
-  position: relative;
   flex-shrink: 0;
   background: rgba(8, 10, 14, 0.34);
   border: 1px solid rgba(164, 172, 190, 0.45);
   box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.14);
   padding: 3px 7px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px;
 }
 
 .ma-ability-head {
@@ -866,7 +867,6 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 6px;
-  padding-right: 22%;
   font-size: clamp(10px, 1.52cqi, 16px);
   text-shadow:
     1px 1px 0 #000,
@@ -890,22 +890,7 @@
   white-space: nowrap;
 }
 
-.ma-ability-text {
-  margin: 0;
-  font-size: clamp(10px, 1.45cqi, 15px);
-  line-height: 1.3;
-  font-weight: 600;
-  color: #ffffff;
-  text-shadow:
-    1px 1px 0 #050508,
-    -1px -1px 0 #050508,
-    0 2px 5px rgba(0, 0, 0, 0.98);
-}
-
 .ma-ability-icons {
-  position: absolute;
-  top: 3px;
-  right: 5px;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -1005,4 +990,13 @@
   block-size: 100%;
   object-fit: contain;
   image-rendering: pixelated;
+}
+
+.ma-category-label {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.ma-category-label strong {
+  color: var(--title-color, #fff);
 }

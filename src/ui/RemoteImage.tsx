@@ -21,6 +21,7 @@ export function RemoteImage({
       className={className}
       src={src}
       alt=""
+      draggable={false}
       loading="lazy"
       decoding="async"
       onError={() => setFailed(src)}

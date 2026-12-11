@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.23 · **Data:** 2026-12-10
+> **Versão da spec:** 2.25 · **Data:** 2026-12-11
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1675,6 +1675,15 @@ Altera o REQ-225.
 - **REQ-241 — Origem da arte.** Dado um upload pelo formulário de carta, classe ou coleção com nome ou título e ID preenchidos, quando uma imagem nova for criada, então o backend registra os dois valores como origem. Reutilizar a imagem ou reenviar os mesmos bytes preserva a origem. Os seletores exibem e pesquisam alias de origem, ID de origem e ID da imagem, omitindo segmentos ausentes. Persistência e tratamento de uploads concorrentes dependem de acordo de contrato.
 - **REQ-242 — Fundo e ajuda de item.** Dado um item, quando exibido no frame, então recebe o fundo da sua categoria, com a arte enviada centralizada acima. Uma imagem transparente deixa o fundo aparecer e uma arte opaca no formato da carta o cobre. O editor explica preço de estoque, lote e coleção do booster, com exemplos e o efeito no jogo.
 
+- **REQ-243 — Revisão complementar das cartas e da navegação.** Atualiza os trechos correspondentes de REQ-176, REQ-235, REQ-237 e REQ-238.
+  - **Dada** uma face de carta, **quando** exibida, **então** o tipo usa o tamanho do medalhão de Pico, a categoria recebe destaque com tooltip, o título e a caixa de texto usam vidro translúcido e o item omite a faixa que repetia sua categoria.
+  - **Dada** uma habilidade, **quando** a face é exibida, **então** aparecem título, Vigor e Poder quando definidos, com os ícones de momento de uso restrito, recarga e forma. As descrições ficam no detalhe.
+  - **Dada** uma carta, **quando** o usuário clica no visualizador ou escolhe **Ver informações da carta** no menu, **então** o popover apresenta o detalhe em seções com ajuda nos rótulos. A prévia do formulário e as cartas resumidas do jogo oferecem acesso ao mesmo detalhe.
+  - **Dada** a mesa, **quando** o usuário arrasta pela arte ou usa a roda em qualquer ponto, **então** move a carta ou aplica zoom, respectivamente. A roda sobre o visualizador rola o painel quando há carta fixada.
+  - **Dada** a ampliação, **quando** o usuário alterna para a arte, **então** vê a imagem inteira com a proporção preservada e mantém acesso à lista de coleções.
+  - **Dada** uma habilidade executável que aceita Vigor, **quando** o usuário abre **Números e custo**, **então** pode informar **Vigor a pagar** usando o campo estruturado existente.
+  - **Dada** uma página longa já rolada, **quando** o usuário aciona **Voltar ao topo**, **então** a área principal retorna ao início.
+
 ## Decisões
 
 - **D-83 — Apresentação e origem das cartas de atributo (FEAT-38):** o frontend usa a classificação acordada com a API para distinguir básicas padrão e exclusivas. Para desenvolver o componente visual, a classificação pode vir de fixtures locais com os dois casos. O formulário reutiliza a configuração de atributos e o vínculo de arte existentes. Dados de posse e validações da build seguem as regras do README §4.3 e a proposta do CONTRATO §3.38.
@@ -2252,7 +2261,9 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-234 — Toasts e upload de capa** (REQ-240).
 - [x] **T-235 — Origem da arte nos seletores** (REQ-241, aditivo FEAT-35 / FEAT-37 validado no CONTRATO v1.90; devlog 329).
 - [x] **T-236 — Fundos e ajuda dos itens** (REQ-242, devlog 330).
-- [ ] **T-237 — Revisar os fluxos e arquivar as referências**. Verificar a composição pelos prints e vídeo, arquivar os registros em `docs/visual-references/` e remover `FIXES` após as correções. Conferir os fluxos visuais em 1280×720 e 2560×1440.
+- [x] **T-237 — Revisar os fluxos e arquivar as referências** (devlog 331). Composição verificada pelos prints e vídeo, fluxos visuais conferidos em 1280×720 e 2560×1440, referências arquivadas em `docs/visual-references/` e `FIXES` removida. Roteiro entregue para o teste do autor na pausa do Momento 2.
+
+- [x] **T-238 — Revisão visual complementar do Momento 2** (REQ-243, devlog 332). Verificada em 1280×720 e 2560×1440. Referências arquivadas e FIXES removida.
 
 ## 8. Histórico
 
@@ -2469,6 +2480,8 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.20 | 2026-12-09 | T-228 concluída no frontend: `arrowSides` no schema, nas fixtures, na prévia e no editor (D-124); validação real após `implementado (BE)`. |
 | 2.21 | 2026-12-10 | Revisão do autor aprovada, REQ-235 a REQ-242 e T-229 a T-237. T-229 concluída no frame compartilhado. |
 | 2.22 | 2026-12-10 | T-235 concluída com MSW desligado e API real (health 1.89), incluindo recriação de imagem com origem nula. CONTRATO v1.90 e devlog 329. |
+| 2.24 | 2026-12-10 | T-237 concluída com revisão visual em duas resoluções, arquivo das referências e roteiro da campanha com IA para a pausa do Momento 2 (devlog 331). |
+| 2.25 | 2026-12-11 | Revisão complementar do Momento 2 aprovada: T-238 e REQ-243 para cartas, Editor e retorno ao topo. Contrato sem mudança. |
 | 2.23 | 2026-12-10 | T-236 concluída com fundos por categoria e ajuda dos campos de mercado no Editor (REQ-242, devlog 330). |
 | 2.19 | 2026-12-09 | T-228: lado do contrato feito (CONTRATO v1.83, `ZoneCard.arrowSides`, `proposto (FE)`); tarefa segue aberta até o retorno do backend. |
 | 2.18 | 2026-12-09 | T-227 concluída: id da coleção em `<code>` no seletor, no painel e no cabeçalho, com "Copiar id" (REQ-234). D-123. |

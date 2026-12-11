@@ -614,6 +614,8 @@
 }
 
 .editor-collections .editor-toolbar {
+  position: relative;
+  z-index: 3;
   flex-wrap: nowrap;
   gap: var(--space-2);
   margin-block: var(--space-2);
@@ -876,13 +878,18 @@
 
 .card-table__enlarged-content {
   container-type: size;
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow: hidden;
   display: grid;
   place-items: center;
 }
 
 .card-table__enlarged-content > img {
-  inline-size: 100%;
-  block-size: 100%;
+  max-inline-size: 100cqw;
+  max-block-size: 100cqh;
+  inline-size: auto;
+  block-size: auto;
   object-fit: contain;
   image-rendering: pixelated;
 }
@@ -1073,4 +1080,8 @@
 .editor-id {
   font-family: ui-monospace, 'Courier New', monospace;
   font-size: var(--text-sm);
+}
+
+.card-table__card img {
+  -webkit-user-drag: none;
 }

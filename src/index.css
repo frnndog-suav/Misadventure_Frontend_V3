@@ -1176,3 +1176,11 @@ button.event-card-back:focus-visible {
   background: var(--color-accent);
   box-shadow: 0 0 0.4rem var(--color-accent);
 }
+
+.scroll-to-top {
+  position: fixed;
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  z-index: 12;
+  box-shadow: 0 2px 8px #0006;
+}

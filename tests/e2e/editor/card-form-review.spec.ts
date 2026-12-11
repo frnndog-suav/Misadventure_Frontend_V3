@@ -135,7 +135,10 @@ for (const width of [390, 1280, 2560]) {
       name: 'Prévia da carta',
     })
     await expect(preview).toBeVisible()
-    await expect(preview).toHaveCSS('position', 'sticky')
+    await expect(preview).toHaveCSS(
+      'position',
+      width < 960 ? 'static' : 'sticky',
+    )
     const side = await preview.boundingBox()
     expect(side).not.toBeNull()
     if (width < 960) {

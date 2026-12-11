@@ -72,8 +72,9 @@ test('REQ-134: aceite e recusa têm marcadores distintos', async ({ page }) => {
     ['decline', '✕ '],
   ] as const) {
     await page.goto('/grupo/fixture.trade-' + scenario)
-    await openHere(page)
+    const here = await openHere(page)
     await page.getByRole('button', { name: 'Negociar' }).click()
+    await here.getByRole('button', { name: 'Fechar' }).click()
     await page.getByLabel('Destinatário').selectOption({ index: 1 })
     await page
       .getByRole('group', { name: 'Você oferece' })

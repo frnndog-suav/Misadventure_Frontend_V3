@@ -127,7 +127,7 @@ describe('CardFrame (D-84)', () => {
     expect(screen.queryByRole('img', { name: /Pico mínimo/ })).toBeNull()
   })
 
-  it('REQ-237: mostra Vigor junto ao nome e destaca os termos nos detalhes e efeitos', () => {
+  it('REQ-243: resume a habilidade com Vigor e ícones e mantém o destaque de efeitos', () => {
     render(
       <CardFrame
         {...base}
@@ -139,6 +139,7 @@ describe('CardFrame (D-84)', () => {
             form: { id: 'projectile', label: 'Projétil' },
             recharge: 1,
             timing: 'Em combate',
+            timingIcon: 'combat',
           },
         ]}
         effectText="Recarga reduzida."
@@ -147,13 +148,11 @@ describe('CardFrame (D-84)', () => {
     expect(screen.getByText('Disparo').nextElementSibling).toHaveTextContent(
       '2 Vigor',
     )
-    for (const term of ['Forma', 'Momento de uso', 'Poder']) {
-      expect(screen.getByText(term)).toHaveClass('term')
-    }
-    expect(screen.getAllByText('Recarga')).toHaveLength(2)
-    for (const term of screen.getAllByText('Recarga')) {
-      expect(term).toHaveClass('term')
-    }
+    expect(screen.getByRole('img', { name: 'Em combate' })).toBeVisible()
+    expect(screen.getByRole('img', { name: /^Forma:/ })).toBeVisible()
+    expect(screen.getByRole('img', { name: 'Recarga: 1' })).toBeVisible()
+    expect(screen.queryByText('Soma Poder.')).toBeNull()
+    expect(screen.getByText('Recarga')).toHaveClass('term')
   })
 
   it('REQ-220: o carrossel também vale para a linha de modificadores', () => {
@@ -180,7 +179,7 @@ describe('CardFrame (D-84)', () => {
     expect(css).not.toMatch(/\.is-sliding[^{]*\{[^}]*font-(family|size)/)
   })
 
-  it('REQ-220: cada habilidade é um bloco: nome e poder na primeira linha, texto na seguinte', () => {
+  it('REQ-243: cada habilidade mantém nome e poder sem a descrição na face', () => {
     render(
       <CardFrame
         {...base}
@@ -206,9 +205,7 @@ describe('CardFrame (D-84)', () => {
     expect(first.querySelector('.ma-ability-power')).toHaveTextContent(
       'Poder 5',
     )
-    expect(first.querySelector('.ma-ability-text')).toHaveTextContent(
-      'Causa dano ao alvo.',
-    )
+    expect(first.querySelector('.ma-ability-text')).toBeNull()
     expect(
       within(first).getByRole('img', { name: 'Forma: Direcionada' }),
     ).toBeVisible()

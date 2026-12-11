@@ -77,3 +77,24 @@
   inline-size: min(45%, 5.4rem);
   image-rendering: pixelated;
 }
+
+.card-info .game-card {
+  max-inline-size: none;
+}
+
+.card-info .game-card-name,
+.card-info .game-card-art {
+  display: none;
+}
+
+.card-info dt {
+  font-weight: 700;
+}
+
+.card-info dd {
+  margin: 0 0 0.6rem;
+}
+
+.card-info dd > p {
+  margin: 0;
+}

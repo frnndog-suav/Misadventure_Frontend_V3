@@ -149,6 +149,6 @@ function PopoverContent({
       </div>
       {children}
     </div>,
-    document.body,
+    anchor.current?.closest('.overlay-modal') ?? document.body,
   )
 }

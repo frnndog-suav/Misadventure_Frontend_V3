@@ -103,15 +103,13 @@ describe('CardTable', () => {
   })
 
   it('REQ-176: roda no fundo muda o zoom em 10% mesmo com carta fixada', () => {
-    const onViewerWheel = vi.fn()
-    renderTable({ pinnedId: first, onViewerWheel })
+    renderTable({ pinnedId: first })
     const viewport = screen.getByTestId('card-table-viewport')
     expect(fireEvent.wheel(viewport, { deltaY: -100 })).toBe(false)
     expect(screen.getByRole('button', { name: '110%' })).toBeVisible()
     fireEvent.wheel(viewport, { deltaY: 100 })
     fireEvent.wheel(viewport, { deltaY: 100 })
     expect(screen.getByRole('button', { name: '90%' })).toBeVisible()
-    expect(onViewerWheel).not.toHaveBeenCalled()
   })
 
   it('REQ-166: botões de zoom com limites de 25% e 200%, e "{n}%" volta a 100%', () => {
@@ -283,26 +281,14 @@ describe('CardTable — ações rápidas', () => {
 
 describe('CardTable — roda do mouse', () => {
   it.each([null, first])(
-    'REQ-176: encaminha a carta sob a roda, inclusive com outra fixada (%s)',
+    'REQ-243: aplica zoom sobre cartas mesmo com seleção (%s)',
     (pinnedId) => {
-      const onViewerWheel = vi.fn()
-      renderTable({ pinnedId, onViewerWheel })
+      renderTable({ pinnedId })
       const cards = within(screen.getByRole('list', { name: 'Cartas' }))
       const [one, two] = cards.getAllByRole('button')
-      expect(fireEvent.wheel(one!, { deltaY: 2, deltaMode: 1 })).toBe(false)
-      expect(onViewerWheel).toHaveBeenNthCalledWith(
-        1,
-        one!.dataset.cardId,
-        2,
-        1,
-      )
-      expect(fireEvent.wheel(two!, { ctrlKey: true, deltaY: -20 })).toBe(false)
-      expect(onViewerWheel).toHaveBeenNthCalledWith(
-        2,
-        two!.dataset.cardId,
-        -20,
-        0,
-      )
+      expect(fireEvent.wheel(one!, { deltaY: 2 })).toBe(false)
+      expect(screen.queryByRole('button', { name: '100%' })).toBeNull()
+      expect(fireEvent.wheel(two!, { deltaY: -20 })).toBe(false)
       expect(screen.getByRole('button', { name: '100%' })).toBeInTheDocument()
     },
   )

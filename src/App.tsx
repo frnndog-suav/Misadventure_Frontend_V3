@@ -6,6 +6,7 @@ import { SavedGames } from './features/home/SavedGames'
 import { NewGame } from './features/party/NewGame'
 import { PartySession } from './features/party/PartySession'
 import { RulesPage } from './features/rules/RulesPage'
+import { ScrollToTop } from './ui/ScrollToTop'
 import { Settings } from './features/settings/Settings'
 
 /** Área de status da ponte com o servidor (REQ-01). */
@@ -61,13 +62,16 @@ export default function App({
   devNav?: ReactNode
 }) {
   return (
-    <Routes>
-      <Route index element={<Home devNav={devNav} />} />
-      <Route path="novo" element={<NewGame />} />
-      <Route path="configuracoes" element={<Settings />} />
-      <Route path="regras" element={<RulesPage />} />
-      <Route path="grupo/:partyId" element={<PartySession />} />
-      {devRoutes}
-    </Routes>
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route index element={<Home devNav={devNav} />} />
+        <Route path="novo" element={<NewGame />} />
+        <Route path="configuracoes" element={<Settings />} />
+        <Route path="regras" element={<RulesPage />} />
+        <Route path="grupo/:partyId" element={<PartySession />} />
+        {devRoutes}
+      </Routes>
+    </>
   )
 }

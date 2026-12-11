@@ -132,19 +132,28 @@ for (const viewport of [
       await expect(card).toBeFocused()
     })
 
-    test('REQ-154: sem arte entregue, mão e detalhe mostram a moldura pendente', async ({
+    test('REQ-228: atributo sem arte usa o fundo e o ícone padrão na mão e no detalhe', async ({
       page,
     }) => {
       await page.goto('/grupo/party-os-teimosos')
       const hand = page.getByRole('region', { name: 'Mão (7)' })
-      await expect(
-        hand.locator('.ma-art-image--pending').first(),
-      ).toBeAttached()
-      await hand.getByRole('group').first().click({ button: 'right' })
+      const card = hand
+        .getByRole('group', { name: 'Força', exact: true })
+        .first()
+      await expect(card.locator('.ma-standard-art__background')).toBeAttached()
+      await expect(card.locator('.ma-standard-art__icon')).toHaveAttribute(
+        'src',
+        /\/strength\.webp$/,
+      )
+      await card.click({ button: 'right' })
       const dialog = page.getByRole('dialog', { name: /^Detalhe: / })
       await expect(
-        dialog.getByRole('article').locator('.ma-art-image--pending'),
+        dialog.getByRole('article').locator('.ma-standard-art__background'),
       ).toBeVisible()
+      await expect(dialog.locator('.ma-standard-art__icon')).toHaveAttribute(
+        'src',
+        /\/strength\.webp$/,
+      )
     })
 
     test('REQ-138: o detalhe da carta cobre a tela inteira', async ({

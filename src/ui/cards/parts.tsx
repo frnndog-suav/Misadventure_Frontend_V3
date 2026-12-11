@@ -1,6 +1,6 @@
 import type { Effect, ZoneEffect } from '../../api/effects'
 import { effectMarkLabels, effectPolarityLabels } from '../labels'
-import { useId, type ReactNode } from 'react'
+import { useContext, useId, type ReactNode } from 'react'
 import {
   useCatalogCard,
   useCollections,
@@ -9,7 +9,16 @@ import {
   type Rarity,
   type RuleText,
 } from '../../api/catalog'
-import { rarityLabels } from '../labels'
+import { Tooltip } from '../overlays/Tooltip'
+import { abilityBlock } from './cardFace'
+import {
+  abilityTargetLabels,
+  abilityTimingLabels,
+  elementLabels,
+  playerClassLabels,
+  rarityLabels,
+} from '../labels'
+import { CardInfoContext } from './cardInfoContext'
 import { RemoteImage } from '../RemoteImage'
 import defaultCardArt from './default-card-art.webp'
 import { formatNumber } from './format'
@@ -128,13 +137,140 @@ export function Tags({ tags }: { tags: readonly string[] }) {
   )
 }
 
+function AbilityField({
+  label,
+  help,
+  children,
+}: {
+  label: string
+  help: string
+  children: ReactNode
+}) {
+  return (
+    <div>
+      <dt>
+        <Tooltip text={help}>
+          {(trigger) => (
+            <span tabIndex={0} {...trigger}>
+              {label}
+            </span>
+          )}
+        </Tooltip>
+      </dt>
+      <dd>{children}</dd>
+    </div>
+  )
+}
+
+function AbilityInfo({ ability }: { ability: Ability }) {
+  const summary = abilityBlock(ability)
+  return (
+    <>
+      <h4>{ability.name}</h4>
+      <dl>
+        <AbilityField
+          label="Descrição"
+          help="Explica o efeito da habilidade. Exemplo: recupera Vida do alvo."
+        >
+          <em>{ability.text}</em>
+        </AbilityField>
+        {'id' in ability && (
+          <>
+            <AbilityField
+              label="Vigor"
+              help="Custo para usar a habilidade. Exemplo: 2 Vigor consome dois pontos."
+            >
+              {summary.vigorCost}
+            </AbilityField>
+            {summary.power && (
+              <AbilityField
+                label="Poder"
+                help="Valor somado ao Ataque quando a habilidade causa dano. Exemplo: Poder 4 soma quatro pontos."
+              >
+                {ability.power}
+              </AbilityField>
+            )}
+            <AbilityField
+              label="Forma"
+              help="Como a habilidade é aplicada. Exemplo: uma habilidade em área pode atingir vários alvos."
+            >
+              {summary.form?.label}
+            </AbilityField>
+            <AbilityField
+              label="Momento de uso"
+              help="Indica quando a habilidade está disponível. Exemplo: Em combate exige um combate ativo."
+            >
+              {abilityTimingLabels[ability.timing]}
+            </AbilityField>
+            <AbilityField
+              label="Recarga"
+              help="Turnos próprios de combate de espera. Exemplo: recarga 1 exige esperar um turno."
+            >
+              {ability.cooldown}
+            </AbilityField>
+            <AbilityField
+              label="Usos por turno"
+              help="Limite de usos em um mesmo turno de combate. Exemplo: 1 permite um uso."
+            >
+              {ability.usesPerTurn}
+            </AbilityField>
+            <AbilityField
+              label="Alvo"
+              help="Quem recebe o efeito. Exemplo: Próprio usuário aplica o efeito a quem usou a habilidade."
+            >
+              {abilityTargetLabels[ability.target]}
+            </AbilityField>
+            {ability.element && (
+              <AbilityField
+                label="Elemento"
+                help="Influencia a efetividade conforme o elemento do alvo. Exemplo: Fogo."
+              >
+                {elementLabels[ability.element]}
+              </AbilityField>
+            )}
+            {ability.classRestriction.length > 0 && (
+              <AbilityField
+                label="Classes permitidas"
+                help="Define quem pode usar a habilidade. Exemplo: uma habilidade de Guerreiro só fica disponível para essa classe."
+              >
+                {ability.classRestriction
+                  .map((entry) => playerClassLabels[entry])
+                  .join(', ')}
+              </AbilityField>
+            )}
+            {ability.channel && (
+              <AbilityField
+                label="Cargas necessárias"
+                help="Quantidade de usos para liberar a habilidade canalizada. Exemplo: 2 exige dois usos."
+              >
+                {ability.channel.chargesRequired}
+              </AbilityField>
+            )}
+            {ability.effects.length > 0 && (
+              <AbilityField
+                label="Efeitos"
+                help="Consequências executadas pela habilidade. Exemplo: conceder um bônus de Defesa."
+              >
+                <Effects effects={ability.effects} />
+              </AbilityField>
+            )}
+          </>
+        )}
+      </dl>
+    </>
+  )
+}
+
 export function Abilities({ abilities }: { abilities: readonly Ability[] }) {
+  const showInfo = useContext(CardInfoContext)
   return (
     <LabeledList
       label="Habilidades"
       items={abilities}
       render={(ability) =>
-        'id' in ability ? (
+        showInfo ? (
+          <AbilityInfo ability={ability} />
+        ) : 'id' in ability ? (
           <AbilityDetails ability={ability} />
         ) : (
           <>

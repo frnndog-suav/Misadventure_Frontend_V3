@@ -242,6 +242,7 @@ type EffectControlProps = {
   onChange: (value: unknown) => void
   source?: 'zone' | 'activated' | 'equipment' | 'mount' | 'dimension'
   zoneDuration?: boolean
+  abilityCost?: boolean
   path: string
   errors: Errors
 }
@@ -253,11 +254,20 @@ export function EffectPartControl({
   onChange,
   source,
   zoneDuration,
+  abilityCost,
   path,
   errors,
 }: EffectControlProps) {
   const list = part === 'cost' || part === 'activation'
   const entries: unknown[] = list && Array.isArray(value) ? value : [value]
+  const vigorEntries =
+    abilityCost && Array.isArray(value)
+      ? value.filter((entry) => entry?.kind === 'spendVigor')
+      : []
+  const simpleVigor =
+    abilityCost &&
+    vigorEntries.length <= 1 &&
+    (vigorEntries.length === 0 || typeof vigorEntries[0].amount === 'number')
   const singular = part === 'cost' ? 'custo' : 'ativação'
 
   function allowed(kind: string) {
@@ -297,6 +307,30 @@ export function EffectPartControl({
   return (
     <fieldset>
       <legend>{label}</legend>
+      {simpleVigor && Array.isArray(value) && (
+        <HelpedInput
+          label="Vigor a pagar"
+          help="Quantidade de Vigor exigida para usar a habilidade. Por exemplo, 2 desconta 2 pontos ao usar."
+          type="number"
+          min={0}
+          value={vigorEntries[0]?.amount ?? ''}
+          onChange={(event) => {
+            const amount = event.target.valueAsNumber
+            const index = value.findIndex(
+              (entry) => entry?.kind === 'spendVigor',
+            )
+            const updated = [...value]
+            if (event.target.value === '') {
+              if (index >= 0) updated.splice(index, 1)
+            } else if (Number.isFinite(amount) && amount >= 0) {
+              const cost = { kind: 'spendVigor', amount }
+              if (index < 0) updated.push(cost)
+              else updated[index] = cost
+            }
+            onChange(updated.filter((entry) => entry !== null))
+          }}
+        />
+      )}
       {(entries.length ? entries : [null]).map((entry, index) => {
         const kind = (entry as { kind?: string } | null)?.kind ?? 'none'
         const entryPath = list ? `${path}.${index}` : path
@@ -327,6 +361,22 @@ export function EffectPartControl({
           else updated[index] = next
           onChange(updated)
         }
+        const ruleField =
+          option &&
+          known &&
+          kind !== 'removeBuffs' &&
+          kind !== 'removeDebuffs' ? (
+            <RuleField
+              schema={option}
+              omit={['kind']}
+              fieldLabels={{ amount: label + ' · quantidade' }}
+              value={entry}
+              set={update}
+              label={label}
+              path={entryPath}
+              errors={errors}
+            />
+          ) : null
         return (
           <div key={index}>
             <Choices
@@ -377,22 +427,13 @@ export function EffectPartControl({
                 value={entry as Restriction}
                 onChange={update}
               />
+            ) : simpleVigor && kind === 'spendVigor' && ruleField ? (
+              <details>
+                <summary>Configurar valor fixo ou fórmula</summary>
+                {ruleField}
+              </details>
             ) : (
-              option &&
-              known &&
-              kind !== 'removeBuffs' &&
-              kind !== 'removeDebuffs' && (
-                <RuleField
-                  schema={option}
-                  omit={['kind']}
-                  fieldLabels={{ amount: label + ' · quantidade' }}
-                  value={entry}
-                  set={update}
-                  label={label}
-                  path={entryPath}
-                  errors={errors}
-                />
-              )
+              ruleField
             )}
           </div>
         )
@@ -1900,6 +1941,7 @@ export function AbilityControls({
         />
         <EffectPartControl
           label="Custo da habilidade"
+          abilityCost={value.form !== 'passive'}
           part="cost"
           source="equipment"
           value={value.cost}

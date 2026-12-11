@@ -15,6 +15,13 @@ import type {
   ZoneType,
 } from '../api/catalog'
 
+export const abilityTargetLabels = {
+  self: 'Próprio usuário',
+  opponent: 'Oponente',
+  ally: 'Aliado',
+  allOpponents: 'Todos os oponentes',
+} as const
+
 export const abilityTimingLabels = {
   combat: 'Em combate',
   outsideCombat: 'Fora de combate',

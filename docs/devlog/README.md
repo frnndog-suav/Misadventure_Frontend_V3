@@ -367,3 +367,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 328 | T-235 | [Proposta de origem da arte](328-t-235-proposta-origem-da-arte.md) | proposta v1.87 aceita pelo backend na v1.88 |
 | 329 | T-235 | [Origem da arte com MSW e API real](329-t-235-origem-da-arte-msw.md) | concluída com API real; CONTRATO v1.90 validado |
 | 330 | T-236 | [Fundos e ajuda dos itens](330-t-236-fundos-e-ajuda-dos-itens.md) | REQ-242 concluído com composição verificada no Chromium |
+| 331 | T-237 | [Revisão visual e roteiro da campanha com IA](331-t-237-revisao-visual-e-pausa.md) | teste do autor com API real aprovado; aguardando autorização para o Momento 3 |
+| 332 | T-238 | [Revisão visual das cartas](332-t-238-revisao-visual-das-cartas.md) | REQ-243 concluído com MSW |

@@ -1,6 +1,6 @@
+import { CardInfoPopover } from '../../ui/cards/CardInfoPopover'
 import { HelpIcon } from '../../ui/HelpIcon'
 import { useId, useRef, useState, type ChangeEvent } from 'react'
-import { flushSync } from 'react-dom'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   ContentInvalidError,
@@ -81,12 +81,17 @@ export function CollectionsSection() {
   >(null)
   const organizeButton = useRef<HTMLButtonElement>(null)
   const tableRef = useRef<CardTableHandle>(null)
-  const viewerRef = useRef<HTMLElement>(null)
   const [enlarged, setEnlarged] = useState<{
     card: EditorCard['card']
     from: HTMLElement
     startWithArt?: boolean
   } | null>(null)
+  const infoAnchor = useRef<HTMLElement>(null)
+  const [infoCard, setInfoCard] = useState<EditorCard['card'] | null>(null)
+  function showInfo(card: EditorCard['card'], from: HTMLElement) {
+    infoAnchor.current = from
+    setInfoCard(card)
+  }
   const importButton = useRef<HTMLButtonElement>(null)
   const helpButton = useRef<HTMLButtonElement>(null)
   const replaceDescription = useId()
@@ -99,6 +104,7 @@ export function CollectionsSection() {
     setProblems([])
     setProblemsOpen(false)
     setEnlarged(null)
+    setInfoCard(null)
     setPinned(null)
     setPreview(null)
     if (openPopover === 'organize') setOpenPopover(null)
@@ -325,7 +331,7 @@ export function CollectionsSection() {
       />
       <p role="status">{status}</p>
       <EditorSplit
-        viewerRef={viewerRef}
+        viewerScrollable={pinned !== null}
         table={
           collections.isSuccess && collections.data.length === 0 ? (
             <p>Nenhuma coleção ainda.</p>
@@ -350,15 +356,7 @@ export function CollectionsSection() {
                   setEnlarged({ card, from, startWithArt: true })
                 }
                 onEnlarge={(card, from) => setEnlarged({ card, from })}
-                onViewerWheel={(card, delta, mode) => {
-                  const viewer = viewerRef.current
-                  if (viewer === null) return
-                  // Mede e rola o painel com o conteúdo da carta sob a roda.
-                  if (preview !== card) flushSync(() => setPreview(card))
-                  const unit =
-                    mode === 1 ? 16 : mode === 2 ? viewer.clientHeight : 1
-                  viewer.scrollTop += delta * unit
-                }}
+                onInfo={showInfo}
                 overlay={
                   enlarged !== null && (
                     <CardEnlargement
@@ -383,11 +381,17 @@ export function CollectionsSection() {
               <CardViewer
                 collection={selected.data}
                 onEnlarge={(card, from) => setEnlarged({ card, from })}
+                onInfo={showInfo}
                 card={shown?.card.collectionId === selectedId ? shown : null}
               />
             )
           )
         }
+      />
+      <CardInfoPopover
+        card={infoCard}
+        anchor={infoAnchor}
+        onClose={() => setInfoCard(null)}
       />
     </section>
   )

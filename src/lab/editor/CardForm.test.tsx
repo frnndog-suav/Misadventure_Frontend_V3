@@ -7061,8 +7061,7 @@ describe('REQ-231: modal de habilidade em etapas', () => {
       ),
     ).toHaveValue('none')
     type('Tipo de custo da habilidade', 'spendVigor')
-    type('Custo da habilidade · quantidade', 'number')
-    type('Valor fixo', '4')
+    type('Vigor a pagar', '4')
     goToStep()
     fireEvent.click(dialogButton('Concluir'))
     fireEvent.click(saveButton())
@@ -7545,7 +7544,7 @@ describe('REQ-224: formulário em coluna, com prévia ao vivo', () => {
       /\.lab-card-preview\s*\{[^}]*block-size:\s*var\(--lab-preview-height\)[^}]*place-items:\s*center/,
     )
     expect(previewCss).toMatch(
-      /\.lab-card-preview > \.ma-card-root\s*\{[^}]*inline-size:\s*min\(\s*100%,\s*var\(--lab-preview-height\)\s*\*\s*var\(--ma-base-w\)\s*\/\s*var\(--ma-base-h\)\s*\)/,
+      /\.lab-card-preview > \.ma-card-root\s*\{[^}]*inline-size:\s*min\(\s*100%,\s*max\(0px, var\(--lab-preview-height\) - 3rem\)\s*\*\s*var\(--ma-base-w\)\s*\/\s*var\(--ma-base-h\)\s*\)/,
     )
     expect(previewCss).toContain('100dvh')
   })

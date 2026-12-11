@@ -55,10 +55,10 @@ export function CardTable({
   onOpen,
   onViewArt = () => {},
   onEnlarge = () => {},
+  onInfo,
   pinnedId = null,
   onPin = () => {},
   onPreview = () => {},
-  onViewerWheel,
   overlay,
 }: {
   ref?: Ref<CardTableHandle>
@@ -70,6 +70,7 @@ export function CardTable({
   onOpen: (cardId: string) => void
   /** "Visualizar arte" do menu de ações rápidas (REQ-197). */
   onViewArt?: (card: EditorCard['card'], from: HTMLElement) => void
+  onInfo?: (card: EditorCard['card'], from: HTMLElement) => void
   onEnlarge?: (card: EditorCard['card'], from: HTMLElement) => void
   /** Carta fixada no visualizador (REQ-167). */
   pinnedId?: string | null
@@ -77,7 +78,6 @@ export function CardTable({
   onPin?: (cardId: string | null) => void
   /** Carta sob o ponteiro ou com foco, ou `null` ao sair. */
   onPreview?: (cardId: string | null) => void
-  onViewerWheel?: (cardId: string, delta: number, mode: number) => void
   overlay?: ReactNode
 }) {
   const viewport = useRef<HTMLDivElement>(null)
@@ -124,12 +124,24 @@ export function CardTable({
     const bounds = table.getBoundingClientRect()
     const { x, y } = activeMenu.point
     node.style.left = `${Math.max(0, Math.min(x - bounds.left, bounds.width - node.offsetWidth))}px`
-    node.style.top = `${Math.max(0, Math.min(y - bounds.top, bounds.height - node.offsetHeight))}px`
+    const cursorY = y - bounds.top
+    const below = cursorY + 8
+    const above = cursorY - node.offsetHeight - 8
+    node.style.top = `${Math.max(0, below + node.offsetHeight <= bounds.height ? below : above)}px`
     node.querySelector('button')?.focus({ preventScroll: true })
 
     const dismiss = (event: MouseEvent): void => {
-      if (event.type === 'click' && node.contains(event.target as Node)) return
-      if (event.type === 'contextmenu') {
+      if (
+        event.type === 'click' &&
+        event.target instanceof Node &&
+        (node.contains(event.target) || activeMenu.from.contains(event.target))
+      )
+        return
+      if (
+        event.type === 'contextmenu' &&
+        event.target instanceof Node &&
+        (table.contains(event.target) || node.contains(event.target))
+      ) {
         event.preventDefault()
         event.stopPropagation()
       }
@@ -214,13 +226,6 @@ export function CardTable({
     (event: WheelEvent, node: HTMLDivElement) => {
       event.preventDefault()
       if (event.deltaY === 0) return
-      const cardId = (event.target as Element).closest<HTMLElement>(
-        '[data-card-id]',
-      )?.dataset.cardId
-      if (cardId !== undefined) {
-        onViewerWheel?.(cardId, event.deltaY, event.deltaMode)
-        return
-      }
       const rect = node.getBoundingClientRect()
       const direction = event.deltaY < 0 ? 1 : -1
       setZoom((zoom) => zoomStep(zoom, direction), {
@@ -285,6 +290,16 @@ export function CardTable({
     if (current !== null && !current.moved && event.type === 'pointerup')
       onPin(current.kind === 'card' ? current.id : null)
     const target = event.target as Element
+    if (
+      current?.kind === 'card' &&
+      !current.moved &&
+      event.type === 'pointerup'
+    ) {
+      const from = target.closest<HTMLElement>('[data-card-id]')
+      const entry = cards.find(({ card }) => card.id === current.id)
+      if (from && entry && onInfo)
+        openMenu(entry.card, from, { x: event.clientX, y: event.clientY })
+    }
     if (target.hasPointerCapture(event.pointerId))
       target.releasePointerCapture(event.pointerId)
   }
@@ -398,6 +413,7 @@ export function CardTable({
                     inlineSize: cardSize.width,
                     blockSize: cardSize.height,
                   }}
+                  onDragStart={(event) => event.preventDefault()}
                   onDoubleClick={() => onOpen(card.id)}
                   // Remover a ampliação pode disparar pointerenter sob o cursor.
                   onPointerMove={() => onPreview(card.id)}
@@ -462,6 +478,18 @@ export function CardTable({
           >
             Ampliar visualização
           </button>
+          {onInfo && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setMenu(null)
+                onInfo(activeMenu.card, activeMenu.from)
+              }}
+            >
+              Ver informações da carta
+            </button>
+          )}
         </div>
       )}
       {overlay}

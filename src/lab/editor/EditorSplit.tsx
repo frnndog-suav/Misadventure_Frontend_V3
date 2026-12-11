@@ -5,7 +5,6 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
-  type Ref,
 } from 'react'
 import {
   clampViewerWidth,
@@ -21,11 +20,11 @@ import {
 export function EditorSplit({
   table,
   viewer,
-  viewerRef,
+  viewerScrollable = true,
 }: {
   table: ReactNode
   viewer: ReactNode
-  viewerRef?: Ref<HTMLElement>
+  viewerScrollable?: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const dragging = useRef(false)
@@ -97,7 +96,7 @@ export function EditorSplit({
         onKeyDown={onKeyDown}
       />
       <section
-        ref={viewerRef}
+        style={{ overflowY: viewerScrollable ? undefined : 'hidden' }}
         aria-label="Visualizador"
         className="editor-split__viewer"
       >

@@ -1,5 +1,9 @@
 import { elementSchema } from '../../api/catalog'
-import { abilityTimingLabels, elementLabels } from '../../ui/labels'
+import {
+  abilityTargetLabels,
+  abilityTimingLabels,
+  elementLabels,
+} from '../../ui/labels'
 
 export { abilityTimingLabels }
 
@@ -19,10 +23,10 @@ export const abilityFormChoices = [
 ] as const
 
 export const abilityTargetChoices = [
-  ['self', 'Próprio usuário'],
-  ['opponent', 'Oponente'],
-  ['ally', 'Aliado'],
-  ['allOpponents', 'Todos os oponentes'],
+  ['self', abilityTargetLabels.self],
+  ['opponent', abilityTargetLabels.opponent],
+  ['ally', abilityTargetLabels.ally],
+  ['allOpponents', abilityTargetLabels.allOpponents],
 ] as const
 
 export const abilityTimingChoices = [
@@ -38,7 +42,7 @@ function labelsOf<T extends string>(
 }
 
 export const abilityFormLabels = labelsOf(abilityFormChoices)
-export const abilityTargetLabels = labelsOf(abilityTargetChoices)
+export { abilityTargetLabels }
 
 export const abilityOptionHelp = {
   form: {

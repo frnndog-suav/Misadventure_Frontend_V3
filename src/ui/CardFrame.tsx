@@ -1,3 +1,5 @@
+import combatTimingIcon from '../assets/abilities/in-combat.png'
+import outsideCombatTimingIcon from '../assets/abilities/outside-combat.png'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useReducedMotion } from '@react-spring/web'
 import type { CardType, Rarity } from '../api/catalog'
@@ -117,10 +119,50 @@ function Hint({
   )
 }
 
+const categoryHelp = {
+  attribute:
+    'A categoria distingue atributos básicos, sinérgicos e aprimorados.',
+  equipment:
+    'O tipo de equipamento indica qual espaço ele ocupa ao ser equipado.',
+  item: 'A categoria indica a finalidade do item. Um consumível, por exemplo, pode ser usado e gasto.',
+  randomEvent:
+    'Evento encontrado ao explorar, com condições e desfechos próprios.',
+  combatEvent:
+    'Encontro de combate com inimigos, recompensas e condições próprias.',
+  mount:
+    'Montaria usada para deslocamento, com características e habilidades próprias.',
+  zone: 'O tipo de zona indica sua função no mapa e ajuda a identificar as ações disponíveis.',
+  zoneQuest: 'Missão associada a uma zona, com etapas e recompensas.',
+  dimension:
+    'A dimensão reúne zonas e define as condições para concluir essa parte da campanha.',
+}
+
 function AbilityBlockView({ ability }: { ability: AbilityBlock }) {
   return (
     <div className="ma-ability-block">
+      <div className="ma-ability-head">
+        <span className="ma-ability-name">{ability.name}</span>
+        {ability.vigorCost !== undefined && (
+          <span className="ma-ability-vigor">{ability.vigorCost}</span>
+        )}
+        {ability.power !== undefined && (
+          <span className="ma-ability-power">{ability.power}</span>
+        )}
+      </div>
       <div className="ma-ability-icons">
+        {ability.timingIcon && (
+          <Hint label={ability.timing ?? ''} className="ma-ability-icon">
+            <img
+              src={
+                ability.timingIcon === 'combat'
+                  ? combatTimingIcon
+                  : outsideCombatTimingIcon
+              }
+              alt=""
+              draggable={false}
+            />
+          </Hint>
+        )}
         {ability.recharge !== undefined && (
           <Hint
             label={`Recarga: ${ability.recharge}`}
@@ -139,25 +181,6 @@ function AbilityBlockView({ ability }: { ability: AbilityBlock }) {
           </Hint>
         )}
       </div>
-      <div className="ma-ability-head">
-        <span className="ma-ability-name">{ability.name}</span>
-        {ability.vigorCost !== undefined && (
-          <span className="ma-ability-vigor">{ability.vigorCost}</span>
-        )}
-        {ability.power !== undefined && (
-          <span className="ma-ability-power">{ability.power}</span>
-        )}
-      </div>
-      {ability.form && ability.timing && (
-        <p className="ma-ability-text">
-          <TermText
-            text={`Forma: ${ability.form.label} · Recarga: ${ability.recharge ?? 0} · Momento de uso: ${ability.timing}`}
-          />
-        </p>
-      )}
-      <p className="ma-ability-text">
-        <TermText text={ability.text} />
-      </p>
     </div>
   )
 }
@@ -178,17 +201,28 @@ function Marquee({
   as: Tag,
   viewportClass,
   textClass,
+  highlightCategory = false,
   reduced,
 }: {
   text: string
   as: 'h3' | 'span'
   viewportClass: string
   textClass: string
+  highlightCategory?: boolean
   reduced: boolean
 }) {
   const viewportRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const [sliding, setSliding] = useState(false)
+  const category = text.split(' · ')[0] ?? text
+  const content = highlightCategory ? (
+    <>
+      <strong>{category}</strong>
+      {text.slice(category.length)}
+    </>
+  ) : (
+    text
+  )
 
   return (
     <div
@@ -204,9 +238,9 @@ function Marquee({
     >
       <div ref={trackRef} className="ma-marquee-track">
         <Tag className={`${textClass} ma-marquee-clone`} aria-hidden="true">
-          {text}
+          {content}
         </Tag>
-        <Tag className={textClass}>{text}</Tag>
+        <Tag className={textClass}>{content}</Tag>
       </div>
     </div>
   )
@@ -458,7 +492,11 @@ export function CardFrame({
           <div className="ma-header-box">
             <div className="ma-header-top">
               {cardType !== undefined && (
-                <Hint label={cardTypeLabels[cardType]} className="ma-card-type">
+                <Hint
+                  label={cardTypeLabels[cardType]}
+                  description={categoryHelp[cardType]}
+                  className="ma-card-type"
+                >
                   <img src={cardTypeIcons[cardType]} alt="" draggable={false} />
                 </Hint>
               )}
@@ -472,13 +510,24 @@ export function CardFrame({
             </div>
             <div className="ma-header-sub">
               {subtitle && (
-                <Marquee
-                  as="span"
-                  text={subtitle}
-                  viewportClass="ma-subtitle-viewport"
-                  textClass="ma-subtitle-text"
-                  reduced={reduced}
-                />
+                <Tooltip text={categoryHelp[cardType ?? 'item']}>
+                  {(trigger) => (
+                    <div
+                      className="ma-category-label"
+                      tabIndex={0}
+                      {...trigger}
+                    >
+                      <Marquee
+                        as="span"
+                        text={subtitle}
+                        viewportClass="ma-subtitle-viewport"
+                        textClass="ma-subtitle-text"
+                        highlightCategory
+                        reduced={reduced}
+                      />
+                    </div>
+                  )}
+                </Tooltip>
               )}
               {rarity !== undefined && (
                 <Hint
