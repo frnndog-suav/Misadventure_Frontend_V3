@@ -42,6 +42,9 @@ describe('Term', () => {
       'abilityForm',
       'cooldown',
       'abilityTiming',
+      'priceMultiplier',
+      'stockPrice',
+      'stockQuantity',
     ]
     expect(Object.keys(termCatalog).sort()).toEqual([...ids].sort())
     expect(termCatalog.attack.name).toBe('Ataque')

@@ -10,6 +10,7 @@ import {
   Effects,
   LabeledList,
   Materials,
+  PriceAdjust,
   ScavengeTool,
   Tags,
 } from './parts'
@@ -38,7 +39,7 @@ export function EquipmentCard({ card }: { card: EquipmentCardData }) {
           </>
         )}
       />
-      <p>Preço ×{formatNumber(card.priceMultiplier)}</p>
+      <PriceAdjust multiplier={card.priceMultiplier} />
       {card.peakRequirement !== null && (
         <p>Pico {formatNumber(card.peakRequirement)}</p>
       )}

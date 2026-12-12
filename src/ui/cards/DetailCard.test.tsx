@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import {
+  arrowsFixture,
   shortSwordFixture,
   whisperingGroveFixture,
 } from '../../mocks/catalogFixtures'
@@ -11,6 +12,40 @@ function target() {
 }
 
 describe('DetailCard', () => {
+  it('REQ-03 e REQ-244: explica os valores de mercado no popover da carta', () => {
+    render(<DetailCard framed card={arrowsFixture} />)
+    fireEvent.click(screen.getByRole('group', { name: 'Flechas' }))
+    const dialog = screen.getByRole('dialog', { name: 'Informações: Flechas' })
+    expect(dialog).toHaveTextContent('Preço ×1')
+    expect(dialog).toHaveTextContent('Preço de estoque 3')
+    expect(dialog).toHaveTextContent('Lote de 10')
+
+    const info = within(dialog)
+    const price = info.getByText('Preço')
+    expect(price).toHaveClass('term')
+    fireEvent.mouseEnter(price)
+    expect(screen.getByRole('tooltip')).toHaveTextContent(
+      'preço base da raridade',
+    )
+    fireEvent.mouseLeave(price)
+    expect(screen.queryByRole('tooltip')).toBeNull()
+
+    const stockPrice = info.getByText('Preço de estoque')
+    fireEvent.focus(stockPrice)
+    const tooltip = screen.getByRole('tooltip')
+    expect(tooltip).toHaveTextContent('em ouro por lote')
+    expect(tooltip.parentElement).toBe(document.body)
+    expect(stockPrice).toHaveAttribute('aria-describedby', tooltip.id)
+    fireEvent.keyDown(stockPrice, { key: 'Escape' })
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    expect(dialog).toBeVisible()
+
+    fireEvent.focus(info.getByText('Lote'))
+    expect(screen.getByRole('tooltip')).toHaveTextContent(
+      'Quantidade de cópias',
+    )
+  })
+
   it('REQ-244: agrupa as habilidades e mantém o tooltip de modificador fora do detalhe', () => {
     if (shortSwordFixture.type !== 'equipment')
       throw new Error('Equipamento esperado')

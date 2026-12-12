@@ -19,6 +19,8 @@ import {
   rarityLabels,
 } from '../labels'
 import { CardInfoContext } from './cardInfoContext'
+import { Term } from '../Term'
+import { termCatalog } from '../terms'
 import { RemoteImage } from '../RemoteImage'
 import defaultCardArt from './default-card-art.webp'
 import { formatNumber } from './format'
@@ -109,7 +111,20 @@ export function ScavengeTool({ tool }: { tool: string | null }) {
 
 /** Ajuste de preço (REQ-72, README 24.1): "Preço ×1,2". */
 export function PriceAdjust({ multiplier }: { multiplier: number }) {
-  return <p>Preço ×{formatNumber(multiplier)}</p>
+  return (
+    <p>
+      <MarketFieldLabel id="priceMultiplier" /> ×{formatNumber(multiplier)}
+    </p>
+  )
+}
+
+export function MarketFieldLabel({
+  id,
+}: {
+  id: 'priceMultiplier' | 'stockPrice' | 'stockQuantity'
+}) {
+  const showInfo = useContext(CardInfoContext)
+  return showInfo ? <Term id={id} /> : termCatalog[id].name
 }
 
 /**

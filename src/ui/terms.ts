@@ -6,6 +6,21 @@ import type { Attribute, Modifier } from '../api/catalog'
 export type TermEntry = { name: string; description: string }
 
 export const termCatalog = {
+  priceMultiplier: {
+    name: 'Preço',
+    description:
+      'Multiplicador sobre o preço base da raridade na compra de singles e na revenda baseada em raridade. ×1 mantém esse preço base.',
+  },
+  stockPrice: {
+    name: 'Preço de estoque',
+    description:
+      'Preço base em ouro por lote no estoque. O mercado pode ajustar o valor cobrado na compra.',
+  },
+  stockQuantity: {
+    name: 'Lote',
+    description:
+      'Quantidade de cópias por compra no estoque ou por lote na revenda.',
+  },
   strength: {
     name: 'Força',
     description:
@@ -120,7 +135,10 @@ export const termCatalog = {
   | 'power'
   | 'abilityForm'
   | 'cooldown'
-  | 'abilityTiming',
+  | 'abilityTiming'
+  | 'priceMultiplier'
+  | 'stockPrice'
+  | 'stockQuantity',
   TermEntry
 >
 

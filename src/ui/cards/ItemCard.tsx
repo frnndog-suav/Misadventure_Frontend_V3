@@ -8,6 +8,7 @@ import {
   CardName,
   CollectionName,
   Effects,
+  MarketFieldLabel,
   Materials,
   PriceAdjust,
   ScavengeTool,
@@ -29,10 +30,15 @@ export function ItemCard({ card }: { card: ItemCardData }) {
       <Effects effects={card.effects} />
       <PriceAdjust multiplier={card.priceMultiplier} />
       {card.stockPrice !== null && (
-        <p>Preço de estoque {formatNumber(card.stockPrice)}</p>
+        <p>
+          <MarketFieldLabel id="stockPrice" /> {formatNumber(card.stockPrice)}
+        </p>
       )}
       {card.stockQuantity > 1 && (
-        <p>Lote de {formatNumber(card.stockQuantity)}</p>
+        <p>
+          <MarketFieldLabel id="stockQuantity" /> de{' '}
+          {formatNumber(card.stockQuantity)}
+        </p>
       )}
       {card.itemCategory === 'booster' && card.boosterCollectionId !== null && (
         <CollectionName collectionId={card.boosterCollectionId} />

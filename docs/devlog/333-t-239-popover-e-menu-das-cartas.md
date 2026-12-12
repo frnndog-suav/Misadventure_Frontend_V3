@@ -18,3 +18,14 @@ Os componentes alterados estão em `src/ui/overlays/`, `src/ui/cards/`, `src/ui/
 No Editor, abra as informações de Porto Cinzento pelo menu de contexto e pelo visualizador. A carta recebe foco ao sair do detalhe. Passe o cursor ou foque uma ação de zona. A ajuda mostra o impacto e um exemplo sem aumentar a área de rolagem. Em uma janela estreita, teste com a carta próxima das bordas. O detalhe deve continuar legível e o botão Fechar deve ficar acessível.
 
 A pausa do Momento 2 continua vigente.
+
+## Ajuste dos termos de mercado em 2026-12-11
+
+- Horas da sessão `null`
+- REQ-03, REQ-72 e REQ-244
+
+O catálogo em `src/ui/terms.ts` ganhou as definições de Preço, Preço de estoque e Lote. Os rótulos em `src/ui/cards/parts.tsx`, `ItemCard.tsx` e `EquipmentCard.tsx` usam o componente `Term` no popover de informações.
+
+`DetailCard.test.tsx` cobre mouse, foco, associação acessível e fechamento por Esc. `Term.test.tsx` cobre as entradas do catálogo. Passaram 124 testes de cartas, termos e overlays, além da checagem de tipos e do ESLint dos arquivos alterados. A rodada ampliada encontrou uma falha já reproduzida com o catálogo original em `TermText.test.tsx`, no destaque de Defesa na habilidade.
+
+Para revisão visual no Editor, abra as informações de Fio de Seda e passe o mouse sobre Preço e Preço de estoque. A ajuda deve aparecer acima do popover e explicar o multiplicador e o preço base em ouro. Em uma carta com lote maior que um, como Flechas, foque Lote pelo teclado e pressione Esc. A ajuda deve fechar e o popover deve continuar aberto. A revisão visual deste ajuste está pendente.
