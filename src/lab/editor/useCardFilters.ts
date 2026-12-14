@@ -22,14 +22,29 @@ export function activeFilterCount({ filters }: CardFiltersState): number {
  * Estado dos filtros da coleção (REQ-169): a busca vai ao backend ao parar
  * de digitar ou com Enter (REQ-20, D-42).
  */
-export function useCardFilters(): {
+/**
+ * Filtros guardados fora do componente (REQ-169): sobrevivem a abrir uma
+ * carta e voltar, e somem ao recarregar a página ou trocar de coleção.
+ */
+let kept: { collectionId: string | null; state: CardFiltersState } = {
+  collectionId: null,
+  state: emptyCardFilters,
+}
+
+export function useCardFilters(collectionId: string | null): {
   state: CardFiltersState
   set: (patch: Partial<EditorCardFilters>) => void
   setSearch: (text: string) => void
   submitSearch: () => void
   clear: () => void
 } {
-  const [state, setState] = useState<CardFiltersState>(emptyCardFilters)
+  const [state, setState] = useState<CardFiltersState>(() =>
+    kept.collectionId === collectionId ? kept.state : emptyCardFilters,
+  )
+
+  useEffect(() => {
+    kept = { collectionId, state }
+  }, [collectionId, state])
 
   useEffect(() => {
     const timer = setTimeout(

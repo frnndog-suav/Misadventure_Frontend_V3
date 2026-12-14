@@ -60,7 +60,7 @@ export function CollectionsSection() {
   const selected = useEditorCollection(selectedId)
   const importCollection = useImportCollection()
   const notify = useLabToast()
-  const cardFilters = useCardFilters()
+  const cardFilters = useCardFilters(selectedId)
   const cards = useEditorCards(
     selectedId ?? '',
     cardFilters.state.filters,

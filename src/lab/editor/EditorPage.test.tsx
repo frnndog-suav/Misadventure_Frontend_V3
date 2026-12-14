@@ -1215,6 +1215,22 @@ describe('REQ-169: filtros customizáveis', () => {
     await chooseCollection(/Bosque Sombrio/)
     expect(filtersButton()).toHaveAccessibleName('Filtros')
   })
+
+  it('REQ-169: abrir uma carta e voltar mantém os filtros', async () => {
+    const queries = recordQueries()
+    const router = renderEditor()
+    await chooseFixture()
+    fireEvent.click(filtersButton())
+    fireEvent.click(within(panel()).getByRole('radio', { name: 'Atributo' }))
+    await waitFor(() => expect(queries.at(-1)).toBe('?type=attribute'))
+    const back = router.state.location.pathname + router.state.location.search
+    await act(() => router.navigate('/lab/editor/colecoes/fixture/cartas/x'))
+    await act(() => router.navigate(back))
+    await waitFor(() =>
+      expect(filtersButton()).toHaveAccessibleName('Filtros, 1 ativos'),
+    )
+    expect(queries.at(-1)).toBe('?type=attribute')
+  })
 })
 
 it('REQ-191: avisa uma vez por falha da consulta e recupera a lista', async () => {
