@@ -374,3 +374,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 335 | REQ-169 | [Filtros mantidos ao voltar da carta](335-filtros-ao-voltar-da-carta.md) | aguardando revisão |
 | 336 | T-240 | [Carta de evento aleatório e símbolos quaisquer](336-t-240-carta-de-evento-aleatorio.md) | concluída |
 | 337 | REQ-223, REQ-156 | [Testes desatualizados](337-testes-req-223-e-req-156.md) | aguardando revisão |
+| 338 | T-240, REQ-245 | [Miniaturas, rolagem e fundo dos eventos](338-eventos-miniaturas.md) | aguardando revisão visual |

@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import { setupServer } from 'msw/node'
+import { http, HttpResponse } from 'msw'
+import { EditorRewards } from './EditorRewards'
 import type { ReactElement } from 'react'
 import {
   afterAll,
@@ -14,6 +16,7 @@ import {
 import type { RandomEventCard as RandomEventCardData } from '../../api/catalog'
 import {
   executableEventFixture,
+  plowHorseFixture,
   woundedTravelerFixture,
 } from '../../mocks/catalogFixtures'
 import { handlers } from '../../mocks/handlers'
@@ -100,6 +103,44 @@ describe('RandomEventFace', () => {
     expect(
       within(reqs).getByText('Possuir uma Poção de Cura.'),
     ).toBeInTheDocument()
+  })
+
+  it('REQ-245: editor resolve a arte e o nome do rascunho pelo ID', async () => {
+    server.use(
+      http.get('*/lab/content/cards/fixture.plow-horse', () =>
+        HttpResponse.json({
+          status: 'draft',
+          card: {
+            ...plowHorseFixture,
+            name: 'Cavalo jovem',
+            imageUrl: '/horse.png',
+          },
+        }),
+      ),
+    )
+    const { container } = renderWithClient(
+      <EditorRewards.Provider value={true}>
+        <FramedCard card={executable} />
+      </EditorRewards.Provider>,
+    )
+    expect(await screen.findByText('Cavalo jovem')).toBeInTheDocument()
+    expect(container.querySelector('.event-reward__art')).toHaveAttribute(
+      'src',
+      '/horse.png',
+    )
+  })
+
+  it('REQ-245: fileira de passos acessível pelo teclado nos dois desfechos', () => {
+    renderWithClient(
+      <FramedCard
+        card={{ ...executable, badOutcome: executable.goodOutcome }}
+      />,
+    )
+    for (const title of ['Coisa boa', 'Coisa ruim']) {
+      expect(
+        screen.getByRole('list', { name: 'Recompensas: ' + title }),
+      ).toHaveAttribute('tabindex', '0')
+    }
   })
 
   it('REQ-245: recompensas como ícone com o nome abaixo', async () => {

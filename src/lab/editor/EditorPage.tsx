@@ -1,3 +1,4 @@
+import { EditorRewards } from '../../ui/cards/EditorRewards'
 import { useRef, type KeyboardEvent } from 'react'
 import {
   Link,
@@ -91,15 +92,20 @@ export function EditorPage() {
         aria-labelledby={`editor-tab-${tab}`}
       >
         {tab === 'colecoes' && (
-          <Routes>
-            <Route index element={<CollectionsSection />} />
-            <Route path="colecoes/nova" element={<NewCollectionPage />} />
-            <Route path="colecoes/:collectionId" element={<CollectionPage />} />
-            <Route
-              path="colecoes/:collectionId/cartas/:cardId"
-              element={<CardPage />}
-            />
-          </Routes>
+          <EditorRewards.Provider value={true}>
+            <Routes>
+              <Route index element={<CollectionsSection />} />
+              <Route path="colecoes/nova" element={<NewCollectionPage />} />
+              <Route
+                path="colecoes/:collectionId"
+                element={<CollectionPage />}
+              />
+              <Route
+                path="colecoes/:collectionId/cartas/:cardId"
+                element={<CardPage />}
+              />
+            </Routes>
+          </EditorRewards.Provider>
         )}
         {tab === 'imagens' && <AssetsSection />}
         {tab === 'avatares' && <AvatarsSection />}

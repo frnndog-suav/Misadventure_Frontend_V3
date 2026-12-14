@@ -1698,7 +1698,9 @@ Altera o REQ-225.
   - **Dada** a mesa do Editor, **quando** uma carta recebe clique esquerdo, **então** ela é fixada no visualizador. Clique direito ou o atalho de contexto abre o menu de ações rápidas.
 
 - **REQ-245 — Layout e visões da carta de evento aleatório.** Atualiza o REQ-13 para `randomEvent` (D-125).
-  - **Dada** uma carta `randomEvent`, **então** ela não tem a caixa de texto inferior. A arte fica como fundo esmaecido. Na ordem: ícone da categoria e título, ambientação, requisitos, limiar de fuga ou "Sem fuga", bloco "Coisa boa" e bloco "Coisa ruim". O conteúdo que exceder a carta rola na vertical.
+  - **Dada** uma carta `randomEvent`, **então** ela não tem a caixa de texto inferior. A arte fica evidente sob uma camada escura para leitura em todas as visões. Na ordem: ícone da categoria e título, ambientação, requisitos, limiar de fuga ou "Sem fuga", bloco "Coisa boa" e bloco "Coisa ruim". O conteúdo que exceder a carta rola na vertical.
+  - **Dada** uma referência a carta no Editor, **quando** o desfecho aparece, **então** a miniatura e o nome vêm da carta pelo ID, inclusive em rascunho, com quantidade quando múltipla. Fora do Editor usa-se o catálogo.
+  - **Dado** qualquer desfecho com passos, **então** eles ficam em uma fileira com rolagem horizontal fina e independente apenas quando excederem a largura. Título e descrição ficam fora da rolagem horizontal.
   - **Dado** um requisito `attributes`, **então** cada atributo aparece como ícone com "× {n}" e os símbolos quaisquer como o ícone do REQ-246. Os demais requisitos e os de eventos sem regras executáveis aparecem como texto.
   - **Dado** um desfecho com passos, **então** "receber" e "buscar" carta aparecem como miniatura da arte (ou ícone da categoria) com o nome abaixo, e "comprar recompensas" como o ícone de recompensa com "{n} recompensa(s)". Efeitos ficam em texto.
   - **Dada** a visão de edição (laboratório, Editor, visualizador e prévias), **então** todos os blocos aparecem.

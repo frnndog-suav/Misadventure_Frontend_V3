@@ -1,6 +1,9 @@
 import { animated, useReducedMotion, useTrail } from '@react-spring/web'
-import type { ReactNode } from 'react'
+import { EditorRewards } from './EditorRewards'
+import { useEditorCard } from '../../api/editor'
+import { useContext, type ReactNode } from 'react'
 import {
+  type Card,
   useCatalogCard,
   type RandomEventCard as RandomEventCardData,
 } from '../../api/catalog'
@@ -78,16 +81,38 @@ function RequirementView({ requirement }: { requirement: Requirement }) {
   )
 }
 
-function RewardCard({
-  cardId,
-  copies,
-  search,
-}: {
+type RewardProps = {
   cardId: string
   copies: number
   search: boolean
-}) {
-  const { data, isError } = useCatalogCard(cardId)
+}
+
+function RewardCard(props: RewardProps) {
+  return useContext(EditorRewards) ? (
+    <EditorReward {...props} />
+  ) : (
+    <CatalogReward {...props} />
+  )
+}
+
+function EditorReward(props: RewardProps) {
+  const { data, isError } = useEditorCard(props.cardId)
+  if (isError) return <CatalogReward {...props} />
+  return <RewardThumbnail {...props} data={data?.card} isError={false} />
+}
+
+function CatalogReward(props: RewardProps) {
+  const { data, isError } = useCatalogCard(props.cardId)
+  return <RewardThumbnail {...props} data={data} isError={isError} />
+}
+
+function RewardThumbnail({
+  cardId,
+  copies,
+  search,
+  data,
+  isError,
+}: RewardProps & { data: Card | undefined; isError: boolean }) {
   const name =
     data !== undefined
       ? 'name' in data
@@ -178,7 +203,11 @@ function OutcomeBlock({
         <TermText text={outcome.text} />
       </p>
       {steps.length > 0 && (
-        <ul className="event-rewards" aria-label={`Recompensas: ${title}`}>
+        <ul
+          tabIndex={0}
+          className="event-rewards"
+          aria-label={`Recompensas: ${title}`}
+        >
           {steps.map((step, index) => (
             <StepView key={index} step={step} />
           ))}
