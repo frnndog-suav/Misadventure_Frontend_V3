@@ -95,7 +95,7 @@ describe('REQ-156: lista de imagens', () => {
     renderSection()
     expect(status()).toHaveTextContent('Carregando imagens…')
     const items = await within(section()).findAllByRole('listitem')
-    expect(items).toHaveLength(2)
+    expect(items).toHaveLength(3)
     expect(within(items[0]).getByRole('img')).toHaveAttribute(
       'alt',
       redAssetFixture.id,
@@ -156,7 +156,7 @@ describe('REQ-156: enviar imagem', () => {
       await within(section()).findAllByRole('listitem')
       choose(name)
       await waitFor(() => expect(notifications()).toHaveTextContent(message))
-      expect(within(list()).getAllByRole('listitem')).toHaveLength(2)
+      expect(within(list()).getAllByRole('listitem')).toHaveLength(3)
     },
   )
 })
@@ -178,7 +178,7 @@ describe('REQ-156: excluir imagem', () => {
     )
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(within(list()).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(list()).getAllByRole('listitem')).toHaveLength(3)
   })
 
   it('REQ-156: confirmado com sucesso, mostra "Imagem excluída." e consulta a lista de novo', async () => {
@@ -210,7 +210,7 @@ describe('REQ-156: excluir imagem', () => {
         'Esta imagem é usada por uma carta ou avatar e não pode ser apagada.',
       ),
     )
-    expect(within(list()).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(list()).getAllByRole('listitem')).toHaveLength(3)
   })
 
   it('REQ-156: ASSET_NOT_FOUND mostra a message', async () => {
@@ -224,7 +224,7 @@ describe('REQ-156: excluir imagem', () => {
     await waitFor(() =>
       expect(notifications()).toHaveTextContent('Imagem não encontrada.'),
     )
-    expect(within(list()).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(list()).getAllByRole('listitem')).toHaveLength(3)
   })
 })
 

@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.27 · **Data:** 2026-12-14
+> **Versão da spec:** 2.28 · **Data:** 2026-12-14
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2289,7 +2289,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 
 - [x] **T-238 — Revisão visual complementar do Momento 2** (REQ-243, devlog 332). Verificada em 1280×720 e 2560×1440. Referências arquivadas e FIXES removida.
 - [x] **T-239 — Corrigir o popover e o menu das cartas** (REQ-244, devlog 333). Verificada em Chromium nas duas resoluções da revisão. Seis prints arquivados e FIXES removida.
-- [ ] **T-240 — Carta de evento aleatório e ícone de símbolos quaisquer** (REQ-245, REQ-246; D-125). Referências em `docs/visual-references/correcoes-2026-12-14/`. Como verificar: testes de componente, e2e do evento e roteiro.
+- [x] **T-240 — Carta de evento aleatório e ícone de símbolos quaisquer** (REQ-245, REQ-246; D-125, devlog 336). Aprovada pelo autor em 2026-12-14. Referências arquivadas e FIXES removida.
 
 ## 8. Histórico
 
@@ -2510,6 +2510,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.25 | 2026-12-11 | Revisão complementar do Momento 2 aprovada: T-238 e REQ-243 para cartas, Editor e retorno ao topo. Contrato sem mudança. |
 | 2.26 | 2026-12-11 | T-239 e REQ-244 aprovados pelo autor e concluídos. Popover, tooltips, vidro fosco e menu verificados com MSW. |
 | 2.27 | 2026-12-14 | Planejada T-240: REQ-245 (layout e visões da carta de evento aleatório), REQ-246 (ícone de símbolos quaisquer), D-125. Contrato sem mudança. |
+| 2.28 | 2026-12-14 | T-240 aprovada pelo autor e concluída. Carta do resultado com coluna lateral mais larga. |
 | 2.23 | 2026-12-10 | T-236 concluída com fundos por categoria e ajuda dos campos de mercado no Editor (REQ-242, devlog 330). |
 | 2.19 | 2026-12-09 | T-228: lado do contrato feito (CONTRATO v1.83, `ZoneCard.arrowSides`, `proposto (FE)`); tarefa segue aberta até o retorno do backend. |
 | 2.18 | 2026-12-09 | T-227 concluída: id da coleção em `<code>` no seletor, no painel e no cabeçalho, com "Copiar id" (REQ-234). D-123. |

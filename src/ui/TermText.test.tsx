@@ -56,7 +56,7 @@ describe('TermText (REQ-223)', () => {
 })
 
 describe('CardFrame — termos (REQ-223)', () => {
-  it('REQ-223: termos no efeito e no texto da habilidade ganham destaque', () => {
+  it('REQ-223, REQ-243: termos do efeito ganham destaque; o texto da habilidade fica no detalhe', () => {
     render(
       <CardFrame
         {...base}
@@ -74,6 +74,7 @@ describe('CardFrame — termos (REQ-223)', () => {
     const terms = Array.from(card.querySelectorAll('.term')).map(
       (n) => n.textContent,
     )
-    expect(terms).toEqual(['Defesa', 'Vigor'])
+    expect(terms).toEqual(['Vigor'])
+    expect(card).not.toHaveTextContent('Aumenta a Defesa.')
   })
 })
