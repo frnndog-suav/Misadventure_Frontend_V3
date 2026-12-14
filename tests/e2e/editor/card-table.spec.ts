@@ -1,6 +1,8 @@
 import { expect, test, type Locator } from '@playwright/test'
 
-test('REQ-167: anima somente o item fixado na mesa (MSW)', async ({ page }) => {
+test('REQ-167: anima o item no visualizador e só o fixado na mesa (MSW)', async ({
+  page,
+}) => {
   // A coleção de teste só tem itens sem arte. Dê uma imagem a Flechas neste cenário.
   await page.addInitScript(() => {
     const request = window.fetch.bind(window)
@@ -29,9 +31,26 @@ test('REQ-167: anima somente o item fixado na mesa (MSW)', async ({ page }) => {
   }
   await expect(item).toBeVisible({ timeout: 15000 })
   await expect(art).toBeVisible()
+  const viewer = page.locator('.card-viewer')
+  async function expectViewerMotion() {
+    await expect(viewer.locator('.ma-item-background')).toHaveCSS(
+      'animation-duration',
+      '60s',
+    )
+    await expect(viewer.locator('.ma-item-art')).toHaveCSS(
+      'animation-duration',
+      '12s',
+    )
+  }
+  await item.focus()
+  await expectViewerMotion()
+  await item.blur()
   await item.hover()
+  await expectViewerMotion()
   await expectStill()
   await item.click()
+  await page.mouse.move(0, 0)
+  await expectViewerMotion()
   await expect(background).toHaveCSS('animation-duration', '60s')
   const geometry = await background.evaluate((el) => {
     const viewport = el.parentElement!
@@ -62,6 +81,14 @@ test('REQ-167: anima somente o item fixado na mesa (MSW)', async ({ page }) => {
   await item.click()
   await expect(item).toHaveAttribute('aria-pressed', 'true')
   await expectStill()
+  await expect(viewer.locator('.ma-item-background')).toHaveCSS(
+    'animation-name',
+    'none',
+  )
+  await expect(viewer.locator('.ma-item-art')).toHaveCSS(
+    'animation-name',
+    'none',
+  )
 })
 
 async function box(locator: Locator) {

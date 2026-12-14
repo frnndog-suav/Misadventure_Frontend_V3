@@ -546,6 +546,11 @@ test('REQ-72: item e zona têm os campos do mercado (MSW)', async ({ page }) => 
   await page.goto('/lab/editor')
   await chooseCollection(page, /Coleção de Teste/)
   await openCard(page, 'Flechas · Item · Publicada')
+  const preview = page.getByRole('complementary', { name: 'Prévia da carta' })
+  await expect(preview.locator('.ma-item-background')).toHaveCSS(
+    'animation-duration',
+    '60s',
+  )
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   await expect(form.getByLabel('Preço de estoque')).toHaveValue('3')
   await expect(form.getByLabel('Lote')).toHaveValue('10')
@@ -962,6 +967,10 @@ test('REQ-230: a tela se divide ao meio e a prévia aparece já na carta nova (M
   const form = page.getByRole('region', { name: 'Carta', exact: true })
   const preview = page.getByRole('complementary', { name: 'Prévia da carta' })
   await expect(preview).toContainText('Sem título')
+  await expect(preview.locator('.ma-item-background')).toHaveCSS(
+    'animation-duration',
+    '60s',
+  )
   await form.getByLabel('Nome', { exact: true }).fill('Poção Nova')
   await expect(preview).toContainText('Poção Nova')
   const left = await form.boundingBox()

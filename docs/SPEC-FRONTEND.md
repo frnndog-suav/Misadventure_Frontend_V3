@@ -1243,6 +1243,8 @@ Alinha o REQ-20: a lista em botões dá lugar à mesa; filtros e consultas segue
 
 #### REQ-167 — Visualizador
 
+- **Dada** uma carta de item, **quando** o visualizador a exibe por ponteiro, foco ou seleção, **então** ela mantém a animação descrita abaixo enquanto estiver visível, mesmo sem fixação. Com movimento reduzido, permanece estática.
+
 - **Dada** uma carta de item na mesa do Editor, **quando** ela está fixada, **então** o fundo gira continuamente uma volta a cada 60 s e a ilustração, sem girar, alterna suavemente entre 100% e 108% em ciclos completos de 12 s. A moldura fica imóvel. Ao soltar a carta ou com movimento reduzido, os dois efeitos ficam desativados.
 
 - **Dado** uma coleção escolhida e nenhuma carta sob o ponteiro nem fixada, **então** o visualizador mostra a coleção: `name`, o identificador, a descrição, "{p} publicadas · {r} rascunhos", as contagens por tipo e por raridade (as do painel do REQ-19) e o link "Editar coleção". Sem coleção: "Escolha uma coleção.".
@@ -1636,6 +1638,8 @@ Altera o REQ-219, o REQ-220 e o REQ-222.
 - **Dado** um erro do servidor com `details.fields` (CONTRATO §1.4), **então** o detalhe do toast lista cada campo com o nome em pt-BR e a mensagem (ex.: "Refino › Material 1: Carta inexistente."), e o campo do formulário mostra só a mensagem, sem o caminho técnico (`refinement.materials.0.cardId`). Caminho sem nome conhecido mostra a mensagem com o caminho em forma legível.
 
 #### REQ-230 — Telas de criação divididas, com prévia sempre visível
+
+- **Dado** o formulário de criação ou edição de item, **quando** a prévia é exibida, **então** o fundo e a ilustração disponível seguem a animação do visualizador (REQ-167), inclusive a preferência de movimento reduzido.
 
 Altera o REQ-224.
 

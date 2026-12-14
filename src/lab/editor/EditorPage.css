@@ -828,7 +828,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .card-table__card[aria-pressed='true'] .ma-item-background {
+  :is(.card-table__card[aria-pressed='true'], .card-viewer, .lab-card-preview)
+    .ma-item-background {
     /* Inclui folga para cobrir a diagonal da área interna em qualquer ângulo. */
     position: absolute;
     inset: 50% auto auto 50%;
@@ -839,7 +840,8 @@
     animation: item-background-spin 60s linear infinite;
   }
 
-  .card-table__card[aria-pressed='true'] .ma-item-art {
+  :is(.card-table__card[aria-pressed='true'], .card-viewer, .lab-card-preview)
+    .ma-item-art {
     animation: item-art-zoom 12s ease-in-out infinite;
   }
 }

@@ -1,5 +1,13 @@
 # REQ-167 — Animação do item fixado
 
+## 2026-12-14 — Visualizador e prévias (REQ-167 e REQ-230)
+
+- Horas da sessão `null`
+
+Após a revisão em vídeo, o autor aprovou ampliar a animação em `docs/SPEC-FRONTEND.md`. O `EditorPage.css` compartilha as regras entre a carta fixada na mesa, o item exibido no visualizador e as prévias de criação e edição.
+
+Os testes em `card-table.spec.ts` e `card-form.spec.ts` reproduziram a ausência de animação antes do ajuste. Os três cenários passaram no Chromium com MSW e o ESLint passou. O teste do visualizador cobre foco, ponteiro, seleção e movimento reduzido. Os formulários de teste usam itens sem arte e verificam o giro do fundo.
+
 - Data 2026-12-13
 - Horas da sessão `null`
 
