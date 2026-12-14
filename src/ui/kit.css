@@ -413,3 +413,56 @@ button.help-badge {
 .ability-step textarea {
   min-block-size: 8rem;
 }
+
+/* REQ-246: símbolos quaisquer — esfera cinza com luz no alto e sombra interna. */
+.any-symbol-icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.2em;
+  height: 2.2em;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 28%,
+    #f4f5f8 0 6%,
+    #c3c7cf 18%,
+    #7f848e 48%,
+    #41454c 78%,
+    #24262b 100%
+  );
+  box-shadow:
+    inset -3px -4px 6px rgba(0, 0, 0, 0.55),
+    inset 2px 2px 3px rgba(255, 255, 255, 0.35),
+    0 2px 0 #0b0c10,
+    0 3px 6px rgba(0, 0, 0, 0.5);
+  border: 1px solid #1a1c21;
+  image-rendering: pixelated;
+}
+
+.any-symbol-icon:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.any-symbol-icon__count {
+  font-weight: 900;
+  font-size: 1.05em;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow:
+    1px 1px 0 #000,
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000;
+}
+
+.any-symbol-field {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.any-symbol-field > .any-symbol-icon {
+  margin-bottom: 0.35rem;
+}

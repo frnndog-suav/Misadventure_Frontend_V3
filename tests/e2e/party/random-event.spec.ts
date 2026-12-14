@@ -59,6 +59,11 @@ test('REQ-57 e REQ-58: revela, paga por cópia e encerra o evento', async ({
   await expect(
     event.getByRole('heading', { name: 'Carroça na estrada' }),
   ).toBeVisible()
+  // REQ-245: in-game, requisitos sem desfechos até o backend decidir.
+  const face = event.getByRole('region', { name: 'Texto da carta' })
+  await expect(face.getByRole('list', { name: 'Requisitos' })).toBeVisible()
+  await expect(face.getByRole('group', { name: 'Coisa boa' })).toHaveCount(0)
+  await expect(face.getByRole('group', { name: 'Coisa ruim' })).toHaveCount(0)
   await event.getByRole('checkbox', { name: /\(h2\)/ }).check()
   await event.getByRole('button', { name: 'Pagar requisito' }).click()
   await expect(
@@ -72,6 +77,9 @@ test('REQ-57 e REQ-58: revela, paga por cópia e encerra o evento', async ({
   })
   await expect(result.getByRole('heading', { name: 'Êxito' })).toBeVisible()
   await expect(result.getByText('Reposição: 2 de 2 cartas.')).toBeVisible()
+  // REQ-245: com êxito, só a coisa boa.
+  await expect(result.getByRole('group', { name: 'Coisa boa' })).toBeVisible()
+  await expect(result.getByRole('group', { name: 'Coisa ruim' })).toHaveCount(0)
 })
 
 test('REQ-210: o evento abre em sobreposição e fecha ao terminar', async ({

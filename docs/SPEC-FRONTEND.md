@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.26 · **Data:** 2026-12-11
+> **Versão da spec:** 2.27 · **Data:** 2026-12-14
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1697,6 +1697,16 @@ Altera o REQ-225.
   - **Dada** uma carta de atributo, **então** os acessos às informações são omitidos. A caixa de título, categoria e etiquetas da face usa o mesmo vidro fosco da caixa de texto.
   - **Dada** a mesa do Editor, **quando** uma carta recebe clique esquerdo, **então** ela é fixada no visualizador. Clique direito ou o atalho de contexto abre o menu de ações rápidas.
 
+- **REQ-245 — Layout e visões da carta de evento aleatório.** Atualiza o REQ-13 para `randomEvent` (D-125).
+  - **Dada** uma carta `randomEvent`, **então** ela não tem a caixa de texto inferior. A arte fica como fundo esmaecido. Na ordem: ícone da categoria e título, ambientação, requisitos, limiar de fuga ou "Sem fuga", bloco "Coisa boa" e bloco "Coisa ruim". O conteúdo que exceder a carta rola na vertical.
+  - **Dado** um requisito `attributes`, **então** cada atributo aparece como ícone com "× {n}" e os símbolos quaisquer como o ícone do REQ-246. Os demais requisitos e os de eventos sem regras executáveis aparecem como texto.
+  - **Dado** um desfecho com passos, **então** "receber" e "buscar" carta aparecem como miniatura da arte (ou ícone da categoria) com o nome abaixo, e "comprar recompensas" como o ícone de recompensa com "{n} recompensa(s)". Efeitos ficam em texto.
+  - **Dada** a visão de edição (laboratório, Editor, visualizador e prévias), **então** todos os blocos aparecem.
+  - **Dada** a visão in-game (painel do evento), **então** aparecem ambientação e requisitos. Com resultado `requirementsMet`, aparece só "Coisa boa"; com `gaveUp`, `escapeFailed` ou `timedOut`, só "Coisa ruim"; sem resultado ou com `escapeSucceeded`, nenhum desfecho.
+  - **Dado** o desfecho revelado, **então** ele entra com animação, desligada com movimento reduzido.
+- **REQ-246 — Ícone de símbolos quaisquer.** Complementa REQ-213.
+  - **Dado** um requisito com símbolos quaisquer, **então** aparece um ícone circular cinza com aparência 3D, feito pelo frontend, com a quantidade no centro, nome acessível "{n} símbolos quaisquer" (singular "1 símbolo qualquer") e tooltip. O mesmo ícone acompanha o campo "Símbolos quaisquer" do editor.
+
 ## Decisões
 
 - **D-83 — Apresentação e origem das cartas de atributo (FEAT-38):** o frontend usa a classificação acordada com a API para distinguir básicas padrão e exclusivas. Para desenvolver o componente visual, a classificação pode vir de fixtures locais com os dois casos. O formulário reutiliza a configuração de atributos e o vínculo de arte existentes. Dados de posse e validações da build seguem as regras do README §4.3 e a proposta do CONTRATO §3.38.
@@ -1825,6 +1835,7 @@ Altera o REQ-225.
 
 - **D-116 — Regras do jogo (T-221, REQ-226):** (1) `src/ui/rules/`: `buildRules` (marked) usa só a Parte I do README (de "# Parte I" a "# Parte II"); títulos de nível 2 e 3 ganham o id do GitHub (o mesmo dos links internos do README) e entram no sumário; a citação "24.3" acha o título que começa com esse número. O texto é carregado sob demanda (`RulesBody`, chunk próprio). (2) Âncoras do sumário e das referências cruzadas rolam dentro do texto, sem trocar a rota. (3) `splitRuleCitations`: "README 5.1, 7.3" e "README 24.3 e 24.4" viram um link por seção ("Regras 5.1"); citações do apêndice ("README B.Q2") ficam como texto. (4) Só o `HelpBadge` com texto (string) que cita seção vira popover por clique ("Ajuda: {rótulo}"); sem citação segue tooltip (REQ-199). O link fecha o popover e abre o modal "Regras {seção}"; Esc fecha o modal e o foco volta ao "?". (5) "Regras" fica depois de "Configurações" na tela inicial e no Menu da partida; `/regras` tem "Voltar" para `/`. (6) O `check-release-build` ignora o chunk `RulesBody-*.js`: é o texto do README, que cita "Laboratório" e "Editor de conteúdo" (escolha do autor em 2026-12-09, entre isso e trocar as palavras do texto).
 
+- **D-125 — Carta de evento aleatório em duas visões (T-240, 2026-12-14):** o `RandomEventCard` recebe `view: 'edit' | 'inGame'` e, in-game, o `result` do encontro; o mapeamento resultado → desfecho visível é só de exibição (o backend decide o resultado). O ícone de símbolos quaisquer é CSS próprio (sem arte do autor); os atributos específicos mantêm a arte com "× n".
 - **D-124 — Lados das setas (T-228, 2026-12-09):** `ZoneCard.arrowSides` (obrigatório, CONTRATO v1.84) é a única fonte do desenho: a prévia e o editor usam os lados gravados, sem inferir pela quantidade e forma. O editor guarda os lados no formulário (sai o estado local), grava na ordem fixa e deriva `connectionArrows` e `arrowLayout` deles; Zona Urbana grava os quatro. `directionSchema` passa a ser definido em `catalog.ts` e reexportado por `parties.ts`, para evitar importação circular.
 - **D-117 — Revisão do autor de 2026-12-09 (segunda pasta FIXES):** (1) As setas de conexão passam a gravar os lados escolhidos no contrato (escolha do autor, entre isso, só quantidade e forma, ou prévia igual ao editor sem salvar); o gerador continua girando a carta (README 3.5). Feita pela `/contrato` na T-228, com Aviso de backend. (2) O modal de habilidade ganha quatro etapas (escolha do autor, entre isso e uma etapa com seções). (3) O id da coleção fica ao lado do nome, com "Copiar id" (escolha do autor). (4) Uma tarefa por vez, com parada (escolha do autor). (5) A mesa deixa de mostrar o título (altera a D-108 (2)). (6) As imagens da revisão ficam em `docs/visual-references/correcoes-editor-2026-12-09/`. *(Decisões do autor em 2026-12-09.)*
 - **D-118 — Frame e ícones de ajuda (T-222, REQ-228):** (1) O "?" sumia porque `.lab-editor button` dava padding e borda ao botão de 1,5rem; `.lab-editor button.help-badge` zera os dois. (2) A cópia do letreiro usa a mesma tag do texto (`h3` no título), com `aria-hidden`; antes era `span` e herdava outra fonte da regra `.lab-editor h3`. (3) `cardFace` manda `standardArt` (os atributos da carta) para toda carta de atributo com `imageUrl: null`, de qualquer tipo; o frame mostra o fundo padrão com os ícones no centro. (4) O frame compacto não tem cabeçalho; o nome segue no `aria-label` do `article`. (5) O Vitest passa a ler `EditorPage.css` com `?raw`. *(Decisões de implementação, sem pergunta ao autor.)*
@@ -2278,6 +2289,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 
 - [x] **T-238 — Revisão visual complementar do Momento 2** (REQ-243, devlog 332). Verificada em 1280×720 e 2560×1440. Referências arquivadas e FIXES removida.
 - [x] **T-239 — Corrigir o popover e o menu das cartas** (REQ-244, devlog 333). Verificada em Chromium nas duas resoluções da revisão. Seis prints arquivados e FIXES removida.
+- [ ] **T-240 — Carta de evento aleatório e ícone de símbolos quaisquer** (REQ-245, REQ-246; D-125). Referências em `docs/visual-references/correcoes-2026-12-14/`. Como verificar: testes de componente, e2e do evento e roteiro.
 
 ## 8. Histórico
 
@@ -2497,6 +2509,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.24 | 2026-12-10 | T-237 concluída com revisão visual em duas resoluções, arquivo das referências e roteiro da campanha com IA para a pausa do Momento 2 (devlog 331). |
 | 2.25 | 2026-12-11 | Revisão complementar do Momento 2 aprovada: T-238 e REQ-243 para cartas, Editor e retorno ao topo. Contrato sem mudança. |
 | 2.26 | 2026-12-11 | T-239 e REQ-244 aprovados pelo autor e concluídos. Popover, tooltips, vidro fosco e menu verificados com MSW. |
+| 2.27 | 2026-12-14 | Planejada T-240: REQ-245 (layout e visões da carta de evento aleatório), REQ-246 (ícone de símbolos quaisquer), D-125. Contrato sem mudança. |
 | 2.23 | 2026-12-10 | T-236 concluída com fundos por categoria e ajuda dos campos de mercado no Editor (REQ-242, devlog 330). |
 | 2.19 | 2026-12-09 | T-228: lado do contrato feito (CONTRATO v1.83, `ZoneCard.arrowSides`, `proposto (FE)`); tarefa segue aberta até o retorno do backend. |
 | 2.18 | 2026-12-09 | T-227 concluída: id da coleção em `<code>` no seletor, no painel e no cabeçalho, com "Copiar id" (REQ-234). D-123. |

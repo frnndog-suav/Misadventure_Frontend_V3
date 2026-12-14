@@ -265,20 +265,11 @@ export function cardFace(card: Card): CardFaceData {
         imageUrl: card.imageUrl,
       }
     case 'randomEvent':
+      // O corpo vem do RandomEventFace (REQ-245), no lugar da caixa de texto.
       return {
         title: card.title,
         subtitle: '',
         peak: 0,
-        modifiersLine: `Requisito: ${card.requirements.map((r) => r.text).join('; ')}`,
-        effectText: lines([
-          `Coisa boa: ${card.goodOutcome.text}`,
-          `Coisa ruim: ${card.badOutcome.text}`,
-          card.noEscape && 'Sem fuga',
-          !card.noEscape &&
-            card.escapeThreshold != null &&
-            `Limiar de fuga: ${card.escapeThreshold}`,
-        ]),
-        flavorText: card.flavorText ?? undefined,
         imageUrl: card.imageUrl,
       }
     case 'attribute':

@@ -231,13 +231,13 @@ describe('cardFace', () => {
     expect(face.rarity).toBeUndefined()
   })
 
-  it('REQ-196: evento aleatório — requisito, coisa boa e coisa ruim', () => {
+  it('REQ-245: evento aleatório — só título e arte; sem caixa de texto', () => {
     const face = cardFace(woundedTravelerFixture)
+    expect(face.title).toBe('Viajante Ferido')
     expect(face.subtitle).toBe('')
-    expect(face.modifiersLine).toBe('Requisito: Possuir uma Poção de Cura.')
-    expect(face.effectText).toBe(
-      'Coisa boa: O viajante agradece e revela um atalho.\nCoisa ruim: Era uma emboscada; o grupo perde suprimentos.',
-    )
+    expect(face.modifiersLine).toBeUndefined()
+    expect(face.effectText).toBeUndefined()
+    expect(face.flavorText).toBeUndefined()
   })
 
   it('REQ-221: atributo — sem caixa de texto; os atributos fornecidos viram ícones com nome', () => {

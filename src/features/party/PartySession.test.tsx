@@ -691,9 +691,13 @@ it('REQ-57: inicia em antecipação e revela a carta', async () => {
   await openHere()
   fireEvent.click(await screen.findByRole('button', { name: 'Iniciar evento' }))
   const reveal = await screen.findByRole('button', { name: 'Revelar carta' })
-  expect(screen.queryByText('Carroça na estrada')).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('heading', { name: 'Carroça na estrada' }),
+  ).not.toBeInTheDocument()
   fireEvent.click(reveal)
-  expect(await screen.findByText('Carroça na estrada')).toBeInTheDocument()
+  expect(
+    await screen.findByRole('heading', { name: 'Carroça na estrada' }),
+  ).toBeInTheDocument()
 })
 
 it('REQ-57: ao reabrir usa a escolha carregada pelo GET', async () => {
@@ -711,7 +715,9 @@ it('REQ-57: ao reabrir usa a escolha carregada pelo GET', async () => {
     ),
   )
   renderParty('party-evento-revelado')
-  expect(await screen.findByText('Carroça recuperada')).toBeInTheDocument()
+  expect(
+    await screen.findByRole('heading', { name: 'Carroça recuperada' }),
+  ).toBeInTheDocument()
   expect(
     screen.queryByRole('button', { name: 'Revelar carta' }),
   ).not.toBeInTheDocument()
@@ -6291,7 +6297,7 @@ it('REQ-210: o evento abre em sobreposição no lugar do mapa, com a fase acesa 
   expect(reveal).toHaveClass('event-card-back')
   fireEvent.click(reveal)
   expect(
-    await within(overlay).findByText('Carroça na estrada'),
+    await within(overlay).findByRole('heading', { name: 'Carroça na estrada' }),
   ).toBeInTheDocument()
   expect(timeline.querySelector('[aria-current="step"]')).toHaveTextContent(
     'Encontro',

@@ -1,0 +1,276 @@
+import { animated, useReducedMotion, useTrail } from '@react-spring/web'
+import type { ReactNode } from 'react'
+import {
+  useCatalogCard,
+  type RandomEventCard as RandomEventCardData,
+} from '../../api/catalog'
+import type { Attribute } from '../../api/vocabulary'
+import { AnySymbolIcon } from '../AnySymbolIcon'
+import { attributeIcons } from '../attributeIcons'
+import { cardTypeIcons } from '../cardTypeIcons'
+import { Tooltip } from '../overlays/Tooltip'
+import { RemoteImage } from '../RemoteImage'
+import { termCatalog } from '../terms'
+import { TermText } from '../TermText'
+import './RandomEventFace.css'
+
+/** Desfecho decidido pelo backend (`lastRandomEvent.resolution`). */
+export type EventResolution = 'success' | 'setback' | 'escaped'
+
+type Requirement = RandomEventCardData['requirements'][number]
+type Outcome = RandomEventCardData['goodOutcome']
+type Step = Extract<Outcome, { steps: unknown }>['steps'][number]
+
+function AttributeSymbol({
+  attribute,
+  count,
+}: {
+  attribute: Attribute
+  count: number
+}) {
+  const { name } = termCatalog[attribute]
+  return (
+    <span className="event-symbol">
+      <Tooltip text={<strong>{name}</strong>}>
+        {(trigger) => (
+          <span
+            className="event-symbol__icon"
+            role="img"
+            aria-label={name}
+            tabIndex={0}
+            {...trigger}
+          >
+            <img src={attributeIcons[attribute]} alt="" draggable={false} />
+          </span>
+        )}
+      </Tooltip>
+      <span className="event-symbol__count">× {count}</span>
+    </span>
+  )
+}
+
+function RequirementView({ requirement }: { requirement: Requirement }) {
+  if ('kind' in requirement && requirement.kind === 'attributes') {
+    const specific = Object.entries(requirement.specific) as [
+      Attribute,
+      number | undefined,
+    ][]
+    return (
+      <li className="event-requirement event-requirement--symbols">
+        {specific.map(
+          ([attribute, count]) =>
+            count !== undefined && (
+              <AttributeSymbol
+                key={attribute}
+                attribute={attribute}
+                count={count}
+              />
+            ),
+        )}
+        {requirement.any > 0 && <AnySymbolIcon count={requirement.any} />}
+      </li>
+    )
+  }
+  return (
+    <li className="event-requirement event-requirement--text">
+      <TermText text={requirement.text} />
+    </li>
+  )
+}
+
+function RewardCard({
+  cardId,
+  copies,
+  search,
+}: {
+  cardId: string
+  copies: number
+  search: boolean
+}) {
+  const { data, isError } = useCatalogCard(cardId)
+  const name =
+    data !== undefined
+      ? 'name' in data
+        ? data.name
+        : data.title
+      : isError
+        ? cardId
+        : '…'
+  return (
+    <li className="event-reward">
+      <span className="event-reward__thumb" aria-hidden="true">
+        <RemoteImage
+          src={data?.imageUrl ?? null}
+          className="event-reward__art"
+          fallback={
+            data !== undefined ? (
+              <img
+                className="event-reward__category"
+                src={cardTypeIcons[data.type]}
+                alt=""
+                draggable={false}
+              />
+            ) : null
+          }
+        />
+        {copies > 1 && <span className="event-reward__copies">{copies}</span>}
+      </span>
+      {search && <small className="event-reward__tag">Busca</small>}
+      <span className="event-reward__name">
+        {copies > 1 ? `${copies}× ${name}` : name}
+      </span>
+    </li>
+  )
+}
+
+function StepView({ step }: { step: Step }) {
+  switch (step.type) {
+    case 'grantReward':
+      return (
+        <RewardCard cardId={step.cardId} copies={step.copies} search={false} />
+      )
+    case 'searchReward':
+      return <RewardCard cardId={step.cardId} copies={1} search />
+    case 'drawRewards':
+      return (
+        <li className="event-reward">
+          <span className="event-reward__stack" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+          <span className="event-reward__name">
+            {step.count === 1 ? '1 recompensa' : `${step.count} recompensas`}
+          </span>
+        </li>
+      )
+    case 'effect':
+      return (
+        <li className="event-reward event-reward--effect">
+          <TermText text={step.effect.text} />
+        </li>
+      )
+    default: {
+      const _exhaustive: never = step
+      return _exhaustive
+    }
+  }
+}
+
+function OutcomeBlock({
+  title,
+  tone,
+  outcome,
+}: {
+  title: string
+  tone: 'good' | 'bad'
+  outcome: Outcome
+}) {
+  const steps = 'steps' in outcome ? outcome.steps : []
+  return (
+    <section
+      className={`event-outcome event-outcome--${tone}`}
+      role="group"
+      aria-label={title}
+    >
+      <h4 className="event-outcome__title">{title}</h4>
+      <p className="event-outcome__text">
+        <TermText text={outcome.text} />
+      </p>
+      {steps.length > 0 && (
+        <ul className="event-rewards" aria-label={`Recompensas: ${title}`}>
+          {steps.map((step, index) => (
+            <StepView key={index} step={step} />
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+/**
+ * Corpo da carta de evento aleatório na moldura PSX (REQ-245, D-125).
+ * `edit`: tudo, na ordem do layout. `inGame`: ambientação e requisitos; o
+ * desfecho aparece só depois que o backend decide a `resolution`.
+ */
+export function RandomEventFace({
+  card,
+  view,
+  resolution,
+}: {
+  card: RandomEventCardData
+  view: 'edit' | 'inGame'
+  resolution?: EventResolution
+}) {
+  const reduced = useReducedMotion() ?? false
+  const showGood = view === 'edit' || resolution === 'success'
+  const showBad = view === 'edit' || resolution === 'setback'
+  const escapeLine = card.noEscape
+    ? 'Sem fuga'
+    : card.escapeThreshold != null
+      ? `Limiar de fuga: ${card.escapeThreshold}`
+      : null
+
+  const blocks: { key: string; node: ReactNode }[] = []
+  if (card.flavorText)
+    blocks.push({
+      key: 'flavor',
+      node: <p className="event-flavor">{card.flavorText}</p>,
+    })
+  blocks.push({
+    key: 'requirements',
+    node: (
+      <div className="event-requirements">
+        <h4 className="event-requirements__title">Requisitos</h4>
+        <ul className="event-requirements__list" aria-label="Requisitos">
+          {card.requirements.map((requirement, index) => (
+            <RequirementView key={index} requirement={requirement} />
+          ))}
+        </ul>
+        {escapeLine && <p className="event-escape">{escapeLine}</p>}
+      </div>
+    ),
+  })
+  if (showGood)
+    blocks.push({
+      key: 'good',
+      node: (
+        <OutcomeBlock
+          title="Coisa boa"
+          tone="good"
+          outcome={card.goodOutcome}
+        />
+      ),
+    })
+  if (showBad)
+    blocks.push({
+      key: 'bad',
+      node: (
+        <OutcomeBlock title="Coisa ruim" tone="bad" outcome={card.badOutcome} />
+      ),
+    })
+
+  const trail = useTrail(blocks.length, {
+    from: { opacity: 0, y: 10 },
+    to: { opacity: 1, y: 0 },
+    config: { tension: 260, friction: 24 },
+    immediate: reduced,
+  })
+
+  return (
+    <div className="event-face" data-view={view}>
+      {trail.map((style, index) => (
+        <animated.div
+          key={blocks[index].key}
+          className="event-face__block"
+          style={{
+            opacity: style.opacity,
+            transform: style.y.to((y) => `translateY(${Math.round(y)}px)`),
+          }}
+        >
+          {blocks[index].node}
+        </animated.div>
+      ))}
+    </div>
+  )
+}

@@ -1736,6 +1736,26 @@ describe('REQ-21: evento aleatório', () => {
     )
   })
 
+  it('REQ-246: o campo de símbolos quaisquer mostra o ícone com o valor atual', async () => {
+    renderEditor()
+    await openCard('Carroça na estrada · Evento aleatório · Publicada')
+    const requirements = within(form()).getByRole('group', {
+      name: 'Requisitos executáveis',
+    })
+    expect(
+      within(requirements).getByRole('img', { name: '0 símbolos quaisquer' }),
+    ).toBeInTheDocument()
+    fireEvent.change(
+      within(requirements).getByLabelText('Símbolos quaisquer'),
+      {
+        target: { value: '2' },
+      },
+    )
+    expect(
+      within(requirements).getByRole('img', { name: '2 símbolos quaisquer' }),
+    ).toBeInTheDocument()
+  })
+
   it('REQ-190: todo seletor das regras executáveis explica seu efeito', async () => {
     renderEditor()
     await newCard('Evento aleatório')

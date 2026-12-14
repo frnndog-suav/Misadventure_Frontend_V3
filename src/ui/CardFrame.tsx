@@ -19,6 +19,7 @@ import { Tooltip } from './overlays/Tooltip'
 import { TermText } from './TermText'
 import { RemoteImage } from './RemoteImage'
 import { attributeIcons as attributeIconSrc } from './attributeIcons'
+import { cardTypeIcons } from './cardTypeIcons'
 import areaIcon from '../assets/abilities/area.png'
 import channeledIcon from '../assets/abilities/channeled.png'
 import continuousIcon from '../assets/abilities/continuous.png'
@@ -26,15 +27,6 @@ import passiveIcon from '../assets/abilities/passive.png'
 import projectileIcon from '../assets/abilities/projectile.png'
 import rechargeIcon from '../assets/abilities/recharge.png'
 import targetedIcon from '../assets/abilities/targeted.png'
-import attributeTypeIcon from '../assets/card-types/attribute.webp'
-import combatEventTypeIcon from '../assets/card-types/combat-event.webp'
-import dimensionTypeIcon from '../assets/card-types/dimension.webp'
-import equipmentTypeIcon from '../assets/card-types/equipment.webp'
-import itemTypeIcon from '../assets/card-types/item.webp'
-import mountTypeIcon from '../assets/card-types/mount.webp'
-import randomEventTypeIcon from '../assets/card-types/random-event.webp'
-import zoneQuestTypeIcon from '../assets/card-types/zone-quest.webp'
-import zoneTypeIcon from '../assets/card-types/zone.webp'
 import { cardTypeLabels } from './labels'
 import './CardFrame.css'
 
@@ -49,18 +41,6 @@ const itemBackgrounds = {
   special: specialBackground,
 } satisfies Record<ItemCategory, string>
 
-const cardTypeIcons = {
-  attribute: attributeTypeIcon,
-  combatEvent: combatEventTypeIcon,
-  dimension: dimensionTypeIcon,
-  equipment: equipmentTypeIcon,
-  item: itemTypeIcon,
-  mount: mountTypeIcon,
-  randomEvent: randomEventTypeIcon,
-  zoneQuest: zoneQuestTypeIcon,
-  zone: zoneTypeIcon,
-} satisfies Record<CardType, string>
-
 /**
  * Frame de carta PSX (REQ-196, D-84). Só apresenta os campos que recebe;
  * quem monta os textos é o adaptador `cardFace`.
@@ -71,6 +51,8 @@ export type CardFrameProps = Omit<CardFaceData, 'imageUrl'> & {
   ref?: Ref<HTMLElement>
   /** Frame compacto da mesa (REQ-228): bordas, cantoneiras e arte, sem título. */
   compact?: boolean
+  /** Corpo próprio no lugar da caixa de texto (REQ-245): ocupa a carta e rola. */
+  body?: ReactNode
 }
 
 /** Raridade só em losangos (REQ-220); o nome vai no tooltip e no nome acessível. */
@@ -348,6 +330,7 @@ export function CardFrame({
   itemCategory,
   imageUrl,
   compact = false,
+  body,
   ref,
 }: CardFrameProps) {
   const reducedMotion = useReducedMotion()
@@ -355,6 +338,7 @@ export function CardFrame({
   const hasZoneActions = zoneActions !== undefined && zoneActions.length > 0
   const hasText =
     !compact &&
+    body === undefined &&
     Boolean(
       modifiersLine ||
       hasZoneActions ||
@@ -369,6 +353,7 @@ export function CardFrame({
       className="ma-card-root"
       data-rarity={rarity ?? 'none'}
       data-border="iron"
+      data-layout={body !== undefined ? 'event' : undefined}
       aria-label={`${title}. ${subtitle}`}
     >
       <div className="ma-art-viewport">
@@ -563,6 +548,14 @@ export function CardFrame({
               ))}
             </div>
           )}
+
+        {!compact && body !== undefined && (
+          <section className="ma-event-body" aria-label="Texto da carta">
+            <div className="ma-rpg-window">
+              <div className="ma-scroll-area">{body}</div>
+            </div>
+          </section>
+        )}
 
         {hasText && (
           <section className="ma-lower-third">

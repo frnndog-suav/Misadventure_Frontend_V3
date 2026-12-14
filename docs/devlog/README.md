@@ -372,3 +372,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 333 | T-239 | [Popover e menu das cartas](333-t-239-popover-e-menu-das-cartas.md) | REQ-244 concluído com MSW |
 | 334 | REQ-167 | [Animação do item fixado](334-item-fixado.md) | concluída |
 | 335 | REQ-169 | [Filtros mantidos ao voltar da carta](335-filtros-ao-voltar-da-carta.md) | aguardando revisão |
+| 336 | T-240 | [Carta de evento aleatório e símbolos quaisquer](336-t-240-carta-de-evento-aleatorio.md) | aguardando revisão |

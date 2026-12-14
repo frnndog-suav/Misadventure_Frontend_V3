@@ -1,0 +1,164 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, screen, within } from '@testing-library/react'
+import { setupServer } from 'msw/node'
+import type { ReactElement } from 'react'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
+import type { RandomEventCard as RandomEventCardData } from '../../api/catalog'
+import {
+  executableEventFixture,
+  woundedTravelerFixture,
+} from '../../mocks/catalogFixtures'
+import { handlers } from '../../mocks/handlers'
+import { FramedCard } from './FramedCard'
+import { RandomEventFace } from './RandomEventFace'
+
+if (woundedTravelerFixture.type !== 'randomEvent') throw new Error('fixture')
+const traveler: RandomEventCardData = woundedTravelerFixture
+const executable: RandomEventCardData = {
+  ...executableEventFixture,
+  flavorText: 'Uma carroça tombada bloqueia a estrada.',
+  escapeThreshold: 12,
+  requirements: [
+    {
+      id: 'attrs',
+      text: 'Entregue duas Forças e um símbolo qualquer.',
+      kind: 'attributes',
+      specific: { strength: 2 },
+      any: 1,
+    },
+    { id: 'gold', text: 'Pague 5 de ouro.', kind: 'payGold', amount: 5 },
+  ],
+  goodOutcome: {
+    text: 'A passagem está livre.',
+    steps: [
+      { type: 'grantReward', cardId: 'fixture.plow-horse', copies: 1 },
+      { type: 'drawRewards', count: 2 },
+    ],
+  },
+  badOutcome: { text: 'Você precisa voltar.', steps: [] },
+}
+
+const server = setupServer(...handlers)
+beforeAll(() => {
+  vi.stubEnv('VITE_API_URL', 'http://localhost:3000')
+  server.listen({ onUnhandledFrame: 'error' })
+})
+afterEach(() => server.resetHandlers())
+afterAll(() => {
+  server.close()
+  vi.unstubAllEnvs()
+})
+
+function renderWithClient(ui: ReactElement) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>)
+}
+
+describe('RandomEventFace', () => {
+  it('REQ-245: na moldura, sem caixa de texto inferior e com os blocos na ordem do layout', () => {
+    const { container } = renderWithClient(<FramedCard card={executable} />)
+    expect(container.querySelector('.ma-lower-third')).toBeNull()
+    const body = screen.getByRole('region', { name: 'Texto da carta' })
+    const order = [
+      'Uma carroça tombada bloqueia a estrada.',
+      'Requisitos',
+      'Limiar de fuga: 12',
+      'Coisa boa',
+      'Coisa ruim',
+    ].map((text) => within(body).getByText(text))
+    for (let i = 1; i < order.length; i++)
+      expect(
+        order[i - 1].compareDocumentPosition(order[i]) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+  })
+
+  it('REQ-245/REQ-246: requisito de atributos vira ícones; os demais, texto', () => {
+    renderWithClient(<RandomEventFace card={executable} view="edit" />)
+    const reqs = screen.getByRole('list', { name: 'Requisitos' })
+    expect(within(reqs).getByRole('img', { name: 'Força' })).toBeInTheDocument()
+    expect(within(reqs).getByText('× 2')).toBeInTheDocument()
+    expect(
+      within(reqs).getByRole('img', { name: '1 símbolo qualquer' }),
+    ).toBeInTheDocument()
+    expect(within(reqs).getByText('Pague 5 de ouro.')).toBeInTheDocument()
+  })
+
+  it('REQ-245: evento sem regras executáveis mostra os requisitos em texto', () => {
+    renderWithClient(<RandomEventFace card={traveler} view="edit" />)
+    const reqs = screen.getByRole('list', { name: 'Requisitos' })
+    expect(
+      within(reqs).getByText('Possuir uma Poção de Cura.'),
+    ).toBeInTheDocument()
+  })
+
+  it('REQ-245: recompensas como ícone com o nome abaixo', async () => {
+    renderWithClient(<RandomEventFace card={executable} view="edit" />)
+    const good = screen.getByRole('group', { name: 'Coisa boa' })
+    expect(await within(good).findByText('Cavalo de Arado')).toBeInTheDocument()
+    expect(within(good).getByText('2 recompensas')).toBeInTheDocument()
+  })
+
+  it('REQ-245: "Sem fuga" no lugar do limiar quando noEscape', () => {
+    renderWithClient(
+      <RandomEventFace card={{ ...traveler, noEscape: true }} view="edit" />,
+    )
+    expect(screen.getByText('Sem fuga')).toBeInTheDocument()
+  })
+
+  it('REQ-245: visão de edição mostra os dois desfechos', () => {
+    renderWithClient(<RandomEventFace card={traveler} view="edit" />)
+    expect(screen.getByRole('group', { name: 'Coisa boa' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('group', { name: 'Coisa ruim' }),
+    ).toBeInTheDocument()
+  })
+
+  it('REQ-245: in-game sem resultado mostra ambientação e requisitos, sem desfechos', () => {
+    renderWithClient(<RandomEventFace card={traveler} view="inGame" />)
+    expect(
+      screen.getByText('Um estranho jaz à beira da trilha.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('list', { name: 'Requisitos' })).toBeInTheDocument()
+    expect(screen.queryByText('Coisa boa')).toBeNull()
+    expect(screen.queryByText('Coisa ruim')).toBeNull()
+  })
+
+  it('REQ-245: in-game com êxito mostra só a coisa boa', () => {
+    renderWithClient(
+      <RandomEventFace card={traveler} view="inGame" resolution="success" />,
+    )
+    expect(
+      screen.getByText('O viajante agradece e revela um atalho.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Coisa ruim')).toBeNull()
+  })
+
+  it('REQ-245: in-game com revés mostra só a coisa ruim', () => {
+    renderWithClient(
+      <RandomEventFace card={traveler} view="inGame" resolution="setback" />,
+    )
+    expect(
+      screen.getByText('Era uma emboscada; o grupo perde suprimentos.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Coisa boa')).toBeNull()
+  })
+
+  it('REQ-245: in-game com fuga bem-sucedida não mostra desfecho', () => {
+    renderWithClient(
+      <RandomEventFace card={traveler} view="inGame" resolution="escaped" />,
+    )
+    expect(screen.queryByText('Coisa boa')).toBeNull()
+    expect(screen.queryByText('Coisa ruim')).toBeNull()
+  })
+})

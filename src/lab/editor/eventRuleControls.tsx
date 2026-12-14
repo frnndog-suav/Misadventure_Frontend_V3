@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { activationSchema, durationSchema } from '../../api/effects'
+import { AnySymbolIcon } from '../../ui/AnySymbolIcon'
 import type { Activation } from '../../api/effects'
 import {
   eventOutcomeSchema,
@@ -675,7 +676,7 @@ export function RuleField({
         allowBlank
       />
     )
-  return (
+  const field = (
     <TextField
       label={label}
       path={path}
@@ -702,6 +703,15 @@ export function RuleField({
       }}
     />
   )
+  // REQ-246: o campo de símbolos quaisquer mostra o ícone com o valor atual.
+  if (path.endsWith('.any') && schema instanceof z.ZodNumber)
+    return (
+      <div className="any-symbol-field">
+        <AnySymbolIcon count={typeof value === 'number' ? value : 0} />
+        {field}
+      </div>
+    )
+  return field
 }
 
 /** Resumo de um passo de recompensa da missão, para a tabela (REQ-233). */
