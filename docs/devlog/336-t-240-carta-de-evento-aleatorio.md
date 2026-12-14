@@ -48,7 +48,7 @@ As falhas do REQ-223 e do REQ-156 também aparecem com `git stash` (sem esta mud
 ## Problemas
 
 - `npx vitest run <arquivo>` pelo Git Bash dá "Vitest failed to find the current suite"; `npm test -- <arquivo>` funciona.
-- No resultado do evento, a coluna estreita deixa a carta pequena; o conteúdo rola.
+- No resultado do evento, a coluna lateral estreita deixava a carta com ~190px. Ajuste pedido pelo autor (2026-12-14): com a carta do resultado na tela, `.campaign-map-layout` passa a colunas iguais (`:has`), e a carta fica com ~350px em 1600px de largura (`src/index.css`).
 
 ## Como verificar
 
