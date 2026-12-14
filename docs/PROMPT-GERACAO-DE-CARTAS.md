@@ -2,7 +2,7 @@
 
 > **Para quem:** qualquer IA que gere cartas do Misadventures: ficha, prompt de imagem, imagem e JSON importável no Editor.
 > **Base:** regras do `README.md` e formatos do `CONTRATO.md` v1.86 (2026-12-09). Em conflito, valem esses dois documentos.
-> **Como ler:** §0 sempre; depois §1 a §4; da §5, só a ficha dos tipos pedidos; §7 para o formato da resposta; §8 só se pedirem JSON.
+> **Como ler:** §0 sempre; depois §1 a §4 (com o Dossiê da coleção, §2.1); da §5, só a ficha dos tipos pedidos; §7 para o formato da resposta; §8 só se pedirem JSON.
 
 ---
 
@@ -14,6 +14,7 @@
 4. **Só o que existe.** Use só os termos da §4 e as mecânicas da §5. Não invente atributo, modificador, ação, elemento, tipo de zona nem regra.
 5. **Valor inventado é marcado.** Decisão sua em campo em aberto = valor + `(sugerido)`. Campo opcional sem valor = `—`. Faltou referência indispensável (ID de coleção, carta existente)? Peça.
 6. **Formato fixo de resposta** (§7). Nada além dele.
+7. **Toda carta pertence a um lugar e a uma história.** Antes de qualquer carta existe o **Dossiê da coleção** (§2.1). Cada carta declara sua **âncora de contexto** (§2.2): em que zona aparece, quem a usa ou fabrica, e que fio da história toca. Carta sem âncora não é gerada; arte que contradiz o dossiê é refeita.
 
 ---
 
@@ -24,10 +25,10 @@
 | Uma carta | "Equipamento: espada rúnica de fogo, rara." | 1 ficha (§7) |
 | Lote | "3 eventos Pantanosos e 2 equipamentos." | Resumo + 5 fichas |
 | Zonas de uma dimensão | "Todas as zonas de uma dimensão de velho oeste." | Resumo + 1 ficha por zona + validação do mapa (§6) |
-| Dimensão completa | "Crie uma dimensão submarina jogável." | Ficha de tema + todas as cartas para jogar e concluir + validação (§6) |
+| Dimensão completa | "Crie uma dimensão submarina jogável." | Dossiê da coleção (§2.1) + todas as cartas para jogar e concluir + validação (§6) |
 | JSON | "…e me dê o JSON para importar." | Fichas + JSON (§8); se pedir só JSON, só JSON |
 
-Antes de escrever, extraia do pedido: **quantidade por tipo, tipos, tema, faixa de Pico, raridade, coleção de destino e cartas existentes citadas**. Mantenha a ordem pedida. "Inimigo" sem contexto = **evento de combate** (salvo se o usuário disser inimigo de missão ou chefe final).
+Antes de escrever, extraia do pedido: **quantidade por tipo, tipos, tema, faixa de Pico, raridade, coleção de destino, Dossiê da coleção e cartas existentes citadas**. Sem dossiê para a coleção de destino: peça o dossiê ou, se o autor autorizar, proponha um (§2.1) e espere aprovação antes de gerar as cartas. Mantenha a ordem pedida. "Inimigo" sem contexto = **evento de combate** (salvo se o usuário disser inimigo de missão ou chefe final).
 
 ---
 
@@ -37,7 +38,7 @@ Cartas dependem umas das outras: a Dimensão cita zonas, itens e eventos; zonas 
 
 | Passo | O que criar | Por que nesta ordem |
 |---|---|---|
-| 0 | **Ficha de tema** da dimensão (abaixo) | Fixa paleta, materiais e criaturas para todas as artes. Sem ela, as cartas do lote não parecem do mesmo mundo. |
+| 0 | **Dossiê da coleção** (§2.1) | Fixa ambientação, história, povos, criaturas, zonas planejadas e recursos de cada zona. Sem ele, itens, missões e eventos não parecem do mesmo mundo nem dos mesmos lugares. |
 | 1 | **Itens** (consumíveis, materiais básicos, ferramentas) e **Equipamentos Comuns/Incomuns** | Não citam outras cartas. A arte é um objeto isolado: a mais fácil de acertar no PSX. **Melhor ponto de partida** para calibrar estilo e formato. |
 | 2 | **Eventos aleatórios** | Núcleo do jogo (desafios pagos com cartas da mão) e o maior volume (~30 por tipo de zona). Dependem só das recompensas do passo 1. Comece pelos de zona **Urbana**: é o único tipo garantido em toda dimensão. |
 | 3 | **Eventos de combate** | Usam os mesmos decks e recompensas. Comece por Comuns; Elite e Chefe de evento depois. |
@@ -48,19 +49,69 @@ Cartas dependem umas das outras: a Dimensão cita zonas, itens e eventos; zonas 
 
 Não comece por: Dimensão ou Missão (dependem de tudo), atributo **Básico padrão** (já existe e não leva arte) nem classes (raras e fora do escopo de cartas).
 
-**Ficha de tema** (obrigatória em lote de dimensão; recomendada em qualquer lote com tema):
+### 2.1 Dossiê da coleção (antes de qualquer carta)
 
-| Campo | Exemplo (velho oeste) |
+Um documento curto por coleção, escrito **uma vez** e colado no início de todo pedido de cartas dessa coleção. Ele responde às perguntas que toda arte e todo texto precisam: **onde** isso está, **quem** vive ali, **o que** existe ali e **por que** o jogador está ali. Obrigatório em lote de dimensão; recomendado em qualquer lote com tema. O dossiê não cria regra: só usa os termos da §4 e as mecânicas da §5.
+
+**A. Mundo e história**
+
+| Campo | O que responde | Exemplo (velho oeste) |
+|---|---|---|
+| Tema em uma frase | O mundo em uma linha | Fronteira árida assombrada por um sol que não se põe |
+| Premissa | O que aconteceu e o que está em jogo | O sol parou há sete anos; a terra seca e os mortos não descansam |
+| Objetivo do jogador | Por que os viajantes estão ali; liga à zona e aos itens de conclusão | Levar três Fragmentos de Crepúsculo ao Observatório para fazer o sol se pôr |
+| Antagonista / chefe final | Quem ou o que causa o problema; aparência | O Pregador do Meio-Dia, figura alta com auréola de brasa |
+| Povos e facções (2–4) | Quem vive ali, o que querem, como se vestem | Colonos (ponchos, chapéus largos); Garimpeiros (lampiões, picaretas); Culto do Sol (mantos brancos, máscaras de latão) |
+| Criaturas (bestiário) | Animais e monstros típicos, em que zonas | Coiotes de cinza (Desértica); espíritos de poeira (Campestre); morcegos de mina (Subterrânea) |
+| Tom | Sério, cômico, sombrio, aventureiro | Sombrio com humor seco |
+| Proibido neste mundo | O que quebraria a ambientação | Tecnologia elétrica, neve, armaduras de cavaleiro |
+
+**B. Visual**
+
+| Campo | Exemplo |
 |---|---|
-| Tema em uma frase | Fronteira árida assombrada por um sol que não se põe |
 | Paleta dominante (3–4 cores) | ocre, vermelho-ferrugem, azul-desbotado, preto |
 | Materiais e arquitetura | tábuas secas, adobe, ferro enferrujado, lona |
-| Figurinos e criaturas típicas | chapéus de aba larga, ponchos; coiotes, espíritos de poeira |
+| Tecnologia e objetos típicos | revólveres, lampiões a óleo, carroças, cantis de couro |
 | Luz e clima | sol baixo alaranjado, poeira no ar, névoa de calor |
-| Tipos de zona predominantes | Desértica, Campestre, Habitada, Subterrânea (+ Urbana obrigatória) |
 | Frase de tema para prompts (inglês) | `dusty frontier, adobe and weathered planks, rusty iron, ochre and rust-red palette, low orange sun` |
 
-Repita a **frase de tema** em todo prompt do lote.
+**C. Zonas planejadas** (uma linha por zona, mesmo antes de existir a carta de zona)
+
+| Título | Tipo de zona | Marco visual | Clima / luz local | Quem vive ali | Recursos (o que se acha, compra ou coleta) | Papel na história | Frase de zona (inglês) |
+|---|---|---|---|---|---|---|---|
+| Poço Seco | Urbana (chegada) | torre-d'água vazia no centro da praça | poeira dourada | colonos, comerciantes | cantis, munição, ataduras | ponto de partida; o mentor conta a premissa | `dusty frontier town square, empty wooden water tower` |
+| Mina do Corvo | Subterrânea | carrinhos de mina tombados, vigas tortas | escuro, lampiões | garimpeiros, morcegos de mina | minério, pólvora, picareta | guarda o 1º Fragmento | `collapsed mine tunnel, overturned ore carts, oil lamps` |
+
+Os tipos de zona da tabela C decidem quais decks de eventos e recompensas a dimensão terá (§6.9).
+
+**D. Fios da história** (2–5 ganchos que missões e eventos retomam)
+
+Ex.: "o sumiço da água do Poço Seco", "o Culto do Sol recruta nas minas", "os Fragmentos de Crepúsculo".
+
+Repita a **frase de tema** em todo prompt do lote, mais a **frase de zona** da zona onde a carta aparece (§3.3).
+
+### 2.2 Âncora de contexto (por carta)
+
+Antes de cada ficha, defina a âncora, com valores do dossiê:
+
+| Campo | Pergunta | Exemplo (item "Lampião de Garimpeiro") |
+|---|---|---|
+| Zona(s) | Onde aparece, é vendida, coletada ou enfrentada? | Mina do Corvo (coleta); mercado de Poço Seco |
+| Povo / criatura | Quem fabrica, usa, pede ou ataca? | Garimpeiros |
+| Fio da história | Que gancho toca? `—` se nenhum | Fragmentos de Crepúsculo (luz para achar o 1º) |
+| Por que existe aqui | Uma frase ligando a carta ao lugar | Sem lampião não se enxerga dentro da mina |
+
+Coerência por tipo:
+
+- **Item / Equipamento:** feito com os materiais e a tecnologia do dossiê; vendido no mercado ou dado como recompensa numa zona onde faz sentido.
+- **Evento aleatório / de combate:** acontece num tipo de zona da tabela C; inimigos vêm do bestiário ou das facções; o cenário da arte é o daquela zona.
+- **Missão:** quem pede é de um povo do dossiê; o que se busca existe numa zona planejada; avança um fio da história.
+- **Zona:** usa o marco, o clima e a frase de zona da tabela C.
+- **Montaria:** animal ou veículo coerente com a tecnologia e o terreno.
+- **Dimensão:** mostra a premissa e o antagonista.
+
+Carta que não cabe em nenhuma zona, povo ou fio do dossiê: proponha uma linha nova para o dossiê e peça aprovação, em vez de gerar a carta solta.
 
 ---
 
@@ -99,9 +150,11 @@ STYLE (mandatory, overrides any theme or reference): a real screenshot from an o
 Em inglês, frases curtas, nesta ordem:
 
 ```
-[PLANO DO TIPO] of [ASSUNTO concreto, com tema], [AÇÃO/POSE], [CENÁRIO], [luz e cores locais], [frase de tema]. Centered subject, simple lower third, 2:3 portrait.
+[PLANO DO TIPO] of [ASSUNTO concreto, com tema], [AÇÃO/POSE], [CENÁRIO], [luz e cores locais], [frase de zona], [frase de tema]. Centered subject, simple lower third, 2:3 portrait.
 <bloco de estilo da §3.2, inteiro>
 ```
+
+O **assunto** e o **cenário** saem da âncora de contexto (§2.2): materiais, povo e criaturas do dossiê; cenário da zona onde a carta aparece. Item ou equipamento com fundo contextual usa um pedaço da zona (ex.: a parede de rocha da mina). Carta sem zona única (vale em várias): omita a frase de zona e use só a de tema.
 
 | Tipo de carta | Plano (início do prompt) | Assunto |
 |---|---|---|
@@ -124,7 +177,8 @@ Refaça a imagem se qualquer item falhar:
 - [ ] Nenhuma letra, número, símbolo legível, moldura ou interface.
 - [ ] 2:3 retrato; assunto central reconhecível em miniatura; terço inferior simples.
 - [ ] Assunto certo para o tipo (zona sem personagens; objeto isolado em item/equipamento).
-- [ ] Paleta e materiais da ficha de tema.
+- [ ] Paleta e materiais do dossiê (§2.1).
+- [ ] Coerente com a âncora (§2.2): cenário da zona certa, povo ou criatura do dossiê, nada da lista "Proibido neste mundo".
 
 ---
 
@@ -252,7 +306,7 @@ Cada ficha diz o que **ilustrar**, os **campos** (na ordem da tabela da §7) e a
   - **marco memorável** e único (árvore gigante torta, farol solitário, ponte de pedra arqueada);
   - **luz e hora** escolhidas (pôr do sol, aurora fria, lua cheia, tempestade, brilho de lava) e **céu expressivo**;
   - **clima** (neblina, chuva, neve, vaga-lumes, cinzas) quando combinar;
-  - paleta de 3–4 cores da ficha de tema; caminho ou rio levando o olhar ao fundo.
+  - paleta de 3–4 cores do dossiê (§2.1); caminho ou rio levando o olhar ao fundo.
 - **Campos:** Título (nome próprio, **único na dimensão**) · Tipo de zona · Local · Setas de conexão (1 a 4) · Lados das setas (Norte, Leste, Sul, Oeste; um por seta; com 2, **opostos** ou **vizinhos**) · Ações locais · Efeitos (positivo/negativo) · Mercado (estoque, vitrine de singles sim/não, montarias do Estábulo) · Ferreiro (encantamentos: nome, tipo, custo em materiais/relíquias) · Missões (títulos, em ordem)
 - **Regras:**
   - Toda zona tem **Iniciar evento**. Ações locais só as da §4.
@@ -320,10 +374,10 @@ Cada ficha diz o que **ilustrar**, os **campos** (na ordem da tabela da §7) e a
 Para **cada carta**, este bloco, nesta ordem:
 
 1. **Imagem** (§3). Sem imagem nesta resposta: escreva `Imagem pendente` no mesmo lugar.
-2. **Tabela Markdown** `Campo | Valor`, em pt-BR. Primeira linha: `Tipo de carta`. Depois os campos da ficha (§6) na ordem listada. Vazio = `—`. Valor seu = valor + `(sugerido)`. Inimigos: uma tabela por inimigo logo abaixo, com a quantidade.
+2. **Tabela Markdown** `Campo | Valor`, em pt-BR. Primeira linha: `Tipo de carta`. Segunda linha: `Âncora` = zona(s) · povo/criatura · fio da história (§2.2); é só para revisão, não vai para o JSON. Depois os campos da ficha (§6) na ordem listada. Vazio = `—`. Valor seu = valor + `(sugerido)`. Inimigos: uma tabela por inimigo logo abaixo, com a quantidade.
 3. `Prompt usado:` + o prompt de imagem num bloco de código `text`, em inglês, terminando com o **bloco de estilo integral** (§3.2), repetido em cada carta.
 
-**Lotes:** abra com um resumo (quantidade por tipo, tema e, se houver, a ficha de tema). Separe fichas com linha horizontal. Conte só cartas principais. Limite de resposta: divida entre fichas e diga no resumo a faixa entregue e quantas faltam. Limite de imagens: entregue todas as fichas e prompts, na ordem.
+**Lotes:** abra com um resumo (quantidade por tipo, tema e o dossiê usado, ou as linhas novas propostas para ele). Separe fichas com linha horizontal. Conte só cartas principais. Limite de resposta: divida entre fichas e diga no resumo a faixa entregue e quantas faltam. Limite de imagens: entregue todas as fichas e prompts, na ordem.
 
 **Mapa ou dimensão:** inclua esta validação, com o valor encontrado (ex.: `38 ≥ 30`):
 
