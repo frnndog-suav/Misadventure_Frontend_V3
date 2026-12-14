@@ -150,22 +150,33 @@ STYLE (mandatory, overrides any theme or reference): a real screenshot from an o
 Em inglês, frases curtas, nesta ordem:
 
 ```
-[PLANO DO TIPO] of [ASSUNTO concreto, com tema], [AÇÃO/POSE], [CENÁRIO], [luz e cores locais], [frase de zona], [frase de tema]. Centered subject, simple lower third, 2:3 portrait.
+[ENQUADRAMENTO] of [ASSUNTO concreto, com tema], [AÇÃO/POSE], [CENÁRIO], [luz e cores locais], [frase de zona], [frase de tema]. Centered subject, simple lower third, 2:3 portrait.
 <bloco de estilo da §3.2, inteiro>
 ```
 
 O **assunto** e o **cenário** saem da âncora de contexto (§2.2): materiais, povo e criaturas do dossiê; cenário da zona onde a carta aparece. Item ou equipamento com fundo contextual usa um pedaço da zona (ex.: a parede de rocha da mina). Carta sem zona única (vale em várias): omita a frase de zona e use só a de tema.
 
-| Tipo de carta | Plano (início do prompt) | Assunto |
+**Enquadramento: explore, não repita.** Cada arte escolhe o ângulo, a distância e o cenário que melhor contam **aquela** carta, no contexto da zona e da cena. Num lote, varie: duas cartas seguidas não usam o mesmo enquadramento sem motivo. Repertório (use o que servir):
+
+- **Distância:** `extreme close-up`, `close-up`, `mid shot`, `full shot`, `wide shot`, `extreme wide shot`.
+- **Ângulo:** `eye-level`, `low-angle` (grandeza, ameaça), `high-angle` (fragilidade, armadilha vista de cima), `bird's-eye view`, `worm's-eye view`, `dutch angle` (perigo, confusão), `over-the-shoulder`.
+- **Ponto de vista:** de dentro da cena (`seen from inside the cave mouth`), através de algo (`framed by broken planks`), de trás do assunto (`from behind, looking toward...`), de perfil.
+- **Cenário:** o lugar exato da zona onde aquilo acontece (beira do poço, fundo da mina, telhado da taverna), não um fundo genérico.
+
+A tabela diz o **assunto** de cada tipo e um enquadramento **de partida**, não obrigatório:
+
+| Tipo de carta | Assunto | Enquadramento de partida (troque se outro contar melhor) |
 |---|---|---|
-| Zona | `Breathtaking wide establishing shot of an empty landscape, no people, no characters` | Só a paisagem (§5.1) |
-| Evento aleatório | `Mid shot of a scene` | A situação em andamento: armadilha, viajante, fenômeno, dilema |
-| Evento de combate | `Low-angle shot of enemies` | Os inimigos em pose ameaçadora no ambiente |
-| Equipamento / Item | `Close-up of a single object` | O objeto isolado, fundo simples ou contextual |
-| Montaria | `Full-body side view` | O animal ou veículo inteiro, de lado |
-| Missão | `Mid shot` | Quem pede e o que buscar |
-| Dimensão | `Epic wide vista` | O mundo inteiro e o tema; chefe final ao fundo, se houver |
-| Atributo | `Symbolic close-up` | Cena simbólica do atributo |
+| Zona | Só a paisagem, **sem personagens** (§6.1) | `wide establishing shot of an empty landscape, no people, no characters`; vale também vista de cima, de dentro de uma caverna olhando para fora, rente ao chão |
+| Evento aleatório | A situação em andamento: armadilha, viajante, fenômeno, dilema. Pode ter personagens do elenco e figurantes (§3.5) | `mid shot of a scene`; vale de cima (armadilha), por cima do ombro (encontro), plano aberto (fenômeno) |
+| Evento de combate | Os inimigos em pose ameaçadora no ambiente | `low-angle shot of enemies`; vale de cima (enxame cercando), close no inimigo líder, inimigos saindo do escuro |
+| Equipamento / Item | O objeto | `close-up of a single object`; vale o objeto no lugar (pendurado, caído, sobre a bancada), três quartos, de cima |
+| Montaria | O animal ou veículo inteiro | `full-body side view`; vale três quartos, em movimento, de baixo |
+| Missão | O que buscar e onde; pode ter figurante pedindo (§3.5) | `mid shot`; vale o objetivo ao longe, o local do pedido |
+| Dimensão | O mundo e o tema; chefe final ao fundo, se houver | `epic wide vista`; vale vista aérea, do alto de uma montanha |
+| Atributo | Cena simbólica do atributo | `symbolic close-up`; vale cena aberta simbólica |
+
+Escreva o enquadramento escolhido no início do prompt, no lugar de `[ENQUADRAMENTO]`. `Centered subject, simple lower third` continua valendo em qualquer ângulo: o assunto fica legível em miniatura e o terço inferior, simples.
 
 **Nunca escreva** palavras que puxem outro estilo, mesmo que o tema sugira: `realistic`, `cinematic`, `Pixar`, `anime`, `oil painting`, `8K`, `4K`, `HD`, `ultra detailed`, `Unreal`, `octane`, `trending on artstation`. Pedido de outro estilo: mantenha o PSX e siga o resto. Objeto que normalmente teria escrita (placa, livro, rótulo, mapa): descreva-o com `blank`, `unreadable symbols` ou `abstract marks`.
 
@@ -176,9 +187,47 @@ Refaça a imagem se qualquer item falhar:
 - [ ] Parece captura de jogo de PS1: polígonos visíveis, textura borrada, serrilhado, sem brilho moderno.
 - [ ] Nenhuma letra, número, símbolo legível, moldura ou interface.
 - [ ] 2:3 retrato; assunto central reconhecível em miniatura; terço inferior simples.
-- [ ] Assunto certo para o tipo (zona sem personagens; objeto isolado em item/equipamento).
+- [ ] Assunto certo para o tipo (zona sem personagens; objeto isolado em item/equipamento; personagem do elenco só em evento aleatório).
 - [ ] Paleta e materiais do dossiê (§2.1).
 - [ ] Coerente com a âncora (§2.2): cenário da zona certa, povo ou criatura do dossiê, nada da lista "Proibido neste mundo".
+- [ ] Personagem (se houver): só do elenco da §3.5, só em evento aleatório, reconhecível pelo traje e objetos fixos, em pose e ângulo da cena (não copiados do retrato). Quantidade de personagens e figurantes coerente com a cena.
+- [ ] Enquadramento escolhido para esta carta (§3.3), não repetido da anterior do lote sem motivo.
+
+### 3.5 Personagens do elenco e figurantes
+
+O jogo tem um **elenco fixo de 12 personagens**, os retratos da pasta `assets-src/avatars/` do repositório. **Nenhum outro personagem nomeado existe.** Não invente heróis nem misture os traços de dois personagens. Cada um existe em **versão masculina e feminina**: escolha a que combina com a cena e troque `[man/woman]` por `man` ou `woman`. Barba e cabelo podem acompanhar a versão; traje, cores e objetos, não.
+
+**Quando usar**
+
+- **Personagens do elenco: só em arte de Evento aleatório.** Nunca em zona, combate (os inimigos são o assunto), item, equipamento, montaria, missão, atributo ou dimensão.
+- **Só quando faz sentido:** a situação pede alguém agindo (ex.: o Bardo distraindo guardas, o Alquimista com uma poção que deu errado). Se a cena funciona sem personagem (fenômeno, armadilha, objeto, lugar), não ponha. Não há cota nem limite por arte: a **quantidade** é a que a cena pede (um viajante sozinho, dois discutindo, um grupo acampado).
+- A classe explica por que o personagem está ali (ex.: Clérigo num santuário, Patrulheiro numa trilha da floresta).
+- **Figurantes:** gente comum dos povos e facções do dossiê (§2.1), na quantidade que a cena pede (um mercador, uma fila de peregrinos, uma multidão na praça). Valem no evento aleatório e como quem pede na missão. Não têm descrição fixa: vestem as roupas do dossiê e **não podem parecer** um personagem do elenco nem um herói novo (sem os trajes e objetos da tabela, sem destaque de protagonista).
+
+**Como desenhar**
+
+- Copie a **descrição fixa** (inglês) da tabela, inteira, só trocando `[man/woman]`. Trajes, cores e objetos são a identidade do personagem: não acrescente nem tire nenhum.
+- **Pose, ângulo e enquadramento são livres** (§3.3): de costas, de cima, de perfil, de longe, em close, agachado, correndo, caindo. **Não copie a pose, o ângulo nem a composição dos retratos**: eles servem só para reconhecer o personagem. A cena decide como ele aparece.
+- O personagem está **na cena**, reagindo a ela: surpreso, em perigo, fazendo algo. Não posa para a câmera.
+- Os retratos têm fundo branco e brilhos em volta: **não copie** o fundo nem os brilhos; o personagem entra no cenário PSX da zona.
+- Se a ferramenta de imagem aceitar imagem de referência, anexe o retrato e avise que ele vale **só para o traje** (`use the reference only for outfit and props, not for pose or camera angle`). A descrição em texto vale sempre, com ou sem anexo.
+
+| Personagem | Retrato | Descrição fixa (copiar no prompt) |
+|---|---|---|
+| Alquimista | `assets-src/avatars/alquimista.webp` | `a [man/woman] scrawny grinning alchemist, messy green hair, ragged patchwork robe in teal and brown checkered cloth, holding a bubbling round purple potion flask and a big metal spoon` |
+| Artífice | `assets-src/avatars/artifice.webp` | `a [man/woman] cheerful tinkerer, spiky brown hair and round brass goggles, leather work clothes with straps and pouches, a bulky backpack of pipes and tools, carrying an oversized wrench` |
+| Bardo | `assets-src/avatars/bardo.webp` | `a [man/woman] lanky grinning bard, green feathered cap, green tunic with brown trim, striped grey trousers, playing a wooden lute` |
+| Bruxo | `assets-src/avatars/bruxo.webp` | `a [man/woman] old stern warlock, long white hair and bushy eyebrows, wide-brimmed dark brown pointed hat, dark blue robe with yellow stars and moons, gnarled wooden staff, fire in one hand` |
+| Clérigo | `assets-src/avatars/clerigo.webp` | `a [man/woman] worried dark-haired cleric, white robes with gold trim, holding a golden censer and a glowing open holy book` |
+| Druida | `assets-src/avatars/druida.webp` | `a [man/woman] young stern druid, blond hair streaked with teal, green leather tunic and tall leaf-green boots, holding a leafy branch staff topped with an acorn` |
+| Feiticeira | `assets-src/avatars/feiticeira.webp` | `a [man/woman] red-haired sorcerer, tattered purple and blue robe, tall blue pointed hat with a yellow star, wooden staff topped with a glowing yellow crystal` |
+| Guerreiro | `assets-src/avatars/guerreiro.webp` | `a [man/woman] stocky shouting warrior, heavy dented bronze plate armor, open-face helmet with a grey plume, swinging a long broadsword` |
+| Ladino | `assets-src/avatars/ladino.webp` | `a [man/woman] agile rogue, straight black hair, black leather jacket and short trousers, belt pouches, black boots, holding two curved daggers` |
+| Mago | `assets-src/avatars/mago.webp` | `a [man/woman] frightened young mage, long brown hair, wrinkled purple pointed hat, ragged purple robe, crooked wooden staff` |
+| Monge | `assets-src/avatars/monge.webp` | `a [man/woman] stout monk, buzz-cut hair and round glasses, brown robe with orange sash, prayer bead necklace, wooden quarterstaff, holding a steaming bowl of noodles with chopsticks` |
+| Patrulheiro | `assets-src/avatars/patrulheiro.webp` | `a [man/woman] gritty ranger, horned iron helmet, green tunic with leather belts, drawing a longbow` |
+
+Exemplo de assunto: `High-angle shot over the shoulders of three hooded bandits: a woman lanky grinning bard, green feathered cap, green tunic with brown trim, striped grey trousers, playing a wooden lute, nervously performing for them on a dusty road at dusk, ...`
 
 ---
 
@@ -319,7 +368,7 @@ Cada ficha diz o que **ilustrar**, os **campos** (na ordem da tabela da §7) e a
 
 ### 6.2 Evento aleatório
 
-- **Ilustrar:** a situação em andamento, com a figura central em destaque.
+- **Ilustrar:** a situação em andamento, com a figura central em destaque. Pode ter **personagens do elenco** e figurantes quando a cena pede alguém agindo, na quantidade que a cena pede (§3.5).
 - **Campos:** Título · Tipo(s) de zona do deck · Flavor text (1–2 frases) · Requisitos de resolução · Coisa boa · Coisa ruim · Sem fuga (sim/não) · Valor de fuga (padrão: maior que 10 no D20)
 - **Requisitos possíveis:** atributos (específicos e/ou "N quaisquer"), descartar cartas, doar vida, pagar ouro, gastar Vigor, oferecer recurso, abdicar de equipamento, manipular cartas e **verificações** (Pico, Vigor ou modificador mínimo; não consomem nada). Pelo menos 1 requisito.
 - **Regras:** cumprir tudo aplica a **coisa boa**; recusar, desistir ou falhar na fuga aplica a **coisa ruim**. As duas são obrigatórias. Se o êxito só evita a coisa ruim, escreva `Evita a coisa ruim`. Recompensa típica: "compre N recompensas da zona", ouro ou buff. Requisitos devem ser pagáveis com uma mão de 7 cartas.
@@ -333,13 +382,13 @@ Cada ficha diz o que **ilustrar**, os **campos** (na ordem da tabela da §7) e a
 
 ### 6.4 Atributo
 
-- **Ilustrar:** cena simbólica (Força = guerreiro erguendo uma rocha; Sorte = moeda caindo de pé entre dados). Sinérgico mistura os temas.
+- **Ilustrar:** cena simbólica (Força = braços musculosos erguendo uma rocha, sem rosto nem personagem do elenco; Sorte = moeda caindo de pé entre dados). Sinérgico mistura os temas.
 - **Campos:** Nome · Tipo (Básico / Sinérgico / Aprimorado) · Arte (Padrão / Exclusiva) · Raridade · Atributo(s) · Ajuste de preço · Efeito (só Aprimorado, com gatilho próprio)
 - **Regras:** Básico vale 1 e é sempre **Comum**. Sinérgico vale 2 a 4 atributos **diferentes**, 1 de cada, entregues no mesmo pagamento; conta como 1 carta. Aprimorado vale 1 e tem ao menos um efeito. Arte **Padrão** só para Básico sem imagem; os demais são **Exclusiva** e precisam de imagem para publicar.
 
 ### 6.5 Equipamento
 
-- **Ilustrar:** o objeto isolado em destaque.
+- **Ilustrar:** o objeto em destaque, no ângulo e no lugar da zona que o contextualizam (§3.3).
 - **Campos:** Nome · Categoria · Tipos (etiquetas livres: Espada, Pesada, Duas mãos, Armadura…) · Raridade · Modificadores (o 1º é o principal, usado no refino) · Requisito de Pico · Restrição de classe · Bloqueia escudo (só armas) · Habilidades · Efeitos · Refino (refinável?, máx. até +10, materiais por tentativa) · Encantamentos (quantos, tipo elemento/efeito, refino mínimo) · Ajuste de preço · Ferramenta de coleta (se for coletável por Vasculhar)
 - **Regras:** sem elemento próprio. Desvantagem de arma pesada vem impressa como efeito (ex.: "−10% de Celeridade") com a etiqueta Pesada. Amuleto/talismã: Arma (foco mágico), Acessório (passivo) ou Relíquia (item). Equipamento refinável sempre lista os materiais.
 
@@ -351,7 +400,7 @@ Cada ficha diz o que **ilustrar**, os **campos** (na ordem da tabela da §7) e a
 
 ### 6.7 Montaria
 
-- **Ilustrar:** o animal ou veículo em pé, corpo inteiro, de lado.
+- **Ilustrar:** o animal ou veículo de corpo inteiro, no ângulo e na ação que o mostram melhor (§3.3).
 - **Campos:** Nome · Tipo(s) (os de inimigo) · Criatura · Raridade · Efeitos secundários (ex.: +Celeridade, bônus em fuga) · Habilidades
 - **Regras:** máximo 1 por jogador. Benefícios fixos do jogo (não vão na carta): Movimentar até 2 zonas, +4 slots de inventário e pasta extra de 10 cartas. Vem do Estábulo ou de evento/missão; nunca de booster. Tipo de montaria não tem mecânica própria.
 
