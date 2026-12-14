@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.28 · **Data:** 2026-12-14
+> **Versão da spec:** 2.29 · **Data:** 2026-12-14
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1700,6 +1700,7 @@ Altera o REQ-225.
 - **REQ-245 — Layout e visões da carta de evento aleatório.** Atualiza o REQ-13 para `randomEvent` (D-125).
   - **Dada** uma carta `randomEvent`, **então** ela não tem a caixa de texto inferior. A arte fica evidente sob uma camada escura para leitura em todas as visões. Na ordem: ícone da categoria e título, ambientação, requisitos, limiar de fuga ou "Sem fuga", bloco "Coisa boa" e bloco "Coisa ruim". O conteúdo que exceder a carta rola na vertical.
   - **Dada** uma referência a carta no Editor, **quando** o desfecho aparece, **então** a miniatura e o nome vêm da carta pelo ID, inclusive em rascunho, com quantidade quando múltipla. Fora do Editor usa-se o catálogo.
+  - **Dada** uma recompensa com informações de carta no Editor, **quando** o usuário clicar na miniatura, **então** abre o popover do REQ-244 para a carta correspondente, inclusive em rascunho, mantendo o evento selecionado.
   - **Dado** qualquer desfecho com passos, **então** eles ficam em uma fileira com rolagem horizontal fina e independente apenas quando excederem a largura. Título e descrição ficam fora da rolagem horizontal.
   - **Dado** um requisito `attributes`, **então** cada atributo aparece como ícone com "× {n}" e os símbolos quaisquer como o ícone do REQ-246. Os demais requisitos e os de eventos sem regras executáveis aparecem como texto.
   - **Dado** um desfecho com passos, **então** "receber" e "buscar" carta aparecem como miniatura da arte (ou ícone da categoria) com o nome abaixo, e "comprar recompensas" como o ícone de recompensa com "{n} recompensa(s)". Efeitos ficam em texto.
@@ -2513,6 +2514,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.26 | 2026-12-11 | T-239 e REQ-244 aprovados pelo autor e concluídos. Popover, tooltips, vidro fosco e menu verificados com MSW. |
 | 2.27 | 2026-12-14 | Planejada T-240: REQ-245 (layout e visões da carta de evento aleatório), REQ-246 (ícone de símbolos quaisquer), D-125. Contrato sem mudança. |
 | 2.28 | 2026-12-14 | T-240 aprovada pelo autor e concluída. Carta do resultado com coluna lateral mais larga. |
+| 2.29 | 2026-12-14 | REQ-245 aprovado pelo autor. Miniaturas de recompensas abrem as informações da carta no Editor. |
 | 2.23 | 2026-12-10 | T-236 concluída com fundos por categoria e ajuda dos campos de mercado no Editor (REQ-242, devlog 330). |
 | 2.19 | 2026-12-09 | T-228: lado do contrato feito (CONTRATO v1.83, `ZoneCard.arrowSides`, `proposto (FE)`); tarefa segue aberta até o retorno do backend. |
 | 2.18 | 2026-12-09 | T-227 concluída: id da coleção em `<code>` no seletor, no painel e no cabeçalho, com "Copiar id" (REQ-234). D-123. |

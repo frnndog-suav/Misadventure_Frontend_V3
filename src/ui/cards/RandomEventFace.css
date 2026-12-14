@@ -175,6 +175,19 @@
   text-align: left;
 }
 
+.event-reward .event-reward__info {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.event-reward__info:is(:hover, :focus-visible) .event-reward__thumb {
+  border-color: #e9bd52;
+}
+
 .event-reward__thumb {
   position: relative;
   display: grid;

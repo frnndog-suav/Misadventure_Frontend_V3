@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { setupServer } from 'msw/node'
 import { http, HttpResponse } from 'msw'
 import { EditorRewards } from './EditorRewards'
@@ -105,7 +105,7 @@ describe('RandomEventFace', () => {
     ).toBeInTheDocument()
   })
 
-  it('REQ-245: editor resolve a arte e o nome do rascunho pelo ID', async () => {
+  it('REQ-245: no Editor, a arte abre o rascunho pelo ID sem acionar o evento', async () => {
     server.use(
       http.get('*/lab/content/cards/fixture.plow-horse', () =>
         HttpResponse.json({
@@ -118,9 +118,12 @@ describe('RandomEventFace', () => {
         }),
       ),
     )
+    const selectEvent = vi.fn()
     const { container } = renderWithClient(
       <EditorRewards.Provider value={true}>
-        <FramedCard card={executable} />
+        <div onClick={selectEvent}>
+          <FramedCard card={executable} />
+        </div>
       </EditorRewards.Provider>,
     )
     expect(await screen.findByText('Cavalo jovem')).toBeInTheDocument()
@@ -128,6 +131,13 @@ describe('RandomEventFace', () => {
       'src',
       '/horse.png',
     )
+    fireEvent.click(container.querySelector('.event-reward__art')!)
+    const dialog = screen.getByRole('dialog', {
+      name: 'Informações: Cavalo jovem',
+    })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }))
+    expect(dialog).not.toBeInTheDocument()
+    expect(selectEvent).not.toHaveBeenCalled()
   })
 
   it('REQ-245: fileira de passos acessível pelo teclado nos dois desfechos', () => {
@@ -148,6 +158,7 @@ describe('RandomEventFace', () => {
     const good = screen.getByRole('group', { name: 'Coisa boa' })
     expect(await within(good).findByText('Cavalo de Arado')).toBeInTheDocument()
     expect(within(good).getByText('2 recompensas')).toBeInTheDocument()
+    expect(within(good).queryByRole('button')).toBeNull()
   })
 
   it('REQ-245: "Sem fuga" no lugar do limiar quando noEscape', () => {

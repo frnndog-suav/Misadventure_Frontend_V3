@@ -1,7 +1,8 @@
 import { animated, useReducedMotion, useTrail } from '@react-spring/web'
 import { EditorRewards } from './EditorRewards'
 import { useEditorCard } from '../../api/editor'
-import { useContext, type ReactNode } from 'react'
+import { useContext, useRef, useState, type ReactNode } from 'react'
+import { CardInfoPopover } from './CardInfoPopover'
 import {
   type Card,
   useCatalogCard,
@@ -106,6 +107,39 @@ function CatalogReward(props: RewardProps) {
   return <RewardThumbnail {...props} data={data} isError={isError} />
 }
 
+function RewardInfo({
+  card,
+  name,
+  children,
+}: {
+  card: Card
+  name: string
+  children: ReactNode
+}) {
+  const anchor = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  return (
+    <div onClick={(event) => event.stopPropagation()}>
+      <button
+        type="button"
+        ref={anchor}
+        className="event-reward__info"
+        aria-label={`Informações: ${name}`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+      >
+        {children}
+      </button>
+      <CardInfoPopover
+        card={open ? card : null}
+        anchor={anchor}
+        onClose={() => setOpen(false)}
+      />
+    </div>
+  )
+}
+
 function RewardThumbnail({
   cardId,
   copies,
@@ -121,25 +155,35 @@ function RewardThumbnail({
       : isError
         ? cardId
         : '…'
+  const inEditor = useContext(EditorRewards)
+  const thumbnail = (
+    <span className="event-reward__thumb" aria-hidden="true">
+      <RemoteImage
+        src={data?.imageUrl ?? null}
+        className="event-reward__art"
+        fallback={
+          data !== undefined ? (
+            <img
+              className="event-reward__category"
+              src={cardTypeIcons[data.type]}
+              alt=""
+              draggable={false}
+            />
+          ) : null
+        }
+      />
+      {copies > 1 && <span className="event-reward__copies">{copies}</span>}
+    </span>
+  )
   return (
     <li className="event-reward">
-      <span className="event-reward__thumb" aria-hidden="true">
-        <RemoteImage
-          src={data?.imageUrl ?? null}
-          className="event-reward__art"
-          fallback={
-            data !== undefined ? (
-              <img
-                className="event-reward__category"
-                src={cardTypeIcons[data.type]}
-                alt=""
-                draggable={false}
-              />
-            ) : null
-          }
-        />
-        {copies > 1 && <span className="event-reward__copies">{copies}</span>}
-      </span>
+      {inEditor && data && data.type !== 'attribute' ? (
+        <RewardInfo key={cardId} card={data} name={name}>
+          {thumbnail}
+        </RewardInfo>
+      ) : (
+        thumbnail
+      )}
       {search && <small className="event-reward__tag">Busca</small>}
       <span className="event-reward__name">
         {copies > 1 ? `${copies}× ${name}` : name}
