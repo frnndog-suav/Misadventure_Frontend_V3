@@ -370,4 +370,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 331 | T-237 | [Revisão visual e roteiro da campanha com IA](331-t-237-revisao-visual-e-pausa.md) | teste do autor com API real aprovado; aguardando autorização para o Momento 3 |
 | 332 | T-238 | [Revisão visual das cartas](332-t-238-revisao-visual-das-cartas.md) | REQ-243 concluído com MSW |
 | 333 | T-239 | [Popover e menu das cartas](333-t-239-popover-e-menu-das-cartas.md) | REQ-244 concluído com MSW |
-| 334 | REQ-167 | [Animação do item fixado](334-item-fixado.md) | Validada em Chromium com MSW |
+| 334 | REQ-167 | [Animação do item fixado](334-item-fixado.md) | concluída |
+| 335 | REQ-169 | [Filtros mantidos ao voltar da carta](335-filtros-ao-voltar-da-carta.md) | aguardando revisão |
