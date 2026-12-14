@@ -827,6 +827,35 @@
   border-color: var(--color-accent);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .card-table__card[aria-pressed='true'] .ma-item-background {
+    /* Inclui folga para cobrir a diagonal da área interna em qualquer ângulo. */
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    width: 190%;
+    height: auto;
+    aspect-ratio: 1;
+    animation: item-background-spin 60s linear infinite;
+  }
+
+  .card-table__card[aria-pressed='true'] .ma-item-art {
+    animation: item-art-zoom 12s ease-in-out infinite;
+  }
+}
+
+@keyframes item-background-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes item-art-zoom {
+  50% {
+    transform: scale(1.08);
+  }
+}
+
 .card-table__card:active {
   cursor: grabbing;
 }

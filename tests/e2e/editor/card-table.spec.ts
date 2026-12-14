@@ -1,5 +1,69 @@
 import { expect, test, type Locator } from '@playwright/test'
 
+test('REQ-167: anima somente o item fixado na mesa (MSW)', async ({ page }) => {
+  // A coleção de teste só tem itens sem arte. Dê uma imagem a Flechas neste cenário.
+  await page.addInitScript(() => {
+    const request = window.fetch.bind(window)
+    window.fetch = async (...args) => {
+      const response = await request(...args)
+      if (!String(args[0]).includes('/collections/fixture/cards'))
+        return response
+      const entries = await response.json()
+      for (const { card } of entries) {
+        if (card.id === 'fixture.arrows') {
+          card.artAssetId = '1'.repeat(64) + '.png'
+          card.imageUrl = '/src/assets/item-backgrounds/tool.webp'
+        }
+      }
+      return Response.json(entries)
+    }
+  })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/lab/editor?colecao=fixture')
+  const item = page.locator('.card-table__card[data-card-id="fixture.arrows"]')
+  const background = item.locator('.ma-item-background')
+  const art = item.locator('.ma-item-art')
+  async function expectStill() {
+    await expect(background).toHaveCSS('animation-name', 'none')
+    await expect(art).toHaveCSS('animation-name', 'none')
+  }
+  await expect(item).toBeVisible({ timeout: 15000 })
+  await expect(art).toBeVisible()
+  await item.hover()
+  await expectStill()
+  await item.click()
+  await expect(background).toHaveCSS('animation-duration', '60s')
+  const geometry = await background.evaluate((el) => {
+    const viewport = el.parentElement!
+    const [spin] = el.getAnimations()
+    spin.pause()
+    spin.currentTime = 15000
+    return {
+      side: Math.min(el.clientWidth, el.clientHeight),
+      diagonal: Math.hypot(viewport.clientWidth, viewport.clientHeight),
+    }
+  })
+  expect(geometry.side).toBeGreaterThanOrEqual(geometry.diagonal)
+  await expect(background).toHaveCSS('transform', 'matrix(0, 1, -1, 0, 0, 0)')
+  await expect(art).toHaveCSS('animation-duration', '12s')
+  await expect(item.locator('.ma-psx-ornate-border')).toHaveCSS(
+    'animation-name',
+    'none',
+  )
+  await art.evaluate((el) => {
+    const [zoom] = el.getAnimations()
+    zoom.pause()
+    zoom.currentTime = 6000
+  })
+  await expect(art).toHaveCSS('transform', 'matrix(1.08, 0, 0, 1.08, 0, 0)')
+  await page.keyboard.press('Escape')
+  await expectStill()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await item.click()
+  await expect(item).toHaveAttribute('aria-pressed', 'true')
+  await expectStill()
+})
+
 async function box(locator: Locator) {
   const rect = await locator.boundingBox()
   if (rect === null) throw new Error('sem caixa')

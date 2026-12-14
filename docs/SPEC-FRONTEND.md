@@ -1243,6 +1243,8 @@ Alinha o REQ-20: a lista em botões dá lugar à mesa; filtros e consultas segue
 
 #### REQ-167 — Visualizador
 
+- **Dada** uma carta de item na mesa do Editor, **quando** ela está fixada, **então** o fundo gira continuamente uma volta a cada 60 s e a ilustração, sem girar, alterna suavemente entre 100% e 108% em ciclos completos de 12 s. A moldura fica imóvel. Ao soltar a carta ou com movimento reduzido, os dois efeitos ficam desativados.
+
 - **Dado** uma coleção escolhida e nenhuma carta sob o ponteiro nem fixada, **então** o visualizador mostra a coleção: `name`, o identificador, a descrição, "{p} publicadas · {r} rascunhos", as contagens por tipo e por raridade (as do painel do REQ-19) e o link "Editar coleção". Sem coleção: "Escolha uma coleção.".
 - **Dado** o ponteiro sobre uma carta da mesa, **então** o visualizador mostra a carta inteira, legível, pelos componentes do catálogo, com a situação, o identificador `{collectionId}.{slug}` e o link "Editar carta". Ao sair da carta, volta ao que mostrava antes (a carta fixada ou a coleção).
 - **Dado** um clique numa carta (sem arrastar), **então** ela fica fixada no visualizador (`aria-pressed` verdadeiro) até o autor clicar no fundo da mesa, apertar Esc com foco na mesa ou fixar outra carta. O foco numa carta pelo teclado mostra a carta como o ponteiro mostra.
