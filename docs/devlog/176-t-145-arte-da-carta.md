@@ -23,7 +23,7 @@ Mostrar a arte de cada carta a partir do id que já vem do backend (`{coleção}
 
 ## Problemas
 
-- O e2e reaproveita o `npm run dev` da porta 5173, que no `.env.development.local` está com `VITE_USE_MOCKS=false` (backend real): os testes da área `party` falham com "Grupo não encontrado.". Rodados com `VITE_USE_MOCKS=true npx playwright test … --config playwright.t114.config.ts` (porta 5189).
+- O e2e reaproveita o `npm run dev` da porta 5173, que no `.env.development.local` está com `VITE_USE_MOCKS=false` (backend real): os testes da área `party` falham com "Grupo não encontrado.". Rodados com `VITE_USE_MOCKS=true npx playwright test … --config playwright.mocks.config.ts` (porta 5189).
 - A primeira execução teve uma falha de partida a frio no REQ-128 (mapa ainda compilando); passou nas execuções seguintes, com e sem a mudança.
 
 ## Checks
