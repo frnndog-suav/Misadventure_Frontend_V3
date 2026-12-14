@@ -168,6 +168,32 @@ describe('RandomEventFace', () => {
     expect(screen.getByText('Sem fuga')).toBeInTheDocument()
   })
 
+  it.each(['Perca 6 de vida.', 'A prensa emperrou.'])(
+    'REQ-245: mostra o efeito uma vez com a descrição "%s"',
+    (text) => {
+      const badOutcome = {
+        text,
+        steps: [
+          {
+            type: 'effect',
+            effect: {
+              text: 'Perca 6 de vida.',
+              mark: null,
+              duration: { kind: 'immediate' },
+              activation: [{ kind: 'loseLife', amount: 6 }],
+            },
+          },
+        ],
+      } satisfies RandomEventCardData['badOutcome']
+      renderWithClient(
+        <RandomEventFace card={{ ...executable, badOutcome }} view="edit" />,
+      )
+      const bad = within(screen.getByRole('group', { name: 'Coisa ruim' }))
+      expect(bad.getByText(text)).toBeInTheDocument()
+      expect(bad.getByText('Perca 6 de vida.')).toBeInTheDocument()
+    },
+  )
+
   it('REQ-245: visão de edição mostra os dois desfechos', () => {
     renderWithClient(<RandomEventFace card={traveler} view="edit" />)
     expect(screen.getByRole('group', { name: 'Coisa boa' })).toBeInTheDocument()

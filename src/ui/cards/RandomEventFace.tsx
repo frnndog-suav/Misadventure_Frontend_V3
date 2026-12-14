@@ -236,6 +236,10 @@ function OutcomeBlock({
   outcome: Outcome
 }) {
   const steps = 'steps' in outcome ? outcome.steps : []
+  const repeatsDescription =
+    steps.length === 1 &&
+    steps[0]?.type === 'effect' &&
+    steps[0].effect.text.trim() === outcome.text.trim()
   return (
     <section
       className={`event-outcome event-outcome--${tone}`}
@@ -246,7 +250,7 @@ function OutcomeBlock({
       <p className="event-outcome__text">
         <TermText text={outcome.text} />
       </p>
-      {steps.length > 0 && (
+      {steps.length > 0 && !repeatsDescription && (
         <ul
           tabIndex={0}
           className="event-rewards"
