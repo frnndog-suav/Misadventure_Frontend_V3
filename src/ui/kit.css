@@ -92,6 +92,59 @@ button.help-badge {
   text-shadow: 0 1px 2px #000;
 }
 
+/* Ícone de recurso (REQ-249): imagem do autor, seta no canto superior
+   direito e rótulo de valor embaixo. */
+.resource-icon {
+  position: relative;
+  display: inline-grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-inline-size: 2.5rem;
+}
+
+.resource-icon:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.resource-icon__glyph {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.resource-icon__trend {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: -0.25rem;
+  inline-size: 1rem;
+  block-size: 1rem;
+  object-fit: contain;
+}
+
+.resource-icon__label {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: bold;
+  line-height: 1;
+  text-shadow: 0 1px 2px #000;
+}
+
+.resource-icon__help {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-1) 0 0;
+}
+
+.resource-icon__help dt {
+  font-weight: bold;
+}
+
+.resource-icon__help dd {
+  margin: 0;
+}
+
 .modifier-icon__glyph {
   inline-size: 50%;
   block-size: 50%;

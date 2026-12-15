@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.29 · **Data:** 2026-12-14
+> **Versão da spec:** 2.31 · **Data:** 2026-12-15
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1709,6 +1709,48 @@ Altera o REQ-225.
   - **Dado** o desfecho revelado, **então** ele entra com animação, desligada com movimento reduzido.
 - **REQ-246 — Ícone de símbolos quaisquer.** Complementa REQ-213.
   - **Dado** um requisito com símbolos quaisquer, **então** aparece um ícone circular cinza com aparência 3D, feito pelo frontend, com a quantidade no centro, nome acessível "{n} símbolos quaisquer" (singular "1 símbolo qualquer") e tooltip. O mesmo ícone acompanha o campo "Símbolos quaisquer" do editor.
+- **REQ-247 — Ícones nos efeitos dos desfechos.** Atualiza o REQ-245 ("Efeitos ficam em texto") (D-126).
+  - **Dado** um passo `effect` em "Coisa boa" ou "Coisa ruim" em que **todas** as ações (`activation`) estão na tabela abaixo, **então** o passo mostra um ícone por ação, com o rótulo de valor embaixo, e não mostra o texto do efeito. Com cursor ou foco, um tooltip (REQ-137) mostra o texto do efeito (`effect.text`). O nome acessível é "{nome}: {rótulo}" ou só "{nome}" quando não há rótulo.
+  - **Dado** um passo `effect` com alguma ação fora da tabela, **então** ele continua em texto centralizado, como no REQ-245.
+  - **Dado** o rótulo, **então** ele usa só os valores recebidos, sem cálculo. "+n" para valor positivo e "−n" para negativo. A seta `positive` (verde, para cima) ou `negative` (vermelha, para baixo) fica no canto do ícone só onde a tabela indica.
+  - Ações com ícone (modificadores, atributos e tipos de carta usam os ícones que já existem):
+
+    | Ação | Ícone | Rótulo | Seta |
+    |---|---|---|---|
+    | `gainGold` / `loseGold` | ouro | "+{amount}" / "−{amount}" | ▲ / ▼ |
+    | `heal` | vida | "+{amount}" | ▲ |
+    | `loseLife` | vida | "−{amount}" ou "−½" (`halfHealth`) | ▼ |
+    | `gainBaseHealth` | vida | "+{amount} máx." | pelo sinal |
+    | `reviveAlly` | vida | — | — |
+    | `recoverHealPercentOverride` | vida | "{percent}%" | — |
+    | `gainPeak` | Pico | "+{amount}" | pelo sinal |
+    | `keepPeakOnKnockout` | Pico | — | — |
+    | `restoreVigor` | Vigor | "+{amount}" | pelo sinal |
+    | `actionPointsBonus` | pontos de ação | "+{amount}" | pelo sinal |
+    | `actionPointsOverride` | pontos de ação | "= {value}" | — |
+    | `moveDistanceBonus` | movimento | "+{zones}" | pelo sinal |
+    | `modifierFlat` | o do modificador, um por mudança | "+{amount}" | pelo sinal |
+    | `modifierPercent` | o do modificador, um por mudança | "+{percent}%" | pelo sinal |
+    | `zeroModifiers` | o do modificador, um por modificador | "= 0" | — |
+    | `attributeValueMultiplier` | o do atributo | "×{factor}" | — |
+    | `drawCards` | baralho de atributos | "+{count}" | ▲ |
+    | `millDeck` | baralho de atributos | "−{count}" | ▼ |
+    | `searchAttribute`, `handToDeckTop`, `returnDiscardToDeckTop` | baralho de atributos | "{count}" | — |
+    | `loseMount` | tipo montaria | — | — |
+    | `breakEquipment`, `abandonOwnEquipment`, `repairEquipment` | tipo equipamento | — | — |
+    | `offerResourcesAsEffect` | tipo item | — | — |
+    | `skipEventBackfire` | tipo evento aleatório | — | — |
+    | `moveToZoneOfType`, `teleportToRespawn` | tipo zona | — | — |
+
+- **REQ-248 — Ícones de recursos pela interface.** Atualiza o REQ-142 (D-126).
+  - **Dado** o HUD, **então** a faixa de status (REQ-142) troca os símbolos ◉ ▲ ✦ pelos ícones de ouro, vida, Pico e Vigor, e o relógio da vez (REQ-144) mostra o ícone de pontos de ação junto ao número.
+  - **Dado** o painel do evento aleatório, **então** os requisitos de ouro e Vigor, os mínimos de Pico e Vigor, os recibos (ouro, vida, Vigor), a variação de Pico, o custo e o gasto de Vigor da fuga mostram o ícone do recurso antes do texto.
+  - **Dado** o painel de combate, **então** vida e Vigor das partes, o custo de Vigor das habilidades, o custo da fuga e o resumo (Pico, Vigor, ouro) mostram o ícone do recurso antes do texto.
+  - **Dados** o mercado e o cofre, **então** o ouro da bolsa, o ouro do cofre e o campo de guardar e retirar ouro mostram o ícone de ouro antes do texto.
+  - **Dado** um ícone ao lado de texto que já diz o recurso, **então** o ícone continua com o tooltip do REQ-249, e o texto e o nome acessível existentes não mudam.
+- **REQ-249 — Tooltip dos ícones de recurso.** Complementa o REQ-03 e o REQ-137.
+  - **Dado** um ícone de recurso fora de um efeito (REQ-248), **quando** o cursor ou o foco chega a ele, **então** o tooltip mostra o nome do termo em destaque e quatro partes curtas, nesta ordem: "O que é", "O que faz", "Exemplo" e "No jogo". Os termos são `gold` (Ouro), `health` (Vida), `peak` (Pico), `vigor` (Vigor), `actionPoints` (Pontos de ação), `moveDistanceBonus` (Movimento extra) e `attributeDeck` (Baralho de atributos).
+  - Os textos das quatro partes são escritos pelo autor. Enquanto um termo não tem os quatro textos, o tooltip mostra o nome e a descrição atual do termo, ou só o nome.
 
 ## Decisões
 
@@ -1838,6 +1880,8 @@ Altera o REQ-225.
 
 - **D-116 — Regras do jogo (T-221, REQ-226):** (1) `src/ui/rules/`: `buildRules` (marked) usa só a Parte I do README (de "# Parte I" a "# Parte II"); títulos de nível 2 e 3 ganham o id do GitHub (o mesmo dos links internos do README) e entram no sumário; a citação "24.3" acha o título que começa com esse número. O texto é carregado sob demanda (`RulesBody`, chunk próprio). (2) Âncoras do sumário e das referências cruzadas rolam dentro do texto, sem trocar a rota. (3) `splitRuleCitations`: "README 5.1, 7.3" e "README 24.3 e 24.4" viram um link por seção ("Regras 5.1"); citações do apêndice ("README B.Q2") ficam como texto. (4) Só o `HelpBadge` com texto (string) que cita seção vira popover por clique ("Ajuda: {rótulo}"); sem citação segue tooltip (REQ-199). O link fecha o popover e abre o modal "Regras {seção}"; Esc fecha o modal e o foco volta ao "?". (5) "Regras" fica depois de "Configurações" na tela inicial e no Menu da partida; `/regras` tem "Voltar" para `/`. (6) O `check-release-build` ignora o chunk `RulesBody-*.js`: é o texto do README, que cita "Laboratório" e "Editor de conteúdo" (escolha do autor em 2026-12-09, entre isso e trocar as palavras do texto).
 
+- **D-127 — Catálogo de recurso (T-241, 2026-12-15):** (1) Os nomes e as quatro partes ficam em `resourceCatalog` (`src/ui/resourceIcons.ts`), não no `termCatalog`: lá a descrição é obrigatória e alimenta o `Term`. Vigor e Pontos de ação reaproveitam nome e descrição do `termCatalog`; Ouro, Vida, Pico, Movimento extra e Baralho de atributos ficam só com o nome até a T-244. (2) `ResourceIcon` aceita `help` para as quatro partes (o padrão vem do catálogo). (3) A seção "Componentes" do laboratório (REQ-07) não existe mais no código; não foi recriada. A T-241 é verificada pelos testes unitários e aparece no produto a partir da T-242. (4) Originais em `assets-src/resources/` com os nomes do autor; a pasta `FIXES/` foi apagada. *(Decisões de implementação.)*
+- **D-126 — Ícones de recursos (2026-12-15):** (1) Imagens do autor: `gold`, `health`, `peak`, `vigor`, `action-points`, `move-bonus`, `attribute-deck`, `positive` e `negative`. Os originais ficam em `assets-src/resources/` e as cópias, já em WebP, em `src/assets/resources/`, sem conversão. A pasta `FIXES/` sai da raiz. (2) Um componente `ResourceIcon` no padrão do `ModifierIcon` (REQ-215), com o `Tooltip` existente. (3) O reuso dos ícones de modificador, atributo e tipo de carta (tabela do REQ-247) foi aprovado pelo autor. (4) Um efeito com uma ação sem ícone fica inteiro em texto, para não esconder parte dele no tooltip. (5) Seta de ganho ou perda só em ganho ou perda clara. Valor fixado (`=`), multiplicador (`×`) e ações sem número ficam sem seta. (6) As ações de combate e de elemento (`effectDamage`, `enemyModifierFlat`, `defeatEnemy`, elementos etc.) e as restantes ficam em texto. *(Decisões do autor em 2026-12-15: formato ícone + valor com o texto no tooltip, telas do REQ-248, textos do REQ-249 escritos pelo autor e o reuso.)*
 - **D-125 — Carta de evento aleatório em duas visões (T-240, 2026-12-14):** o `RandomEventCard` recebe `view: 'edit' | 'inGame'` e, in-game, o `result` do encontro; o mapeamento resultado → desfecho visível é só de exibição (o backend decide o resultado). O ícone de símbolos quaisquer é CSS próprio (sem arte do autor); os atributos específicos mantêm a arte com "× n".
 - **D-124 — Lados das setas (T-228, 2026-12-09):** `ZoneCard.arrowSides` (obrigatório, CONTRATO v1.84) é a única fonte do desenho: a prévia e o editor usam os lados gravados, sem inferir pela quantidade e forma. O editor guarda os lados no formulário (sai o estado local), grava na ordem fixa e deriva `connectionArrows` e `arrowLayout` deles; Zona Urbana grava os quatro. `directionSchema` passa a ser definido em `catalog.ts` e reexportado por `parties.ts`, para evitar importação circular.
 - **D-117 — Revisão do autor de 2026-12-09 (segunda pasta FIXES):** (1) As setas de conexão passam a gravar os lados escolhidos no contrato (escolha do autor, entre isso, só quantidade e forma, ou prévia igual ao editor sem salvar); o gerador continua girando a carta (README 3.5). Feita pela `/contrato` na T-228, com Aviso de backend. (2) O modal de habilidade ganha quatro etapas (escolha do autor, entre isso e uma etapa com seções). (3) O id da coleção fica ao lado do nome, com "Copiar id" (escolha do autor). (4) Uma tarefa por vez, com parada (escolha do autor). (5) A mesa deixa de mostrar o título (altera a D-108 (2)). (6) As imagens da revisão ficam em `docs/visual-references/correcoes-editor-2026-12-09/`. *(Decisões do autor em 2026-12-09.)*
@@ -2293,6 +2337,10 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-238 — Revisão visual complementar do Momento 2** (REQ-243, devlog 332). Verificada em 1280×720 e 2560×1440. Referências arquivadas e FIXES removida.
 - [x] **T-239 — Corrigir o popover e o menu das cartas** (REQ-244, devlog 333). Verificada em Chromium nas duas resoluções da revisão. Seis prints arquivados e FIXES removida.
 - [x] **T-240 — Carta de evento aleatório e ícone de símbolos quaisquer** (REQ-245, REQ-246; D-125, devlog 336). Aprovada pelo autor em 2026-12-14. Referências arquivadas e FIXES removida.
+- [x] **T-241 — Catálogo de ícones de recurso e `ResourceIcon`** (REQ-249, D-126, D-127, devlog 343). Imagens em `assets-src/resources/` e `src/assets/resources/`, catálogo fechado de ids, componente com seta, rótulo de valor e tooltip nas quatro partes, e os novos termos no `termCatalog`, com o nome até os textos do autor chegarem. Testes unitários e vitrine no laboratório (REQ-07).
+- [ ] **T-242 — Ícones nos efeitos dos desfechos** (REQ-247). Mapeamento ação → ícone, rótulo e seta em `RandomEventFace`, e fim da repetição de texto. Unitários e e2e em `party` e no editor.
+- [ ] **T-243 — Ícones de recurso no HUD, evento, combate, mercado e cofre** (REQ-248). E2e em `party` nas duas resoluções.
+- [ ] **T-244 — Textos dos tooltips de recurso** (REQ-249). Depende dos textos do autor.
 
 ## 8. Histórico
 
@@ -2515,6 +2563,8 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.27 | 2026-12-14 | Planejada T-240: REQ-245 (layout e visões da carta de evento aleatório), REQ-246 (ícone de símbolos quaisquer), D-125. Contrato sem mudança. |
 | 2.28 | 2026-12-14 | T-240 aprovada pelo autor e concluída. Carta do resultado com coluna lateral mais larga. |
 | 2.29 | 2026-12-14 | REQ-245 aprovado pelo autor. Miniaturas de recompensas abrem as informações da carta no Editor. |
+| 2.30 | 2026-12-15 | Proposta para aprovação: ícones de recurso nos efeitos dos desfechos e pela interface (REQ-247 a REQ-249, D-126, T-241 a T-244). |
+| 2.31 | 2026-12-15 | Autor aprovou a v2.30. T-241 concluída: catálogo e `ResourceIcon` (REQ-249). D-127. |
 | 2.23 | 2026-12-10 | T-236 concluída com fundos por categoria e ajuda dos campos de mercado no Editor (REQ-242, devlog 330). |
 | 2.19 | 2026-12-09 | T-228: lado do contrato feito (CONTRATO v1.83, `ZoneCard.arrowSides`, `proposto (FE)`); tarefa segue aberta até o retorno do backend. |
 | 2.18 | 2026-12-09 | T-227 concluída: id da coleção em `<code>` no seletor, no painel e no cabeçalho, com "Copiar id" (REQ-234). D-123. |

@@ -28,6 +28,7 @@ description: Convenção de imagens e ícones do Misadventures (referência) - a
 | Categoria                                   | Ids disponíveis              | Planejados       |
 | ------------------------------------------- | ---------------------------- | ---------------- |
 | Categoria de carta (`src/ui/categories.ts`) | _(nenhum; catálogo vazio)_   | reais na FEAT-04 |
+| Recurso (`src/ui/resourceIcons.ts`, T-241)  | `gold`, `health`, `peak`, `vigor`, `action-points`, `move-bonus`, `attribute-deck`, `positive`, `negative` | — |
 | Teste (`src/ui/test-assets/categories.ts`)  | `test-relic`, `test-pending` | —                |
 
 **Arte de carta e avatar (D-79, FEAT-35):** não ficam no frontend. O autor envia a imagem pelo editor (`/lab/editor`, seção "Imagens") e liga à carta ou ao avatar; o backend devolve a `imageUrl` pronta. Formato sugerido da arte: WebP 512×768 (2:3), qualidade ~85; para o visual PSX, pinte em baixa resolução (ex.: 256×384) e amplie 2× por vizinho mais próximo. Tipo e tamanho quem confere é o backend.
