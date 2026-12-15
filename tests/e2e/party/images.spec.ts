@@ -12,6 +12,8 @@ test.describe('REQ-155: arte e avatar pela URL do backend (MSW)', () => {
     await expect(strength.locator('img.ma-art-image')).toHaveAttribute(
       'src',
       testImageUrl,
+      // A partida pode demorar a carregar com vários processos em paralelo.
+      { timeout: 15_000 },
     )
     await expect(strength.locator('.ma-art-image--pending')).toHaveCount(0)
     // Resistência chega com imageUrl: null; atributo usa o fundo padrão (REQ-228).

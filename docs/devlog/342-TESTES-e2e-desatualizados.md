@@ -55,7 +55,7 @@ VITE_USE_MOCKS=true npx playwright test
 
 Na investigação usei specs temporários (`zz-debug.spec.ts`) e um script de inspeção. Todos foram apagados.
 
-Instabilidade conhecida (revisão, 2026-12-15): o teste do REQ-155 com `imageUrl` (`tests/e2e/party/images.spec.ts`, linha 12, fora do que a 342 alterou) falha às vezes com vários processos em paralelo: a partida ainda mostra "Carregando a partida…" quando acabam os 5 s de espera. Sozinho, passa. Correção possível, ainda não autorizada: esperar o "Carregando a partida…" sumir antes de conferir a imagem.
+Instabilidade conhecida (revisão, 2026-12-15): o teste do REQ-155 com `imageUrl` (`tests/e2e/party/images.spec.ts`, linha 12, fora do que a 342 alterou) falha às vezes com vários processos em paralelo: a partida ainda mostra "Carregando a partida…" quando acabam os 5 s de espera. Sozinho, passa. Corrigido em 2026-12-15 com autorização do autor: a primeira espera do teste subiu para 15 s (8 de 8 passaram com 4 processos em paralelo).
 
 ## Checks
 
