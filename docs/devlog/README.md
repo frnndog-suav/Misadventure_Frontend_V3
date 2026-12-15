@@ -3,6 +3,7 @@
 Registro de cada etapa do frontend, escrito para que **outra IA consiga replicar o projeto** lendo as entradas em ordem.
 
 ## Formato de uma entrada (`NNN-<ID>-<slug>.md`)
+
 - **Cabeçalho:** ID (`FUND`, `T-xx`, `UX-nn`…), FEAT do roadmap, data (AAAA-MM-DD), status (`aguardando revisão` | `concluída`), versão da spec e do contrato.
 - **Objetivo**
 - **Decisões** (e onde estão: `D-xx`, `REQ-xx`, seção do contrato)
@@ -25,365 +26,369 @@ O tempo gasto no desenvolvimento fica em [`tempo.html`](tempo.html): um arquivo 
 O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do frontend nos três marcos jogáveis e as [estimativas do trabalho restante](tempo.html#titulo-estimativas). Ao validar uma feature, atualize a data, as contagens e os destaques com base no roadmap. Revise as horas restantes em `ESTIMATIVAS` quando uma tarefa fechar ou o escopo mudar. O critério de progresso está no [registro 134](134-marcos-jogaveis.md) e as premissas de estimativa estão no [registro 135](135-estimativas-de-desenvolvimento.md).
 
 ## Índice
-| Nº | ID | Título | Status |
-|---|---|---|---|
-| 000 | FUND | [Fundação: agentes, skills, specs, roadmap e contrato](000-FUND-fundacao.md) | concluída |
-| 001 | T-01 | [Ferramentas de qualidade](001-T-01-ferramentas-de-qualidade.md) | concluída |
-| 002 | AUDIT | [Vulnerabilidades do npm audit](002-AUDIT-vulnerabilidades-npm.md) | concluída |
-| 003 | T-02 | [Guarda de `src/`](003-T-02-guarda-de-src.md) | concluída |
-| 004 | T-03 | [Esqueleto do app](004-T-03-esqueleto-do-app.md) | concluída |
-| 005 | CONTRATO | [FEAT-01, endpoint mínimo proposto](005-CONTRATO-feat-01-endpoint-minimo.md) | concluída |
-| 006 | TEMPO | [Registro de tempo de desenvolvimento](006-TEMPO-registro-de-tempo.md) | concluída |
-| 007 | T-04 | [Consumo do GET /health na rota inicial](007-T-04-consumo-do-health.md) | concluída |
-| 008 | T-05 | [Tokens, tema escuro e tipografia](008-T-05-tokens-tema-e-tipografia.md) | concluída |
-| 009 | T-06 | [Termo do jogo com destaque e tooltip](009-T-06-termo-com-tooltip.md) | concluída |
-| 010 | T-07 | [Carta com categoria e convenção de imagens](010-T-07-carta-com-categoria.md) | concluída |
-| 011 | CONTRATO | [FEAT-03 acordado](011-CONTRATO-feat-03-acordado.md) | concluída |
-| 012 | SPEC | [FEAT-03 planejada](012-SPEC-feat-03-planejada.md) | concluída |
-| 013 | T-08 | [Cliente da configuração do laboratório](013-T-08-cliente-lab-config.md) | concluída |
-| 014 | T-09 | [Rota do laboratório só no dev](014-T-09-rota-lab-so-dev.md) | concluída |
-| 015 | T-10 | [Tela de configuração do laboratório](015-T-10-tela-config-lab.md) | concluída |
-| 016 | RETORNO | [FEAT-03 validada contra o backend real](016-RETORNO-feat-03-validada.md) | concluída |
-| 017 | RETORNO | [FEAT-04 planejada e contrato acordado](017-RETORNO-feat-04-contrato-acordado.md) | concluída |
-| 018 | T-11 | [Cliente do catálogo](018-T-11-cliente-do-catalogo.md) | concluída |
+
+| Nº  | ID       | Título                                                                            | Status    |
+| --- | -------- | --------------------------------------------------------------------------------- | --------- |
+| 000 | FUND     | [Fundação: agentes, skills, specs, roadmap e contrato](000-FUND-fundacao.md)      | concluída |
+| 001 | T-01     | [Ferramentas de qualidade](001-T-01-ferramentas-de-qualidade.md)                  | concluída |
+| 002 | AUDIT    | [Vulnerabilidades do npm audit](002-AUDIT-vulnerabilidades-npm.md)                | concluída |
+| 003 | T-02     | [Guarda de `src/`](003-T-02-guarda-de-src.md)                                     | concluída |
+| 004 | T-03     | [Esqueleto do app](004-T-03-esqueleto-do-app.md)                                  | concluída |
+| 005 | CONTRATO | [FEAT-01, endpoint mínimo proposto](005-CONTRATO-feat-01-endpoint-minimo.md)      | concluída |
+| 006 | TEMPO    | [Registro de tempo de desenvolvimento](006-TEMPO-registro-de-tempo.md)            | concluída |
+| 007 | T-04     | [Consumo do GET /health na rota inicial](007-T-04-consumo-do-health.md)           | concluída |
+| 008 | T-05     | [Tokens, tema escuro e tipografia](008-T-05-tokens-tema-e-tipografia.md)          | concluída |
+| 009 | T-06     | [Termo do jogo com destaque e tooltip](009-T-06-termo-com-tooltip.md)             | concluída |
+| 010 | T-07     | [Carta com categoria e convenção de imagens](010-T-07-carta-com-categoria.md)     | concluída |
+| 011 | CONTRATO | [FEAT-03 acordado](011-CONTRATO-feat-03-acordado.md)                              | concluída |
+| 012 | SPEC     | [FEAT-03 planejada](012-SPEC-feat-03-planejada.md)                                | concluída |
+| 013 | T-08     | [Cliente da configuração do laboratório](013-T-08-cliente-lab-config.md)          | concluída |
+| 014 | T-09     | [Rota do laboratório só no dev](014-T-09-rota-lab-so-dev.md)                      | concluída |
+| 015 | T-10     | [Tela de configuração do laboratório](015-T-10-tela-config-lab.md)                | concluída |
+| 016 | RETORNO  | [FEAT-03 validada contra o backend real](016-RETORNO-feat-03-validada.md)         | concluída |
+| 017 | RETORNO  | [FEAT-04 planejada e contrato acordado](017-RETORNO-feat-04-contrato-acordado.md) | concluída |
+| 018 | T-11     | [Cliente do catálogo](018-T-11-cliente-do-catalogo.md)                            | concluída |
 
 ## Como replicar
+
 O que um projeto novo precisa para ter o mesmo sistema:
+
 1. Seguir `docs/PROMPT-AGENTES-E-SKILLS.md` (fases 1 a 4), adaptando o "núcleo" ao papel do projeto. Neste frontend, o núcleo é a **camada de cliente** (`src/api/`, `src/mocks/`), porque o backend é autoritativo e não existe motor de regras aqui.
 2. Documentar a ponte entre repositórios no contrato e roadmap compartilhados e o Aviso de backend no `AGENTS.md`.
 3. Registrar as instruções operacionais obrigatórias no `AGENTS.md`.
 4. Hook de guarda e regras de lint entram na primeira tarefa de código (aqui, T-02), quando já existe `src/` a proteger.
 5. Registro de tempo: copiar `docs/devlog/tempo.html` com o array `SESSOES` zerado e acrescentar o passo correspondente na skill de registrar etapa. Fica em `docs/`, nunca dentro do app (nenhum painel de desenvolvimento fora do laboratório).
-| 019 | T-12 | [Categorias e rótulos](019-T-12-categorias-e-rotulos.md) | concluída |
-| 020 | T-13 | [Cartas de atributo, equipamento e item](020-T-13-cartas-atributo-equipamento-item.md) | concluída |
-| 021 | T-14 | [Cartas de zona e de evento](021-T-14-cartas-zona-evento.md) | concluída |
-| 022 | T-15 | [Seção Catálogo no laboratório](022-T-15-catalogo-no-laboratorio.md) | concluída |
-| 023 | RETORNO | [FEAT-04 validada contra o backend real](023-RETORNO-feat-04-validada.md) | concluída |
-| 024 | T-16 | [Cliente da campanha](024-T-16-cliente-da-campanha.md) | concluída |
-| 025 | T-17 | [Menu inicial e abandonar](025-T-17-menu-inicial-e-abandonar.md) | concluída |
-| 026 | T-18 | [Novo jogo](026-T-18-novo-jogo.md) | concluída |
-| 027 | T-19 | [Grupo em sessão](027-T-19-grupo-em-sessao.md) | concluída |
-| 028 | RETORNO | [FEAT-05 validada contra o backend real](028-RETORNO-feat-05-validada.md) | concluída |
-| 029 | FUND | [FEAT-30: acabamento visual](029-FUND-feat-30-acabamento-visual.md) | concluída |
-| 030 | T-20 | [Cliente do editor](030-T-20-cliente-do-editor.md) | concluída |
-| 031 | T-21 | [Rota do editor e coleções](031-T-21-editor-colecoes.md) | concluída |
-| 032 | T-22 | [Lista de cartas](032-T-22-lista-de-cartas.md) | concluída |
-| 033 | T-23 | [Formulário de carta: base, zona e atributo](033-T-23-formulario-de-carta.md) | concluída |
-| 034 | T-24 | [Formulários de equipamento e item](034-T-24-formularios-equipamento-item.md) | concluída |
-| 035 | T-25 | [Formulários de evento aleatório e de combate](035-T-25-formularios-de-evento.md) | concluída |
-| 036 | T-26 | [Publicar, duplicar e excluir carta](036-T-26-publicar-duplicar-excluir.md) | concluída |
-| 037 | T-27 | [Validar como dimensão, exportar e importar](037-T-27-validar-exportar-importar.md) | concluída |
-| 100 | T-73 | [Abrir booster no Preparar e no cofre](100-T-73-abrir-booster.md) | concluída |
-| 038 | RETORNO | [FEAT-31 validada contra o backend real](038-RETORNO-feat-31-validada.md) | concluída |
-| 039 | T-28 | [Cliente alinhado à FEAT-06](039-T-28-cliente-feat-06.md) | concluída |
-| 040 | T-29 | [Laboratório e catálogo alinhados à FEAT-06](040-T-29-laboratorio-catalogo-feat-06.md) | concluída |
-| 041 | T-30 | [Escolha de classe no "Novo jogo"](041-T-30-escolha-de-classe.md) | concluída |
-| 042 | T-31 | [Partida preparada na tela do grupo](042-T-31-partida-preparada.md) | concluída |
-| 043 | T-32 | [Cliente do editor: classes e Carta de Dimensão](043-T-32-cliente-editor-classes.md) | concluída |
-| 044 | T-33 | [Editor: Carta de Dimensão e forma das setas](044-T-33-editor-dimensao-setas.md) | concluída |
-| 045 | T-34 | [Classes no editor](045-T-34-classes-no-editor.md) | concluída |
-| 046 | RETORNO | [FEAT-06 validada contra o backend real](046-RETORNO-feat-06-validada.md) | concluída |
-| 047 | T-35 | [Cliente da FEAT-07](047-T-35-cliente-feat-07.md) | concluída |
-| 048 | T-36 | [Mapa na tela do grupo](048-T-36-mapa-tela-grupo.md) | concluída |
-| 049 | T-37 | [Movimentar](049-T-37-movimentar.md) | concluída |
-| 050 | RETORNO | [FEAT-07 validada contra o backend real](050-RETORNO-feat-07-validada.md) | concluída |
-| 051 | T-38 | [Cliente da FEAT-08](051-T-38-cliente-feat-08.md) | concluída |
-| 052 | T-39 | [A vez e Encerrar a vez](052-T-39-a-vez-encerrar.md) | concluída |
-| 053 | T-40 | [Alinhar Movimentar às ações disponíveis](053-T-40-movimentar-acoes-disponiveis.md) | concluída |
-| 054 | RETORNO | [FEAT-08 validada contra o backend real](054-RETORNO-feat-08-validada.md) | concluída |
-| 055 | T-41 | [Cliente da FEAT-09](055-T-41-cliente-feat-09.md) | concluída |
-| 056 | T-42 | [Laboratório, build e pasta](056-T-42-build-e-pasta.md) | concluída |
-| 057 | T-43 | [Recuperar](057-T-43-recuperar.md) | concluída |
-| 058 | T-44 | [Ajustar deck](058-T-44-ajustar-deck.md) | concluída |
-| 059 | RETORNO | [FEAT-09 validada contra o backend real](059-RETORNO-feat-09-validada.md) | concluída |
-| 060 | T-45 | [Cliente da FEAT-10](060-T-45-cliente-feat-10.md) | concluída |
-| 061 | T-46 | [Inventário, equipamentos e bolsa](061-T-46-inventario-equipamentos-bolsa.md) | concluída |
-| 062 | T-47 | [Preparar](062-T-47-preparar.md) | concluída |
-| 063 | T-48 | [Doação do laboratório](063-T-48-doacao-do-laboratorio.md) | concluída |
-| 064 | RETORNO | [FEAT-10 validada contra o backend real](064-RETORNO-feat-10-validada.md) | concluída |
-| 065 | T-49 | [Cliente da FEAT-32](065-T-49-cliente-feat-32.md) | concluída |
-| 066 | T-50 | [Laboratório e catálogo da FEAT-32](066-T-50-laboratorio-catalogo-feat-32.md) | concluída |
-| 067 | T-51 | [Editor: ferramentas e decks de recompensas](067-T-51-editor-ferramentas-decks.md) | concluída |
-| 068 | T-52 | [Cofre na tela do grupo e Vasculhar](068-T-52-cofre-e-vasculhar.md) | concluída |
-| 069 | T-53 | [Usar cofre](069-T-53-usar-cofre.md) | concluída |
-| 070 | RETORNO | [FEAT-32 validada contra o backend real](070-RETORNO-feat-32-validada.md) | concluída |
-| 071 | RETORNO | [FEAT-11 recebida, validação integrada pendente](071-RETORNO-feat-11-pendente.md) | concluída |
-| 072 | T-54 | [Cliente e fixtures de efeitos](072-T-54-cliente-efeitos.md) | concluída |
-| 073 | T-55 | [Cartas e editor de efeitos](073-T-55-cartas-e-editor-de-efeitos.md) | concluída |
-| 074 | T-56 | [Status e ativação na partida](074-T-56-status-e-ativacao.md) | concluída |
-| 075 | T-57 | [FEAT-11 validada contra o backend real](075-T-57-feat-11-validada.md) | concluída |
-| 076 | T-58 | [Cliente e fixtures de eventos aleatórios](076-T-58-cliente-eventos-aleatorios.md) | concluída |
-| 077 | T-59 | [Catálogo, editor e configuração de eventos aleatórios](077-T-59-catalogo-editor-configuracao-eventos.md) | concluída |
-| 078 | T-60 | [Encontro de evento aleatório na tela do grupo](078-T-60-encontro-evento-aleatorio.md) | concluída |
-| 079 | T-61 | [Recompensas pendentes e Vasculhar](079-T-61-recompensas-e-vasculhar.md) | concluída |
-| 080 | T-62 | [Primeira rodada contra o backend real](080-T-62-validacao-parcial-feat-12.md) | validação parcial |
-| 081 | T-62 | [FEAT-12 validada contra o backend real](081-T-62-feat-12-validada.md) | concluída |
-| 082 | T-63 | [Cliente e fixtures da FEAT-13](082-T-63-cliente-feat-13.md) | concluída |
-| 083 | T-64 | [Catálogo, editor e laboratório da FEAT-13](083-T-64-catalogo-editor-laboratorio-feat-13.md) | concluída |
-| 084 | T-65 | [Tela e ações de combate solo](084-T-65-tela-acoes-combate-solo.md) | concluída |
-| 085 | T-66 | [Escolha de efeitos disparados](085-T-66-escolha-efeitos-disparados.md) | concluída |
-| 086 | T-67 | [Validação parcial da FEAT-13](086-T-67-validacao-integrada-feat-13.md) | validação parcial |
-| 087 | T-68 | [Cliente e fixtures MSW da FEAT-14](087-T-68-cliente-feat-14.md) | concluída |
-| 088 | FEAT-14 | [Interface de nocaute e respawn](088-feat-14-interface-nocaute-respawn.md) | concluída |
-| 089 | FEAT-15 | [Planejamento e proposta de contrato](089-feat-15-planejamento.md) | acordo confirmado na v0.73 |
-| 090 | T-69 | [Cliente e fixtures MSW da FEAT-15](090-T-69-cliente-feat-15.md) | concluída |
-| 091 | FEAT-15 | [Interface de missões e progressão de classes](091-feat-15-interface-missoes.md) | concluída |
-| 092 | FEAT-15 | [Pico de conclusão de missão](092-feat-15-pico-conclusao.md) | concluída |
-| 093 | RETORNO | [FEAT-15 validada contra o backend real](093-feat-15-validacao-integrada.md) | concluída |
-| 094 | RETORNO | [FEAT-16: contrato acordado](094-RETORNO-feat-16-contrato-acordado.md) | acordado na v0.80 |
-| 095 | RETORNO | [FEAT-16: implementado no backend](095-RETORNO-feat-16-implementado-be.md) | v0.81; validação aguarda o FE |
-| 096 | FEAT-16 | [Planejamento do Mercado na spec](096-feat-16-planejamento.md) | aprovada |
-| 097 | FEAT-16 | [T-70: cliente e fixtures MSW do Mercado](097-T-70-cliente-feat-16.md) | concluída |
-| 098 | T-71 | [Laboratório, catálogo e editor do Mercado](098-T-71-laboratorio-catalogo-editor-feat-16.md) | concluída |
-| 099 | T-72 | [Ir ao Mercado na tela do grupo](099-T-72-ir-ao-mercado-tela-do-grupo.md) | concluída |
-| 100 | T-73 | [Abrir booster no Preparar e no cofre](100-T-73-abrir-booster.md) | concluída |
-| 101 | T-74 | [Validação integrada da FEAT-16](101-T-74-validacao-integrada-feat-16.md) | concluída |
-| 102 | FEAT-16 | [Fechamento da FEAT-16](102-feat-16-fechamento.md) | concluída |
-| 103 | FEAT-17 | [Planejamento do ferreiro na spec](103-feat-17-planejamento.md) | concluída |
-| 104 | T-75 | [Cliente e fixtures MSW do ferreiro](104-T-75-cliente-feat-17.md) | concluída |
-| 105 | T-76 | [Laboratório, catálogo e editor do ferreiro](105-T-76-laboratorio-catalogo-editor-feat-17.md) | concluída |
-| 106 | T-77 | [Estado do equipamento e venda por cópia](106-T-77-estado-equipamento-venda-feat-17.md) | concluída |
-| 107 | T-78 | [Ir ao Ferreiro e Oficina: seção e lote](107-T-78-ferreiro-oficina-feat-17.md) | concluída |
-| 108 | T-79 | [Validação integrada da FEAT-17](108-T-79-validacao-integrada-feat-17.md) | concluída |
-| 109 | SPEC | [Planejamento da FEAT-18](109-feat-18-planejamento.md) | aprovada pelo autor |
-| 110 | T-80 | [Cliente e fixtures MSW da montaria](110-T-80-cliente-feat-18.md) | concluída |
-| 111 | T-81 | [Laboratório, catálogo e editor da montaria](111-T-81-laboratorio-catalogo-editor-feat-18.md) | concluída |
-| 112 | T-82 | [Montaria na tela do grupo e Transferir](112-T-82-montaria-grupo-transferir-feat-18.md) | concluída |
-| 113 | T-83 | [Movimentar com montaria](113-T-83-movimentar-montaria-feat-18.md) | concluída |
-| 114 | T-84 | [Estábulo](114-T-84-estabulo-feat-18.md) | concluída |
-| 115 | T-85 | [Destinos prontos e descarte com montaria](115-T-85-destinos-descarte-montaria-feat-18.md) | concluída |
-| 116 | T-86 | [Efeitos e habilidades da montaria](116-T-86-efeitos-habilidades-montaria-feat-18.md) | concluída |
-| 117 | T-88 | [Alinhar o cliente ao CONTRATO v0.92](117-T-88-alinhar-contrato-v092-feat-18.md) | concluída |
-| 118 | T-87 | [Validação integrada da FEAT-18](118-T-87-validacao-integrada-feat-18.md) | concluída |
-| 119 | T-89 | [Cliente e fixtures MSW da conclusão da dimensão](119-T-89-cliente-feat-19.md) | concluída |
-| 120 | T-90 | [Laboratório, catálogo e editor da conclusão](120-T-90-laboratorio-catalogo-editor-feat-19.md) | concluída |
-| 121 | T-91 | [Itens de conclusão e requisito na tela do grupo](121-T-91-conclusao-tela-do-grupo-feat-19.md) | concluída |
-| 122 | T-92 | [Ação e painel de conclusão da dimensão](122-T-92-acao-painel-conclusao-feat-19.md) | concluída |
-| 123 | T-93 | [Resultado do combate do chefe final](123-T-93-resultado-chefe-final-feat-19.md) | concluída |
-| 124 | T-94 | [Save congelado](124-T-94-save-congelado-feat-19.md) | concluída |
-| 125 | T-95 | [Validação integrada da FEAT-19](125-T-95-validacao-integrada-feat-19.md) | concluída |
-| 126 | FEAT-33 | [Planejamento aprovado e contrato proposto](126-feat-33-planejamento.md) | concluída |
-| 127 | T-96 | [Cliente e fixtures MSW da FEAT-33](127-T-96-cliente-msw-feat-33.md) | concluída |
-| 128 | T-97 | [Carta de Dimensão no catálogo e no editor](128-T-97-dimensao-catalogo-editor-feat-33.md) | concluída |
-| 129 | T-98 | [Mercado e abertura com múltiplas coleções](129-T-98-mercado-abertura-feat-33.md) | concluída |
-| 130 | T-99 | [Validação integrada da FEAT-33](130-T-99-validacao-integrada-feat-33.md) | concluída |
-| 131 | FEAT-20 | [Planejamento aprovado e contrato proposto](131-feat-20-planejamento.md) | concluída |
-| 132 | FEAT-20 | [Revisão da contraproposta do backend](132-feat-20-revisao-contrato.md) | concluída |
-| 133 | FEAT-20 | [Aceite do contrato e liberação da T-100](133-feat-20-contrato-acordado.md) | concluída |
-| 134 | DOC | [Progresso dos três marcos jogáveis](134-marcos-jogaveis.md) | concluída |
-| 135 | DOC | [Estimativas de desenvolvimento e detalhes das etapas](135-estimativas-de-desenvolvimento.md) | concluída |
-| 136 | T-104 | [Validação integrada da FEAT-20](136-t-104-validacao-integrada-feat-20.md) | cenários verificados, versão da API divergente |
-| 137 | T-100 | [Cliente e fixtures MSW da FEAT-20](137-t-100-cliente-msw-feat-20.md) | concluída |
-| 138 | T-101 | [Ajudantes de IA em Novo jogo](138-t-101-ajudantes-novo-jogo.md) | concluída |
-| 139 | T-102 | [Composição e avanço automático dos ajudantes](139-t-102-composicao-avanco-ajudantes.md) | concluída |
-| 140 | T-103 | [Prioridades dos ajudantes no laboratório](140-t-103-prioridades-ajudantes.md) | concluída |
-| 141 | FEAT-21 | [P-02 aprovada e contrato proposto](141-feat-21-planejamento.md) | concluída |
-| 142 | T-105 | [Contrato v1.13 e cliente com MSW](142-t-105-cliente-msw-feat-21.md) | cliente verificado com MSW |
-| 143 | T-106 | [Apresentação sequencial das vezes dos ajudantes](143-t-106-apresentacao-sequencial-feat-21.md) | concluída com MSW |
-| 144 | T-107 | [Recuperação e reenvio das vezes dos ajudantes](144-t-107-recuperacao-reenvio-feat-21.md) | concluída com MSW |
-| 145 | T-108 | [Validação integrada da FEAT-21](145-t-108-validacao-integrada-feat-21.md) | concluída |
-| 146 | FEAT-22 | [Planejamento e contrato proposto](146-feat-22-planejamento.md) | concluída |
-| 147 | DOC | [Jogabilidade e situação das funcionalidades na timeline](147-timeline-jogabilidade.md) | concluída |
-| 148 | T-109 | [Cliente e fixtures MSW da FEAT-22](148-t-109-cliente-msw-feat-22.md) | concluída com MSW |
-| 149 | T-110 | [Recrutamento e pausa da IA na FEAT-22](149-t-110-recrutamento-e-pausa-feat-22.md) | concluída com MSW |
-| 150 | T-111 | [Combate e recompensas em grupo na FEAT-22](150-t-111-combate-e-recompensas-feat-22.md) | concluída com MSW |
-| 151 | T-112 | [Validação integrada parcial da FEAT-22](151-t-112-validacao-parcial-feat-22.md) | concluída |
-| 152 | FEAT-30 | [Entrega visual da campanha solo](152-feat-30-entrega-visual-solo.md) | T-116 concluída com API real |
-| 153 | FEAT-30 | [Referências para a revisão visual com IA](153-feat-30-referencias-visuais-ia.md) | referências registradas |
-| 154 | FEAT-23 | [Planejamento aprovado da negociação](154-feat-23-planejamento.md) | concluída |
-| 155 | T-117 | [Cliente HTTP e fixtures MSW da FEAT-23](155-t-117-cliente-msw-feat-23.md) | concluída com MSW |
-| 156 | T-118 | [Oferta do humano na FEAT-23](156-t-118-oferta-humana-feat-23.md) | concluída com MSW |
-| 157 | T-119 | [Decisão de negociação e retomada na FEAT-23](157-t-119-decisao-e-retomada-feat-23.md) | concluída com MSW |
-| 158 | T-120 | [Validação da FEAT-23 com API real](158-t-120-api-real-feat-23.md) | concluída |
-| 159 | FEAT-24 | [Planejamento aprovado das métricas da IA](159-feat-24-planejamento.md) | concluída |
-| 160 | T-121 | [Cliente HTTP e fixtures MSW da FEAT-24](160-t-121-cliente-msw-feat-24.md) | concluída com MSW |
-| 161 | T-122 | [Seção "Métricas da IA" no laboratório](161-t-122-tela-metricas-ia.md) | concluída com MSW |
-| 162 | T-123 | [Validação da FEAT-24 com API real](162-t-123-api-real-feat-24.md) | concluída |
-| 163 | T-124 | [Mesa, detalhe da carta e inventário recolhido](163-t-124-mesa-e-detalhe-da-carta.md) | concluída |
-| 164 | T-125 | [Acabamento da criação e das vezes da IA](164-t-125-acabamento-criacao-e-vezes-ia.md) | concluída |
-| 165 | T-126 | [Acabamento do recrutamento, do combate em grupo e da negociação](165-t-126-acabamento-combate-grupo-e-negociacao.md) | concluída |
-| 166 | T-127 | [Acabamento das métricas no laboratório](166-t-127-acabamento-metricas-lab.md) | concluída |
-| 167 | T-128 | [Campanha com IA validada e pausa obrigatória](167-t-128-campanha-ia-e-pausa.md) | concluída |
-| 168 | T-129 | [Camadas sobrepostas](168-t-129-camadas-sobrepostas.md) | concluída |
-| 169 | T-130 | [Detalhe da carta em tela inteira](169-t-130-detalhe-da-carta-tela-inteira.md) | concluída |
-| 170 | T-131 | [Popover da zona com as ações](170-t-131-popover-da-zona.md) | concluída |
-| 171 | T-132 | [Câmera do mapa](171-t-132-camera-do-mapa.md) | concluída |
-| 172 | T-133 | [Estrutura do HUD e faixa de status](172-t-133-estrutura-do-hud.md) | concluída |
-| 173 | T-134 | [Menu e Objetivo](173-t-134-menu-e-objetivo.md) | concluída |
-| 174 | T-135 | [Relógio da vez](174-t-135-relogio-da-vez.md) | concluída |
-| 175 | T-136 | [Ficha do jogador](175-t-136-ficha-do-jogador.md) | concluída |
-| 176 | T-145 | [Arte da carta pelo id](176-t-145-arte-da-carta.md) | concluída |
-| 177 | T-137 | [Botões de painel](177-t-137-botoes-de-painel.md) | concluída |
-| 178 | T-138 | [Modificadores e equipamentos](178-t-138-modificadores-e-equipamentos.md) | concluída |
-| 179 | T-139 | [Cofre em modal](179-t-139-cofre-em-modal.md) | concluída |
-| 180 | T-140 | [Tooltip das ações](180-t-140-tooltip-das-acoes.md) | concluída |
-| 181 | T-141 | [Contrato da composição e do avatar](181-t-141-contrato-composicao-avatar.md) | concluída |
-| 182 | FEAT-34 | [FEAT-34 acordada](182-feat-34-acordado.md) | concluída |
-| 183 | T-142 | [Composição e avatar com MSW](183-t-142-composicao-avatar-msw.md) | concluída |
-| 184 | T-143 | [FEAT-34 contra a API real](184-t-143-feat-34-api-real.md) | concluída |
-| 185 | UX-01 | [T-144 Visual do editor de conteúdo](185-ux-01-t-144-visual-do-editor.md) | concluída |
-| 186 | T-67 | [Validação integrada da FEAT-13 (registro)](186-t-67-feat-13-registro.md) | concluída |
-| 187 | FEAT-35 | [Planejamento aprovado das imagens do conteúdo](187-feat-35-planejamento.md) | concluída |
-| 188 | T-146 | [Cliente e MSW das imagens (FEAT-35)](188-t-146-cliente-msw-imagens.md) | concluída |
-| 189 | T-147 | [Arte e avatar pela URL (FEAT-35)](189-t-147-arte-avatar-pela-url.md) | concluída |
-| 190 | T-148 | [Seção "Imagens" no editor](190-t-148-secao-imagens-editor.md) | concluída |
-| 191 | T-149 | [Arte no formulário de carta (FEAT-35)](191-t-149-arte-formulario-carta.md) | concluída |
-| 192 | T-150 | [Seção "Avatares" no editor (FEAT-35)](192-t-150-secao-avatares-editor.md) | concluída |
-| 193 | T-151 | [Exportar e importar com imagens (FEAT-35)](193-t-151-exportar-importar-imagens.md) | concluída |
-| 194 | T-152 | [Validar a FEAT-35 com API real](194-t-152-validar-feat-35.md) | concluída |
-| 195 | — | [Arte padrão "?" para carta sem imagem (FEAT-35)](195-arte-padrao-carta.md) | concluída |
-| 196 | T-153 | [Atalho para o laboratório na tela inicial](196-t-153-atalho-laboratorio.md) | concluída |
-| 197 | T-154 | [Abas e barra fixa do laboratório](197-t-154-abas-barra-laboratorio.md) | concluída |
-| 198 | T-155 | [Grupos, busca e ajuda dos valores](198-t-155-grupos-busca-ajuda.md) | concluída |
-| 199 | UX-02 | [Acabamento dos grupos e do "?" no laboratório](199-ux-02-grupos-ajuda-laboratorio.md) | concluída |
-| 200 | T-156 | [Abas e páginas de edição do editor](200-t-156-abas-paginas-editor.md) | concluída |
-| 201 | T-157 | [Barra e divisão da tela de coleções](201-t-157-barra-divisao-colecoes.md) | concluída |
-| 202 | T-158 | [Cliente e MSW da FEAT-36](202-t-158-cliente-msw-feat-36.md) | concluída |
-| 203 | T-159 | [Mesa de cartas](203-t-159-mesa-de-cartas.md) | concluída |
-| 204 | T-160 | [Visualizador](204-t-160-visualizador.md) | concluída |
-| 205 | T-161 | [Ampliar a carta](205-t-161-ampliar-carta.md) | concluída |
-| 206 | T-162 | [Filtros customizáveis](206-t-162-filtros-customizaveis.md) | concluída |
-| 207 | T-163 | [Visual da mesa](207-ux-t-163-visual-da-mesa.md) | concluída |
-| 208 | T-164 | [Validar a FEAT-36 com a API real](208-t-164-validar-feat-36.md) | concluída |
-| 209 | T-165 | [Cabeçalho e barra compacta](209-t-165-cabecalho-e-barra-compacta.md) | concluída |
-| 210 | T-166 | [Ajudas em popover](210-t-166-ajudas-em-popover.md) | concluída |
-| 211 | T-167 | [Organizar a mesa](211-t-167-organizar-a-mesa.md) | concluída |
-| 212 | T-168 | [Ações rápidas e ampliação no visualizador](212-t-168-acoes-rapidas-e-ampliacao.md) | concluída |
-| 213 | T-169 | [Imagem enviada que não aparece](213-t-169-imagem-enviada.md) | concluída |
-| 214 | T-170 | [Cabeçalho do Editor e edição compacta de coleção](214-t-170-cabecalho-edicao-colecao.md) | concluída |
-| 215 | FEAT-37 | [Planejamento da revisão do laboratório e do editor](215-feat-37-revisao-laboratorio-editor.md) | planejada |
-| 216 | T-176 | [Revisão da proposta de contrato da FEAT-37](216-t-176-revisao-contrato-feat-37.md) | concluída |
-| 217 | T-171 | [Toasts das operações do laboratório](217-t-171-toasts-laboratorio.md) | concluída |
-| 218 | T-172 | [Roda da mesa e visualizador](218-t-172-roda-mesa-visualizador.md) | concluída |
-| 219 | T-173 | [Formulário de carta e arte](219-t-173-formulario-arte.md) | concluída |
-| 220 | T-174 | [Modais de efeitos e habilidades](220-t-174-modais-efeitos-habilidades.md) | concluída |
-| 221 | T-175 | [Hub e navegação do laboratório](221-t-175-hub-laboratorio.md) | concluída |
-| 222 | T-177 | [Busca de arte e importação em lote](222-t-177-busca-arte-importacao-lote.md) | concluída com MSW |
-| 223 | T-178 | [Guia de geração e validação real da FEAT-37](223-t-178-guia-validacao-feat-37.md) | concluída com API real |
-| 224 | REQ-181 | [Revisão do prompt de geração de cartas](224-revisao-prompt-geracao-de-cartas.md) | concluída |
-| 225 | FEAT-38 | [Planejamento das cartas de atributo e edição de build](225-feat-38-cartas-de-atributo.md) | planejada |
-| 226 | T-179 | [Face e detalhe das cartas de atributo](226-t-179-face-detalhe-atributo.md) | concluída com fixtures locais |
-| 227 | T-180 | [Editor e contrato das cartas de atributo](227-t-180-editor-cartas-atributo.md) | concluída com MSW |
-| 228 | T-181 | [Disponibilidade e aquisição na build](228-t-181-disponibilidade-aquisicao-build.md) | concluída com MSW |
-| 229 | T-182 | [Validação da FEAT-38 com API real](229-t-182-validacao-feat-38.md) | concluída |
-| 230 | T-183 a T-188 | [Planejamento da revisão dos formulários e do guia de cartas](230-planejamento-formularios-guia-cartas.md) | aprovado |
-| 231 | T-183 | [Guia autossuficiente de geração de cartas](231-t-183-guia-autossuficiente.md) | concluída |
-| 232 | T-184 | [Notificações, arte e retorno à coleção](232-t-184-notificacoes-arte-retorno.md) | concluída com MSW |
-| 233 | T-185 | [Zona, vínculos e serviços](233-t-185-zona-vinculos-servicos.md) | fluxo de missões validado na API real |
-| 234 | T-186 | [Atributos, equipamento e fluxo de efeitos](234-t-186-atributos-equipamento-efeitos.md) | implementada |
-| 235 | T-187 | [Requisitos e resultados de evento](235-t-187-requisitos-resultados-evento.md) | implementada |
-| 236 | T-188 | [Revisão transversal dos formulários de cartas](236-t-188-revisao-transversal-formularios.md) | validado com API real |
-| 237 | T-189 a T-194 | [Planejamento dos ajustes do Laboratório e Editor](237-planejamento-ajustes-laboratorio-editor.md) | planejado, REQ-195 depende de contrato |
-| 238 | T-194 | [Sincronização do contrato de restrições de pagamento](238-t-194-contrato-restricoes-pagamento.md) | contrato acordado |
-| 239 | T-194 | [Validação HTTP das restrições de pagamento](239-t-194-validacao-http-restricoes-pagamento.md) | partida e autoria validadas |
-| 240 | T-189 | [Toasts e modal de problemas do Laboratório](240-t-189-toasts-modal-problemas.md) | implementada com MSW, revisão integrada na T-193 |
-| 241 | T-190 | [Formulário, arte e miniaturas](241-t-190-formulario-arte-miniaturas.md) | implementada com MSW, revisão integrada na T-193 |
-| 242 | T-191 | [Zona e formulários de serviços](242-t-191-zona-formularios-servicos.md) | implementada com MSW, revisão integrada na T-193 |
-| 243 | T-192 | [Modal e auditoria dos efeitos](243-t-192-modal-auditoria-efeitos.md) | editor verificado com MSW, revisão integrada na T-193 |
-| 244 | T-193 | [Revisão integrada do Laboratório e Editor](244-t-193-revisao-integrada-laboratorio-editor.md) | validada com MSW e API real |
-| 245 | T-192 | [Auditoria dos efeitos embutidos](245-t-192-auditoria-efeitos-embutidos.md) | cobertura atualizada até o devlog 263; durações por ataque concluídas no 266; untilCombatWon concluída no 267; untilNextCombatEnd e forCombats concluídas no 268; untilAbilityUsed e forAbilitiesUsed concluídas no 269; durações de vez e de rodada concluídas no 270; zona e partida liberadas pelo backend (devlogs 182 e 183), concluídas no 272; enquanto a fonte ou a habilidade estiver ativa: auditoria em 2026-12-07, evidência recebida (devlog 184 do backend), decisões do autor registradas; whileAbilityActive liberada no arranjo provado, recusa de whileSourceActive pedida ao backend |
-| 246 | T-192 | [Cura imediata na autoria guiada](246-t-192-cura-imediata-autoria-guiada.md) | autoria e reabertura verificadas com MSW |
-| 247 | T-192 | [Cura imediata em partida com a API real](247-t-192-cura-imediata-api-real.md) | três curas confirmadas e máximo de PV do revés conferido |
-| 248 | T-192 | [Durações de desfecho na API real](248-t-192-duracoes-api-real.md) | aditivo de durações validado na API real |
-| 249 | T-192 | [Reabertura de habilidade legada de montaria](249-t-192-reabertura-habilidade-legada-montaria.md) | regressão verificada com MSW |
-| 250 | T-192 | [Edição guiada dos desfechos de combate](250-t-192-edicao-guiada-desfechos-combate.md) | salvamento e reabertura verificados com MSW e API real |
-| 251 | T-192 | [Edição guiada das recompensas de missão](251-t-192-edicao-guiada-recompensas-missao.md) | salvamento e reabertura verificados com MSW e API real |
-| 252 | T-192 | [Edição guiada dos custos por efeito de habilidade](252-t-192-custos-por-efeito-de-habilidade.md) | salvamento, reabertura e execução verificados com API real |
-| 253 | T-192 | [Edição guiada dos gatilhos de habilidade](253-t-192-gatilhos-de-habilidade.md) | salvamento e reabertura com MSW, teclado no Chromium |
-| 254 | T-192 | [Autoria guiada das ativações de habilidade](254-t-192-ativacoes-de-habilidade.md) | teclado no Chromium e dois cenários validados na API real |
-| 255 | T-192 | [Autoria guiada do ganho de ouro em Preparar](255-t-192-ganho-de-ouro-em-preparar.md) | salvamento, reabertura e execução verificados na API real |
-| 256 | T-192 | [Autoria guiada da cura reativa a Água](256-t-192-autoria-cura-reativa-agua.md) | salvamento e reabertura verificados com MSW e API real |
-| 257 | T-192 | [Autoria guiada do dano por vantagem elemental](257-t-192-dano-por-vantagem-elemental.md) | salvamento, reabertura e combate verificados na API real |
-| 258 | T-192 | [Autoria guiada da cura reativa a Fogo com ouro opcional](258-t-192-cura-reativa-fogo-com-ouro.md) | Editor e cinco cenários verificados no Chromium com API real |
-| 259 | T-192 | [Autoria guiada da Defesa por contagem de inimigos vivos](259-t-192-defesa-passiva-contagem-de-inimigos.md) | Três combates e texto inicial da autoria guiada conferidos na API real |
-| 260 | T-192 | [Defesa de passiva inimiga por histórico elemental](260-t-192-defesa-passiva-historico-elemental.md) | modal e três combates validados na API real |
-| 261 | T-192 | [Ataque por turnos de combate próprios na arma](261-t-192-ataque-por-turnos-de-combate.md) | modal e dois combates validados na API real |
-| 262 | T-192 | [Escolha do modificador no bônus por turnos de combate próprios](262-t-192-escolha-do-modificador-por-turnos.md) | 7 modificadores; validado na API real (Defesa e Precisão). Próximo recorte (durações de combate) no 245, evidência do backend recebida |
-| 263 | T-192 | [Ciclos de combate e fim do turno próprio no modificador temporário](263-t-192-duracoes-de-combate-no-modificador.md) | duas durações com MSW e validadas na API real |
-| 264 | T-192 | [«Até fazer um ataque» no modificador temporário](264-t-192-ate-fazer-um-ataque-no-modificador.md) | `untilAttackMade` com MSW e validado na API real |
-| 265 | T-192 | [«Até errar» e «até receber dano» terminam com o combate](265-t-192-duracoes-ate-errar-e-ate-dano-terminam-no-combate.md) | decisão do autor (README B.24); backend confirmou no 266 |
-| 266 | T-192 | [«Até errar um ataque» e «Até receber dano» no modificador temporário](266-t-192-ate-errar-e-ate-receber-dano-no-modificador.md) | duas durações com MSW e validadas na API real |
-| 267 | T-192 | [«Até vencer o combate» no modificador temporário](267-t-192-ate-vencer-o-combate-no-modificador.md) | `untilCombatWon` com MSW e validada na API real |
-| 268 | T-192 | [Durações entre combates no modificador temporário](268-t-192-duracoes-entre-combates-no-modificador.md) | `untilNextCombatEnd` e `forCombats` com MSW e validadas na API real |
-| 269 | T-192 | [Durações por habilidade no modificador temporário](269-t-192-duracoes-por-habilidade-no-modificador.md) | `untilAbilityUsed` e `forAbilitiesUsed` com MSW e validadas na API real |
-| 270 | T-192 | [Durações de vez e de rodada no modificador temporário](270-t-192-duracoes-de-vez-e-rodada-no-modificador.md) | cinco durações com MSW e validadas na API real |
-| 271 | T-192 | [Renascer em outra zona conta como sair da zona](271-t-192-renascer-em-outra-zona-sai-da-zona.md) | decisão do autor (README B.25); backend aplicou no 183 |
-| 272 | T-192 | [Durações de zona e de partida no modificador temporário](272-t-192-duracoes-de-zona-e-partida-no-modificador.md) | três durações com MSW e validadas na API real |
-| 273 | T-192 | [`whileSourceActive` em habilidade validado](273-t-192-while-source-active-em-habilidade-validado.md) | 14 conferências HTTP na API real; contrato v1.71 |
-| 274 | T-192 | [«Enquanto esta habilidade contínua estiver ativa» no modificador temporário](274-t-192-enquanto-a-habilidade-continua-estiver-ativa.md) | opção condicional com MSW e teclado; validada na API real (Contínua criada pela API) |
-| 275 | T-192 | [Duração da habilidade Contínua validada na API real](275-t-192-duracao-da-continua-validada.md) | 11 conferências HTTP contra o backend v1.74; contrato v1.75 |
-| 276 | T-192 | [Duração da habilidade Contínua no editor](276-t-192-duracao-da-continua-no-editor.md) | campo com MSW e teclado; API real fora do ar, formato já validado no 275 |
-| 277 | T-192 | [Encerramento da T-192](277-t-192-encerramento.md) | tarefa marcada [x]; quatro lacunas viram pendências do REQ-194 |
-| 278 | T-185 | [Auditoria e fechamento da T-185](278-t-185-auditoria-e-fechamento.md) | REQ-188 classificado; 2 testes novos, sem código de produção; tarefa [x] |
-| 279 | T-186 | [Auditoria e fechamento da T-186](279-t-186-auditoria-e-fechamento.md) | REQ-189 classificado; seletor de valor sem ajuda corrigido; tarefa [x] |
-| 280 | T-187 | [Auditoria e fechamento da T-187](280-t-187-auditoria-e-fechamento.md) | REQ-190 classificado; seletores de estatística, duração e tipo sem ajuda corrigidos; tarefa [x] |
-| 281 | — | [Planejamento da revisão do autor (FIXES)](281-planejamento-revisao-fixes.md) | REQ-196 a REQ-217, T-195 a T-212; FEAT-39 e FEAT-40 propostas (CONTRATO v1.76) |
-| 282 | T-195 | [Fundação da revisão](282-t-195-fundacao.md) | libs React Spring e dnd-kit, imagens da D-89, 6 componentes de `src/ui/` com testes; tarefa [x] |
-| 283 | T-196 | [Frame de carta PSX](283-t-196-frame-de-carta.md) | `CardFrame`, adaptador `cardFace`, aplicado no Editor e na mão; D-92 |
-| 284 | T-197 | [Carta de atributo e mão](284-t-197-carta-de-atributo-e-mao.md) | ampliação só com a arte, "Visualizar arte" no menu da mesa, tipo do atributo; mão ampliada inteira; D-93 |
-| 285 | T-198 | [Etiquetas e modificadores](285-t-198-etiquetas-e-modificadores.md) | `TagsList` e `ModifiersList` sobre `EditableList` no equipamento e no item; D-94 |
-| 286 | T-199 | [Steppers do Editor](286-t-199-steppers-do-editor.md) | habilidade e efeito no `StepperModal`, "?" nos campos, descrição sem alça; D-95 |
-| 287 | T-200 | [Modal de efeito e importação](287-t-200-modal-de-efeito-e-importacao.md) | configuração e resumo lado a lado, explicação da opção escolhida em cada seletor; "Como importar" abre modal; D-96 |
-| 288 | T-201 | [Encantamento e efeitos do equipamento](288-t-201-encantamento-e-efeitos-do-equipamento.md) | "?" e frases de abertura no encantamento e efeitos do equipamento; ajuda de Ajuste de preço e Coletada com; D-97 |
-| 289 | T-202 | [Replicação nos formulários](289-t-202-replicacao-nos-formularios.md) | listas de texto no padrão do REQ-199, explicação da opção nos seletores, seção "Regras executáveis" no evento aleatório; D-98 |
-| 290 | T-203 | [Auditoria das requisições](290-t-203-auditoria-das-requisicoes.md) | sem refetch ao focar ou remontar, catálogo invalidado pelo Editor, doação grava o cache; "Voltar ao início" no laboratório; D-99 |
-| 291 | T-204 | [Cabeçalho e controles da partida](291-t-204-cabecalho-e-controles-da-partida.md) | painel digital de pontos e rodada, membros em acordeão, modificadores com ícone, painéis à direita, "Encerrar a vez" flutuante; D-100 |
-| 292 | T-205 | [Equipamentos em uso](292-t-205-equipamentos-em-uso.md) | silhueta com os 8 espaços na gaveta, arte, popover de resumo, detalhe no frame PSX; substitui a coluna do REQ-148; D-101 |
-| 293 | T-206 | [Mapa como tabuleiro](293-t-206-mapa-como-tabuleiro.md) | zonas como peças de madeira com a arte de pé, fichas redondas com avatar ou inicial, mesa mais inclinada; D-102 |
-| 294 | T-207 | [Evento em sobreposição](294-t-207-evento-em-sobreposicao.md) | sobreposição no palco com equipamentos, carta oculta clicável, inventário e linha do tempo das fases em painel metálico; D-103 |
-| 295 | T-208 | [Imagens leves no frontend](295-t-208-imagens-leves.md) | arte remota com carregamento sob demanda e decodificação assíncrona; carta fora da tela não renderizada (`content-visibility`); D-104 |
-| 296 | T-209 | [Novo jogo em etapas](296-t-209-novo-jogo-em-etapas.md) | identidade com avatar em modal, classe com afinidades e especializações, build em círculo conferida pelo backend, builds salvas no navegador; D-105 |
-| 297 | T-210 | [Configurações e fundo do mapa](297-t-210-configuracoes-e-fundo-do-mapa.md) | rota /configuracoes (padrão, capas e imagens enviadas), fundo desfocado com paralaxe atrás das peças do mapa; D-106 |
-| 298 | T-211 | [Editor da FEAT-39](298-t-211-editor-da-feat-39.md) | descrição, ambientação, afinidades e arte da classe, textos das especializações e capa da coleção no Editor; o PUT não apaga mais os textos; D-107 |
-| 299 | FEAT-39 | [Validação da FEAT-39](299-feat-39-validacao.md) | cenários contra a API real; contrato v1.80 `validado` |
-| 300 | FEAT-40 | [Validação da FEAT-40](300-feat-40-validacao.md) | miniatura contra a API real; contrato v1.82 `validado` |
-| 301 | T-212 | [Fecha a revisão de 2026-12-07](301-t-212-fecha-a-revisao.md) | FEAT-39 e FEAT-40 validadas; pasta FIXES/ apagada; spec v2.01 |
-| 302 | T-213 | [Ícones da interface](302-t-213-icones-da-interface.md) | revisão de 2026-12-09 planejada (REQ-219 a REQ-227, D-108); ícones em `src/assets/abilities/` e `ui/help.webp`; "?" em imagem; Criatura em tooltip |
-| 303 | T-214 | [Frame da carta](303-t-214-frame-da-carta.md) | carrossel da direita para a esquerda (inclui modificadores), medalhão do pico, raridade só em losangos com tooltip, blocos de habilidade com ícones de forma e recarga; D-109 |
-| 304 | T-215 | [Carta de atributo e visualizador](304-t-215-carta-de-atributo.md) | atributo só com arte e ícones empilhados com tooltip; visualizador sem "Dados completos", id e situação abaixo do frame; commit sugerido em inglês; D-110 |
-| 305 | T-216 | [Mesa do Editor](305-t-216-mesa-do-editor.md) | frame compacto na mesa; menu de contexto em coluna; MSW da `fixture` filtra por tipo; D-111 |
-| 306 | T-217 | [Termos na caixa de texto](306-t-217-termos-na-caixa-de-texto.md) | termos do catálogo com destaque e tooltip em portal no texto das habilidades e dos efeitos; `vigor` e `power` no catálogo; D-112 |
-| 307 | T-218 | [Formulário da carta](307-t-218-formulario-da-carta.md) | formulário em coluna única com a arte dentro, prévia ao vivo fixa à direita (`CardPreview`), equipamento reordenado com Encantamento por último, "?" com README e exemplo; D-113 |
-| 308 | T-219 | [Tabela de listas](308-t-219-tabela-de-listas.md) | `ListTable` (colunas, Ver/Editar/Remover com confirmação, alça dnd-kit) em Habilidades e Efeitos; "?" de como importar; D-114 |
-| 309 | T-220 | [Refino e encantamento em tabela](309-t-220-refino-e-encantamento-em-tabela.md) | `TableField`: Materiais do refino e Slots em tabela com Ver/Editar/Remover e modais; frase do Refino e "?" nos campos; D-115 |
-| 310 | T-221 | [Regras do jogo](310-t-221-regras-do-jogo.md) | rota `/regras` com a Parte I do README (marked), sumário e âncoras; citações dos "?" viram links para o modal das regras; FIXES apagada; D-116 |
-| 311 | REQ-181 | [Revisão do guia de geração de cartas](311-revisao-guia-geracao-de-cartas.md) | guia alinhado ao contrato v1.82 e ao README; ordem de criação, ficha de tema, checklist de arte e vocabulário com chaves JSON |
-| 312 | T-222 | [Frame e ícones de ajuda](312-t-222-frame-e-icones-de-ajuda.md) | "?" com a imagem no Editor, letreiro com fonte única, texto da carta do topo com rolagem, mesa sem título, arte padrão do atributo; D-118 |
-| 313 | T-223 | [Erros legíveis](313-t-223-erros-legiveis.md) | nomes em pt-BR dos campos no detalhe do toast e só a mensagem no campo do formulário; D-119 |
-| 314 | T-224 | [Telas de criação divididas](314-t-224-telas-de-criacao-divididas.md) | duas colunas em todos os tipos de carta e prévia sempre visível com textos provisórios (`previewInput`); D-120 |
-| 315 | T-225 | [Modal de habilidade e tabelas](315-t-225-modal-de-habilidade-e-tabelas.md) | habilidade em quatro etapas (Uso, Números e custo, Efeitos), custo no formulário, textos das opções, "Ver" de leitura e tabelas compactas; D-121 |
-| 316 | T-226 | [Missão de zona](316-t-226-missao-de-zona.md) | etapas e recompensas em tabela com modal, "?" e textos do tipo e dos campos; modal dentro de `<dialog>` nativo; auditoria dos "?"; D-122 |
-| 317 | T-227 | [Id da coleção](317-t-227-id-da-colecao.md) | id em `<code>` no seletor, painel e cabeçalho da coleção, com "Copiar id"; D-123 |
-| 318 | T-228 | [Lados das setas (contrato)](318-t-228-lados-das-setas-contrato.md) | concluída |
-| 319 | T-228 | [Lados das setas](319-t-228-lados-das-setas.md) | `arrowSides` no schema, fixtures, prévia e editor; D-124; validado com o backend (CONTRATO v1.86) |
-| 320 | T-228 | [Lados das setas (validação)](320-t-228-validacao-lados-das-setas.md) | cenários contra o backend real; contrato v1.86 `validado` |
-| 321 | — | [Guia de cartas: lados das setas](321-guia-cartas-lados-das-setas.md) | guia de geração de cartas alinhado ao contrato v1.86 (`arrowSides`) |
-| 322 | T-229 | [Ícones das cartas com frame](322-t-229-icones-do-frame.md) | REQ-235 concluído; revisão visual em conjunto na T-237 |
-| 323 | T-230 | [Prévia e tabelas do editor](323-t-230-previa-e-tabelas.md) | REQ-236 concluído; revisão visual em conjunto na T-237 |
-| 324 | T-231 | [Destaques, Vigor e Pico](324-t-231-destaques-vigor-e-pico.md) | REQ-237 concluído; revisão visual em conjunto na T-237 |
-| 325 | T-232 | [Ampliação no visualizador](325-t-232-ampliacao-no-visualizador.md) | REQ-238 concluído, com verificação no Chromium |
-| 326 | T-233 | [Lista de ações da zona](326-t-233-lista-de-acoes-da-zona.md) | REQ-239 concluído, com verificação de rolagem no Chromium |
-| 327 | T-234 | [Toasts e upload de capa](327-t-234-toasts-e-upload-de-capa.md) | REQ-240 concluído, com busca e envio verificados com MSW |
-| 328 | T-235 | [Proposta de origem da arte](328-t-235-proposta-origem-da-arte.md) | proposta v1.87 aceita pelo backend na v1.88 |
-| 329 | T-235 | [Origem da arte com MSW e API real](329-t-235-origem-da-arte-msw.md) | concluída com API real; CONTRATO v1.90 validado |
-| 330 | T-236 | [Fundos e ajuda dos itens](330-t-236-fundos-e-ajuda-dos-itens.md) | REQ-242 concluído com composição verificada no Chromium |
-| 331 | T-237 | [Revisão visual e roteiro da campanha com IA](331-t-237-revisao-visual-e-pausa.md) | concluída |
-| 332 | T-238 | [Revisão visual das cartas](332-t-238-revisao-visual-das-cartas.md) | REQ-243 concluído com MSW |
-| 333 | T-239 | [Popover e menu das cartas](333-t-239-popover-e-menu-das-cartas.md) | REQ-244 concluído com MSW |
-| 334 | REQ-167 | [Animação do item fixado](334-item-fixado.md) | concluída |
-| 335 | REQ-169 | [Filtros mantidos ao voltar da carta](335-filtros-ao-voltar-da-carta.md) | concluída |
-| 336 | T-240 | [Carta de evento aleatório e símbolos quaisquer](336-t-240-carta-de-evento-aleatorio.md) | concluída |
-| 337 | REQ-223, REQ-156 | [Testes desatualizados](337-testes-req-223-e-req-156.md) | concluída |
-| 338 | T-240, REQ-245 | [Miniaturas, rolagem e fundo dos eventos](338-eventos-miniaturas.md) | concluída |
-| 339 | T-240, REQ-245 | [Informações das recompensas no Editor](339-informacoes-recompensas.md) | concluída |
-| 340 | T-240, REQ-245 | [Texto repetido nos desfechos](340-texto-desfechos.md) | concluída |
-| 341 | SEGURANCA | [Vite 8.4.4 (CVE-2026-140097)](341-SEGURANCA-vite-cve-2026-140097.md) | concluída |
-| 342 | TESTES | [8 testes e2e desatualizados](342-TESTES-e2e-desatualizados.md) | concluída |
-| 343 | T-241, REQ-249 | [Ícones de recurso](343-T-241-icones-recurso.md) | concluída |
-| 344 | T-242, REQ-247 | [Ícones nos efeitos](344-T-242-icones-efeitos.md) | concluída |
-| 345 | T-243, REQ-248 | [Ícones de recurso pela interface](345-T-243-icones-interface.md) | concluída |
-| 346 | T-244, REQ-249 | [Textos dos tooltips de recurso](346-T-244-textos-tooltips-recurso.md) | concluída |
-| 347 | SEGURANCA, TESTES | [Dependências indiretas e e2e instáveis](347-SEGURANCA-dependencias-e-e2e-instaveis.md) | concluída |
-| 348 | CONFIG | [`.gitattributes` com LF](348-CONFIG-gitattributes-lf.md) | concluída |
-| 349 | UX | [Evento aleatório: rolagem e requisitos](349-UX-evento-rolagem-requisitos.md) | concluída |
-| 350 | T-245, REQ-250 | [Rodada e Limiar de fuga com destaque](350-T-245-rodada-limiar-fuga.md) | concluída |
+   | 019 | T-12 | [Categorias e rótulos](019-T-12-categorias-e-rotulos.md) | concluída |
+   | 020 | T-13 | [Cartas de atributo, equipamento e item](020-T-13-cartas-atributo-equipamento-item.md) | concluída |
+   | 021 | T-14 | [Cartas de zona e de evento](021-T-14-cartas-zona-evento.md) | concluída |
+   | 022 | T-15 | [Seção Catálogo no laboratório](022-T-15-catalogo-no-laboratorio.md) | concluída |
+   | 023 | RETORNO | [FEAT-04 validada contra o backend real](023-RETORNO-feat-04-validada.md) | concluída |
+   | 024 | T-16 | [Cliente da campanha](024-T-16-cliente-da-campanha.md) | concluída |
+   | 025 | T-17 | [Menu inicial e abandonar](025-T-17-menu-inicial-e-abandonar.md) | concluída |
+   | 026 | T-18 | [Novo jogo](026-T-18-novo-jogo.md) | concluída |
+   | 027 | T-19 | [Grupo em sessão](027-T-19-grupo-em-sessao.md) | concluída |
+   | 028 | RETORNO | [FEAT-05 validada contra o backend real](028-RETORNO-feat-05-validada.md) | concluída |
+   | 029 | FUND | [FEAT-30: acabamento visual](029-FUND-feat-30-acabamento-visual.md) | concluída |
+   | 030 | T-20 | [Cliente do editor](030-T-20-cliente-do-editor.md) | concluída |
+   | 031 | T-21 | [Rota do editor e coleções](031-T-21-editor-colecoes.md) | concluída |
+   | 032 | T-22 | [Lista de cartas](032-T-22-lista-de-cartas.md) | concluída |
+   | 033 | T-23 | [Formulário de carta: base, zona e atributo](033-T-23-formulario-de-carta.md) | concluída |
+   | 034 | T-24 | [Formulários de equipamento e item](034-T-24-formularios-equipamento-item.md) | concluída |
+   | 035 | T-25 | [Formulários de evento aleatório e de combate](035-T-25-formularios-de-evento.md) | concluída |
+   | 036 | T-26 | [Publicar, duplicar e excluir carta](036-T-26-publicar-duplicar-excluir.md) | concluída |
+   | 037 | T-27 | [Validar como dimensão, exportar e importar](037-T-27-validar-exportar-importar.md) | concluída |
+   | 100 | T-73 | [Abrir booster no Preparar e no cofre](100-T-73-abrir-booster.md) | concluída |
+   | 038 | RETORNO | [FEAT-31 validada contra o backend real](038-RETORNO-feat-31-validada.md) | concluída |
+   | 039 | T-28 | [Cliente alinhado à FEAT-06](039-T-28-cliente-feat-06.md) | concluída |
+   | 040 | T-29 | [Laboratório e catálogo alinhados à FEAT-06](040-T-29-laboratorio-catalogo-feat-06.md) | concluída |
+   | 041 | T-30 | [Escolha de classe no "Novo jogo"](041-T-30-escolha-de-classe.md) | concluída |
+   | 042 | T-31 | [Partida preparada na tela do grupo](042-T-31-partida-preparada.md) | concluída |
+   | 043 | T-32 | [Cliente do editor: classes e Carta de Dimensão](043-T-32-cliente-editor-classes.md) | concluída |
+   | 044 | T-33 | [Editor: Carta de Dimensão e forma das setas](044-T-33-editor-dimensao-setas.md) | concluída |
+   | 045 | T-34 | [Classes no editor](045-T-34-classes-no-editor.md) | concluída |
+   | 046 | RETORNO | [FEAT-06 validada contra o backend real](046-RETORNO-feat-06-validada.md) | concluída |
+   | 047 | T-35 | [Cliente da FEAT-07](047-T-35-cliente-feat-07.md) | concluída |
+   | 048 | T-36 | [Mapa na tela do grupo](048-T-36-mapa-tela-grupo.md) | concluída |
+   | 049 | T-37 | [Movimentar](049-T-37-movimentar.md) | concluída |
+   | 050 | RETORNO | [FEAT-07 validada contra o backend real](050-RETORNO-feat-07-validada.md) | concluída |
+   | 051 | T-38 | [Cliente da FEAT-08](051-T-38-cliente-feat-08.md) | concluída |
+   | 052 | T-39 | [A vez e Encerrar a vez](052-T-39-a-vez-encerrar.md) | concluída |
+   | 053 | T-40 | [Alinhar Movimentar às ações disponíveis](053-T-40-movimentar-acoes-disponiveis.md) | concluída |
+   | 054 | RETORNO | [FEAT-08 validada contra o backend real](054-RETORNO-feat-08-validada.md) | concluída |
+   | 055 | T-41 | [Cliente da FEAT-09](055-T-41-cliente-feat-09.md) | concluída |
+   | 056 | T-42 | [Laboratório, build e pasta](056-T-42-build-e-pasta.md) | concluída |
+   | 057 | T-43 | [Recuperar](057-T-43-recuperar.md) | concluída |
+   | 058 | T-44 | [Ajustar deck](058-T-44-ajustar-deck.md) | concluída |
+   | 059 | RETORNO | [FEAT-09 validada contra o backend real](059-RETORNO-feat-09-validada.md) | concluída |
+   | 060 | T-45 | [Cliente da FEAT-10](060-T-45-cliente-feat-10.md) | concluída |
+   | 061 | T-46 | [Inventário, equipamentos e bolsa](061-T-46-inventario-equipamentos-bolsa.md) | concluída |
+   | 062 | T-47 | [Preparar](062-T-47-preparar.md) | concluída |
+   | 063 | T-48 | [Doação do laboratório](063-T-48-doacao-do-laboratorio.md) | concluída |
+   | 064 | RETORNO | [FEAT-10 validada contra o backend real](064-RETORNO-feat-10-validada.md) | concluída |
+   | 065 | T-49 | [Cliente da FEAT-32](065-T-49-cliente-feat-32.md) | concluída |
+   | 066 | T-50 | [Laboratório e catálogo da FEAT-32](066-T-50-laboratorio-catalogo-feat-32.md) | concluída |
+   | 067 | T-51 | [Editor: ferramentas e decks de recompensas](067-T-51-editor-ferramentas-decks.md) | concluída |
+   | 068 | T-52 | [Cofre na tela do grupo e Vasculhar](068-T-52-cofre-e-vasculhar.md) | concluída |
+   | 069 | T-53 | [Usar cofre](069-T-53-usar-cofre.md) | concluída |
+   | 070 | RETORNO | [FEAT-32 validada contra o backend real](070-RETORNO-feat-32-validada.md) | concluída |
+   | 071 | RETORNO | [FEAT-11 recebida, validação integrada pendente](071-RETORNO-feat-11-pendente.md) | concluída |
+   | 072 | T-54 | [Cliente e fixtures de efeitos](072-T-54-cliente-efeitos.md) | concluída |
+   | 073 | T-55 | [Cartas e editor de efeitos](073-T-55-cartas-e-editor-de-efeitos.md) | concluída |
+   | 074 | T-56 | [Status e ativação na partida](074-T-56-status-e-ativacao.md) | concluída |
+   | 075 | T-57 | [FEAT-11 validada contra o backend real](075-T-57-feat-11-validada.md) | concluída |
+   | 076 | T-58 | [Cliente e fixtures de eventos aleatórios](076-T-58-cliente-eventos-aleatorios.md) | concluída |
+   | 077 | T-59 | [Catálogo, editor e configuração de eventos aleatórios](077-T-59-catalogo-editor-configuracao-eventos.md) | concluída |
+   | 078 | T-60 | [Encontro de evento aleatório na tela do grupo](078-T-60-encontro-evento-aleatorio.md) | concluída |
+   | 079 | T-61 | [Recompensas pendentes e Vasculhar](079-T-61-recompensas-e-vasculhar.md) | concluída |
+   | 080 | T-62 | [Primeira rodada contra o backend real](080-T-62-validacao-parcial-feat-12.md) | validação parcial |
+   | 081 | T-62 | [FEAT-12 validada contra o backend real](081-T-62-feat-12-validada.md) | concluída |
+   | 082 | T-63 | [Cliente e fixtures da FEAT-13](082-T-63-cliente-feat-13.md) | concluída |
+   | 083 | T-64 | [Catálogo, editor e laboratório da FEAT-13](083-T-64-catalogo-editor-laboratorio-feat-13.md) | concluída |
+   | 084 | T-65 | [Tela e ações de combate solo](084-T-65-tela-acoes-combate-solo.md) | concluída |
+   | 085 | T-66 | [Escolha de efeitos disparados](085-T-66-escolha-efeitos-disparados.md) | concluída |
+   | 086 | T-67 | [Validação parcial da FEAT-13](086-T-67-validacao-integrada-feat-13.md) | validação parcial |
+   | 087 | T-68 | [Cliente e fixtures MSW da FEAT-14](087-T-68-cliente-feat-14.md) | concluída |
+   | 088 | FEAT-14 | [Interface de nocaute e respawn](088-feat-14-interface-nocaute-respawn.md) | concluída |
+   | 089 | FEAT-15 | [Planejamento e proposta de contrato](089-feat-15-planejamento.md) | acordo confirmado na v0.73 |
+   | 090 | T-69 | [Cliente e fixtures MSW da FEAT-15](090-T-69-cliente-feat-15.md) | concluída |
+   | 091 | FEAT-15 | [Interface de missões e progressão de classes](091-feat-15-interface-missoes.md) | concluída |
+   | 092 | FEAT-15 | [Pico de conclusão de missão](092-feat-15-pico-conclusao.md) | concluída |
+   | 093 | RETORNO | [FEAT-15 validada contra o backend real](093-feat-15-validacao-integrada.md) | concluída |
+   | 094 | RETORNO | [FEAT-16: contrato acordado](094-RETORNO-feat-16-contrato-acordado.md) | acordado na v0.80 |
+   | 095 | RETORNO | [FEAT-16: implementado no backend](095-RETORNO-feat-16-implementado-be.md) | v0.81; validação aguarda o FE |
+   | 096 | FEAT-16 | [Planejamento do Mercado na spec](096-feat-16-planejamento.md) | aprovada |
+   | 097 | FEAT-16 | [T-70: cliente e fixtures MSW do Mercado](097-T-70-cliente-feat-16.md) | concluída |
+   | 098 | T-71 | [Laboratório, catálogo e editor do Mercado](098-T-71-laboratorio-catalogo-editor-feat-16.md) | concluída |
+   | 099 | T-72 | [Ir ao Mercado na tela do grupo](099-T-72-ir-ao-mercado-tela-do-grupo.md) | concluída |
+   | 100 | T-73 | [Abrir booster no Preparar e no cofre](100-T-73-abrir-booster.md) | concluída |
+   | 101 | T-74 | [Validação integrada da FEAT-16](101-T-74-validacao-integrada-feat-16.md) | concluída |
+   | 102 | FEAT-16 | [Fechamento da FEAT-16](102-feat-16-fechamento.md) | concluída |
+   | 103 | FEAT-17 | [Planejamento do ferreiro na spec](103-feat-17-planejamento.md) | concluída |
+   | 104 | T-75 | [Cliente e fixtures MSW do ferreiro](104-T-75-cliente-feat-17.md) | concluída |
+   | 105 | T-76 | [Laboratório, catálogo e editor do ferreiro](105-T-76-laboratorio-catalogo-editor-feat-17.md) | concluída |
+   | 106 | T-77 | [Estado do equipamento e venda por cópia](106-T-77-estado-equipamento-venda-feat-17.md) | concluída |
+   | 107 | T-78 | [Ir ao Ferreiro e Oficina: seção e lote](107-T-78-ferreiro-oficina-feat-17.md) | concluída |
+   | 108 | T-79 | [Validação integrada da FEAT-17](108-T-79-validacao-integrada-feat-17.md) | concluída |
+   | 109 | SPEC | [Planejamento da FEAT-18](109-feat-18-planejamento.md) | aprovada pelo autor |
+   | 110 | T-80 | [Cliente e fixtures MSW da montaria](110-T-80-cliente-feat-18.md) | concluída |
+   | 111 | T-81 | [Laboratório, catálogo e editor da montaria](111-T-81-laboratorio-catalogo-editor-feat-18.md) | concluída |
+   | 112 | T-82 | [Montaria na tela do grupo e Transferir](112-T-82-montaria-grupo-transferir-feat-18.md) | concluída |
+   | 113 | T-83 | [Movimentar com montaria](113-T-83-movimentar-montaria-feat-18.md) | concluída |
+   | 114 | T-84 | [Estábulo](114-T-84-estabulo-feat-18.md) | concluída |
+   | 115 | T-85 | [Destinos prontos e descarte com montaria](115-T-85-destinos-descarte-montaria-feat-18.md) | concluída |
+   | 116 | T-86 | [Efeitos e habilidades da montaria](116-T-86-efeitos-habilidades-montaria-feat-18.md) | concluída |
+   | 117 | T-88 | [Alinhar o cliente ao CONTRATO v0.92](117-T-88-alinhar-contrato-v092-feat-18.md) | concluída |
+   | 118 | T-87 | [Validação integrada da FEAT-18](118-T-87-validacao-integrada-feat-18.md) | concluída |
+   | 119 | T-89 | [Cliente e fixtures MSW da conclusão da dimensão](119-T-89-cliente-feat-19.md) | concluída |
+   | 120 | T-90 | [Laboratório, catálogo e editor da conclusão](120-T-90-laboratorio-catalogo-editor-feat-19.md) | concluída |
+   | 121 | T-91 | [Itens de conclusão e requisito na tela do grupo](121-T-91-conclusao-tela-do-grupo-feat-19.md) | concluída |
+   | 122 | T-92 | [Ação e painel de conclusão da dimensão](122-T-92-acao-painel-conclusao-feat-19.md) | concluída |
+   | 123 | T-93 | [Resultado do combate do chefe final](123-T-93-resultado-chefe-final-feat-19.md) | concluída |
+   | 124 | T-94 | [Save congelado](124-T-94-save-congelado-feat-19.md) | concluída |
+   | 125 | T-95 | [Validação integrada da FEAT-19](125-T-95-validacao-integrada-feat-19.md) | concluída |
+   | 126 | FEAT-33 | [Planejamento aprovado e contrato proposto](126-feat-33-planejamento.md) | concluída |
+   | 127 | T-96 | [Cliente e fixtures MSW da FEAT-33](127-T-96-cliente-msw-feat-33.md) | concluída |
+   | 128 | T-97 | [Carta de Dimensão no catálogo e no editor](128-T-97-dimensao-catalogo-editor-feat-33.md) | concluída |
+   | 129 | T-98 | [Mercado e abertura com múltiplas coleções](129-T-98-mercado-abertura-feat-33.md) | concluída |
+   | 130 | T-99 | [Validação integrada da FEAT-33](130-T-99-validacao-integrada-feat-33.md) | concluída |
+   | 131 | FEAT-20 | [Planejamento aprovado e contrato proposto](131-feat-20-planejamento.md) | concluída |
+   | 132 | FEAT-20 | [Revisão da contraproposta do backend](132-feat-20-revisao-contrato.md) | concluída |
+   | 133 | FEAT-20 | [Aceite do contrato e liberação da T-100](133-feat-20-contrato-acordado.md) | concluída |
+   | 134 | DOC | [Progresso dos três marcos jogáveis](134-marcos-jogaveis.md) | concluída |
+   | 135 | DOC | [Estimativas de desenvolvimento e detalhes das etapas](135-estimativas-de-desenvolvimento.md) | concluída |
+   | 136 | T-104 | [Validação integrada da FEAT-20](136-t-104-validacao-integrada-feat-20.md) | cenários verificados, versão da API divergente |
+   | 137 | T-100 | [Cliente e fixtures MSW da FEAT-20](137-t-100-cliente-msw-feat-20.md) | concluída |
+   | 138 | T-101 | [Ajudantes de IA em Novo jogo](138-t-101-ajudantes-novo-jogo.md) | concluída |
+   | 139 | T-102 | [Composição e avanço automático dos ajudantes](139-t-102-composicao-avanco-ajudantes.md) | concluída |
+   | 140 | T-103 | [Prioridades dos ajudantes no laboratório](140-t-103-prioridades-ajudantes.md) | concluída |
+   | 141 | FEAT-21 | [P-02 aprovada e contrato proposto](141-feat-21-planejamento.md) | concluída |
+   | 142 | T-105 | [Contrato v1.13 e cliente com MSW](142-t-105-cliente-msw-feat-21.md) | cliente verificado com MSW |
+   | 143 | T-106 | [Apresentação sequencial das vezes dos ajudantes](143-t-106-apresentacao-sequencial-feat-21.md) | concluída com MSW |
+   | 144 | T-107 | [Recuperação e reenvio das vezes dos ajudantes](144-t-107-recuperacao-reenvio-feat-21.md) | concluída com MSW |
+   | 145 | T-108 | [Validação integrada da FEAT-21](145-t-108-validacao-integrada-feat-21.md) | concluída |
+   | 146 | FEAT-22 | [Planejamento e contrato proposto](146-feat-22-planejamento.md) | concluída |
+   | 147 | DOC | [Jogabilidade e situação das funcionalidades na timeline](147-timeline-jogabilidade.md) | concluída |
+   | 148 | T-109 | [Cliente e fixtures MSW da FEAT-22](148-t-109-cliente-msw-feat-22.md) | concluída com MSW |
+   | 149 | T-110 | [Recrutamento e pausa da IA na FEAT-22](149-t-110-recrutamento-e-pausa-feat-22.md) | concluída com MSW |
+   | 150 | T-111 | [Combate e recompensas em grupo na FEAT-22](150-t-111-combate-e-recompensas-feat-22.md) | concluída com MSW |
+   | 151 | T-112 | [Validação integrada parcial da FEAT-22](151-t-112-validacao-parcial-feat-22.md) | concluída |
+   | 152 | FEAT-30 | [Entrega visual da campanha solo](152-feat-30-entrega-visual-solo.md) | T-116 concluída com API real |
+   | 153 | FEAT-30 | [Referências para a revisão visual com IA](153-feat-30-referencias-visuais-ia.md) | referências registradas |
+   | 154 | FEAT-23 | [Planejamento aprovado da negociação](154-feat-23-planejamento.md) | concluída |
+   | 155 | T-117 | [Cliente HTTP e fixtures MSW da FEAT-23](155-t-117-cliente-msw-feat-23.md) | concluída com MSW |
+   | 156 | T-118 | [Oferta do humano na FEAT-23](156-t-118-oferta-humana-feat-23.md) | concluída com MSW |
+   | 157 | T-119 | [Decisão de negociação e retomada na FEAT-23](157-t-119-decisao-e-retomada-feat-23.md) | concluída com MSW |
+   | 158 | T-120 | [Validação da FEAT-23 com API real](158-t-120-api-real-feat-23.md) | concluída |
+   | 159 | FEAT-24 | [Planejamento aprovado das métricas da IA](159-feat-24-planejamento.md) | concluída |
+   | 160 | T-121 | [Cliente HTTP e fixtures MSW da FEAT-24](160-t-121-cliente-msw-feat-24.md) | concluída com MSW |
+   | 161 | T-122 | [Seção "Métricas da IA" no laboratório](161-t-122-tela-metricas-ia.md) | concluída com MSW |
+   | 162 | T-123 | [Validação da FEAT-24 com API real](162-t-123-api-real-feat-24.md) | concluída |
+   | 163 | T-124 | [Mesa, detalhe da carta e inventário recolhido](163-t-124-mesa-e-detalhe-da-carta.md) | concluída |
+   | 164 | T-125 | [Acabamento da criação e das vezes da IA](164-t-125-acabamento-criacao-e-vezes-ia.md) | concluída |
+   | 165 | T-126 | [Acabamento do recrutamento, do combate em grupo e da negociação](165-t-126-acabamento-combate-grupo-e-negociacao.md) | concluída |
+   | 166 | T-127 | [Acabamento das métricas no laboratório](166-t-127-acabamento-metricas-lab.md) | concluída |
+   | 167 | T-128 | [Campanha com IA validada e pausa obrigatória](167-t-128-campanha-ia-e-pausa.md) | concluída |
+   | 168 | T-129 | [Camadas sobrepostas](168-t-129-camadas-sobrepostas.md) | concluída |
+   | 169 | T-130 | [Detalhe da carta em tela inteira](169-t-130-detalhe-da-carta-tela-inteira.md) | concluída |
+   | 170 | T-131 | [Popover da zona com as ações](170-t-131-popover-da-zona.md) | concluída |
+   | 171 | T-132 | [Câmera do mapa](171-t-132-camera-do-mapa.md) | concluída |
+   | 172 | T-133 | [Estrutura do HUD e faixa de status](172-t-133-estrutura-do-hud.md) | concluída |
+   | 173 | T-134 | [Menu e Objetivo](173-t-134-menu-e-objetivo.md) | concluída |
+   | 174 | T-135 | [Relógio da vez](174-t-135-relogio-da-vez.md) | concluída |
+   | 175 | T-136 | [Ficha do jogador](175-t-136-ficha-do-jogador.md) | concluída |
+   | 176 | T-145 | [Arte da carta pelo id](176-t-145-arte-da-carta.md) | concluída |
+   | 177 | T-137 | [Botões de painel](177-t-137-botoes-de-painel.md) | concluída |
+   | 178 | T-138 | [Modificadores e equipamentos](178-t-138-modificadores-e-equipamentos.md) | concluída |
+   | 179 | T-139 | [Cofre em modal](179-t-139-cofre-em-modal.md) | concluída |
+   | 180 | T-140 | [Tooltip das ações](180-t-140-tooltip-das-acoes.md) | concluída |
+   | 181 | T-141 | [Contrato da composição e do avatar](181-t-141-contrato-composicao-avatar.md) | concluída |
+   | 182 | FEAT-34 | [FEAT-34 acordada](182-feat-34-acordado.md) | concluída |
+   | 183 | T-142 | [Composição e avatar com MSW](183-t-142-composicao-avatar-msw.md) | concluída |
+   | 184 | T-143 | [FEAT-34 contra a API real](184-t-143-feat-34-api-real.md) | concluída |
+   | 185 | UX-01 | [T-144 Visual do editor de conteúdo](185-ux-01-t-144-visual-do-editor.md) | concluída |
+   | 186 | T-67 | [Validação integrada da FEAT-13 (registro)](186-t-67-feat-13-registro.md) | concluída |
+   | 187 | FEAT-35 | [Planejamento aprovado das imagens do conteúdo](187-feat-35-planejamento.md) | concluída |
+   | 188 | T-146 | [Cliente e MSW das imagens (FEAT-35)](188-t-146-cliente-msw-imagens.md) | concluída |
+   | 189 | T-147 | [Arte e avatar pela URL (FEAT-35)](189-t-147-arte-avatar-pela-url.md) | concluída |
+   | 190 | T-148 | [Seção "Imagens" no editor](190-t-148-secao-imagens-editor.md) | concluída |
+   | 191 | T-149 | [Arte no formulário de carta (FEAT-35)](191-t-149-arte-formulario-carta.md) | concluída |
+   | 192 | T-150 | [Seção "Avatares" no editor (FEAT-35)](192-t-150-secao-avatares-editor.md) | concluída |
+   | 193 | T-151 | [Exportar e importar com imagens (FEAT-35)](193-t-151-exportar-importar-imagens.md) | concluída |
+   | 194 | T-152 | [Validar a FEAT-35 com API real](194-t-152-validar-feat-35.md) | concluída |
+   | 195 | — | [Arte padrão "?" para carta sem imagem (FEAT-35)](195-arte-padrao-carta.md) | concluída |
+   | 196 | T-153 | [Atalho para o laboratório na tela inicial](196-t-153-atalho-laboratorio.md) | concluída |
+   | 197 | T-154 | [Abas e barra fixa do laboratório](197-t-154-abas-barra-laboratorio.md) | concluída |
+   | 198 | T-155 | [Grupos, busca e ajuda dos valores](198-t-155-grupos-busca-ajuda.md) | concluída |
+   | 199 | UX-02 | [Acabamento dos grupos e do "?" no laboratório](199-ux-02-grupos-ajuda-laboratorio.md) | concluída |
+   | 200 | T-156 | [Abas e páginas de edição do editor](200-t-156-abas-paginas-editor.md) | concluída |
+   | 201 | T-157 | [Barra e divisão da tela de coleções](201-t-157-barra-divisao-colecoes.md) | concluída |
+   | 202 | T-158 | [Cliente e MSW da FEAT-36](202-t-158-cliente-msw-feat-36.md) | concluída |
+   | 203 | T-159 | [Mesa de cartas](203-t-159-mesa-de-cartas.md) | concluída |
+   | 204 | T-160 | [Visualizador](204-t-160-visualizador.md) | concluída |
+   | 205 | T-161 | [Ampliar a carta](205-t-161-ampliar-carta.md) | concluída |
+   | 206 | T-162 | [Filtros customizáveis](206-t-162-filtros-customizaveis.md) | concluída |
+   | 207 | T-163 | [Visual da mesa](207-ux-t-163-visual-da-mesa.md) | concluída |
+   | 208 | T-164 | [Validar a FEAT-36 com a API real](208-t-164-validar-feat-36.md) | concluída |
+   | 209 | T-165 | [Cabeçalho e barra compacta](209-t-165-cabecalho-e-barra-compacta.md) | concluída |
+   | 210 | T-166 | [Ajudas em popover](210-t-166-ajudas-em-popover.md) | concluída |
+   | 211 | T-167 | [Organizar a mesa](211-t-167-organizar-a-mesa.md) | concluída |
+   | 212 | T-168 | [Ações rápidas e ampliação no visualizador](212-t-168-acoes-rapidas-e-ampliacao.md) | concluída |
+   | 213 | T-169 | [Imagem enviada que não aparece](213-t-169-imagem-enviada.md) | concluída |
+   | 214 | T-170 | [Cabeçalho do Editor e edição compacta de coleção](214-t-170-cabecalho-edicao-colecao.md) | concluída |
+   | 215 | FEAT-37 | [Planejamento da revisão do laboratório e do editor](215-feat-37-revisao-laboratorio-editor.md) | planejada |
+   | 216 | T-176 | [Revisão da proposta de contrato da FEAT-37](216-t-176-revisao-contrato-feat-37.md) | concluída |
+   | 217 | T-171 | [Toasts das operações do laboratório](217-t-171-toasts-laboratorio.md) | concluída |
+   | 218 | T-172 | [Roda da mesa e visualizador](218-t-172-roda-mesa-visualizador.md) | concluída |
+   | 219 | T-173 | [Formulário de carta e arte](219-t-173-formulario-arte.md) | concluída |
+   | 220 | T-174 | [Modais de efeitos e habilidades](220-t-174-modais-efeitos-habilidades.md) | concluída |
+   | 221 | T-175 | [Hub e navegação do laboratório](221-t-175-hub-laboratorio.md) | concluída |
+   | 222 | T-177 | [Busca de arte e importação em lote](222-t-177-busca-arte-importacao-lote.md) | concluída com MSW |
+   | 223 | T-178 | [Guia de geração e validação real da FEAT-37](223-t-178-guia-validacao-feat-37.md) | concluída com API real |
+   | 224 | REQ-181 | [Revisão do prompt de geração de cartas](224-revisao-prompt-geracao-de-cartas.md) | concluída |
+   | 225 | FEAT-38 | [Planejamento das cartas de atributo e edição de build](225-feat-38-cartas-de-atributo.md) | planejada |
+   | 226 | T-179 | [Face e detalhe das cartas de atributo](226-t-179-face-detalhe-atributo.md) | concluída com fixtures locais |
+   | 227 | T-180 | [Editor e contrato das cartas de atributo](227-t-180-editor-cartas-atributo.md) | concluída com MSW |
+   | 228 | T-181 | [Disponibilidade e aquisição na build](228-t-181-disponibilidade-aquisicao-build.md) | concluída com MSW |
+   | 229 | T-182 | [Validação da FEAT-38 com API real](229-t-182-validacao-feat-38.md) | concluída |
+   | 230 | T-183 a T-188 | [Planejamento da revisão dos formulários e do guia de cartas](230-planejamento-formularios-guia-cartas.md) | aprovado |
+   | 231 | T-183 | [Guia autossuficiente de geração de cartas](231-t-183-guia-autossuficiente.md) | concluída |
+   | 232 | T-184 | [Notificações, arte e retorno à coleção](232-t-184-notificacoes-arte-retorno.md) | concluída com MSW |
+   | 233 | T-185 | [Zona, vínculos e serviços](233-t-185-zona-vinculos-servicos.md) | fluxo de missões validado na API real |
+   | 234 | T-186 | [Atributos, equipamento e fluxo de efeitos](234-t-186-atributos-equipamento-efeitos.md) | implementada |
+   | 235 | T-187 | [Requisitos e resultados de evento](235-t-187-requisitos-resultados-evento.md) | implementada |
+   | 236 | T-188 | [Revisão transversal dos formulários de cartas](236-t-188-revisao-transversal-formularios.md) | validado com API real |
+   | 237 | T-189 a T-194 | [Planejamento dos ajustes do Laboratório e Editor](237-planejamento-ajustes-laboratorio-editor.md) | planejado, REQ-195 depende de contrato |
+   | 238 | T-194 | [Sincronização do contrato de restrições de pagamento](238-t-194-contrato-restricoes-pagamento.md) | contrato acordado |
+   | 239 | T-194 | [Validação HTTP das restrições de pagamento](239-t-194-validacao-http-restricoes-pagamento.md) | partida e autoria validadas |
+   | 240 | T-189 | [Toasts e modal de problemas do Laboratório](240-t-189-toasts-modal-problemas.md) | implementada com MSW, revisão integrada na T-193 |
+   | 241 | T-190 | [Formulário, arte e miniaturas](241-t-190-formulario-arte-miniaturas.md) | implementada com MSW, revisão integrada na T-193 |
+   | 242 | T-191 | [Zona e formulários de serviços](242-t-191-zona-formularios-servicos.md) | implementada com MSW, revisão integrada na T-193 |
+   | 243 | T-192 | [Modal e auditoria dos efeitos](243-t-192-modal-auditoria-efeitos.md) | editor verificado com MSW, revisão integrada na T-193 |
+   | 244 | T-193 | [Revisão integrada do Laboratório e Editor](244-t-193-revisao-integrada-laboratorio-editor.md) | validada com MSW e API real |
+   | 245 | T-192 | [Auditoria dos efeitos embutidos](245-t-192-auditoria-efeitos-embutidos.md) | cobertura atualizada até o devlog 263; durações por ataque concluídas no 266; untilCombatWon concluída no 267; untilNextCombatEnd e forCombats concluídas no 268; untilAbilityUsed e forAbilitiesUsed concluídas no 269; durações de vez e de rodada concluídas no 270; zona e partida liberadas pelo backend (devlogs 182 e 183), concluídas no 272; enquanto a fonte ou a habilidade estiver ativa: auditoria em 2026-12-07, evidência recebida (devlog 184 do backend), decisões do autor registradas; whileAbilityActive liberada no arranjo provado, recusa de whileSourceActive pedida ao backend |
+   | 246 | T-192 | [Cura imediata na autoria guiada](246-t-192-cura-imediata-autoria-guiada.md) | autoria e reabertura verificadas com MSW |
+   | 247 | T-192 | [Cura imediata em partida com a API real](247-t-192-cura-imediata-api-real.md) | três curas confirmadas e máximo de PV do revés conferido |
+   | 248 | T-192 | [Durações de desfecho na API real](248-t-192-duracoes-api-real.md) | aditivo de durações validado na API real |
+   | 249 | T-192 | [Reabertura de habilidade legada de montaria](249-t-192-reabertura-habilidade-legada-montaria.md) | regressão verificada com MSW |
+   | 250 | T-192 | [Edição guiada dos desfechos de combate](250-t-192-edicao-guiada-desfechos-combate.md) | salvamento e reabertura verificados com MSW e API real |
+   | 251 | T-192 | [Edição guiada das recompensas de missão](251-t-192-edicao-guiada-recompensas-missao.md) | salvamento e reabertura verificados com MSW e API real |
+   | 252 | T-192 | [Edição guiada dos custos por efeito de habilidade](252-t-192-custos-por-efeito-de-habilidade.md) | salvamento, reabertura e execução verificados com API real |
+   | 253 | T-192 | [Edição guiada dos gatilhos de habilidade](253-t-192-gatilhos-de-habilidade.md) | salvamento e reabertura com MSW, teclado no Chromium |
+   | 254 | T-192 | [Autoria guiada das ativações de habilidade](254-t-192-ativacoes-de-habilidade.md) | teclado no Chromium e dois cenários validados na API real |
+   | 255 | T-192 | [Autoria guiada do ganho de ouro em Preparar](255-t-192-ganho-de-ouro-em-preparar.md) | salvamento, reabertura e execução verificados na API real |
+   | 256 | T-192 | [Autoria guiada da cura reativa a Água](256-t-192-autoria-cura-reativa-agua.md) | salvamento e reabertura verificados com MSW e API real |
+   | 257 | T-192 | [Autoria guiada do dano por vantagem elemental](257-t-192-dano-por-vantagem-elemental.md) | salvamento, reabertura e combate verificados na API real |
+   | 258 | T-192 | [Autoria guiada da cura reativa a Fogo com ouro opcional](258-t-192-cura-reativa-fogo-com-ouro.md) | Editor e cinco cenários verificados no Chromium com API real |
+   | 259 | T-192 | [Autoria guiada da Defesa por contagem de inimigos vivos](259-t-192-defesa-passiva-contagem-de-inimigos.md) | Três combates e texto inicial da autoria guiada conferidos na API real |
+   | 260 | T-192 | [Defesa de passiva inimiga por histórico elemental](260-t-192-defesa-passiva-historico-elemental.md) | modal e três combates validados na API real |
+   | 261 | T-192 | [Ataque por turnos de combate próprios na arma](261-t-192-ataque-por-turnos-de-combate.md) | modal e dois combates validados na API real |
+   | 262 | T-192 | [Escolha do modificador no bônus por turnos de combate próprios](262-t-192-escolha-do-modificador-por-turnos.md) | 7 modificadores; validado na API real (Defesa e Precisão). Próximo recorte (durações de combate) no 245, evidência do backend recebida |
+   | 263 | T-192 | [Ciclos de combate e fim do turno próprio no modificador temporário](263-t-192-duracoes-de-combate-no-modificador.md) | duas durações com MSW e validadas na API real |
+   | 264 | T-192 | [«Até fazer um ataque» no modificador temporário](264-t-192-ate-fazer-um-ataque-no-modificador.md) | `untilAttackMade` com MSW e validado na API real |
+   | 265 | T-192 | [«Até errar» e «até receber dano» terminam com o combate](265-t-192-duracoes-ate-errar-e-ate-dano-terminam-no-combate.md) | decisão do autor (README B.24); backend confirmou no 266 |
+   | 266 | T-192 | [«Até errar um ataque» e «Até receber dano» no modificador temporário](266-t-192-ate-errar-e-ate-receber-dano-no-modificador.md) | duas durações com MSW e validadas na API real |
+   | 267 | T-192 | [«Até vencer o combate» no modificador temporário](267-t-192-ate-vencer-o-combate-no-modificador.md) | `untilCombatWon` com MSW e validada na API real |
+   | 268 | T-192 | [Durações entre combates no modificador temporário](268-t-192-duracoes-entre-combates-no-modificador.md) | `untilNextCombatEnd` e `forCombats` com MSW e validadas na API real |
+   | 269 | T-192 | [Durações por habilidade no modificador temporário](269-t-192-duracoes-por-habilidade-no-modificador.md) | `untilAbilityUsed` e `forAbilitiesUsed` com MSW e validadas na API real |
+   | 270 | T-192 | [Durações de vez e de rodada no modificador temporário](270-t-192-duracoes-de-vez-e-rodada-no-modificador.md) | cinco durações com MSW e validadas na API real |
+   | 271 | T-192 | [Renascer em outra zona conta como sair da zona](271-t-192-renascer-em-outra-zona-sai-da-zona.md) | decisão do autor (README B.25); backend aplicou no 183 |
+   | 272 | T-192 | [Durações de zona e de partida no modificador temporário](272-t-192-duracoes-de-zona-e-partida-no-modificador.md) | três durações com MSW e validadas na API real |
+   | 273 | T-192 | [`whileSourceActive` em habilidade validado](273-t-192-while-source-active-em-habilidade-validado.md) | 14 conferências HTTP na API real; contrato v1.71 |
+   | 274 | T-192 | [«Enquanto esta habilidade contínua estiver ativa» no modificador temporário](274-t-192-enquanto-a-habilidade-continua-estiver-ativa.md) | opção condicional com MSW e teclado; validada na API real (Contínua criada pela API) |
+   | 275 | T-192 | [Duração da habilidade Contínua validada na API real](275-t-192-duracao-da-continua-validada.md) | 11 conferências HTTP contra o backend v1.74; contrato v1.75 |
+   | 276 | T-192 | [Duração da habilidade Contínua no editor](276-t-192-duracao-da-continua-no-editor.md) | campo com MSW e teclado; API real fora do ar, formato já validado no 275 |
+   | 277 | T-192 | [Encerramento da T-192](277-t-192-encerramento.md) | tarefa marcada [x]; quatro lacunas viram pendências do REQ-194 |
+   | 278 | T-185 | [Auditoria e fechamento da T-185](278-t-185-auditoria-e-fechamento.md) | REQ-188 classificado; 2 testes novos, sem código de produção; tarefa [x] |
+   | 279 | T-186 | [Auditoria e fechamento da T-186](279-t-186-auditoria-e-fechamento.md) | REQ-189 classificado; seletor de valor sem ajuda corrigido; tarefa [x] |
+   | 280 | T-187 | [Auditoria e fechamento da T-187](280-t-187-auditoria-e-fechamento.md) | REQ-190 classificado; seletores de estatística, duração e tipo sem ajuda corrigidos; tarefa [x] |
+   | 281 | — | [Planejamento da revisão do autor (FIXES)](281-planejamento-revisao-fixes.md) | REQ-196 a REQ-217, T-195 a T-212; FEAT-39 e FEAT-40 propostas (CONTRATO v1.76) |
+   | 282 | T-195 | [Fundação da revisão](282-t-195-fundacao.md) | libs React Spring e dnd-kit, imagens da D-89, 6 componentes de `src/ui/` com testes; tarefa [x] |
+   | 283 | T-196 | [Frame de carta PSX](283-t-196-frame-de-carta.md) | `CardFrame`, adaptador `cardFace`, aplicado no Editor e na mão; D-92 |
+   | 284 | T-197 | [Carta de atributo e mão](284-t-197-carta-de-atributo-e-mao.md) | ampliação só com a arte, "Visualizar arte" no menu da mesa, tipo do atributo; mão ampliada inteira; D-93 |
+   | 285 | T-198 | [Etiquetas e modificadores](285-t-198-etiquetas-e-modificadores.md) | `TagsList` e `ModifiersList` sobre `EditableList` no equipamento e no item; D-94 |
+   | 286 | T-199 | [Steppers do Editor](286-t-199-steppers-do-editor.md) | habilidade e efeito no `StepperModal`, "?" nos campos, descrição sem alça; D-95 |
+   | 287 | T-200 | [Modal de efeito e importação](287-t-200-modal-de-efeito-e-importacao.md) | configuração e resumo lado a lado, explicação da opção escolhida em cada seletor; "Como importar" abre modal; D-96 |
+   | 288 | T-201 | [Encantamento e efeitos do equipamento](288-t-201-encantamento-e-efeitos-do-equipamento.md) | "?" e frases de abertura no encantamento e efeitos do equipamento; ajuda de Ajuste de preço e Coletada com; D-97 |
+   | 289 | T-202 | [Replicação nos formulários](289-t-202-replicacao-nos-formularios.md) | listas de texto no padrão do REQ-199, explicação da opção nos seletores, seção "Regras executáveis" no evento aleatório; D-98 |
+   | 290 | T-203 | [Auditoria das requisições](290-t-203-auditoria-das-requisicoes.md) | sem refetch ao focar ou remontar, catálogo invalidado pelo Editor, doação grava o cache; "Voltar ao início" no laboratório; D-99 |
+   | 291 | T-204 | [Cabeçalho e controles da partida](291-t-204-cabecalho-e-controles-da-partida.md) | painel digital de pontos e rodada, membros em acordeão, modificadores com ícone, painéis à direita, "Encerrar a vez" flutuante; D-100 |
+   | 292 | T-205 | [Equipamentos em uso](292-t-205-equipamentos-em-uso.md) | silhueta com os 8 espaços na gaveta, arte, popover de resumo, detalhe no frame PSX; substitui a coluna do REQ-148; D-101 |
+   | 293 | T-206 | [Mapa como tabuleiro](293-t-206-mapa-como-tabuleiro.md) | zonas como peças de madeira com a arte de pé, fichas redondas com avatar ou inicial, mesa mais inclinada; D-102 |
+   | 294 | T-207 | [Evento em sobreposição](294-t-207-evento-em-sobreposicao.md) | sobreposição no palco com equipamentos, carta oculta clicável, inventário e linha do tempo das fases em painel metálico; D-103 |
+   | 295 | T-208 | [Imagens leves no frontend](295-t-208-imagens-leves.md) | arte remota com carregamento sob demanda e decodificação assíncrona; carta fora da tela não renderizada (`content-visibility`); D-104 |
+   | 296 | T-209 | [Novo jogo em etapas](296-t-209-novo-jogo-em-etapas.md) | identidade com avatar em modal, classe com afinidades e especializações, build em círculo conferida pelo backend, builds salvas no navegador; D-105 |
+   | 297 | T-210 | [Configurações e fundo do mapa](297-t-210-configuracoes-e-fundo-do-mapa.md) | rota /configuracoes (padrão, capas e imagens enviadas), fundo desfocado com paralaxe atrás das peças do mapa; D-106 |
+   | 298 | T-211 | [Editor da FEAT-39](298-t-211-editor-da-feat-39.md) | descrição, ambientação, afinidades e arte da classe, textos das especializações e capa da coleção no Editor; o PUT não apaga mais os textos; D-107 |
+   | 299 | FEAT-39 | [Validação da FEAT-39](299-feat-39-validacao.md) | cenários contra a API real; contrato v1.80 `validado` |
+   | 300 | FEAT-40 | [Validação da FEAT-40](300-feat-40-validacao.md) | miniatura contra a API real; contrato v1.82 `validado` |
+   | 301 | T-212 | [Fecha a revisão de 2026-12-07](301-t-212-fecha-a-revisao.md) | FEAT-39 e FEAT-40 validadas; pasta FIXES/ apagada; spec v2.01 |
+   | 302 | T-213 | [Ícones da interface](302-t-213-icones-da-interface.md) | revisão de 2026-12-09 planejada (REQ-219 a REQ-227, D-108); ícones em `src/assets/abilities/` e `ui/help.webp`; "?" em imagem; Criatura em tooltip |
+   | 303 | T-214 | [Frame da carta](303-t-214-frame-da-carta.md) | carrossel da direita para a esquerda (inclui modificadores), medalhão do pico, raridade só em losangos com tooltip, blocos de habilidade com ícones de forma e recarga; D-109 |
+   | 304 | T-215 | [Carta de atributo e visualizador](304-t-215-carta-de-atributo.md) | atributo só com arte e ícones empilhados com tooltip; visualizador sem "Dados completos", id e situação abaixo do frame; commit sugerido em inglês; D-110 |
+   | 305 | T-216 | [Mesa do Editor](305-t-216-mesa-do-editor.md) | frame compacto na mesa; menu de contexto em coluna; MSW da `fixture` filtra por tipo; D-111 |
+   | 306 | T-217 | [Termos na caixa de texto](306-t-217-termos-na-caixa-de-texto.md) | termos do catálogo com destaque e tooltip em portal no texto das habilidades e dos efeitos; `vigor` e `power` no catálogo; D-112 |
+   | 307 | T-218 | [Formulário da carta](307-t-218-formulario-da-carta.md) | formulário em coluna única com a arte dentro, prévia ao vivo fixa à direita (`CardPreview`), equipamento reordenado com Encantamento por último, "?" com README e exemplo; D-113 |
+   | 308 | T-219 | [Tabela de listas](308-t-219-tabela-de-listas.md) | `ListTable` (colunas, Ver/Editar/Remover com confirmação, alça dnd-kit) em Habilidades e Efeitos; "?" de como importar; D-114 |
+   | 309 | T-220 | [Refino e encantamento em tabela](309-t-220-refino-e-encantamento-em-tabela.md) | `TableField`: Materiais do refino e Slots em tabela com Ver/Editar/Remover e modais; frase do Refino e "?" nos campos; D-115 |
+   | 310 | T-221 | [Regras do jogo](310-t-221-regras-do-jogo.md) | rota `/regras` com a Parte I do README (marked), sumário e âncoras; citações dos "?" viram links para o modal das regras; FIXES apagada; D-116 |
+   | 311 | REQ-181 | [Revisão do guia de geração de cartas](311-revisao-guia-geracao-de-cartas.md) | guia alinhado ao contrato v1.82 e ao README; ordem de criação, ficha de tema, checklist de arte e vocabulário com chaves JSON |
+   | 312 | T-222 | [Frame e ícones de ajuda](312-t-222-frame-e-icones-de-ajuda.md) | "?" com a imagem no Editor, letreiro com fonte única, texto da carta do topo com rolagem, mesa sem título, arte padrão do atributo; D-118 |
+   | 313 | T-223 | [Erros legíveis](313-t-223-erros-legiveis.md) | nomes em pt-BR dos campos no detalhe do toast e só a mensagem no campo do formulário; D-119 |
+   | 314 | T-224 | [Telas de criação divididas](314-t-224-telas-de-criacao-divididas.md) | duas colunas em todos os tipos de carta e prévia sempre visível com textos provisórios (`previewInput`); D-120 |
+   | 315 | T-225 | [Modal de habilidade e tabelas](315-t-225-modal-de-habilidade-e-tabelas.md) | habilidade em quatro etapas (Uso, Números e custo, Efeitos), custo no formulário, textos das opções, "Ver" de leitura e tabelas compactas; D-121 |
+   | 316 | T-226 | [Missão de zona](316-t-226-missao-de-zona.md) | etapas e recompensas em tabela com modal, "?" e textos do tipo e dos campos; modal dentro de `<dialog>` nativo; auditoria dos "?"; D-122 |
+   | 317 | T-227 | [Id da coleção](317-t-227-id-da-colecao.md) | id em `<code>` no seletor, painel e cabeçalho da coleção, com "Copiar id"; D-123 |
+   | 318 | T-228 | [Lados das setas (contrato)](318-t-228-lados-das-setas-contrato.md) | concluída |
+   | 319 | T-228 | [Lados das setas](319-t-228-lados-das-setas.md) | `arrowSides` no schema, fixtures, prévia e editor; D-124; validado com o backend (CONTRATO v1.86) |
+   | 320 | T-228 | [Lados das setas (validação)](320-t-228-validacao-lados-das-setas.md) | cenários contra o backend real; contrato v1.86 `validado` |
+   | 321 | — | [Guia de cartas: lados das setas](321-guia-cartas-lados-das-setas.md) | guia de geração de cartas alinhado ao contrato v1.86 (`arrowSides`) |
+   | 322 | T-229 | [Ícones das cartas com frame](322-t-229-icones-do-frame.md) | REQ-235 concluído; revisão visual em conjunto na T-237 |
+   | 323 | T-230 | [Prévia e tabelas do editor](323-t-230-previa-e-tabelas.md) | REQ-236 concluído; revisão visual em conjunto na T-237 |
+   | 324 | T-231 | [Destaques, Vigor e Pico](324-t-231-destaques-vigor-e-pico.md) | REQ-237 concluído; revisão visual em conjunto na T-237 |
+   | 325 | T-232 | [Ampliação no visualizador](325-t-232-ampliacao-no-visualizador.md) | REQ-238 concluído, com verificação no Chromium |
+   | 326 | T-233 | [Lista de ações da zona](326-t-233-lista-de-acoes-da-zona.md) | REQ-239 concluído, com verificação de rolagem no Chromium |
+   | 327 | T-234 | [Toasts e upload de capa](327-t-234-toasts-e-upload-de-capa.md) | REQ-240 concluído, com busca e envio verificados com MSW |
+   | 328 | T-235 | [Proposta de origem da arte](328-t-235-proposta-origem-da-arte.md) | proposta v1.87 aceita pelo backend na v1.88 |
+   | 329 | T-235 | [Origem da arte com MSW e API real](329-t-235-origem-da-arte-msw.md) | concluída com API real; CONTRATO v1.90 validado |
+   | 330 | T-236 | [Fundos e ajuda dos itens](330-t-236-fundos-e-ajuda-dos-itens.md) | REQ-242 concluído com composição verificada no Chromium |
+   | 331 | T-237 | [Revisão visual e roteiro da campanha com IA](331-t-237-revisao-visual-e-pausa.md) | concluída |
+   | 332 | T-238 | [Revisão visual das cartas](332-t-238-revisao-visual-das-cartas.md) | REQ-243 concluído com MSW |
+   | 333 | T-239 | [Popover e menu das cartas](333-t-239-popover-e-menu-das-cartas.md) | REQ-244 concluído com MSW |
+   | 334 | REQ-167 | [Animação do item fixado](334-item-fixado.md) | concluída |
+   | 335 | REQ-169 | [Filtros mantidos ao voltar da carta](335-filtros-ao-voltar-da-carta.md) | concluída |
+   | 336 | T-240 | [Carta de evento aleatório e símbolos quaisquer](336-t-240-carta-de-evento-aleatorio.md) | concluída |
+   | 337 | REQ-223, REQ-156 | [Testes desatualizados](337-testes-req-223-e-req-156.md) | concluída |
+   | 338 | T-240, REQ-245 | [Miniaturas, rolagem e fundo dos eventos](338-eventos-miniaturas.md) | concluída |
+   | 339 | T-240, REQ-245 | [Informações das recompensas no Editor](339-informacoes-recompensas.md) | concluída |
+   | 340 | T-240, REQ-245 | [Texto repetido nos desfechos](340-texto-desfechos.md) | concluída |
+   | 341 | SEGURANCA | [Vite 8.4.4 (CVE-2026-140097)](341-SEGURANCA-vite-cve-2026-140097.md) | concluída |
+   | 342 | TESTES | [8 testes e2e desatualizados](342-TESTES-e2e-desatualizados.md) | concluída |
+   | 343 | T-241, REQ-249 | [Ícones de recurso](343-T-241-icones-recurso.md) | concluída |
+   | 344 | T-242, REQ-247 | [Ícones nos efeitos](344-T-242-icones-efeitos.md) | concluída |
+   | 345 | T-243, REQ-248 | [Ícones de recurso pela interface](345-T-243-icones-interface.md) | concluída |
+   | 346 | T-244, REQ-249 | [Textos dos tooltips de recurso](346-T-244-textos-tooltips-recurso.md) | concluída |
+   | 347 | SEGURANCA, TESTES | [Dependências indiretas e e2e instáveis](347-SEGURANCA-dependencias-e-e2e-instaveis.md) | concluída |
+   | 348 | CONFIG | [`.gitattributes` com LF](348-CONFIG-gitattributes-lf.md) | concluída |
+   | 349 | UX | [Evento aleatório: rolagem e requisitos](349-UX-evento-rolagem-requisitos.md) | concluída |
+   | 350 | T-245, REQ-250 | [Rodada e Limiar de fuga com destaque](350-T-245-rodada-limiar-fuga.md) | concluída |
+   | 351 | DOCS | [Status pendentes do devlog](351-DOCS-status-pendentes-devlog.md) | concluída |
