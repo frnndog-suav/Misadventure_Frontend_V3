@@ -378,7 +378,7 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 339 | T-240, REQ-245 | [Informações das recompensas no Editor](339-informacoes-recompensas.md) | concluída |
 | 340 | T-240, REQ-245 | [Texto repetido nos desfechos](340-texto-desfechos.md) | concluída |
 | 341 | SEGURANCA | [Vite 8.4.4 (CVE-2026-140097)](341-SEGURANCA-vite-cve-2026-140097.md) | aguardando revisão |
-| 342 | TESTES | [8 testes e2e desatualizados](342-TESTES-e2e-desatualizados.md) | aguardando revisão |
+| 342 | TESTES | [8 testes e2e desatualizados](342-TESTES-e2e-desatualizados.md) | concluída |
 | 343 | T-241, REQ-249 | [Ícones de recurso](343-T-241-icones-recurso.md) | concluída |
 | 344 | T-242, REQ-247 | [Ícones nos efeitos](344-T-242-icones-efeitos.md) | concluída |
 | 345 | T-243, REQ-248 | [Ícones de recurso pela interface](345-T-243-icones-interface.md) | concluída |
