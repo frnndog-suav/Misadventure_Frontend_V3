@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.35 · **Data:** 2026-12-15
+> **Versão da spec:** 2.36 · **Data:** 2026-12-15
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2348,7 +2348,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-242 — Ícones nos efeitos dos desfechos** (REQ-247, D-128, devlog 344). Mapeamento ação → ícone, rótulo e seta em `RandomEventFace`, e fim da repetição de texto. Unitários e e2e em `party` e no editor.
 - [x] **T-243 — Ícones de recurso no HUD, evento, combate, mercado e cofre** (REQ-248, D-129, devlog 345). E2e em `party` nas duas resoluções.
 - [x] **T-244 — Textos dos tooltips de recurso** (REQ-249, D-130, devlog 346). Textos aprovados pelo autor no catálogo; fim do fallback.
-- [ ] **T-245 — Rodada e Limiar de fuga com destaque** (REQ-250, D-131). Formas alternativas no catálogo de termos, entradas `round` e `escapeThreshold`, e o termo destacado na linha do limiar da carta de evento. Testes unitários e e2e da carta.
+- [x] **T-245 — Rodada e Limiar de fuga com destaque** (REQ-250, D-131, devlog 350). Formas alternativas no catálogo de termos, entradas `round` e `escapeThreshold`, e o termo destacado na linha do limiar da carta de evento. Testes unitários e e2e da carta.
 
 ## 8. Histórico
 
@@ -2577,6 +2577,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.33 | 2026-12-15 | T-243 concluída: ícones de recurso pela interface (REQ-248). D-129. |
 | 2.34 | 2026-12-15 | T-244 concluída: textos dos tooltips de recurso aprovados pelo autor (REQ-249). D-130. |
 | 2.35 | 2026-12-15 | Rodada e Limiar de fuga com destaque e tooltip (REQ-250, D-131, T-245), aprovados pelo autor. |
+| 2.36 | 2026-12-15 | T-245 concluída: formas alternativas no catálogo de termos, `round` e `escapeThreshold`, e o limiar destacado na carta de evento (REQ-250, devlog 350). |
 | 2.23 | 2026-12-10 | T-236 concluída com fundos por categoria e ajuda dos campos de mercado no Editor (REQ-242, devlog 330). |
 | 2.19 | 2026-12-09 | T-228: lado do contrato feito (CONTRATO v1.83, `ZoneCard.arrowSides`, `proposto (FE)`); tarefa segue aberta até o retorno do backend. |
 | 2.18 | 2026-12-09 | T-227 concluída: id da coleção em `<code>` no seletor, no painel e no cabeçalho, com "Copiar id" (REQ-234). D-123. |

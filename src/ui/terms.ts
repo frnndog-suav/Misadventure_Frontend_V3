@@ -3,7 +3,12 @@
 // O texto descreve o termo; não calcula nem decide regra.
 import type { Attribute, Modifier } from '../api/catalog'
 
-export type TermEntry = { name: string; description: string }
+// `forms`: outras formas que também ganham destaque, com o mesmo tooltip (D-131).
+export type TermEntry = {
+  name: string
+  description: string
+  forms?: readonly string[]
+}
 
 export const termCatalog = {
   priceMultiplier: {
@@ -127,6 +132,17 @@ export const termCatalog = {
     description:
       'O que o jogador pode gastar na vez com ações de zona, como Movimentar. Renovam a cada vez.',
   },
+  // Rodada (README 2.1) e limiar de fuga, T-245.
+  round: {
+    name: 'Rodada',
+    description: 'Termina quando todos os jogadores jogaram sua vez uma vez.',
+    forms: ['Rodadas', 'rodada', 'rodadas'],
+  },
+  escapeThreshold: {
+    name: 'Limiar de fuga',
+    description:
+      'Valor que o total da rolagem de fuga precisa superar para escapar do evento.',
+  },
 } as const satisfies Record<
   | Attribute
   | Modifier
@@ -138,7 +154,9 @@ export const termCatalog = {
   | 'abilityTiming'
   | 'priceMultiplier'
   | 'stockPrice'
-  | 'stockQuantity',
+  | 'stockQuantity'
+  | 'round'
+  | 'escapeThreshold',
   TermEntry
 >
 

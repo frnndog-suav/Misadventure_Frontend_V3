@@ -1,19 +1,23 @@
-import { termCatalog, type TermId } from './terms'
+import { termCatalog, type TermEntry, type TermId } from './terms'
 
 export type TextPart = { text: string; id?: TermId }
 
 const ids = Object.keys(termCatalog) as TermId[]
 
-// Nomes mais longos primeiro; só a forma com a inicial maiúscula e palavra
-// inteira, para não marcar "poder" ou "sorte" usados na frase comum.
-const names = ids
-  .map((id) => termCatalog[id].name as string)
-  .sort((a, b) => b.length - a.length)
-const source = String.raw`(?<![\p{L}\p{N}])(${names.join('|')})(?![\p{L}\p{N}])`
-
+// Cada nome e as formas alternativas (D-131) apontam para o termo.
 const idByName = new Map<string, TermId>(
-  ids.map((id) => [termCatalog[id].name, id]),
+  ids.flatMap((id) => {
+    const entry: TermEntry = termCatalog[id]
+    return [entry.name, ...(entry.forms ?? [])].map(
+      (name) => [name, id] as const,
+    )
+  }),
 )
+
+// Nomes mais longos primeiro; palavra inteira. Fora das formas listadas, só a
+// inicial maiúscula, para não marcar "poder" ou "sorte" na frase comum.
+const names = [...idByName.keys()].sort((a, b) => b.length - a.length)
+const source = String.raw`(?<![\p{L}\p{N}])(${names.join('|')})(?![\p{L}\p{N}])`
 
 /** Separa o texto em trechos comuns e termos do catálogo (REQ-223). */
 export function splitTerms(text: string): TextPart[] {

@@ -75,7 +75,7 @@ describe('RandomEventFace', () => {
     const order = [
       'Uma carroça tombada bloqueia a estrada.',
       'Requisitos',
-      'Limiar de fuga: 12',
+      'Limiar de fuga',
       'Coisa boa',
       'Coisa ruim',
     ].map((text) => within(body).getByText(text))
@@ -161,11 +161,23 @@ describe('RandomEventFace', () => {
     expect(within(good).queryByRole('button')).toBeNull()
   })
 
+  it('REQ-250: "Limiar de fuga" em destaque com tooltip', async () => {
+    renderWithClient(<RandomEventFace card={executable} view="edit" />)
+    const term = screen.getByText('Limiar de fuga')
+    expect(term).toHaveClass('term')
+    expect(term.parentElement).toHaveTextContent(/^Limiar de fuga: 12$/)
+    fireEvent.mouseEnter(term)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Valor que o total da rolagem de fuga precisa superar para escapar do evento.',
+    )
+  })
+
   it('REQ-245: "Sem fuga" no lugar do limiar quando noEscape', () => {
     renderWithClient(
       <RandomEventFace card={{ ...traveler, noEscape: true }} view="edit" />,
     )
     expect(screen.getByText('Sem fuga')).toBeInTheDocument()
+    expect(screen.getByText('Sem fuga')).not.toHaveClass('term')
   })
 
   it.each(['Perca 6 de dano.', 'A prensa emperrou.'])(

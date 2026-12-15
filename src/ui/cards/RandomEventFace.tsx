@@ -317,7 +317,11 @@ export function RandomEventFace({
             <RequirementView key={index} requirement={requirement} />
           ))}
         </ul>
-        {escapeLine && <p className="event-escape">{escapeLine}</p>}
+        {escapeLine && (
+          <p className="event-escape">
+            <TermText text={escapeLine} />
+          </p>
+        )}
       </div>
     ),
   })

@@ -1111,3 +1111,23 @@ test('REQ-243: retorna ao topo de um formulário longo', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
   await expect(up).toBeHidden()
 })
+
+test('REQ-250: "Limiar de fuga" na prévia do evento aleatório em destaque, com tooltip (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await openCard(page, 'Carroça na estrada · Evento aleatório · Publicada')
+  const form = page.getByRole('region', { name: 'Carta', exact: true })
+  await form.getByLabel('Limiar de fuga (vazio usa o padrão)').fill('12')
+  const preview = page.getByRole('complementary', { name: 'Prévia da carta' })
+  await expect(preview.locator('.event-escape')).toHaveText(
+    'Limiar de fuga: 12',
+  )
+  const term = preview.locator('.event-escape .term')
+  await expect(term).toHaveText('Limiar de fuga')
+  await term.focus()
+  await expect(page.getByRole('tooltip')).toContainText(
+    'Valor que o total da rolagem de fuga precisa superar para escapar do evento.',
+  )
+})

@@ -37,7 +37,40 @@ describe('splitTerms (REQ-223)', () => {
   })
 })
 
+describe('splitTerms — formas alternativas (REQ-250)', () => {
+  it('REQ-250: Rodada, Rodadas, rodada e rodadas viram o termo round', () => {
+    const terms = splitTerms('Rodada, Rodadas, rodada e rodadas.')
+      .filter((part) => part.id)
+      .map((part) => [part.text, part.id])
+    expect(terms).toEqual([
+      ['Rodada', 'round'],
+      ['Rodadas', 'round'],
+      ['rodada', 'round'],
+      ['rodadas', 'round'],
+    ])
+  })
+
+  it('REQ-250: rodada só como palavra inteira; os outros termos seguem só com maiúscula', () => {
+    expect(splitTerms('rodadinha poder')).toEqual([{ text: 'rodadinha poder' }])
+  })
+
+  it('REQ-250: Limiar de fuga vira o termo escapeThreshold', () => {
+    expect(splitTerms('Limiar de fuga: 12')).toEqual([
+      { text: 'Limiar de fuga', id: 'escapeThreshold' },
+      { text: ': 12' },
+    ])
+  })
+})
+
 describe('TermText (REQ-223)', () => {
+  it('REQ-250: rodada tem o tooltip do README 2.1', async () => {
+    render(<TermText text="Dura 2 rodadas." />)
+    fireEvent.mouseEnter(screen.getByText('rodadas'))
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Termina quando todos os jogadores jogaram sua vez uma vez.',
+    )
+  })
+
   it('REQ-223: o termo ganha destaque e tooltip com a explicação', async () => {
     render(<TermText text="Soma Poder ao dano." />)
     const term = screen.getByText('Poder')

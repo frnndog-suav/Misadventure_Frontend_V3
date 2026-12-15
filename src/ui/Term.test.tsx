@@ -45,6 +45,8 @@ describe('Term', () => {
       'priceMultiplier',
       'stockPrice',
       'stockQuantity',
+      'round', // REQ-250 (T-245)
+      'escapeThreshold',
     ]
     expect(Object.keys(termCatalog).sort()).toEqual([...ids].sort())
     expect(termCatalog.attack.name).toBe('Ataque')
