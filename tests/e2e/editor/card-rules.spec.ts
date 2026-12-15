@@ -309,7 +309,7 @@ test('REQ-194: cria cura de Fogo e custo em ouro pelo teclado', async ({
   await page.getByRole('button', { name: 'Salvar rascunho' }).press('Enter')
   await expect(
     page
-      .getByRole('tabpanel', { name: 'Coleções' })
+      .getByRole('region', { name: 'Notificações do laboratório' })
       .getByText('Carta salva.', { exact: true }),
   ).toBeVisible()
   expect((await saved).postDataJSON().abilities).toContainEqual(

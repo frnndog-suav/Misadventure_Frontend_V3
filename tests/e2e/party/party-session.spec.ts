@@ -249,9 +249,10 @@ test('REQ-118: booster revela o resultado sem arte e respeita movimento reduzido
   await expect(result).toHaveCSS('animation-name', 'campaign-reveal')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(result).toHaveCSS('animation-name', 'none')
-  await expect(result.getByRole('listitem').first()).toHaveText(
-    'Força → pasta de TCG',
-  )
+  // REQ-182: a face da carta de atributo segue a linha de texto no item.
+  await expect(
+    result.getByRole('listitem').first().locator(':scope > :first-child'),
+  ).toHaveText('Força → pasta de TCG')
 })
 
 test('REQ-94 e REQ-119: lê a vitória antes do resumo da dimensão', async ({
@@ -485,7 +486,9 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
     await expect(
       folder
         .getByRole('list', { name: 'Build (60 cartas)' })
-        .getByRole('listitem'),
+        .getByRole('listitem')
+        // REQ-182: a face da carta de atributo segue a linha de texto.
+        .locator(':scope > :first-child'),
     ).toHaveText(['30× Resistência', '30× Força'])
     await expect(
       folder.getByRole('heading', { name: 'Pasta de TCG (capacidade 30)' }),
@@ -1056,9 +1059,10 @@ test.describe('REQ-75: abrir booster (MSW)', () => {
       name: 'Cartas do booster Booster de Teste',
     })
     await expect(list.getByRole('listitem')).toHaveCount(8)
-    await expect(list.getByRole('listitem').first()).toHaveText(
-      'Força → pasta de TCG',
-    )
+    // REQ-182: a face da carta de atributo segue a linha de texto no item.
+    await expect(
+      list.getByRole('listitem').first().locator(':scope > :first-child'),
+    ).toHaveText('Força → pasta de TCG')
     await expect(
       page.getByRole('button', { name: 'Abrir Booster de Teste' }),
     ).toHaveCount(0)

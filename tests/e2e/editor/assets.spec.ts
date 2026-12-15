@@ -9,7 +9,7 @@ test('REQ-156: lista, envia (com erro) e exclui (com erro) imagens (MSW)', async
   const items = section
     .getByRole('list', { name: 'Imagens' })
     .getByRole('listitem')
-  await expect(items).toHaveCount(2)
+  await expect(items).toHaveCount(3)
   await expect(items.first()).toContainText('4×2 px')
   await expect(items.first()).toContainText('1 KB')
 
@@ -46,7 +46,7 @@ test('REQ-156: lista, envia (com erro) e exclui (com erro) imagens (MSW)', async
         { exact: true },
       ),
   ).toBeVisible()
-  await expect(items).toHaveCount(2)
+  await expect(items).toHaveCount(3)
 
   await items.nth(1).getByRole('button', { name: 'Excluir imagem' }).click()
   await dialog.getByRole('button', { name: 'Excluir' }).click()

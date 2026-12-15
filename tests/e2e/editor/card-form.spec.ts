@@ -1024,7 +1024,22 @@ test('REQ-231: o modal de habilidade tem quatro etapas, custo da habilidade e te
   await expect(dialog).toBeHidden()
 })
 
-test('REQ-232: a tabela não estica e "Ver" mostra cada campo com o valor logo abaixo (MSW)', async ({
+test('REQ-232: a tabela de materiais se ajusta ao conteúdo, sem esticar (MSW)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 2560, height: 1440 })
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await openCard(page, 'Espada Curta · Equipamento · Publicada')
+  const list = page.getByRole('group', { name: 'Materiais', exact: true })
+  const [table, region] = await Promise.all([
+    list.getByRole('table').boundingBox(),
+    list.getByRole('region', { name: 'Materiais' }).boundingBox(),
+  ])
+  expect(table!.width).toBeLessThan(region!.width - 40)
+})
+
+test('REQ-236, REQ-232: a tabela de habilidades ocupa a largura e "Ver" mostra cada campo com o valor logo abaixo (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
@@ -1041,7 +1056,8 @@ test('REQ-232: a tabela não estica e "Ver" mostra cada campo com o valor logo a
     list.getByRole('table').boundingBox(),
     list.getByRole('region', { name: 'Habilidades' }).boundingBox(),
   ])
-  expect(table!.width).toBeLessThan(region!.width - 40)
+  // REQ-236: habilidades e efeitos ocupam a largura disponível.
+  expect(table!.width).toBeGreaterThanOrEqual(region!.width - 4)
   await list.getByRole('button', { name: 'Ver', exact: true }).click()
   const view = page.getByRole('dialog', { name: 'Ver habilidade' })
   const [term, value] = await Promise.all([

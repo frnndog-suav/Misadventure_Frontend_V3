@@ -14,12 +14,12 @@ test.describe('REQ-155: arte e avatar pela URL do backend (MSW)', () => {
       testImageUrl,
     )
     await expect(strength.locator('.ma-art-image--pending')).toHaveCount(0)
-    // Resistência chega com imageUrl: null.
+    // Resistência chega com imageUrl: null; atributo usa o fundo padrão (REQ-228).
     await expect(
       hand
         .getByRole('article', { name: 'Resistência' })
         .first()
-        .locator('.ma-art-image--pending'),
+        .locator('.ma-standard-art__background'),
     ).toBeAttached()
 
     await strength.click({ button: 'right' })
@@ -42,7 +42,8 @@ test.describe('REQ-155: arte e avatar pela URL do backend (MSW)', () => {
       'src',
       /default-card-art/,
     )
-    await expect(strength.locator('img')).toHaveCount(1)
+    // Uma só arte; os ícones do cabeçalho não contam.
+    await expect(strength.locator('img.ma-art-image')).toHaveCount(1)
   })
 
   test('REQ-155: a galeria do avatar no "Novo jogo" mostra a imagem do avatar; sem imageUrl, só o nome', async ({
