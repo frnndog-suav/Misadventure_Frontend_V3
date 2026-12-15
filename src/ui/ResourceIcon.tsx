@@ -18,43 +18,35 @@ const helpParts: [keyof ResourceHelp, string][] = [
 
 /**
  * Ícone de recurso (REQ-249, D-126), no padrão do `ModifierIcon`. O tooltip
- * traz o nome e as quatro partes do autor; sem elas, a descrição atual do
- * termo ou só o nome. `label` (valor pronto, sem cálculo) aparece no ícone e
+ * traz o nome e as quatro partes do autor (D-130). `label` (valor pronto, sem cálculo) aparece no ícone e
  * no nome acessível; `trend` põe a seta de ganho ou perda no canto.
  */
 export function ResourceIcon({
   resource,
   label,
   trend,
-  help,
   inline,
 }: {
   resource: ResourceId
   label?: string
   trend?: Trend
-  help?: ResourceHelp
   /** Pequeno, na altura do texto, com o rótulo ao lado (REQ-248). */
   inline?: boolean
 }) {
   const entry: ResourceEntry = resourceCatalog[resource]
-  const parts = help ?? entry.help
   return (
     <Tooltip
       text={
         <>
           <strong>{entry.name}</strong>
-          {parts ? (
-            <dl className="resource-icon__help">
-              {helpParts.map(([key, title]) => (
-                <div key={key}>
-                  <dt>{title}</dt>
-                  <dd>{parts[key]}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : (
-            entry.description && <>: {entry.description}</>
-          )}
+          <dl className="resource-icon__help">
+            {helpParts.map(([key, title]) => (
+              <div key={key}>
+                <dt>{title}</dt>
+                <dd>{entry.help[key]}</dd>
+              </div>
+            ))}
+          </dl>
         </>
       }
     >

@@ -54,7 +54,9 @@ for (const viewport of [
       // Tooltip da faixa por ponteiro e por foco.
       const gold = strip.getByRole('img', { name: /^Ouro: \d+$/ })
       await gold.hover()
-      await expect(page.getByRole('tooltip')).toHaveText('Ouro')
+      await expect(page.getByRole('tooltip')).toContainText(
+        'OuroO que éO dinheiro do jogo.',
+      )
       await page.mouse.move(viewport.width - 2, viewport.height / 2)
       await expect(page.getByRole('tooltip')).toHaveCount(0)
       const vigor = strip.getByRole('img', { name: /^Vigor: / })
@@ -62,8 +64,8 @@ for (const viewport of [
       await page.keyboard.press('Tab')
       await expect(vigor).toBeFocused()
       await expect(vigor).toHaveCSS('outline-style', 'solid')
-      // REQ-249: nome do termo e, até os textos do autor, a descrição atual.
-      await expect(page.getByRole('tooltip')).toContainText('Vigor')
+      // REQ-249: nome do termo e as quatro partes do autor.
+      await expect(page.getByRole('tooltip')).toContainText('VigorO que é')
       await page.keyboard.press('Escape')
       await expect(page.getByRole('tooltip')).toHaveCount(0)
     })

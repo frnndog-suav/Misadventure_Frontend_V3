@@ -6,7 +6,6 @@ import {
   resourceCatalog,
   resourceIds,
 } from './resourceIcons'
-import { termCatalog } from './terms'
 
 describe('ResourceIcon', () => {
   it.each(resourceIds)(
@@ -39,35 +38,29 @@ describe('ResourceIcon', () => {
     })
   })
 
-  it('REQ-249: sem os textos do autor, o tooltip mostra o nome e a descrição atual do termo', () => {
-    render(<ResourceIcon resource="vigor" />)
-    fireEvent.focus(screen.getByRole('img', { name: 'Vigor' }))
-    const tip = screen.getByRole('tooltip')
-    expect(tip).toHaveTextContent('Vigor')
-    expect(tip).toHaveTextContent(termCatalog.vigor.description)
-  })
+  it.each(resourceIds)(
+    'REQ-249: %s mostra no tooltip o nome e as quatro partes na ordem',
+    (resource) => {
+      const { name, help } = resourceCatalog[resource]
+      render(<ResourceIcon resource={resource} />)
+      fireEvent.focus(screen.getByRole('img', { name }))
+      for (const part of Object.values(help)) expect(part).not.toBe('')
+      expect(screen.getByRole('tooltip')).toHaveTextContent(
+        `${name}O que é${help.whatIs}O que faz${help.whatItDoes}` +
+          `Exemplo${help.example}No jogo${help.inGame}`,
+      )
+    },
+  )
 
-  it('REQ-249: sem textos nem descrição, o tooltip mostra só o nome', () => {
+  it('REQ-249: os textos do Ouro são os aprovados pelo autor', () => {
     render(<ResourceIcon resource="gold" />)
     fireEvent.mouseEnter(screen.getByRole('img', { name: 'Ouro' }))
-    expect(screen.getByRole('tooltip')).toHaveTextContent(/^Ouro$/)
-  })
-
-  it('REQ-249: com os quatro textos, o tooltip mostra nome e as partes na ordem', () => {
-    render(
-      <ResourceIcon
-        resource="gold"
-        help={{
-          whatIs: 'A moeda.',
-          whatItDoes: 'Paga compras.',
-          example: 'Comprar um item.',
-          inGame: 'Limita o mercado.',
-        }}
-      />,
+    const tip = screen.getByRole('tooltip')
+    expect(tip).toHaveTextContent(
+      'O que éO dinheiro do jogo. São moedas de ouro que ficam na bolsa e não ocupam slot.',
     )
-    fireEvent.focus(screen.getByRole('img', { name: 'Ouro' }))
-    expect(screen.getByRole('tooltip')).toHaveTextContent(
-      'OuroO que éA moeda.O que fazPaga compras.ExemploComprar um item.No jogoLimita o mercado.',
+    expect(tip).toHaveTextContent(
+      'No jogoA bolsa comporta 300 moedas e o cofre 2.000. As duas capacidades podem ser expandidas no mercado.',
     )
   })
 

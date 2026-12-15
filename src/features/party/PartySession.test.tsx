@@ -5978,7 +5978,8 @@ describe('T-133 — estrutura do HUD e faixa de status', () => {
     const health = within(strip).getByRole('img', { name: /^Vida: / })
     fireEvent.focus(health)
     expect(screen.getByRole('tooltip')).toHaveTextContent('Vida')
-    expect(health).toHaveAccessibleDescription('Vida')
+    // REQ-249: a descrição acessível é o tooltip, com as quatro partes.
+    expect(health).toHaveAccessibleDescription(/^Vida O que é /)
     fireEvent.keyDown(health, { key: 'Escape' })
     expect(screen.queryByRole('tooltip')).toBeNull()
   })

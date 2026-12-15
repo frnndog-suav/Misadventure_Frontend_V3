@@ -33,9 +33,9 @@ for (const viewport of [
       await expect(
         clock.getByRole('img', { name: 'Pontos de ação' }),
       ).toBeVisible()
-      // O tooltip do ícone é o do REQ-249: nome e, sem os textos, a descrição.
+      // O tooltip do ícone é o do REQ-249: nome e as quatro partes.
       await strip.getByRole('img', { name: /^Vigor: / }).focus()
-      await expect(page.getByRole('tooltip')).toContainText('Vigor')
+      await expect(page.getByRole('tooltip')).toContainText('VigorO que é')
     })
 
     test('REQ-248: o painel do evento mostra o ícone nos requisitos de ouro, Vigor e mínimo', async ({
