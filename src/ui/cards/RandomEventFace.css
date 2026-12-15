@@ -83,7 +83,8 @@
 .event-symbol {
   display: inline-flex;
   align-items: center;
-  gap: 0.25em;
+  gap: 0.3em;
+  font-size: 1.35em;
   font-weight: 900;
 }
 
@@ -91,6 +92,10 @@
   display: inline-flex;
   width: 2.2em;
   height: 2.2em;
+}
+
+.event-requirement .any-symbol-icon {
+  font-size: 1.35em;
 }
 
 .event-symbol__icon img {
@@ -148,6 +153,9 @@
   flex-wrap: nowrap;
   gap: 1em;
   overflow-x: auto;
+  /* Só rolagem horizontal: o bloco cresce na vertical (UX). */
+  overflow-y: hidden;
+  padding-block: 0.25em;
   scrollbar-width: thin;
   scrollbar-color: rgba(210, 219, 230, 0.55) transparent;
 }
