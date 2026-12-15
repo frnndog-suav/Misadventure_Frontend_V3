@@ -133,3 +133,21 @@ test('REQ-223: termo do catálogo no efeito da carta aparece em destaque, com to
     'O valor do ataque desferido no oponente.',
   )
 })
+
+test('REQ-247: o visualizador mostra os efeitos dos desfechos como ícones (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor?colecao=fixture')
+  const viewer = page.getByRole('region', { name: 'Visualizador' })
+  await page
+    .getByRole('button', {
+      name: 'Carroça na estrada · Evento aleatório · Publicada',
+    })
+    .click()
+  const good = viewer.getByRole('group', { name: 'Coisa boa' })
+  const gold = good.getByRole('img', { name: 'Ouro: +5' })
+  await expect(gold).toBeVisible()
+  await expect(good.getByText('Ganhe 5 de ouro.')).toHaveCount(0)
+  await gold.hover()
+  await expect(page.getByRole('tooltip')).toHaveText('Ganhe 5 de ouro.')
+})

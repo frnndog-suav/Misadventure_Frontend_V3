@@ -175,6 +175,13 @@
   text-align: left;
 }
 
+.event-reward--icons {
+  max-width: none;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.75em;
+}
+
 .event-reward .event-reward__info {
   display: block;
   padding: 0;

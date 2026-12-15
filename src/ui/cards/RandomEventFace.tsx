@@ -12,6 +12,8 @@ import type { Attribute } from '../../api/vocabulary'
 import { AnySymbolIcon } from '../AnySymbolIcon'
 import { attributeIcons } from '../attributeIcons'
 import { cardTypeIcons } from '../cardTypeIcons'
+import { effectIcons } from '../effectIcons'
+import { EffectIcons } from './EffectIcons'
 import { Tooltip } from '../overlays/Tooltip'
 import { RemoteImage } from '../RemoteImage'
 import { termCatalog } from '../terms'
@@ -213,12 +215,18 @@ function StepView({ step }: { step: Step }) {
           </span>
         </li>
       )
-    case 'effect':
-      return (
+    case 'effect': {
+      const icons = effectIcons(step.effect.activation)
+      return icons ? (
+        <li className="event-reward event-reward--icons">
+          <EffectIcons items={icons} text={step.effect.text} />
+        </li>
+      ) : (
         <li className="event-reward event-reward--effect">
           <TermText text={step.effect.text} />
         </li>
       )
+    }
     default: {
       const _exhaustive: never = step
       return _exhaustive
@@ -239,6 +247,7 @@ function OutcomeBlock({
   const repeatsDescription =
     steps.length === 1 &&
     steps[0]?.type === 'effect' &&
+    effectIcons(steps[0].effect.activation) === null &&
     steps[0].effect.text.trim() === outcome.text.trim()
   return (
     <section

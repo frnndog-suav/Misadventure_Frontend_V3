@@ -800,7 +800,20 @@ export const executableEventFixture = {
       any: 0,
     },
   ],
-  goodOutcome: { text: 'A passagem está livre.', steps: [] },
+  goodOutcome: {
+    text: 'A passagem está livre.',
+    steps: [
+      {
+        type: 'effect',
+        effect: {
+          text: 'Ganhe 5 de ouro.',
+          mark: null,
+          duration: { kind: 'immediate' },
+          activation: [{ kind: 'gainGold', amount: 5 }],
+        },
+      },
+    ],
+  },
   badOutcome: { text: 'Você precisa voltar.', steps: [] },
 } satisfies Card
 

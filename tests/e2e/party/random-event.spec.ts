@@ -80,6 +80,12 @@ test('REQ-57 e REQ-58: revela, paga por cópia e encerra o evento', async ({
   // REQ-245: com êxito, só a coisa boa.
   await expect(result.getByRole('group', { name: 'Coisa boa' })).toBeVisible()
   await expect(result.getByRole('group', { name: 'Coisa ruim' })).toHaveCount(0)
+  // REQ-247: o efeito aparece como ícone com rótulo; o texto vai ao tooltip.
+  const gold = result.getByRole('img', { name: 'Ouro: +5' })
+  await expect(gold).toBeVisible()
+  await expect(result.getByText('Ganhe 5 de ouro.')).toHaveCount(0)
+  await gold.focus()
+  await expect(page.getByRole('tooltip')).toHaveText('Ganhe 5 de ouro.')
 })
 
 test('REQ-210: o evento abre em sobreposição e fecha ao terminar', async ({

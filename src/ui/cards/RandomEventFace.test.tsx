@@ -168,8 +168,8 @@ describe('RandomEventFace', () => {
     expect(screen.getByText('Sem fuga')).toBeInTheDocument()
   })
 
-  it.each(['Perca 6 de vida.', 'A prensa emperrou.'])(
-    'REQ-245: mostra o efeito uma vez com a descrição "%s"',
+  it.each(['Perca 6 de dano.', 'A prensa emperrou.'])(
+    'REQ-245: efeito sem ícone aparece uma vez em texto, com a descrição "%s"',
     (text) => {
       const badOutcome = {
         text,
@@ -177,10 +177,10 @@ describe('RandomEventFace', () => {
           {
             type: 'effect',
             effect: {
-              text: 'Perca 6 de vida.',
+              text: 'Perca 6 de dano.',
               mark: null,
               duration: { kind: 'immediate' },
-              activation: [{ kind: 'loseLife', amount: 6 }],
+              activation: [{ kind: 'effectDamage', amount: 6 }],
             },
           },
         ],
@@ -190,9 +190,116 @@ describe('RandomEventFace', () => {
       )
       const bad = within(screen.getByRole('group', { name: 'Coisa ruim' }))
       expect(bad.getByText(text)).toBeInTheDocument()
-      expect(bad.getByText('Perca 6 de vida.')).toBeInTheDocument()
+      expect(bad.getByText('Perca 6 de dano.')).toBeInTheDocument()
     },
   )
+
+  describe('REQ-247: ícones nos efeitos', () => {
+    type Step = Extract<
+      RandomEventCardData['goodOutcome'],
+      { steps: unknown }
+    >['steps'][number]
+    type Activation = Extract<Step, { type: 'effect' }>['effect']['activation']
+    const effectOutcome = (text: string, activation: Activation) =>
+      ({
+        text: 'Descrição do desfecho.',
+        steps: [
+          {
+            type: 'effect',
+            effect: {
+              text,
+              mark: null,
+              duration: { kind: 'immediate' },
+              activation,
+            },
+          },
+        ],
+      }) satisfies RandomEventCardData['badOutcome']
+
+    it('mostra um ícone com rótulo e seta, sem o texto do efeito', () => {
+      const badOutcome = effectOutcome('Perca 6 de vida.', [
+        { kind: 'loseLife', amount: 6 },
+      ])
+      renderWithClient(
+        <RandomEventFace card={{ ...executable, badOutcome }} view="edit" />,
+      )
+      const bad = within(screen.getByRole('group', { name: 'Coisa ruim' }))
+      const icon = bad.getByRole('img', { name: 'Vida: −6' })
+      expect(icon).toHaveTextContent('−6')
+      expect(icon.querySelector('.resource-icon__trend')).not.toBeNull()
+      expect(bad.queryByText('Perca 6 de vida.')).toBeNull()
+    })
+
+    it('o ícone aparece mesmo quando o texto do efeito repete a descrição', () => {
+      const badOutcome = {
+        ...effectOutcome('Perca 6 de vida.', [{ kind: 'loseLife', amount: 6 }]),
+        text: 'Perca 6 de vida.',
+      }
+      renderWithClient(
+        <RandomEventFace card={{ ...executable, badOutcome }} view="edit" />,
+      )
+      const bad = within(screen.getByRole('group', { name: 'Coisa ruim' }))
+      expect(bad.getByRole('img', { name: 'Vida: −6' })).toBeInTheDocument()
+      expect(bad.getAllByText('Perca 6 de vida.')).toHaveLength(1)
+    })
+
+    it('o tooltip mostra o texto do efeito, com cursor ou foco', () => {
+      const goodOutcome = effectOutcome('Ganhe 5 de ouro.', [
+        { kind: 'gainGold', amount: 5 },
+      ])
+      renderWithClient(
+        <RandomEventFace card={{ ...executable, goodOutcome }} view="edit" />,
+      )
+      const icon = screen.getByRole('img', { name: 'Ouro: +5' })
+      fireEvent.mouseEnter(icon)
+      expect(screen.getByRole('tooltip')).toHaveTextContent('Ganhe 5 de ouro.')
+      fireEvent.mouseLeave(icon)
+      fireEvent.focus(icon)
+      expect(screen.getByRole('tooltip')).toHaveTextContent('Ganhe 5 de ouro.')
+    })
+
+    it('sem rótulo, o nome acessível é só o nome e não há seta', () => {
+      const goodOutcome = effectOutcome('Perca a montaria.', [
+        { kind: 'loseMount' },
+      ])
+      renderWithClient(
+        <RandomEventFace card={{ ...executable, goodOutcome }} view="edit" />,
+      )
+      const icon = screen.getByRole('img', { name: 'Montaria' })
+      expect(icon.querySelector('.resource-icon__trend')).toBeNull()
+    })
+
+    it('uma ação por ícone, e o modificador usa o ícone do modificador', () => {
+      const goodOutcome = effectOutcome('Tudo ao mesmo tempo.', [
+        { kind: 'gainGold', amount: 5 },
+        {
+          kind: 'modifierFlat',
+          changes: [{ modifier: 'attack', amount: 2 }],
+        },
+      ])
+      renderWithClient(
+        <RandomEventFace card={{ ...executable, goodOutcome }} view="edit" />,
+      )
+      const good = within(screen.getByRole('group', { name: 'Coisa boa' }))
+      expect(good.getByRole('img', { name: 'Ouro: +5' })).toBeInTheDocument()
+      expect(good.getByRole('img', { name: 'Ataque: +2' })).toBeInTheDocument()
+    })
+
+    it('com uma ação fora da tabela, o efeito inteiro fica em texto', () => {
+      const badOutcome = effectOutcome('Perca 5 de ouro e sofra 3 de dano.', [
+        { kind: 'loseGold', amount: 5 },
+        { kind: 'effectDamage', amount: 3 },
+      ])
+      renderWithClient(
+        <RandomEventFace card={{ ...executable, badOutcome }} view="edit" />,
+      )
+      const bad = within(screen.getByRole('group', { name: 'Coisa ruim' }))
+      expect(
+        bad.getByText('Perca 5 de ouro e sofra 3 de dano.'),
+      ).toBeInTheDocument()
+      expect(bad.queryByRole('img', { name: /Ouro/ })).toBeNull()
+    })
+  })
 
   it('REQ-245: visão de edição mostra os dois desfechos', () => {
     renderWithClient(<RandomEventFace card={traveler} view="edit" />)

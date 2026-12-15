@@ -1,26 +1,10 @@
 import type { ReactNode } from 'react'
 import type { Modifier } from '../api/vocabulary'
-import accuracy from '../assets/modifiers/accuracy.webp'
-import attack from '../assets/modifiers/attack.webp'
-import celerity from '../assets/modifiers/celerity.webp'
-import defense from '../assets/modifiers/defense.webp'
-import evasion from '../assets/modifiers/evasion.webp'
 import frame from '../assets/modifiers/frame.webp'
-import piercing from '../assets/modifiers/piercing.webp'
-import reflection from '../assets/modifiers/reflection.webp'
+import { modifierGlyphs } from './modifierIcons'
 import { Tooltip } from './overlays/Tooltip'
 import { termCatalog } from './terms'
 import './kit.css'
-
-const glyphs = {
-  attack,
-  defense,
-  accuracy,
-  evasion,
-  celerity,
-  piercing,
-  reflection,
-} satisfies Record<Modifier, string>
 
 /**
  * Ícone de modificador (REQ-215, D-89): o ícone próprio centrado sobre a
@@ -58,7 +42,11 @@ export function ModifierIcon({
         >
           <img className="modifier-icon__frame" src={frame} alt="" />
           <span className="modifier-icon__veil" />
-          <img className="modifier-icon__glyph" src={glyphs[modifier]} alt="" />
+          <img
+            className="modifier-icon__glyph"
+            src={modifierGlyphs[modifier]}
+            alt=""
+          />
           {value !== undefined && (
             <span className="modifier-icon__value" aria-hidden="true">
               {value}
