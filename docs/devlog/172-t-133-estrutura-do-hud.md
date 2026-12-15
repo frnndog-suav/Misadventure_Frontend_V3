@@ -1,7 +1,7 @@
 # 172 — Estrutura do HUD e faixa de status
 
 - **Data** 2026-12-01
-- **Status** T-133 aguardando revisão · REQ-141, REQ-142
+- **Status** T-133 concluída · REQ-141, REQ-142
 - **Documentos** spec v1.30: T-133 `[x]`, D-77 item 14. Contrato sem mudança (v1.33).
 
 ## Objetivo

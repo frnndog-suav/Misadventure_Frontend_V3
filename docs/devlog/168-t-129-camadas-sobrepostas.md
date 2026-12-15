@@ -1,7 +1,7 @@
 # 168 — Camadas sobrepostas (modal, popover, tooltip)
 
 - **Data** 2026-11-30
-- **Status** T-129 aguardando revisão · REQ-137 · D-77
+- **Status** T-129 concluída · REQ-137 · D-77
 - **Documentos** spec v1.26: HUD da partida planejado e aprovado pelo autor (v1.25: REQ-137 a REQ-152, D-77, T-129 a T-143) e T-129 `[x]`. Contrato sem mudança (v1.33).
 
 ## Objetivo

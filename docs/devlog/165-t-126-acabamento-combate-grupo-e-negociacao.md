@@ -1,7 +1,7 @@
 # 165 — Acabamento do recrutamento, do combate em grupo e da negociação
 
 - **Data** 2026-11-30
-- **Status** T-126 aguardando revisão · REQ-133, REQ-134 · D-75
+- **Status** T-126 concluída · REQ-133, REQ-134 · D-75
 - **Documentos** spec v1.22 (T-126 `[x]`, D-75, histórico). Contrato sem mudança (v1.33).
 
 ## Objetivo

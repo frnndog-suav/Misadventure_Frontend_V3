@@ -1,7 +1,7 @@
 # 173 — Menu e Objetivo
 
 - **Data** 2026-12-01
-- **Status** T-134 aguardando revisão · REQ-143
+- **Status** T-134 concluída · REQ-143
 - **Documentos** spec v1.31: T-134 `[x]`, D-77 item 15. Contrato sem mudança (v1.33).
 
 ## Objetivo

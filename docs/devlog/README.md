@@ -74,8 +74,8 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 036 | T-26 | [Publicar, duplicar e excluir carta](036-T-26-publicar-duplicar-excluir.md) | concluída |
 | 037 | T-27 | [Validar como dimensão, exportar e importar](037-T-27-validar-exportar-importar.md) | concluída |
 | 100 | T-73 | [Abrir booster no Preparar e no cofre](100-T-73-abrir-booster.md) | concluída |
-| 038 | RETORNO | [FEAT-31 validada contra o backend real](038-RETORNO-feat-31-validada.md) | aguardando revisão |
-| 039 | T-28 | [Cliente alinhado à FEAT-06](039-T-28-cliente-feat-06.md) | aguardando revisão |
+| 038 | RETORNO | [FEAT-31 validada contra o backend real](038-RETORNO-feat-31-validada.md) | concluída |
+| 039 | T-28 | [Cliente alinhado à FEAT-06](039-T-28-cliente-feat-06.md) | concluída |
 | 040 | T-29 | [Laboratório e catálogo alinhados à FEAT-06](040-T-29-laboratorio-catalogo-feat-06.md) | concluída |
 | 041 | T-30 | [Escolha de classe no "Novo jogo"](041-T-30-escolha-de-classe.md) | concluída |
 | 042 | T-31 | [Partida preparada na tela do grupo](042-T-31-partida-preparada.md) | concluída |
@@ -105,12 +105,12 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 066 | T-50 | [Laboratório e catálogo da FEAT-32](066-T-50-laboratorio-catalogo-feat-32.md) | concluída |
 | 067 | T-51 | [Editor: ferramentas e decks de recompensas](067-T-51-editor-ferramentas-decks.md) | concluída |
 | 068 | T-52 | [Cofre na tela do grupo e Vasculhar](068-T-52-cofre-e-vasculhar.md) | concluída |
-| 069 | T-53 | [Usar cofre](069-T-53-usar-cofre.md) | aguardando revisão |
+| 069 | T-53 | [Usar cofre](069-T-53-usar-cofre.md) | concluída |
 | 070 | RETORNO | [FEAT-32 validada contra o backend real](070-RETORNO-feat-32-validada.md) | concluída |
-| 071 | RETORNO | [FEAT-11 recebida, validação integrada pendente](071-RETORNO-feat-11-pendente.md) | aguardando revisão |
+| 071 | RETORNO | [FEAT-11 recebida, validação integrada pendente](071-RETORNO-feat-11-pendente.md) | concluída |
 | 072 | T-54 | [Cliente e fixtures de efeitos](072-T-54-cliente-efeitos.md) | concluída |
-| 073 | T-55 | [Cartas e editor de efeitos](073-T-55-cartas-e-editor-de-efeitos.md) | aguardando revisão |
-| 074 | T-56 | [Status e ativação na partida](074-T-56-status-e-ativacao.md) | aguardando revisão |
+| 073 | T-55 | [Cartas e editor de efeitos](073-T-55-cartas-e-editor-de-efeitos.md) | concluída |
+| 074 | T-56 | [Status e ativação na partida](074-T-56-status-e-ativacao.md) | concluída |
 | 075 | T-57 | [FEAT-11 validada contra o backend real](075-T-57-feat-11-validada.md) | concluída |
 | 076 | T-58 | [Cliente e fixtures de eventos aleatórios](076-T-58-cliente-eventos-aleatorios.md) | concluída |
 | 077 | T-59 | [Catálogo, editor e configuração de eventos aleatórios](077-T-59-catalogo-editor-configuracao-eventos.md) | concluída |
@@ -129,20 +129,20 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 090 | T-69 | [Cliente e fixtures MSW da FEAT-15](090-T-69-cliente-feat-15.md) | concluída |
 | 091 | FEAT-15 | [Interface de missões e progressão de classes](091-feat-15-interface-missoes.md) | concluída |
 | 092 | FEAT-15 | [Pico de conclusão de missão](092-feat-15-pico-conclusao.md) | concluída |
-| 093 | RETORNO | [FEAT-15 validada contra o backend real](093-feat-15-validacao-integrada.md) | aguardando revisão |
+| 093 | RETORNO | [FEAT-15 validada contra o backend real](093-feat-15-validacao-integrada.md) | concluída |
 | 094 | RETORNO | [FEAT-16: contrato acordado](094-RETORNO-feat-16-contrato-acordado.md) | acordado na v0.80 |
 | 095 | RETORNO | [FEAT-16: implementado no backend](095-RETORNO-feat-16-implementado-be.md) | v0.81; validação aguarda o FE |
 | 096 | FEAT-16 | [Planejamento do Mercado na spec](096-feat-16-planejamento.md) | aprovada |
 | 097 | FEAT-16 | [T-70: cliente e fixtures MSW do Mercado](097-T-70-cliente-feat-16.md) | concluída |
 | 098 | T-71 | [Laboratório, catálogo e editor do Mercado](098-T-71-laboratorio-catalogo-editor-feat-16.md) | concluída |
-| 099 | T-72 | [Ir ao Mercado na tela do grupo](099-T-72-ir-ao-mercado-tela-do-grupo.md) | aguardando revisão |
-| 100 | T-73 | [Abrir booster no Preparar e no cofre](100-T-73-abrir-booster.md) | aguardando revisão |
+| 099 | T-72 | [Ir ao Mercado na tela do grupo](099-T-72-ir-ao-mercado-tela-do-grupo.md) | concluída |
+| 100 | T-73 | [Abrir booster no Preparar e no cofre](100-T-73-abrir-booster.md) | concluída |
 | 101 | T-74 | [Validação integrada da FEAT-16](101-T-74-validacao-integrada-feat-16.md) | concluída |
 | 102 | FEAT-16 | [Fechamento da FEAT-16](102-feat-16-fechamento.md) | concluída |
 | 103 | FEAT-17 | [Planejamento do ferreiro na spec](103-feat-17-planejamento.md) | concluída |
 | 104 | T-75 | [Cliente e fixtures MSW do ferreiro](104-T-75-cliente-feat-17.md) | concluída |
-| 105 | T-76 | [Laboratório, catálogo e editor do ferreiro](105-T-76-laboratorio-catalogo-editor-feat-17.md) | aguardando revisão |
-| 106 | T-77 | [Estado do equipamento e venda por cópia](106-T-77-estado-equipamento-venda-feat-17.md) | aguardando revisão |
+| 105 | T-76 | [Laboratório, catálogo e editor do ferreiro](105-T-76-laboratorio-catalogo-editor-feat-17.md) | concluída |
+| 106 | T-77 | [Estado do equipamento e venda por cópia](106-T-77-estado-equipamento-venda-feat-17.md) | concluída |
 | 107 | T-78 | [Ir ao Ferreiro e Oficina: seção e lote](107-T-78-ferreiro-oficina-feat-17.md) | concluída |
 | 108 | T-79 | [Validação integrada da FEAT-17](108-T-79-validacao-integrada-feat-17.md) | concluída |
 | 109 | SPEC | [Planejamento da FEAT-18](109-feat-18-planejamento.md) | aprovada pelo autor |
@@ -154,7 +154,7 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 115 | T-85 | [Destinos prontos e descarte com montaria](115-T-85-destinos-descarte-montaria-feat-18.md) | concluída |
 | 116 | T-86 | [Efeitos e habilidades da montaria](116-T-86-efeitos-habilidades-montaria-feat-18.md) | concluída |
 | 117 | T-88 | [Alinhar o cliente ao CONTRATO v0.92](117-T-88-alinhar-contrato-v092-feat-18.md) | concluída |
-| 118 | T-87 | [Validação integrada da FEAT-18](118-T-87-validacao-integrada-feat-18.md) | aguardando revisão |
+| 118 | T-87 | [Validação integrada da FEAT-18](118-T-87-validacao-integrada-feat-18.md) | concluída |
 | 119 | T-89 | [Cliente e fixtures MSW da conclusão da dimensão](119-T-89-cliente-feat-19.md) | concluída |
 | 120 | T-90 | [Laboratório, catálogo e editor da conclusão](120-T-90-laboratorio-catalogo-editor-feat-19.md) | concluída |
 | 121 | T-91 | [Itens de conclusão e requisito na tela do grupo](121-T-91-conclusao-tela-do-grupo-feat-19.md) | concluída |
@@ -168,7 +168,7 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 129 | T-98 | [Mercado e abertura com múltiplas coleções](129-T-98-mercado-abertura-feat-33.md) | concluída |
 | 130 | T-99 | [Validação integrada da FEAT-33](130-T-99-validacao-integrada-feat-33.md) | concluída |
 | 131 | FEAT-20 | [Planejamento aprovado e contrato proposto](131-feat-20-planejamento.md) | concluída |
-| 132 | FEAT-20 | [Revisão da contraproposta do backend](132-feat-20-revisao-contrato.md) | aguardando outro lado |
+| 132 | FEAT-20 | [Revisão da contraproposta do backend](132-feat-20-revisao-contrato.md) | concluída |
 | 133 | FEAT-20 | [Aceite do contrato e liberação da T-100](133-feat-20-contrato-acordado.md) | concluída |
 | 134 | DOC | [Progresso dos três marcos jogáveis](134-marcos-jogaveis.md) | concluída |
 | 135 | DOC | [Estimativas de desenvolvimento e detalhes das etapas](135-estimativas-de-desenvolvimento.md) | concluída |
@@ -182,7 +182,7 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 143 | T-106 | [Apresentação sequencial das vezes dos ajudantes](143-t-106-apresentacao-sequencial-feat-21.md) | concluída com MSW |
 | 144 | T-107 | [Recuperação e reenvio das vezes dos ajudantes](144-t-107-recuperacao-reenvio-feat-21.md) | concluída com MSW |
 | 145 | T-108 | [Validação integrada da FEAT-21](145-t-108-validacao-integrada-feat-21.md) | concluída |
-| 146 | FEAT-22 | [Planejamento e contrato proposto](146-feat-22-planejamento.md) | aguardando revisão do backend |
+| 146 | FEAT-22 | [Planejamento e contrato proposto](146-feat-22-planejamento.md) | concluída |
 | 147 | DOC | [Jogabilidade e situação das funcionalidades na timeline](147-timeline-jogabilidade.md) | concluída |
 | 148 | T-109 | [Cliente e fixtures MSW da FEAT-22](148-t-109-cliente-msw-feat-22.md) | concluída com MSW |
 | 149 | T-110 | [Recrutamento e pausa da IA na FEAT-22](149-t-110-recrutamento-e-pausa-feat-22.md) | concluída com MSW |
@@ -199,31 +199,31 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 160 | T-121 | [Cliente HTTP e fixtures MSW da FEAT-24](160-t-121-cliente-msw-feat-24.md) | concluída com MSW |
 | 161 | T-122 | [Seção "Métricas da IA" no laboratório](161-t-122-tela-metricas-ia.md) | concluída com MSW |
 | 162 | T-123 | [Validação da FEAT-24 com API real](162-t-123-api-real-feat-24.md) | concluída |
-| 163 | T-124 | [Mesa, detalhe da carta e inventário recolhido](163-t-124-mesa-e-detalhe-da-carta.md) | aguardando revisão |
-| 164 | T-125 | [Acabamento da criação e das vezes da IA](164-t-125-acabamento-criacao-e-vezes-ia.md) | aguardando revisão |
-| 165 | T-126 | [Acabamento do recrutamento, do combate em grupo e da negociação](165-t-126-acabamento-combate-grupo-e-negociacao.md) | aguardando revisão |
-| 166 | T-127 | [Acabamento das métricas no laboratório](166-t-127-acabamento-metricas-lab.md) | aguardando revisão |
+| 163 | T-124 | [Mesa, detalhe da carta e inventário recolhido](163-t-124-mesa-e-detalhe-da-carta.md) | concluída |
+| 164 | T-125 | [Acabamento da criação e das vezes da IA](164-t-125-acabamento-criacao-e-vezes-ia.md) | concluída |
+| 165 | T-126 | [Acabamento do recrutamento, do combate em grupo e da negociação](165-t-126-acabamento-combate-grupo-e-negociacao.md) | concluída |
+| 166 | T-127 | [Acabamento das métricas no laboratório](166-t-127-acabamento-metricas-lab.md) | concluída |
 | 167 | T-128 | [Campanha com IA validada e pausa obrigatória](167-t-128-campanha-ia-e-pausa.md) | concluída |
-| 168 | T-129 | [Camadas sobrepostas](168-t-129-camadas-sobrepostas.md) | aguardando revisão |
-| 169 | T-130 | [Detalhe da carta em tela inteira](169-t-130-detalhe-da-carta-tela-inteira.md) | aguardando revisão |
-| 170 | T-131 | [Popover da zona com as ações](170-t-131-popover-da-zona.md) | aguardando revisão |
-| 171 | T-132 | [Câmera do mapa](171-t-132-camera-do-mapa.md) | aguardando revisão |
-| 172 | T-133 | [Estrutura do HUD e faixa de status](172-t-133-estrutura-do-hud.md) | aguardando revisão |
-| 173 | T-134 | [Menu e Objetivo](173-t-134-menu-e-objetivo.md) | aguardando revisão |
-| 174 | T-135 | [Relógio da vez](174-t-135-relogio-da-vez.md) | aguardando revisão |
-| 175 | T-136 | [Ficha do jogador](175-t-136-ficha-do-jogador.md) | aguardando revisão |
-| 176 | T-145 | [Arte da carta pelo id](176-t-145-arte-da-carta.md) | aguardando revisão |
-| 177 | T-137 | [Botões de painel](177-t-137-botoes-de-painel.md) | aguardando revisão |
-| 178 | T-138 | [Modificadores e equipamentos](178-t-138-modificadores-e-equipamentos.md) | aguardando revisão |
-| 179 | T-139 | [Cofre em modal](179-t-139-cofre-em-modal.md) | aguardando revisão |
-| 180 | T-140 | [Tooltip das ações](180-t-140-tooltip-das-acoes.md) | aguardando revisão |
-| 181 | T-141 | [Contrato da composição e do avatar](181-t-141-contrato-composicao-avatar.md) | aguardando backend |
+| 168 | T-129 | [Camadas sobrepostas](168-t-129-camadas-sobrepostas.md) | concluída |
+| 169 | T-130 | [Detalhe da carta em tela inteira](169-t-130-detalhe-da-carta-tela-inteira.md) | concluída |
+| 170 | T-131 | [Popover da zona com as ações](170-t-131-popover-da-zona.md) | concluída |
+| 171 | T-132 | [Câmera do mapa](171-t-132-camera-do-mapa.md) | concluída |
+| 172 | T-133 | [Estrutura do HUD e faixa de status](172-t-133-estrutura-do-hud.md) | concluída |
+| 173 | T-134 | [Menu e Objetivo](173-t-134-menu-e-objetivo.md) | concluída |
+| 174 | T-135 | [Relógio da vez](174-t-135-relogio-da-vez.md) | concluída |
+| 175 | T-136 | [Ficha do jogador](175-t-136-ficha-do-jogador.md) | concluída |
+| 176 | T-145 | [Arte da carta pelo id](176-t-145-arte-da-carta.md) | concluída |
+| 177 | T-137 | [Botões de painel](177-t-137-botoes-de-painel.md) | concluída |
+| 178 | T-138 | [Modificadores e equipamentos](178-t-138-modificadores-e-equipamentos.md) | concluída |
+| 179 | T-139 | [Cofre em modal](179-t-139-cofre-em-modal.md) | concluída |
+| 180 | T-140 | [Tooltip das ações](180-t-140-tooltip-das-acoes.md) | concluída |
+| 181 | T-141 | [Contrato da composição e do avatar](181-t-141-contrato-composicao-avatar.md) | concluída |
 | 182 | FEAT-34 | [FEAT-34 acordada](182-feat-34-acordado.md) | concluída |
 | 183 | T-142 | [Composição e avatar com MSW](183-t-142-composicao-avatar-msw.md) | concluída |
 | 184 | T-143 | [FEAT-34 contra a API real](184-t-143-feat-34-api-real.md) | concluída |
 | 185 | UX-01 | [T-144 Visual do editor de conteúdo](185-ux-01-t-144-visual-do-editor.md) | concluída |
 | 186 | T-67 | [Validação integrada da FEAT-13 (registro)](186-t-67-feat-13-registro.md) | concluída |
-| 187 | FEAT-35 | [Planejamento aprovado das imagens do conteúdo](187-feat-35-planejamento.md) | aguardando revisão |
+| 187 | FEAT-35 | [Planejamento aprovado das imagens do conteúdo](187-feat-35-planejamento.md) | concluída |
 | 188 | T-146 | [Cliente e MSW das imagens (FEAT-35)](188-t-146-cliente-msw-imagens.md) | concluída |
 | 189 | T-147 | [Arte e avatar pela URL (FEAT-35)](189-t-147-arte-avatar-pela-url.md) | concluída |
 | 190 | T-148 | [Seção "Imagens" no editor](190-t-148-secao-imagens-editor.md) | concluída |
@@ -234,7 +234,7 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 195 | — | [Arte padrão "?" para carta sem imagem (FEAT-35)](195-arte-padrao-carta.md) | concluída |
 | 196 | T-153 | [Atalho para o laboratório na tela inicial](196-t-153-atalho-laboratorio.md) | concluída |
 | 197 | T-154 | [Abas e barra fixa do laboratório](197-t-154-abas-barra-laboratorio.md) | concluída |
-| 198 | T-155 | [Grupos, busca e ajuda dos valores](198-t-155-grupos-busca-ajuda.md) | aguardando revisão dos textos |
+| 198 | T-155 | [Grupos, busca e ajuda dos valores](198-t-155-grupos-busca-ajuda.md) | concluída |
 | 199 | UX-02 | [Acabamento dos grupos e do "?" no laboratório](199-ux-02-grupos-ajuda-laboratorio.md) | concluída |
 | 200 | T-156 | [Abas e páginas de edição do editor](200-t-156-abas-paginas-editor.md) | concluída |
 | 201 | T-157 | [Barra e divisão da tela de coleções](201-t-157-barra-divisao-colecoes.md) | concluída |
@@ -354,7 +354,7 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 315 | T-225 | [Modal de habilidade e tabelas](315-t-225-modal-de-habilidade-e-tabelas.md) | habilidade em quatro etapas (Uso, Números e custo, Efeitos), custo no formulário, textos das opções, "Ver" de leitura e tabelas compactas; D-121 |
 | 316 | T-226 | [Missão de zona](316-t-226-missao-de-zona.md) | etapas e recompensas em tabela com modal, "?" e textos do tipo e dos campos; modal dentro de `<dialog>` nativo; auditoria dos "?"; D-122 |
 | 317 | T-227 | [Id da coleção](317-t-227-id-da-colecao.md) | id em `<code>` no seletor, painel e cabeçalho da coleção, com "Copiar id"; D-123 |
-| 318 | T-228 | [Lados das setas (contrato)](318-t-228-lados-das-setas-contrato.md) | aditivo FEAT-06 / FEAT-31 no contrato v1.83 (`ZoneCard.arrowSides`); aguardando o backend |
+| 318 | T-228 | [Lados das setas (contrato)](318-t-228-lados-das-setas-contrato.md) | concluída |
 | 319 | T-228 | [Lados das setas](319-t-228-lados-das-setas.md) | `arrowSides` no schema, fixtures, prévia e editor; D-124; validado com o backend (CONTRATO v1.86) |
 | 320 | T-228 | [Lados das setas (validação)](320-t-228-validacao-lados-das-setas.md) | cenários contra o backend real; contrato v1.86 `validado` |
 | 321 | — | [Guia de cartas: lados das setas](321-guia-cartas-lados-das-setas.md) | guia de geração de cartas alinhado ao contrato v1.86 (`arrowSides`) |
@@ -367,7 +367,7 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 328 | T-235 | [Proposta de origem da arte](328-t-235-proposta-origem-da-arte.md) | proposta v1.87 aceita pelo backend na v1.88 |
 | 329 | T-235 | [Origem da arte com MSW e API real](329-t-235-origem-da-arte-msw.md) | concluída com API real; CONTRATO v1.90 validado |
 | 330 | T-236 | [Fundos e ajuda dos itens](330-t-236-fundos-e-ajuda-dos-itens.md) | REQ-242 concluído com composição verificada no Chromium |
-| 331 | T-237 | [Revisão visual e roteiro da campanha com IA](331-t-237-revisao-visual-e-pausa.md) | teste do autor com API real aprovado; aguardando autorização para o Momento 3 |
+| 331 | T-237 | [Revisão visual e roteiro da campanha com IA](331-t-237-revisao-visual-e-pausa.md) | concluída |
 | 332 | T-238 | [Revisão visual das cartas](332-t-238-revisao-visual-das-cartas.md) | REQ-243 concluído com MSW |
 | 333 | T-239 | [Popover e menu das cartas](333-t-239-popover-e-menu-das-cartas.md) | REQ-244 concluído com MSW |
 | 334 | REQ-167 | [Animação do item fixado](334-item-fixado.md) | concluída |
@@ -385,5 +385,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 346 | T-244, REQ-249 | [Textos dos tooltips de recurso](346-T-244-textos-tooltips-recurso.md) | concluída |
 | 347 | SEGURANCA, TESTES | [Dependências indiretas e e2e instáveis](347-SEGURANCA-dependencias-e-e2e-instaveis.md) | concluída |
 | 348 | CONFIG | [`.gitattributes` com LF](348-CONFIG-gitattributes-lf.md) | concluída |
-| 349 | UX | [Evento aleatório: rolagem e requisitos](349-UX-evento-rolagem-requisitos.md) | aguardando revisão |
+| 349 | UX | [Evento aleatório: rolagem e requisitos](349-UX-evento-rolagem-requisitos.md) | concluída |
 | 350 | T-245, REQ-250 | [Rodada e Limiar de fuga com destaque](350-T-245-rodada-limiar-fuga.md) | concluída |

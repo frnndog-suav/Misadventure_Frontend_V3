@@ -1,7 +1,7 @@
 # 178 — Modificadores e equipamentos
 
 - **Data** 2026-12-01
-- **Status** T-138 aguardando revisão · REQ-147, REQ-148
+- **Status** T-138 concluída · REQ-147, REQ-148
 - **Documentos** spec v1.38: T-138 `[x]`, D-77 item 19. Contrato sem mudança (v1.33).
 
 ## Objetivo

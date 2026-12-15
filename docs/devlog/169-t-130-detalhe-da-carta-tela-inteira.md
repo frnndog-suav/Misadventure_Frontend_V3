@@ -1,7 +1,7 @@
 # 169 — Detalhe da carta em tela inteira
 
 - **Data** 2026-11-30
-- **Status** T-130 aguardando revisão · REQ-138 (alinha o REQ-129)
+- **Status** T-130 concluída · REQ-138 (alinha o REQ-129)
 - **Documentos** spec v1.27: T-130 `[x]`. Contrato sem mudança (v1.33).
 
 ## Objetivo

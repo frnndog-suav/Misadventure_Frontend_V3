@@ -1,7 +1,7 @@
 # 174 — Relógio da vez
 
 - **Data** 2026-12-01
-- **Status** T-135 aguardando revisão · REQ-144
+- **Status** T-135 concluída · REQ-144
 - **Documentos** spec v1.32: T-135 `[x]`, D-77 item 16. Contrato sem mudança (v1.33).
 
 ## Objetivo

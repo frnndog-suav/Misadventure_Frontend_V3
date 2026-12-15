@@ -1,7 +1,7 @@
 # 187 — Planejamento da FEAT-35 (imagens do conteúdo)
 
 - **Data** 2026-12-01 · **Horas** `null`
-- **Status** aguardando revisão · **Spec frontend** v1.46 · **Contrato** v1.41 · **Roadmap** v1.32
+- **Status** concluída · **Spec frontend** v1.46 · **Contrato** v1.41 · **Roadmap** v1.32
 - **Retomada** devlog 186 · REQ-155 a REQ-159 · D-79
 
 ## Objetivo

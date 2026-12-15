@@ -1,7 +1,7 @@
 # 181 — Contrato da composição e do avatar
 
 - **Data** 2026-12-01
-- **Status** T-141 aguardando o backend · REQ-151, REQ-152 · FEAT-34
+- **Status** T-141 concluída · REQ-151, REQ-152 · FEAT-34
 - **Documentos** spec v1.41: T-141 `[x]`. Contrato v1.34 (FEAT-34 `proposto (FE)`, glossário §2.19). ROADMAP v1.25 (FEAT-34 criada no Momento 2).
 
 ## Objetivo

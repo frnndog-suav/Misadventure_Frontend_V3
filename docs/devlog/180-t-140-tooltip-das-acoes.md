@@ -1,7 +1,7 @@
 # 180 — Tooltip das ações
 
 - **Data** 2026-12-01
-- **Status** T-140 aguardando revisão · REQ-150
+- **Status** T-140 concluída · REQ-150
 - **Documentos** spec v1.40: T-140 `[x]`, D-77 item 21. Contrato sem mudança (v1.33).
 
 ## Objetivo

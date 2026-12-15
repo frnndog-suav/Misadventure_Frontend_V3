@@ -1,7 +1,7 @@
 # 176 — Arte da carta pelo id
 
 - **Data** 2026-12-01
-- **Status** T-145 aguardando revisão · REQ-154
+- **Status** T-145 concluída · REQ-154
 - **Documentos** spec v1.36: T-145 `[x]`, D-78 completada. Contrato sem mudança (v1.33). Feita antes da T-137 por pedido do autor.
 
 ## Objetivo

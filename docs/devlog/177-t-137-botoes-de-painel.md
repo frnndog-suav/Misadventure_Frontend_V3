@@ -1,7 +1,7 @@
 # 177 — Botões de painel
 
 - **Data** 2026-12-01
-- **Status** T-137 aguardando revisão · REQ-146 (alinha REQ-40, REQ-44, REQ-45, REQ-84, REQ-85, REQ-130, REQ-143)
+- **Status** T-137 concluída · REQ-146 (alinha REQ-40, REQ-44, REQ-45, REQ-84, REQ-85, REQ-130, REQ-143)
 - **Documentos** spec v1.37: T-137 `[x]`, D-77 item 18, D-71 revogada, REQ-143 e REQ-84 alinhados. Contrato sem mudança (v1.33).
 
 ## Objetivo

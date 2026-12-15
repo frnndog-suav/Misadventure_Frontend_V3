@@ -1,7 +1,7 @@
 # 179 — Cofre em modal
 
 - **Data** 2026-12-01
-- **Status** T-139 aguardando revisão · REQ-149
+- **Status** T-139 concluída · REQ-149
 - **Documentos** spec v1.39: T-139 `[x]`, D-77 item 20. Contrato sem mudança (v1.33).
 
 ## Objetivo

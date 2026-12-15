@@ -1,7 +1,7 @@
 # 099 — T-72, Ir ao Mercado na tela do grupo (FEAT-16)
 
 - Data — 2026-11-24
-- Status — aguardando revisão (concluída com MSW)
+- Status — concluída
 - Contrato — v0.81, FEAT-16 `implementado (BE)`, sem mudança
 - Spec — REQ-73, REQ-74, REQ-76, D-62 item 10; spec v0.88
 - Horas — 0.07 (4 min ativos registrados)

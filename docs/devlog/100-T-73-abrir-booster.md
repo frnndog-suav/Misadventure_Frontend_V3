@@ -1,7 +1,7 @@
 # 100 — T-73, Abrir booster no Preparar e no cofre (FEAT-16)
 
 - Data — 2026-11-24
-- Status — aguardando revisão (concluída com MSW)
+- Status — concluída
 - Contrato — v0.81, FEAT-16 `implementado (BE)`, sem mudança
 - Spec — REQ-75, D-62 item 11; spec v0.89; ROADMAP v0.73
 - Horas — null

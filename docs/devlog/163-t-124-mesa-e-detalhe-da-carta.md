@@ -1,7 +1,7 @@
 # 163 — Mesa, detalhe da carta e inventário recolhido
 
 - **Data** 2026-11-30 · **Horas** 2,25 (soma do dia, `time-log --resumo`)
-- **Status** T-124 aguardando revisão · REQ-128 a REQ-130 · D-71, D-73
+- **Status** T-124 concluída · REQ-128 a REQ-130 · D-71, D-73
 - **Documentos** spec v1.20 (T-124 `[x]`, D-73, histórico). Contrato sem mudança (v1.33).
 
 ## Objetivo

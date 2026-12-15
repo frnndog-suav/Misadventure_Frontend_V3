@@ -1,7 +1,7 @@
 # 146 — Planejamento e contrato proposto da FEAT-22
 
 - Data — 2026-11-27
-- Status — aguardando revisão do backend
+- Status — concluída
 - Horas — null
 
 O autor aprovou o escopo e as decisões da FEAT-22. A SPEC-FRONTEND v1.12 registra D-68, REQ-110 a REQ-114 e T-109 a T-112. O CONTRATO v1.16 propõe o fluxo HTTP, estados e decisões por participante, retomada e sete cenários integrados. O ROADMAP v1.02 registra o acordo pendente.

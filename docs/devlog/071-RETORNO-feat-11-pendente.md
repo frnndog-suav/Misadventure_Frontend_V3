@@ -1,7 +1,7 @@
 # 071 — RETORNO: FEAT-11 recebida, validação integrada pendente
 
 - **ID:** RETORNO · **FEAT:** FEAT-11 · **Data:** 2026-11-19
-- **Status:** aguardando revisão · **Spec:** v0.69 · **Contrato:** v0.52 · **Roadmap:** v0.54
+- **Status:** concluída · **Spec:** v0.69 · **Contrato:** v0.52 · **Roadmap:** v0.54
 
 ## Objetivo
 

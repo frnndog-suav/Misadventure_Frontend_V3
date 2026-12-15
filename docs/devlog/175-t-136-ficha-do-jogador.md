@@ -1,7 +1,7 @@
 # 175 — Ficha do jogador
 
 - **Data** 2026-12-01
-- **Status** T-136 aguardando revisão · REQ-145 (e o clique na esteira do REQ-144)
+- **Status** T-136 concluída · REQ-145 (e o clique na esteira do REQ-144)
 - **Documentos** spec v1.33: T-136 `[x]`, D-77 item 17. Contrato sem mudança (v1.33).
 
 ## Objetivo

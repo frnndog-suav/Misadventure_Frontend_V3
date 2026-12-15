@@ -1,7 +1,7 @@
 # 073 — T-55: cartas e editor de efeitos
 
 - **ID** T-55 · **FEAT** FEAT-11 · **Data** 2026-11-20
-- **Status** aguardando revisão · **Spec** v0.70 · **Contrato** v0.52
+- **Status** concluída · **Spec** v0.70 · **Contrato** v0.52
 
 ## Implementação
 

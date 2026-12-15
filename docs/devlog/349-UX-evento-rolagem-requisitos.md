@@ -3,7 +3,7 @@
 - ID: UX (via `/visual`, fora das tarefas)
 - FEAT: nenhuma
 - Data: 2026-12-15
-- Status: aguardando revisão (autor conferiu no navegador em 2026-12-15)
+- Status: concluída
 - Spec e contrato: sem mudança (só estilo; REQ-245 e D-125 continuam valendo)
 
 ## Objetivo

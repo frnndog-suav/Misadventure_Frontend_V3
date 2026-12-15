@@ -1,7 +1,7 @@
 # 170 — Popover da zona com as ações
 
 - **Data** 2026-11-30
-- **Status** T-131 aguardando revisão · REQ-139 (alinha os REQ-34, REQ-35 e REQ-37)
+- **Status** T-131 concluída · REQ-139 (alinha os REQ-34, REQ-35 e REQ-37)
 - **Documentos** spec v1.28: T-131 `[x]`, D-77 item 12. Contrato sem mudança (v1.33).
 
 ## Objetivo

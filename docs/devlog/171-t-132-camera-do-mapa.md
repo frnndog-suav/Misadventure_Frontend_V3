@@ -1,7 +1,7 @@
 # 171 — Câmera do mapa
 
 - **Data** 2026-12-01
-- **Status** T-132 aguardando revisão · REQ-140 (alinha o REQ-34)
+- **Status** T-132 concluída · REQ-140 (alinha o REQ-34)
 - **Documentos** spec v1.29: T-132 `[x]`, D-77 item 13. Contrato sem mudança (v1.33).
 
 ## Objetivo

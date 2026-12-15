@@ -1,7 +1,7 @@
 # 164 — Acabamento da criação e das vezes da IA
 
 - **Data** 2026-11-30
-- **Status** T-125 aguardando revisão · REQ-131, REQ-132 · D-74
+- **Status** T-125 concluída · REQ-131, REQ-132 · D-74
 - **Documentos** spec v1.21 (T-125 `[x]`, D-74, histórico). Contrato sem mudança (v1.33).
 
 ## Objetivo

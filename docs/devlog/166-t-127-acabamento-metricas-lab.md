@@ -1,7 +1,7 @@
 # 166 — Acabamento das métricas no laboratório
 
 - **Data** 2026-11-30
-- **Status** T-127 aguardando revisão · REQ-135 · D-76
+- **Status** T-127 concluída · REQ-135 · D-76
 - **Documentos** spec v1.23 (T-127 `[x]`, D-76, histórico). Contrato sem mudança (v1.33).
 
 ## Objetivo

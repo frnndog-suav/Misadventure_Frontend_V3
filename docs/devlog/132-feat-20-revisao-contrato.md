@@ -1,7 +1,7 @@
 # 132 — Revisão da contraproposta da FEAT-20
 
 - Data — 2026-11-26
-- Status — aguardando revisão do backend
+- Status — concluída
 - Horas — null
 
 Cópias integrais recebidas do backend em `docs/CONTRATO.md` v1.06 e `docs/ROADMAP.md` v0.94, conferidas por SHA-256. Revisão documental contra REQ-102 a REQ-106, a resposta de ações da FEAT-13 e o planejamento BE 106.
