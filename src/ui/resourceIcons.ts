@@ -70,3 +70,24 @@ export const resourceCatalog = {
 
 export const trendIcons = { positive, negative } as const
 export type Trend = keyof typeof trendIcons
+
+/**
+ * Recurso de um requisito de evento (REQ-248): pagar ouro, gastar Vigor e os
+ * mínimos de Pico ou Vigor. Os demais ficam sem ícone.
+ */
+export function requirementResource(requirement: object): ResourceId | null {
+  if (!('kind' in requirement)) return null
+  switch (requirement.kind) {
+    case 'payGold':
+      return 'gold'
+    case 'spendVigor':
+      return 'vigor'
+    case 'minimum':
+      return 'stat' in requirement &&
+        (requirement.stat === 'peak' || requirement.stat === 'vigor')
+        ? requirement.stat
+        : null
+    default:
+      return null
+  }
+}

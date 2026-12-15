@@ -13,6 +13,7 @@ import { receiveSpaceText } from './receiveSpace'
 import { equipmentStateSuffix } from './equipmentState'
 import { invalidQuantity, isIntFrom } from './fieldRules'
 import { NumberField } from './fields'
+import { ResourceIcon } from '../../ui/ResourceIcon'
 
 type Cards = ReadonlyMap<string, Card>
 type Player = PartyMember['player']
@@ -246,7 +247,10 @@ export function MarketPanel({
   return (
     <section aria-labelledby="market-title">
       <h2 id="market-title">Mercado</h2>
-      <p>{`Ouro na bolsa ${player.gold} (capacidade ${player.purseCapacity})`}</p>
+      <p>
+        <ResourceIcon resource="gold" inline />{' '}
+        {`Ouro na bolsa ${player.gold} (capacidade ${player.purseCapacity})`}
+      </p>
       <p>Fator do mercado {market.factorPercent}%</p>
       <h3 id="market-operations-title">Operações</h3>
       {operations.length === 0 && <p>Nenhuma operação.</p>}

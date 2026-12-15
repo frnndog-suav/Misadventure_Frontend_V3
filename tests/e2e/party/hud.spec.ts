@@ -62,7 +62,8 @@ for (const viewport of [
       await page.keyboard.press('Tab')
       await expect(vigor).toBeFocused()
       await expect(vigor).toHaveCSS('outline-style', 'solid')
-      await expect(page.getByRole('tooltip')).toHaveText('Vigor')
+      // REQ-249: nome do termo e, até os textos do autor, a descrição atual.
+      await expect(page.getByRole('tooltip')).toContainText('Vigor')
       await page.keyboard.press('Escape')
       await expect(page.getByRole('tooltip')).toHaveCount(0)
     })

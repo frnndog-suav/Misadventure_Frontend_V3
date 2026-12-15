@@ -16,6 +16,8 @@ import { effectIcons } from '../effectIcons'
 import { EffectIcons } from './EffectIcons'
 import { Tooltip } from '../overlays/Tooltip'
 import { RemoteImage } from '../RemoteImage'
+import { ResourceIcon } from '../ResourceIcon'
+import { requirementResource } from '../resourceIcons'
 import { termCatalog } from '../terms'
 import { TermText } from '../TermText'
 import './RandomEventFace.css'
@@ -77,8 +79,10 @@ function RequirementView({ requirement }: { requirement: Requirement }) {
       </li>
     )
   }
+  const resource = requirementResource(requirement)
   return (
     <li className="event-requirement event-requirement--text">
+      {resource && <ResourceIcon resource={resource} inline />}{' '}
       <TermText text={requirement.text} />
     </li>
   )

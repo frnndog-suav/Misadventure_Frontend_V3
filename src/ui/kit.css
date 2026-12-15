@@ -131,6 +131,30 @@ button.help-badge {
   text-shadow: 0 1px 2px #000;
 }
 
+.resource-icon--inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  vertical-align: middle;
+}
+
+.resource-icon--inline .resource-icon__glyph {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.resource-icon--inline .resource-icon__trend {
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+}
+
+.resource-icon--inline .resource-icon__label {
+  font-size: inherit;
+  font-weight: normal;
+  text-shadow: none;
+}
+
 .resource-icon__help {
   display: grid;
   gap: var(--space-1);

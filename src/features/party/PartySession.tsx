@@ -55,6 +55,8 @@ import { Term } from '../../ui/Term'
 import { Modal } from '../../ui/overlays/Modal'
 import { ModifierIcon } from '../../ui/ModifierIcon'
 import { Tooltip } from '../../ui/overlays/Tooltip'
+import { ResourceIcon } from '../../ui/ResourceIcon'
+import type { ResourceId } from '../../ui/resourceIcons'
 import { PartyMap } from './PartyMap'
 import { TradeDecision, TradeOffer, type NegotiateAction } from './TradeOffer'
 import { HelperPresentation } from './HelperPresentation'
@@ -1482,6 +1484,7 @@ function GoldForm({
   return (
     <fieldset disabled={pending}>
       <legend>Ouro</legend>
+      <ResourceIcon resource="gold" inline />
       <NumberField
         label="Quantidade de ouro"
         value={amount}
@@ -1594,7 +1597,10 @@ function VaultContents({
           ))}
         </ul>
       )}
-      <p>{`Ouro no cofre ${player.vault.gold} (capacidade ${player.vaultGoldCapacity})`}</p>
+      <p>
+        <ResourceIcon resource="gold" inline />{' '}
+        {`Ouro no cofre ${player.vault.gold} (capacidade ${player.vaultGoldCapacity})`}
+      </p>
       <h3 id={decksId}>
         Decks guardados (até {player.vaultDeckSlots} slots de deck, contando a
         build em uso)
@@ -1897,6 +1903,7 @@ function TurnClock({
         <div className="hud-clock__info">
           {/* REQ-206: painel digital dos pontos de ação e, ao lado, o da rodada. */}
           <p className="hud-clock__points">
+            <ResourceIcon resource="actionPoints" inline />{' '}
             <span className="hud-clock__digits">{actionPoints}</span>{' '}
             <Term
               id="actionPoints"
@@ -2584,29 +2591,17 @@ function ModifiersRail({ player }: { player: PartyMember['player'] }) {
 
 /** Faixa de status do host (REQ-142): ouro, vida, pico e vigor, com tooltip. */
 function StatusStrip({ player }: { player: PartyMember['player'] }) {
-  const items = [
-    { name: 'Ouro', icon: '◉', value: `${player.gold}` },
-    { name: 'Vida', icon: '♥', value: `${player.health}/${player.maxHealth}` },
-    { name: 'Pico', icon: '▲', value: `${player.peak}` },
-    { name: 'Vigor', icon: '✦', value: `${player.vigor}` },
+  const items: { resource: ResourceId; value: string }[] = [
+    { resource: 'gold', value: `${player.gold}` },
+    { resource: 'health', value: `${player.health}/${player.maxHealth}` },
+    { resource: 'peak', value: `${player.peak}` },
+    { resource: 'vigor', value: `${player.vigor}` },
   ]
   return (
     <ul className="hud-status" aria-label="Status">
-      {items.map(({ name, icon, value }) => (
-        <li key={name}>
-          <Tooltip text={name}>
-            {(trigger) => (
-              <span
-                {...trigger}
-                role="img"
-                tabIndex={0}
-                aria-label={`${name}: ${value}`}
-                className="hud-status__item"
-              >
-                <span aria-hidden="true">{icon}</span> {value}
-              </span>
-            )}
-          </Tooltip>
+      {items.map(({ resource, value }) => (
+        <li key={resource} className="hud-status__item">
+          <ResourceIcon resource={resource} label={value} inline />
         </li>
       ))}
     </ul>

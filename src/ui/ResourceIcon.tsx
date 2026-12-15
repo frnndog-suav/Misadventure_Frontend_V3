@@ -27,11 +27,14 @@ export function ResourceIcon({
   label,
   trend,
   help,
+  inline,
 }: {
   resource: ResourceId
   label?: string
   trend?: Trend
   help?: ResourceHelp
+  /** Pequeno, na altura do texto, com o rótulo ao lado (REQ-248). */
+  inline?: boolean
 }) {
   const entry: ResourceEntry = resourceCatalog[resource]
   const parts = help ?? entry.help
@@ -57,7 +60,9 @@ export function ResourceIcon({
     >
       {(trigger) => (
         <span
-          className="resource-icon"
+          className={
+            inline ? 'resource-icon resource-icon--inline' : 'resource-icon'
+          }
           role="img"
           aria-label={
             label === undefined ? entry.name : `${entry.name}: ${label}`

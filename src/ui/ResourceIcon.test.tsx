@@ -1,7 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { ResourceIcon } from './ResourceIcon'
-import { resourceCatalog, resourceIds } from './resourceIcons'
+import {
+  requirementResource,
+  resourceCatalog,
+  resourceIds,
+} from './resourceIcons'
 import { termCatalog } from './terms'
 
 describe('ResourceIcon', () => {
@@ -81,5 +85,28 @@ describe('ResourceIcon', () => {
     ).toContain('negative')
     rerender(<ResourceIcon resource="gold" />)
     expect(container.querySelector('img.resource-icon__trend')).toBeNull()
+  })
+})
+
+describe('ResourceIcon inline (REQ-248)', () => {
+  it('REQ-248: a versão inline leva a classe pequena, o rótulo e o nome acessível', () => {
+    render(<ResourceIcon resource="gold" label="12" inline />)
+    const icon = screen.getByRole('img', { name: 'Ouro: 12' })
+    expect(icon).toHaveClass('resource-icon', 'resource-icon--inline')
+    expect(icon).toHaveTextContent('12')
+  })
+})
+
+describe('requirementResource (REQ-248)', () => {
+  it.each([
+    [{ kind: 'payGold' }, 'gold'],
+    [{ kind: 'spendVigor' }, 'vigor'],
+    [{ kind: 'minimum', stat: 'peak' }, 'peak'],
+    [{ kind: 'minimum', stat: 'vigor' }, 'vigor'],
+    [{ kind: 'minimum', stat: 'attack' }, null],
+    [{ kind: 'attributes' }, null],
+    [{ text: 'sem tipo' }, null],
+  ])('REQ-248: %j → %s', (requirement, expected) => {
+    expect(requirementResource(requirement)).toBe(expected)
   })
 })

@@ -10,6 +10,7 @@ import type {
 import type { EventPayment } from '../../api/randomEvents'
 import { nameOf } from './cardNames'
 import { combatResolutionLabel, combatUpdateText } from './combatUpdateText'
+import { ResourceIcon } from '../../ui/ResourceIcon'
 
 type Combat = NonNullable<Party['combat']>
 type Option = Combat['abilities'][number] | Combat['effects'][number]
@@ -176,7 +177,11 @@ function ProjectedAction({
   return (
     <fieldset disabled={pending}>
       <legend>{label}</legend>
-      {vigorCost !== undefined && <p>Vigor: {vigorCost}</p>}
+      {vigorCost !== undefined && (
+        <p>
+          <ResourceIcon resource="vigor" inline /> Vigor: {vigorCost}
+        </p>
+      )}
       {targetIds.length > 0 && (
         <label>
           Alvo{' '}
@@ -403,7 +408,8 @@ export function CombatPanel({
                   memberId === combat.turn.actorId ? 'true' : undefined
                 }
               >
-                {`${name(memberId)} · PV ${health}/${maxHealth} · ${conditionLabel[condition]}`}
+                {name(memberId)} · <ResourceIcon resource="health" inline /> PV{' '}
+                {health}/{maxHealth} · {conditionLabel[condition]}
               </li>
             ),
           )
@@ -415,8 +421,16 @@ export function CombatPanel({
             }
           >
             {name(combat.memberId)}
-            {host?.id === combat.memberId &&
-              ` · PV ${host.player.health}/${host.player.maxHealth} · Vigor ${host.player.vigor}`}
+            {host?.id === combat.memberId && (
+              <>
+                {' · '}
+                <ResourceIcon resource="health" inline /> PV{' '}
+                {host.player.health}/{host.player.maxHealth}
+                {' · '}
+                <ResourceIcon resource="vigor" inline /> Vigor{' '}
+                {host.player.vigor}
+              </>
+            )}
           </li>
         )}
         {combat.enemies.map((enemy) => (
@@ -425,8 +439,14 @@ export function CombatPanel({
             data-side="enemy"
             aria-current={enemy.id === combat.turn.actorId ? 'true' : undefined}
           >
-            {name(enemy.id)} · PV {enemy.health}/{enemy.maxHealth}
-            {enemy.vigor !== null && ` · Vigor ${enemy.vigor}`}
+            {name(enemy.id)} · <ResourceIcon resource="health" inline /> PV{' '}
+            {enemy.health}/{enemy.maxHealth}
+            {enemy.vigor !== null && (
+              <>
+                {' · '}
+                <ResourceIcon resource="vigor" inline /> Vigor {enemy.vigor}
+              </>
+            )}
             {enemy.element && ` · ${enemy.element}`}
           </li>
         ))}
@@ -496,7 +516,8 @@ export function CombatPanel({
             disabled={pending}
             onClick={() => onAction({ type: 'escapeCombat', ...ids })}
           >
-            Fugir · {escape.vigorCost} Vigor ·{' '}
+            Fugir · <ResourceIcon resource="vigor" inline /> {escape.vigorCost}{' '}
+            Vigor ·{' '}
             {escape.automatic ? 'automática' : `limiar ${escape.threshold}`}
           </button>
         )}
@@ -568,8 +589,15 @@ export function CombatReport({
           {result && (
             <p>
               {combatResolutionLabel[result.resolution]} · {cause[result.cause]}
-              {!result.participants &&
-                ` · Pico ${result.peakDelta > 0 ? '+' : ''}${result.peakDelta}${result.playerDown ? ' · jogador caído' : ''}`}
+              {!result.participants && (
+                <>
+                  {' · '}
+                  <ResourceIcon resource="peak" inline /> Pico{' '}
+                  {result.peakDelta > 0 ? '+' : ''}
+                  {result.peakDelta}
+                  {result.playerDown && ' · jogador caído'}
+                </>
+              )}
             </p>
           )}
           {result?.participants && (
@@ -585,7 +613,13 @@ export function CombatReport({
                 } = participant
                 return (
                   <li key={memberId}>
-                    {`${name(memberId)} · ${conditionLabel[condition]} · Pico ${peakDelta > 0 ? '+' : ''}${peakDelta} · Vigor ${vigorDelta > 0 ? '+' : ''}${vigorDelta} · Ouro ${goldGranted} · Cartas recebidas: ${rewardIds.length}`}
+                    {name(memberId)} · {conditionLabel[condition]} ·{' '}
+                    <ResourceIcon resource="peak" inline /> Pico{' '}
+                    {peakDelta > 0 ? '+' : ''}
+                    {peakDelta} · <ResourceIcon resource="vigor" inline /> Vigor{' '}
+                    {vigorDelta > 0 ? '+' : ''}
+                    {vigorDelta} · <ResourceIcon resource="gold" inline /> Ouro{' '}
+                    {goldGranted} · Cartas recebidas: {rewardIds.length}
                     {participant.knockedOut &&
                       condition !== 'knockedOut' &&
                       ' · Sofreu nocaute'}

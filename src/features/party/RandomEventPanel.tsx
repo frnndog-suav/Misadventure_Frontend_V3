@@ -9,6 +9,8 @@ import type { RandomEventAction } from '../../api/randomEvents'
 import { FramedCard } from '../../ui/cards/FramedCard'
 import { categoryCatalog } from '../../ui/categories'
 import { Term } from '../../ui/Term'
+import { ResourceIcon } from '../../ui/ResourceIcon'
+import { requirementResource } from '../../ui/resourceIcons'
 import { nameOf } from './cardNames'
 
 type Encounter = NonNullable<Party['randomEventEncounter']>
@@ -39,11 +41,24 @@ function Receipts({ payments, cards }: { payments: Receipt[]; cards: Cards }) {
       {payments.map((receipt, index) => (
         <li key={index}>
           {receipt.requirementId}
-          {receipt.gold !== undefined && <span> · Ouro {receipt.gold}</span>}
-          {receipt.health !== undefined && (
-            <span> · Vida {receipt.health}</span>
+          {receipt.gold !== undefined && (
+            <span>
+              {' · '}
+              <ResourceIcon resource="gold" inline /> Ouro {receipt.gold}
+            </span>
           )}
-          {receipt.vigor !== undefined && <span> · Vigor {receipt.vigor}</span>}
+          {receipt.health !== undefined && (
+            <span>
+              {' · '}
+              <ResourceIcon resource="health" inline /> Vida {receipt.health}
+            </span>
+          )}
+          {receipt.vigor !== undefined && (
+            <span>
+              {' · '}
+              <ResourceIcon resource="vigor" inline /> Vigor {receipt.vigor}
+            </span>
+          )}
           {receipt.handCards?.map(({ copyId, cardId }) => (
             <span key={copyId}>
               {' '}
@@ -318,9 +333,11 @@ function EncounterControls({
               const requirement = card.requirements.find(
                 ({ id }) => id === requirementId,
               )
+              const resource = requirement && requirementResource(requirement)
               return (
                 <li key={requirementId}>
                   <p>
+                    {resource && <ResourceIcon resource={resource} inline />}{' '}
                     {requirement?.text ?? requirementId} ·{' '}
                     {requirementStatus[status]}
                   </p>
@@ -390,7 +407,8 @@ function EncounterControls({
           {canEscape && (
             <>
               <p>
-                Fuga: {escape.vigorCost} de Vigor ·{' '}
+                Fuga: <ResourceIcon resource="vigor" inline />{' '}
+                {escape.vigorCost} de Vigor ·{' '}
                 {escape.automatic ? 'automática' : `limiar ${escape.threshold}`}
               </p>
               <button
@@ -439,9 +457,13 @@ function EncounterControls({
                   ({ requirementId, stat, minimum, actual }) => (
                     <li key={requirementId}>
                       {stat === 'peak' ? (
-                        'Pico'
+                        <>
+                          <ResourceIcon resource="peak" inline /> Pico
+                        </>
                       ) : stat === 'vigor' ? (
-                        'Vigor'
+                        <>
+                          <ResourceIcon resource="vigor" inline /> Vigor
+                        </>
                       ) : (
                         <Term id={stat} />
                       )}
@@ -551,10 +573,16 @@ export function RandomEventResult({
             Reposição: {result.replacement.drawn} de{' '}
             {result.replacement.requested} cartas.
           </p>
-          <p>Variação de Pico: {result.peakDelta}</p>
+          <p>
+            <ResourceIcon resource="peak" inline /> Variação de Pico:{' '}
+            {result.peakDelta}
+          </p>
           {result.escape && (
             <>
-              <p>Vigor gasto: {result.escape.vigorSpent}</p>
+              <p>
+                <ResourceIcon resource="vigor" inline /> Vigor gasto:{' '}
+                {result.escape.vigorSpent}
+              </p>
               {result.escape.naturalRoll === null ? (
                 <p>Fuga automática</p>
               ) : (
