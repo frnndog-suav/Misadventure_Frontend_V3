@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.32 · **Data:** 2026-12-15
+> **Versão da spec:** 2.35 · **Data:** 2026-12-15
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1751,6 +1751,9 @@ Altera o REQ-225.
 - **REQ-249 — Tooltip dos ícones de recurso.** Complementa o REQ-03 e o REQ-137.
   - **Dado** um ícone de recurso fora de um efeito (REQ-248), **quando** o cursor ou o foco chega a ele, **então** o tooltip mostra o nome do termo em destaque e quatro partes curtas, nesta ordem: "O que é", "O que faz", "Exemplo" e "No jogo". Os termos são `gold` (Ouro), `health` (Vida), `peak` (Pico), `vigor` (Vigor), `actionPoints` (Pontos de ação), `moveDistanceBonus` (Movimento extra) e `attributeDeck` (Baralho de atributos).
   - Os textos das quatro partes são escritos pelo autor e todos os sete termos os têm (D-130).
+- **REQ-250 — Rodada e Limiar de fuga com destaque.** Complementa o REQ-223 e o REQ-245.
+  - **Dado** um texto da carta com "Rodada", "Rodadas", "rodada" ou "rodadas" como palavra inteira, **então** a palavra aparece com o destaque de termo e o tooltip "Termina quando todos os jogadores jogaram sua vez uma vez." (README 2.1). Os outros termos continuam reconhecidos só pelo nome com a inicial maiúscula.
+  - **Dado** uma carta de evento aleatório com limiar de fuga N, **então** a linha abaixo dos requisitos mostra "Limiar de fuga: N", com "Limiar de fuga" em destaque e o tooltip "Valor que o total da rolagem de fuga precisa superar para escapar do evento.". "Sem fuga" continua sem destaque.
 
 ## Decisões
 
@@ -1882,6 +1885,7 @@ Altera o REQ-225.
 
 - **D-127 — Catálogo de recurso (T-241, 2026-12-15):** (1) Os nomes e as quatro partes ficam em `resourceCatalog` (`src/ui/resourceIcons.ts`), não no `termCatalog`: lá a descrição é obrigatória e alimenta o `Term`. Vigor e Pontos de ação reaproveitam nome e descrição do `termCatalog`; Ouro, Vida, Pico, Movimento extra e Baralho de atributos ficam só com o nome até a T-244. (2) `ResourceIcon` aceita `help` para as quatro partes (o padrão vem do catálogo). (3) A seção "Componentes" do laboratório (REQ-07) não existe mais no código; não foi recriada. A T-241 é verificada pelos testes unitários e aparece no produto a partir da T-242. (4) Originais em `assets-src/resources/` com os nomes do autor; a pasta `FIXES/` foi apagada. *(Decisões de implementação.)*
 - **D-128 — Ícones nos efeitos (T-242, 2026-12-15):** (1) O mapeamento ação → ícone fica em `src/ui/effectIcons.ts` (função pura, só formata os valores recebidos) e o desenho em `src/ui/cards/EffectIcons.tsx`, com as classes `.resource-icon*`. Não usa `ResourceIcon` porque o tooltip aqui é o texto do efeito, não o do recurso. (2) Um passo que vira ícone mostra sempre os ícones, mesmo quando o texto do efeito repete a descrição do desfecho; o ocultamento do passo repetido (devlog 340) vale só para o efeito em texto. (3) Modificadores usam o glifo sem a moldura do `ModifierIcon`; os glifos foram para `src/ui/modifierIcons.ts`, compartilhados. (4) Valor zero recebe "+0" e fica sem seta. Efeito sem ação ou com lista de mudanças vazia fica em texto. (5) `executableEventFixture` ganhou um passo `effect` (`gainGold` 5) na "Coisa boa" para os e2e. *(Decisões de implementação.)*
+- **D-131 — Formas alternativas de termo (2026-12-15):** uma entrada do catálogo de termos pode listar outras formas que também ganham destaque, com o mesmo tooltip. Só `round` usa esse recurso (rodada, rodadas, Rodadas); os demais continuam só com a inicial maiúscula, para não marcar "sorte" ou "poder" numa frase comum. "Limiar de fuga" entra no glossário do contrato (`escapeThreshold`). *(Decisões e textos aprovados pelo autor em 2026-12-15.)*
 - **D-130 — Textos dos tooltips de recurso (T-244, 2026-12-15):** o autor aprovou os textos das quatro partes dos sete termos, gravados em `resourceCatalog` (`src/ui/resourceIcons.ts`). Com todos completos, `help` passa a ser obrigatório e saem o fallback (descrição ou só o nome), o campo `description` e a prop `help` do `ResourceIcon`, que só serviam à transição. O nome "Baralho de atributos" fica como está. *(Decisão do autor e de implementação.)*
 - **D-129 — Ícones de recurso na interface (T-243, 2026-12-15):** (1) `ResourceIcon` ganhou `inline` (pequeno, rótulo ao lado); sem rótulo, o nome acessível é só o do recurso e o texto ao lado não muda. (2) A faixa de status usa `ResourceIcon` com o valor como rótulo (nome acessível "Ouro: 5", como antes), então o tooltip passou a ser o do REQ-249: nome e, até os textos do autor, a descrição do termo. (3) `requirementResource` (`src/ui/resourceIcons.ts`) escolhe o ícone dos requisitos `payGold`, `spendVigor` e `minimum` de Pico ou Vigor; aparece na carta (in-game) e na lista de progresso. (4) No cofre, o ícone fica logo depois da legenda "Ouro", para não mudar o nome do grupo. (5) Vida usa o ícone de Vida nas partes do combate ("PV"). *(Decisões de implementação.)*
 - **D-126 — Ícones de recursos (2026-12-15):** (1) Imagens do autor: `gold`, `health`, `peak`, `vigor`, `action-points`, `move-bonus`, `attribute-deck`, `positive` e `negative`. Os originais ficam em `assets-src/resources/` e as cópias, já em WebP, em `src/assets/resources/`, sem conversão. A pasta `FIXES/` sai da raiz. (2) Um componente `ResourceIcon` no padrão do `ModifierIcon` (REQ-215), com o `Tooltip` existente. (3) O reuso dos ícones de modificador, atributo e tipo de carta (tabela do REQ-247) foi aprovado pelo autor. (4) Um efeito com uma ação sem ícone fica inteiro em texto, para não esconder parte dele no tooltip. (5) Seta de ganho ou perda só em ganho ou perda clara. Valor fixado (`=`), multiplicador (`×`) e ações sem número ficam sem seta. (6) As ações de combate e de elemento (`effectDamage`, `enemyModifierFlat`, `defeatEnemy`, elementos etc.) e as restantes ficam em texto. *(Decisões do autor em 2026-12-15: formato ícone + valor com o texto no tooltip, telas do REQ-248, textos do REQ-249 escritos pelo autor e o reuso.)*
@@ -2344,6 +2348,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-242 — Ícones nos efeitos dos desfechos** (REQ-247, D-128, devlog 344). Mapeamento ação → ícone, rótulo e seta em `RandomEventFace`, e fim da repetição de texto. Unitários e e2e em `party` e no editor.
 - [x] **T-243 — Ícones de recurso no HUD, evento, combate, mercado e cofre** (REQ-248, D-129, devlog 345). E2e em `party` nas duas resoluções.
 - [x] **T-244 — Textos dos tooltips de recurso** (REQ-249, D-130, devlog 346). Textos aprovados pelo autor no catálogo; fim do fallback.
+- [ ] **T-245 — Rodada e Limiar de fuga com destaque** (REQ-250, D-131). Formas alternativas no catálogo de termos, entradas `round` e `escapeThreshold`, e o termo destacado na linha do limiar da carta de evento. Testes unitários e e2e da carta.
 
 ## 8. Histórico
 
@@ -2571,6 +2576,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.32 | 2026-12-15 | T-242 concluída: ícones nos efeitos dos desfechos (REQ-247). D-128. |
 | 2.33 | 2026-12-15 | T-243 concluída: ícones de recurso pela interface (REQ-248). D-129. |
 | 2.34 | 2026-12-15 | T-244 concluída: textos dos tooltips de recurso aprovados pelo autor (REQ-249). D-130. |
+| 2.35 | 2026-12-15 | Rodada e Limiar de fuga com destaque e tooltip (REQ-250, D-131, T-245), aprovados pelo autor. |
 | 2.23 | 2026-12-10 | T-236 concluída com fundos por categoria e ajuda dos campos de mercado no Editor (REQ-242, devlog 330). |
 | 2.19 | 2026-12-09 | T-228: lado do contrato feito (CONTRATO v1.83, `ZoneCard.arrowSides`, `proposto (FE)`); tarefa segue aberta até o retorno do backend. |
 | 2.18 | 2026-12-09 | T-227 concluída: id da coleção em `<code>` no seletor, no painel e no cabeçalho, com "Copiar id" (REQ-234). D-123. |
