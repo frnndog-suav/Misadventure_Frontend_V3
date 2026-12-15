@@ -373,7 +373,8 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 334 | REQ-167 | [Animação do item fixado](334-item-fixado.md) | concluída |
 | 335 | REQ-169 | [Filtros mantidos ao voltar da carta](335-filtros-ao-voltar-da-carta.md) | aguardando revisão |
 | 336 | T-240 | [Carta de evento aleatório e símbolos quaisquer](336-t-240-carta-de-evento-aleatorio.md) | concluída |
-| 337 | REQ-223, REQ-156 | [Testes desatualizados](337-testes-req-223-e-req-156.md) | aguardando revisão |
-| 338 | T-240, REQ-245 | [Miniaturas, rolagem e fundo dos eventos](338-eventos-miniaturas.md) | aguardando revisão visual |
+| 337 | REQ-223, REQ-156 | [Testes desatualizados](337-testes-req-223-e-req-156.md) | concluída |
+| 338 | T-240, REQ-245 | [Miniaturas, rolagem e fundo dos eventos](338-eventos-miniaturas.md) | concluída |
 | 339 | T-240, REQ-245 | [Informações das recompensas no Editor](339-informacoes-recompensas.md) | concluída |
 | 340 | T-240, REQ-245 | [Texto repetido nos desfechos](340-texto-desfechos.md) | concluída |
+| 341 | SEGURANCA | [Vite 8.4.4 (CVE-2026-140097)](341-SEGURANCA-vite-cve-2026-140097.md) | aguardando revisão |
