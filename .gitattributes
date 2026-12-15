@@ -1,0 +1,13 @@
+# Arquivos de texto com LF no disco, como o Prettier espera (devlog 348).
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.JPG binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.ttf binary
+*.woff binary
+*.woff2 binary

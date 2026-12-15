@@ -45,7 +45,7 @@ VITE_USE_MOCKS=true npx playwright test tests/e2e/app --repeat-each=4 --workers=
 npm run typecheck && npm run lint           # limpos
 ```
 
-- `format:check` acusa 6 arquivos fora do padrão, vindos da T-241 à T-244 (`src/ui/ResourceIcon*.tsx`, `src/ui/resourceIcons.ts`, `PartySession.test.tsx`, `hud.spec.ts`, `resource-icons.spec.ts`). Eles não fazem parte desta etapa e não foram alterados (pendente).
+- `format:check` acusa 6 arquivos fora do padrão, vindos da T-241 à T-244 (`src/ui/ResourceIcon*.tsx`, `src/ui/resourceIcons.ts`, `PartySession.test.tsx`, `hud.spec.ts`, `resource-icons.spec.ts`). Eles não fazem parte desta etapa e não foram alterados. Era só a quebra de linha (CRLF); resolvido na [348](348-CONFIG-gitattributes-lf.md).
 
 ## Como verificar
 

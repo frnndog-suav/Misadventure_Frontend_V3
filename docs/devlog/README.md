@@ -384,3 +384,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 345 | T-243, REQ-248 | [Ícones de recurso pela interface](345-T-243-icones-interface.md) | concluída |
 | 346 | T-244, REQ-249 | [Textos dos tooltips de recurso](346-T-244-textos-tooltips-recurso.md) | concluída |
 | 347 | SEGURANCA, TESTES | [Dependências indiretas e e2e instáveis](347-SEGURANCA-dependencias-e-e2e-instaveis.md) | aguardando revisão |
+| 348 | CONFIG | [`.gitattributes` com LF](348-CONFIG-gitattributes-lf.md) | aguardando revisão |
