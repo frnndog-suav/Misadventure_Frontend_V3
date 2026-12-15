@@ -36,7 +36,7 @@ npx eslint src/lab/editor/useCardFilters.ts src/lab/editor/CollectionsSection.ts
 npx prettier --write src/lab/editor/useCardFilters.ts src/lab/editor/EditorPage.test.tsx src/lab/editor/CollectionsSection.tsx
 ```
 
-- Vitest em `src/lab/editor`: 419 passaram, 6 falharam. As 6 falhas estão em `AssetsSection.test.tsx` (REQ-156) e já falhavam sem esta mudança (conferido com `git stash`). Ficam pendentes.
+- Vitest em `src/lab/editor`: 419 passaram, 6 falharam. As 6 falhas estão em `AssetsSection.test.tsx` (REQ-156) e já falhavam sem esta mudança (conferido com `git stash`). Ficam pendentes. Revisão em 2026-12-15: a suíte de `src/lab/editor` passa inteira (426 de 426), porque as falhas foram corrigidas na 337.
 - typecheck, ESLint e Prettier: limpos.
 
 ## Problemas

@@ -371,15 +371,16 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 332 | T-238 | [Revisão visual das cartas](332-t-238-revisao-visual-das-cartas.md) | REQ-243 concluído com MSW |
 | 333 | T-239 | [Popover e menu das cartas](333-t-239-popover-e-menu-das-cartas.md) | REQ-244 concluído com MSW |
 | 334 | REQ-167 | [Animação do item fixado](334-item-fixado.md) | concluída |
-| 335 | REQ-169 | [Filtros mantidos ao voltar da carta](335-filtros-ao-voltar-da-carta.md) | aguardando revisão |
+| 335 | REQ-169 | [Filtros mantidos ao voltar da carta](335-filtros-ao-voltar-da-carta.md) | concluída |
 | 336 | T-240 | [Carta de evento aleatório e símbolos quaisquer](336-t-240-carta-de-evento-aleatorio.md) | concluída |
 | 337 | REQ-223, REQ-156 | [Testes desatualizados](337-testes-req-223-e-req-156.md) | concluída |
 | 338 | T-240, REQ-245 | [Miniaturas, rolagem e fundo dos eventos](338-eventos-miniaturas.md) | concluída |
 | 339 | T-240, REQ-245 | [Informações das recompensas no Editor](339-informacoes-recompensas.md) | concluída |
 | 340 | T-240, REQ-245 | [Texto repetido nos desfechos](340-texto-desfechos.md) | concluída |
-| 341 | SEGURANCA | [Vite 8.4.4 (CVE-2026-140097)](341-SEGURANCA-vite-cve-2026-140097.md) | aguardando revisão |
+| 341 | SEGURANCA | [Vite 8.4.4 (CVE-2026-140097)](341-SEGURANCA-vite-cve-2026-140097.md) | concluída |
 | 342 | TESTES | [8 testes e2e desatualizados](342-TESTES-e2e-desatualizados.md) | concluída |
 | 343 | T-241, REQ-249 | [Ícones de recurso](343-T-241-icones-recurso.md) | concluída |
 | 344 | T-242, REQ-247 | [Ícones nos efeitos](344-T-242-icones-efeitos.md) | concluída |
 | 345 | T-243, REQ-248 | [Ícones de recurso pela interface](345-T-243-icones-interface.md) | concluída |
 | 346 | T-244, REQ-249 | [Textos dos tooltips de recurso](346-T-244-textos-tooltips-recurso.md) | concluída |
+| 347 | SEGURANCA, TESTES | [Dependências indiretas e e2e instáveis](347-SEGURANCA-dependencias-e-e2e-instaveis.md) | aguardando revisão |
