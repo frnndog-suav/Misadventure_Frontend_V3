@@ -3,7 +3,7 @@
 - ID: CONFIG (fora das tarefas; pendência da [347](347-SEGURANCA-dependencias-e-e2e-instaveis.md))
 - FEAT: nenhuma
 - Data: 2026-12-15
-- Status: aguardando revisão
+- Status: concluída (revisão do autor em 2026-12-15)
 - Spec e contrato: sem mudança
 
 ## Objetivo

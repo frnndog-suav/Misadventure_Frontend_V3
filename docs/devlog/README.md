@@ -355,7 +355,7 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 316 | T-226 | [Missão de zona](316-t-226-missao-de-zona.md) | etapas e recompensas em tabela com modal, "?" e textos do tipo e dos campos; modal dentro de `<dialog>` nativo; auditoria dos "?"; D-122 |
 | 317 | T-227 | [Id da coleção](317-t-227-id-da-colecao.md) | id em `<code>` no seletor, painel e cabeçalho da coleção, com "Copiar id"; D-123 |
 | 318 | T-228 | [Lados das setas (contrato)](318-t-228-lados-das-setas-contrato.md) | aditivo FEAT-06 / FEAT-31 no contrato v1.83 (`ZoneCard.arrowSides`); aguardando o backend |
-| 319 | T-228 | [Lados das setas](319-t-228-lados-das-setas.md) | `arrowSides` no schema, fixtures, prévia e editor; D-124; aguardando validação no backend |
+| 319 | T-228 | [Lados das setas](319-t-228-lados-das-setas.md) | `arrowSides` no schema, fixtures, prévia e editor; D-124; validado com o backend (CONTRATO v1.86) |
 | 320 | T-228 | [Lados das setas (validação)](320-t-228-validacao-lados-das-setas.md) | cenários contra o backend real; contrato v1.86 `validado` |
 | 321 | — | [Guia de cartas: lados das setas](321-guia-cartas-lados-das-setas.md) | guia de geração de cartas alinhado ao contrato v1.86 (`arrowSides`) |
 | 322 | T-229 | [Ícones das cartas com frame](322-t-229-icones-do-frame.md) | REQ-235 concluído; revisão visual em conjunto na T-237 |
@@ -383,5 +383,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 344 | T-242, REQ-247 | [Ícones nos efeitos](344-T-242-icones-efeitos.md) | concluída |
 | 345 | T-243, REQ-248 | [Ícones de recurso pela interface](345-T-243-icones-interface.md) | concluída |
 | 346 | T-244, REQ-249 | [Textos dos tooltips de recurso](346-T-244-textos-tooltips-recurso.md) | concluída |
-| 347 | SEGURANCA, TESTES | [Dependências indiretas e e2e instáveis](347-SEGURANCA-dependencias-e-e2e-instaveis.md) | aguardando revisão |
-| 348 | CONFIG | [`.gitattributes` com LF](348-CONFIG-gitattributes-lf.md) | aguardando revisão |
+| 347 | SEGURANCA, TESTES | [Dependências indiretas e e2e instáveis](347-SEGURANCA-dependencias-e-e2e-instaveis.md) | concluída |
+| 348 | CONFIG | [`.gitattributes` com LF](348-CONFIG-gitattributes-lf.md) | concluída |

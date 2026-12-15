@@ -3,7 +3,7 @@
 - ID: SEGURANCA, TESTES (fora das tarefas; pendências da [341](341-SEGURANCA-vite-cve-2026-140097.md))
 - FEAT: nenhuma
 - Data: 2026-12-15
-- Status: aguardando revisão
+- Status: concluída (revisão do autor em 2026-12-15)
 - Spec e contrato: sem mudança
 
 ## Objetivo
