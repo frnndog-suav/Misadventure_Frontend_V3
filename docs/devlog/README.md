@@ -392,3 +392,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
    | 349 | UX | [Evento aleatório: rolagem e requisitos](349-UX-evento-rolagem-requisitos.md) | concluída |
    | 350 | T-245, REQ-250 | [Rodada e Limiar de fuga com destaque](350-T-245-rodada-limiar-fuga.md) | concluída |
    | 351 | DOCS | [Status pendentes do devlog](351-DOCS-status-pendentes-devlog.md) | concluída |
+   | 352 | T-246, REQ-251 | [Regras dos eventos em tabela com etapas](352-T-246-regras-evento-tabela-etapas.md) | concluída |

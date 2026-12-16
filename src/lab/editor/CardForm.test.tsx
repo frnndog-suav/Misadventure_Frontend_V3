@@ -116,7 +116,7 @@ function helpText(badge: HTMLElement): HTMLElement {
 }
 const stepperDialog = () =>
   screen.queryByRole('dialog', {
-    name: /^(Adicionar|Editar) (habilidade|efeito|material|slot|etapa|recompensa)/,
+    name: /^(Adicionar|Editar) (habilidade|efeito|material|slot|etapa|recompensa|requisito|passo)/,
   })
 const field = (label: string) =>
   within(stepperDialog() ?? form()).getByLabelText(label)
@@ -251,6 +251,50 @@ function setAt(label: string, value: string): void {
 function editRule(section: HTMLElement, step?: number) {
   fireEvent.click(within(section).getByRole('button', { name: 'Editar' }))
   goToStep(step)
+}
+
+/** Cria um requisito executável pelo modal em etapas (REQ-251); `configure` roda na etapa Configuração. */
+function addExecutableRequirement(
+  id: string,
+  text: string,
+  configure: () => void,
+): void {
+  fireEvent.click(
+    within(rulesGroup('Requisitos executáveis')).getByRole('button', {
+      name: 'Adicionar',
+    }),
+  )
+  type('Identificador do requisito', id)
+  type('Texto do requisito', text)
+  fireEvent.click(dialogButton('Avançar'))
+  configure()
+  fireEvent.click(dialogButton('Concluir'))
+}
+
+/** Cria um passo do desfecho pelo modal em etapas (REQ-251); `configure` roda na etapa Configuração. */
+function addOutcomeStep(
+  group: string,
+  type_: string,
+  configure: () => void,
+): void {
+  fireEvent.click(
+    within(rulesGroup(group)).getByRole('button', { name: 'Adicionar' }),
+  )
+  type('Tipo de passo', type_)
+  fireEvent.click(dialogButton('Avançar'))
+  configure()
+  fireEvent.click(dialogButton('Concluir'))
+}
+
+/** Acrescenta uma ativação na etapa Configuração de um passo de efeito (REQ-251). */
+function addActivation(): void {
+  fireEvent.click(
+    within(
+      within(screen.getByRole('dialog')).getByRole('group', {
+        name: 'Ativações',
+      }),
+    ).getByRole('button', { name: 'Adicionar' }),
+  )
 }
 
 async function chooseFixture(): Promise<void> {
@@ -1604,7 +1648,7 @@ describe('REQ-21: evento aleatório', () => {
     ).toHaveTextContent(/requisito/i)
   })
 
-  it('REQ-190: compõe requisitos e passos ordenados pelos controles visuais', async () => {
+  it('REQ-190: compõe requisitos e passos pelo modal em etapas', async () => {
     const bodies = recordBodies()
     renderEditor()
     await newCard('Evento aleatório')
@@ -1613,67 +1657,22 @@ describe('REQ-21: evento aleatório', () => {
     type('Coisa boa', 'Passagem livre.')
     type('Coisa ruim', 'Passagem fechada.')
     fireEvent.click(field('Usar regras executáveis'))
-    const requirements = within(form()).getByRole('group', {
-      name: 'Requisitos executáveis',
+    addExecutableRequirement('toll', 'Pagar 5 de ouro.', () => {
+      type('Tipo de requisito', 'payGold')
+      type('Valor fixo', '5')
     })
-    fireEvent.click(
-      within(requirements).getByRole('button', { name: 'Adicionar' }),
-    )
-    fireEvent.change(
-      within(requirements).getByLabelText('Identificador do requisito'),
-      { target: { value: 'toll' } },
-    )
-    fireEvent.change(
-      within(requirements).getByLabelText('Texto do requisito'),
-      { target: { value: 'Pagar 5 de ouro.' } },
-    )
-    fireEvent.change(within(requirements).getByLabelText('Tipo de requisito'), {
-      target: { value: 'payGold' },
+    addOutcomeStep('Passos da coisa boa', 'grantReward', () => {
+      type('ID da carta', 'fixture.healing-potion')
+      type('Cópias', '1')
     })
-    fireEvent.change(within(requirements).getByLabelText('Valor fixo'), {
-      target: { value: '5' },
+    addOutcomeStep('Passos da coisa boa', 'drawRewards', () => {
+      type('Quantidade', '2')
     })
-
-    const good = within(form()).getByRole('group', {
-      name: 'Passos da coisa boa',
-    })
-    fireEvent.click(within(good).getByRole('button', { name: 'Adicionar' }))
-    fireEvent.change(within(good).getByLabelText('Tipo de passo'), {
-      target: { value: 'drawRewards' },
-    })
-    fireEvent.change(within(good).getByLabelText('Quantidade'), {
-      target: { value: '2' },
-    })
-    fireEvent.click(within(good).getByRole('button', { name: 'Adicionar' }))
-    fireEvent.change(within(good).getAllByLabelText('Tipo de passo')[1], {
-      target: { value: 'grantReward' },
-    })
-    fireEvent.change(within(good).getByLabelText('ID da carta'), {
-      target: { value: 'fixture.healing-potion' },
-    })
-    fireEvent.change(within(good).getByLabelText('Cópias'), {
-      target: { value: '1' },
-    })
-    fireEvent.click(within(good).getAllByRole('button', { name: 'Subir' })[1])
-    const bad = within(form()).getByRole('group', {
-      name: 'Passos da coisa ruim',
-    })
-    fireEvent.click(within(bad).getByRole('button', { name: 'Adicionar' }))
-    fireEvent.change(within(bad).getByLabelText('Tipo de passo'), {
-      target: { value: 'effect' },
-    })
-    fireEvent.change(within(bad).getByLabelText('Descrição do efeito'), {
-      target: { value: 'Sem passagem.' },
-    })
-    const activations = within(bad).getByRole('group', { name: 'Ativações' })
-    fireEvent.click(
-      within(activations).getByRole('button', { name: 'Adicionar' }),
-    )
-    fireEvent.change(within(activations).getByLabelText('Tipo de ativação'), {
-      target: { value: 'loseGold' },
-    })
-    fireEvent.change(within(activations).getByLabelText('Valor'), {
-      target: { value: '3' },
+    addOutcomeStep('Passos da coisa ruim', 'effect', () => {
+      type('Descrição do efeito', 'Sem passagem.')
+      addActivation()
+      type('Tipo de ativação', 'loseGold')
+      type('Valor', '3')
     })
     fireEvent.click(saveButton())
     await waitFor(() =>
@@ -1715,13 +1714,10 @@ describe('REQ-21: evento aleatório', () => {
     const bodies = recordBodies()
     renderEditor()
     await openCard('Carroça na estrada · Evento aleatório · Publicada')
-    const requirements = within(form()).getByRole('group', {
-      name: 'Requisitos executáveis',
-    })
-    expect(within(requirements).getByLabelText('Força')).toHaveValue('2')
-    expect(
-      within(requirements).getByLabelText('Símbolos quaisquer'),
-    ).toHaveValue('0')
+    editRule(rulesGroup('Requisitos executáveis'))
+    expect(field('Força')).toHaveValue('2')
+    expect(field('Símbolos quaisquer')).toHaveValue('0')
+    fireEvent.click(dialogButton('Concluir'))
     type('Título', 'Carroça abandonada')
     fireEvent.click(saveButton())
     await waitFor(() =>
@@ -1739,20 +1735,14 @@ describe('REQ-21: evento aleatório', () => {
   it('REQ-246: o campo de símbolos quaisquer mostra o ícone com o valor atual', async () => {
     renderEditor()
     await openCard('Carroça na estrada · Evento aleatório · Publicada')
-    const requirements = within(form()).getByRole('group', {
-      name: 'Requisitos executáveis',
-    })
+    editRule(rulesGroup('Requisitos executáveis'))
+    const dialog = within(screen.getByRole('dialog'))
     expect(
-      within(requirements).getByRole('img', { name: '0 símbolos quaisquer' }),
+      dialog.getByRole('img', { name: '0 símbolos quaisquer' }),
     ).toBeInTheDocument()
-    fireEvent.change(
-      within(requirements).getByLabelText('Símbolos quaisquer'),
-      {
-        target: { value: '2' },
-      },
-    )
+    type('Símbolos quaisquer', '2')
     expect(
-      within(requirements).getByRole('img', { name: '2 símbolos quaisquer' }),
+      dialog.getByRole('img', { name: '2 símbolos quaisquer' }),
     ).toBeInTheDocument()
   })
 
@@ -1761,39 +1751,236 @@ describe('REQ-21: evento aleatório', () => {
     await newCard('Evento aleatório')
     fireEvent.click(field('Usar regras executáveis'))
     const withoutHelp: string[] = []
-    function audit(scope: HTMLElement, prefix: string, value: string): void {
-      for (const select of within(scope).getAllByRole('combobox')) {
+    function audit(prefix: string, value: string): void {
+      for (const select of within(screen.getByRole('dialog')).queryAllByRole(
+        'combobox',
+      )) {
         if (!select.hasAttribute('aria-describedby'))
           withoutHelp.push(
             `${prefix} ${value}: ${(select as HTMLSelectElement).labels[0]?.textContent}`,
           )
       }
     }
-    const requirements = within(form()).getByRole('group', {
-      name: 'Requisitos executáveis',
-    })
     fireEvent.click(
-      within(requirements).getByRole('button', { name: 'Adicionar' }),
+      within(rulesGroup('Requisitos executáveis')).getByRole('button', {
+        name: 'Adicionar',
+      }),
     )
-    const kind = within(requirements).getByLabelText(
-      'Tipo de requisito',
-    ) as HTMLSelectElement
+    type('Identificador do requisito', 'r')
+    type('Texto do requisito', 'Requisito.')
+    fireEvent.click(dialogButton('Avançar'))
+    const kind = field('Tipo de requisito') as HTMLSelectElement
     for (const option of Array.from(kind.options)) {
-      fireEvent.change(kind, { target: { value: option.value } })
-      audit(requirements, 'requisito', option.value)
+      type('Tipo de requisito', option.value)
+      audit('requisito', option.value)
     }
+    fireEvent.click(dialogButton('Fechar'))
     for (const name of ['Passos da coisa boa', 'Passos da coisa ruim']) {
-      const steps = within(form()).getByRole('group', { name })
-      fireEvent.click(within(steps).getByRole('button', { name: 'Adicionar' }))
-      const type = within(steps).getByLabelText(
-        'Tipo de passo',
-      ) as HTMLSelectElement
-      for (const option of Array.from(type.options)) {
-        fireEvent.change(type, { target: { value: option.value } })
-        audit(steps, name, option.value)
+      fireEvent.click(
+        within(rulesGroup(name)).getByRole('button', { name: 'Adicionar' }),
+      )
+      const type_ = field('Tipo de passo') as HTMLSelectElement
+      for (const option of Array.from(type_.options)) {
+        type('Tipo de passo', option.value)
+        audit(`${name} (tipo)`, option.value)
+        if (option.value === '') continue
+        fireEvent.click(dialogButton('Avançar'))
+        audit(name, option.value)
+        fireEvent.click(dialogButton('Voltar'))
       }
+      fireEvent.click(dialogButton('Fechar'))
     }
     expect(withoutHelp).toEqual([])
+  })
+
+  describe('REQ-251: regras executáveis em tabela com etapas', () => {
+    async function openRules(): Promise<void> {
+      renderEditor()
+      await newCard('Evento aleatório')
+      fireEvent.click(field('Usar regras executáveis'))
+    }
+    const rowsIn = (name: string) =>
+      within(rulesGroup(name)).getAllByRole('row').slice(1)
+
+    it('REQ-251: as três listas do evento são tabelas, sem "Subir" e "Descer"', async () => {
+      await openRules()
+      const columns: Record<string, string[]> = {
+        'Requisitos executáveis': ['Identificador', 'Texto', 'Tipo', 'Detalhe'],
+        'Passos da coisa boa': ['Tipo', 'Detalhe'],
+        'Passos da coisa ruim': ['Tipo', 'Detalhe'],
+      }
+      for (const [name, headers] of Object.entries(columns)) {
+        const group = within(rulesGroup(name))
+        for (const header of headers)
+          expect(
+            group.getByRole('columnheader', { name: header }),
+          ).toBeInTheDocument()
+        expect(group.getByRole('button', { name: 'Adicionar' })).toBeVisible()
+        expect(
+          group.getByRole('button', { name: 'Como importar' }),
+        ).toBeVisible()
+        expect(group.getByLabelText('Importar JSON')).toBeInTheDocument()
+        expect(group.queryByRole('button', { name: 'Subir' })).toBeNull()
+        expect(group.queryByRole('button', { name: 'Descer' })).toBeNull()
+      }
+    })
+
+    it('REQ-251: requisito tem as etapas Descrição e Configuração; Avançar exige identificador e texto', async () => {
+      await openRules()
+      fireEvent.click(
+        within(rulesGroup('Requisitos executáveis')).getByRole('button', {
+          name: 'Adicionar',
+        }),
+      )
+      expect(
+        screen.getByRole('dialog', { name: 'Adicionar requisito' }),
+      ).toBeVisible()
+      const steps = within(screen.getByRole('list', { name: 'Etapas' }))
+      expect(
+        steps.getAllByRole('listitem').map((item) => item.textContent),
+      ).toEqual(['1Descrição', '2Configuração'])
+      expect(dialogButton('Avançar')).toBeDisabled()
+      type('Identificador do requisito', 'palpite')
+      expect(dialogButton('Avançar')).toBeDisabled()
+      type('Texto do requisito', 'Pague 1 Sorte.')
+      expect(dialogButton('Avançar')).toBeEnabled()
+      expect(
+        within(screen.getByRole('dialog')).queryByLabelText(
+          'Tipo de requisito',
+        ),
+      ).toBeNull()
+      fireEvent.click(dialogButton('Avançar'))
+      expect(field('Tipo de requisito')).toBeVisible()
+      expect(
+        within(screen.getByRole('dialog')).queryByLabelText(
+          'Identificador do requisito',
+        ),
+      ).toBeNull()
+      expect(dialogButton('Concluir')).toBeDisabled()
+    })
+
+    it('REQ-251: o resumo à direita e a coluna Detalhe mostram os campos preenchidos', async () => {
+      await openRules()
+      addExecutableRequirement('toll', 'Pagar 5 de ouro.', () => {
+        type('Tipo de requisito', 'payGold')
+        const summary = within(screen.getByRole('dialog')).getByRole('region', {
+          name: 'Resumo do requisito',
+        })
+        type('Valor fixo', '5')
+        expect(summary).toHaveTextContent('Valor: 5')
+      })
+      const cells = within(rowsIn('Requisitos executáveis')[0]).getAllByRole(
+        'cell',
+      )
+      expect(cells.map((cell) => cell.textContent)).toEqual(
+        expect.arrayContaining([
+          'toll',
+          'Pagar 5 de ouro.',
+          'Pagar ouro',
+          'Valor: 5',
+        ]),
+      )
+    })
+
+    it('REQ-251: passo tem as etapas Tipo e Configuração; Avançar exige o tipo', async () => {
+      await openRules()
+      fireEvent.click(
+        within(rulesGroup('Passos da coisa boa')).getByRole('button', {
+          name: 'Adicionar',
+        }),
+      )
+      expect(
+        screen.getByRole('dialog', { name: 'Adicionar passo' }),
+      ).toBeVisible()
+      expect(
+        within(screen.getByRole('list', { name: 'Etapas' }))
+          .getAllByRole('listitem')
+          .map((item) => item.textContent),
+      ).toEqual(['1Tipo', '2Configuração'])
+      expect(dialogButton('Avançar')).toBeDisabled()
+      type('Tipo de passo', 'grantReward')
+      fireEvent.click(dialogButton('Avançar'))
+      const dialog = within(screen.getByRole('dialog'))
+      expect(dialog.queryByLabelText('Tipo de passo')).toBeNull()
+      expect(field('ID da carta')).toBeVisible()
+      expect(field('Cópias')).toBeVisible()
+      type('ID da carta', 'fixture.healing-potion')
+      const summary = dialog.getByRole('region', { name: 'Resumo do passo' })
+      expect(summary).toHaveTextContent('ID da carta: fixture.healing-potion')
+      expect(summary).toHaveTextContent('Cópias: 1')
+      fireEvent.click(dialogButton('Concluir'))
+      expect(
+        within(rowsIn('Passos da coisa boa')[0])
+          .getAllByRole('cell')
+          .map((cell) => cell.textContent),
+      ).toEqual(
+        expect.arrayContaining([
+          'Conceder cópias de uma carta',
+          'ID da carta: fixture.healing-potion · Cópias: 1',
+        ]),
+      )
+    })
+
+    it('REQ-251: "Voltar" mantém o que foi digitado e "Fechar" não grava o item', async () => {
+      await openRules()
+      fireEvent.click(
+        within(rulesGroup('Requisitos executáveis')).getByRole('button', {
+          name: 'Adicionar',
+        }),
+      )
+      type('Identificador do requisito', 'x')
+      type('Texto do requisito', 'Texto.')
+      fireEvent.click(dialogButton('Avançar'))
+      fireEvent.click(dialogButton('Voltar'))
+      expect(field('Identificador do requisito')).toHaveValue('x')
+      fireEvent.click(dialogButton('Fechar'))
+      expect(rowsIn('Requisitos executáveis')).toHaveLength(0)
+    })
+
+    it('REQ-251: "Ver" abre os campos só para leitura e "Remover" pede confirmação', async () => {
+      await openRules()
+      addExecutableRequirement('toll', 'Pagar 5 de ouro.', () => {
+        type('Tipo de requisito', 'payGold')
+      })
+      const row = () => rowsIn('Requisitos executáveis')[0]
+      fireEvent.click(within(row()).getByRole('button', { name: 'Ver' }))
+      const dialog = within(
+        screen.getByRole('dialog', { name: 'Ver requisito' }),
+      )
+      expect(dialog.getByText('Pagar 5 de ouro.')).toBeVisible()
+      fireEvent.click(dialogButton('Fechar'))
+      fireEvent.click(within(row()).getByRole('button', { name: 'Remover' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Confirmar remoção' }))
+      expect(rowsIn('Requisitos executáveis')).toHaveLength(0)
+    })
+
+    it('REQ-251: "Importar JSON" aceita um requisito e recusa um objeto inválido', async () => {
+      await openRules()
+      const group = within(rulesGroup('Requisitos executáveis'))
+      const send = (content: unknown) =>
+        fireEvent.change(group.getByLabelText('Importar JSON'), {
+          target: {
+            files: [
+              new File([JSON.stringify(content)], 'requisitos.json', {
+                type: 'application/json',
+              }),
+            ],
+          },
+        })
+      send([{ id: 'toll', text: 'Pagar 5 de ouro.', kind: 'nope' }])
+      expect(await group.findByRole('alert')).toHaveTextContent('Item 1')
+      send([
+        { id: 'toll', text: 'Pagar 5 de ouro.', kind: 'payGold', amount: 5 },
+      ])
+      fireEvent.click(await screen.findByRole('button', { name: 'Importar' }))
+      expect(rowsIn('Requisitos executáveis')).toHaveLength(1)
+      fireEvent.click(group.getByRole('button', { name: 'Como importar' }))
+      expect(
+        screen.getByRole('dialog', {
+          name: 'Como importar requisitos executáveis',
+        }),
+      ).toHaveTextContent('"kind"')
+    })
   })
 
   it('REQ-21: evento aleatório da lista abre o formulário com os valores recebidos', async () => {
@@ -5205,32 +5392,22 @@ it('REQ-194: fixa cura sem marca nos desfechos de êxito e revés do evento alea
   renderEditor()
   const cardName = 'Carroça na estrada · Evento aleatório · Publicada'
   await openCard(cardName)
-  const good = within(rulesGroup('Passos da coisa boa'))
-  fireEvent.change(good.getAllByLabelText('Valor')[0], {
-    target: { value: '6' },
-  })
+  editRule(rulesGroup('Passos da coisa boa'))
+  fireEvent.change(
+    within(screen.getByRole('dialog')).getAllByLabelText('Valor')[0],
+    { target: { value: '6' } },
+  )
+  fireEvent.click(dialogButton('Concluir'))
   for (const name of ['Passos da coisa boa', 'Passos da coisa ruim']) {
-    const steps = within(rulesGroup(name))
-    fireEvent.click(steps.getAllByRole('button', { name: 'Adicionar' }).at(-1)!)
-    fireEvent.change(steps.getAllByLabelText('Tipo de passo').at(-1)!, {
-      target: { value: 'effect' },
+    addOutcomeStep(name, 'effect', () => {
+      const dialog = within(screen.getByRole('dialog'))
+      type('Descrição do efeito', 'Recupera vida.')
+      addActivation()
+      type('Tipo de ativação', 'heal')
+      type('Valor', '3')
+      expect(dialog.queryByRole('combobox', { name: 'Duração' })).toBeNull()
+      expect(dialog.getByText(/cura imediata, sem marca/i)).toBeVisible()
     })
-    fireEvent.change(steps.getAllByLabelText('Descrição do efeito').at(-1)!, {
-      target: { value: 'Recupera vida.' },
-    })
-    fireEvent.click(
-      within(
-        steps.getAllByRole('group', { name: 'Ativações' }).at(-1)!,
-      ).getByRole('button', { name: 'Adicionar' }),
-    )
-    fireEvent.change(steps.getAllByLabelText('Tipo de ativação').at(-1)!, {
-      target: { value: 'heal' },
-    })
-    fireEvent.change(steps.getAllByLabelText('Valor').at(-1)!, {
-      target: { value: '3' },
-    })
-    expect(steps.queryByRole('combobox', { name: 'Duração' })).toBeNull()
-    expect(steps.getAllByText(/cura imediata, sem marca/i).at(-1)).toBeVisible()
   }
   fireEvent.click(saveButton())
   await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
@@ -5265,14 +5442,19 @@ it('REQ-194: fixa cura sem marca nos desfechos de êxito e revés do evento alea
   })
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(cardName)
-  expect(
-    within(rulesGroup('Passos da coisa boa'))
+  const values = (group: string, row: number) => {
+    const rows = within(rulesGroup(group)).getAllByRole('row').slice(1)
+    fireEvent.click(within(rows[row]).getByRole('button', { name: 'Editar' }))
+    goToStep()
+    const found = within(screen.getByRole('dialog'))
       .getAllByLabelText('Valor')
-      .map((input) => (input as HTMLInputElement).value),
-  ).toEqual(['6', '1', '3'])
-  expect(
-    within(rulesGroup('Passos da coisa ruim')).getByLabelText('Valor'),
-  ).toHaveValue('3')
+      .map((input) => (input as HTMLInputElement).value)
+    fireEvent.click(dialogButton('Concluir'))
+    return found
+  }
+  expect(values('Passos da coisa boa', 0)).toEqual(['6', '1'])
+  expect(values('Passos da coisa boa', 1)).toEqual(['3'])
+  expect(values('Passos da coisa ruim', 0)).toEqual(['3'])
 })
 
 it('REQ-194: cria Defesa de passiva inimiga por contagem de vivos e reabre o efeito', async () => {
@@ -6588,24 +6770,22 @@ it('REQ-194: edita desfechos de combate e preserva cura legada', async () => {
   const cardName = 'Lobos Uivantes · Evento de combate · Publicada'
   await openCard(cardName)
   for (const label of ['Passos da vitória', 'Passos da derrota']) {
-    const group = within(rulesGroup(label))
-    const [legacy, gold] = group.getAllByLabelText('Tipo de ativação')
+    editRule(rulesGroup(label))
+    const dialog = within(screen.getByRole('dialog'))
+    const [legacy, gold] = dialog.getAllByLabelText('Tipo de ativação')
     expect(legacy).toHaveValue('heal')
     expect(gold.querySelector('option[value="heal"]')).toBeNull()
-    const duration = group.getByLabelText('Duração')
+    const duration = dialog.getByLabelText('Duração')
     expect(
       duration.querySelector('option[value="untilEventPhaseEnd"]'),
     ).toBeNull()
     expect(duration.querySelector('option[value="untilEventEnd"]')).toBeNull()
-    fireEvent.change(group.getAllByLabelText('Valor').at(-1)!, {
+    fireEvent.change(dialog.getAllByLabelText('Valor').at(-1)!, {
       target: { value: '7' },
     })
+    fireEvent.click(dialogButton('Concluir'))
   }
-  const victory = within(rulesGroup('Passos da vitória'))
-  fireEvent.click(victory.getAllByRole('button', { name: 'Adicionar' }).at(-1)!)
-  fireEvent.change(victory.getAllByLabelText('Tipo de passo')[1], {
-    target: { value: 'drawRewards' },
-  })
+  addOutcomeStep('Passos da vitória', 'drawRewards', () => {})
   steps[0].effect.activation[1].amount = 7
   fireEvent.click(saveButton())
   await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
@@ -6616,15 +6796,17 @@ it('REQ-194: edita desfechos de combate e preserva cura legada', async () => {
   fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
   await openCard(cardName)
   for (const label of ['Passos da vitória', 'Passos da derrota']) {
-    const group = within(rulesGroup(label))
-    expect(group.getAllByLabelText('Tipo de ativação')[0]).toHaveValue('heal')
-    expect(group.getAllByLabelText('Valor').at(-1)).toHaveValue('7')
+    editRule(rulesGroup(label).querySelectorAll('tbody tr')[0] as HTMLElement)
+    const dialog = within(screen.getByRole('dialog'))
+    expect(dialog.getAllByLabelText('Tipo de ativação')[0]).toHaveValue('heal')
+    expect(dialog.getAllByLabelText('Valor').at(-1)).toHaveValue('7')
+    fireEvent.click(dialogButton('Concluir'))
   }
   expect(
-    within(rulesGroup('Passos da vitória')).getAllByLabelText(
-      'Tipo de passo',
-    )[1],
-  ).toHaveValue('drawRewards')
+    within(
+      within(rulesGroup('Passos da vitória')).getAllByRole('row')[2],
+    ).getAllByRole('cell')[1],
+  ).toHaveTextContent('Comprar recompensas')
 })
 
 it('REQ-194 edita recompensas de missão e preserva passos legados ao reabrir', async () => {

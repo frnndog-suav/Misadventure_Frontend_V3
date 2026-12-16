@@ -7,6 +7,8 @@ import {
   eventRequirementSchema,
 } from '../../api/randomEvents'
 import { ListField, SelectField, TableField, TextField } from './CardForm'
+import { GuidedList } from './GuidedList'
+import { StepSection, type StepperStep } from '../../ui/StepperModal'
 import { initialValue } from './ruleFieldDefaults'
 import type { Errors } from './formHelpers'
 import { PaymentRestrictionFields, zoneDurationHelp } from './ruleControls'
@@ -289,7 +291,14 @@ function UnionControl({
   combat,
   quest,
   combatEffect,
-}: FieldProps & { schema: z.ZodUnion }) {
+  part,
+}: FieldProps & {
+  schema: z.ZodUnion
+  /** Só o seletor do tipo ("type") ou só os campos dele ("fields"), para o modal em etapas (REQ-251). */
+  part?: 'type' | 'fields'
+}) {
+  const showSelect = part !== 'fields'
+  const showFields = part !== 'type'
   const discriminator =
     schema instanceof z.ZodDiscriminatedUnion
       ? schema.def.discriminator
@@ -414,7 +423,7 @@ function UnionControl({
   )
     return (
       <>
-        {select}
+        {showSelect && select}
         <p>
           Configuração legada preservada. Selecione outra opção para
           substituí-la.
@@ -427,11 +436,12 @@ function UnionControl({
     current.option instanceof z.ZodLiteral ||
     current.option instanceof z.ZodNull
   )
-    return select
+    return showSelect ? select : null
   return (
     <>
-      {select}
-      {schema === activationSchema && current.value === 'restrictPayment' ? (
+      {showSelect && select}
+      {!showFields ? null : schema === activationSchema &&
+        current.value === 'restrictPayment' ? (
         <>
           <PaymentRestrictionFields
             value={value as Extract<Activation, { kind: 'restrictPayment' }>}
@@ -740,6 +750,94 @@ function rewardDetail(item: unknown): string {
   }
 }
 
+const requirementSteps: readonly StepperStep[] = [
+  { id: 'description', label: 'Descrição' },
+  { id: 'configuration', label: 'Configuração' },
+]
+const outcomeSteps: readonly StepperStep[] = [
+  { id: 'type', label: 'Tipo' },
+  { id: 'configuration', label: 'Configuração' },
+]
+const identityKeys = new Set(['id', 'text', 'kind', 'type'])
+
+function filled(value: unknown): boolean {
+  if (value === undefined || value === null || value === '') return false
+  if (Array.isArray(value)) return value.length > 0
+  if (typeof value === 'object') return Object.keys(value).length > 0
+  return true
+}
+
+/** Texto de um valor recebido, com os identificadores do contrato em pt-BR (só exibição, nada é calculado). */
+function formatValue(value: unknown): string {
+  if (typeof value === 'string') return labels[value] ?? value
+  if (typeof value === 'number') return String(value)
+  if (typeof value === 'boolean') return value ? 'sim' : 'não'
+  if (Array.isArray(value))
+    return value.map(formatValue).filter(Boolean).join(', ')
+  const { kind, ...rest } = asFields(value)
+  const parts = Object.entries(rest)
+    .filter(([, field]) => filled(field))
+    .map(([key, field]) =>
+      typeof kind === 'string'
+        ? `${localized(key)}: ${formatValue(field)}`
+        : `${localized(key)} ${formatValue(field)}`,
+    )
+  if (typeof kind !== 'string') return parts.join(', ')
+  return parts.length > 0
+    ? `${formatValue(kind)} (${parts.join(', ')})`
+    : formatValue(kind)
+}
+
+/** Campos preenchidos do requisito ou passo, como "rótulo: valor", para a coluna Detalhe e o resumo (REQ-251). */
+function detailEntries(item: unknown): [string, string][] {
+  const entries: [string, string][] = []
+  for (const [key, value] of Object.entries(asFields(item))) {
+    if (identityKeys.has(key) || !filled(value)) continue
+    if (key === 'effect') {
+      for (const [field, inner] of Object.entries(asFields(value)))
+        if (filled(inner))
+          entries.push([
+            field === 'text' ? 'Descrição do efeito' : localized(field),
+            formatValue(inner),
+          ])
+      continue
+    }
+    entries.push([localized(key), formatValue(value)])
+  }
+  return entries
+}
+
+function detailText(item: unknown): string {
+  return detailEntries(item)
+    .map(([label, value]) => `${label}: ${value}`)
+    .join(' · ')
+}
+
+function kindText(item: unknown): string {
+  const { kind, type } = asFields(item)
+  const key = typeof kind === 'string' ? kind : type
+  return typeof key === 'string' ? localized(key) : ''
+}
+
+function RuleSummary({ title, item }: { title: string; item: unknown }) {
+  const entries = detailEntries(item)
+  return (
+    <StepSection title={title}>
+      {entries.length === 0 ? (
+        <p>Nenhum campo preenchido.</p>
+      ) : (
+        <ul>
+          {entries.map(([label, value]) => (
+            <li key={label}>
+              <strong>{label}:</strong> {value}
+            </li>
+          ))}
+        </ul>
+      )}
+    </StepSection>
+  )
+}
+
 export function EventRuleList({
   label,
   path,
@@ -795,60 +893,117 @@ export function EventRuleList({
         )}
       />
     )
+  const singular = requirements ? 'requisito' : 'passo'
   return (
-    <ListField
+    <GuidedList<unknown, unknown>
       label={label}
+      singular={singular}
       path={path}
-      errors={errors}
       items={value}
+      onChange={onChange}
+      errors={errors}
       help={
         requirements
           ? 'Adicione os requisitos na ordem da carta. Use um identificador único e descreva o que o jogador precisa fazer.'
           : 'Adicione os passos na ordem em que devem acontecer. Uma lista vazia resolve sem aplicar passos.'
       }
-      newItem={() => ({})}
-      onChange={onChange}
-      renderItem={(item, index, set) => {
+      empty={() => ({})}
+      summary={(item) =>
+        requirements
+          ? `${String(asFields(item).id ?? '')} · ${String(asFields(item).text ?? '')}`
+          : [kindText(item), detailText(item)].filter(Boolean).join(': ')
+      }
+      columns={[
+        ...(requirements
+          ? [
+              {
+                id: 'id',
+                header: 'Identificador',
+                cell: (item: unknown) => String(asFields(item).id ?? ''),
+              },
+              {
+                id: 'text',
+                header: 'Texto',
+                cell: (item: unknown) => String(asFields(item).text ?? ''),
+              },
+            ]
+          : []),
+        { id: 'kind', header: 'Tipo', cell: kindText },
+        { id: 'detail', header: 'Detalhe', cell: detailText },
+      ]}
+      steps={requirements ? requirementSteps : outcomeSteps}
+      aside={(item) => (
+        <RuleSummary title={`Resumo do ${singular}`} item={item} />
+      )}
+      schema={schema as z.ZodType<unknown>}
+      fromData={(data) => data}
+      examples={
+        requirements
+          ? [
+              {
+                id: 'pagar-ouro',
+                text: 'Pague 5 de ouro.',
+                kind: 'payGold',
+                amount: 5,
+              },
+            ]
+          : [
+              { type: 'drawRewards', count: 2 },
+              {
+                type: 'grantReward',
+                cardId: 'fixture.healing-potion',
+                copies: 1,
+              },
+            ]
+      }
+      ready={(item, step) => {
         const row = asFields(item)
-        const rowPath = `${path}.${index}`
+        if (step === 1)
+          return requirements
+            ? String(row.id ?? '').trim() !== '' &&
+                String(row.text ?? '').trim() !== ''
+            : typeof row.type === 'string' && row.type !== ''
+        return schema.safeParse(item).success
+      }}
+      fields={(item, set, itemPath, step) => {
+        const row = asFields(item)
+        if (requirements && step === 1)
+          return (
+            <>
+              <TextField
+                label="Identificador do requisito"
+                path={`${itemPath}.id`}
+                value={String(row.id ?? '')}
+                onChange={(id) => set({ ...row, id })}
+                errors={errors}
+              />
+              <TextField
+                label="Texto do requisito"
+                path={`${itemPath}.text`}
+                value={String(row.text ?? '')}
+                onChange={(text) => set({ ...row, text })}
+                errors={errors}
+                multiline
+              />
+            </>
+          )
         return (
-          <>
-            {requirements && (
-              <>
-                <TextField
-                  label="Identificador do requisito"
-                  path={`${rowPath}.id`}
-                  value={String(row.id ?? '')}
-                  onChange={(id) => set({ ...row, id })}
-                  errors={errors}
-                />
-                <TextField
-                  label="Texto do requisito"
-                  path={`${rowPath}.text`}
-                  value={String(row.text ?? '')}
-                  onChange={(text) => set({ ...row, text })}
-                  errors={errors}
-                  multiline
-                />
-              </>
-            )}
-            <UnionControl
-              combat={combat}
-              quest={quest}
-              schema={schema}
-              value={row}
-              set={(next) =>
-                set(
-                  requirements
-                    ? { ...asFields(next), id: row.id, text: row.text }
-                    : (next ?? {}),
-                )
-              }
-              label={requirements ? 'Tipo de requisito' : 'Tipo de passo'}
-              path={rowPath}
-              errors={errors}
-            />
-          </>
+          <UnionControl
+            combat={combat}
+            schema={schema}
+            part={requirements ? undefined : step === 1 ? 'type' : 'fields'}
+            value={row}
+            set={(next) =>
+              set(
+                requirements
+                  ? { ...asFields(next), id: row.id, text: row.text }
+                  : (next ?? {}),
+              )
+            }
+            label={requirements ? 'Tipo de requisito' : 'Tipo de passo'}
+            path={itemPath}
+            errors={errors}
+          />
         )
       }}
     />

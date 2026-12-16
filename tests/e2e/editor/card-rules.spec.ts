@@ -709,3 +709,84 @@ test('REQ-203: "Como importar" abre a ajuda e devolve o foco ao fechar', async (
   await expect(how).toBeFocused()
   await expect(list.getByLabel('Importar JSON', { exact: true })).toBeVisible()
 })
+
+test('REQ-251: requisitos e passos do evento aleatório em tabela, com modal em etapas e resumo (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await newCard(page, 'Evento aleatório')
+  const form = page.getByRole('region', { name: 'Carta', exact: true })
+  await form.getByRole('checkbox', { name: 'Usar regras executáveis' }).check()
+  const dialog = page.getByRole('dialog')
+
+  const requirements = form.getByRole('group', {
+    name: 'Requisitos executáveis',
+  })
+  await expect(
+    requirements.getByRole('columnheader', { name: 'Detalhe' }),
+  ).toBeVisible()
+  await requirements.getByRole('button', { name: 'Adicionar' }).click()
+  await expect(dialog.getByRole('button', { name: 'Avançar' })).toBeDisabled()
+  await dialog
+    .getByLabel('Identificador do requisito', { exact: true })
+    .fill('toll')
+  await dialog
+    .getByLabel('Texto do requisito', { exact: true })
+    .fill('Pagar 5 de ouro.')
+  await dialog.getByRole('button', { name: 'Avançar' }).click()
+  await dialog
+    .getByLabel('Tipo de requisito', { exact: true })
+    .selectOption('payGold')
+  await dialog.getByLabel('Valor fixo', { exact: true }).fill('5')
+  await expect(
+    dialog.getByRole('region', { name: 'Resumo do requisito' }),
+  ).toContainText('Valor: 5')
+  await dialog.getByRole('button', { name: 'Concluir' }).click()
+  await expect(requirements.locator('tbody tr')).toContainText([
+    /toll.*Pagar 5 de ouro\..*Pagar ouro.*Valor: 5/,
+  ])
+
+  const good = form.getByRole('group', { name: 'Passos da coisa boa' })
+  await good.getByRole('button', { name: 'Adicionar' }).click()
+  await expect(dialog.getByRole('button', { name: 'Avançar' })).toBeDisabled()
+  await dialog
+    .getByLabel('Tipo de passo', { exact: true })
+    .selectOption('drawRewards')
+  await dialog.getByRole('button', { name: 'Avançar' }).click()
+  await expect(dialog.getByLabel('Tipo de passo', { exact: true })).toHaveCount(
+    0,
+  )
+  await dialog.getByLabel('Quantidade', { exact: true }).fill('2')
+  await dialog.getByRole('button', { name: 'Concluir' }).click()
+  await expect(good.locator('tbody tr')).toContainText([
+    /Comprar recompensas.*Quantidade: 2/,
+  ])
+  await expect(good.getByRole('button', { name: 'Subir' })).toHaveCount(0)
+
+  await good.getByRole('button', { name: 'Remover' }).click()
+  await page.getByRole('button', { name: 'Confirmar remoção' }).click()
+  await expect(good.locator('tbody tr')).toHaveCount(0)
+})
+
+test('REQ-251: passos de vitória e derrota do evento de combate usam o mesmo modal (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await newCard(page, 'Evento de combate')
+  const form = page.getByRole('region', { name: 'Carta', exact: true })
+  const dialog = page.getByRole('dialog')
+  for (const name of ['Passos da vitória', 'Passos da derrota']) {
+    const group = form.getByRole('group', { name })
+    await expect(
+      group.getByRole('columnheader', { name: 'Tipo' }),
+    ).toBeVisible()
+    await group.getByRole('button', { name: 'Adicionar' }).click()
+    await expect(
+      dialog.getByRole('heading', { name: 'Adicionar passo' }),
+    ).toBeVisible()
+    await dialog.getByRole('button', { name: 'Fechar' }).click()
+    await expect(dialog).toBeHidden()
+  }
+})
