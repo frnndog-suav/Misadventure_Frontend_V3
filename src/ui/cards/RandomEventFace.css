@@ -189,9 +189,13 @@
   /* REQ-262: centralizado também na vertical. */
   align-self: center;
   max-width: 80%;
-  margin-inline: auto;
   align-items: center;
   text-align: center;
+}
+
+/* Sozinho no bloco, o texto fica no centro; com outros, segue o espaço da lista. */
+.event-reward--effect:only-child {
+  margin-inline: auto;
 }
 
 .event-reward--icons {
@@ -255,25 +259,10 @@
   color: #c9ced9;
 }
 
-/* Deck de recompensas: três cartas empilhadas, em CSS. */
-.event-reward__stack {
-  position: relative;
-  width: 3.2em;
-  height: 4.2em;
-}
-
-.event-reward__stack span {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(160deg, #5a4a2a, #2a2216);
-  border: 2px solid #1a1c21;
-  box-shadow: inset 1px 1px 0 rgba(255, 230, 160, 0.35);
-}
-
-.event-reward__stack span:nth-child(1) {
-  transform: translate(-4px, 3px) rotate(-6deg);
-}
-
-.event-reward__stack span:nth-child(2) {
-  transform: translate(3px, 1px) rotate(5deg);
+/* Deck de recompensas: ícone do autor, no tamanho dos ícones de recurso. */
+.event-reward__deck {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  object-fit: contain;
+  image-rendering: pixelated;
 }

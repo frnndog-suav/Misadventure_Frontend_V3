@@ -1,4 +1,5 @@
 import { animated, useReducedMotion, useTrail } from '@react-spring/web'
+import rewardDeckIcon from '../../assets/resources/reward-deck.webp'
 import { EditorRewards } from './EditorRewards'
 import { useEditorCard } from '../../api/editor'
 import { useContext, useRef, useState, type ReactNode } from 'react'
@@ -214,11 +215,13 @@ function StepView({ step }: { step: Step }) {
     case 'drawRewards':
       return (
         <li className="event-reward">
-          <span className="event-reward__stack" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </span>
+          <img
+            className="event-reward__deck"
+            src={rewardDeckIcon}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+          />
           <span className="event-reward__name">
             <TermText text={`${step.count} do deck de recompensas`} />
           </span>

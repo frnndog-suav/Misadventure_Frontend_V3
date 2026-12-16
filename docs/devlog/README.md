@@ -404,6 +404,7 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 371 | T-258, REQ-261, D-141 | [Subtítulo do evento de combate sem tooltip](371-T-258-subtitulo-combate-sem-tooltip.md) | concluído |
 | 372 | T-259, REQ-254 | [Estabilizar o e2e do carrossel de inimigos](372-T-259-estabilizar-e2e-carrossel.md) | concluído |
 | 373 | T-260, REQ-262 | [Ajustes do evento de combate e dos desfechos](373-T-260-ajustes-combate-desfechos.md) | concluído |
+| 374 | visual, REQ-260 | [Ícone do deck de recompensas e espaço dos desfechos](374-visual-icone-deck-recompensas.md) | concluído |
 
 ## Como replicar
 

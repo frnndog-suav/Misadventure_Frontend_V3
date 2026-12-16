@@ -229,6 +229,11 @@ test('REQ-260: desfechos legíveis — espaço, texto centralizado, deck de reco
 
   // Deck de recompensas com termo e tooltip.
   await expect(good).toContainText('2 do deck de recompensas')
+  // Ícone do autor para o deck de recompensas (2026-12-16).
+  await expect(good.locator('img.event-reward__deck')).toHaveAttribute(
+    'src',
+    /reward-deck/,
+  )
   await good.getByText('deck de recompensas').hover()
   await expect(page.getByRole('tooltip')).toHaveText(
     'Deck da zona com as cartas de recompensa. Cada tipo de zona tem o seu, e os efeitos compram dele.',
