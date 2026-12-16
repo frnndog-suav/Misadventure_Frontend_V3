@@ -20,7 +20,7 @@ import {
 } from '../labels'
 import { CardInfoContext } from './cardInfoContext'
 import { Term } from '../Term'
-import { termCatalog } from '../terms'
+import { termCatalog, type TermId } from '../terms'
 import { RemoteImage } from '../RemoteImage'
 import defaultCardArt from './default-card-art.webp'
 import { formatNumber } from './format'
@@ -155,126 +155,97 @@ export function Tags({ tags }: { tags: readonly string[] }) {
   )
 }
 
-function AbilityField({
+/** Linha da ficha de habilidade (REQ-257): termo do glossário ou rótulo com ajuda. */
+function AbilityRow({
+  term,
   label,
   help,
   children,
 }: {
-  label: string
-  help: string
+  term?: TermId
+  label?: string
+  help?: string
   children: ReactNode
 }) {
   return (
-    <div>
-      <dt>
-        <Tooltip text={help}>
-          {(trigger) => (
-            <span tabIndex={0} {...trigger}>
-              {label}
-            </span>
-          )}
-        </Tooltip>
-      </dt>
-      <dd>{children}</dd>
-    </div>
+    <tr>
+      <th scope="row">
+        {term !== undefined ? (
+          <Term id={term} />
+        ) : (
+          <Tooltip text={help ?? ''}>
+            {(trigger) => (
+              <span tabIndex={0} {...trigger}>
+                {label}
+              </span>
+            )}
+          </Tooltip>
+        )}
+      </th>
+      <td>{children}</td>
+    </tr>
   )
 }
 
+/** Ficha da habilidade no popover (REQ-257): nome, descrição e tabela termo | valor. */
 function AbilityInfo({ ability }: { ability: Ability }) {
   const summary = abilityBlock(ability)
   return (
     <section className="card-info-ability" aria-label={ability.name}>
       <h4>{ability.name}</h4>
-      <dl>
-        <AbilityField
-          label="Descrição"
-          help="Explica o efeito da habilidade. Exemplo: recupera Vida do alvo."
-        >
-          <em>{ability.text}</em>
-        </AbilityField>
-        {'id' in ability && (
-          <>
-            <AbilityField
-              label="Vigor"
-              help="Custo para usar a habilidade. Exemplo: 2 Vigor consome dois pontos."
-            >
-              {summary.vigorCost}
-            </AbilityField>
+      <p className="card-info-ability__text">
+        <em>{ability.text}</em>
+      </p>
+      {'id' in ability && (
+        <table className="card-info-ability__table">
+          <tbody>
+            <AbilityRow term="vigor">{summary.vigorCost}</AbilityRow>
             {summary.power && (
-              <AbilityField
-                label="Poder"
-                help="Valor somado ao Ataque quando a habilidade causa dano. Exemplo: Poder 4 soma quatro pontos."
-              >
-                {ability.power}
-              </AbilityField>
+              <AbilityRow term="power">{ability.power}</AbilityRow>
             )}
-            <AbilityField
-              label="Forma"
-              help="Como a habilidade é aplicada. Exemplo: uma habilidade em área pode atingir vários alvos."
-            >
-              {summary.form?.label}
-            </AbilityField>
-            <AbilityField
-              label="Momento de uso"
-              help="Indica quando a habilidade está disponível. Exemplo: Em combate exige um combate ativo."
-            >
+            <AbilityRow term="abilityForm">{summary.form?.label}</AbilityRow>
+            <AbilityRow term="abilityTiming">
               {abilityTimingLabels[ability.timing]}
-            </AbilityField>
-            <AbilityField
-              label="Recarga"
-              help="Turnos próprios de combate de espera. Exemplo: recarga 1 exige esperar um turno."
-            >
-              {ability.cooldown}
-            </AbilityField>
-            <AbilityField
-              label="Usos por turno"
-              help="Limite de usos em um mesmo turno de combate. Exemplo: 1 permite um uso."
-            >
-              {ability.usesPerTurn}
-            </AbilityField>
-            <AbilityField
-              label="Alvo"
-              help="Quem recebe o efeito. Exemplo: Próprio usuário aplica o efeito a quem usou a habilidade."
-            >
+            </AbilityRow>
+            <AbilityRow term="cooldown">{ability.cooldown}</AbilityRow>
+            <AbilityRow term="usesPerTurn">{ability.usesPerTurn}</AbilityRow>
+            <AbilityRow term="abilityTarget">
               {abilityTargetLabels[ability.target]}
-            </AbilityField>
+            </AbilityRow>
             {ability.element && (
-              <AbilityField
-                label="Elemento"
-                help="Influencia a efetividade conforme o elemento do alvo. Exemplo: Fogo."
-              >
+              <AbilityRow term="element">
                 {elementLabels[ability.element]}
-              </AbilityField>
+              </AbilityRow>
             )}
             {ability.classRestriction.length > 0 && (
-              <AbilityField
+              <AbilityRow
                 label="Classes permitidas"
                 help="Define quem pode usar a habilidade. Exemplo: uma habilidade de Guerreiro só fica disponível para essa classe."
               >
                 {ability.classRestriction
                   .map((entry) => playerClassLabels[entry])
                   .join(', ')}
-              </AbilityField>
+              </AbilityRow>
             )}
             {ability.channel && (
-              <AbilityField
+              <AbilityRow
                 label="Cargas necessárias"
                 help="Quantidade de usos para liberar a habilidade canalizada. Exemplo: 2 exige dois usos."
               >
                 {ability.channel.chargesRequired}
-              </AbilityField>
+              </AbilityRow>
             )}
             {ability.effects.length > 0 && (
-              <AbilityField
+              <AbilityRow
                 label="Efeitos"
                 help="Consequências executadas pela habilidade. Exemplo: conceder um bônus de Defesa."
               >
                 <Effects effects={ability.effects} />
-              </AbilityField>
+              </AbilityRow>
             )}
-          </>
-        )}
-      </dl>
+          </tbody>
+        </table>
+      )}
     </section>
   )
 }

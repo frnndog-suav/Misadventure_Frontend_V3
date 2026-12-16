@@ -25,7 +25,7 @@ export function FramedCard({
 }) {
   // Carrossel de inimigos (REQ-254, D-135): posição só de exibição.
   const [carousel, setCarousel] = useState({ index: 0, direction: 1 })
-  const face = cardFace(card)
+  const { enemyIcons, ...face } = cardFace(card)
   const enemyCount = card.type === 'combatEvent' ? card.enemies.length : 0
   const enemyIndex = enemyCount > 0 ? carousel.index % enemyCount : 0
   const step = (direction: 1 | -1) =>
@@ -36,7 +36,6 @@ export function FramedCard({
   const carouselProps =
     enemyCount > 1
       ? {
-          enemyIcons: face.enemyIcons?.slice(enemyIndex, enemyIndex + 1),
           enemyCarousel: {
             onPrevious: () => step(-1),
             onNext: () => step(1),
@@ -63,6 +62,7 @@ export function FramedCard({
             resolution={combatResolution}
             enemyIndex={enemyIndex}
             direction={carousel.direction}
+            enemyIcons={enemyIcons}
           />
         ) : undefined
       }

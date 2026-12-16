@@ -14,7 +14,7 @@ import boosterBackground from '../assets/item-backgrounds/booster.webp'
 import specialBackground from '../assets/item-backgrounds/special.webp'
 import defaultCardArt from './cards/default-card-art.webp'
 import attributeBackground from '../assets/attributes/attribute_background_image.webp'
-import type { AbilityBlock, CardFaceData } from './cards/cardFace'
+import type { AbilityBlock, CardFaceData, EnemyIconRow } from './cards/cardFace'
 import { Tooltip } from './overlays/Tooltip'
 import { TermText } from './TermText'
 import { RemoteImage } from './RemoteImage'
@@ -45,7 +45,7 @@ const itemBackgrounds = {
  * Frame de carta PSX (REQ-196, D-84). Só apresenta os campos que recebe;
  * quem monta os textos é o adaptador `cardFace`.
  */
-export type CardFrameProps = Omit<CardFaceData, 'imageUrl'> & {
+export type CardFrameProps = Omit<CardFaceData, 'imageUrl' | 'enemyIcons'> & {
   imageUrl: string | null
   cardType?: CardType
   ref?: Ref<HTMLElement>
@@ -101,6 +101,32 @@ function Hint({
         </span>
       )}
     </Tooltip>
+  )
+}
+
+/**
+ * Fileira de ícones de um inimigo (REQ-252, REQ-256), na linha do nome dele
+ * no corpo da carta de combate (REQ-257). A base imita o medalhão de Pico.
+ */
+export function EnemyIconList({ row }: { row: EnemyIconRow }) {
+  return (
+    <ul className="ma-enemy-row" aria-label={`Inimigo: ${row.enemy}`}>
+      {row.icons.map((icon, position) => (
+        <li key={`${position}-${icon.label}`}>
+          <Hint label={icon.label} className="ma-enemy-icon">
+            <span className="ma-enemy-icon__glyph" aria-hidden="true">
+              <span className="ma-enemy-icon__main">{icon.glyph.main}</span>
+              {icon.glyph.seal !== undefined && (
+                <span className="ma-enemy-icon__seal">{icon.glyph.seal}</span>
+              )}
+            </span>
+            <span className="ma-enemy-icon__base" aria-hidden="true">
+              {icon.value ?? ''}
+            </span>
+          </Hint>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -330,7 +356,6 @@ export function CardFrame({
   zoneArrows,
   standardArt,
   itemCategory,
-  enemyIcons,
   imageUrl,
   compact = false,
   body,
@@ -522,43 +547,6 @@ export function CardFrame({
                 textClass="ma-card-title"
                 reduced={reduced}
               />
-              {enemyIcons !== undefined && enemyIcons.length > 0 && (
-                <div className="ma-enemy-icons">
-                  {enemyIcons.map((row, index) => (
-                    <ul
-                      key={index}
-                      className="ma-enemy-row"
-                      aria-label={`Inimigo: ${row.enemy}`}
-                    >
-                      {row.icons.map((icon, position) => (
-                        <li key={`${position}-${icon.label}`}>
-                          <Hint label={icon.label} className="ma-enemy-icon">
-                            <span
-                              className="ma-enemy-icon__glyph"
-                              aria-hidden="true"
-                            >
-                              <span className="ma-enemy-icon__main">
-                                {icon.glyph.main}
-                              </span>
-                              {icon.glyph.seal !== undefined && (
-                                <span className="ma-enemy-icon__seal">
-                                  {icon.glyph.seal}
-                                </span>
-                              )}
-                            </span>
-                            <span
-                              className="ma-enemy-icon__base"
-                              aria-hidden="true"
-                            >
-                              {icon.value ?? ''}
-                            </span>
-                          </Hint>
-                        </li>
-                      ))}
-                    </ul>
-                  ))}
-                </div>
-              )}
             </div>
             <div className="ma-header-sub">
               {subtitle && (

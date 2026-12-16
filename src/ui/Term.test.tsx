@@ -47,6 +47,13 @@ describe('Term', () => {
       'stockQuantity',
       'round', // REQ-250 (T-245)
       'escapeThreshold',
+      // REQ-257 (T-254)
+      'creature',
+      'enemyCategory',
+      'element',
+      'usesPerTurn',
+      'abilityTarget',
+      'behavior',
     ]
     expect(Object.keys(termCatalog).sort()).toEqual([...ids].sort())
     expect(termCatalog.attack.name).toBe('Ataque')

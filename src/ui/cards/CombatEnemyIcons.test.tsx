@@ -39,7 +39,7 @@ function renderWithClient(ui: ReactElement) {
 }
 
 describe('ícones de inimigo no canto da carta de combate', () => {
-  it('REQ-252: um inimigo — um ícone por tipo, vida, comportamento e elemento, nessa ordem', () => {
+  it('REQ-257: um inimigo — vida, um ícone por tipo, comportamento e elemento, nessa ordem', () => {
     renderWithClient(<FramedCard card={witch} />)
     const [row] = screen.getAllByRole('list', { name: /^Inimigo:/ })
     expect(row).toHaveAccessibleName('Inimigo: Bruxa do Mangue')
@@ -47,7 +47,25 @@ describe('ícones de inimigo no canto da carta de combate', () => {
       within(row!)
         .getAllByRole('img')
         .map((icon) => icon.getAttribute('aria-label')),
-    ).toEqual(['Humanoide', 'Morto-vivo', 'Vida 58', 'Caçador', 'Fogo'])
+    ).toEqual(['Vida 58', 'Humanoide', 'Morto-vivo', 'Caçador', 'Fogo'])
+  })
+
+  it('REQ-257: a fileira fica na linha do nome do inimigo, fora do cabeçalho', () => {
+    const { container } = renderWithClient(<FramedCard card={witch} />)
+    const enemy = screen.getByRole('group', { name: 'Bruxa do Mangue' })
+    const header = enemy.querySelector('.combat-enemy__header')
+    expect(header).not.toBeNull()
+    expect(
+      within(header as HTMLElement).getByRole('heading', {
+        name: 'Bruxa do Mangue',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      within(header as HTMLElement).getByRole('list', {
+        name: 'Inimigo: Bruxa do Mangue',
+      }),
+    ).toBeInTheDocument()
+    expect(container.querySelector('.ma-header-box .ma-enemy-row')).toBeNull()
   })
 
   it('REQ-252: só a base da vida mostra número', () => {
@@ -56,7 +74,7 @@ describe('ícones de inimigo no canto da carta de combate', () => {
     const bases = within(row!)
       .getAllByRole('img')
       .map((icon) => icon.querySelector('.ma-enemy-icon__base')?.textContent)
-    expect(bases).toEqual(['', '', '58', '', ''])
+    expect(bases).toEqual(['58', '', '', '', ''])
   })
 
   it('REQ-252: sem elemento, o ícone de elemento não aparece', () => {
@@ -66,7 +84,7 @@ describe('ícones de inimigo no canto da carta de combate', () => {
       within(row!)
         .getAllByRole('img')
         .map((icon) => icon.getAttribute('aria-label')),
-    ).toEqual(['Fera', 'Vida 6', 'Agressivo'])
+    ).toEqual(['Vida 6', 'Fera', 'Agressivo'])
   })
 
   it('REQ-252/REQ-254: vários inimigos — a fileira do inimigo visível, com o nome no início do texto', () => {

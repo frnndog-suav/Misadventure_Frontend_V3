@@ -25,9 +25,19 @@ for (const size of [
     await expect(grid.getByRole('listitem')).toHaveCount(7)
     await expect(grid.getByRole('img', { name: 'Perfuração: 0' })).toBeVisible()
     // Duas colunas: Ataque e Defesa na mesma linha.
+    // Mede depois da entrada dos blocos (animação), com o layout parado.
+    await expect
+      .poll(async () => {
+        const [a, d] = await grid
+          .getByRole('listitem')
+          .evaluateAll((items) =>
+            items.slice(0, 2).map((li) => li.getBoundingClientRect().top),
+          )
+        return Math.abs(a! - d!)
+      })
+      .toBeLessThan(2)
     const attack = await grid.getByRole('listitem').nth(0).boundingBox()
     const defense = await grid.getByRole('listitem').nth(1).boundingBox()
-    expect(Math.abs(attack!.y - defense!.y)).toBeLessThan(2)
     expect(defense!.x).toBeGreaterThan(attack!.x)
     await expect(body.getByRole('group', { name: 'Coisa boa' })).toBeVisible()
     await body
@@ -37,7 +47,7 @@ for (const size of [
   })
 }
 
-test('REQ-252: ícones do inimigo no cabeçalho, à direita do título, com tooltip', async ({
+test('REQ-257: ícones do inimigo na linha do nome, à direita, com a vida primeiro e tooltip', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1366, height: 768 })
@@ -47,15 +57,60 @@ test('REQ-252: ícones do inimigo no cabeçalho, à direita do título, com tool
   const card = page
     .getByLabel('Prévia da carta')
     .locator('article.ma-card-root')
-  const row = card.getByRole('list', { name: 'Inimigo: Lobo Cinzento' })
+  const body = card.getByRole('region', { name: 'Texto da carta' })
+  const enemy = body.getByRole('group', { name: '2× Lobo Cinzento' })
+  const row = enemy.getByRole('list', { name: 'Inimigo: Lobo Cinzento' })
   await expect(row.getByRole('img')).toHaveCount(3)
-  const health = row.getByRole('img', { name: 'Vida 6' })
-  await expect(health).toHaveText(/6/)
-  const title = await card.locator('.ma-title-viewport').boundingBox()
-  const box = await row.boundingBox()
-  expect(box!.x).toBeGreaterThanOrEqual(title!.x + title!.width - 1)
+  await expect(row.getByRole('img').first()).toHaveAccessibleName('Vida 6')
+  await expect(card.locator('.ma-header-box .ma-enemy-row')).toHaveCount(0)
+  // Espera a entrada dos blocos (animação) terminar antes de medir e passar o mouse.
+  let last = -1
+  await expect
+    .poll(async () => {
+      const y = (await row.boundingBox())!.y
+      const still = y === last
+      last = y
+      return still
+    })
+    .toBe(true)
+  const title = (await enemy.getByRole('heading').boundingBox())!
+  const box = (await row.boundingBox())!
+  const block = (await enemy.boundingBox())!
+  // Mesma linha do nome, encostada na direita do bloco.
+  expect(box.y).toBeLessThan(title.y + title.height)
+  expect(box.y + box.height).toBeGreaterThan(title.y)
+  expect(box.x).toBeGreaterThanOrEqual(title.x + title.width - 1)
+  expect(block.x + block.width - (box.x + box.width)).toBeLessThan(16)
   await row.getByRole('img', { name: 'Agressivo' }).hover()
   await expect(page.getByRole('tooltip')).toHaveText('Agressivo')
+})
+
+test('REQ-257: corpo com rolagem termina com a mesma margem do topo', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await openCard(page, 'Lobos Uivantes · Evento de combate · Publicada')
+  const card = page
+    .getByLabel('Prévia da carta')
+    .locator('article.ma-card-root')
+  const area = card.locator('.ma-event-body .ma-scroll-area')
+  expect(await area.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(
+    true,
+  )
+  await area.evaluate((el) => el.scrollTo({ top: el.scrollHeight }))
+  const gaps = await card.evaluate((root) => {
+    const box = (s: string) => root.querySelector(s)!.getBoundingClientRect()
+    const window = box('.ma-event-body .ma-rpg-window')
+    return {
+      top: window.top - box('.ma-header-box').bottom,
+      bottom: box('.ma-psx-border-band--bottom').top - window.bottom,
+    }
+  })
+  // A janela não encosta na moldura: o espaço embaixo é o mesmo do topo.
+  expect(gaps.top).toBeGreaterThan(4)
+  expect(gaps.bottom).toBeGreaterThanOrEqual(gaps.top - 1)
 })
 
 test('REQ-254: carrossel de inimigos na prévia — setas, volta infinita, teclado e Vigor alinhado', async ({
@@ -107,6 +162,16 @@ test('REQ-254: carrossel de inimigos na prévia — setas, volta infinita, tecla
   const grid = enemy.getByRole('list', {
     name: 'Modificadores: Bruxa do Mangue',
   })
+  // Mede depois do deslize do carrossel, com o layout parado.
+  await expect
+    .poll(async () => {
+      const d = (await grid
+        .getByRole('img', { name: /^Defesa/ })
+        .boundingBox())!
+      const v = (await grid.getByRole('img', { name: 'Vigor' }).boundingBox())!
+      return Math.abs(v.x - d.x)
+    })
+    .toBeLessThan(1)
   const defenseIcon = (await grid
     .getByRole('img', { name: /^Defesa/ })
     .boundingBox())!

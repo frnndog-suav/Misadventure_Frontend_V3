@@ -11,6 +11,10 @@ if (howlingWolvesFixture.type !== 'combatEvent') throw new Error('fixture')
 const wolves: CombatEventCardData = howlingWolvesFixture
 const wolf: Enemy = wolves.enemies[0]
 
+/** Parágrafo pelo texto inteiro: o rótulo é um termo destacado (REQ-257). */
+const line = (text: string) => (_: string, el: Element | null) =>
+  el?.tagName === 'P' && el.textContent === text
+
 const boss: Enemy = {
   name: 'Lich Ancestral',
   flavorText: 'Seus olhos ardem.',
@@ -55,10 +59,12 @@ describe('CombatEventCard', () => {
       name: '2× Lobo Cinzento',
     })
     expect(within(enemy).getByText('Fera')).toBeVisible()
-    expect(within(enemy).getByText('Criatura: Lobo')).toBeVisible()
-    expect(within(enemy).getByText('Categoria: Comum')).toBeVisible()
+    expect(within(enemy).getByText(line('Criatura: Lobo'))).toBeVisible()
+    expect(within(enemy).getByText(line('Categoria: Comum'))).toBeVisible()
     expect(within(enemy).getByText('Vida 6')).toBeVisible()
-    expect(within(enemy).getByText('Comportamento: Agressivo')).toBeVisible()
+    expect(
+      within(enemy).getByText(line('Comportamento: Agressivo')),
+    ).toBeVisible()
     const mods = within(enemy).getByRole('list', { name: 'Modificadores' })
     expect(within(mods).getAllByRole('listitem')).toHaveLength(7)
     expect(within(mods).getAllByRole('listitem')[0]).toHaveTextContent(
@@ -87,13 +93,35 @@ describe('CombatEventCard', () => {
         .getAllByRole('listitem')
         .map((li) => li.textContent),
     ).toEqual(['Morto-vivo', 'Espírito'])
-    expect(within(enemy).getByText('Categoria: Chefe')).toBeVisible()
-    expect(within(enemy).getByText('Elemento: Obscuro')).toBeVisible()
+    expect(within(enemy).getByText(line('Categoria: Chefe'))).toBeVisible()
+    expect(within(enemy).getByText(line('Elemento: Obscuro'))).toBeVisible()
     expect(within(enemy).getByText('Vida 40')).toBeVisible()
-    expect(within(enemy).getByText('Vigor 12')).toBeVisible()
+    expect(within(enemy).getByText(line('Vigor 12'))).toBeVisible()
     expect(within(enemy).getByText('Drenar')).toBeVisible()
     expect(within(enemy).getByText('Rouba 3 de Vida.')).toBeVisible()
-    expect(within(enemy).getByText('Comportamento: Suporte')).toBeVisible()
+    expect(
+      within(enemy).getByText(line('Comportamento: Suporte')),
+    ).toBeVisible()
+  })
+
+  it('REQ-257: rótulos do inimigo e o limiar de fuga têm o destaque do glossário', () => {
+    render(
+      <CombatEventCard
+        card={{ ...wolves, escapeThreshold: 5, enemies: [boss] }}
+      />,
+    )
+    const terms = Array.from(document.querySelectorAll('.term')).map(
+      (el) => el.textContent,
+    )
+    for (const name of [
+      'Limiar de fuga',
+      'Criatura',
+      'Categoria',
+      'Elemento',
+      'Vigor',
+      'Comportamento',
+    ])
+      expect(terms).toContain(name)
   })
 })
 

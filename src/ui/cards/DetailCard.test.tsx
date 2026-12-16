@@ -2,6 +2,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import {
   arrowsFixture,
+  howlingWolvesFixture,
+  warPonyFixture,
   shortSwordFixture,
   whisperingGroveFixture,
 } from '../../mocks/catalogFixtures'
@@ -78,6 +80,78 @@ describe('DetailCard', () => {
     )
     fireEvent.focus(info.getByText('Ataque'))
     expect(screen.getByRole('tooltip').parentElement).toBe(document.body)
+  })
+
+  it('REQ-257: habilidade do inimigo em ficha termo | valor, com os termos do glossário', () => {
+    if (
+      warPonyFixture.type !== 'mount' ||
+      howlingWolvesFixture.type !== 'combatEvent'
+    )
+      throw new Error('fixture')
+    const [base] = warPonyFixture.abilities
+    const [wolf] = howlingWolvesFixture.enemies
+    if (base === undefined || !('id' in base) || wolf === undefined)
+      throw new Error('fixture')
+    render(
+      <DetailCard
+        framed
+        card={{
+          ...howlingWolvesFixture,
+          escapeThreshold: 5,
+          enemies: [
+            {
+              ...wolf,
+              element: 'electric',
+              abilities: [
+                {
+                  ...base,
+                  name: 'Bicada Estática',
+                  text: 'Poder +4 contra um oponente.',
+                  power: 4,
+                  element: 'electric',
+                  target: 'opponent',
+                  timing: 'combat',
+                  cooldown: 1,
+                },
+              ],
+            },
+          ],
+        }}
+      />,
+    )
+    fireEvent.click(screen.getByRole('group', { name: 'Lobos Uivantes' }))
+    const dialog = screen.getByRole('dialog', {
+      name: 'Informações: Lobos Uivantes',
+    })
+    const ability = within(dialog).getByRole('region', {
+      name: 'Bicada Estática',
+    })
+    expect(
+      within(ability).getByRole('heading', { name: 'Bicada Estática' }),
+    ).toBeVisible()
+    expect(ability).toHaveTextContent('Poder +4 contra um oponente.')
+    const rows = within(ability)
+      .getAllByRole('row')
+      .map((row) => [
+        within(row).getByRole('rowheader').textContent,
+        within(row).getByRole('cell').textContent,
+      ])
+    expect(rows).toEqual([
+      ['Vigor', expect.any(String)],
+      ['Poder', '4'],
+      ['Forma', 'Direcionada'],
+      ['Momento de uso', 'Em combate'],
+      ['Recarga', '1'],
+      ['Usos por turno', '1'],
+      ['Alvo', 'Oponente'],
+      ['Elemento', 'Elétrico'],
+    ])
+    for (const header of within(ability).getAllByRole('rowheader'))
+      expect(header.querySelector('.term')).not.toBeNull()
+    fireEvent.focus(within(ability).getByText('Usos por turno'))
+    expect(screen.getByRole('tooltip')).toHaveTextContent(
+      'Quantas vezes a habilidade pode ser usada',
+    )
   })
 
   it('REQ-129: clique direito abre o modal com a carta e impede o menu do navegador', () => {

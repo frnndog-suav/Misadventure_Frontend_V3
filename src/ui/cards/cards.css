@@ -87,14 +87,84 @@
   display: none;
 }
 
+/* REQ-257 — blocos (inimigo, regras) no popover de informações. */
+.card-info .game-card-block {
+  margin-block: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--color-bg) 40%, var(--color-surface));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.card-info .game-card-block-title {
+  margin-block: 0 var(--space-2);
+  color: var(--color-accent);
+  font-family: var(--font-title);
+  font-size: var(--text-md);
+}
+
+/* REQ-257 — ficha da habilidade: nome, descrição e tabela termo | valor. */
 .card-info-ability {
   margin-block: var(--space-2);
   border: 1px solid var(--color-border);
-  padding: var(--space-3);
+  border-radius: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-bg) 55%, var(--color-surface));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 2px 6px rgba(0, 0, 0, 0.4);
+  transition: border-color var(--duration-micro) var(--easing-standard);
+}
+
+.card-info-ability:hover,
+.card-info-ability:focus-within {
+  border-color: color-mix(
+    in srgb,
+    var(--color-accent) 50%,
+    var(--color-border)
+  );
 }
 
 .card-info-ability h4 {
-  margin-block: 0 var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
+  color: var(--color-accent);
+  font-family: var(--font-title);
+}
+
+.card-info-ability__text {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.card-info-ability__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.card-info-ability__table th,
+.card-info-ability__table td {
+  padding: var(--space-1) var(--space-3);
+  border-block-start: 1px solid
+    color-mix(in srgb, var(--color-border) 60%, transparent);
+  text-align: start;
+  vertical-align: top;
+}
+
+.card-info-ability__table th {
+  inline-size: 40%;
+  font-weight: 700;
+}
+
+.card-info-ability__table tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .card-info dt {

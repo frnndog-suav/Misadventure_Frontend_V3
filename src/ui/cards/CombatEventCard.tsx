@@ -40,7 +40,9 @@ export function CombatEventCard({ card }: { card: CombatEventCardData }) {
         noEscape={card.noEscape}
       />
       {card.escapeThreshold != null && (
-        <p>Limiar de fuga: {card.escapeThreshold}</p>
+        <p>
+          <Term id="escapeThreshold" />: {card.escapeThreshold}
+        </p>
       )}
       {(
         [
@@ -82,10 +84,16 @@ export function EnemyBlock({ enemy }: { enemy: Enemy }) {
         items={enemy.enemyTypes}
         render={(t) => enemyTypeLabels[t]}
       />
-      <p>Criatura: {enemy.creature}</p>
-      <p>Categoria: {enemyCategoryLabels[enemy.enemyCategory]}</p>
+      <p>
+        <Term id="creature" />: {enemy.creature}
+      </p>
+      <p>
+        <Term id="enemyCategory" />: {enemyCategoryLabels[enemy.enemyCategory]}
+      </p>
       {enemy.element !== null && (
-        <p>Elemento: {elementLabels[enemy.element]}</p>
+        <p>
+          <Term id="element" />: {elementLabels[enemy.element]}
+        </p>
       )}
       <p>Vida {formatNumber(enemy.health)}</p>
       <LabeledList
@@ -97,7 +105,11 @@ export function EnemyBlock({ enemy }: { enemy: Enemy }) {
           </>
         )}
       />
-      {enemy.vigor !== null && <p>Vigor {formatNumber(enemy.vigor)}</p>}
+      {enemy.vigor !== null && (
+        <p>
+          <Term id="vigor" /> {formatNumber(enemy.vigor)}
+        </p>
+      )}
       <Abilities abilities={enemy.abilities} />
       {enemy.combatRules && (
         <details>
@@ -105,7 +117,9 @@ export function EnemyBlock({ enemy }: { enemy: Enemy }) {
           <pre>{JSON.stringify(enemy.combatRules, null, 2)}</pre>
         </details>
       )}
-      <p>Comportamento: {behaviorLabels[enemy.behavior]}</p>
+      <p>
+        <Term id="behavior" />: {behaviorLabels[enemy.behavior]}
+      </p>
     </section>
   )
 }

@@ -78,7 +78,7 @@ export type CardFaceData = {
   /** Carta de atributo sem arte (REQ-228): ícones centralizados sobre o fundo padrão. */
   standardArt?: Attribute[]
   itemCategory?: ItemCategory
-  /** Carta de combate (REQ-252): uma fileira de ícones por inimigo, no cabeçalho. */
+  /** Carta de combate (REQ-252, REQ-257): uma fileira de ícones por inimigo, na linha do nome dele. */
   enemyIcons?: EnemyIconRow[]
   imageUrl: string | null
 }
@@ -238,16 +238,17 @@ export function cardFace(card: Card): CardFaceData {
           const prefix = card.enemies.length > 1 ? `${enemy.name}: ` : ''
           return {
             enemy: enemy.name,
+            // A vida vem primeiro (REQ-257).
             icons: [
-              ...enemy.enemyTypes.map((type) => ({
-                glyph: enemyTypeGlyphs[type],
-                label: prefix + enemyTypeLabels[type],
-              })),
               {
                 glyph: healthGlyph,
                 label: `${prefix}Vida ${formatNumber(enemy.health)}`,
                 value: formatNumber(enemy.health),
               },
+              ...enemy.enemyTypes.map((type) => ({
+                glyph: enemyTypeGlyphs[type],
+                label: prefix + enemyTypeLabels[type],
+              })),
               {
                 glyph: behaviorGlyphs[enemy.behavior],
                 label: prefix + behaviorLabels[enemy.behavior],

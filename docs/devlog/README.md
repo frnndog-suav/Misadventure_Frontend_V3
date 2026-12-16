@@ -397,6 +397,7 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 364 | T-250, REQ-254, REQ-243 | [Setas no visualizador](364-T-250-setas-visualizador.md) | corrigido |
 | 365 | T-250, T-253, REQ-254, REQ-256 | [Ícones ao trocar de carta ou inimigo](365-icones-troca-inimigo.md) | corrigido |
 | 366 | T-250, REQ-238, REQ-254 | [Setas na carta ampliada](366-T-250-setas-ampliacao.md) | corrigido |
+| 367 | T-254, REQ-257, D-139 | [Ícones na linha do inimigo, margem da rolagem e popover da carta](367-T-254-icones-linha-inimigo-popover.md) | concluído |
 
 ## Como replicar
 

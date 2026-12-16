@@ -5,12 +5,12 @@ import type {
   Enemy,
   Modifier,
 } from '../../api/catalog'
-import { AbilityBlockView } from '../CardFrame'
+import { AbilityBlockView, EnemyIconList } from '../CardFrame'
 import { ModifierIcon } from '../ModifierIcon'
 import { ResourceIcon } from '../ResourceIcon'
 import { Term } from '../Term'
 import { TermText } from '../TermText'
-import { abilityBlock } from './cardFace'
+import { abilityBlock, type EnemyIconRow } from './cardFace'
 import { formatNumber } from './format'
 import { isEmptyOutcome } from './outcome'
 import { EventFaceBlocks, OutcomeBlock } from './RandomEventFace'
@@ -30,7 +30,15 @@ const modifierOrder = [
   'reflection',
 ] as const satisfies readonly Modifier[]
 
-function EnemyBody({ enemy, label }: { enemy: Enemy; label?: string }) {
+function EnemyBody({
+  enemy,
+  label,
+  icons,
+}: {
+  enemy: Enemy
+  label?: string
+  icons?: EnemyIconRow
+}) {
   const titleId = useId()
   const title = enemy.count === 1 ? enemy.name : `${enemy.count}× ${enemy.name}`
   return (
@@ -40,9 +48,12 @@ function EnemyBody({ enemy, label }: { enemy: Enemy; label?: string }) {
       aria-labelledby={label === undefined ? titleId : undefined}
       aria-label={label}
     >
-      <h4 id={titleId} className="combat-enemy__title">
-        {title}
-      </h4>
+      <div className="combat-enemy__header">
+        <h4 id={titleId} className="combat-enemy__title">
+          {title}
+        </h4>
+        {icons !== undefined && <EnemyIconList row={icons} />}
+      </div>
       <ul
         className="combat-enemy__modifiers"
         aria-label={`Modificadores: ${enemy.name}`}
@@ -85,10 +96,12 @@ function EnemyCarousel({
   enemies,
   index,
   direction,
+  icons,
 }: {
   enemies: Enemy[]
   index: number
   direction: number
+  icons?: EnemyIconRow
 }) {
   const reduced = useReducedMotion() ?? false
   const enemy = enemies[index]
@@ -110,6 +123,7 @@ function EnemyCarousel({
       <EnemyBody
         enemy={enemy}
         label={`Inimigo ${index + 1} de ${enemies.length}: ${enemy.name}`}
+        icons={icons}
       />
     </animated.div>
   )
@@ -126,6 +140,7 @@ export function CombatEventFace({
   resolution,
   enemyIndex = 0,
   direction = 1,
+  enemyIcons,
 }: {
   card: CombatEventCardData
   view: 'edit' | 'inGame'
@@ -133,6 +148,8 @@ export function CombatEventFace({
   /** Inimigo visível no carrossel (REQ-254), quando há 2 ou mais. */
   enemyIndex?: number
   direction?: number
+  /** Fileira de ícones de cada inimigo (REQ-257), na ordem de `enemies`. */
+  enemyIcons?: EnemyIconRow[]
 }) {
   const showGood =
     (view === 'edit' || resolution === 'victory') &&
@@ -161,6 +178,7 @@ export function CombatEventFace({
           enemies={card.enemies}
           index={enemyIndex}
           direction={direction}
+          icons={enemyIcons?.[enemyIndex]}
         />
       ),
     })
@@ -168,7 +186,7 @@ export function CombatEventFace({
     card.enemies.forEach((enemy, index) =>
       blocks.push({
         key: `enemy-${index}`,
-        node: <EnemyBody enemy={enemy} />,
+        node: <EnemyBody enemy={enemy} icons={enemyIcons?.[index]} />,
       }),
     )
   if (escapeLine)

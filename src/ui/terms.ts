@@ -143,6 +143,38 @@ export const termCatalog = {
     description:
       'Valor que o total da rolagem de fuga precisa superar para escapar do evento.',
   },
+  // Inimigo (README 18.1, 18.3, 16) e habilidade (README 17), T-254. Textos
+  // aprovados pelo autor em 2026-12-16.
+  creature: {
+    name: 'Criatura',
+    description:
+      'O que o inimigo é. Pode ser qualquer ser ou mistura de seres, e alguns efeitos e habilidades agem só contra uma criatura específica.',
+  },
+  enemyCategory: {
+    name: 'Categoria',
+    description:
+      'O porte do inimigo: Comum, Elite ou Chefe. Define onde ele aparece e o que acontece depois que é derrotado.',
+  },
+  element: {
+    name: 'Elemento',
+    description:
+      'A natureza de um inimigo ou de uma habilidade. A relação entre o elemento do ataque e o do alvo deixa o dano mais ou menos efetivo.',
+  },
+  usesPerTurn: {
+    name: 'Usos por turno',
+    description:
+      'Quantas vezes a habilidade pode ser usada num mesmo turno de combate.',
+  },
+  abilityTarget: {
+    name: 'Alvo',
+    description:
+      'Quem recebe o efeito da habilidade: o próprio usuário, um aliado, um oponente ou todos os oponentes.',
+  },
+  behavior: {
+    name: 'Comportamento',
+    description:
+      'O perfil do inimigo no combate: define quem ele ataca e quando usa as habilidades.',
+  },
 } as const satisfies Record<
   | Attribute
   | Modifier
@@ -156,7 +188,13 @@ export const termCatalog = {
   | 'stockPrice'
   | 'stockQuantity'
   | 'round'
-  | 'escapeThreshold',
+  | 'escapeThreshold'
+  | 'creature'
+  | 'enemyCategory'
+  | 'element'
+  | 'usesPerTurn'
+  | 'abilityTarget'
+  | 'behavior',
   TermEntry
 >
 
