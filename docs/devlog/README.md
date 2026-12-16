@@ -393,3 +393,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
    | 350 | T-245, REQ-250 | [Rodada e Limiar de fuga com destaque](350-T-245-rodada-limiar-fuga.md) | concluída |
    | 351 | DOCS | [Status pendentes do devlog](351-DOCS-status-pendentes-devlog.md) | concluída |
    | 352 | T-246, REQ-251 | [Regras dos eventos em tabela com etapas](352-T-246-regras-evento-tabela-etapas.md) | concluída |
+   | 353 | SPEC, REQ-252 | [Layout da carta de evento de combate](353-SPEC-carta-combate-layout.md) | aguardando aprovação |
