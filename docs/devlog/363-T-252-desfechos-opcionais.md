@@ -41,3 +41,17 @@ Aditivo já `implementado (BE)`. Falta validar os cenários de nocaute e de tela
 ## Commit sugerido
 
 `feat/t-252 optional combat outcomes in card face and form`
+
+## Validação contra o backend real (2026-12-16)
+
+Backend em `http://localhost:3333`, MSW desligado, coleções temporárias `t252val`, `t252imp` e `t252ui` (apagadas no fim). Scripts só no scratchpad.
+
+- Cenário 1 — passou. `combatEvent` com `badOutcome` `{ "text": "" }` e `{ "text": "", "steps": [] }`: `201`, publicar `200`; o export devolve `{"text":""}`. Na tela (Editor, prévia), "Coisa ruim" some e "Coisa boa" fica; salvar com o campo em branco → "Carta salva.".
+- Cenário 2 — criar/publicar com `goodOutcome` vazio passou (`201`/`200`). Vencer o combate **não rodado**: o laboratório não tem como forçar a carta de combate numa partida.
+- Cenário 3 — passou. Texto vazio com passo → `400 CONTENT_INVALID`, `badOutcome.text` e `goodOutcome.text`, «Texto obrigatório quando há passos.». Na tela, o erro aparece no campo "Coisa ruim" (passo "Comprar recompensas" adicionado pelo diálogo).
+- Cenário 4 — passou. Import com desfecho vazio → `201` (`cardCount: 1`); com texto vazio e passos → `400`, `cards.0.card.badOutcome.text`.
+- Cenário 5 (nocaute) — **não rodado**: pede uma partida conduzida até o nocaute com buff ativo; sem atalho no laboratório.
+- Cenário 6 — passou. Evento aleatório com `badOutcome` `{ "text": "", "steps": [] }` → `400 CONTENT_INVALID` (`badOutcome`, «Entrada inválida»); o controle com desfecho preenchido → `201`.
+- `GET /health` respondeu `contractVersion: "1.89"`, não 1.94 (o retorno colado dizia 1.94).
+
+Seção não marcada `validado`: faltam os cenários 2 (vitória) e 5.
