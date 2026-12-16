@@ -388,6 +388,9 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 355 | T-248, REQ-252 | [Ícones de inimigo no cabeçalho da carta de combate](355-T-248-icones-inimigo-carta-combate.md) | concluída |
 | 356 | DOCS | [Índice do devlog numa tabela só](356-DOCS-indice-devlog-tabela-unica.md) | aguardando revisão |
 | 357 | T-249, REQ-253 | [Carta de combate no painel e no relatório](357-T-249-carta-combate-painel.md) | aguardando revisão |
+| 358 | SPEC, REQ-254, D-135, D-136 | [Planejamento do carrossel de inimigos e dos ícones de descarte e seleção](358-SPEC-carrossel-inimigos-icones-acoes.md) | aprovado |
+| 359 | T-250, REQ-254 | [Carrossel de inimigos e ícone de Vigor na carta de combate](359-T-250-carrossel-inimigos.md) | aguardando revisão |
+| 360 | T-251, REQ-247, D-136 | [Ícones de descarte e de seleção de atributo](360-T-251-icones-descarte-selecao.md) | aguardando revisão |
 
 ## Como replicar
 

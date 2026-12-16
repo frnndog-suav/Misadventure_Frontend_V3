@@ -812,6 +812,24 @@ export const executableEventFixture = {
           activation: [{ kind: 'gainGold', amount: 5 }],
         },
       },
+      // T-251 (D-136): descarte em ícone no desfecho.
+      {
+        type: 'effect',
+        effect: {
+          text: 'Descarte 1 carta da mão.',
+          mark: null,
+          duration: { kind: 'immediate' },
+          activation: [
+            {
+              kind: 'discardHandCards',
+              requirements: [{ attribute: 'any', count: 1 }],
+              excludeAttributes: [],
+              constraint: 'none',
+              random: false,
+            },
+          ],
+        },
+      },
     ],
   },
   badOutcome: { text: 'Você precisa voltar.', steps: [] },

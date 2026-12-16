@@ -40,6 +40,18 @@
   block-size: 1.4em;
 }
 
+/* REQ-254 — o Vigor cabe no mesmo encaixe dos modificadores (a imagem do
+   recurso tem 2.5rem por padrão e saía da linha). */
+.combat-enemy__modifier .resource-icon {
+  display: block;
+  min-inline-size: 0;
+}
+.combat-enemy__modifier .resource-icon__glyph {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
 .combat-enemy__value {
   margin-left: auto;
   font-weight: 900;

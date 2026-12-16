@@ -3,6 +3,7 @@
 import type { Activation } from '../api/effects'
 import type { CardType } from '../api/catalog'
 import type { Attribute, Modifier } from '../api/vocabulary'
+import type { ActionIconId } from './actionIcons'
 import type { ResourceId, Trend } from './resourceIcons'
 
 export type EffectGlyph =
@@ -10,6 +11,7 @@ export type EffectGlyph =
   | { kind: 'modifier'; modifier: Modifier }
   | { kind: 'attribute'; attribute: Attribute }
   | { kind: 'cardType'; type: CardType }
+  | { kind: 'action'; id: ActionIconId }
 
 export type EffectIconSpec = {
   glyph: EffectGlyph
@@ -35,6 +37,18 @@ function resource(
 ): EffectIconSpec {
   return {
     glyph: { kind: 'resource', id },
+    ...(label !== undefined && { label }),
+    ...(trend && { trend }),
+  }
+}
+
+function action(
+  id: ActionIconId,
+  label?: string,
+  trend?: Trend,
+): EffectIconSpec {
+  return {
+    glyph: { kind: 'action', id },
     ...(label !== undefined && { label }),
     ...(trend && { trend }),
   }
@@ -142,12 +156,15 @@ function iconsOf(activation: Activation): EffectIconSpec[] | null {
         },
       ]
     case 'drawCards':
-      return [resource('attributeDeck', `+${activation.count}`, 'positive')]
-    case 'millDeck':
-      return [
-        resource('attributeDeck', `${minus}${activation.count}`, 'negative'),
-      ]
+      return [action('attributeSelect', `+${activation.count}`, 'positive')]
     case 'searchAttribute':
+      return [action('attributeSelect', String(activation.count))]
+    case 'discardHandCards':
+      return activation.requirements.map((item) =>
+        action('discard', `${minus}${item.count}`, 'negative'),
+      )
+    case 'millDeck':
+      return [action('discard', `${minus}${activation.count}`, 'negative')]
     case 'handToDeckTop':
     case 'returnDiscardToDeckTop':
       return [resource('attributeDeck', String(activation.count))]

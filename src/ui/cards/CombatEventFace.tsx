@@ -1,3 +1,4 @@
+import { animated, useReducedMotion, useSpring } from '@react-spring/web'
 import { useId, type ReactNode } from 'react'
 import type {
   CombatEventCard as CombatEventCardData,
@@ -28,11 +29,16 @@ const modifierOrder = [
   'reflection',
 ] as const satisfies readonly Modifier[]
 
-function EnemyBody({ enemy }: { enemy: Enemy }) {
+function EnemyBody({ enemy, label }: { enemy: Enemy; label?: string }) {
   const titleId = useId()
   const title = enemy.count === 1 ? enemy.name : `${enemy.count}× ${enemy.name}`
   return (
-    <section className="combat-enemy" role="group" aria-labelledby={titleId}>
+    <section
+      className="combat-enemy"
+      role="group"
+      aria-labelledby={label === undefined ? titleId : undefined}
+      aria-label={label}
+    >
       <h4 id={titleId} className="combat-enemy__title">
         {title}
       </h4>
@@ -70,6 +76,45 @@ function EnemyBody({ enemy }: { enemy: Enemy }) {
 }
 
 /**
+ * Um inimigo por vez (REQ-254): o bloco desliza na direção da seta; com
+ * movimento reduzido, troca na hora. A animação não bloqueia as setas.
+ * Remonta a cada troca (`key`), então só anima quando o inimigo muda.
+ */
+function EnemyCarousel({
+  enemies,
+  index,
+  direction,
+}: {
+  enemies: Enemy[]
+  index: number
+  direction: number
+}) {
+  const reduced = useReducedMotion() ?? false
+  const enemy = enemies[index]
+  const style = useSpring({
+    from: { x: reduced ? 0 : direction * 24, opacity: reduced ? 1 : 0 },
+    to: { x: 0, opacity: 1 },
+    immediate: reduced,
+    config: { duration: 160 },
+  })
+  if (enemy === undefined) return null
+  return (
+    <animated.div
+      className="combat-enemy-carousel"
+      style={{
+        opacity: style.opacity,
+        transform: style.x.to((x) => `translateX(${Math.round(x)}px)`),
+      }}
+    >
+      <EnemyBody
+        enemy={enemy}
+        label={`Inimigo ${index + 1} de ${enemies.length}: ${enemy.name}`}
+      />
+    </animated.div>
+  )
+}
+
+/**
  * Corpo da carta de evento de combate na moldura PSX (REQ-252, D-133), no
  * layout do evento aleatório. `inGame`: o desfecho aparece só depois que o
  * backend decide a `resolution` do combate.
@@ -78,10 +123,15 @@ export function CombatEventFace({
   card,
   view,
   resolution,
+  enemyIndex = 0,
+  direction = 1,
 }: {
   card: CombatEventCardData
   view: 'edit' | 'inGame'
   resolution?: CombatResolution
+  /** Inimigo visível no carrossel (REQ-254), quando há 2 ou mais. */
+  enemyIndex?: number
+  direction?: number
 }) {
   const showGood = view === 'edit' || resolution === 'victory'
   const showBad = view === 'edit' || resolution === 'defeat'
@@ -97,9 +147,25 @@ export function CombatEventFace({
       key: 'flavor',
       node: <p className="event-flavor">{card.flavorText}</p>,
     })
-  card.enemies.forEach((enemy, index) =>
-    blocks.push({ key: `enemy-${index}`, node: <EnemyBody enemy={enemy} /> }),
-  )
+  if (card.enemies.length > 1)
+    blocks.push({
+      key: 'enemies',
+      node: (
+        <EnemyCarousel
+          key={enemyIndex}
+          enemies={card.enemies}
+          index={enemyIndex}
+          direction={direction}
+        />
+      ),
+    })
+  else
+    card.enemies.forEach((enemy, index) =>
+      blocks.push({
+        key: `enemy-${index}`,
+        node: <EnemyBody enemy={enemy} />,
+      }),
+    )
   if (escapeLine)
     blocks.push({
       key: 'escape',

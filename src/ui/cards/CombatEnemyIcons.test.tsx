@@ -68,15 +68,17 @@ describe('ícones de inimigo no canto da carta de combate', () => {
     ).toEqual(['Fera', 'Vida 6', 'Agressivo'])
   })
 
-  it('REQ-252: vários inimigos — uma fileira por inimigo, com o nome no início do texto', () => {
+  it('REQ-252/REQ-254: vários inimigos — a fileira do inimigo visível, com o nome no início do texto', () => {
     renderWithClient(<FramedCard card={mixed} />)
-    const rows = screen.getAllByRole('list', { name: /^Inimigo:/ })
-    expect(rows).toHaveLength(2)
+    const [first] = screen.getAllByRole('list', { name: /^Inimigo:/ })
     expect(
-      within(rows[0]!).getByRole('img', { name: 'Bruxa do Mangue: Caçador' }),
+      within(first!).getByRole('img', { name: 'Bruxa do Mangue: Caçador' }),
     ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo inimigo' }))
+    const rows = screen.getAllByRole('list', { name: /^Inimigo:/ })
+    expect(rows).toHaveLength(1)
     expect(
-      within(rows[1]!).getByRole('img', { name: 'Lobo Cinzento: Vida 6' }),
+      within(rows[0]!).getByRole('img', { name: 'Lobo Cinzento: Vida 6' }),
     ).toBeInTheDocument()
   })
 

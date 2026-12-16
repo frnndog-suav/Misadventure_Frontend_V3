@@ -56,7 +56,6 @@ describe('CombatEventFace', () => {
     expectInOrder([
       within(body).getByText('O alpendre dobra os joelhos.'),
       within(body).getByRole('heading', { name: '2× Lobo Cinzento' }),
-      within(body).getByRole('heading', { name: 'Bruxa do Mangue' }),
       within(body).getByText('Limiar de fuga'),
       within(body).getByRole('group', { name: 'Coisa boa' }),
       within(body).getByRole('group', { name: 'Coisa ruim' }),
@@ -64,10 +63,11 @@ describe('CombatEventFace', () => {
   })
 
   it('REQ-252: grade com os 7 modificadores, inclusive zero, e Vigor só quando não nulo', () => {
-    renderWithClient(<CombatEventFace card={witch} view="edit" />)
-    const [wolfGrid, witchGrid] = screen.getAllByRole('list', {
-      name: /^Modificadores:/,
-    })
+    // Um inimigo por vez (REQ-254): o lobo é o 1º, a bruxa o 2º.
+    const { rerender } = renderWithClient(
+      <CombatEventFace card={witch} view="edit" />,
+    )
+    const wolfGrid = screen.getByRole('list', { name: /^Modificadores:/ })
     expect(wolfGrid).toHaveAccessibleName('Modificadores: Lobo Cinzento')
     const names = [
       'Ataque: 2',
@@ -82,13 +82,25 @@ describe('CombatEventFace', () => {
       names.map((name) => within(wolfGrid).getByRole('img', { name })),
     )
     expect(within(wolfGrid).queryByText('Vigor')).toBeNull()
+    rerender(
+      <QueryClientProvider client={new QueryClient()}>
+        <CombatEventFace card={witch} view="edit" enemyIndex={1} />
+      </QueryClientProvider>,
+    )
+    const witchGrid = screen.getByRole('list', {
+      name: 'Modificadores: Bruxa do Mangue',
+    })
     expect(within(witchGrid).getByText('Vigor')).toBeInTheDocument()
     expect(within(witchGrid).getByText('4')).toBeInTheDocument()
   })
 
   it('REQ-252: habilidades do inimigo no bloco dele', () => {
-    renderWithClient(<CombatEventFace card={witch} view="edit" />)
-    const block = screen.getByRole('group', { name: 'Bruxa do Mangue' })
+    renderWithClient(
+      <CombatEventFace card={witch} view="edit" enemyIndex={1} />,
+    )
+    const block = screen.getByRole('group', {
+      name: 'Inimigo 2 de 2: Bruxa do Mangue',
+    })
     expect(within(block).getByText('Caldo Amargo')).toBeInTheDocument()
   })
 

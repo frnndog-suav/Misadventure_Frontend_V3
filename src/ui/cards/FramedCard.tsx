@@ -1,4 +1,4 @@
-import type { Ref } from 'react'
+import { useState, type Ref } from 'react'
 import type { Card } from '../../api/catalog'
 import { CardFrame } from '../CardFrame'
 import { cardFace } from './cardFace'
@@ -23,9 +23,30 @@ export function FramedCard({
   resolution?: EventResolution
   combatResolution?: CombatResolution
 }) {
+  // Carrossel de inimigos (REQ-254, D-135): posição só de exibição.
+  const [carousel, setCarousel] = useState({ index: 0, direction: 1 })
+  const face = cardFace(card)
+  const enemyCount = card.type === 'combatEvent' ? card.enemies.length : 0
+  const enemyIndex = enemyCount > 0 ? carousel.index % enemyCount : 0
+  const step = (direction: 1 | -1) =>
+    setCarousel({
+      index: (enemyIndex + direction + enemyCount) % enemyCount,
+      direction,
+    })
+  const carouselProps =
+    enemyCount > 1
+      ? {
+          enemyIcons: face.enemyIcons?.slice(enemyIndex, enemyIndex + 1),
+          enemyCarousel: {
+            onPrevious: () => step(-1),
+            onNext: () => step(1),
+          },
+        }
+      : {}
   return (
     <CardFrame
-      {...cardFace(card)}
+      {...face}
+      {...carouselProps}
       cardType={card.type}
       ref={ref}
       body={
@@ -40,6 +61,8 @@ export function FramedCard({
             card={card}
             view={eventView}
             resolution={combatResolution}
+            enemyIndex={enemyIndex}
+            direction={carousel.direction}
           />
         ) : undefined
       }

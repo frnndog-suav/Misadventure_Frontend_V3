@@ -567,6 +567,44 @@
   transform: translateY(-50%);
 }
 
+/* REQ-254 — setas do carrossel de inimigos, sobre as laterais da moldura,
+   no padrão das setas de zona; acima do corpo para receber o clique. */
+.ma-enemy-carousel-arrow {
+  position: absolute;
+  z-index: 12;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 40px;
+  padding: 0;
+  background: rgba(10, 12, 18, 0.78);
+  border: 2px solid var(--frame-outer-dark);
+  box-shadow:
+    inset 1px 1px 0 var(--frame-bevel-light),
+    0 2px 6px rgba(0, 0, 0, 0.8);
+  color: var(--frame-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: bold;
+  text-shadow: 1px 1px 0 #000;
+  cursor: pointer;
+}
+.ma-enemy-carousel-arrow:hover {
+  background: rgba(36, 40, 54, 0.92);
+}
+.ma-enemy-carousel-arrow:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.ma-enemy-carousel-arrow--previous {
+  left: 0;
+}
+.ma-enemy-carousel-arrow--next {
+  right: 0;
+}
+
 /* ==========================================================================
    HUD SOBREPOSTO — CABEÇALHO E CARROSSEL DA DIREITA PARA A ESQUERDA NO HOVER
    ========================================================================== */

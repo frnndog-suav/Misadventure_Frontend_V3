@@ -3,9 +3,10 @@ import type { Activation } from '../api/effects'
 import { effectIcons } from './effectIcons'
 
 const resource = (id: string) => ({ kind: 'resource', id })
+const action = (id: string) => ({ kind: 'action', id })
 const minus = '−'
 
-describe('effectIcons (REQ-247)', () => {
+describe('effectIcons (REQ-247, D-136)', () => {
   it.each<[string, Activation, unknown]>([
     [
       'gainGold',
@@ -102,14 +103,14 @@ describe('effectIcons (REQ-247)', () => {
     [
       'drawCards',
       { kind: 'drawCards', count: 2 },
-      [{ glyph: resource('attributeDeck'), label: '+2', trend: 'positive' }],
+      [{ glyph: action('attributeSelect'), label: '+2', trend: 'positive' }],
     ],
     [
       'millDeck',
       { kind: 'millDeck', count: 3, from: 'top' },
       [
         {
-          glyph: resource('attributeDeck'),
+          glyph: action('discard'),
           label: `${minus}3`,
           trend: 'negative',
         },
@@ -124,7 +125,24 @@ describe('effectIcons (REQ-247)', () => {
         source: 'deck',
         shuffle: true,
       },
-      [{ glyph: resource('attributeDeck'), label: '1' }],
+      [{ glyph: action('attributeSelect'), label: '1' }],
+    ],
+    [
+      'discardHandCards — um ícone por exigência',
+      {
+        kind: 'discardHandCards',
+        requirements: [
+          { attribute: 'strength', count: 2 },
+          { attribute: 'any', count: 1 },
+        ],
+        excludeAttributes: [],
+        constraint: 'none',
+        random: false,
+      },
+      [
+        { glyph: action('discard'), label: `${minus}2`, trend: 'negative' },
+        { glyph: action('discard'), label: `${minus}1`, trend: 'negative' },
+      ],
     ],
     [
       'handToDeckTop',

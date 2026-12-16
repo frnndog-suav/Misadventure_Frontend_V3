@@ -1,3 +1,4 @@
+import { actionIconCatalog } from '../actionIcons'
 import type { EffectGlyph, EffectIconSpec } from '../effectIcons'
 import { attributeIcons } from '../attributeIcons'
 import { cardTypeIcons } from '../cardTypeIcons'
@@ -28,6 +29,11 @@ function glyphOf(glyph: EffectGlyph): { name: string; src: string } {
       return {
         name: cardTypeLabels[glyph.type],
         src: cardTypeIcons[glyph.type],
+      }
+    case 'action':
+      return {
+        name: actionIconCatalog[glyph.id].name,
+        src: actionIconCatalog[glyph.id].icon,
       }
     default: {
       const _exhaustive: never = glyph

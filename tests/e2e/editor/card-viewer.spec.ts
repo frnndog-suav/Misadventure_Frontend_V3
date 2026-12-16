@@ -151,3 +151,21 @@ test('REQ-247: o visualizador mostra os efeitos dos desfechos como ícones (MSW)
   await gold.hover()
   await expect(page.getByRole('tooltip')).toHaveText('Ganhe 5 de ouro.')
 })
+
+test('REQ-247: o descarte no desfecho aparece com o ícone de descarte (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor?colecao=fixture')
+  const viewer = page.getByRole('region', { name: 'Visualizador' })
+  await page
+    .getByRole('button', {
+      name: 'Carroça na estrada · Evento aleatório · Publicada',
+    })
+    .click()
+  const good = viewer.getByRole('group', { name: 'Coisa boa' })
+  const discard = good.getByRole('img', { name: 'Descarte: −1' })
+  await expect(discard).toBeVisible()
+  await expect(discard.locator('img').first()).toHaveAttribute('src', /discard/)
+  await discard.hover()
+  await expect(page.getByRole('tooltip')).toHaveText('Descarte 1 carta da mão.')
+})

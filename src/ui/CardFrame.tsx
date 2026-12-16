@@ -53,6 +53,8 @@ export type CardFrameProps = Omit<CardFaceData, 'imageUrl'> & {
   compact?: boolean
   /** Corpo próprio no lugar da caixa de texto (REQ-245): ocupa a carta e rola. */
   body?: ReactNode
+  /** Carrossel de inimigos (REQ-254): setas sobre as laterais da moldura. */
+  enemyCarousel?: { onPrevious: () => void; onNext: () => void }
 }
 
 /** Raridade só em losangos (REQ-220); o nome vai no tooltip e no nome acessível. */
@@ -332,6 +334,7 @@ export function CardFrame({
   imageUrl,
   compact = false,
   body,
+  enemyCarousel,
   ref,
 }: CardFrameProps) {
   const reducedMotion = useReducedMotion()
@@ -466,6 +469,29 @@ export function CardFrame({
               </div>
             ),
         )}
+
+      {!compact &&
+        enemyCarousel !== undefined &&
+        (
+          [
+            ['previous', 'Inimigo anterior', '◀', enemyCarousel.onPrevious],
+            ['next', 'Próximo inimigo', '▶', enemyCarousel.onNext],
+          ] as const
+        ).map(([side, label, glyph, onClick]) => (
+          <Tooltip key={side} text={label}>
+            {(trigger) => (
+              <button
+                type="button"
+                className={`ma-enemy-carousel-arrow ma-enemy-carousel-arrow--${side}`}
+                aria-label={label}
+                onClick={onClick}
+                {...trigger}
+              >
+                <span aria-hidden="true">{glyph}</span>
+              </button>
+            )}
+          </Tooltip>
+        ))}
 
       <div className="ma-hud-overlay">
         {!compact && peak > 0 && (
