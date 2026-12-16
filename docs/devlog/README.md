@@ -395,6 +395,7 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 362 | T-253, REQ-256, D-138 | [Ícones compostos com selo no canto da carta de combate](362-T-253-icones-compostos.md) | concluído |
 | 363 | T-252, REQ-255, D-137 | [Desfechos opcionais na carta de combate](363-T-252-desfechos-opcionais.md) | validado (CONTRATO 1.95) |
 | 364 | T-250, REQ-254, REQ-243 | [Setas no visualizador](364-T-250-setas-visualizador.md) | corrigido |
+| 365 | T-250, T-253, REQ-254, REQ-256 | [Ícones ao trocar de carta ou inimigo](365-icones-troca-inimigo.md) | corrigido |
 
 ## Como replicar
 

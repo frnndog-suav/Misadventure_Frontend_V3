@@ -46,6 +46,34 @@ const collection: EditorCollection = {
 const entry = fixtureEditorListFixture[0]!
 
 describe('CardViewer', () => {
+  it.each(['carta', 'inimigo'])(
+    'REQ-254 / REQ-256: ao trocar de %s, remove todos os ícones do inimigo anterior',
+    (troca) => {
+      const card = howlingWolvesFixture
+      const enemy = card.enemies[0]!
+      const dragon: typeof enemy = {
+        ...enemy,
+        name: 'Dragão',
+        enemyTypes: ['draconic', 'draconic', 'draconic'],
+      }
+      const enemies = troca === 'carta' ? [dragon] : [dragon, enemy]
+      const viewer = (current: typeof card) => (
+        <CardViewer
+          collection={collection}
+          card={{ ...entry, card: current }}
+        />
+      )
+      const view = render(viewer({ ...card, enemies }), { wrapper })
+      expect(screen.getAllByText('🐲')).toHaveLength(3)
+      if (troca === 'carta') view.rerender(viewer(card))
+      else
+        fireEvent.click(screen.getByRole('button', { name: 'Próximo inimigo' }))
+
+      const row = screen.getByLabelText(`Inimigo: ${enemy.name}`)
+      expect(within(row).queryAllByText('🐲')).toHaveLength(0)
+    },
+  )
+
   it('REQ-254 / REQ-243: as setas trocam o inimigo e só a carta abre informações', () => {
     const onInfo = vi.fn()
     const enemy = howlingWolvesFixture.enemies[0]!

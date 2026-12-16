@@ -530,8 +530,8 @@ export function CardFrame({
                       className="ma-enemy-row"
                       aria-label={`Inimigo: ${row.enemy}`}
                     >
-                      {row.icons.map((icon) => (
-                        <li key={icon.label}>
+                      {row.icons.map((icon, position) => (
+                        <li key={`${position}-${icon.label}`}>
                           <Hint label={icon.label} className="ma-enemy-icon">
                             <span
                               className="ma-enemy-icon__glyph"
