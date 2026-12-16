@@ -392,3 +392,25 @@ test('REQ-260: no combate, o modificador do inimigo (ModifierIcon) aparece clare
     /brightness\(1\.7\)/,
   )
 })
+
+test('REQ-261: o subtítulo do inimigo na prévia do combate não mostra tooltip; o ícone de tipo mantém a ajuda', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await openCard(page, 'Lobos Uivantes · Evento de combate · Publicada')
+  const card = page
+    .getByLabel('Prévia da carta')
+    .locator('article.ma-card-root')
+  const subtitle = card.locator('.ma-category-label')
+  await expect(subtitle).toBeVisible()
+  await expect(subtitle).not.toHaveAttribute('tabindex')
+  await subtitle.hover()
+  // Provar que nada aparece exige passar o atraso de abertura do tooltip.
+  await page.waitForTimeout(600)
+  await expect(page.getByRole('tooltip')).toHaveCount(0)
+  await card.getByRole('img', { name: 'Evento de combate' }).hover()
+  await expect(page.getByRole('tooltip')).toContainText(
+    'Encontro de combate com inimigos, recompensas e condições próprias.',
+  )
+})

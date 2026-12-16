@@ -71,6 +71,35 @@ describe('CardFrame (D-84)', () => {
     fireEvent.focus(icon)
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Equipamento')
   })
+  it('REQ-261: no evento de combate o subtítulo não tem tooltip nem foco; o ícone de tipo mantém a ajuda', async () => {
+    render(
+      <CardFrame
+        {...base}
+        cardType="combatEvent"
+        subtitle="Matriarca da Caldeira · Elite"
+      />,
+    )
+    const subtitle = document.querySelector('.ma-category-label')
+    expect(subtitle).not.toBeNull()
+    expect(subtitle).not.toHaveAttribute('tabindex')
+    fireEvent.mouseEnter(subtitle!)
+    fireEvent.focus(subtitle!)
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    fireEvent.focus(screen.getByRole('img', { name: 'Evento de combate' }))
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Encontro de combate com inimigos, recompensas e condições próprias.',
+    )
+  })
+
+  it('REQ-261: nas demais cartas o subtítulo mantém o tooltip da categoria', async () => {
+    render(<CardFrame {...base} cardType="equipment" />)
+    const subtitle = document.querySelector('.ma-category-label')
+    fireEvent.focus(subtitle!)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'O tipo de equipamento indica qual espaço ele ocupa ao ser equipado.',
+    )
+  })
+
   it('REQ-196: cabeçalho só com título e sub-linha; raridade em losangos', () => {
     render(<CardFrame {...base} />)
     const card = screen.getByRole('article', { name: /Cajado Rúnico/ })

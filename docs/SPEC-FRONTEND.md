@@ -2430,7 +2430,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-255 — "Vez" com destaque** (REQ-258, D-140). Entrada `turn` em `terms.ts` com as formas "vezes suas" e "vez sua". Unitários em `TermText.test.tsx`/`splitTerms`; e2e na coisa ruim do evento no Editor (visualizador e popover). Popover: desfechos do `RuleBlock` com `TermText`. Devlog 368.
 - [x] **T-256 — Popover de informações horizontal** (REQ-259, D-140). CSS do `overlay-popover--card` e da `card-info`, colunas no `FullCard` de evento de combate e de equipamento, grade dos modificadores. Unitários das classes/estrutura; e2e no Editor com a janela larga e estreita. Devlog 369.
 - [x] **T-257 — Legibilidade dos desfechos** (REQ-260, D-141). CSS de `.event-rewards` e `.event-reward--effect`, rótulo e termo `rewardDeck` (`RandomEventFace.tsx`, `terms.ts`), `effectIcons.ts` (`loseMount`, `drawCards`), Vigor nos efeitos e filtro dos modificadores (`kit.css`). Unitários em `effectIcons.test.ts`, `RandomEventFace.test.tsx` e `TermText`; e2e no evento do Editor e no combate (filtro do `ModifierIcon`). Devlog 370.
-- [ ] **T-258 — Subtítulo do evento de combate sem tooltip** (REQ-261, D-141). `CardFrame.tsx`. Unitário e e2e no evento de combate do Editor.
+- [x] **T-258 — Subtítulo do evento de combate sem tooltip** (REQ-261, D-141). `CardFrame.tsx`. Unitário e e2e no evento de combate do Editor. Devlog 371.
 
 ## 8. Histórico
 

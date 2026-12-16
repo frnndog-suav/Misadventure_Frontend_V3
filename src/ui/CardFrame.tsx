@@ -364,6 +364,16 @@ export function CardFrame({
 }: CardFrameProps) {
   const reducedMotion = useReducedMotion()
   const reduced = reducedMotion ?? false
+  const subtitleText = subtitle ? (
+    <Marquee
+      as="span"
+      text={subtitle}
+      viewportClass="ma-subtitle-viewport"
+      textClass="ma-subtitle-text"
+      highlightCategory
+      reduced={reduced}
+    />
+  ) : null
   const hasZoneActions = zoneActions !== undefined && zoneActions.length > 0
   const hasText =
     !compact &&
@@ -549,7 +559,12 @@ export function CardFrame({
               />
             </div>
             <div className="ma-header-sub">
-              {subtitle && (
+              {subtitle && cardType === 'combatEvent' && (
+                // REQ-261: no combate o subtítulo é o inimigo; a ajuda da
+                // categoria ficaria fora de contexto.
+                <div className="ma-category-label">{subtitleText}</div>
+              )}
+              {subtitle && cardType !== 'combatEvent' && (
                 <Tooltip text={categoryHelp[cardType ?? 'item']}>
                   {(trigger) => (
                     <div
@@ -557,14 +572,7 @@ export function CardFrame({
                       tabIndex={0}
                       {...trigger}
                     >
-                      <Marquee
-                        as="span"
-                        text={subtitle}
-                        viewportClass="ma-subtitle-viewport"
-                        textClass="ma-subtitle-text"
-                        highlightCategory
-                        reduced={reduced}
-                      />
+                      {subtitleText}
                     </div>
                   )}
                 </Tooltip>
