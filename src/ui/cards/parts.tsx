@@ -85,6 +85,36 @@ export function CardFrame({
   )
 }
 
+/**
+ * No popover de informações, divide o corpo da carta em duas colunas (REQ-259):
+ * `children` à esquerda e `right` à direita. Sem `right`, ou fora do
+ * popover, não cria estrutura nova. O CSS junta as colunas em uma quando falta
+ * largura.
+ */
+export function InfoColumns({
+  right,
+  children,
+}: {
+  right: ReactNode
+  children: ReactNode
+}) {
+  const showInfo = useContext(CardInfoContext)
+  if (!showInfo || right === null || right === false) {
+    return (
+      <>
+        {children}
+        {right}
+      </>
+    )
+  }
+  return (
+    <div className="card-info-columns">
+      <div className="card-info-column">{children}</div>
+      <div className="card-info-column">{right}</div>
+    </div>
+  )
+}
+
 /** Lista rotulada que some quando vazia. */
 export function LabeledList<T>({
   label,

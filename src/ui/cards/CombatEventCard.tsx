@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useContext, useId } from 'react'
 import type {
   CombatEventCard as CombatEventCardData,
   Enemy,
@@ -11,9 +11,16 @@ import {
   enemyTypeLabels,
 } from '../labels'
 import { Term } from '../Term'
+import { CardInfoContext } from './cardInfoContext'
 import { formatNumber } from './format'
 import { isEmptyOutcome } from './outcome'
-import { Abilities, CardFrame, EventOutcomes, LabeledList } from './parts'
+import {
+  Abilities,
+  CardFrame,
+  EventOutcomes,
+  InfoColumns,
+  LabeledList,
+} from './parts'
 
 /** Ordem de exibição dos 7 modificadores (CONTRATO §2.3). */
 const modifierOrder = [
@@ -28,41 +35,56 @@ const modifierOrder = [
 
 /** Carta de evento de combate (REQ-13, README 14.1, 18.1). */
 export function CombatEventCard({ card }: { card: CombatEventCardData }) {
+  const showInfo = useContext(CardInfoContext)
+  // No popover o sabor vai para o fim da coluna do evento (REQ-259).
+  const flavor = card.flavorText
   return (
     <CardFrame
       imageUrl={card.imageUrl}
       name={card.title}
-      flavorText={card.flavorText}
+      flavorText={showInfo ? null : flavor}
     >
-      <EventOutcomes
-        goodOutcome={card.goodOutcome}
-        badOutcome={card.badOutcome}
-        noEscape={card.noEscape}
-      />
-      {card.escapeThreshold != null && (
-        <p>
-          <Term id="escapeThreshold" />: {card.escapeThreshold}
-        </p>
-      )}
-      {(
-        [
-          ['Vitória', card.goodOutcome],
-          ['Derrota', card.badOutcome],
-        ] as const
-      ).map(([label, outcome]) => {
-        if (!('steps' in outcome) || isEmptyOutcome(outcome)) return null
-        if (outcome.steps.length === 0)
-          return <p key={label}>Desfecho executável sem passos</p>
-        return (
-          <details key={label}>
-            <summary>Passos do desfecho de {label.toLowerCase()}</summary>
-            <pre>{JSON.stringify(outcome.steps, null, 2)}</pre>
-          </details>
-        )
-      })}
-      {card.enemies.map((enemy, i) => (
-        <EnemyBlock key={i} enemy={enemy} />
-      ))}
+      <InfoColumns
+        right={
+          showInfo && card.enemies.length > 0
+            ? card.enemies.map((enemy, i) => (
+                <EnemyBlock key={i} enemy={enemy} />
+              ))
+            : null
+        }
+      >
+        <EventOutcomes
+          goodOutcome={card.goodOutcome}
+          badOutcome={card.badOutcome}
+          noEscape={card.noEscape}
+        />
+        {card.escapeThreshold != null && (
+          <p>
+            <Term id="escapeThreshold" />: {card.escapeThreshold}
+          </p>
+        )}
+        {(
+          [
+            ['Vitória', card.goodOutcome],
+            ['Derrota', card.badOutcome],
+          ] as const
+        ).map(([label, outcome]) => {
+          if (!('steps' in outcome) || isEmptyOutcome(outcome)) return null
+          if (outcome.steps.length === 0)
+            return <p key={label}>Desfecho executável sem passos</p>
+          return (
+            <details key={label}>
+              <summary>Passos do desfecho de {label.toLowerCase()}</summary>
+              <pre>{JSON.stringify(outcome.steps, null, 2)}</pre>
+            </details>
+          )
+        })}
+        {showInfo && flavor !== null && (
+          <p className="game-card-flavor">{flavor}</p>
+        )}
+        {!showInfo &&
+          card.enemies.map((enemy, i) => <EnemyBlock key={i} enemy={enemy} />)}
+      </InfoColumns>
     </CardFrame>
   )
 }

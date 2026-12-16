@@ -290,9 +290,13 @@ for (const [width, height] of [
     await expect(info).toBeVisible()
     const bounds = (await info.boundingBox())!
     const anchor = (await card.boundingBox())!
+    // Nunca por cima da carta de origem: ao lado, ou acima/abaixo quando a
+    // largura do popover (REQ-259) não cabe na lateral (REQ-244).
     expect(
       bounds.x >= anchor.x + anchor.width ||
-        bounds.x + bounds.width <= anchor.x,
+        bounds.x + bounds.width <= anchor.x ||
+        bounds.y >= anchor.y + anchor.height ||
+        bounds.y + bounds.height <= anchor.y,
     ).toBe(true)
     await info.getByText('Iniciar evento', { exact: true }).focus()
     const tooltip = page.getByRole('tooltip')

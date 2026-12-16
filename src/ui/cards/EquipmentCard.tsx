@@ -1,13 +1,16 @@
+import { useContext } from 'react'
 import type { EquipmentCard as EquipmentCardData } from '../../api/catalog'
 import { CardCategory } from '../CardCategory'
 import { categoryCatalog } from '../categories'
 import { enchantmentKindLabels, playerClassLabels } from '../labels'
 import { Term } from '../Term'
+import { CardInfoContext } from './cardInfoContext'
 import { formatNumber, formatSigned } from './format'
 import {
   Abilities,
   CardFrame,
   Effects,
+  InfoColumns,
   LabeledList,
   Materials,
   PriceAdjust,
@@ -20,6 +23,7 @@ import {
  * o primeiro modificador é o principal (CONTRATO §3 FEAT-04).
  */
 export function EquipmentCard({ card }: { card: EquipmentCardData }) {
+  const showInfo = useContext(CardInfoContext)
   return (
     <CardFrame
       imageUrl={card.imageUrl}
@@ -27,35 +31,45 @@ export function EquipmentCard({ card }: { card: EquipmentCardData }) {
       rarity={card.rarity}
       flavorText={card.flavorText}
     >
-      <CardCategory entry={categoryCatalog[card.slot]} />
-      <Tags tags={card.tags} />
-      <LabeledList
-        label="Modificadores"
-        items={card.modifiers}
-        render={(m, i) => (
-          <>
-            {formatSigned(m.value)} <Term id={m.modifier} />
-            {i === 0 && ' (principal)'}
-          </>
+      <InfoColumns
+        right={
+          showInfo && card.abilities.length > 0 ? (
+            <Abilities abilities={card.abilities} />
+          ) : null
+        }
+      >
+        <CardCategory entry={categoryCatalog[card.slot]} />
+        <Tags tags={card.tags} />
+        <LabeledList
+          label="Modificadores"
+          items={card.modifiers}
+          render={(m, i) => (
+            <>
+              {formatSigned(m.value)} <Term id={m.modifier} />
+              {i === 0 && ' (principal)'}
+            </>
+          )}
+        />
+        <PriceAdjust multiplier={card.priceMultiplier} />
+        {card.peakRequirement !== null && (
+          <p>Pico {formatNumber(card.peakRequirement)}</p>
         )}
-      />
-      <PriceAdjust multiplier={card.priceMultiplier} />
-      {card.peakRequirement !== null && (
-        <p>Pico {formatNumber(card.peakRequirement)}</p>
-      )}
-      <LabeledList
-        label="Classes"
-        items={card.classRestriction}
-        render={(c) => playerClassLabels[c]}
-      />
-      {card.blocksShield && <p>Bloqueia escudo</p>}
-      <Abilities abilities={card.abilities} />
-      <Effects effects={card.effects} />
-      <ScavengeTool tool={card.scavengeTool} />
-      {card.refinement !== null && <Refinement refinement={card.refinement} />}
-      {card.enchantment !== null && (
-        <Enchantment enchantment={card.enchantment} />
-      )}
+        <LabeledList
+          label="Classes"
+          items={card.classRestriction}
+          render={(c) => playerClassLabels[c]}
+        />
+        {card.blocksShield && <p>Bloqueia escudo</p>}
+        {!showInfo && <Abilities abilities={card.abilities} />}
+        <Effects effects={card.effects} />
+        <ScavengeTool tool={card.scavengeTool} />
+        {card.refinement !== null && (
+          <Refinement refinement={card.refinement} />
+        )}
+        {card.enchantment !== null && (
+          <Enchantment enchantment={card.enchantment} />
+        )}
+      </InfoColumns>
     </CardFrame>
   )
 }

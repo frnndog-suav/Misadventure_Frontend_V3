@@ -304,3 +304,73 @@ test('REQ-255: evento de combate sem coisa boa nem coisa ruim salva e a prévia 
       .getByRole('status'),
   ).toHaveText('Rascunho salvo.')
 })
+
+async function openInfo(page: import('@playwright/test').Page) {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await openCard(page, 'Lobos Uivantes · Evento de combate · Publicada')
+  await page
+    .getByRole('complementary', { name: 'Prévia da carta' })
+    .getByRole('button', { name: 'Ver informações da carta' })
+    .click()
+  const info = page.getByRole('dialog', { name: /^Informações:/ })
+  await expect(info).toBeVisible()
+  // Espera a entrada (animação) e o posicionamento terminarem antes de medir.
+  let last = ''
+  await expect
+    .poll(async () => {
+      const box = JSON.stringify(await info.boundingBox())
+      const still = box === last
+      last = box
+      return still
+    })
+    .toBe(true)
+  return info
+}
+
+/** Medidas do popover numa única leitura, em px. */
+function measure(info: import('@playwright/test').Locator) {
+  return info.evaluate((root) => {
+    const rect = (el: Element) => el.getBoundingClientRect()
+    const title = [...root.querySelectorAll('.game-card-block-title')].find(
+      (el) => el.textContent === 'Coisa ruim',
+    )!
+    const enemy = root.querySelector('section.game-card-block')!
+    const modifiers = root.querySelector('ul[aria-label="Modificadores"]')!
+    return {
+      width: root.offsetWidth,
+      height: root.offsetHeight,
+      rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
+      enemyRightOfOutcome: rect(enemy).left >= rect(title).right,
+      enemyBelowOutcome: rect(enemy).top >= rect(title).bottom,
+      modifierColumns:
+        getComputedStyle(modifiers).gridTemplateColumns.split(' ').length,
+      overflowX: root.scrollWidth - root.clientWidth,
+    }
+  })
+}
+
+test('REQ-259: popover largo com o evento à esquerda e os inimigos à direita', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  const m = await measure(await openInfo(page))
+  // 60rem (o rem do projeto acompanha a tela); mais largo do que alto.
+  expect(m.width).toBe(Math.round(60 * m.rem))
+  expect(m.width).toBeGreaterThan(m.height)
+  expect(m.enemyRightOfOutcome).toBe(true)
+  expect(m.modifierColumns).toBe(2)
+  expect(m.overflowX).toBe(0)
+})
+
+test('REQ-259: com menos de 48rem de espaço o popover volta a uma coluna', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 640, height: 900 })
+  const m = await measure(await openInfo(page))
+  expect(m.width).toBeLessThanOrEqual(640 - 16)
+  expect(m.enemyRightOfOutcome).toBe(false)
+  expect(m.enemyBelowOutcome).toBe(true)
+  expect(m.modifierColumns).toBe(2)
+  expect(m.overflowX).toBe(0)
+})

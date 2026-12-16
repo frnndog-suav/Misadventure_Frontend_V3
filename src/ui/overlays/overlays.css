@@ -65,7 +65,7 @@
 .overlay-popover--card {
   z-index: 105;
   box-sizing: border-box;
-  inline-size: min(34rem, calc(100vw - 16px));
+  inline-size: min(60rem, calc(100vw - 16px));
   max-inline-size: none;
   max-block-size: calc(100vh - 16px);
   overflow-wrap: anywhere;

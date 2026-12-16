@@ -178,3 +178,36 @@
 .card-info dd > p {
   margin: 0;
 }
+
+/* REQ-259 — popover de informações horizontal: duas colunas quando a largura
+   permite (a partir de 48rem) e uma coluna quando não. */
+.card-info {
+  container-type: inline-size;
+}
+
+.card-info-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+}
+
+.card-info-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+@container (min-width: 48rem) {
+  .card-info-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* REQ-259 — modificadores do inimigo em grade de duas colunas. */
+.card-info .game-card-block ul[aria-label='Modificadores'] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-4);
+}

@@ -1802,6 +1802,7 @@ Altera o REQ-225.
   - **Dado** o popover de uma carta `combatEvent` com pelo menos 48rem de largura, **então** o conteúdo fica em duas colunas: à esquerda o texto do evento (sabor, coisa boa, coisa ruim, limiar de fuga e passos) e à direita os inimigos (ficha, modificadores e habilidades). **Dado** o popover de um equipamento com habilidades, **então** os dados ficam à esquerda e as habilidades à direita. As demais cartas ficam numa coluna.
   - **Dada** a lista de modificadores de um inimigo no popover, **então** ela aparece numa grade de duas colunas.
   - **Dado** menos de 48rem de largura disponível, **então** tudo volta a uma coluna, na ordem atual.
+  - **Dado** o popover mais largo numa janela em que a lateral da carta de origem não comporta a largura, **então** vale o REQ-244 (maior espaço acima ou abaixo, depois centralizado) e ele não cobre a carta de origem. A medida de "48rem" usa o `rem` da tela (14 a 20px, `index.css`), e o popover entra com leve escala, então os testes medem depois que a posição estabiliza.
 
 ## Decisões
 
@@ -2416,7 +2417,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-253 — Ícones compostos no canto da carta de combate** (REQ-256, D-138). Separar o glifo em principal e selo em `enemyIcons.ts`, encaixe quadrado fixo no `CardFrame.css`, largura mínima do título e quebra da fileira. Unitários em `CombatEnemyIcons.test.tsx`; e2e na grade e na prévia do Editor com 1, 2 e 3 tipos de inimigo.
 - [x] **T-254 — Ícones na linha do inimigo, margem da rolagem e popover da carta** (REQ-257, D-139). `CombatEventFace`, `CardFrame`, `cardFace`, `terms.ts`, `parts.tsx`, `CombatEventCard.tsx` e o CSS do popover. Unitários em `CombatEnemyIcons.test.tsx` e `CombatEventCard.test.tsx`; e2e no Editor. Devlog 367.
 - [x] **T-255 — "Vez" com destaque** (REQ-258, D-140). Entrada `turn` em `terms.ts` com as formas "vezes suas" e "vez sua". Unitários em `TermText.test.tsx`/`splitTerms`; e2e na coisa ruim do evento no Editor (visualizador e popover). Popover: desfechos do `RuleBlock` com `TermText`. Devlog 368.
-- [ ] **T-256 — Popover de informações horizontal** (REQ-259, D-140). CSS do `overlay-popover--card` e da `card-info`, colunas no `FullCard` de evento de combate e de equipamento, grade dos modificadores. Unitários das classes/estrutura; e2e no Editor com a janela larga e estreita.
+- [x] **T-256 — Popover de informações horizontal** (REQ-259, D-140). CSS do `overlay-popover--card` e da `card-info`, colunas no `FullCard` de evento de combate e de equipamento, grade dos modificadores. Unitários das classes/estrutura; e2e no Editor com a janela larga e estreita. Devlog 369.
 
 ## 8. Histórico
 
