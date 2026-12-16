@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.52 · **Data:** 2026-12-16
+> **Versão da spec:** 2.53 · **Data:** 2026-12-16
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2431,6 +2431,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-256 — Popover de informações horizontal** (REQ-259, D-140). CSS do `overlay-popover--card` e da `card-info`, colunas no `FullCard` de evento de combate e de equipamento, grade dos modificadores. Unitários das classes/estrutura; e2e no Editor com a janela larga e estreita. Devlog 369.
 - [x] **T-257 — Legibilidade dos desfechos** (REQ-260, D-141). CSS de `.event-rewards` e `.event-reward--effect`, rótulo e termo `rewardDeck` (`RandomEventFace.tsx`, `terms.ts`), `effectIcons.ts` (`loseMount`, `drawCards`), Vigor nos efeitos e filtro dos modificadores (`kit.css`). Unitários em `effectIcons.test.ts`, `RandomEventFace.test.tsx` e `TermText`; e2e no evento do Editor e no combate (filtro do `ModifierIcon`). Devlog 370.
 - [x] **T-258 — Subtítulo do evento de combate sem tooltip** (REQ-261, D-141). `CardFrame.tsx`. Unitário e e2e no evento de combate do Editor. Devlog 371.
+- [x] **T-259 — Estabilizar o e2e do carrossel de inimigos** (REQ-254). Só teste, sem mudança de comportamento: `editor/combat-card.spec.ts` "REQ-254: carrossel de inimigos… Vigor alinhado" falha às vezes (2px em `x` entre Vigor e Defesa) quando o arquivo roda inteiro em paralelo; reproduzido no commit `2a48864`, antes da T-258 (devlog 371). Hipótese: as medidas depois do `expect.poll` são lidas de novo, fora da espera, e podem pegar o deslize do carrossel ainda em curso. Pronto quando o teste passa em `--repeat-each=10` com o arquivo inteiro, sem afrouxar a tolerância de 1px. Devlog 372.
 
 ## 8. Histórico
 
@@ -2676,6 +2677,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.50 | 2026-12-16 | REQ-257, D-139, T-254: ícones do inimigo na linha do nome (vida primeiro), margem inferior do corpo com rolagem, termos do glossário e ficha de habilidade no popover, e visual do popover. |
 | 2.51 | 2026-12-16 | REQ-258, REQ-259, D-140, T-255, T-256: "vezes suas"/"vez sua" com destaque e tooltip; popover de informações com até 60rem e duas colunas (evento | inimigo, equipamento | habilidades). |
 | 2.52 | 2026-12-16 | REQ-260, REQ-261, D-141, T-257, T-258: mais espaço e texto centralizado nos desfechos, "N do deck de recompensas" com termo, seta na perda de montaria, compra pelo ícone do baralho de atributos, Vigor maior nos efeitos, modificadores clareados e subtítulo do combate sem tooltip. |
+| 2.53 | 2026-12-16 | T-259: estabilizar o e2e do carrossel de inimigos (REQ-254), instável antes da T-258 (devlog 371). |
 | 2.23 | 2026-12-10 | T-236 concluída com fundos por categoria e ajuda dos campos de mercado no Editor (REQ-242, devlog 330). |
 | 2.19 | 2026-12-09 | T-228: lado do contrato feito (CONTRATO v1.83, `ZoneCard.arrowSides`, `proposto (FE)`); tarefa segue aberta até o retorno do backend. |
 | 2.18 | 2026-12-09 | T-227 concluída: id da coleção em `<code>` no seletor, no painel e no cabeçalho, com "Copiar id" (REQ-234). D-123. |

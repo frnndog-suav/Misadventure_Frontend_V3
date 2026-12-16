@@ -162,29 +162,47 @@ test('REQ-254: carrossel de inimigos na prévia — setas, volta infinita, tecla
   const grid = enemy.getByRole('list', {
     name: 'Modificadores: Bruxa do Mangue',
   })
-  // Mede depois do deslize do carrossel, com o layout parado.
+  // Mede depois do deslize do carrossel, com o layout parado (T-259): tudo
+  // numa leitura só, e só quando duas leituras seguidas dão o mesmo valor.
+  // Antes, a espera passava no meio do deslize e as medidas lidas depois
+  // vinham com 2 a 3px de diferença.
+  const measure = () =>
+    grid.evaluate((list) => {
+      const rect = (el: Element | null | undefined) => {
+        const r = el?.getBoundingClientRect()
+        return r ? { x: r.x, y: r.y, width: r.width, height: r.height } : null
+      }
+      const icon = (name: RegExp) =>
+        [...list.querySelectorAll('[role="img"]')].find((el) =>
+          name.test(el.getAttribute('aria-label') ?? ''),
+        )
+      const vigor = icon(/^Vigor/)
+      return {
+        defense: rect(icon(/^Defesa/)),
+        vigor: rect(vigor),
+        row: rect(vigor?.closest('li')),
+      }
+    })
+  let previousMeasure = ''
   await expect
     .poll(async () => {
-      const d = (await grid
-        .getByRole('img', { name: /^Defesa/ })
-        .boundingBox())!
-      const v = (await grid.getByRole('img', { name: 'Vigor' }).boundingBox())!
-      return Math.abs(v.x - d.x)
+      const current = JSON.stringify(await measure())
+      const stable = current === previousMeasure
+      previousMeasure = current
+      return stable
     })
-    .toBeLessThan(1)
-  const defenseIcon = (await grid
-    .getByRole('img', { name: /^Defesa/ })
-    .boundingBox())!
-  const vigorIcon = (await grid
-    .getByRole('img', { name: 'Vigor' })
-    .boundingBox())!
+    .toBe(true)
+  const {
+    defense: defenseIcon,
+    vigor: vigorIcon,
+    row: vigorRow,
+  } = JSON.parse(previousMeasure) as Record<
+    'defense' | 'vigor' | 'row',
+    { x: number; y: number; width: number; height: number }
+  >
   expect(Math.abs(vigorIcon.width - defenseIcon.width)).toBeLessThan(1)
   expect(Math.abs(vigorIcon.height - defenseIcon.height)).toBeLessThan(1)
   expect(Math.abs(vigorIcon.x - defenseIcon.x)).toBeLessThan(1)
-  const vigorRow = (await grid
-    .getByRole('listitem')
-    .filter({ hasText: 'Vigor' })
-    .boundingBox())!
   expect(vigorIcon.y).toBeGreaterThanOrEqual(vigorRow.y - 1)
   expect(vigorIcon.y + vigorIcon.height).toBeLessThanOrEqual(
     vigorRow.y + vigorRow.height + 1,

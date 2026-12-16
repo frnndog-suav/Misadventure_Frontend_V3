@@ -402,6 +402,7 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 369 | T-256, REQ-259, D-140 | [Popover de informações horizontal](369-T-256-popover-horizontal.md) | concluído |
 | 370 | T-257, REQ-260, D-141 | [Legibilidade dos desfechos](370-T-257-legibilidade-desfechos.md) | concluído |
 | 371 | T-258, REQ-261, D-141 | [Subtítulo do evento de combate sem tooltip](371-T-258-subtitulo-combate-sem-tooltip.md) | concluído |
+| 372 | T-259, REQ-254 | [Estabilizar o e2e do carrossel de inimigos](372-T-259-estabilizar-e2e-carrossel.md) | concluído |
 
 ## Como replicar
 
