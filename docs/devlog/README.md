@@ -391,7 +391,7 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 358 | SPEC, REQ-254, D-135, D-136 | [Planejamento do carrossel de inimigos e dos ícones de descarte e seleção](358-SPEC-carrossel-inimigos-icones-acoes.md) | aprovado |
 | 359 | T-250, REQ-254 | [Carrossel de inimigos e ícone de Vigor na carta de combate](359-T-250-carrossel-inimigos.md) | aguardando revisão |
 | 360 | T-251, REQ-247, D-136 | [Ícones de descarte e de seleção de atributo](360-T-251-icones-descarte-selecao.md) | aguardando revisão |
-| 361 | README B.26, REQ-255, REQ-256, D-137, D-138 | [Nocaute encerra buffs temporários e desfechos opcionais no combate](361-B26-nocaute-buffs-desfechos-opcionais.md) | aguardando backend |
+| 361 | README B.26, REQ-255, REQ-256, D-137, D-138 | [Nocaute encerra buffs temporários e desfechos opcionais no combate](361-B26-nocaute-buffs-desfechos-opcionais.md) | aguardando validação (T-252) |
 | 362 | T-253, REQ-256, D-138 | [Ícones compostos com selo no canto da carta de combate](362-T-253-icones-compostos.md) | aguardando revisão |
 
 ## Como replicar

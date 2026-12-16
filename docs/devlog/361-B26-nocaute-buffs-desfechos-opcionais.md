@@ -3,7 +3,7 @@
 - ID: README B.26 (AA1, AA2); spec REQ-255, REQ-256, D-137, D-138, T-252, T-253
 - FEAT: FEAT-13, FEAT-20 (aditivo de contrato)
 - Data: 2026-12-16
-- Status: acordado pelo backend (CONTRATO 1.93, 2026-12-16); aguardando implementado (BE)
+- Status: implementado (BE) (CONTRATO 1.94, 2026-12-16); validação parcial, T-252 liberada
 - Spec: v2.47 · Contrato: v1.92 (aditivo `proposto`) · README: B.26
 
 ## Objetivo
@@ -38,3 +38,12 @@ Precisa do aditivo da CONTRATO 1.92: remover `statuses` `buff` em todo nocaute e
 `docs/knockout clears temporary buffs and optional combat outcomes`
 
 Retorno 2026-12-16: o backend marcou o aditivo como `acordado` na v1.93, sem mudar o formato e sem migração (`content/base` e `test/fixtures/content` não têm `removeBuffs` na coisa ruim de combate). A T-252 segue bloqueada até o `implementado (BE)`.
+
+Retorno 2026-12-16 (CONTRATO 1.94, `implementado (BE)`, SPEC-BACKEND T-195): conferências HTTP contra o backend real (`http://localhost:3333`, coleções temporárias `b26-val` e `b26-imp`, apagadas no fim):
+
+- `combatEvent` com `badOutcome: { "text": "" }` → `201`; publicar → `200`. Com os dois desfechos `{ "text": "", "steps": [] }` → `201`. O export devolve `{"text":""}`.
+- `badOutcome` com `text` vazio e passos → `400 CONTENT_INVALID`, `badOutcome.text`, «Texto obrigatório quando há passos.»; o mesmo em `goodOutcome.text`.
+- Import com desfecho vazio → `201` (`cardCount: 2`); import com `text` vazio e passos → `400`, `cards.0.card.badOutcome.text`.
+- `GET /health` responde `contractVersion: "1.89"`, não 1.94.
+
+Não rodado: os cenários de nocaute (buff no combate, `loseLife` de evento, grupo), que pedem uma partida conduzida até o nocaute, e os de tela (bloco vazio escondido, erro no campo), que são da T-252, ainda não feita. A seção não está `validado`; a validação fecha na T-252.
