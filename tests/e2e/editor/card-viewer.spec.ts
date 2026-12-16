@@ -170,6 +170,31 @@ test('REQ-247: o descarte no desfecho aparece com o ícone de descarte (MSW)', a
   await expect(page.getByRole('tooltip')).toHaveText('Descarte 1 carta da mão.')
 })
 
+test('REQ-262: compra do deck de atributos com termo e texto centralizado na vertical (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor?colecao=fixture')
+  const viewer = page.getByRole('region', { name: 'Visualizador' })
+  await page
+    .getByRole('button', {
+      name: 'Carroça na estrada · Evento aleatório · Publicada',
+    })
+    .click()
+  const good = viewer.getByRole('group', { name: 'Coisa boa' })
+  const bad = viewer.getByRole('group', { name: 'Coisa ruim' })
+  await good.getByRole('img', { name: 'Baralho de atributos: +1' }).hover()
+  await expect(page.getByRole('tooltip')).toContainText(
+    'Compre 1 carta do deck de atributos.',
+  )
+  // Efeito em texto: centro vertical igual ao da linha de ícones.
+  const offset = await bad.locator('.event-reward--effect').evaluate((el) => {
+    const own = el.getBoundingClientRect()
+    const row = el.parentElement!.getBoundingClientRect()
+    return Math.abs(own.top + own.height / 2 - (row.top + row.height / 2))
+  })
+  expect(offset).toBeLessThanOrEqual(1)
+})
+
 test('REQ-260: desfechos legíveis — espaço, texto centralizado, deck de recompensas, montaria, compra, Vigor e modificador (MSW)', async ({
   page,
 }) => {
@@ -183,13 +208,13 @@ test('REQ-260: desfechos legíveis — espaço, texto centralizado, deck de reco
   const good = viewer.getByRole('group', { name: 'Coisa boa' })
   const bad = viewer.getByRole('group', { name: 'Coisa ruim' })
 
-  // Espaço de 1.75em entre os elementos, nos dois blocos.
+  // Espaço de 1em (REQ-262) entre os elementos, nos dois blocos.
   for (const block of [good, bad]) {
     const gap = await block.locator('.event-rewards').evaluate((el) => {
       const style = getComputedStyle(el)
       return parseFloat(style.columnGap) / parseFloat(style.fontSize)
     })
-    expect(gap).toBeCloseTo(1.75, 2)
+    expect(gap).toBeCloseTo(1, 2)
   }
 
   // Ação sem ícone: texto centralizado com até 80% da largura.

@@ -47,7 +47,13 @@ describe('ícones de inimigo no canto da carta de combate', () => {
       within(row!)
         .getAllByRole('img')
         .map((icon) => icon.getAttribute('aria-label')),
-    ).toEqual(['Vida 58', 'Humanoide', 'Morto-vivo', 'Caçador', 'Fogo'])
+    ).toEqual([
+      'Vida: 58',
+      'Tipo: Humanoide',
+      'Tipo: Morto-vivo',
+      'Comportamento: Caçador',
+      'Elemento: Fogo',
+    ])
   })
 
   it('REQ-257: a fileira fica na linha do nome do inimigo, fora do cabeçalho', () => {
@@ -84,39 +90,45 @@ describe('ícones de inimigo no canto da carta de combate', () => {
       within(row!)
         .getAllByRole('img')
         .map((icon) => icon.getAttribute('aria-label')),
-    ).toEqual(['Vida 6', 'Fera', 'Agressivo'])
+    ).toEqual(['Vida: 6', 'Tipo: Fera', 'Comportamento: Agressivo'])
   })
 
   it('REQ-252/REQ-254: vários inimigos — a fileira do inimigo visível, com o nome no início do texto', () => {
     renderWithClient(<FramedCard card={mixed} />)
     const [first] = screen.getAllByRole('list', { name: /^Inimigo:/ })
     expect(
-      within(first!).getByRole('img', { name: 'Bruxa do Mangue: Caçador' }),
+      within(first!).getByRole('img', { name: 'Comportamento: Caçador' }),
     ).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Próximo inimigo' }))
     const rows = screen.getAllByRole('list', { name: /^Inimigo:/ })
     expect(rows).toHaveLength(1)
     expect(
-      within(rows[0]!).getByRole('img', { name: 'Lobo Cinzento: Vida 6' }),
+      within(rows[0]!).getByRole('img', { name: 'Vida: 6' }),
     ).toBeInTheDocument()
   })
 
   it('REQ-252: o tooltip mostra o mesmo texto do nome acessível', async () => {
     renderWithClient(<FramedCard card={witch} />)
-    fireEvent.focus(screen.getByRole('img', { name: 'Caçador' }))
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Caçador')
+    fireEvent.focus(screen.getByRole('img', { name: 'Comportamento: Caçador' }))
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Comportamento: Caçador',
+    )
   })
 
   it('REQ-252: emojis provisórios do guia de ícones', () => {
     renderWithClient(<FramedCard card={witch} />)
-    expect(screen.getByRole('img', { name: 'Humanoide' })).toHaveTextContent(
-      '👤',
+    expect(
+      screen.getByRole('img', { name: 'Tipo: Humanoide' }),
+    ).toHaveTextContent('👤')
+    expect(screen.getByRole('img', { name: 'Vida: 58' })).toHaveTextContent(
+      '❤️',
     )
-    expect(screen.getByRole('img', { name: 'Vida 58' })).toHaveTextContent('❤️')
-    expect(screen.getByRole('img', { name: 'Caçador' })).toHaveTextContent(
-      '🎯🏹',
-    )
-    expect(screen.getByRole('img', { name: 'Fogo' })).toHaveTextContent('🔥')
+    expect(
+      screen.getByRole('img', { name: 'Comportamento: Caçador' }),
+    ).toHaveTextContent('🎯🏹')
+    expect(
+      screen.getByRole('img', { name: 'Elemento: Fogo' }),
+    ).toHaveTextContent('🔥')
   })
 
   it('REQ-252: no modo compacto, os ícones não aparecem', () => {
@@ -126,14 +138,14 @@ describe('ícones de inimigo no canto da carta de combate', () => {
 
   it('REQ-256: glifo composto — principal no centro e o segundo símbolo como selo', () => {
     renderWithClient(<FramedCard card={witch} />)
-    const hunter = screen.getByRole('img', { name: 'Caçador' })
+    const hunter = screen.getByRole('img', { name: 'Comportamento: Caçador' })
     expect(hunter.querySelector('.ma-enemy-icon__main')).toHaveTextContent('🎯')
     expect(hunter.querySelector('.ma-enemy-icon__seal')).toHaveTextContent('🏹')
   })
 
   it('REQ-256: glifo simples não tem selo', () => {
     renderWithClient(<FramedCard card={witch} />)
-    const fire = screen.getByRole('img', { name: 'Fogo' })
+    const fire = screen.getByRole('img', { name: 'Elemento: Fogo' })
     expect(fire.querySelector('.ma-enemy-icon__main')).toHaveTextContent('🔥')
     expect(fire.querySelector('.ma-enemy-icon__seal')).toBeNull()
   })

@@ -104,6 +104,17 @@ describe('CombatEventCard', () => {
     ).toBeVisible()
   })
 
+  it('REQ-262: Comportamento logo depois de Elemento, antes de Vida', () => {
+    render(<CombatEventCard card={{ ...wolves, enemies: [boss] }} />)
+    const enemy = screen.getByRole('region', { name: '3× Lich Ancestral' })
+    const text = enemy.textContent ?? ''
+    const element = text.indexOf('Elemento')
+    const behavior = text.indexOf('Comportamento')
+    expect(element).toBeGreaterThan(-1)
+    expect(behavior).toBeGreaterThan(element)
+    expect(behavior).toBeLessThan(text.indexOf('Vida 40'))
+  })
+
   it('REQ-257: rótulos do inimigo e o limiar de fuga têm o destaque do glossário', () => {
     render(
       <CombatEventCard

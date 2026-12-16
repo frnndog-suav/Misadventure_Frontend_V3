@@ -62,6 +62,28 @@ describe('splitTerms — formas alternativas (REQ-250)', () => {
   })
 })
 
+describe('splitTerms — REQ-262', () => {
+  it('REQ-262: recompensa(s) da zona usa o termo rewardDeck', () => {
+    const terms = splitTerms(
+      'Compre 2 recompensas da zona. Compre 1 recompensa da zona.',
+    )
+      .filter((part) => part.id)
+      .map((part) => [part.text, part.id])
+    expect(terms).toEqual([
+      ['recompensas da zona', 'rewardDeck'],
+      ['recompensa da zona', 'rewardDeck'],
+    ])
+  })
+
+  it('REQ-262: deck de atributos vira o termo attributeDeck', () => {
+    expect(splitTerms('Compre 1 carta do deck de atributos.')).toEqual([
+      { text: 'Compre 1 carta do ' },
+      { text: 'deck de atributos', id: 'attributeDeck' },
+      { text: '.' },
+    ])
+  })
+})
+
 describe('TermText (REQ-223)', () => {
   it('REQ-250: rodada tem o tooltip do README 2.1', async () => {
     render(<TermText text="Dura 2 rodadas." />)

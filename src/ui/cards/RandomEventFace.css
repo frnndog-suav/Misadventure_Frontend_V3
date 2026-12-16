@@ -23,6 +23,9 @@
 
 .ma-event-body .ma-scroll-area {
   gap: 0;
+  /* REQ-262: folga para o arredondamento da rolagem não cortar a borda
+     tracejada de baixo do último bloco. */
+  padding-bottom: 2px;
 }
 
 .event-face {
@@ -153,8 +156,8 @@
   padding: 0;
   display: flex;
   flex-wrap: nowrap;
-  /* REQ-260: mais espaço entre os elementos. */
-  gap: 1.75em;
+  /* REQ-262: espaço entre os elementos (antes 1.75em, REQ-260). */
+  gap: 1em;
   overflow-x: auto;
   /* Só rolagem horizontal: o bloco cresce na vertical (UX). */
   overflow-y: hidden;
@@ -183,6 +186,8 @@
 /* REQ-260: ação sem ícone em texto centralizado, com margens laterais. */
 .event-reward--effect {
   flex: 0 1 auto;
+  /* REQ-262: centralizado também na vertical. */
+  align-self: center;
   max-width: 80%;
   margin-inline: auto;
   align-items: center;

@@ -835,7 +835,7 @@ export const executableEventFixture = {
       {
         type: 'effect',
         effect: {
-          text: 'Compre 1 carta.',
+          text: 'Compre 1 carta do deck de atributos.',
           mark: null,
           duration: { kind: 'immediate' },
           activation: [{ kind: 'drawCards', count: 1 }],

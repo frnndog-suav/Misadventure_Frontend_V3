@@ -235,30 +235,30 @@ export function cardFace(card: Card): CardFaceData {
         peak: 0,
         // O corpo vem do CombatEventFace (REQ-252), no lugar da caixa de texto.
         enemyIcons: card.enemies.map((enemy) => {
-          const prefix = card.enemies.length > 1 ? `${enemy.name}: ` : ''
+          // REQ-262: "Propriedade: valor"; o nome fica no rótulo da fileira.
           return {
             enemy: enemy.name,
             // A vida vem primeiro (REQ-257).
             icons: [
               {
                 glyph: healthGlyph,
-                label: `${prefix}Vida ${formatNumber(enemy.health)}`,
+                label: `Vida: ${formatNumber(enemy.health)}`,
                 value: formatNumber(enemy.health),
               },
               ...enemy.enemyTypes.map((type) => ({
                 glyph: enemyTypeGlyphs[type],
-                label: prefix + enemyTypeLabels[type],
+                label: `Tipo: ${enemyTypeLabels[type]}`,
               })),
               {
                 glyph: behaviorGlyphs[enemy.behavior],
-                label: prefix + behaviorLabels[enemy.behavior],
+                label: `Comportamento: ${behaviorLabels[enemy.behavior]}`,
               },
               ...(enemy.element === null
                 ? []
                 : [
                     {
                       glyph: elementGlyphs[enemy.element],
-                      label: prefix + elementLabels[enemy.element],
+                      label: `Elemento: ${elementLabels[enemy.element]}`,
                     },
                   ]),
             ],

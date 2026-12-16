@@ -371,7 +371,7 @@ Cada ficha diz o que **ilustrar**, os **campos** (na ordem da tabela da §7) e a
 - **Ilustrar:** a situação em andamento, com a figura central em destaque. Pode ter **personagens do elenco** e figurantes quando a cena pede alguém agindo, na quantidade que a cena pede (§3.5).
 - **Campos:** Título · Tipo(s) de zona do deck · Flavor text (1–2 frases) · Requisitos de resolução · Coisa boa · Coisa ruim · Sem fuga (sim/não) · Valor de fuga (padrão: maior que 10 no D20)
 - **Requisitos possíveis:** atributos (específicos e/ou "N quaisquer"), descartar cartas, doar vida, pagar ouro, gastar Vigor, oferecer recurso, abdicar de equipamento, manipular cartas e **verificações** (Pico, Vigor ou modificador mínimo; não consomem nada). Pelo menos 1 requisito.
-- **Regras:** cumprir tudo aplica a **coisa boa**; recusar, desistir ou falhar na fuga aplica a **coisa ruim**. As duas são obrigatórias. Se o êxito só evita a coisa ruim, escreva `Evita a coisa ruim`. Recompensa típica: "compre N recompensas da zona", ouro ou buff. Requisitos devem ser pagáveis com uma mão de 7 cartas.
+- **Regras:** cumprir tudo aplica a **coisa boa**; recusar, desistir ou falhar na fuga aplica a **coisa ruim**. As duas são obrigatórias. Se o êxito só evita a coisa ruim, escreva `Evita a coisa ruim`. Recompensa típica: "compre N recompensas da zona", ouro ou buff. O texto de `drawCards` diz sempre de onde se compra: "Compre N carta(s) do deck de atributos." (nunca só "Compre N cartas."), para não confundir com as recompensas da zona. Requisitos devem ser pagáveis com uma mão de 7 cartas.
 
 ### 6.3 Evento de combate
 

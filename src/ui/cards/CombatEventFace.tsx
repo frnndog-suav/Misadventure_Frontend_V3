@@ -34,13 +34,17 @@ function EnemyBody({
   enemy,
   label,
   icons,
+  position,
 }: {
   enemy: Enemy
   label?: string
   icons?: EnemyIconRow
+  /** REQ-262: índice "#n" antes do nome, com mais de um inimigo. */
+  position?: number
 }) {
   const titleId = useId()
-  const title = enemy.count === 1 ? enemy.name : `${enemy.count}× ${enemy.name}`
+  const name = enemy.count === 1 ? enemy.name : `${enemy.count}× ${enemy.name}`
+  const title = position === undefined ? name : `#${position} ${name}`
   return (
     <section
       className="combat-enemy"
@@ -124,6 +128,7 @@ function EnemyCarousel({
         enemy={enemy}
         label={`Inimigo ${index + 1} de ${enemies.length}: ${enemy.name}`}
         icons={icons}
+        position={index + 1}
       />
     </animated.div>
   )

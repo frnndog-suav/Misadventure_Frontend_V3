@@ -117,6 +117,10 @@ export function EnemyBlock({ enemy }: { enemy: Enemy }) {
           <Term id="element" />: {elementLabels[enemy.element]}
         </p>
       )}
+      {/* REQ-262: Comportamento logo depois de Elemento. */}
+      <p>
+        <Term id="behavior" />: {behaviorLabels[enemy.behavior]}
+      </p>
       <p>Vida {formatNumber(enemy.health)}</p>
       <LabeledList
         label="Modificadores"
@@ -139,9 +143,6 @@ export function EnemyBlock({ enemy }: { enemy: Enemy }) {
           <pre>{JSON.stringify(enemy.combatRules, null, 2)}</pre>
         </details>
       )}
-      <p>
-        <Term id="behavior" />: {behaviorLabels[enemy.behavior]}
-      </p>
     </section>
   )
 }

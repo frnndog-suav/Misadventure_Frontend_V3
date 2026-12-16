@@ -55,7 +55,7 @@ describe('CombatEventFace', () => {
     const body = screen.getByRole('region', { name: 'Texto da carta' })
     expectInOrder([
       within(body).getByText('O alpendre dobra os joelhos.'),
-      within(body).getByRole('heading', { name: '2× Lobo Cinzento' }),
+      within(body).getByRole('heading', { name: '#1 2× Lobo Cinzento' }),
       within(body).getByText('Limiar de fuga'),
       within(body).getByRole('group', { name: 'Coisa boa' }),
       within(body).getByRole('group', { name: 'Coisa ruim' }),
@@ -141,6 +141,25 @@ describe('CombatEventFace', () => {
       )
     },
   )
+})
+
+describe('REQ-262: índice dos inimigos na face', () => {
+  it('REQ-262: com mais de um inimigo, o nome vem com "#n"; com um, sem índice', () => {
+    const { rerender } = renderWithClient(
+      <CombatEventFace card={witch} view="edit" enemyIndex={1} />,
+    )
+    expect(
+      screen.getByRole('heading', { name: '#2 Bruxa do Mangue' }),
+    ).toBeInTheDocument()
+    rerender(
+      <QueryClientProvider client={new QueryClient()}>
+        <CombatEventFace card={howlingWolvesFixture} view="edit" />
+      </QueryClientProvider>,
+    )
+    expect(
+      screen.getByRole('heading', { name: '2× Lobo Cinzento' }),
+    ).toBeInTheDocument()
+  })
 })
 
 describe('REQ-255: desfecho vazio não aparece', () => {

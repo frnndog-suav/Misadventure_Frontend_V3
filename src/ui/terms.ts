@@ -151,7 +151,15 @@ export const termCatalog = {
     name: 'Deck de recompensas',
     description:
       'Deck da zona com as cartas de recompensa. Cada tipo de zona tem o seu, e os efeitos compram dele.',
-    forms: ['deck de recompensas'],
+    // REQ-262: "recompensa(s) da zona" usa o mesmo termo.
+    forms: ['deck de recompensas', 'recompensas da zona', 'recompensa da zona'],
+  },
+  // Deck de atributos (README 2; CONTRATO §2 attributeDeck), T-260.
+  attributeDeck: {
+    name: 'Deck de atributos',
+    description:
+      'Deck de cada jogador com as cartas de atributo. Você compra dele para a mão, e as cartas da mão pagam requisitos e custos.',
+    forms: ['deck de atributos'],
   },
   escapeThreshold: {
     name: 'Limiar de fuga',
@@ -205,6 +213,7 @@ export const termCatalog = {
   | 'round'
   | 'turn'
   | 'rewardDeck'
+  | 'attributeDeck'
   | 'escapeThreshold'
   | 'creature'
   | 'enemyCategory'

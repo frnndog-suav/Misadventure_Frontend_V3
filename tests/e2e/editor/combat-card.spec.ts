@@ -61,7 +61,7 @@ test('REQ-257: ícones do inimigo na linha do nome, à direita, com a vida prime
   const enemy = body.getByRole('group', { name: '2× Lobo Cinzento' })
   const row = enemy.getByRole('list', { name: 'Inimigo: Lobo Cinzento' })
   await expect(row.getByRole('img')).toHaveCount(3)
-  await expect(row.getByRole('img').first()).toHaveAccessibleName('Vida 6')
+  await expect(row.getByRole('img').first()).toHaveAccessibleName('Vida: 6')
   await expect(card.locator('.ma-header-box .ma-enemy-row')).toHaveCount(0)
   // Espera a entrada dos blocos (animação) terminar antes de medir e passar o mouse.
   let last = -1
@@ -81,8 +81,8 @@ test('REQ-257: ícones do inimigo na linha do nome, à direita, com a vida prime
   expect(box.y + box.height).toBeGreaterThan(title.y)
   expect(box.x).toBeGreaterThanOrEqual(title.x + title.width - 1)
   expect(block.x + block.width - (box.x + box.width)).toBeLessThan(16)
-  await row.getByRole('img', { name: 'Agressivo' }).hover()
-  await expect(page.getByRole('tooltip')).toHaveText('Agressivo')
+  await row.getByRole('img', { name: 'Comportamento: Agressivo' }).hover()
+  await expect(page.getByRole('tooltip')).toHaveText('Comportamento: Agressivo')
 })
 
 test('REQ-257: corpo com rolagem termina com a mesma margem do topo', async ({
@@ -158,6 +158,14 @@ test('REQ-254: carrossel de inimigos na prévia — setas, volta infinita, tecla
   await expect(
     card.getByRole('list', { name: 'Inimigo: Bruxa do Mangue' }),
   ).toBeVisible()
+  // REQ-262: índice "#n" antes do nome e rótulos "Propriedade: valor".
+  await expect(enemy.getByRole('heading')).toHaveText('#2 Bruxa do Mangue')
+  await expect(
+    card
+      .getByRole('list', { name: 'Inimigo: Bruxa do Mangue' })
+      .getByRole('img')
+      .first(),
+  ).toHaveAccessibleName('Vida: 9')
   // Vigor no mesmo encaixe dos modificadores (2ª coluna, como Defesa).
   const grid = enemy.getByRole('list', {
     name: 'Modificadores: Bruxa do Mangue',
@@ -271,7 +279,7 @@ test('REQ-256: ícones compostos com selo e fileira alinhada na prévia, com 1, 
     expect(title.width).toBeGreaterThan(50)
   }
 
-  const hunter = row.getByRole('img', { name: 'Caçador' })
+  const hunter = row.getByRole('img', { name: 'Comportamento: Caçador' })
   const seal = (await hunter.locator('.ma-enemy-icon__seal').boundingBox())!
   const slot = (await hunter.boundingBox())!
   expect(seal.x + seal.width / 2).toBeGreaterThan(slot.x + slot.width / 2)
@@ -432,3 +440,45 @@ test('REQ-261: o subtítulo do inimigo na prévia do combate não mostra tooltip
     'Encontro de combate com inimigos, recompensas e condições próprias.',
   )
 })
+
+for (const size of [
+  { width: 1366, height: 768 },
+  { width: 1920, height: 1080 },
+]) {
+  test(`REQ-262: o último desfecho mostra a borda tracejada de baixo inteira (${size.width}×${size.height})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size)
+    await page.goto('/lab/editor')
+    await chooseCollection(page, /Coleção de Teste/)
+    await openCard(page, 'Lobos Uivantes · Evento de combate · Publicada')
+    const card = page
+      .getByLabel('Prévia da carta')
+      .locator('article.ma-card-root')
+    const area = card.locator('.ma-event-body .ma-scroll-area')
+    const bad = card.getByRole('group', { name: 'Coisa ruim' })
+    await expect(bad).toBeVisible()
+    // Espera a entrada dos blocos (animação) terminar e rola até o fim.
+    await expect
+      .poll(() =>
+        card
+          .locator('.event-face__block')
+          .evaluateAll((blocks) =>
+            blocks.every(
+              (b) =>
+                getComputedStyle(b).transform === 'matrix(1, 0, 0, 1, 0, 0)',
+            ),
+          ),
+      )
+      .toBe(true)
+    await area.evaluate((el) => el.scrollTo({ top: el.scrollHeight }))
+    const m = await card.evaluate((root) => {
+      const r = (s: string) => root.querySelector(s)!.getBoundingClientRect()
+      return {
+        bad: r('.event-outcome--bad').bottom,
+        area: r('.ma-event-body .ma-scroll-area').bottom,
+      }
+    })
+    expect(m.bad).toBeLessThanOrEqual(m.area)
+  })
+}
