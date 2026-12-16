@@ -7,6 +7,7 @@ import {
   type Card,
   useCatalogCard,
   type RandomEventCard as RandomEventCardData,
+  type CombatEventCard as CombatEventCardData,
 } from '../../api/catalog'
 import type { Attribute } from '../../api/vocabulary'
 import { AnySymbolIcon } from '../AnySymbolIcon'
@@ -26,8 +27,12 @@ import './RandomEventFace.css'
 export type EventResolution = 'success' | 'setback' | 'escaped'
 
 type Requirement = RandomEventCardData['requirements'][number]
-type Outcome = RandomEventCardData['goodOutcome']
-type Step = Extract<Outcome, { steps: unknown }>['steps'][number]
+type Outcome =
+  RandomEventCardData['goodOutcome'] | CombatEventCardData['goodOutcome']
+type Step = Extract<
+  RandomEventCardData['goodOutcome'],
+  { steps: unknown }
+>['steps'][number]
 
 function AttributeSymbol({
   attribute,
@@ -238,7 +243,7 @@ function StepView({ step }: { step: Step }) {
   }
 }
 
-function OutcomeBlock({
+export function OutcomeBlock({
   title,
   tone,
   outcome,
@@ -292,7 +297,6 @@ export function RandomEventFace({
   view: 'edit' | 'inGame'
   resolution?: EventResolution
 }) {
-  const reduced = useReducedMotion() ?? false
   const showGood = view === 'edit' || resolution === 'success'
   const showBad = view === 'edit' || resolution === 'setback'
   const escapeLine = card.noEscape
@@ -344,6 +348,18 @@ export function RandomEventFace({
       ),
     })
 
+  return <EventFaceBlocks blocks={blocks} view={view} />
+}
+
+/** Blocos do corpo do evento com entrada em cascata (REQ-245, REQ-252). */
+export function EventFaceBlocks({
+  blocks,
+  view,
+}: {
+  blocks: { key: string; node: ReactNode }[]
+  view: 'edit' | 'inGame'
+}) {
+  const reduced = useReducedMotion() ?? false
   const trail = useTrail(blocks.length, {
     from: { opacity: 0, y: 10 },
     to: { opacity: 1, y: 0 },

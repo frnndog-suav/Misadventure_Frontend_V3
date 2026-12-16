@@ -2,7 +2,6 @@ import type {
   Ability,
   Card,
   Direction,
-  Enemy,
   EquipmentCard,
   Rarity,
 } from '../../api/catalog'
@@ -13,7 +12,6 @@ import { categoryCatalog } from '../categories'
 import {
   abilityTimingLabels,
   attributeCardTypeLabels,
-  behaviorLabels,
   effectMarkLabels,
   effectPolarityLabels,
   enchantmentKindLabels,
@@ -67,16 +65,6 @@ export type CardFaceData = {
   itemCategory?: ItemCategory
   imageUrl: string | null
 }
-
-const modifierOrder = [
-  'attack',
-  'defense',
-  'accuracy',
-  'evasion',
-  'celerity',
-  'piercing',
-  'reflection',
-] as const
 
 const abilityFormLabels = {
   targeted: 'Direcionada',
@@ -178,21 +166,6 @@ function equipmentRules(card: EquipmentCard): string[] {
   ].filter((l): l is string => typeof l === 'string')
 }
 
-function enemyStats(enemy: Enemy): string {
-  return join(
-    [
-      enemy.count > 1 ? `${enemy.count}× ${enemy.name}` : enemy.name,
-      `Vida ${formatNumber(enemy.health)}`,
-      ...modifierOrder
-        .filter((m) => enemy.modifiers[m] > 0)
-        .map(
-          (m) => `${termCatalog[m].name} ${formatNumber(enemy.modifiers[m])}`,
-        ),
-    ],
-    ' · ',
-  )
-}
-
 /** Face da carta por tipo (D-84): `switch` exaustivo sobre `Card['type']`. */
 export function cardFace(card: Card): CardFaceData {
   switch (card.type) {
@@ -243,25 +216,7 @@ export function cardFace(card: Card): CardFaceData {
           ' · ',
         ),
         peak: 0,
-        modifiersLine:
-          card.enemies.length === 1 && card.enemies[0] !== undefined
-            ? enemyStats(card.enemies[0])
-            : undefined,
-        effectText: lines([
-          ...card.enemies.flatMap((enemy) => [
-            card.enemies.length > 1 && enemyStats(enemy),
-            `Comportamento: ${behaviorLabels[enemy.behavior]}`,
-            enemy.enemyTypes.length > 0 &&
-              `Tipos: ${enemy.enemyTypes.map((t) => enemyTypeLabels[t]).join(', ')}`,
-          ]),
-          `Coisa boa: ${card.goodOutcome.text}`,
-          `Coisa ruim: ${card.badOutcome.text}`,
-          card.noEscape && 'Sem fuga',
-          card.escapeThreshold != null &&
-            `Limiar de fuga: ${card.escapeThreshold}`,
-        ]),
-        abilities: blocks(card.enemies.flatMap((enemy) => enemy.abilities)),
-        flavorText: card.flavorText ?? undefined,
+        // O corpo vem do CombatEventFace (REQ-252), no lugar da caixa de texto.
         imageUrl: card.imageUrl,
       }
     case 'randomEvent':

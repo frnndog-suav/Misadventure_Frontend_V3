@@ -120,7 +120,7 @@ const categoryHelp = {
     'A dimensão reúne zonas e define as condições para concluir essa parte da campanha.',
 }
 
-function AbilityBlockView({ ability }: { ability: AbilityBlock }) {
+export function AbilityBlockView({ ability }: { ability: AbilityBlock }) {
   return (
     <div className="ma-ability-block">
       <div className="ma-ability-head">

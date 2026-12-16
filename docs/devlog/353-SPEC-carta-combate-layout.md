@@ -3,7 +3,7 @@
 - ID: SPEC (planejamento de T-247 e T-248)
 - FEAT: nenhuma
 - Data: 2026-12-15
-- Status: aguardando aprovação do autor
+- Status: concluída (aprovada pelo autor em 2026-12-15)
 - Spec: v2.39, com REQ-252, D-133, T-247 e T-248 · Contrato: sem mudança
 
 ## Objetivo

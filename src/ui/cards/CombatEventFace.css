@@ -1,0 +1,46 @@
+/* REQ-252 — bloco de inimigo no corpo da carta de combate. */
+.combat-enemy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  padding: 0.5em 0.7em;
+  background: rgba(8, 10, 14, 0.38);
+  border: 1px solid rgba(164, 172, 190, 0.35);
+}
+
+.combat-enemy__title {
+  margin: 0;
+  font-size: 0.85em;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.combat-enemy__modifiers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25em 0.9em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.combat-enemy__modifier {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  min-width: 0;
+}
+
+.combat-enemy__modifier .modifier-icon,
+.combat-enemy__modifier .resource-icon {
+  flex: none;
+  inline-size: 1.5em;
+  block-size: 1.5em;
+}
+
+.combat-enemy__value {
+  margin-left: auto;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}

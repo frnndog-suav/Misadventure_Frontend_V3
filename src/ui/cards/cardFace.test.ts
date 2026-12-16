@@ -214,20 +214,13 @@ describe('cardFace', () => {
     expect(cardFace(shortSwordFixture).zoneArrows).toBeUndefined()
   })
 
-  it('REQ-196: evento de combate — criatura e categoria, atributos e desfechos', () => {
+  it('REQ-252: evento de combate — criatura e categoria; sem faixa rolante nem caixa de texto', () => {
     const face = cardFace(howlingWolvesFixture)
     expect(face.subtitle).toBe('Lobo · Comum')
-    expect(face.modifiersLine).toBe(
-      '2× Lobo Cinzento · Vida 6 · Ataque 2 · Defesa 1 · Precisão 2 · Esquiva 2 · Celeridade 3',
-    )
-    expect(face.effectText).toContain('Comportamento: Agressivo')
-    expect(face.effectText).toContain(
-      'Coisa boa: Os lobos fogem e deixam peles para trás.',
-    )
-    expect(face.effectText).toContain(
-      'Coisa ruim: A matilha fere o grupo antes de recuar.',
-    )
-    expect(face.flavorText).toBe('Uivos ecoam entre as árvores.')
+    expect(face.modifiersLine).toBeUndefined()
+    expect(face.effectText).toBeUndefined()
+    expect(face.abilities).toBeUndefined()
+    expect(face.flavorText).toBeUndefined()
     expect(face.rarity).toBeUndefined()
   })
 

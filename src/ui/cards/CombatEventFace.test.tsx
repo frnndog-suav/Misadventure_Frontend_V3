@@ -1,0 +1,132 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, screen, within } from '@testing-library/react'
+import type { ReactElement } from 'react'
+import { describe, expect, it } from 'vitest'
+import type { CombatEventCard as CombatEventCardData } from '../../api/catalog'
+import { howlingWolvesFixture } from '../../mocks/catalogFixtures'
+import { CombatEventFace } from './CombatEventFace'
+import { FramedCard } from './FramedCard'
+
+const wolves = howlingWolvesFixture
+const [wolf] = wolves.enemies
+if (wolf === undefined) throw new Error('fixture')
+
+const witch: CombatEventCardData = {
+  ...wolves,
+  flavorText: 'O alpendre dobra os joelhos.',
+  noEscape: false,
+  escapeThreshold: 12,
+  enemies: [
+    wolf,
+    {
+      ...wolf,
+      name: 'Bruxa do Mangue',
+      count: 1,
+      vigor: 4,
+      abilities: [{ name: 'Caldo Amargo', text: 'Envenena um alvo.' }],
+    },
+  ],
+  goodOutcome: {
+    text: 'Compre 2 recompensas da zona.',
+    steps: [{ type: 'drawRewards', count: 2 }],
+  },
+}
+
+function renderWithClient(ui: ReactElement) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>)
+}
+
+function expectInOrder(nodes: HTMLElement[]) {
+  for (let i = 1; i < nodes.length; i++)
+    expect(
+      nodes[i - 1].compareDocumentPosition(nodes[i]) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+}
+
+describe('CombatEventFace', () => {
+  it('REQ-252: na moldura, sem caixa de texto nem faixa rolante, com os blocos na ordem do layout', () => {
+    const { container } = renderWithClient(<FramedCard card={witch} />)
+    expect(container.querySelector('.ma-lower-third')).toBeNull()
+    expect(container.querySelector('.ma-modifiers-bar')).toBeNull()
+    const body = screen.getByRole('region', { name: 'Texto da carta' })
+    expectInOrder([
+      within(body).getByText('O alpendre dobra os joelhos.'),
+      within(body).getByRole('heading', { name: '2× Lobo Cinzento' }),
+      within(body).getByRole('heading', { name: 'Bruxa do Mangue' }),
+      within(body).getByText('Limiar de fuga'),
+      within(body).getByRole('group', { name: 'Coisa boa' }),
+      within(body).getByRole('group', { name: 'Coisa ruim' }),
+    ])
+  })
+
+  it('REQ-252: grade com os 7 modificadores, inclusive zero, e Vigor só quando não nulo', () => {
+    renderWithClient(<CombatEventFace card={witch} view="edit" />)
+    const [wolfGrid, witchGrid] = screen.getAllByRole('list', {
+      name: /^Modificadores:/,
+    })
+    expect(wolfGrid).toHaveAccessibleName('Modificadores: Lobo Cinzento')
+    const names = [
+      'Ataque: 2',
+      'Defesa: 1',
+      'Precisão: 2',
+      'Esquiva: 2',
+      'Celeridade: 3',
+      'Perfuração: 0',
+      'Reflexão: 0',
+    ]
+    expectInOrder(
+      names.map((name) => within(wolfGrid).getByRole('img', { name })),
+    )
+    expect(within(wolfGrid).queryByText('Vigor')).toBeNull()
+    expect(within(witchGrid).getByText('Vigor')).toBeInTheDocument()
+    expect(within(witchGrid).getByText('4')).toBeInTheDocument()
+  })
+
+  it('REQ-252: habilidades do inimigo no bloco dele', () => {
+    renderWithClient(<CombatEventFace card={witch} view="edit" />)
+    const block = screen.getByRole('group', { name: 'Bruxa do Mangue' })
+    expect(within(block).getByText('Caldo Amargo')).toBeInTheDocument()
+  })
+
+  it('REQ-252: desfechos com o visual do evento aleatório e passos com ícones', () => {
+    renderWithClient(<CombatEventFace card={witch} view="edit" />)
+    const good = screen.getByRole('group', { name: 'Coisa boa' })
+    expect(good).toHaveClass('event-outcome--good')
+    expect(within(good).getByText('2 recompensas')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Coisa ruim' })).toHaveClass(
+      'event-outcome--bad',
+    )
+  })
+
+  it('REQ-252: "Sem fuga" no lugar do limiar', () => {
+    renderWithClient(
+      <CombatEventFace card={{ ...witch, noEscape: true }} view="edit" />,
+    )
+    expect(screen.getByText('Sem fuga')).toBeInTheDocument()
+    expect(screen.queryByText('Limiar de fuga')).toBeNull()
+  })
+
+  it.each([
+    [undefined, false, false],
+    ['escaped', false, false],
+    ['victory', true, false],
+    ['defeat', false, true],
+  ] as const)(
+    'REQ-252: in-game com resultado %s mostra só o desfecho correspondente',
+    (resolution, good, bad) => {
+      renderWithClient(
+        <CombatEventFace card={witch} view="inGame" resolution={resolution} />,
+      )
+      expect(screen.queryByRole('group', { name: 'Coisa boa' }) !== null).toBe(
+        good,
+      )
+      expect(screen.queryByRole('group', { name: 'Coisa ruim' }) !== null).toBe(
+        bad,
+      )
+    },
+  )
+})

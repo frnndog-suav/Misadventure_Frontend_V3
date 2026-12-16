@@ -15,9 +15,7 @@
           "name": "Paladino do Cone",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "humanoid"
-          ],
+          "enemyTypes": ["humanoid"],
           "creature": "Paladino do Cone",
           "enemyCategory": "common",
           "element": "celestial",
@@ -118,9 +116,7 @@
           "name": "Baú de Pregão",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Baú de Pregão",
           "enemyCategory": "common",
           "element": "arcane",
@@ -238,9 +234,7 @@
           "name": "Duende da Sarjeta",
           "flavorText": null,
           "count": 2,
-          "enemyTypes": [
-            "humanoid"
-          ],
+          "enemyTypes": ["humanoid"],
           "creature": "Duende da Sarjeta",
           "enemyCategory": "common",
           "element": "earth",
@@ -343,9 +337,7 @@
           "name": "Fecho Fugitivo",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "spirit"
-          ],
+          "enemyTypes": ["spirit"],
           "creature": "Fecho Fugitivo",
           "enemyCategory": "common",
           "element": "arcane",
@@ -448,9 +440,7 @@
           "name": "Trovador Desafinado",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "humanoid"
-          ],
+          "enemyTypes": ["humanoid"],
           "creature": "Trovador Desafinado",
           "enemyCategory": "common",
           "element": "sonic",
@@ -495,9 +485,7 @@
           "name": "Baú de Pregão",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Baú de Pregão",
           "enemyCategory": "common",
           "element": "arcane",
@@ -604,9 +592,7 @@
           "name": "Tabelião de Tinta",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "aberration"
-          ],
+          "enemyTypes": ["aberration"],
           "creature": "Tabelião de Tinta",
           "enemyCategory": "elite",
           "element": "dark",
@@ -733,9 +719,7 @@
           "name": "Queijo de Guarda",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Queijo de Guarda",
           "enemyCategory": "common",
           "element": "earth",
@@ -838,9 +822,7 @@
           "name": "Colchão Faminto",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "aberration"
-          ],
+          "enemyTypes": ["aberration"],
           "creature": "Colchão Faminto",
           "enemyCategory": "common",
           "element": "organic",
@@ -941,9 +923,7 @@
           "name": "Oráculo Afogado",
           "flavorText": null,
           "count": 2,
-          "enemyTypes": [
-            "undead"
-          ],
+          "enemyTypes": ["undead"],
           "creature": "Oráculo Afogado",
           "enemyCategory": "common",
           "element": "water",
@@ -1044,9 +1024,7 @@
           "name": "Caneco de Espuma",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Caneco de Espuma",
           "enemyCategory": "common",
           "element": "water",
@@ -1169,9 +1147,7 @@
           "name": "Cozinheiro do Além",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "undead"
-          ],
+          "enemyTypes": ["undead"],
           "creature": "Cozinheiro do Além",
           "enemyCategory": "common",
           "element": "frost",
@@ -1216,9 +1192,7 @@
           "name": "Colchão Faminto",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "aberration"
-          ],
+          "enemyTypes": ["aberration"],
           "creature": "Colchão Faminto",
           "enemyCategory": "common",
           "element": "organic",
@@ -1331,9 +1305,7 @@
           "name": "Sino da Pensão",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Sino da Pensão",
           "enemyCategory": "elite",
           "element": "sonic",
@@ -1456,9 +1428,7 @@
           "name": "Espantalho de Estopa",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Espantalho de Estopa",
           "enemyCategory": "common",
           "element": "arcane",
@@ -1555,9 +1525,7 @@
           "name": "Galinha de Estopim",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Galinha de Estopim",
           "enemyCategory": "common",
           "element": "fire",
@@ -1659,9 +1627,7 @@
           "name": "Algodão Carnívoro",
           "flavorText": null,
           "count": 2,
-          "enemyTypes": [
-            "plant"
-          ],
+          "enemyTypes": ["plant"],
           "creature": "Algodão Carnívoro",
           "enemyCategory": "common",
           "element": "organic",
@@ -1770,9 +1736,7 @@
           "name": "Toupeira de Arado",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Toupeira de Arado",
           "enemyCategory": "common",
           "element": "earth",
@@ -1879,9 +1843,7 @@
           "name": "Corvo de Lata",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Corvo de Lata",
           "enemyCategory": "common",
           "element": "electric",
@@ -1926,9 +1888,7 @@
           "name": "Galinha de Estopim",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Galinha de Estopim",
           "enemyCategory": "common",
           "element": "fire",
@@ -2029,9 +1989,7 @@
           "name": "Abóbora de Aluguel",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "plant"
-          ],
+          "enemyTypes": ["plant"],
           "creature": "Abóbora de Aluguel",
           "enemyCategory": "elite",
           "element": "dark",
@@ -2169,9 +2127,7 @@
           "name": "Lince da Casca",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Lince da Casca",
           "enemyCategory": "common",
           "element": "organic",
@@ -2274,9 +2230,7 @@
           "name": "Mariposa de Lume",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Mariposa de Lume",
           "enemyCategory": "common",
           "element": "celestial",
@@ -2385,9 +2339,7 @@
           "name": "Armadilha Andante",
           "flavorText": null,
           "count": 2,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Armadilha Andante",
           "enemyCategory": "common",
           "element": "earth",
@@ -2490,9 +2442,7 @@
           "name": "Lobo sem Sombra",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "spirit"
-          ],
+          "enemyTypes": ["spirit"],
           "creature": "Lobo sem Sombra",
           "enemyCategory": "common",
           "element": "dark",
@@ -2589,9 +2539,7 @@
           "name": "Macieira de Cristal",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "plant"
-          ],
+          "enemyTypes": ["plant"],
           "creature": "Macieira de Cristal",
           "enemyCategory": "common",
           "element": "arcane",
@@ -2636,9 +2584,7 @@
           "name": "Mariposa de Lume",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Mariposa de Lume",
           "enemyCategory": "common",
           "element": "celestial",
@@ -2745,9 +2691,7 @@
           "name": "Ancião de Freixo",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "plant"
-          ],
+          "enemyTypes": ["plant"],
           "creature": "Ancião de Freixo",
           "enemyCategory": "elite",
           "element": "organic",
@@ -2864,9 +2808,7 @@
           "name": "Sapo Sacristão",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Sapo Sacristão",
           "enemyCategory": "common",
           "element": "sonic",
@@ -2973,9 +2915,7 @@
           "name": "Cipó de Seiva",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "plant"
-          ],
+          "enemyTypes": ["plant"],
           "creature": "Cipó de Seiva",
           "enemyCategory": "common",
           "element": "toxic",
@@ -3098,9 +3038,7 @@
           "name": "Fogo-Fátuo Guloso",
           "flavorText": null,
           "count": 2,
-          "enemyTypes": [
-            "spirit"
-          ],
+          "enemyTypes": ["spirit"],
           "creature": "Fogo-Fátuo Guloso",
           "enemyCategory": "common",
           "element": "fire",
@@ -3209,9 +3147,7 @@
           "name": "Lodo Sapateiro",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "aberration"
-          ],
+          "enemyTypes": ["aberration"],
           "creature": "Lodo Sapateiro",
           "enemyCategory": "common",
           "element": "water",
@@ -3314,9 +3250,7 @@
           "name": "Sanguessuga Real",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Sanguessuga Real",
           "enemyCategory": "common",
           "element": "blood",
@@ -3361,9 +3295,7 @@
           "name": "Cipó de Seiva",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "plant"
-          ],
+          "enemyTypes": ["plant"],
           "creature": "Cipó de Seiva",
           "enemyCategory": "common",
           "element": "toxic",
@@ -3464,9 +3396,7 @@
           "name": "Bruxa do Mangue",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "humanoid"
-          ],
+          "enemyTypes": ["humanoid"],
           "creature": "Bruxa do Mangue",
           "enemyCategory": "elite",
           "element": "toxic",
@@ -3572,9 +3502,7 @@
           "name": "Cabrito Magnético",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Cabrito Magnético",
           "enemyCategory": "common",
           "element": "electric",
@@ -3683,9 +3611,7 @@
           "name": "Grifo de Rajada",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Grifo de Rajada",
           "enemyCategory": "common",
           "element": "air",
@@ -3792,9 +3718,7 @@
           "name": "Seixo de Sentinela",
           "flavorText": null,
           "count": 2,
-          "enemyTypes": [
-            "elemental"
-          ],
+          "enemyTypes": ["elemental"],
           "creature": "Seixo de Sentinela",
           "enemyCategory": "common",
           "element": "earth",
@@ -3895,9 +3819,7 @@
           "name": "Bota de Alpinista",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Bota de Alpinista",
           "enemyCategory": "common",
           "element": "frost",
@@ -4015,9 +3937,7 @@
           "name": "Porta-Estandarte do Vendaval",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "humanoid"
-          ],
+          "enemyTypes": ["humanoid"],
           "creature": "Porta-Estandarte do Vendaval",
           "enemyCategory": "common",
           "element": "air",
@@ -4062,9 +3982,7 @@
           "name": "Grifo de Rajada",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Grifo de Rajada",
           "enemyCategory": "common",
           "element": "air",
@@ -4187,9 +4105,7 @@
           "name": "Dragão de Granito",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "draconic"
-          ],
+          "enemyTypes": ["draconic"],
           "creature": "Dragão de Granito",
           "enemyCategory": "boss",
           "element": "earth",
@@ -4334,9 +4250,7 @@
           "name": "Aranha de Ametista",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Aranha de Ametista",
           "enemyCategory": "common",
           "element": "arcane",
@@ -4439,9 +4353,7 @@
           "name": "Arauto Desossado",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "undead"
-          ],
+          "enemyTypes": ["undead"],
           "creature": "Arauto Desossado",
           "enemyCategory": "common",
           "element": "spiritual",
@@ -4538,9 +4450,7 @@
           "name": "Morcego de Geada",
           "flavorText": null,
           "count": 2,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Morcego de Geada",
           "enemyCategory": "common",
           "element": "frost",
@@ -4643,9 +4553,7 @@
           "name": "Vagonete Cego",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Vagonete Cego",
           "enemyCategory": "common",
           "element": "earth",
@@ -4762,9 +4670,7 @@
           "name": "Salamandra de Fornalha",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "draconic"
-          ],
+          "enemyTypes": ["draconic"],
           "creature": "Salamandra de Fornalha",
           "enemyCategory": "common",
           "element": "fire",
@@ -4809,9 +4715,7 @@
           "name": "Arauto Desossado",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "undead"
-          ],
+          "enemyTypes": ["undead"],
           "creature": "Arauto Desossado",
           "enemyCategory": "common",
           "element": "spiritual",
@@ -4918,9 +4822,7 @@
           "name": "Rei das Catacumbas",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "undead"
-          ],
+          "enemyTypes": ["undead"],
           "creature": "Rei das Catacumbas",
           "enemyCategory": "boss",
           "element": "dark",
@@ -5079,9 +4981,7 @@
           "name": "Camarão Pugilista",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Camarão Pugilista",
           "enemyCategory": "common",
           "element": "water",
@@ -5200,9 +5100,7 @@
           "name": "Corsário de Lona",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "undead"
-          ],
+          "enemyTypes": ["undead"],
           "creature": "Corsário de Lona",
           "enemyCategory": "common",
           "element": "water",
@@ -5305,9 +5203,7 @@
           "name": "Ostra de Pressão",
           "flavorText": null,
           "count": 2,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Ostra de Pressão",
           "enemyCategory": "common",
           "element": "sonic",
@@ -5420,9 +5316,7 @@
           "name": "Flamingo Blindado",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Flamingo Blindado",
           "enemyCategory": "common",
           "element": "water",
@@ -5524,9 +5418,7 @@
           "name": "Caranguejo de Bronze",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Caranguejo de Bronze",
           "enemyCategory": "common",
           "element": "earth",
@@ -5571,9 +5463,7 @@
           "name": "Corsário de Lona",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "undead"
-          ],
+          "enemyTypes": ["undead"],
           "creature": "Corsário de Lona",
           "enemyCategory": "common",
           "element": "water",
@@ -5686,9 +5576,7 @@
           "name": "Medusa de Tempestade",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "aberration"
-          ],
+          "enemyTypes": ["aberration"],
           "creature": "Medusa de Tempestade",
           "enemyCategory": "elite",
           "element": "electric",
@@ -5805,9 +5693,7 @@
           "name": "Reflexo Impaciente",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "spirit"
-          ],
+          "enemyTypes": ["spirit"],
           "creature": "Reflexo Impaciente",
           "enemyCategory": "common",
           "element": "psychic",
@@ -5908,9 +5794,7 @@
           "name": "Junco Tecelão",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "plant"
-          ],
+          "enemyTypes": ["plant"],
           "creature": "Junco Tecelão",
           "enemyCategory": "common",
           "element": "organic",
@@ -6044,9 +5928,7 @@
           "name": "Polvo Conselheiro",
           "flavorText": null,
           "count": 2,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Polvo Conselheiro",
           "enemyCategory": "common",
           "element": "psychic",
@@ -6171,9 +6053,7 @@
           "name": "Cágado Esmaltado",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Cágado Esmaltado",
           "enemyCategory": "common",
           "element": "water",
@@ -6282,9 +6162,7 @@
           "name": "Enguia de Éter",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Enguia de Éter",
           "enemyCategory": "common",
           "element": "arcane",
@@ -6329,9 +6207,7 @@
           "name": "Junco Tecelão",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "plant"
-          ],
+          "enemyTypes": ["plant"],
           "creature": "Junco Tecelão",
           "enemyCategory": "common",
           "element": "organic",
@@ -6432,9 +6308,7 @@
           "name": "Vitória-Régia Abissal",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "plant"
-          ],
+          "enemyTypes": ["plant"],
           "creature": "Vitória-Régia Abissal",
           "enemyCategory": "elite",
           "element": "dark",
@@ -6535,9 +6409,7 @@
           "name": "Lontra de Pirita",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Lontra de Pirita",
           "enemyCategory": "common",
           "element": "earth",
@@ -6656,9 +6528,7 @@
           "name": "Barqueiro Oco",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "undead"
-          ],
+          "enemyTypes": ["undead"],
           "creature": "Barqueiro Oco",
           "enemyCategory": "common",
           "element": "spiritual",
@@ -6759,9 +6629,7 @@
           "name": "Noiva de Espuma",
           "flavorText": null,
           "count": 2,
-          "enemyTypes": [
-            "spirit"
-          ],
+          "enemyTypes": ["spirit"],
           "creature": "Noiva de Espuma",
           "enemyCategory": "common",
           "element": "water",
@@ -6868,9 +6736,7 @@
           "name": "Serpente Encerada",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Serpente Encerada",
           "enemyCategory": "common",
           "element": "organic",
@@ -6988,9 +6854,7 @@
           "name": "Bagre de Bigode",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Bagre de Bigode",
           "enemyCategory": "common",
           "element": "electric",
@@ -7035,9 +6899,7 @@
           "name": "Barqueiro Oco",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "undead"
-          ],
+          "enemyTypes": ["undead"],
           "creature": "Barqueiro Oco",
           "enemyCategory": "common",
           "element": "spiritual",
@@ -7160,9 +7022,7 @@
           "name": "Cavalo de Torrente",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "elemental"
-          ],
+          "enemyTypes": ["elemental"],
           "creature": "Cavalo de Torrente",
           "enemyCategory": "elite",
           "element": "water",
@@ -7301,9 +7161,7 @@
           "name": "Carneiro de Faísca",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Carneiro de Faísca",
           "enemyCategory": "common",
           "element": "electric",
@@ -7400,9 +7258,7 @@
           "name": "Monólito Peregrino",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Monólito Peregrino",
           "enemyCategory": "common",
           "element": "earth",
@@ -7504,9 +7360,7 @@
           "name": "Formiga de Piquenique",
           "flavorText": null,
           "count": 2,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Formiga de Piquenique",
           "enemyCategory": "common",
           "element": "organic",
@@ -7609,9 +7463,7 @@
           "name": "Lebre de Pipa",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Lebre de Pipa",
           "enemyCategory": "common",
           "element": "air",
@@ -7714,9 +7566,7 @@
           "name": "Girassol de Vigília",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "plant"
-          ],
+          "enemyTypes": ["plant"],
           "creature": "Girassol de Vigília",
           "enemyCategory": "common",
           "element": "celestial",
@@ -7761,9 +7611,7 @@
           "name": "Monólito Peregrino",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Monólito Peregrino",
           "enemyCategory": "common",
           "element": "earth",
@@ -7880,9 +7728,7 @@
           "name": "Bisão de Basalto",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Bisão de Basalto",
           "enemyCategory": "elite",
           "element": "earth",
@@ -8020,9 +7866,7 @@
           "name": "Escorpião da Ampulheta",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Escorpião da Ampulheta",
           "enemyCategory": "common",
           "element": "arcane",
@@ -8147,9 +7991,7 @@
           "name": "Batedor da Miragem",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "humanoid"
-          ],
+          "enemyTypes": ["humanoid"],
           "creature": "Batedor da Miragem",
           "enemyCategory": "common",
           "element": "air",
@@ -8252,9 +8094,7 @@
           "name": "Raia de Areia",
           "flavorText": null,
           "count": 2,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Raia de Areia",
           "enemyCategory": "common",
           "element": "earth",
@@ -8351,9 +8191,7 @@
           "name": "Mercador de Eclipse",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "demon"
-          ],
+          "enemyTypes": ["demon"],
           "creature": "Mercador de Eclipse",
           "enemyCategory": "common",
           "element": "dark",
@@ -8466,9 +8304,7 @@
           "name": "Cacto de Seda",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "plant"
-          ],
+          "enemyTypes": ["plant"],
           "creature": "Cacto de Seda",
           "enemyCategory": "common",
           "element": "toxic",
@@ -8513,9 +8349,7 @@
           "name": "Batedor da Miragem",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "humanoid"
-          ],
+          "enemyTypes": ["humanoid"],
           "creature": "Batedor da Miragem",
           "enemyCategory": "common",
           "element": "air",
@@ -8622,9 +8456,7 @@
           "name": "Esfinge Solar",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "celestial"
-          ],
+          "enemyTypes": ["celestial"],
           "creature": "Esfinge Solar",
           "enemyCategory": "elite",
           "element": "celestial",
@@ -8753,9 +8585,7 @@
           "name": "Lagarto de Obsidiana",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "draconic"
-          ],
+          "enemyTypes": ["draconic"],
           "creature": "Lagarto de Obsidiana",
           "enemyCategory": "common",
           "element": "fire",
@@ -8856,9 +8686,7 @@
           "name": "Peregrino de Cinza",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "undead"
-          ],
+          "enemyTypes": ["undead"],
           "creature": "Peregrino de Cinza",
           "enemyCategory": "common",
           "element": "fire",
@@ -8976,9 +8804,7 @@
           "name": "Gêiser Malcriado",
           "flavorText": null,
           "count": 2,
-          "enemyTypes": [
-            "elemental"
-          ],
+          "enemyTypes": ["elemental"],
           "creature": "Gêiser Malcriado",
           "enemyCategory": "common",
           "element": "toxic",
@@ -9113,9 +8939,7 @@
           "name": "Caracol de Magma",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Caracol de Magma",
           "enemyCategory": "common",
           "element": "fire",
@@ -9218,9 +9042,7 @@
           "name": "Fole Infernal",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "demon"
-          ],
+          "enemyTypes": ["demon"],
           "creature": "Fole Infernal",
           "enemyCategory": "common",
           "element": "fire",
@@ -9265,9 +9087,7 @@
           "name": "Peregrino de Cinza",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "undead"
-          ],
+          "enemyTypes": ["undead"],
           "creature": "Peregrino de Cinza",
           "enemyCategory": "common",
           "element": "fire",
@@ -9374,9 +9194,7 @@
           "name": "Matriarca da Caldeira",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "draconic"
-          ],
+          "enemyTypes": ["draconic"],
           "creature": "Matriarca da Caldeira",
           "enemyCategory": "elite",
           "element": "draconic",
@@ -9477,9 +9295,7 @@
           "name": "Alabardeiro de Latão",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Alabardeiro de Latão",
           "enemyCategory": "common",
           "element": "earth",
@@ -9582,9 +9398,7 @@
           "name": "Inquisidor Velado",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "humanoid"
-          ],
+          "enemyTypes": ["humanoid"],
           "creature": "Inquisidor Velado",
           "enemyCategory": "common",
           "element": "celestial",
@@ -9703,9 +9517,7 @@
           "name": "Galo de Catapulta",
           "flavorText": null,
           "count": 2,
-          "enemyTypes": [
-            "beast"
-          ],
+          "enemyTypes": ["beast"],
           "creature": "Galo de Catapulta",
           "enemyCategory": "common",
           "element": "air",
@@ -9806,9 +9618,7 @@
           "name": "Caixa Tática",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Caixa Tática",
           "enemyCategory": "common",
           "element": "arcane",
@@ -9931,9 +9741,7 @@
           "name": "Artilheiro de Confete",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "humanoid"
-          ],
+          "enemyTypes": ["humanoid"],
           "creature": "Artilheiro de Confete",
           "enemyCategory": "common",
           "element": "arcane",
@@ -9978,9 +9786,7 @@
           "name": "Inquisidor Velado",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "humanoid"
-          ],
+          "enemyTypes": ["humanoid"],
           "creature": "Inquisidor Velado",
           "enemyCategory": "common",
           "element": "celestial",
@@ -10103,9 +9909,7 @@
           "name": "Castelão de Mithril",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Castelão de Mithril",
           "enemyCategory": "elite",
           "element": "spiritual",
@@ -10228,9 +10032,7 @@
           "name": "Guardião da Ventosa",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "celestial"
-          ],
+          "enemyTypes": ["celestial"],
           "creature": "Guardião da Ventosa",
           "enemyCategory": "common",
           "element": "water",
@@ -10349,9 +10151,7 @@
           "name": "Sacerdote do Poente",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "humanoid"
-          ],
+          "enemyTypes": ["humanoid"],
           "creature": "Sacerdote do Poente",
           "enemyCategory": "common",
           "element": "celestial",
@@ -10448,9 +10248,7 @@
           "name": "Máscara de Gelo",
           "flavorText": null,
           "count": 2,
-          "enemyTypes": [
-            "spirit"
-          ],
+          "enemyTypes": ["spirit"],
           "creature": "Máscara de Gelo",
           "enemyCategory": "common",
           "element": "frost",
@@ -10559,9 +10357,7 @@
           "name": "Cavaleiro do Bracelete",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "undead"
-          ],
+          "enemyTypes": ["undead"],
           "creature": "Cavaleiro do Bracelete",
           "enemyCategory": "common",
           "element": "spiritual",
@@ -10664,9 +10460,7 @@
           "name": "Acólito de Cera",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "elemental"
-          ],
+          "enemyTypes": ["elemental"],
           "creature": "Acólito de Cera",
           "enemyCategory": "common",
           "element": "fire",
@@ -10711,9 +10505,7 @@
           "name": "Sacerdote do Poente",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "humanoid"
-          ],
+          "enemyTypes": ["humanoid"],
           "creature": "Sacerdote do Poente",
           "enemyCategory": "common",
           "element": "celestial",
@@ -10814,9 +10606,7 @@
           "name": "Serafim dos Cacos",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "celestial"
-          ],
+          "enemyTypes": ["celestial"],
           "creature": "Serafim dos Cacos",
           "enemyCategory": "elite",
           "element": "celestial",
@@ -10954,9 +10744,7 @@
           "name": "Braço de Montagem",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Braço de Montagem",
           "enemyCategory": "common",
           "element": "electric",
@@ -11075,9 +10863,7 @@
           "name": "Geladeira Arcana",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Geladeira Arcana",
           "enemyCategory": "common",
           "element": "frost",
@@ -11186,9 +10972,7 @@
           "name": "Caldeira de Rebite",
           "flavorText": null,
           "count": 2,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Caldeira de Rebite",
           "enemyCategory": "common",
           "element": "fire",
@@ -11291,9 +11075,7 @@
           "name": "Inspetor de Bolhas",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "humanoid"
-          ],
+          "enemyTypes": ["humanoid"],
           "creature": "Inspetor de Bolhas",
           "enemyCategory": "common",
           "element": "sonic",
@@ -11390,9 +11172,7 @@
           "name": "Gosma Adesiva",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "aberration"
-          ],
+          "enemyTypes": ["aberration"],
           "creature": "Gosma Adesiva",
           "enemyCategory": "common",
           "element": "arcane",
@@ -11437,9 +11217,7 @@
           "name": "Geladeira Arcana",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Geladeira Arcana",
           "enemyCategory": "common",
           "element": "frost",
@@ -11546,9 +11324,7 @@
           "name": "Golem de Três Turnos",
           "flavorText": null,
           "count": 1,
-          "enemyTypes": [
-            "construct"
-          ],
+          "enemyTypes": ["construct"],
           "creature": "Golem de Três Turnos",
           "enemyCategory": "boss",
           "element": "electric",
