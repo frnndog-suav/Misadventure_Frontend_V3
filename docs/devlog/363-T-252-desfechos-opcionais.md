@@ -3,7 +3,7 @@
 - ID: T-252 (REQ-255, D-137)
 - FEAT: FEAT-13, FEAT-20 (aditivo de contrato 1.92, `implementado (BE)` na 1.94)
 - Data: 2026-12-16
-- Status: aguardando validação (backend real)
+- Status: validado (CONTRATO 1.95)
 - Spec: v2.49 · Contrato: v1.94 (sem mudança)
 
 ## Objetivo
@@ -55,3 +55,5 @@ Backend em `http://localhost:3333`, MSW desligado, coleções temporárias `t252
 - `GET /health` respondeu `contractVersion: "1.89"`, não 1.94 (o retorno colado dizia 1.94).
 
 Seção não marcada `validado`: faltam os cenários 2 (vitória) e 5.
+
+Retorno 2026-12-16 (SPEC-BACKEND T-196, spec BE 1.78): vitória com `goodOutcome` vazio e nocaute (combate e `loseLife` de evento; Tônico de Força removido, debuff e Armadura do Guardião mantidos) cobertos por testes do caso de uso `take-party-action`, sem mudar código de produção. Por decisão do autor, não se validam pelo frontend. Aditivo `validado` no CONTRATO 1.95. Pendente: `/health` ainda responde `contractVersion: "1.89"`.
