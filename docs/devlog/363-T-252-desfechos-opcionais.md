@@ -56,4 +56,6 @@ Backend em `http://localhost:3333`, MSW desligado, coleções temporárias `t252
 
 Seção não marcada `validado`: faltam os cenários 2 (vitória) e 5.
 
-Retorno 2026-12-16 (SPEC-BACKEND T-196, spec BE 1.78): vitória com `goodOutcome` vazio e nocaute (combate e `loseLife` de evento; Tônico de Força removido, debuff e Armadura do Guardião mantidos) cobertos por testes do caso de uso `take-party-action`, sem mudar código de produção. Por decisão do autor, não se validam pelo frontend. Aditivo `validado` no CONTRATO 1.95. Pendente: `/health` ainda responde `contractVersion: "1.89"`.
+Retorno 2026-12-16 (SPEC-BACKEND T-196, spec BE 1.78): vitória com `goodOutcome` vazio e nocaute (combate e `loseLife` de evento; Tônico de Força removido, debuff e Armadura do Guardião mantidos) cobertos por testes do caso de uso `take-party-action`, sem mudar código de produção. Por decisão do autor, não se validam pelo frontend. Aditivo `validado` no CONTRATO 1.95.
+
+Retorno 2026-12-16: o "1.89" vinha de um backend antigo no ar (o código estava em 1.94 desde o commit BE `ebaa3f6`). Conferido aqui: `GET http://localhost:3333/health` → `{"status":"ok","contractVersion":"1.95"}`. Nada pendente.
