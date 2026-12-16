@@ -3,7 +3,7 @@
 - ID: README B.26 (AA1, AA2); spec REQ-255, REQ-256, D-137, D-138, T-252, T-253
 - FEAT: FEAT-13, FEAT-20 (aditivo de contrato)
 - Data: 2026-12-16
-- Status: aguardando backend
+- Status: acordado pelo backend (CONTRATO 1.93, 2026-12-16); aguardando implementado (BE)
 - Spec: v2.47 · Contrato: v1.92 (aditivo `proposto`) · README: B.26
 
 ## Objetivo
@@ -36,3 +36,5 @@ Precisa do aditivo da CONTRATO 1.92: remover `statuses` `buff` em todo nocaute e
 ## Commit sugerido
 
 `docs/knockout clears temporary buffs and optional combat outcomes`
+
+Retorno 2026-12-16: o backend marcou o aditivo como `acordado` na v1.93, sem mudar o formato e sem migração (`content/base` e `test/fixtures/content` não têm `removeBuffs` na coisa ruim de combate). A T-252 segue bloqueada até o `implementado (BE)`.

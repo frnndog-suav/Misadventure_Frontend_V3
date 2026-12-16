@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.92 · **Data:** 2026-12-16
+> **Versão do contrato:** 1.93 · **Data:** 2026-12-16
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -5058,7 +5058,7 @@ Origem da proposta — SPEC-FRONTEND v2.21, REQ-241 / T-235, retomada do devlog 
 | `BUILD_INVALID` | Corpo de `build-check` malformado (400). | FEAT-39 |
 | `PREFERENCES_INVALID` | Preferência com forma ou id inválido (400). | FEAT-39 |
 
-### Aditivo FEAT-13 / FEAT-20 — Nocaute encerra buffs temporários e desfechos opcionais no combate — `proposto`
+### Aditivo FEAT-13 / FEAT-20 — Nocaute encerra buffs temporários e desfechos opcionais no combate — `acordado`
 
 Decisão do autor de 2026-12-16 (README B.26, AA1 e AA2).
 
@@ -5274,3 +5274,4 @@ Decisão do autor de 2026-12-16 (README B.26, AA1 e AA2).
 | 1.90 | 2026-12-10 | FE | Aditivo FEAT-35 / FEAT-37 de origem da arte `validado` na T-235 com MSW desligado e API real (health 1.89). Verificados legado, multipart, concorrência, persistência, busca, vínculo, apelido e importação com hash existente e recriado. Evidências no devlog FE 329. |
 | 1.91 | 2026-12-15 | FE | Glossário §2.7: "Limiar de fuga" → `escapeThreshold` (só documentação; campo já existente). Base do destaque com tooltip do REQ-250 do frontend. |
 | 1.92 | 2026-12-16 | FE | Aditivo FEAT-13 / FEAT-20 `proposto`: todo nocaute remove os `statuses` `buff` (README B.26 AA1); desfechos vazios aceitos no evento de combate (AA2); conteúdo de combate sem `removeBuffs` na coisa ruim. |
+| 1.93 | 2026-12-16 | BE | Aditivo FEAT-13 / FEAT-20 (nocaute encerra buffs temporários; desfechos opcionais no combate) `acordado`, sem mudança de formato. `content/base` e `test/fixtures/content` não têm `removeBuffs` em coisa ruim de combate: nada a migrar. |
