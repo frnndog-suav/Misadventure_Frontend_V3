@@ -11,6 +11,7 @@ import type { EventPayment } from '../../api/randomEvents'
 import { nameOf } from './cardNames'
 import { combatResolutionLabel, combatUpdateText } from './combatUpdateText'
 import { ResourceIcon } from '../../ui/ResourceIcon'
+import { FramedCard } from '../../ui/cards/FramedCard'
 
 type Combat = NonNullable<Party['combat']>
 type Option = Combat['abilities'][number] | Combat['effects'][number]
@@ -387,6 +388,10 @@ export function CombatPanel({
           restantes: {combat.turn.attacksRemaining}
         </p>
       </header>
+      <div className="campaign-reveal">
+        {/* REQ-253: in-game, sem desfechos até o backend decidir. */}
+        <FramedCard card={combat.card} eventView="inGame" />
+      </div>
       <ol className="campaign-combat-order" aria-label="Ordem de combate">
         {combat.order.map((id) => (
           <li
@@ -560,13 +565,16 @@ export function CombatReport({
   result,
   updates,
   names,
+  cards,
   onViewCompletion,
 }: {
   result: Result | null | undefined
   updates: Update[] | undefined
   names: ReadonlyMap<string, string>
+  cards: Cards
   onViewCompletion?: () => void
 }) {
+  const resultCard = result ? cards.get(result.cardId) : undefined
   const started = updates?.find((update) => update.type === 'combatStarted')
   const displayNames = new Map(
     started?.participants.map(({ id, name }) => [id, name]),
@@ -599,6 +607,16 @@ export function CombatReport({
                 </>
               )}
             </p>
+          )}
+          {/* REQ-253: só o desfecho decidido (nenhum na fuga). */}
+          {result && resultCard?.type === 'combatEvent' && (
+            <div className="campaign-reveal">
+              <FramedCard
+                card={resultCard}
+                eventView="inGame"
+                combatResolution={result.resolution}
+              />
+            </div>
           )}
           {result?.participants && (
             <ul aria-label="Desfecho por participante">

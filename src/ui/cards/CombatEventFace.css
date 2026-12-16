@@ -19,7 +19,8 @@
 .combat-enemy__modifiers {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.25em 0.9em;
+  gap: 0.25em 0.6em;
+  font-size: 0.85em;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -35,8 +36,8 @@
 .combat-enemy__modifier .modifier-icon,
 .combat-enemy__modifier .resource-icon {
   flex: none;
-  inline-size: 1.5em;
-  block-size: 1.5em;
+  inline-size: 1.4em;
+  block-size: 1.4em;
 }
 
 .combat-enemy__value {
@@ -48,4 +49,17 @@
 /* O valor já está na coluna ao lado; não repetir sobre o ícone. */
 .combat-enemy__modifier .modifier-icon__value {
   display: none;
+}
+
+/* Cartas pequenas: o nome não quebra no meio; sobra vira reticências. */
+.combat-enemy__modifier > .term,
+.combat-enemy__modifier > span:not([class]) {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.combat-enemy__value {
+  flex: none;
 }

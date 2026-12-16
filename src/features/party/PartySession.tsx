@@ -3546,6 +3546,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
                   />
                 )}
               <CombatReport
+                cards={cards.cards}
                 result={
                   party.combat && combatResult?.finalBoss ? null : combatResult
                 }

@@ -3,7 +3,7 @@
 - ID: T-248 (REQ-252, D-133)
 - FEAT: nenhuma
 - Data: 2026-12-15
-- Status: aguardando revisão do autor
+- Status: concluída (aprovada pelo autor em 2026-12-16)
 - Spec: v2.41 · Contrato: sem mudança
 
 ## Objetivo
