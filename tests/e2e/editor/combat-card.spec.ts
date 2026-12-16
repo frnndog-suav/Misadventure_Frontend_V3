@@ -36,3 +36,24 @@ for (const size of [
     await expect(body.getByRole('group', { name: 'Coisa ruim' })).toBeVisible()
   })
 }
+
+test('REQ-252: ícones do inimigo no cabeçalho, à direita do título, com tooltip', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await openCard(page, 'Lobos Uivantes · Evento de combate · Publicada')
+  const card = page
+    .getByLabel('Prévia da carta')
+    .locator('article.ma-card-root')
+  const row = card.getByRole('list', { name: 'Inimigo: Lobo Cinzento' })
+  await expect(row.getByRole('img')).toHaveCount(3)
+  const health = row.getByRole('img', { name: 'Vida 6' })
+  await expect(health).toHaveText(/6/)
+  const title = await card.locator('.ma-title-viewport').boundingBox()
+  const box = await row.boundingBox()
+  expect(box!.x).toBeGreaterThanOrEqual(title!.x + title!.width - 1)
+  await row.getByRole('img', { name: 'Agressivo' }).hover()
+  await expect(page.getByRole('tooltip')).toHaveText('Agressivo')
+})

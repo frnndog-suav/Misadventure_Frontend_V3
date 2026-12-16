@@ -16,11 +16,19 @@ import {
   effectPolarityLabels,
   enchantmentKindLabels,
   enemyCategoryLabels,
+  behaviorLabels,
+  elementLabels,
   enemyTypeLabels,
   playerClassLabels,
   zoneActionLabels,
   zoneTypeLabels,
 } from '../labels'
+import {
+  behaviorGlyphs,
+  elementGlyphs,
+  enemyTypeGlyphs,
+  healthGlyph,
+} from '../enemyIcons'
 import { termCatalog } from '../terms'
 import { formatNumber, formatSigned } from './format'
 
@@ -43,6 +51,12 @@ export type AbilityBlock = {
   recharge?: number
 }
 
+/** Ícone do inimigo no canto (REQ-252): só a vida traz `value` na base. */
+export type EnemyIconRow = {
+  enemy: string
+  icons: { glyph: string; label: string; value?: string }[]
+}
+
 export type CardFaceData = {
   title: string
   /** Sub-linha: tipo e etiquetas, separados por " · ". */
@@ -63,6 +77,8 @@ export type CardFaceData = {
   /** Carta de atributo sem arte (REQ-228): ícones centralizados sobre o fundo padrão. */
   standardArt?: Attribute[]
   itemCategory?: ItemCategory
+  /** Carta de combate (REQ-252): uma fileira de ícones por inimigo, no cabeçalho. */
+  enemyIcons?: EnemyIconRow[]
   imageUrl: string | null
 }
 
@@ -217,6 +233,35 @@ export function cardFace(card: Card): CardFaceData {
         ),
         peak: 0,
         // O corpo vem do CombatEventFace (REQ-252), no lugar da caixa de texto.
+        enemyIcons: card.enemies.map((enemy) => {
+          const prefix = card.enemies.length > 1 ? `${enemy.name}: ` : ''
+          return {
+            enemy: enemy.name,
+            icons: [
+              ...enemy.enemyTypes.map((type) => ({
+                glyph: enemyTypeGlyphs[type],
+                label: prefix + enemyTypeLabels[type],
+              })),
+              {
+                glyph: healthGlyph,
+                label: `${prefix}Vida ${formatNumber(enemy.health)}`,
+                value: formatNumber(enemy.health),
+              },
+              {
+                glyph: behaviorGlyphs[enemy.behavior],
+                label: prefix + behaviorLabels[enemy.behavior],
+              },
+              ...(enemy.element === null
+                ? []
+                : [
+                    {
+                      glyph: elementGlyphs[enemy.element],
+                      label: prefix + elementLabels[enemy.element],
+                    },
+                  ]),
+            ],
+          }
+        }),
         imageUrl: card.imageUrl,
       }
     case 'randomEvent':

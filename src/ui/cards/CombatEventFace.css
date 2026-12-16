@@ -44,3 +44,8 @@
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
+
+/* O valor já está na coluna ao lado; não repetir sobre o ícone. */
+.combat-enemy__modifier .modifier-icon__value {
+  display: none;
+}

@@ -913,7 +913,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: clamp(8px, 1.5cqi, 13px);
+  font-size: clamp(9px, 1.9cqi, 15px);
   font-weight: 900;
   color: #fff;
   text-shadow:
@@ -996,4 +996,57 @@
 
 .ma-category-label strong {
   color: var(--title-color, #fff);
+}
+
+/* REQ-252 — ícones do inimigo à direita do título, uma fileira por inimigo.
+   A base imita o medalhão de Pico (REQ-220); só a vida mostra número. */
+.ma-enemy-icons {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  pointer-events: auto;
+}
+
+.ma-enemy-row {
+  display: flex;
+  gap: clamp(2px, 0.6cqi, 6px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ma-enemy-icon {
+  display: grid;
+  justify-items: center;
+  inline-size: clamp(20px, 4.2cqi, 36px);
+}
+
+.ma-enemy-icon__glyph {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(12px, 2.4cqi, 22px);
+  line-height: 1;
+  filter: drop-shadow(1px 1px 0 #000);
+}
+
+.ma-enemy-icon__base {
+  display: grid;
+  place-items: center;
+  margin-top: -0.15em;
+  inline-size: 100%;
+  min-block-size: clamp(12px, 2.4cqi, 20px);
+  border-radius: 50% / 40%;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+  border: 2px solid var(--frame-outer-dark);
+  box-shadow:
+    inset 1px 1px 0 var(--frame-bevel-light),
+    inset -1px -1px 0 var(--frame-bevel-dark),
+    0 2px 4px rgba(0, 0, 0, 0.8);
+  font-size: clamp(9px, 1.9cqi, 15px);
+  font-weight: 900;
+  line-height: 1.1;
+  text-shadow: 1px 1px 0 #000;
 }

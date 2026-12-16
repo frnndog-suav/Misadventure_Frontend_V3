@@ -394,4 +394,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
    | 351 | DOCS | [Status pendentes do devlog](351-DOCS-status-pendentes-devlog.md) | concluída |
    | 352 | T-246, REQ-251 | [Regras dos eventos em tabela com etapas](352-T-246-regras-evento-tabela-etapas.md) | concluída |
    | 353 | SPEC, REQ-252 | [Layout da carta de evento de combate](353-SPEC-carta-combate-layout.md) | concluída |
-   | 354 | T-247, REQ-252 | [Corpo da carta de combate no layout do evento](354-T-247-carta-combate-corpo.md) | aguardando revisão |
+   | 354 | T-247, REQ-252 | [Corpo da carta de combate no layout do evento](354-T-247-carta-combate-corpo.md) | concluída |
+   | 355 | T-248, REQ-252 | [Ícones de inimigo no cabeçalho da carta de combate](355-T-248-icones-inimigo-carta-combate.md) | aguardando revisão |

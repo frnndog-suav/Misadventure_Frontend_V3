@@ -328,6 +328,7 @@ export function CardFrame({
   zoneArrows,
   standardArt,
   itemCategory,
+  enemyIcons,
   imageUrl,
   compact = false,
   body,
@@ -495,6 +496,36 @@ export function CardFrame({
                 textClass="ma-card-title"
                 reduced={reduced}
               />
+              {enemyIcons !== undefined && enemyIcons.length > 0 && (
+                <div className="ma-enemy-icons">
+                  {enemyIcons.map((row, index) => (
+                    <ul
+                      key={index}
+                      className="ma-enemy-row"
+                      aria-label={`Inimigo: ${row.enemy}`}
+                    >
+                      {row.icons.map((icon) => (
+                        <li key={icon.label}>
+                          <Hint label={icon.label} className="ma-enemy-icon">
+                            <span
+                              className="ma-enemy-icon__glyph"
+                              aria-hidden="true"
+                            >
+                              {icon.glyph}
+                            </span>
+                            <span
+                              className="ma-enemy-icon__base"
+                              aria-hidden="true"
+                            >
+                              {icon.value ?? ''}
+                            </span>
+                          </Hint>
+                        </li>
+                      ))}
+                    </ul>
+                  ))}
+                </div>
+              )}
             </div>
             <div className="ma-header-sub">
               {subtitle && (
