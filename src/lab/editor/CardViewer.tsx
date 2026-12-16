@@ -32,7 +32,14 @@ export function CardViewer({
           onClick={
             card.card.type === 'attribute'
               ? undefined
-              : (event) => onInfo?.(card.card, event.currentTarget)
+              : (event) => {
+                  if (
+                    event.target instanceof Element &&
+                    event.target.closest('button')
+                  )
+                    return
+                  onInfo?.(card.card, event.currentTarget)
+                }
           }
           onContextMenu={(event) => {
             event.preventDefault()

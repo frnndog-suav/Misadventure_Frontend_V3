@@ -4,6 +4,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import type { EditorCollection } from '../../api/editor'
+import { howlingWolvesFixture } from '../../mocks/catalogFixtures'
 import { fixtureEditorListFixture } from '../../mocks/editorFixtures'
 import { LabToastContext } from '../useLabToast'
 import { CardViewer } from './CardViewer'
@@ -45,6 +46,30 @@ const collection: EditorCollection = {
 const entry = fixtureEditorListFixture[0]!
 
 describe('CardViewer', () => {
+  it('REQ-254 / REQ-243: as setas trocam o inimigo e só a carta abre informações', () => {
+    const onInfo = vi.fn()
+    const enemy = howlingWolvesFixture.enemies[0]!
+    const card = {
+      ...howlingWolvesFixture,
+      enemies: [enemy, { ...enemy, name: 'Segundo' }],
+    }
+    render(
+      <CardViewer
+        collection={collection}
+        card={{ ...entry, card }}
+        onInfo={onInfo}
+      />,
+      { wrapper },
+    )
+    fireEvent.click(screen.getByText('▶'))
+    expect(screen.getByLabelText('Inimigo: Segundo')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Inimigo anterior' }))
+    expect(screen.getByLabelText(`Inimigo: ${enemy.name}`)).toBeInTheDocument()
+    expect(onInfo).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByLabelText(`Inimigo: ${enemy.name}`))
+    expect(onInfo).toHaveBeenCalledTimes(1)
+  })
+
   it('REQ-167: sem carta, mostra a coleção: nome, identificador, descrição, publicadas/rascunhos, contagens e "Editar coleção"', () => {
     render(<CardViewer collection={collection} card={null} />, { wrapper })
     expect(

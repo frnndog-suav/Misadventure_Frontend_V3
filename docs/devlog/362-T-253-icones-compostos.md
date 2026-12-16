@@ -3,7 +3,7 @@
 - ID: T-253 (REQ-256, D-138)
 - FEAT: nenhuma
 - Data: 2026-12-16
-- Status: aguardando revisão
+- Status: concluído
 - Spec: v2.48 · Contrato: sem mudança
 
 ## Objetivo
