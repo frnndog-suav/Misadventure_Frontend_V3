@@ -24,7 +24,11 @@ export function CardEnlargement({
       tabIndex={-1}
       aria-label={`Carta ampliada: ${'name' in card ? card.name : card.title}`}
       className="card-table__enlarged"
-      onClick={onClose}
+      onClick={(event) => {
+        if (event.target instanceof Element && event.target.closest('button'))
+          return
+        onClose()
+      }}
       onContextMenu={(event) => {
         event.preventDefault()
         onClose()
@@ -49,10 +53,7 @@ export function CardEnlargement({
       <button
         type="button"
         aria-pressed={showArt}
-        onClick={(event) => {
-          event.stopPropagation()
-          setShowArt((shown) => !shown)
-        }}
+        onClick={() => setShowArt((shown) => !shown)}
       >
         Mostrar somente a arte
       </button>

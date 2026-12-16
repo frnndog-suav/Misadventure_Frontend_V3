@@ -7,6 +7,7 @@ import {
   fixtureCollectionFixture,
   fixtureEditorListFixture,
 } from '../../mocks/editorFixtures'
+import { howlingWolvesFixture } from '../../mocks/catalogFixtures'
 import { CardEnlargement } from './CardEnlargement'
 import { CardViewer } from './CardViewer'
 import { CardTable } from './CardTable'
@@ -340,6 +341,24 @@ const viewerCard = () =>
   screen.getByRole('group', { name: 'Força, ampliar com o botão direito' })
 
 describe('Visualizador — ampliar a carta', () => {
+  it('REQ-238 / REQ-254: troca o inimigo sem fechar a ampliação', () => {
+    const enemy = howlingWolvesFixture.enemies[0]!
+    const card = {
+      ...howlingWolvesFixture,
+      enemies: [enemy, { ...enemy, name: 'Dragão' }],
+    }
+    const onClose = vi.fn()
+    render(<CardEnlargement card={card} onClose={onClose} />, { wrapper })
+    fireEvent.click(screen.getByText('▶'))
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('Inimigo: Dragão')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Inimigo anterior' }))
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByLabelText(`Inimigo: ${enemy.name}`)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('article'))
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
   it('REQ-238: botão direito no visualizador abre a carta completa', () => {
     renderViewer()
     const event = fireEvent.contextMenu(viewerCard())
