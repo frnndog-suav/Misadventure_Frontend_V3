@@ -3,7 +3,7 @@
 - ID: T-251 (REQ-247, D-136)
 - FEAT: nenhuma
 - Data: 2026-12-16
-- Status: aguardando revisão
+- Status: concluída
 - Spec: v2.46 · Contrato: sem mudança
 
 ## Objetivo

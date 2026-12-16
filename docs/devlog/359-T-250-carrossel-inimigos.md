@@ -3,7 +3,7 @@
 - ID: T-250 (REQ-254, D-135)
 - FEAT: nenhuma
 - Data: 2026-12-16
-- Status: aguardando revisão
+- Status: concluída
 - Spec: v2.45 · Contrato: sem mudança
 
 ## Objetivo

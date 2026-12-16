@@ -3,7 +3,7 @@
 - ID: DOCS (fora das tarefas)
 - FEAT: nenhuma
 - Data: 2026-12-16
-- Status: aguardando revisão
+- Status: concluída
 - Spec e contrato: sem mudança
 
 ## Objetivo

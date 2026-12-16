@@ -3,7 +3,7 @@
 - ID: T-249 (REQ-253, D-134)
 - FEAT: nenhuma
 - Data: 2026-12-16
-- Status: aguardando revisão
+- Status: concluída
 - Spec: v2.43 · Contrato: sem mudança
 
 ## Objetivo
