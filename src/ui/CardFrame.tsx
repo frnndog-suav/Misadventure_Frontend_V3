@@ -537,7 +537,14 @@ export function CardFrame({
                               className="ma-enemy-icon__glyph"
                               aria-hidden="true"
                             >
-                              {icon.glyph}
+                              <span className="ma-enemy-icon__main">
+                                {icon.glyph.main}
+                              </span>
+                              {icon.glyph.seal !== undefined && (
+                                <span className="ma-enemy-icon__seal">
+                                  {icon.glyph.seal}
+                                </span>
+                              )}
                             </span>
                             <span
                               className="ma-enemy-icon__base"

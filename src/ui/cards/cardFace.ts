@@ -28,6 +28,7 @@ import {
   elementGlyphs,
   enemyTypeGlyphs,
   healthGlyph,
+  type EnemyGlyph,
 } from '../enemyIcons'
 import { termCatalog } from '../terms'
 import { formatNumber, formatSigned } from './format'
@@ -54,7 +55,7 @@ export type AbilityBlock = {
 /** Ícone do inimigo no canto (REQ-252): só a vida traz `value` na base. */
 export type EnemyIconRow = {
   enemy: string
-  icons: { glyph: string; label: string; value?: string }[]
+  icons: { glyph: EnemyGlyph; label: string; value?: string }[]
 }
 
 export type CardFaceData = {

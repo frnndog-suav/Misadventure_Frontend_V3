@@ -639,6 +639,10 @@
   pointer-events: auto;
 }
 
+.ma-header-top .ma-marquee {
+  min-inline-size: clamp(60px, 14cqi, 140px);
+}
+
 .ma-header-top {
   display: flex;
   align-items: center;
@@ -1040,7 +1044,9 @@
    A base imita o medalhão de Pico (REQ-220); só a vida mostra número. */
 .ma-enemy-icons {
   display: flex;
-  flex: none;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: 70%;
   flex-direction: column;
   align-items: flex-end;
   gap: 2px;
@@ -1049,12 +1055,15 @@
 
 .ma-enemy-row {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: clamp(2px, 0.6cqi, 6px);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* REQ-256: encaixe de largura fixa; glifo principal centrado e selo no canto. */
 .ma-enemy-icon {
   display: grid;
   justify-items: center;
@@ -1064,9 +1073,25 @@
 .ma-enemy-icon__glyph {
   position: relative;
   z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  aspect-ratio: 1;
   font-size: clamp(12px, 2.4cqi, 22px);
   line-height: 1;
   filter: drop-shadow(1px 1px 0 #000);
+}
+
+.ma-enemy-icon__main {
+  display: block;
+}
+
+.ma-enemy-icon__seal {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  font-size: 0.6em;
+  line-height: 1;
 }
 
 .ma-enemy-icon__base {

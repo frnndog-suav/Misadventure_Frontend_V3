@@ -136,3 +136,61 @@ test('REQ-254: carrossel de inimigos na prévia — setas, volta infinita, tecla
   await next.hover()
   await expect(page.getByRole('tooltip')).toHaveText('Próximo inimigo')
 })
+
+test('REQ-256: ícones compostos com selo e fileira alinhada na prévia, com 1, 2 e 3 tipos de inimigo', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await openCard(page, 'Lobos Uivantes · Evento de combate · Publicada')
+  const form = page.getByRole('region', { name: 'Carta', exact: true })
+  await form.getByLabel('Comportamento').selectOption({ label: 'Caçador' })
+  const card = page
+    .getByLabel('Prévia da carta')
+    .locator('article.ma-card-root')
+  const row = card.getByRole('list', { name: 'Inimigo: Lobo Cinzento' })
+  const types = form.getByRole('group', { name: 'Tipos' })
+
+  for (const [extra, total] of [
+    [[], 3],
+    [['Humanoide'], 4],
+    [['Humanoide', 'Morto-vivo'], 5],
+  ] as const) {
+    for (const label of ['Humanoide', 'Morto-vivo']) {
+      await types
+        .getByLabel(label)
+        .setChecked((extra as readonly string[]).includes(label))
+    }
+    const icons = row.getByRole('img')
+    await expect(icons).toHaveCount(total)
+    const boxes = []
+    for (let i = 0; i < total; i++)
+      boxes.push((await icons.nth(i).boundingBox())!)
+    // Mesma largura e mesma base; nenhum encaixe invade o vizinho.
+    for (const box of boxes) {
+      expect(Math.abs(box.width - boxes[0]!.width)).toBeLessThan(1)
+    }
+    const lines = new Set(boxes.map((box) => Math.round(box.y)))
+    for (const y of lines) {
+      const sameLine = boxes
+        .filter((box) => Math.round(box.y) === y)
+        .sort((a, b) => a.x - b.x)
+      sameLine.forEach((box, i) => {
+        if (i > 0) {
+          const prev = sameLine[i - 1]!
+          expect(box.x).toBeGreaterThanOrEqual(prev.x + prev.width - 1)
+        }
+      })
+    }
+    // O título mantém uma largura mínima.
+    const title = (await card.locator('.ma-title-viewport').boundingBox())!
+    expect(title.width).toBeGreaterThan(50)
+  }
+
+  const hunter = row.getByRole('img', { name: 'Caçador' })
+  const seal = (await hunter.locator('.ma-enemy-icon__seal').boundingBox())!
+  const slot = (await hunter.boundingBox())!
+  expect(seal.x + seal.width / 2).toBeGreaterThan(slot.x + slot.width / 2)
+  expect(seal.y + seal.height / 2).toBeGreaterThan(slot.y + slot.height / 2)
+})

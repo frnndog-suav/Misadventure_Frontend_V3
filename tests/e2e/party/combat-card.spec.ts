@@ -45,3 +45,25 @@ test('REQ-253: chefe final — o relatório continua sem carta (a carta do resul
     report.getByRole('region', { name: 'Texto da carta' }),
   ).toHaveCount(0)
 })
+
+test('REQ-256: no painel de combate, os encaixes dos ícones têm a mesma largura e não se sobrepõem', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 })
+  const combat = await startBossCombat(page)
+  const row = combat.getByRole('list', { name: /^Inimigo:/ }).first()
+  const icons = row.getByRole('img')
+  await expect(icons.first()).toBeVisible()
+  const total = await icons.count()
+  expect(total).toBeGreaterThan(1)
+  const boxes = []
+  for (let i = 0; i < total; i++)
+    boxes.push((await icons.nth(i).boundingBox())!)
+  for (const [i, box] of boxes.entries()) {
+    expect(Math.abs(box.width - boxes[0]!.width)).toBeLessThan(1)
+    if (i > 0 && Math.abs(box.y - boxes[i - 1]!.y) < 2) {
+      const prev = boxes[i - 1]!
+      expect(box.x).toBeGreaterThanOrEqual(prev.x + prev.width - 1)
+    }
+  }
+})

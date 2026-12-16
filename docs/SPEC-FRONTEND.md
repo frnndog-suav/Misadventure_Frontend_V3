@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.47 · **Data:** 2026-12-16
+> **Versão da spec:** 2.48 · **Data:** 2026-12-16
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2397,7 +2397,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-250 — Carrossel de inimigos e ícone de Vigor na carta de combate** (REQ-254, D-135, devlog 359). Setas sobre a moldura, troca infinita, só a fileira de ícones do inimigo visível, animação com movimento reduzido e alinhamento do Vigor na grade. Unitários em `CombatEventCard.test.tsx` (1, 2 e 3 inimigos, volta nas duas direções, teclado) e e2e em `party` e no editor.
 - [x] **T-251 — Ícones de descarte e de seleção de atributo** (REQ-247, D-136, devlog 360). Mover as imagens para `assets-src/actions/` e `src/assets/actions/`, registrar no catálogo de ícones (`/assets`), acrescentar ao `ResourceIcon` e ao `effectIcons` pela tabela do REQ-247. Unitários em `effectIcons.test.ts`; e2e de um desfecho com descarte.
 - [ ] **T-252 — Desfechos opcionais na carta de combate** (REQ-255, D-137). Esconder o bloco vazio no `CombatEventFace`, liberar os campos em branco no formulário de combate e gravar `{ "text": "", "steps": [] }`; MSW com uma fixture de combate sem coisa ruim. Unitários em `CombatEventCard.test.tsx` e `CardForm.test.tsx`; e2e no editor e em `party`. Depende do aditivo da CONTRATO 1.92 no backend.
-- [ ] **T-253 — Ícones compostos no canto da carta de combate** (REQ-256, D-138). Separar o glifo em principal e selo em `enemyIcons.ts`, encaixe quadrado fixo no `CardFrame.css`, largura mínima do título e quebra da fileira. Unitários em `CombatEnemyIcons.test.tsx`; e2e na grade e na prévia do Editor com 1, 2 e 3 tipos de inimigo.
+- [x] **T-253 — Ícones compostos no canto da carta de combate** (REQ-256, D-138). Separar o glifo em principal e selo em `enemyIcons.ts`, encaixe quadrado fixo no `CardFrame.css`, largura mínima do título e quebra da fileira. Unitários em `CombatEnemyIcons.test.tsx`; e2e na grade e na prévia do Editor com 1, 2 e 3 tipos de inimigo.
 
 ## 8. Histórico
 
@@ -2638,6 +2638,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.45 | 2026-12-16 | T-250 concluída: carrossel de inimigos na carta de combate e ícone de Vigor alinhado na grade (REQ-254, devlog 359). |
 | 2.46 | 2026-12-16 | T-251 concluída: ícones de descarte e de seleção de atributo nos efeitos dos desfechos (REQ-247, D-136, devlog 360). |
 | 2.47 | 2026-12-16 | README B.26: todo nocaute encerra os buffs temporários e os desfechos do combate ficam opcionais (REQ-255, D-137, T-252); ícones compostos com selo sobreposto no canto da carta de combate (REQ-256, D-138, T-253). Contrato 1.92 (aditivo FEAT-13 / FEAT-20, proposto). |
+| 2.48 | 2026-12-16 | T-253 concluída (REQ-256, D-138): glifo dos ícones de inimigo separado em principal e selo; encaixe quadrado, largura mínima do título e quebra da fileira. A diferença entre grade e prévia não é defeito: a grade usa o modo compacto, sem ícones (REQ-252). |
 | 2.23 | 2026-12-10 | T-236 concluída com fundos por categoria e ajuda dos campos de mercado no Editor (REQ-242, devlog 330). |
 | 2.19 | 2026-12-09 | T-228: lado do contrato feito (CONTRATO v1.83, `ZoneCard.arrowSides`, `proposto (FE)`); tarefa segue aberta até o retorno do backend. |
 | 2.18 | 2026-12-09 | T-227 concluída: id da coleção em `<code>` no seletor, no painel e no cabeçalho, com "Copiar id" (REQ-234). D-123. |

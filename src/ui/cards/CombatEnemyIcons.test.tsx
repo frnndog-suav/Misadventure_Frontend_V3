@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { CombatEventCard as CombatEventCardData } from '../../api/catalog'
 import { howlingWolvesFixture } from '../../mocks/catalogFixtures'
 import { CardFrame } from '../CardFrame'
+import css from '../CardFrame.css?raw'
 import { cardFace } from './cardFace'
 import { FramedCard } from './FramedCard'
 
@@ -103,5 +104,41 @@ describe('ícones de inimigo no canto da carta de combate', () => {
   it('REQ-252: no modo compacto, os ícones não aparecem', () => {
     renderWithClient(<CardFrame {...cardFace(witch)} compact />)
     expect(screen.queryByRole('list', { name: /^Inimigo:/ })).toBeNull()
+  })
+
+  it('REQ-256: glifo composto — principal no centro e o segundo símbolo como selo', () => {
+    renderWithClient(<FramedCard card={witch} />)
+    const hunter = screen.getByRole('img', { name: 'Caçador' })
+    expect(hunter.querySelector('.ma-enemy-icon__main')).toHaveTextContent('🎯')
+    expect(hunter.querySelector('.ma-enemy-icon__seal')).toHaveTextContent('🏹')
+  })
+
+  it('REQ-256: glifo simples não tem selo', () => {
+    renderWithClient(<FramedCard card={witch} />)
+    const fire = screen.getByRole('img', { name: 'Fogo' })
+    expect(fire.querySelector('.ma-enemy-icon__main')).toHaveTextContent('🔥')
+    expect(fire.querySelector('.ma-enemy-icon__seal')).toBeNull()
+  })
+
+  it('REQ-256: todos os encaixes da fileira têm um único símbolo principal', () => {
+    renderWithClient(<FramedCard card={witch} />)
+    const [row] = screen.getAllByRole('list', { name: /^Inimigo:/ })
+    for (const icon of within(row!).getAllByRole('img')) {
+      expect(icon.querySelectorAll('.ma-enemy-icon__main')).toHaveLength(1)
+    }
+  })
+
+  it('REQ-256: CSS — encaixe quadrado fixo, selo no canto, título com largura mínima e fileira que quebra', () => {
+    const rule = (selector: string) => {
+      const start = css.indexOf(`\n${selector} {`)
+      return start < 0 ? '' : css.slice(start, css.indexOf('}', start))
+    }
+    expect(rule('.ma-enemy-icon__glyph')).toMatch(/aspect-ratio:\s*1/)
+    expect(rule('.ma-enemy-icon__seal')).toMatch(/position:\s*absolute/)
+    expect(rule('.ma-enemy-icon__seal')).toMatch(/bottom:/)
+    expect(rule('.ma-enemy-icon__seal')).toMatch(/right:/)
+    expect(rule('.ma-enemy-row')).toMatch(/flex-wrap:\s*wrap/)
+    expect(rule('.ma-enemy-row')).toMatch(/justify-content:\s*flex-end/)
+    expect(rule('.ma-header-top .ma-marquee')).toMatch(/min-inline-size:/)
   })
 })
