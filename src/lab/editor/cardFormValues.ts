@@ -1064,6 +1064,28 @@ function typeFormFromCard(card: Card): TypeForm {
 
 export const filled = (text: string): boolean => text.trim() !== ''
 
+/**
+ * Desfecho do combate (REQ-255): em branco e sem passos vira
+ * `{ text: "", steps: [] }`; texto preenchido sem passos definidos segue só
+ * com o texto; texto em branco com passos o backend recusa no campo.
+ */
+function combatOutcome(
+  text: string,
+  steps: unknown[] | undefined,
+): CombatEventCard['goodOutcome'] {
+  const kept = filled(text) ? text : ''
+  const outcome =
+    steps !== undefined && steps.length > 0
+      ? { text: kept, steps }
+      : kept === ''
+        ? { text: '', steps: [] }
+        : steps === undefined
+          ? { text: kept }
+          : { text: kept, steps }
+  // Os passos já passaram por `eventOutcomeSchema` em `toInput`.
+  return outcome as CombatEventCard['goodOutcome']
+}
+
 export function parseNumber(text: string): number | null {
   if (!filled(text)) return null
   const value = Number(text.trim())
@@ -1483,27 +1505,15 @@ function typeInput(form: CardForm): CardInput | null {
         if (parsed === null) return null
         enemies.push(parsed)
       }
-      if (
-        !filled(form.slug) ||
-        !filled(form.title) ||
-        !filled(form.goodOutcome) ||
-        !filled(form.badOutcome)
-      )
-        return null
+      if (!filled(form.slug) || !filled(form.title)) return null
       return {
         slug: form.slug,
         type: 'combatEvent',
         title: form.title,
         flavorText: filled(form.flavorText) ? form.flavorText : null,
         enemies,
-        goodOutcome: {
-          text: form.goodOutcome,
-          ...(goodSteps && { steps: goodSteps }),
-        } as CombatEventCard['goodOutcome'],
-        badOutcome: {
-          text: form.badOutcome,
-          ...(badSteps && { steps: badSteps }),
-        } as CombatEventCard['badOutcome'],
+        goodOutcome: combatOutcome(form.goodOutcome, goodSteps),
+        badOutcome: combatOutcome(form.badOutcome, badSteps),
         ...(form.escapeThreshold !== undefined && {
           escapeThreshold: threshold,
         }),
@@ -1667,8 +1677,6 @@ function placeholderForm(form: CardForm): CardForm {
         enemies: (form.enemies.length > 0 ? form.enemies : [emptyEnemy()]).map(
           placeholderEnemy,
         ),
-        goodOutcome: orPlaceholder(form.goodOutcome, '…'),
-        badOutcome: orPlaceholder(form.badOutcome, '…'),
       }
     case 'dimension':
       return {

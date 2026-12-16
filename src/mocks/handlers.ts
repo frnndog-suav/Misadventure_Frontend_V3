@@ -67,6 +67,7 @@ import {
 import {
   acceptCombatResponse,
   combatScenario,
+  combatWithoutBadOutcomeCardFixture,
   executableCombatCardFixture,
 } from './combatFixtures'
 import {
@@ -1172,15 +1173,17 @@ function catalogCardScenario(cardId: string): Response {
   const card =
     cardId === executableCombatCardFixture.id
       ? executableCombatCardFixture
-      : cardId === respawnTownFixture.id
-        ? respawnTownFixture
-        : [
-            ...fixtureCardsFixture,
-            ...attributeBuildCards,
-            bossDimensionFixture,
-            escapableBossDimensionFixture,
-            nextDimensionFixture,
-          ].find((entry) => entry.id === cardId)
+      : cardId === combatWithoutBadOutcomeCardFixture.id
+        ? combatWithoutBadOutcomeCardFixture
+        : cardId === respawnTownFixture.id
+          ? respawnTownFixture
+          : [
+              ...fixtureCardsFixture,
+              ...attributeBuildCards,
+              bossDimensionFixture,
+              escapableBossDimensionFixture,
+              nextDimensionFixture,
+            ].find((entry) => entry.id === cardId)
   return card === undefined
     ? HttpResponse.json(catalogCardNotFoundFixture, { status: 404 })
     : HttpResponse.json(card)

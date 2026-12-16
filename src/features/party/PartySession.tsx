@@ -187,6 +187,7 @@ function cardIdsOf(party: Party): string[] {
       ...(party.tradeOptions?.targets ?? []),
     ].flatMap((side) => side?.items.map(({ cardId }) => cardId) ?? []),
     ...eventReceiptCardIds(party.randomEventEncounter?.payments ?? []),
+    ...(party.lastCombatResult ? [party.lastCombatResult.cardId] : []),
     ...(party.lastDimensionCompletion?.members.flatMap(({ cards }) =>
       cards.map(({ cardId }) => cardId),
     ) ?? []),

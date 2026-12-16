@@ -67,3 +67,29 @@ test('REQ-256: no painel de combate, os encaixes dos ícones têm a mesma largur
     }
   }
 })
+
+async function endCombatTurn(page: Page, partyId: string) {
+  await page.goto(`/grupo/${partyId}`)
+  await page.getByRole('button', { name: 'Encerrar turno de combate' }).click()
+  const report = page.getByRole('region', { name: 'Relatório de combate' })
+  await expect(report).toBeVisible()
+  return report
+}
+
+test('REQ-255: derrota numa carta com coisa ruim — o relatório mostra o bloco (controle)', async ({
+  page,
+}) => {
+  const report = await endCombatTurn(page, 'party-combat-active')
+  const card = report.getByRole('region', { name: 'Texto da carta' })
+  await expect(card.getByRole('group', { name: 'Coisa ruim' })).toBeVisible()
+})
+
+test('REQ-255: derrota numa carta sem coisa ruim — o relatório mostra a carta sem bloco de desfecho', async ({
+  page,
+}) => {
+  const report = await endCombatTurn(page, 'party-combat-no-bad')
+  const card = report.getByRole('region', { name: 'Texto da carta' })
+  await expect(card).toBeVisible()
+  await expect(card.getByRole('group', { name: 'Coisa ruim' })).toHaveCount(0)
+  await expect(card.getByRole('group', { name: 'Coisa boa' })).toHaveCount(0)
+})

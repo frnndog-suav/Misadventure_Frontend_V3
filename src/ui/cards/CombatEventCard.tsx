@@ -12,6 +12,7 @@ import {
 } from '../labels'
 import { Term } from '../Term'
 import { formatNumber } from './format'
+import { isEmptyOutcome } from './outcome'
 import { Abilities, CardFrame, EventOutcomes, LabeledList } from './parts'
 
 /** Ordem de exibição dos 7 modificadores (CONTRATO §2.3). */
@@ -47,7 +48,7 @@ export function CombatEventCard({ card }: { card: CombatEventCardData }) {
           ['Derrota', card.badOutcome],
         ] as const
       ).map(([label, outcome]) => {
-        if (!('steps' in outcome)) return null
+        if (!('steps' in outcome) || isEmptyOutcome(outcome)) return null
         if (outcome.steps.length === 0)
           return <p key={label}>Desfecho executável sem passos</p>
         return (

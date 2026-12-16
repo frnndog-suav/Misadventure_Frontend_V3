@@ -43,6 +43,13 @@ export const executableCombatCardFixture: CombatEventCard = {
   badOutcome: { text: howlingWolvesFixture.badOutcome.text, steps: [] },
 }
 
+/** Combate sem coisa ruim (REQ-255): desfecho vazio do CONTRATO 1.92. */
+export const combatWithoutBadOutcomeCardFixture: CombatEventCard = {
+  ...executableCombatCardFixture,
+  id: 'fixture.executable-wolves-no-bad',
+  badOutcome: { text: '', steps: [] },
+}
+
 const combat: NonNullable<Party['combat']> = {
   finalBoss: false,
   id: combatId,
@@ -645,6 +652,19 @@ const soloResponses = {
   activateCombatEffect: soloAfterOption('activateCombatEffect'),
 }
 
+const withoutBadCard = (response: PartyActionResponse): PartyActionResponse => {
+  const result = response.lastCombatResult
+  if (result === null || result === undefined) return response
+  const next = { ...result, cardId: combatWithoutBadOutcomeCardFixture.id }
+  return {
+    ...response,
+    lastCombatResult: next,
+    combatUpdates: response.combatUpdates?.map((update) =>
+      update.type === 'combatEnded' ? { ...update, result: next } : update,
+    ),
+  }
+}
+
 const scenarios: ReadonlyMap<unknown, Scenario> = new Map<unknown, Scenario>([
   [
     'party-combat-solo',
@@ -673,6 +693,25 @@ const scenarios: ReadonlyMap<unknown, Scenario> = new Map<unknown, Scenario>([
     {
       party: { ...soloSnapshot, id: 'party-combat-active' },
       actions: soloResponses,
+    },
+  ],
+  [
+    'party-combat-no-bad',
+    {
+      party: {
+        ...soloSnapshot,
+        id: 'party-combat-no-bad',
+        combat: {
+          ...soloCombat,
+          card: combatWithoutBadOutcomeCardFixture,
+        },
+      },
+      actions: Object.fromEntries(
+        Object.entries(soloResponses).map(([key, response]) => [
+          key,
+          withoutBadCard(response),
+        ]),
+      ),
     },
   ],
   [

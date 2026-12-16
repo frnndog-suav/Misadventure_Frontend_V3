@@ -2216,6 +2216,57 @@ describe('REQ-21: evento de combate', () => {
     })
   })
 
+  it('REQ-255: "Coisa boa" e "Coisa ruim" em branco não desabilitam "Salvar rascunho" e saem como desfecho vazio', async () => {
+    const bodies = recordBodies()
+    renderEditor()
+    await newCard('Evento de combate')
+    type('Identificador', 'passagem')
+    type('Título', 'Passagem')
+    expect(field('Coisa boa')).toHaveValue('')
+    expect(field('Coisa ruim')).toHaveValue('')
+    expect(saveButton()).toBeEnabled()
+    fireEvent.click(saveButton())
+    await waitFor(() =>
+      expect(within(notifications()).getByRole('status')).toHaveTextContent(
+        'Rascunho salvo.',
+      ),
+    )
+    expect(bodies[0]?.body).toMatchObject({
+      type: 'combatEvent',
+      goodOutcome: { text: '', steps: [] },
+      badOutcome: { text: '', steps: [] },
+    })
+  })
+
+  it('REQ-255: só "Coisa ruim" em branco grava o desfecho vazio e mantém o texto da vitória', async () => {
+    const bodies = recordBodies()
+    renderEditor()
+    await newCard('Evento de combate')
+    type('Identificador', 'passagem')
+    type('Título', 'Passagem')
+    type('Coisa boa', 'Vitória.')
+    expect(saveButton()).toBeEnabled()
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(bodies).toHaveLength(1))
+    expect(bodies[0]?.body).toMatchObject({
+      goodOutcome: { text: 'Vitória.' },
+      badOutcome: { text: '', steps: [] },
+    })
+  })
+
+  it('REQ-255: no evento aleatório os dois desfechos continuam obrigatórios', async () => {
+    renderEditor()
+    await newCard('Evento aleatório')
+    type('Identificador', 'ponte')
+    type('Título', 'Ponte')
+    addRequirement('Algo.')
+    expect(saveButton()).toBeDisabled()
+    type('Coisa boa', 'Bom.')
+    expect(saveButton()).toBeDisabled()
+    type('Coisa ruim', 'Ruim.')
+    expect(saveButton()).toBeEnabled()
+  })
+
   it('REQ-21: lista de inimigos tem "Subir" e "Remover"', async () => {
     renderEditor()
     await openCard('Lobos Uivantes · Evento de combate · Publicada')

@@ -142,3 +142,48 @@ describe('CombatEventFace', () => {
     },
   )
 })
+
+describe('REQ-255: desfecho vazio não aparece', () => {
+  const none = { text: '', steps: [] }
+  const noBad: CombatEventCardData = { ...witch, badOutcome: none }
+  const noGood: CombatEventCardData = { ...witch, goodOutcome: none }
+
+  it('REQ-255: na edição, o bloco vazio some e o outro continua', () => {
+    renderWithClient(<CombatEventFace card={noBad} view="edit" />)
+    expect(screen.getByRole('group', { name: 'Coisa boa' })).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Coisa ruim' })).toBeNull()
+  })
+
+  it('REQ-255: desfecho só com texto em branco (sem steps) também some', () => {
+    renderWithClient(
+      <CombatEventFace
+        card={{ ...witch, badOutcome: { text: '' } }}
+        view="edit"
+      />,
+    )
+    expect(screen.queryByRole('group', { name: 'Coisa ruim' })).toBeNull()
+  })
+
+  it('REQ-255: in-game, derrota sem coisa ruim não mostra bloco', () => {
+    renderWithClient(
+      <CombatEventFace card={noBad} view="inGame" resolution="defeat" />,
+    )
+    expect(screen.queryByRole('group', { name: 'Coisa boa' })).toBeNull()
+    expect(screen.queryByRole('group', { name: 'Coisa ruim' })).toBeNull()
+  })
+
+  it('REQ-255: in-game, vitória sem coisa boa não mostra bloco', () => {
+    renderWithClient(
+      <CombatEventFace card={noGood} view="inGame" resolution="victory" />,
+    )
+    expect(screen.queryByRole('group', { name: 'Coisa boa' })).toBeNull()
+  })
+
+  it('REQ-255: in-game, vitória com coisa boa preenchida segue mostrando só ela', () => {
+    renderWithClient(
+      <CombatEventFace card={noBad} view="inGame" resolution="victory" />,
+    )
+    expect(screen.getByRole('group', { name: 'Coisa boa' })).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Coisa ruim' })).toBeNull()
+  })
+})

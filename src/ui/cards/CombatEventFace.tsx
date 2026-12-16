@@ -12,6 +12,7 @@ import { Term } from '../Term'
 import { TermText } from '../TermText'
 import { abilityBlock } from './cardFace'
 import { formatNumber } from './format'
+import { isEmptyOutcome } from './outcome'
 import { EventFaceBlocks, OutcomeBlock } from './RandomEventFace'
 import './CombatEventFace.css'
 
@@ -133,8 +134,12 @@ export function CombatEventFace({
   enemyIndex?: number
   direction?: number
 }) {
-  const showGood = view === 'edit' || resolution === 'victory'
-  const showBad = view === 'edit' || resolution === 'defeat'
+  const showGood =
+    (view === 'edit' || resolution === 'victory') &&
+    !isEmptyOutcome(card.goodOutcome)
+  const showBad =
+    (view === 'edit' || resolution === 'defeat') &&
+    !isEmptyOutcome(card.badOutcome)
   const escapeLine = card.noEscape
     ? 'Sem fuga'
     : card.escapeThreshold != null

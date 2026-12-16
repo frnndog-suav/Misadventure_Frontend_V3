@@ -24,6 +24,7 @@ import { termCatalog } from '../terms'
 import { RemoteImage } from '../RemoteImage'
 import defaultCardArt from './default-card-art.webp'
 import { formatNumber } from './format'
+import { isEmptyOutcome } from './outcome'
 import './cards.css'
 
 /**
@@ -349,8 +350,12 @@ export function EventOutcomes({
 }) {
   return (
     <>
-      <RuleBlock title="Coisa boa" rule={goodOutcome} />
-      <RuleBlock title="Coisa ruim" rule={badOutcome} />
+      {!isEmptyOutcome(goodOutcome) && (
+        <RuleBlock title="Coisa boa" rule={goodOutcome} />
+      )}
+      {!isEmptyOutcome(badOutcome) && (
+        <RuleBlock title="Coisa ruim" rule={badOutcome} />
+      )}
       {noEscape && <p>Sem fuga</p>}
     </>
   )

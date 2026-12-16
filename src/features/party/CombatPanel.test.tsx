@@ -91,6 +91,22 @@ describe('carta de combate no painel e no relatório', () => {
     },
   )
 
+  it('REQ-255: derrota numa carta sem coisa ruim — o relatório mostra a carta sem bloco de desfecho', () => {
+    const noBad = { ...card, badOutcome: { text: '', steps: [] } }
+    renderWithClient(
+      <CombatReport
+        result={result('defeat')}
+        updates={undefined}
+        names={names}
+        cards={new Map([[noBad.id, noBad]])}
+      />,
+    )
+    const report = screen.getByRole('region', { name: 'Relatório de combate' })
+    const body = within(report).getByRole('region', { name: 'Texto da carta' })
+    expect(within(body).queryByRole('group', { name: 'Coisa ruim' })).toBeNull()
+    expect(within(body).queryByRole('group', { name: 'Coisa boa' })).toBeNull()
+  })
+
   it('REQ-253: carta fora do catálogo — o relatório aparece sem carta', () => {
     renderWithClient(
       <CombatReport

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { chooseCollection, openCard } from './helpers'
+import { chooseCollection, newCard, openCard } from './helpers'
 
 for (const size of [
   { width: 1366, height: 768 },
@@ -193,4 +193,49 @@ test('REQ-256: ícones compostos com selo e fileira alinhada na prévia, com 1, 
   const slot = (await hunter.boundingBox())!
   expect(seal.x + seal.width / 2).toBeGreaterThan(slot.x + slot.width / 2)
   expect(seal.y + seal.height / 2).toBeGreaterThan(slot.y + slot.height / 2)
+})
+
+test('REQ-255: evento de combate sem coisa boa nem coisa ruim salva e a prévia não mostra os blocos', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await newCard(page, 'Evento de combate')
+  const form = page.getByRole('region', { name: 'Carta', exact: true })
+  const save = form.getByRole('button', { name: 'Salvar rascunho' })
+  await form.getByLabel('Identificador').fill('passagem')
+  await form.getByLabel('Título').fill('Passagem')
+  await form
+    .getByRole('group', { name: 'Inimigos' })
+    .getByRole('button', { name: 'Adicionar' })
+    .last()
+    .click()
+  await form.getByLabel('Nome do inimigo 1').fill('Bandido')
+  await form
+    .getByRole('group', { name: 'Tipos do inimigo 1' })
+    .getByLabel('Humanoide')
+    .check()
+  await form.getByLabel('Criatura do inimigo 1').fill('Humano')
+  await form
+    .getByLabel('Categoria do inimigo 1')
+    .selectOption({ label: 'Comum' })
+  await form.getByLabel('Vida do inimigo 1').fill('5')
+  await form
+    .getByLabel('Comportamento do inimigo 1')
+    .selectOption({ label: 'Caçador' })
+  await expect(form.getByLabel('Coisa boa', { exact: true })).toHaveValue('')
+  await expect(form.getByLabel('Coisa ruim', { exact: true })).toHaveValue('')
+  await expect(save).toBeEnabled()
+  const body = page
+    .getByLabel('Prévia da carta')
+    .getByRole('region', { name: 'Texto da carta' })
+  await expect(body).toBeVisible()
+  await expect(body.getByRole('group', { name: 'Coisa boa' })).toHaveCount(0)
+  await expect(body.getByRole('group', { name: 'Coisa ruim' })).toHaveCount(0)
+  await save.click()
+  await expect(
+    page
+      .getByRole('region', { name: 'Notificações do laboratório' })
+      .getByRole('status'),
+  ).toHaveText('Rascunho salvo.')
 })

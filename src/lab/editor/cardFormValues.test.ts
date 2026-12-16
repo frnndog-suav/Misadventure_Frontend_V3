@@ -7,6 +7,7 @@ import {
   howlingWolvesFixture,
   pickaxeFixture,
   testDimensionFixture,
+  woundedTravelerFixture,
 } from '../../mocks/catalogFixtures'
 import { formFromCard, inputToCard, toInput } from './cardFormValues'
 
@@ -124,4 +125,43 @@ it('REQ-60: preserves executable combat content and absent legacy fields', () =>
   expect(toInput(formFromCard(howlingWolvesFixture))).not.toHaveProperty(
     'escapeThreshold',
   )
+})
+
+describe('REQ-255: desfechos opcionais do evento de combate', () => {
+  const wolves = formFromCard(howlingWolvesFixture)
+  if (wolves.type !== 'combatEvent') throw new Error('fixture')
+  const blank = { ...wolves, goodOutcome: '', badOutcome: '' }
+
+  it('REQ-255: texto em branco e sem passos vira { text: "", steps: [] }', () => {
+    expect(toInput(blank)).toMatchObject({
+      goodOutcome: { text: '', steps: [] },
+      badOutcome: { text: '', steps: [] },
+    })
+  })
+
+  it('REQ-255: texto só com espaços também vira desfecho vazio', () => {
+    expect(toInput({ ...blank, badOutcome: '   ' })).toMatchObject({
+      badOutcome: { text: '', steps: [] },
+    })
+  })
+
+  it('REQ-255: texto em branco com passos segue para o backend responder', () => {
+    const steps = [{ type: 'drawRewards' as const, count: 2 }]
+    expect(toInput({ ...blank, goodSteps: steps })).toMatchObject({
+      goodOutcome: { text: '', steps },
+    })
+  })
+
+  it('REQ-255: texto preenchido sem passos definidos mantém só o texto', () => {
+    expect(toInput({ ...blank, goodOutcome: 'Vitória.' })).toMatchObject({
+      goodOutcome: { text: 'Vitória.' },
+    })
+  })
+
+  it('REQ-255: o evento aleatório continua exigindo os dois desfechos', () => {
+    const random = formFromCard(woundedTravelerFixture)
+    if (random.type !== 'randomEvent') throw new Error('fixture')
+    expect(toInput({ ...random, goodOutcome: '' })).toBeNull()
+    expect(toInput({ ...random, badOutcome: '' })).toBeNull()
+  })
 })

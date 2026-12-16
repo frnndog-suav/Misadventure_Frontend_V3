@@ -96,3 +96,26 @@ describe('CombatEventCard', () => {
     expect(within(enemy).getByText('Comportamento: Suporte')).toBeVisible()
   })
 })
+
+describe('REQ-255: CombatEventCard com desfecho vazio', () => {
+  it('REQ-255: coisa ruim vazia não mostra o título nem "Desfecho executável sem passos"', () => {
+    render(
+      <CombatEventCard
+        card={{ ...wolves, badOutcome: { text: '', steps: [] } }}
+      />,
+    )
+    const card = screen.getByRole('article', { name: 'Lobos Uivantes' })
+    expect(within(card).getByText('Coisa boa')).toBeVisible()
+    expect(within(card).queryByText('Coisa ruim')).toBeNull()
+    expect(
+      within(card).queryByText('Desfecho executável sem passos'),
+    ).toBeNull()
+  })
+
+  it('REQ-255: coisa boa vazia some e a ruim continua', () => {
+    render(<CombatEventCard card={{ ...wolves, goodOutcome: { text: '' } }} />)
+    const card = screen.getByRole('article', { name: 'Lobos Uivantes' })
+    expect(within(card).queryByText('Coisa boa')).toBeNull()
+    expect(within(card).getByText('Coisa ruim')).toBeVisible()
+  })
+})
