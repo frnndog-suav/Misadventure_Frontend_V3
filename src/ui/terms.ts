@@ -138,6 +138,14 @@ export const termCatalog = {
     description: 'Termina quando todos os jogadores jogaram sua vez uma vez.',
     forms: ['Rodadas', 'rodada', 'rodadas'],
   },
+  // Vez do jogador (README 2.1, 13.4), T-255. Sem o nome solto "Vez", para não
+  // marcar "duas vezes" ou "na vez dele" (D-140).
+  turn: {
+    name: 'Vezes suas',
+    description:
+      'Conta as vezes de jogar de quem recebeu o efeito: ele dura esse número de vezes dessa pessoa.',
+    forms: ['Vez sua', 'vez sua', 'vezes suas'],
+  },
   escapeThreshold: {
     name: 'Limiar de fuga',
     description:
@@ -188,6 +196,7 @@ export const termCatalog = {
   | 'stockPrice'
   | 'stockQuantity'
   | 'round'
+  | 'turn'
   | 'escapeThreshold'
   | 'creature'
   | 'enemyCategory'

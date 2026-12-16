@@ -71,6 +71,31 @@ describe('TermText (REQ-223)', () => {
     )
   })
 
+  it('REQ-258: "vezes suas" ganha destaque e o tooltip da vez; "aumenta em 2" não', async () => {
+    render(
+      <TermText text="A dificuldade de fuga aumenta em 2 por 2 vezes suas." />,
+    )
+    const term = screen.getByText('vezes suas')
+    expect(term).toHaveClass('term')
+    fireEvent.mouseEnter(term)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Conta as vezes de jogar de quem recebeu o efeito: ele dura esse número de vezes dessa pessoa.',
+    )
+    expect(document.querySelectorAll('.term')).toHaveLength(1)
+  })
+
+  it('REQ-258: "vez sua" ganha destaque; "duas vezes" e "na vez dele" não', () => {
+    const { container } = render(
+      <>
+        <TermText text="Dura até a vez sua acabar." />
+        <TermText text="Ataca duas vezes na vez dele." />
+      </>,
+    )
+    const terms = container.querySelectorAll('.term')
+    expect(terms).toHaveLength(1)
+    expect(terms[0]).toHaveTextContent('vez sua')
+  })
+
   it('REQ-223: o termo ganha destaque e tooltip com a explicação', async () => {
     render(<TermText text="Soma Poder ao dano." />)
     const term = screen.getByText('Poder')

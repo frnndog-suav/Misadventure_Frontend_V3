@@ -20,6 +20,7 @@ import {
 } from '../labels'
 import { CardInfoContext } from './cardInfoContext'
 import { Term } from '../Term'
+import { TermText } from '../TermText'
 import { termCatalog, type TermId } from '../terms'
 import { RemoteImage } from '../RemoteImage'
 import defaultCardArt from './default-card-art.webp'
@@ -299,12 +300,21 @@ function AbilityDetails({
   )
 }
 
-/** Bloco com título curto e um texto de regra (D-27). */
-export function RuleBlock({ title, rule }: { title: string; rule: RuleText }) {
+/** Bloco com título curto e um texto de regra (D-27). Com `terms`, o texto
+ * ganha os termos do catálogo em destaque (REQ-258). */
+export function RuleBlock({
+  title,
+  rule,
+  terms = false,
+}: {
+  title: string
+  rule: RuleText
+  terms?: boolean
+}) {
   return (
     <div className="game-card-block">
       <p className="game-card-block-title">{title}</p>
-      <p>{rule.text}</p>
+      <p>{terms ? <TermText text={rule.text} /> : rule.text}</p>
     </div>
   )
 }
@@ -322,10 +332,10 @@ export function EventOutcomes({
   return (
     <>
       {!isEmptyOutcome(goodOutcome) && (
-        <RuleBlock title="Coisa boa" rule={goodOutcome} />
+        <RuleBlock title="Coisa boa" rule={goodOutcome} terms />
       )}
       {!isEmptyOutcome(badOutcome) && (
-        <RuleBlock title="Coisa ruim" rule={badOutcome} />
+        <RuleBlock title="Coisa ruim" rule={badOutcome} terms />
       )}
       {noEscape && <p>Sem fuga</p>}
     </>

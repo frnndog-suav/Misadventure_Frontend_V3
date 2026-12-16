@@ -1131,3 +1131,31 @@ test('REQ-250: "Limiar de fuga" na prévia do evento aleatório em destaque, com
     'Valor que o total da rolagem de fuga precisa superar para escapar do evento.',
   )
 })
+
+test('REQ-258: "vezes suas" da coisa ruim em destaque na prévia e no popover, com tooltip (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await newCard(page, 'Evento de combate')
+  const form = page.getByRole('region', { name: 'Carta', exact: true })
+  await form
+    .getByLabel('Coisa ruim', { exact: true })
+    .fill('A dificuldade de fuga aumenta em 2 por 2 vezes suas.')
+  const tooltipText =
+    'Conta as vezes de jogar de quem recebeu o efeito: ele dura esse número de vezes dessa pessoa.'
+  const preview = page.getByRole('complementary', { name: 'Prévia da carta' })
+  const term = preview.locator('.term', { hasText: 'vezes suas' })
+  await expect(term).toHaveText('vezes suas')
+  await term.focus()
+  await expect(page.getByRole('tooltip')).toContainText(tooltipText)
+  await page.keyboard.press('Escape')
+  await preview
+    .getByRole('button', { name: 'Ver informações da carta' })
+    .click()
+  const info = page.getByRole('dialog', { name: /^Informações:/ })
+  const infoTerm = info.locator('.term', { hasText: 'vezes suas' })
+  await expect(infoTerm).toHaveText('vezes suas')
+  await infoTerm.focus()
+  await expect(page.getByRole('tooltip')).toContainText(tooltipText)
+})
