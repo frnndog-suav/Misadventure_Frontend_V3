@@ -1,7 +1,7 @@
 # Guia de geração de cartas do Misadventures (arte + dados)
 
 > **Para quem:** qualquer IA que gere cartas do Misadventures: ficha, prompt de imagem, imagem e JSON importável no Editor.
-> **Base:** regras do `README.md` e formatos do `CONTRATO.md` v1.86 (2026-12-09). Em conflito, valem esses dois documentos.
+> **Base:** regras do `README.md` e formatos do `CONTRATO.md` v1.92 (2026-12-16). Em conflito, valem esses dois documentos.
 > **Como ler:** §0 sempre; depois §1 a §4 (com o Dossiê da coleção, §2.1); da §5, só a ficha dos tipos pedidos; §7 para o formato da resposta; §8 só se pedirem JSON.
 
 ---
@@ -376,9 +376,11 @@ Cada ficha diz o que **ilustrar**, os **campos** (na ordem da tabela da §7) e a
 ### 6.3 Evento de combate
 
 - **Ilustrar:** os inimigos em pose ameaçadora no ambiente.
-- **Campos da carta:** Título · Tipo(s) de zona do deck · Flavor text · Coisa boa (recompensa da vitória) · Coisa ruim (penalidade de quem for nocauteado) · Sem fuga · Valor de fuga
+- **Campos da carta:** Título · Tipo(s) de zona do deck · Flavor text · Coisa boa (recompensa da vitória, opcional) · Coisa ruim (penalidade de quem for nocauteado, opcional) · Sem fuga · Valor de fuga
 - **Campos por inimigo:** Nome · Quantidade · Criatura (texto livre; misturas valem: "Rato-leão-pombo") · Tipo(s) · Categoria · Elemento (0 ou 1) · Vida · Ataque · Defesa · Precisão · Esquiva · Celeridade · Perfuração · Reflexão · Vigor (opcional) · Habilidades · Comportamento
 - **Regras:** valores **finais** (o Pico não se aplica); sem equipamento, classe ou fuga. Elite é raro e paga melhor. **Chefe de evento** sai do jogo após a primeira derrota por qualquer jogador; pode haver vários na dimensão. Desfechos de combate não usam as durações "até o fim deste evento" nem "até o fim da fase".
+- **Nocaute já pune:** todo nocaute leva ao respawn, encerra os **buffs temporários** do jogador e tira Pico (README 20.2). A coisa ruim **nunca** remove buffs (sem `removeBuffs`, sem "Remova seus buffs"): use-a para dar identidade ao inimigo (perder ouro ou vida, um debuff de modificador ligado ao inimigo até sair da zona). Debuffs da coisa ruim continuam valendo depois do nocaute.
+- **Desfechos opcionais:** coisa boa e coisa ruim podem faltar. Desfecho ausente = `{ "text": "", "steps": [] }`. Texto vazio com passos é recusado. No evento aleatório, os dois continuam obrigatórios.
 
 ### 6.4 Atributo
 
@@ -455,10 +457,10 @@ Entregue JSON **só quando pedirem**. Fichas e JSON com o mesmo conteúdo; JSON 
 
 - JSON válido, sem comentários nem marcadores de template. Textos para o jogador em **pt-BR**; chaves e valores técnicos em inglês (tabela da §4).
 - IDs e slugs em **kebab-case** (sem hífen nas pontas nem repetido). ID de carta = `<collectionId>.<slug>`.
-- Prefira a forma **executável** de requisitos, desfechos e habilidades; a forma só textual é legado. Desfecho sem ação = `steps: []`.
+- Prefira a forma **executável** de requisitos, desfechos e habilidades; a forma só textual é legado. Desfecho sem ação = `steps: []`. Desfecho ausente (só no combate) = `text: ""` e `steps: []`.
 - Cada requisito executável tem `id` único na carta e `text` em pt-BR. `minimum` verifica sem consumir. `escapeThreshold: null` = fuga padrão; explícito, inteiro de 0 a 20.
 - Efeitos dentro de desfechos e recompensas de missão: só `text`, `activation`, `duration`, `mark` (sem gatilho nem custo).
-- Desfechos (eventos aleatórios, combate e recompensas de missão) só aceitam as ativações já executadas: `gainGold`, `loseGold`, `heal`, `loseLife`, `gainPeak`, `restoreVigor`, `modifierFlat` e `modifierPercent` (com duração diferente de `immediate`), `drawCards`, `removeDebuffs` e `removeBuffs` (só `target: "self"`). Durações aceitas: `immediate`, `infinite`, `untilEndOfTurn`, `untilStartOfNextTurn`, `forOwnTurns`, `untilEndOfRound`, `forRounds`, `untilLeaveZone`, `untilPartyEnd`, mais `untilEventEnd` e `untilEventPhaseEnd` em eventos aleatórios. Qualquer outra (ex.: `discardHandCards`, `elementResistance`, `moveDistanceBonus`, `whileInThisZone`) é recusada com «Variação de efeito desconhecida.». `spendVigor` é só custo/requisito, nunca ativação. Para perder Vigor, cartas ou ganhar resistência num desfecho, use outra ativação desta lista.
+- Desfechos (eventos aleatórios, combate e recompensas de missão) só aceitam as ativações já executadas: `gainGold`, `loseGold`, `heal`, `loseLife`, `gainPeak`, `restoreVigor`, `modifierFlat` e `modifierPercent` (com duração diferente de `immediate`), `drawCards`, `removeDebuffs` e `removeBuffs` (só `target: "self"`; `removeBuffs` nunca na coisa ruim de combate, §6.3). Durações aceitas: `immediate`, `infinite`, `untilEndOfTurn`, `untilStartOfNextTurn`, `forOwnTurns`, `untilEndOfRound`, `forRounds`, `untilLeaveZone`, `untilPartyEnd`, mais `untilEventEnd` e `untilEventPhaseEnd` em eventos aleatórios. Qualquer outra (ex.: `discardHandCards`, `elementResistance`, `moveDistanceBonus`, `whileInThisZone`) é recusada com «Variação de efeito desconhecida.». `spendVigor` é só custo/requisito, nunca ativação. Para perder Vigor, cartas ou ganhar resistência num desfecho, use outra ativação desta lista.
 - Requisitos de evento valem todos juntos (não há alternativa "OU"); o `text` deve descrever só o que os dados pedem.
 - Desfechos de **combate** (carta, missão ou chefe final) recusam `untilEventEnd` e `untilEventPhaseEnd`; eventos aleatórios aceitam.
 - Habilidades: `duration` só na **Contínua**, e só `forOwnCombatTurns` ou `forCombatCycles`; nas outras formas, `duration: null`. `channel` só na Canalizada (senão `null`). Efeitos de habilidade não usam `whileSourceActive`.
@@ -1480,8 +1482,8 @@ type CombatEventCard = {
   title: string
   flavorText: string | null
   enemies: Array<Enemy> /* mín 1 */
-  goodOutcome: EventOutcome | { text: string }
-  badOutcome: EventOutcome | { text: string }
+  goodOutcome: EventOutcome | { text: string } /* text "" e steps [] = sem coisa boa */
+  badOutcome: EventOutcome | { text: string } /* text "" e steps [] = sem coisa ruim */
   escapeThreshold?: Int /* mín 0, máx 20 */ | null
   noEscape: boolean
 }

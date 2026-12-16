@@ -559,25 +559,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -665,24 +648,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos. -2 de Perfuração até sair da zona.",
+        "text": "-2 de Perfuração até sair da zona.",
         "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          },
           {
             "type": "effect",
             "effect": {
@@ -1373,24 +1340,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos. -2 de Celeridade por 2 vezes suas.",
+        "text": "-2 de Celeridade por 2 vezes suas.",
         "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          },
           {
             "type": "effect",
             "effect": {
@@ -1492,25 +1443,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -2057,24 +1991,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos. Perca 3 de ouro. -3 de Esquiva até sair da zona.",
+        "text": "Perca 3 de ouro. -3 de Esquiva até sair da zona.",
         "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          },
           {
             "type": "effect",
             "effect": {
@@ -2409,25 +2327,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -2506,25 +2407,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -2759,24 +2643,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos. Perca 1 de ouro.",
+        "text": "Perca 1 de ouro.",
         "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          },
           {
             "type": "effect",
             "effect": {
@@ -3363,25 +3231,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -3469,25 +3320,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -4195,24 +4029,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos. -2 de Ataque por 2 vezes suas.",
+        "text": "-2 de Ataque por 2 vezes suas.",
         "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          },
           {
             "type": "effect",
             "effect": {
@@ -4320,25 +4138,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -4417,25 +4218,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -4911,24 +4695,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos. Perca 3 de ouro. -3 de Reflexão até sair da zona.",
+        "text": "Perca 3 de ouro. -3 de Reflexão até sair da zona.",
         "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          },
           {
             "type": "effect",
             "effect": {
@@ -5283,25 +5051,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -5385,25 +5136,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -5644,24 +5378,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos. Perca 1 de ouro.",
+        "text": "Perca 1 de ouro.",
         "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          },
           {
             "type": "effect",
             "effect": {
@@ -6275,25 +5993,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -6376,25 +6077,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -7106,24 +6790,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos. -2 de Esquiva por 2 vezes suas.",
+        "text": "-2 de Esquiva por 2 vezes suas.",
         "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          },
           {
             "type": "effect",
             "effect": {
@@ -7225,25 +6893,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -7327,25 +6978,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -7796,24 +7430,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos. Perca 3 de ouro. -3 de Precisão até sair da zona.",
+        "text": "Perca 3 de ouro. -3 de Precisão até sair da zona.",
         "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          },
           {
             "type": "effect",
             "effect": {
@@ -8158,25 +7776,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -8271,25 +7872,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -8530,24 +8114,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos. -3 de Defesa por 2 vezes suas.",
+        "text": "-3 de Defesa por 2 vezes suas.",
         "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          },
           {
             "type": "effect",
             "effect": {
@@ -9161,25 +8729,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -9262,25 +8813,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -9977,24 +9511,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos. -2 de Reflexão por 2 vezes suas.",
+        "text": "-2 de Reflexão por 2 vezes suas.",
         "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          },
           {
             "type": "effect",
             "effect": {
@@ -10215,25 +9733,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -10674,24 +10175,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos. Perca 3 de ouro. -3 de Perfuração até sair da zona.",
+        "text": "Perca 3 de ouro. -3 de Perfuração até sair da zona.",
         "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          },
           {
             "type": "effect",
             "effect": {
@@ -11139,25 +10624,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos.",
-        "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          }
-        ]
+        "text": "",
+        "steps": []
       }
     },
     {
@@ -11408,24 +10876,8 @@
         ]
       },
       "badOutcome": {
-        "text": "Remova seus efeitos positivos. -3 de Celeridade por 2 vezes suas.",
+        "text": "-3 de Celeridade por 2 vezes suas.",
         "steps": [
-          {
-            "type": "effect",
-            "effect": {
-              "text": "Remova seus efeitos positivos.",
-              "activation": [
-                {
-                  "kind": "removeBuffs",
-                  "target": "self"
-                }
-              ],
-              "duration": {
-                "kind": "immediate"
-              },
-              "mark": null
-            }
-          },
           {
             "type": "effect",
             "effect": {
