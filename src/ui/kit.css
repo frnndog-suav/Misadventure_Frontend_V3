@@ -175,6 +175,20 @@ button.help-badge {
   object-fit: contain;
 }
 
+/* REQ-260 — glifo de modificador sobre fundo escuro (véu do ícone e
+   desfechos): mais claro e com contorno claro de 1px, sem imagem nova. */
+.modifier-icon__glyph,
+.resource-icon__glyph--modifier {
+  filter: brightness(1.7) contrast(1.15) drop-shadow(0 0 1px #f2ead8)
+    drop-shadow(0 0 1px #f2ead8);
+}
+
+/* REQ-260 — a imagem do Vigor tem muita margem transparente: nos efeitos o
+   desenho cresce 1.5x sem mudar o encaixe. */
+.resource-icon__glyph--vigor {
+  transform: scale(1.5);
+}
+
 /* Lista editável (REQ-199, REQ-200). */
 .editable-list__header {
   display: flex;

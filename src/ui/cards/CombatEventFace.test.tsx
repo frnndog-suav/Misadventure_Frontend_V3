@@ -108,7 +108,7 @@ describe('CombatEventFace', () => {
     renderWithClient(<CombatEventFace card={witch} view="edit" />)
     const good = screen.getByRole('group', { name: 'Coisa boa' })
     expect(good).toHaveClass('event-outcome--good')
-    expect(within(good).getByText('2 recompensas')).toBeInTheDocument()
+    expect(good).toHaveTextContent('2 do deck de recompensas')
     expect(screen.getByRole('group', { name: 'Coisa ruim' })).toHaveClass(
       'event-outcome--bad',
     )

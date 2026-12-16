@@ -156,7 +156,7 @@ function iconsOf(activation: Activation): EffectIconSpec[] | null {
         },
       ]
     case 'drawCards':
-      return [action('attributeSelect', `+${activation.count}`, 'positive')]
+      return [resource('attributeDeck', `+${activation.count}`, 'positive')]
     case 'searchAttribute':
       return [action('attributeSelect', String(activation.count))]
     case 'discardHandCards':
@@ -169,7 +169,7 @@ function iconsOf(activation: Activation): EffectIconSpec[] | null {
     case 'returnDiscardToDeckTop':
       return [resource('attributeDeck', String(activation.count))]
     case 'loseMount':
-      return [cardType('mount')]
+      return [{ ...cardType('mount'), trend: 'negative' }]
     case 'breakEquipment':
     case 'abandonOwnEquipment':
     case 'repairEquipment':

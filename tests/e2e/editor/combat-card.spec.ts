@@ -374,3 +374,21 @@ test('REQ-259: com menos de 48rem de espaço o popover volta a uma coluna', asyn
   expect(m.modifierColumns).toBe(2)
   expect(m.overflowX).toBe(0)
 })
+
+test('REQ-260: no combate, o modificador do inimigo (ModifierIcon) aparece clareado', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await openCard(page, 'Lobos Uivantes · Evento de combate · Publicada')
+  const body = page
+    .getByLabel('Prévia da carta')
+    .getByRole('region', { name: 'Texto da carta' })
+  const piercing = body
+    .getByRole('list', { name: 'Modificadores: Lobo Cinzento' })
+    .getByRole('img', { name: 'Perfuração: 0' })
+  await expect(piercing.locator('.modifier-icon__glyph')).toHaveCSS(
+    'filter',
+    /brightness\(1\.7\)/,
+  )
+})

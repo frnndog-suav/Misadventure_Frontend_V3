@@ -146,6 +146,13 @@ export const termCatalog = {
       'Conta as vezes de jogar de quem recebeu o efeito: ele dura esse número de vezes dessa pessoa.',
     forms: ['Vez sua', 'vez sua', 'vezes suas'],
   },
+  // Deck de recompensas (README 3.4; CONTRATO §2.2 rewardDeck), T-257.
+  rewardDeck: {
+    name: 'Deck de recompensas',
+    description:
+      'Deck da zona com as cartas de recompensa. Cada tipo de zona tem o seu, e os efeitos compram dele.',
+    forms: ['deck de recompensas'],
+  },
   escapeThreshold: {
     name: 'Limiar de fuga',
     description:
@@ -197,6 +204,7 @@ export const termCatalog = {
   | 'stockQuantity'
   | 'round'
   | 'turn'
+  | 'rewardDeck'
   | 'escapeThreshold'
   | 'creature'
   | 'enemyCategory'

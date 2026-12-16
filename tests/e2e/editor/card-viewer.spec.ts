@@ -169,3 +169,67 @@ test('REQ-247: o descarte no desfecho aparece com o ícone de descarte (MSW)', a
   await discard.hover()
   await expect(page.getByRole('tooltip')).toHaveText('Descarte 1 carta da mão.')
 })
+
+test('REQ-260: desfechos legíveis — espaço, texto centralizado, deck de recompensas, montaria, compra, Vigor e modificador (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor?colecao=fixture')
+  const viewer = page.getByRole('region', { name: 'Visualizador' })
+  await page
+    .getByRole('button', {
+      name: 'Carroça na estrada · Evento aleatório · Publicada',
+    })
+    .click()
+  const good = viewer.getByRole('group', { name: 'Coisa boa' })
+  const bad = viewer.getByRole('group', { name: 'Coisa ruim' })
+
+  // Espaço de 1.75em entre os elementos, nos dois blocos.
+  for (const block of [good, bad]) {
+    const gap = await block.locator('.event-rewards').evaluate((el) => {
+      const style = getComputedStyle(el)
+      return parseFloat(style.columnGap) / parseFloat(style.fontSize)
+    })
+    expect(gap).toBeCloseTo(1.75, 2)
+  }
+
+  // Ação sem ícone: texto centralizado com até 80% da largura.
+  const text = bad.locator('.event-reward--effect')
+  await expect(text).toHaveText('A dificuldade de fuga aumenta em 1.')
+  await expect(text).toHaveCSS('text-align', 'center')
+  const [textWidth, listWidth] = await text.evaluate((el) => [
+    el.getBoundingClientRect().width,
+    el.parentElement?.clientWidth ?? 0,
+  ])
+  expect(textWidth).toBeLessThanOrEqual(listWidth * 0.8 + 1)
+
+  // Deck de recompensas com termo e tooltip.
+  await expect(good).toContainText('2 do deck de recompensas')
+  await good.getByText('deck de recompensas').hover()
+  await expect(page.getByRole('tooltip')).toHaveText(
+    'Deck da zona com as cartas de recompensa. Cada tipo de zona tem o seu, e os efeitos compram dele.',
+  )
+
+  // Perda da montaria com a seta vermelha.
+  await expect(
+    bad.getByRole('img', { name: 'Montaria' }).locator('.resource-icon__trend'),
+  ).toHaveAttribute('src', /negative/)
+
+  // Compra pelo ícone do baralho de atributos.
+  await expect(
+    good
+      .getByRole('img', { name: 'Baralho de atributos: +1' })
+      .locator('.resource-icon__glyph'),
+  ).toHaveAttribute('src', /attribute-deck/)
+
+  // Vigor ampliado e modificador clareado.
+  await expect(
+    good
+      .getByRole('img', { name: 'Vigor: +9' })
+      .locator('.resource-icon__glyph'),
+  ).toHaveCSS('transform', 'matrix(1.5, 0, 0, 1.5, 0, 0)')
+  await expect(
+    good
+      .getByRole('img', { name: 'Perfuração: +20%' })
+      .locator('.resource-icon__glyph'),
+  ).toHaveCSS('filter', /brightness\(1\.7\)/)
+})

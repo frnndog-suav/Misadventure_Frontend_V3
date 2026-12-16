@@ -5430,6 +5430,8 @@ it('REQ-194: fixa cura sem marca nos desfechos de êxito e revés do evento alea
   let card = cardSchema.parse({
     ...executableEventFixture,
     goodOutcome: { ...executableEventFixture.goodOutcome, steps: [imported] },
+    // A fixture ganhou passos na coisa ruim (T-257); aqui ela começa vazia.
+    badOutcome: { ...executableEventFixture.badOutcome, steps: [] },
   })
   const url = '*/lab/content/cards/fixture.event-cart-test'
   server.use(

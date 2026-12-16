@@ -47,6 +47,7 @@ describe('Term', () => {
       'stockQuantity',
       'round', // REQ-250 (T-245)
       'turn', // REQ-258 (T-255)
+      'rewardDeck', // REQ-260 (T-257)
       'escapeThreshold',
       // REQ-257 (T-254)
       'creature',

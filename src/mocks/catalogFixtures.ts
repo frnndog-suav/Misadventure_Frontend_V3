@@ -830,9 +830,66 @@ export const executableEventFixture = {
           ],
         },
       },
+      // T-257 (REQ-260): deck de recompensas, compra, Vigor e modificador.
+      { type: 'drawRewards', count: 2 },
+      {
+        type: 'effect',
+        effect: {
+          text: 'Compre 1 carta.',
+          mark: null,
+          duration: { kind: 'immediate' },
+          activation: [{ kind: 'drawCards', count: 1 }],
+        },
+      },
+      {
+        type: 'effect',
+        effect: {
+          text: 'Recupere 9 de Vigor.',
+          mark: null,
+          duration: { kind: 'immediate' },
+          activation: [{ kind: 'restoreVigor', amount: 9 }],
+        },
+      },
+      {
+        type: 'effect',
+        effect: {
+          text: '+20% de Perfuração.',
+          mark: null,
+          duration: { kind: 'immediate' },
+          activation: [
+            {
+              kind: 'modifierPercent',
+              changes: [{ modifier: 'piercing', percent: 20 }],
+            },
+          ],
+        },
+      },
     ],
   },
-  badOutcome: { text: 'Você precisa voltar.', steps: [] },
+  // T-257 (REQ-260): perda da montaria e ação sem ícone (texto).
+  badOutcome: {
+    text: 'Você precisa voltar.',
+    steps: [
+      {
+        type: 'effect',
+        effect: {
+          text: 'Perca a montaria em uso.',
+          mark: null,
+          duration: { kind: 'immediate' },
+          activation: [{ kind: 'loseMount' }],
+        },
+      },
+      {
+        type: 'effect',
+        effect: {
+          text: 'A dificuldade de fuga aumenta em 1.',
+          mark: null,
+          duration: { kind: 'immediate' },
+          activation: [{ kind: 'fleeTargetModifier', amount: 1 }],
+        },
+      },
+    ],
+  },
 } satisfies Card
 
 /** FEAT-18 (CONTRATO v0.88): montaria do Estábulo da Mina Velha. */

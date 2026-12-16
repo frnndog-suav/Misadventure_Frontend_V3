@@ -153,7 +153,8 @@
   padding: 0;
   display: flex;
   flex-wrap: nowrap;
-  gap: 1em;
+  /* REQ-260: mais espaço entre os elementos. */
+  gap: 1.75em;
   overflow-x: auto;
   /* Só rolagem horizontal: o bloco cresce na vertical (UX). */
   overflow-y: hidden;
@@ -179,17 +180,21 @@
   font-size: 0.85em;
 }
 
+/* REQ-260: ação sem ícone em texto centralizado, com margens laterais. */
 .event-reward--effect {
-  max-width: 100%;
-  align-items: flex-start;
-  text-align: left;
+  flex: 0 1 auto;
+  max-width: 80%;
+  margin-inline: auto;
+  align-items: center;
+  text-align: center;
 }
 
 .event-reward--icons {
   max-width: none;
   flex-direction: row;
   align-items: flex-start;
-  gap: 0.75em;
+  /* REQ-260: o mesmo espaço entre os ícones de um efeito. */
+  gap: 1.75em;
 }
 
 .event-reward .event-reward__info {

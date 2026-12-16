@@ -103,7 +103,7 @@ describe('effectIcons (REQ-247, D-136)', () => {
     [
       'drawCards',
       { kind: 'drawCards', count: 2 },
-      [{ glyph: action('attributeSelect'), label: '+2', trend: 'positive' }],
+      [{ glyph: resource('attributeDeck'), label: '+2', trend: 'positive' }],
     ],
     [
       'millDeck',
@@ -162,7 +162,7 @@ describe('effectIcons (REQ-247, D-136)', () => {
     [
       'loseMount',
       { kind: 'loseMount' },
-      [{ glyph: { kind: 'cardType', type: 'mount' } }],
+      [{ glyph: { kind: 'cardType', type: 'mount' }, trend: 'negative' }],
     ],
     [
       'breakEquipment',

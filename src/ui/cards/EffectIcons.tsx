@@ -42,6 +42,14 @@ function glyphOf(glyph: EffectGlyph): { name: string; src: string } {
   }
 }
 
+/** Classe extra do glifo: Vigor ampliado e modificador clareado (REQ-260). */
+function glyphClass(glyph: EffectGlyph): string {
+  if (glyph.kind === 'modifier') return ' resource-icon__glyph--modifier'
+  if (glyph.kind === 'resource' && glyph.id === 'vigor')
+    return ' resource-icon__glyph--vigor'
+  return ''
+}
+
 /**
  * Ícones de um efeito (REQ-247): um por ação, com o rótulo de valor embaixo.
  * O tooltip de todos mostra o texto do efeito, em vez do texto do recurso.
@@ -67,7 +75,11 @@ export function EffectIcons({
                 tabIndex={0}
                 {...trigger}
               >
-                <img className="resource-icon__glyph" src={src} alt="" />
+                <img
+                  className={`resource-icon__glyph${glyphClass(glyph)}`}
+                  src={src}
+                  alt=""
+                />
                 {trend && (
                   <img
                     className="resource-icon__trend"

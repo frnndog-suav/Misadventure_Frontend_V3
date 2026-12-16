@@ -400,6 +400,7 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 367 | T-254, REQ-257, D-139 | [Ícones na linha do inimigo, margem da rolagem e popover da carta](367-T-254-icones-linha-inimigo-popover.md) | concluído |
 | 368 | T-255, REQ-258, D-140 | ["Vez" com destaque](368-T-255-vez-com-destaque.md) | concluído |
 | 369 | T-256, REQ-259, D-140 | [Popover de informações horizontal](369-T-256-popover-horizontal.md) | concluído |
+| 370 | T-257, REQ-260, D-141 | [Legibilidade dos desfechos](370-T-257-legibilidade-desfechos.md) | concluído |
 
 ## Como replicar
 

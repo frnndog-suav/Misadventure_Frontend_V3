@@ -220,7 +220,7 @@ function StepView({ step }: { step: Step }) {
             <span />
           </span>
           <span className="event-reward__name">
-            {step.count === 1 ? '1 recompensa' : `${step.count} recompensas`}
+            <TermText text={`${step.count} do deck de recompensas`} />
           </span>
         </li>
       )

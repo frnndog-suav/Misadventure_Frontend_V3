@@ -67,6 +67,27 @@ function renderWithClient(ui: ReactElement) {
   return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>)
 }
 
+type Step = Extract<
+  RandomEventCardData['goodOutcome'],
+  { steps: unknown }
+>['steps'][number]
+type Activation = Extract<Step, { type: 'effect' }>['effect']['activation']
+const effectOutcome = (text: string, activation: Activation) =>
+  ({
+    text: 'Descrição do desfecho.',
+    steps: [
+      {
+        type: 'effect',
+        effect: {
+          text,
+          mark: null,
+          duration: { kind: 'immediate' },
+          activation,
+        },
+      },
+    ],
+  }) satisfies RandomEventCardData['badOutcome']
+
 describe('RandomEventFace', () => {
   it('REQ-245: na moldura, sem caixa de texto inferior e com os blocos na ordem do layout', () => {
     const { container } = renderWithClient(<FramedCard card={executable} />)
@@ -157,7 +178,7 @@ describe('RandomEventFace', () => {
     renderWithClient(<RandomEventFace card={executable} view="edit" />)
     const good = screen.getByRole('group', { name: 'Coisa boa' })
     expect(await within(good).findByText('Cavalo de Arado')).toBeInTheDocument()
-    expect(within(good).getByText('2 recompensas')).toBeInTheDocument()
+    expect(good).toHaveTextContent('2 do deck de recompensas')
     expect(within(good).queryByRole('button')).toBeNull()
   })
 
@@ -206,28 +227,62 @@ describe('RandomEventFace', () => {
     },
   )
 
-  describe('REQ-247: ícones nos efeitos', () => {
-    type Step = Extract<
-      RandomEventCardData['goodOutcome'],
-      { steps: unknown }
-    >['steps'][number]
-    type Activation = Extract<Step, { type: 'effect' }>['effect']['activation']
-    const effectOutcome = (text: string, activation: Activation) =>
-      ({
-        text: 'Descrição do desfecho.',
-        steps: [
-          {
-            type: 'effect',
-            effect: {
-              text,
-              mark: null,
-              duration: { kind: 'immediate' },
-              activation,
-            },
-          },
-        ],
-      }) satisfies RandomEventCardData['badOutcome']
+  describe('REQ-260: legibilidade dos desfechos', () => {
+    it('REQ-260: drawRewards mostra "N do deck de recompensas" com o termo e o tooltip', async () => {
+      renderWithClient(<RandomEventFace card={executable} view="edit" />)
+      const good = screen.getByRole('group', { name: 'Coisa boa' })
+      expect(good).toHaveTextContent('2 do deck de recompensas')
+      const term = within(good).getByText('deck de recompensas')
+      expect(term).toHaveClass('term')
+      fireEvent.mouseEnter(term)
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(
+        'Deck da zona com as cartas de recompensa. Cada tipo de zona tem o seu, e os efeitos compram dele.',
+      )
+    })
 
+    it('REQ-260: com 1 carta o rótulo é "1 do deck de recompensas"', () => {
+      const goodOutcome = {
+        text: 'Uma.',
+        steps: [{ type: 'drawRewards' as const, count: 1 }],
+      }
+      renderWithClient(
+        <RandomEventFace card={{ ...executable, goodOutcome }} view="edit" />,
+      )
+      expect(
+        screen.getByRole('group', { name: 'Coisa boa' }),
+      ).toHaveTextContent('1 do deck de recompensas')
+    })
+
+    it('REQ-260: a perda da montaria tem a seta vermelha para baixo', () => {
+      const badOutcome = effectOutcome('Perca a montaria.', [
+        { kind: 'loseMount' },
+      ])
+      renderWithClient(
+        <RandomEventFace card={{ ...executable, badOutcome }} view="edit" />,
+      )
+      const icon = screen.getByRole('img', { name: 'Montaria' })
+      expect(icon.querySelector('.resource-icon__trend')).toHaveAttribute(
+        'src',
+        expect.stringContaining('negative'),
+      )
+    })
+
+    it('REQ-260: comprar cartas usa o ícone do baralho de atributos com +N', () => {
+      const goodOutcome = effectOutcome('Compre 1 carta.', [
+        { kind: 'drawCards', count: 1 },
+      ])
+      renderWithClient(
+        <RandomEventFace card={{ ...executable, goodOutcome }} view="edit" />,
+      )
+      const icon = screen.getByRole('img', { name: 'Baralho de atributos: +1' })
+      expect(icon.querySelector('.resource-icon__glyph')).toHaveAttribute(
+        'src',
+        expect.stringContaining('attribute-deck'),
+      )
+    })
+  })
+
+  describe('REQ-247: ícones nos efeitos', () => {
     it('mostra um ícone com rótulo e seta, sem o texto do efeito', () => {
       const badOutcome = effectOutcome('Perca 6 de vida.', [
         { kind: 'loseLife', amount: 6 },
@@ -271,13 +326,13 @@ describe('RandomEventFace', () => {
     })
 
     it('sem rótulo, o nome acessível é só o nome e não há seta', () => {
-      const goodOutcome = effectOutcome('Perca a montaria.', [
-        { kind: 'loseMount' },
+      const goodOutcome = effectOutcome('Conserte o equipamento.', [
+        { kind: 'repairEquipment', target: 'self' },
       ])
       renderWithClient(
         <RandomEventFace card={{ ...executable, goodOutcome }} view="edit" />,
       )
-      const icon = screen.getByRole('img', { name: 'Montaria' })
+      const icon = screen.getByRole('img', { name: 'Equipamento' })
       expect(icon.querySelector('.resource-icon__trend')).toBeNull()
     })
 
