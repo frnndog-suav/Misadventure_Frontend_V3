@@ -369,14 +369,14 @@ Cada ficha diz o que **ilustrar**, os **campos** (na ordem da tabela da §7) e a
 ### 6.2 Evento aleatório
 
 - **Ilustrar:** a situação em andamento, com a figura central em destaque. Pode ter **personagens do elenco** e figurantes quando a cena pede alguém agindo, na quantidade que a cena pede (§3.5).
-- **Campos:** Título · Tipo(s) de zona do deck · Flavor text (1–2 frases) · Requisitos de resolução · Coisa boa · Coisa ruim · Sem fuga (sim/não) · Valor de fuga (padrão: maior que 10 no D20)
+- **Campos:** Título · Tipo(s) de zona do deck · Flavor text (1–2 frases) · Requisitos de resolução · Coisa boa · Coisa ruim · Sem fuga (sim/não) · Limiar de fuga (padrão: maior que 10 no D20)
 - **Requisitos possíveis:** atributos (específicos e/ou "N quaisquer"), descartar cartas, doar vida, pagar ouro, gastar Vigor, oferecer recurso, abdicar de equipamento, manipular cartas e **verificações** (Pico, Vigor ou modificador mínimo; não consomem nada). Pelo menos 1 requisito.
 - **Regras:** cumprir tudo aplica a **coisa boa**; recusar, desistir ou falhar na fuga aplica a **coisa ruim**. As duas são obrigatórias. Se o êxito só evita a coisa ruim, escreva `Evita a coisa ruim`. Recompensa típica: "compre N recompensas da zona", ouro ou buff. O texto de `drawCards` diz sempre de onde se compra: "Compre N carta(s) do deck de atributos." (nunca só "Compre N cartas."), para não confundir com as recompensas da zona. Requisitos devem ser pagáveis com uma mão de 7 cartas.
 
 ### 6.3 Evento de combate
 
 - **Ilustrar:** os inimigos em pose ameaçadora no ambiente.
-- **Campos da carta:** Título · Tipo(s) de zona do deck · Flavor text · Coisa boa (recompensa da vitória, opcional) · Coisa ruim (penalidade de quem for nocauteado, opcional) · Sem fuga · Valor de fuga
+- **Campos da carta:** Título · Tipo(s) de zona do deck · Flavor text · Coisa boa (recompensa da vitória, opcional) · Coisa ruim (penalidade de quem for nocauteado, opcional) · Sem fuga · Limiar de fuga
 - **Campos por inimigo:** Nome · Quantidade · Criatura (texto livre; misturas valem: "Rato-leão-pombo") · Tipo(s) · Categoria · Elemento (0 ou 1) · Vida · Ataque · Defesa · Precisão · Esquiva · Celeridade · Perfuração · Reflexão · Vigor (opcional) · Habilidades · Comportamento
 - **Regras:** valores **finais** (o Pico não se aplica); sem equipamento, classe ou fuga. Elite é raro e paga melhor. **Chefe de evento** sai do jogo após a primeira derrota por qualquer jogador; pode haver vários na dimensão. Desfechos de combate não usam as durações "até o fim deste evento" nem "até o fim da fase".
 - **Nocaute já pune:** todo nocaute leva ao respawn, encerra os **buffs temporários** do jogador e tira Pico (README 20.2). A coisa ruim **nunca** remove buffs (sem `removeBuffs`, sem "Remova seus buffs"): use-a para dar identidade ao inimigo (perder ouro ou vida, um debuff de modificador ligado ao inimigo até sair da zona). Debuffs da coisa ruim continuam valendo depois do nocaute.
