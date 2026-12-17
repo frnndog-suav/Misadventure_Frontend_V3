@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.101 · **Data:** 2026-12-17
+> **Versão do contrato:** 1.102 · **Data:** 2026-12-17
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -5132,7 +5132,7 @@ Só nos e2e do backend: rolagens exatas com `fixedRng` e limiar padrão; `skippe
 
 ### FEAT-42 — Amplificar habilidades — `proposto`
 
-Regras: README 17.1 e 17.2 (regra 8, Amplificar), 13 (custos `discardFromHand`, `donateLife`, `payGold`), 6.5 (destino das cartas descartadas); Apêndice B AC1 e AC2 (B.28, 2026-12-17). Estende a FEAT-13 (`validado`), a FEAT-18 (habilidade da montaria) e o editor de conteúdo (FEAT-04, FEAT-37) sem mudar o que eles já entregam. Pendências de decisão listadas no ROADMAP §4 (P-03 a P-06): os pontos marcados *(proposta P-xx)* abaixo podem mudar até o `acordado`.
+Regras: README 17.1 e 17.2 (regra 8, Amplificar), 13 (custos `discardFromHand`, `donateLife`, `payGold`), 6.5 (destino das cartas descartadas); Apêndice B AC1 e AC2 (B.28, 2026-12-17). Estende a FEAT-13 (`validado`), a FEAT-18 (habilidade da montaria) e o editor de conteúdo (FEAT-04, FEAT-37) sem mudar o que eles já entregam. Detalhes aprovados pelo autor em 2026-12-17 (ROADMAP §4, P-03 a P-06; README B.28, AC3 a AC6).
 
 **Fora desta FEAT:** efeitos que olham a mão (AC2): já existem (`whileHandAttributeCount`, `whileHandDistinctAttributes`, `whileHandCount`, `whileAttributeInHand`, `untilHandCount`) e só entram como conteúdo. Conversão de cartas em Vigor (não existe, AC1). Amplificar em inimigos.
 
@@ -5140,8 +5140,8 @@ Regras: README 17.1 e 17.2 (regra 8, Amplificar), 13 (custos `discardFromHand`, 
 - **A habilidade declara o Amplificar** em `ExecutableAbility.amplify` (ou `null`). Ele traz o custo de **uma unidade**, o máximo de unidades e o ganho de cada unidade. O texto da face vem pronto em `amplify.text`.
 - **O que dá para pagar vem pronto:** cada opção de habilidade (`CombatState.abilities`, `PlayerState.usableAbilities`) ganha `amplify` com o máximo, quantas unidades o jogador consegue pagar agora (`payableUnits`, já descontado o custo normal) e os custos de uma unidade com as cópias elegíveis. O frontend não calcula quantas unidades cabem.
 - **O pedido diz quantas unidades:** `useAbility` (combate) e `prepare` `useAbility` ganham `amplify?: { units; payment? }`. Sem `amplify` ou com `units: 0`, nada muda em relação à FEAT-13. `amplify.payment.handCards` traz as cópias de **todas** as unidades juntas; nenhuma cópia pode se repetir entre `payment` (custo normal) e `amplify.payment`.
-- **Ganho:** cada unidade soma `powerPerUnit` ao Poder e aplica `effectsPerUnit` uma vez *(proposta P-04: os efeitos de cada unidade seguem as regras normais de acúmulo do README 13)*. Reduções de custo (classe, efeitos) não atingem o custo do Amplificar *(proposta P-05)*. Canalizada: o Amplificar só é oferecido e pago no uso que completa as cargas *(proposta P-06)*; Contínua: na ativação.
-- **Ajudantes de IA:** *(proposta P-03)* na primeira versão não amplificam; o backend envia sempre `units: 0` nas vezes deles.
+- **Ganho:** cada unidade soma `powerPerUnit` ao Poder e aplica `effectsPerUnit` uma vez (os efeitos de cada unidade seguem as regras normais de acúmulo do README 13; P-04). Reduções de custo (classe, efeitos) não atingem o custo do Amplificar (P-05). Canalizada: o Amplificar só é oferecido e pago no uso que completa as cargas (P-06); Contínua: na ativação.
+- **Ajudantes de IA (P-03):** na primeira versão não amplificam; o backend envia sempre `units: 0` nas vezes deles.
 
 **Mudanças em outras seções:**
 - **FEAT-13 (`validado`):** `ExecutableAbility` ganha `amplify`; as opções de habilidade ganham `amplify`; `useAbility` ganha `amplify`; `CombatUpdate` `combatAbilityUsed` ganha `amplifiedUnits`; motivos novos em `ActionNotAllowedDetails`. Saves e catálogos antigos: `amplify` ausente = `null`.
@@ -5477,3 +5477,4 @@ Decisão do autor de 2026-12-16 (README B.26, AA1 e AA2).
 | 1.99 | 2026-12-17 | BE | FEAT-41, retorno da validação do FE (T-268), sem mudança de formato: cenário "Formato" corrigido (`modifierIndex` ausente → `required`; `-1` → `notNonNegativeInteger`; o backend já fazia isso); cenário "Falha" passa a criar um grupo novo com `realignThreshold: 21` (o grupo usa a configuração de quando foi criado); `/health` informa 1.99. |
 | 1.100 | 2026-12-17 | FE | FEAT-41 `validado` (T-268): os sete cenários passaram com chamadas HTTP contra o backend real (`http://localhost:3333`, health 1.99, `CONTENT_DIR=test/fixtures/content`), MSW desligado. Sem mudança de formato. |
 | 1.101 | 2026-12-17 | FE | FEAT-42 `proposto` (README B.28, AC1): `ExecutableAbility.amplify`, `AbilityAmplifyOption` nas opções de habilidade, `amplify` em `useAbility` (combate e Preparar), `combatAbilityUsed.amplifiedUnits`, motivos `notAmplifiable`, `amplifyUnitsExceeded`, `notEnoughAmplifyCost`, validação do conteúdo e cenários com `fixture.rune-axe`. Pontos P-03 a P-06 (ROADMAP §4) em proposta. Aguarda aceite do BE. |
+| 1.102 | 2026-12-17 | FE | FEAT-42 continua `proposto`: P-03 a P-06 aprovadas pelo autor (README B.28, AC3 a AC6); marcações de proposta removidas. Sem mudança de formato. |

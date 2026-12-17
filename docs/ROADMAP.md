@@ -1,6 +1,6 @@
 # Misadventures — Roadmap de desenvolvimento
 
-> **Versão:** 1.66 · **Data:** 2026-12-17
+> **Versão:** 1.67 · **Data:** 2026-12-17
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend; o autor copia o arquivo inteiro quando ele muda. Base: README Parte III (III.2 e III.4). As regras estão em [`README.md`](README.md); o que trafega entre os lados, em [`CONTRATO.md`](CONTRATO.md).
 
@@ -133,10 +133,10 @@ O Momento 1 fecha com uma campanha solo jogável no navegador. Após o acabament
 |---|---|---|---|
 | P-01 | Validação dos dados recebidos no frontend: Zod (lib nova) ou validadores à mão | FE T-03 (FEAT-01) | a definir com o autor |
 | P-02 | Como o jogador vê as vezes dos outros jogadores antes do tempo real | FEAT-21 | **Aprovada em 2026-11-27.** O backend devolve a lista ordenada de `domainEvent` por HTTP. O frontend apresenta a sequência após a resposta. A FEAT-26 define a entrega contínua e pode reaproveitar os tipos de acontecimento e a apresentação. |
-| P-03 | Ajudantes de IA amplificam? | FEAT-42 `acordado` | Na primeira versão, não: o backend usa sempre 0 unidades nas vezes deles. |
-| P-04 | Efeitos por unidade com duração (ex.: queimadura por 2 turnos) | FEAT-42 `acordado` | Cada unidade aplica os efeitos uma vez, com as regras normais de acúmulo do README 13. |
-| P-05 | Reduções de custo (Mago, "habilidades de Fogo custam 10% menos") atingem o Amplificar? | FEAT-42 `acordado` | Não: só o custo normal. |
-| P-06 | Canalizada e Contínua | FEAT-42 `acordado` | Canalizada: Amplificar só no uso que completa as cargas. Contínua: na ativação. |
+| P-03 | Ajudantes de IA amplificam? | FEAT-42 `acordado` | **Aprovada em 2026-12-17.** Na primeira versão, não: o backend usa sempre 0 unidades nas vezes deles. |
+| P-04 | Efeitos por unidade com duração (ex.: queimadura por 2 turnos) | FEAT-42 `acordado` | **Aprovada em 2026-12-17.** Cada unidade aplica os efeitos uma vez, com as regras normais de acúmulo do README 13. |
+| P-05 | Reduções de custo (Mago, "habilidades de Fogo custam 10% menos") atingem o Amplificar? | FEAT-42 `acordado` | **Aprovada em 2026-12-17.** Não: só o custo normal. |
+| P-06 | Canalizada e Contínua | FEAT-42 `acordado` | **Aprovada em 2026-12-17.** Canalizada: Amplificar só no uso que completa as cargas. Contínua: na ativação. |
 
 ## 5. Histórico
 
@@ -307,3 +307,4 @@ O Momento 1 fecha com uma campanha solo jogável no navegador. Após o acabament
 | 1.64 | 2026-12-17 | FEAT-41 BE `pronto` (`implementado (BE)`, CONTRATO v1.98); falta o frontend validar contra o backend real. |
 | 1.65 | 2026-12-17 | FEAT-41 `validado` nos dois lados (T-268 contra a API real, MSW desligado; CONTRATO v1.100). |
 | 1.66 | 2026-12-17 | FEAT-42 planejada (README B.28; CONTRATO v1.101 `proposto`; SPEC-FRONTEND v2.69: REQ-269 a REQ-271, T-271 a T-276). Pendências P-03 a P-06. |
+| 1.67 | 2026-12-17 | FEAT-42: P-03 a P-06 aprovadas pelo autor (README B.28, AC3 a AC6; CONTRATO v1.102, ainda `proposto`). |

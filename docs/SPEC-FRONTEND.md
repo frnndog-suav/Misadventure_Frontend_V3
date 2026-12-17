@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.69 · **Data:** 2026-12-17
+> **Versão da spec:** 2.70 · **Data:** 2026-12-17
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1892,7 +1892,7 @@ Estende o fluxo em etapas de habilidade do editor (D-95) (D-148).
 
 ## Decisões
 
-- **D-148 — Amplificar e efeitos que olham a mão (FEAT-42, 2026-12-17, decisão do autor, README B.28).** Para dar mais uso às cartas de atributo da mão, o autor escolheu duas saídas: o Amplificar (custo opcional por unidades nas habilidades de jogador: cartas, vida ou ouro; ganho em Poder e/ou efeitos por unidade) e efeitos que olham a mão (só conteúdo). Rejeitados: converter cartas em Vigor como ação universal (o ciclo com o Recuperar, README 12.5, tiraria a escassez do Vigor) e pagar Vigor com cartas como regra global (esvazia o Bruxo). Tudo o que é regra chega pronto: `payableUnits`, cópias elegíveis e o texto. O frontend só escolhe unidades e cópias e mostra o resultado. Detalhes P-03 a P-06 (ROADMAP §4) em proposta até o contrato `acordado`. O conteúdo existente é revisado no backend na última tarefa (T-276), com o prompt registrado no devlog 392.
+- **D-148 — Amplificar e efeitos que olham a mão (FEAT-42, 2026-12-17, decisão do autor, README B.28).** Para dar mais uso às cartas de atributo da mão, o autor escolheu duas saídas: o Amplificar (custo opcional por unidades nas habilidades de jogador: cartas, vida ou ouro; ganho em Poder e/ou efeitos por unidade) e efeitos que olham a mão (só conteúdo). Rejeitados: converter cartas em Vigor como ação universal (o ciclo com o Recuperar, README 12.5, tiraria a escassez do Vigor) e pagar Vigor com cartas como regra global (esvazia o Bruxo). Tudo o que é regra chega pronto: `payableUnits`, cópias elegíveis e o texto. O frontend só escolhe unidades e cópias e mostra o resultado. Detalhes P-03 a P-06 (ROADMAP §4) aprovados pelo autor em 2026-12-17 (README B.28, AC3 a AC6). O conteúdo existente é revisado no backend na última tarefa (T-276), com o prompt registrado no devlog 392.
 
 - **D-147 — Correções de leitura da carta de equipamento (2026-12-17, pedidas pelo autor com prints).** A ordem das caixas põe o encantamento logo abaixo das habilidades. A cor de "X% mais/menos" segue o `mark` do backend e não a palavra, porque "custam 20% menos Vigor" é bom para o jogador. O alvo vem do campo `target` já existente no contrato, sem regra no frontend. Os textos de habilidades e efeitos ("usuário", "enquanto estiver nela", "metade do dano", cura sem valor) são dados do backend: o autor leva um pedido de reescrita ao backend, e o prompt de geração de cartas passa a pedir o sujeito pelo alvo real ("Você", "o aliado escolhido", "o alvo"), nunca "usuário". A vulnerabilidade a elemento sai do adiamento da D-146 com a regra AB3 do README. Contrato sem mudança de forma.
 
@@ -2535,7 +2535,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 
 ### FEAT-42 — Amplificar habilidades (D-148)
 
-Começa depois do CONTRATO `acordado` (hoje v1.101, `proposto`) e das pendências P-03 a P-06.
+Começa depois do CONTRATO `acordado` (hoje v1.102, `proposto`). P-03 a P-06 aprovadas em 2026-12-17.
 
 - [ ] **T-271 — Contrato e MSW** (REQ-269 a REQ-271). Schemas e tipos de `AbilityAmplify`, `AbilityAmplifyOption`, `amplify` nas ações, `amplifiedUnits` e motivos novos; legado sem `amplify` = `null`. Fixtures com `fixture.rune-axe` e os cenários do CONTRATO §FEAT-42.
 - [ ] **T-272 — Amplificar na face da carta** (REQ-269). Parágrafo no `cardFace`/`CardFrame` e no popover; termo `amplify` no catálogo de termos (tooltip aprovado pelo autor, D-20). Testes do REQ-269 e e2e na prévia da carta.
@@ -2796,6 +2796,7 @@ Começa depois do CONTRATO `acordado` (hoje v1.101, `proposto`) e das pendência
 | 2.58 | 2026-12-17 | T-262 concluída: materiais do refino com a miniatura das recompensas (`RewardCard`); o popover segue o das recompensas (no Editor). |
 | 2.68 | 2026-12-17 | Correções de leitura da carta de equipamento: REQ-268, D-147, T-270 (prints do autor). Vulnerabilidade a elemento com regra (README AB3). Contrato sem mudança. |
 | 2.69 | 2026-12-17 | Planejamento da FEAT-42 (Amplificar e efeitos que olham a mão, README B.28): REQ-269 a REQ-271, D-148, T-271 a T-276. CONTRATO v1.101 (`proposto`). |
+| 2.70 | 2026-12-17 | FEAT-42: P-03 a P-06 aprovadas (D-148, T-271). CONTRATO v1.102 (`proposto`). |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |

@@ -1,6 +1,6 @@
 # 392 — FEAT-42 · Planejamento: Amplificar e efeitos que olham a mão · 2026-12-17
 
-Status: aguardando revisão. FEAT-42. Spec v2.69 (REQ-269 a REQ-271, D-148, T-271 a T-276). Contrato v1.101 (FEAT-42 `proposto`). README B.28 (AC1, AC2). ROADMAP v1.66 (P-03 a P-06).
+Status: aguardando revisão. FEAT-42. Spec v2.69 (REQ-269 a REQ-271, D-148, T-271 a T-276). Contrato v1.101 (FEAT-42 `proposto`). README B.28 (AC1 a AC6). ROADMAP v1.66 (P-03 a P-06).
 
 ## Objetivo
 
@@ -12,7 +12,7 @@ As cartas de atributo da mão quase só serviam para resolver eventos aleatório
 - Rejeitada a D: com o Recuperar (compra até 7 cartas, repetível, README 12.5), virava Vigor sem limite. Rejeitada a C: esvazia o Bruxo (README 8).
 - Amplificar (README 17.2, regra 8; AC1): custo opcional pago em unidades (de 0 até o máximo, entre 1 e 5). Cada unidade custa cartas da mão, vida ou ouro e dá Poder e/ou efeitos. Só habilidades de jogador, nunca as Passivas.
 - Efeitos que olham a mão (AC2): já existem no contrato (`whileHandAttributeCount` e semelhantes), então são só conteúdo.
-- Pendências com proposta (ROADMAP §4): P-03 (os ajudantes de IA não amplificam), P-04 (os efeitos de cada unidade seguem o acúmulo normal), P-05 (as reduções de custo não atingem o Amplificar), P-06 (a Canalizada amplifica no uso final; a Contínua, na ativação).
+- Pendências (ROADMAP §4), **aprovadas pelo autor em 2026-12-17** (README AC3 a AC6, CONTRATO v1.102, spec v2.70, ROADMAP v1.67): P-03 (os ajudantes de IA não amplificam), P-04 (os efeitos de cada unidade seguem o acúmulo normal), P-05 (as reduções de custo não atingem o Amplificar), P-06 (a Canalizada amplifica no uso final; a Contínua, na ativação).
 
 ## Arquivos alterados
 
