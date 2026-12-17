@@ -152,6 +152,8 @@ export const valueGroups = [
       'repairBaseGold',
       'repairGoldPerLevel',
       'repairMarkPercent',
+      'realignGold',
+      'realignThreshold',
       'refineGoldPerLevel',
       'refineThreshold1to3',
       'refineThreshold4to6',
@@ -381,6 +383,9 @@ export const fieldHelp: Record<NumericKey, string> = {
     'Ouro somado ao conserto por nível de refino do equipamento.',
   repairMarkPercent:
     'Quanto o equipamento perde de valor a cada marca de reparo.',
+  realignGold: 'Ouro por tentativa de realinhar o equipamento.',
+  realignThreshold:
+    'Resultado mínimo no D20 para realinhar. 0 é automático e 21 é impossível.',
   refineGoldPerLevel:
     'Ouro do refino por nível a alcançar. Pesa no custo de subir o equipamento.',
   refineThreshold1to3: 'Resultado mínimo no D20 para refinar do +1 ao +3.',

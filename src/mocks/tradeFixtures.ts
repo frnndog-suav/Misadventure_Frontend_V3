@@ -24,6 +24,8 @@ const [human, helper, secondHelper] = campaign.members
 const standard = {
   refinement: 0,
   enchantments: [],
+  primaryModifierIndex: 0,
+  realigned: false,
   repairMarks: 0,
   broken: false,
 }

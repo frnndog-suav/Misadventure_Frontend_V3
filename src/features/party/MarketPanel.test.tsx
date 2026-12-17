@@ -638,6 +638,8 @@ describe('REQ-79: venda por cópia de equipamento no Mercado', () => {
             equipmentState: {
               refinement: 3,
               enchantments: [],
+              primaryModifierIndex: 0,
+              realigned: false,
               repairMarks: 1,
               broken: false,
             },

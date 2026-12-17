@@ -5,7 +5,10 @@ import { createElement, type ReactNode } from 'react'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { handlers } from '../mocks/handlers'
 import { partyInSessionFixture } from '../mocks/partyFixtures'
-import { blacksmithOperationResultSchema } from './blacksmith'
+import {
+  equipmentStateSchema,
+  blacksmithOperationResultSchema,
+} from './blacksmith'
 import { cardSchema } from './catalog'
 import { ApiError, requestJson } from './http'
 import { labConfigSchema } from './labConfig'
@@ -40,6 +43,8 @@ const weapon = { location: 'equipment', slot: 'weapon' } as const
 const standard = {
   refinement: 0,
   enchantments: [],
+  primaryModifierIndex: 0,
+  realigned: false,
   repairMarks: 0,
   broken: false,
 }
@@ -523,5 +528,183 @@ describe('REQ-77: valores do ferreiro no laboratório', () => {
     expect(config.limits.refineThreshold10).toEqual({ min: 0, max: 21 })
     expect(config.limits.refineBreakFromLevel).toEqual({ min: 1, max: 11 })
     expect(config.limits.artificerD20Bonus).toEqual({ min: 0, max: 20 })
+  })
+})
+
+describe('FEAT-41 — Realinhar', () => {
+  const id = 'party-realinhar'
+  const blade = 'fixture.blade-of-dusk'
+  const realign = {
+    operation: 'realign',
+    target: weapon,
+    modifierIndex: 1,
+  } as const
+  const refine = { operation: 'refine', target: weapon } as const
+  const inventory = (inventorySlotIndex: number, modifierIndex = 1) => ({
+    ...realign,
+    target: { location: 'inventory' as const, inventorySlotIndex },
+    modifierIndex,
+  })
+
+  it('REQ-264: estado legado e parâmetros do laboratório', async () => {
+    expect(
+      equipmentStateSchema.parse({
+        refinement: 0,
+        enchantments: [],
+        repairMarks: 0,
+        broken: false,
+      }),
+    ).toMatchObject({ primaryModifierIndex: 0, realigned: false })
+    expect(
+      equipmentStateSchema.safeParse({ ...standard, primaryModifierIndex: -1 })
+        .success,
+    ).toBe(false)
+    const config = labConfigSchema.parse(
+      await requestJson('GET', '/lab/config'),
+    )
+    expect(config.defaults).toMatchObject({
+      realignGold: 50,
+      realignThreshold: 10,
+    })
+    expect(config.limits).toMatchObject({
+      realignGold: { min: 0, max: 1000000 },
+      realignThreshold: { min: 0, max: 21 },
+    })
+  })
+
+  it('REQ-264: PATCH recusa limiar 22 e aceita os extremos válidos', async () => {
+    await expect(
+      requestJson('PATCH', '/lab/config', { realignThreshold: 22 }),
+    ).rejects.toMatchObject({
+      status: 400,
+      details: {
+        fields: [{ field: 'realignThreshold', reason: 'outOfRange' }],
+      },
+    })
+    try {
+      await expect(
+        requestJson('PATCH', '/lab/config', {
+          realignThreshold: 21,
+          realignGold: 0,
+        }),
+      ).resolves.toMatchObject({
+        values: { realignThreshold: 21, realignGold: 0 },
+      })
+    } finally {
+      await requestJson('POST', '/lab/config/reset')
+    }
+  })
+
+  it('REQ-265: oferta da lâmina e espada sem oferta', async () => {
+    const p = partySchema.parse(await requestJson('GET', '/parties/' + id))
+      .members[0]!.player
+    expect(p.blacksmith?.blacksmith?.equipment).toMatchObject([
+      {
+        cardId: blade,
+        realign: {
+          gold: 50,
+          threshold: 0,
+          materials: [{ cardId: O, quantity: 1 }],
+          modifierIndexes: [1],
+        },
+      },
+      { cardId: W, realign: null },
+    ])
+    expect(
+      cardSchema.parse(await requestJson('GET', '/catalog/cards/' + blade)),
+    ).toMatchObject({ refinement: { materials: [{ cardId: O, quantity: 1 }] } })
+  })
+
+  it('REQ-266: refino seguido de sucesso automático', async () => {
+    const p = await player(visit([refine, realign]), id)
+    expect(p.gold).toBe(240)
+    expect(p.equipmentStates.weapon).toMatchObject({
+      refinement: 1,
+      primaryModifierIndex: 1,
+      realigned: true,
+    })
+    expect(p.blacksmith?.blacksmith?.equipment[0]?.realign).toBeNull()
+    expect(p.lastBlacksmithVisit?.results[1]).toMatchObject({
+      ...realign,
+      cardId: blade,
+      gold: -50,
+      roll: null,
+      threshold: 0,
+      success: true,
+      skipped: false,
+    })
+  })
+
+  it('REQ-266: falha no inventário e operação ignorada após quebra', async () => {
+    const failed = await player(visit([inventory(2)]), 'party-realinhar-falha')
+    expect(failed.lastBlacksmithVisit?.results[0]).toMatchObject({
+      success: false,
+      skipped: false,
+      threshold: 21,
+      gold: -50,
+    })
+    expect(failed.inventory[2]?.equipmentState).toMatchObject({
+      primaryModifierIndex: 0,
+      realigned: false,
+    })
+    const skipped = await player(
+      visit([refine, realign]),
+      'party-realinhar-quebra',
+    )
+    expect(skipped.lastBlacksmithVisit?.results[1]).toMatchObject({
+      operation: 'realign',
+      skipped: true,
+      gold: 0,
+      success: false,
+    })
+  })
+
+  it('REQ-266: recusas e precedência da Oficina inativa', async () => {
+    for (const [action, group, reason] of [
+      [visit([realign]), 'party-realinhar-sucesso', 'alreadyRealigned'],
+      [visit([inventory(1, 0)]), id, 'notRealignable'],
+      [
+        visit([inventory(2, 0)]),
+        'party-realinhar-falha',
+        'modifierIndexInvalid',
+      ],
+      [
+        visit([inventory(2, 2)]),
+        'party-realinhar-falha',
+        'modifierIndexInvalid',
+      ],
+      [
+        { type: 'artificerWorkshop', operations: [realign] },
+        workshop,
+        'realignNotAvailable',
+      ],
+      [
+        { type: 'artificerWorkshop', operations: [realign] },
+        id,
+        'artificerInactive',
+      ],
+    ] as const) {
+      expect(await refusal(action as PartyAction, group)).toMatchObject({
+        reason,
+        operationIndex: reason === 'artificerInactive' ? undefined : 0,
+      })
+    }
+  })
+
+  it('REQ-265: formato do índice', async () => {
+    for (const modifierIndex of [undefined, -1, 1.5]) {
+      expect(
+        await invalidFields(
+          visit([{ ...realign, modifierIndex } as typeof realign]),
+        ),
+      ).toEqual({
+        fields: [
+          {
+            field: 'operations.0.modifierIndex',
+            reason: 'notNonNegativeInteger',
+          },
+        ],
+      })
+    }
   })
 })

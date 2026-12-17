@@ -25,6 +25,8 @@ const potion = 'fixture.healing-potion'
 export const standardEquipmentState = {
   refinement: 0,
   enchantments: [],
+  primaryModifierIndex: 0,
+  realigned: false,
   repairMarks: 0,
   broken: false,
 }

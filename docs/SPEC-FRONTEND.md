@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.59 · **Data:** 2026-12-17
+> **Versão da spec:** 2.61 · **Data:** 2026-12-17
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1830,7 +1830,25 @@ Altera o REQ-225.
   - **Dada** a coluna de modificadores na lateral da carta de equipamento, **então** cada ícone aparece sem o quadro de fundo, cerca de 1,5× o tamanho atual, com o filtro de destaque do REQ-260 e o valor ao lado; tooltip e nome acessível não mudam.
   - **Dado** o editor de uma carta de equipamento, **então** as tabelas "Materiais" e "Slots" ocupam toda a largura do grupo que as contém.
 
+### REQ-264 — Realinhar no laboratório e estado da cópia (FEAT-41)
+
+- **Dado** o grupo Ferreiro do REQ-77, **quando** carregar a configuração, **então** mostrar "Realinhar — ouro" (`realignGold`, inteiro 0–1000000, padrão 50) e "Realinhar — limiar no D20" (`realignThreshold`, inteiro 0–21, padrão 10). Salvar e restaurar seguem o REQ-77. Indicar que 0 é automático e 21 é impossível.
+- **Dadas** duas cópias da mesma carta, **quando** exibir o estado do REQ-79 ou a linha do ferreiro, **então** identificar "Principal: {modificador}" pelo índice `primaryModifierIndex` em `modifiers` da carta e acrescentar "Realinhado" só para `realigned: true`. Preservar a ordem da carta e os demais indicadores. Para estado legado, usar índice 0 e `false`. Exibir os valores de `effectiveModifiers` recebidos, inclusive com principal negativo.
+
+### REQ-265 — Escolher o principal no ferreiro (FEAT-41)
+
+- **Dado** um alvo equipado ou no inventário com oferta `realign`, **quando** abrir o ferreiro (REQ-80), **então** mostrar materiais, ouro e limiar da oferta (0 como "Automático"), seletor "Novo principal" e botão "Realinhar". Listar apenas `modifierIndexes` na ordem recebida, com nome e valor da carta, primeira opção selecionada. Com oferta nula ou na Oficina, omitir esses controles.
+- **Dado** um alvo quebrado com oferta, **quando** montar o lote, **então** manter a escolha disponível e avisar "Inclua Consertar antes de Realinhar.". A ordem é validada pelo backend.
+- **Dada** uma escolha, **quando** acrescentar a operação, **então** identificar alvo e novo principal na lista do REQ-81, incluir o ouro no total previsto e preservar a escolha ao mudar o seletor ou reordenar. Ao confirmar, enviar em `visitBlacksmith.operations` na posição final `{ operation: "realign", target, modifierIndex }` com o índice original da carta, inclusive quando a primeira opção corresponde ao índice 1.
+
+### REQ-266 — Resultado e recusas de Realinhar (FEAT-41)
+
+- **Dado** um 200, **quando** mostrar o resultado do REQ-81, **então** identificar equipamento e modificador por `cardId` e `modifierIndex`, ouro efetivo e resultado. Mostrar D20 e limiar quando houver rolagem. Priorizar `skipped` ("Ignorada", zero ouro) sobre falha. Sem rolagem e sem `skipped`, mostrar "Automático". Atualizar a cópia pelo grupo devolvido. Sucesso mantém o refino e muda o principal. Falha consome materiais e ouro e permite nova tentativa quando houver oferta.
+- **Dado** um 409 com `operationIndex`, **quando** receber a recusa, **então** manter e marcar o item conforme REQ-81 e acrescentar à mensagem o texto correspondente. Para `realignNotAvailable`, "A Oficina não realinha.". Para `notRealignable`, "{nome} não pode ser realinhado.". Para `alreadyRealigned`, "{nome} já foi realinhado.". Para `modifierIndexInvalid`, "Escolha outro modificador principal.". Demais erros seguem o REQ-81.
+
 ## Decisões
+
+- **D-145 — Realinhar (FEAT-41, aprovada em 2026-12-17).** Estende D-63 conforme CONTRATO v1.97. A oferta determina as opções e o alvo distingue cópias. Guardar no lote o índice original evita trocar o modificador ao excluir o principal atual da lista. Elegibilidade, ordem válida, cobrança, rolagem, refino de principal negativo e persistência pertencem ao backend. MSW usa respostas fixas (D-29), incluindo falha, operação ignorada e recusas. O catálogo e o editor preservam a ordem publicada.
 
 - **D-83 — Apresentação e origem das cartas de atributo (FEAT-38):** o frontend usa a classificação acordada com a API para distinguir básicas padrão e exclusivas. Para desenvolver o componente visual, a classificação pode vir de fixtures locais com os dois casos. O formulário reutiliza a configuração de atributos e o vínculo de arte existentes. Dados de posse e validações da build seguem as regras do README §4.3 e a proposta do CONTRATO §3.38.
 
@@ -2456,6 +2474,14 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-262 — Materiais de refino em miniatura** (REQ-263, D-144). `CardFrame.tsx` e a miniatura de recompensa de `RandomEventFace.tsx` reaproveitada, com o rascunho no Editor. Unitário e e2e no equipamento do Editor. Devlog 381.
 - [x] **T-263 — Ícones de modificador e tabelas do editor** (REQ-263, D-144). `CardFrame.css` (coluna sem quadro, 1,5×, filtro do REQ-260) e CSS das tabelas "Materiais" e "Slots", via `/visual`; e2e no equipamento do Editor. Devlog 382.
 
+### FEAT-41 — Realinhar equipamento (D-145)
+
+- [x] **T-264 — Contrato e MSW** (REQ-264 a REQ-266). Schemas, tipos, chaves e motivos, estado legado, ofertas, operação e resultado. Fixtures e testes com as duas armas do CONTRATO v1.97.
+- [ ] **T-265 — Laboratório e principal por cópia** (REQ-264). Controles, limites e apresentação do estado nos locais do REQ-79 e no ferreiro.
+- [ ] **T-266 — Escolha e lote do ferreiro** (REQ-265). Oferta, seleção, lista e envio. Cobrir Oficina, alvo quebrado e reordenação.
+- [ ] **T-267 — Resultado e recusas** (REQ-266). Testar sucesso automático, falha, operação ignorada e erros com MSW. Verificar o fluxo integrado.
+- [ ] **T-268 — Validar FEAT-41 contra a API real** (REQ-264 a REQ-266). MSW desligado, executar os sete cenários do CONTRATO v1.97 §FEAT-41, incluindo pedidos inválidos diretamente à API. Excluir os casos exclusivos dos e2e do backend. Registrar resultados antes de marcar como validada.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -2706,6 +2732,8 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.56 | 2026-12-17 | REQ-263, D-144, T-261 a T-263: frase de classes, efeitos sem [Buff]/[Debuff] com números coloridos, descrição da habilidade de volta, materiais em miniatura, ícones de modificador sem quadro e tabelas do editor na largura toda. Refino segue só no principal. |
 | 2.57 | 2026-12-17 | T-261 concluída. REQ-263 corrigido: "[Buff]/[Debuff]" é o `mark` do efeito (polaridade de zona não muda); só "classe/classes" tem destaque, os nomes das classes não são termos; atualiza também o REQ-243. |
 | 2.58 | 2026-12-17 | T-262 concluída: materiais do refino com a miniatura das recompensas (`RewardCard`); o popover segue o das recompensas (no Editor). |
+| 2.61 | 2026-12-17 | T-264 concluída após aprovação da v2.60. Contrato e MSW de Realinhar (D-145, devlog 384). |
+| 2.60 | 2026-12-17 | Planejamento da FEAT-41 conforme CONTRATO v1.97 e README B.27. REQ-264 a REQ-266, D-145 e T-264 a T-268. |
 | 2.59 | 2026-12-17 | T-263 concluída: na coluna lateral do equipamento o ícone de modificador perde quadro e véu e o glifo vai de 50% a 75% da caixa (1,5×), com o filtro do REQ-260; "Materiais" e "Slots" na largura toda (o REQ-263 substitui, para essas duas tabelas, o "sem esticar" do REQ-232). |
 | 2.23 | 2026-12-10 | T-236 concluída com fundos por categoria e ajuda dos campos de mercado no Editor (REQ-242, devlog 330). |
 | 2.19 | 2026-12-09 | T-228: lado do contrato feito (CONTRATO v1.83, `ZoneCard.arrowSides`, `proposto (FE)`); tarefa segue aberta até o retorno do backend. |

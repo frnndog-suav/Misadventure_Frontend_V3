@@ -14,6 +14,8 @@ const applied = (active: boolean) => ({
 const standard = {
   refinement: 0,
   enchantments: [],
+  primaryModifierIndex: 0,
+  realigned: false,
   repairMarks: 0,
   broken: false,
 }
@@ -28,6 +30,7 @@ describe('REQ-79: sufixo do estado do equipamento', () => {
   it('REQ-79: ordem "+{refinement}", "quebrado", "Reparado ×{n}", "encantamentos: …"; "(desligado)" só com active false', () => {
     expect(
       equipmentStateSuffix({
+        ...standard,
         refinement: 3,
         broken: true,
         repairMarks: 1,

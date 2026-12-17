@@ -186,6 +186,8 @@ export const blacksmithConfigDefaults = {
   repairBaseGold: 5,
   repairGoldPerLevel: 2,
   repairMarkPercent: 12,
+  realignGold: 50,
+  realignThreshold: 10,
   refineGoldPerLevel: 10,
   refineThreshold1to3: 0,
   refineThreshold4to6: 8,
@@ -208,6 +210,8 @@ export const blacksmithConfigLimits = {
   repairBaseGold: { min: 0, max: 1000000 },
   repairGoldPerLevel: { min: 0, max: 1000000 },
   repairMarkPercent: { min: 0, max: 100 },
+  realignGold: { min: 0, max: 1000000 },
+  realignThreshold: { min: 0, max: 21 },
   refineGoldPerLevel: { min: 0, max: 1000000 },
   refineThreshold1to3: { min: 0, max: 21 },
   refineThreshold4to6: { min: 0, max: 21 },
@@ -440,6 +444,10 @@ export const gameConfigValuesSchema = numericGameConfigValuesSchema.extend({
   ),
   repairMarkPercent: gameConfigInt.default(
     blacksmithConfigDefaults.repairMarkPercent,
+  ),
+  realignGold: gameConfigInt.default(blacksmithConfigDefaults.realignGold),
+  realignThreshold: gameConfigInt.default(
+    blacksmithConfigDefaults.realignThreshold,
   ),
   refineGoldPerLevel: gameConfigInt.default(
     blacksmithConfigDefaults.refineGoldPerLevel,
@@ -729,6 +737,10 @@ export const labConfigSchema = z.object({
     ),
     repairMarkPercent: limitSchema.default(
       blacksmithConfigLimits.repairMarkPercent,
+    ),
+    realignGold: limitSchema.default(blacksmithConfigLimits.realignGold),
+    realignThreshold: limitSchema.default(
+      blacksmithConfigLimits.realignThreshold,
     ),
     refineGoldPerLevel: limitSchema.default(
       blacksmithConfigLimits.refineGoldPerLevel,

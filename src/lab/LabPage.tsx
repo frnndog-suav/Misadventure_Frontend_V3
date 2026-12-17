@@ -131,6 +131,8 @@ const fieldLabels: Record<NumericKey, string> = {
   repairBaseGold: 'Conserto: ouro base',
   repairGoldPerLevel: 'Conserto: ouro por nível de refino',
   repairMarkPercent: 'Desvalorização por marca de reparo (%)',
+  realignGold: 'Realinhar — ouro',
+  realignThreshold: 'Realinhar — limiar no D20',
   refineGoldPerLevel: 'Refino: ouro por nível',
   refineThreshold1to3: 'Limiar do refino +1 a +3',
   refineThreshold4to6: 'Limiar do refino +4 a +6',

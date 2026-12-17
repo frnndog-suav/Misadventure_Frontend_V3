@@ -413,6 +413,8 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 380 | T-261 | [Classes, efeitos e descrição na face](380-t-261-classes-efeitos-e-descricao-na-face.md) | frase de classes, efeitos sem [Buff]/[Debuff] com valor colorido, descrição da habilidade de volta; D-144 |
 | 381 | T-262 | [Materiais de refino em miniatura](381-t-262-materiais-de-refino-em-miniatura.md) | miniatura das recompensas na caixa Refino, "1× nome", nome do rascunho no Editor |
 | 382 | T-263 | [Ícones de modificador e tabelas do editor](382-t-263-icones-de-modificador-e-tabelas.md) | coluna lateral sem quadro, glifo 1,5×; "Materiais" e "Slots" na largura toda |
+| 383 | FEAT-41 | [Planejamento de Realinhar](383-feat-41-planejamento.md) | spec v2.60, REQ-264 a REQ-266, D-145, T-264 a T-268 |
+| 384 | T-264 | [Contrato e MSW de Realinhar](384-t-264-realinhar.md) | estado da cópia, ofertas, operação, resultado, laboratório e recusas |
 
 ## Como replicar
 

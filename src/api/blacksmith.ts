@@ -30,6 +30,8 @@ export const equipmentStateSchema = z.object({
   enchantments: z.array(appliedEnchantmentSchema),
   repairMarks: count,
   broken: z.boolean(),
+  primaryModifierIndex: count.default(0),
+  realigned: z.boolean().default(false),
 })
 export type EquipmentState = z.infer<typeof equipmentStateSchema>
 
@@ -50,6 +52,14 @@ export const serviceViewSchema = z.object({
       target: equipmentTargetSchema,
       cardId: id,
       state: equipmentStateSchema,
+      realign: z
+        .object({
+          materials: z.array(materialRequirementSchema),
+          ...testFields,
+          modifierIndexes: z.array(count),
+        })
+        .nullable()
+        .default(null),
       repair: z.object({ gold: count }).nullable(),
       refineSteps: z.array(
         z.object({
@@ -122,6 +132,16 @@ export const blacksmithOperationResultSchema = z.discriminatedUnion(
       ...resultBase,
     }),
     z.object({
+      operation: z.literal('realign'),
+      target: equipmentTargetSchema,
+      cardId: id,
+      modifierIndex: count,
+      roll: z.number().int().min(1).max(20).nullable(),
+      threshold: testFields.threshold,
+      success: z.boolean(),
+      ...resultBase,
+    }),
+    z.object({
       operation: z.literal('enchant'),
       target: equipmentTargetSchema,
       cardId: id,
@@ -184,6 +204,7 @@ export const playerBlacksmithFields = {
 
 /** Uma operação do lote do ferreiro ou da Oficina (README 25). */
 export type BlacksmithOperation =
+  | { operation: 'realign'; target: EquipmentTarget; modifierIndex: number }
   | { operation: 'repair'; target: EquipmentTarget }
   | { operation: 'refine'; target: EquipmentTarget }
   | {
@@ -201,7 +222,7 @@ export interface VisitBlacksmithAction {
   operations: BlacksmithOperation[]
 }
 
-/** Oficina do Artífice (README 25.5): 1 PA, qualquer zona, sem `enchant`. */
+/** Oficina do Artífice (README 25.5): 1 PA, qualquer zona, sem `enchant` ou `realign`. */
 export interface ArtificerWorkshopAction {
   type: 'artificerWorkshop'
   operations: BlacksmithOperation[]

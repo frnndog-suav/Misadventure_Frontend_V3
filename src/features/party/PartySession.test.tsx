@@ -4687,6 +4687,8 @@ describe('REQ-79: estado do equipamento na tela do grupo', () => {
     const repaired = {
       ...broken,
       broken: false,
+      primaryModifierIndex: 0,
+      realigned: false,
       repairMarks: 1,
       enchantments: broken.enchantments.map((e) => ({ ...e, active: true })),
     }
@@ -4712,6 +4714,8 @@ describe('REQ-79: estado do equipamento na tela do grupo', () => {
                     equipmentState: {
                       refinement: 0,
                       enchantments: [],
+                      primaryModifierIndex: 0,
+                      realigned: false,
                       repairMarks: 0,
                       broken: false,
                     },

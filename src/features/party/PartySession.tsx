@@ -898,6 +898,10 @@ function reasonText(error: ActionNotAllowedError, name: string): string {
     case 'refinementMaterialsMissing':
     case 'refineLevelMax':
     case 'refineLevelTooHigh':
+    case 'realignNotAvailable':
+    case 'notRealignable':
+    case 'alreadyRealigned':
+    case 'modifierIndexInvalid':
     case 'enchantNotAvailable':
     case 'enchantmentNotOffered':
     case 'notEnchantable':
@@ -1181,6 +1185,10 @@ function vaultReasonText(error: ActionNotAllowedError, name: string): string {
     case 'refinementMaterialsMissing':
     case 'refineLevelMax':
     case 'refineLevelTooHigh':
+    case 'realignNotAvailable':
+    case 'notRealignable':
+    case 'alreadyRealigned':
+    case 'modifierIndexInvalid':
     case 'enchantNotAvailable':
     case 'enchantmentNotOffered':
     case 'notEnchantable':

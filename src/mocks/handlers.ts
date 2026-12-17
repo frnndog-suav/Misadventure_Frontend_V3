@@ -56,6 +56,11 @@ import {
 } from './marketFixtures'
 import {
   blacksmithRefusalFixture,
+  realignParties,
+  realignSuccess,
+  realignOnly,
+  realignFailure,
+  realignSkipped,
   partyArtificerFixture,
   partyArtificerWorkshopFixture,
   partyBlacksmithBatchFixture,
@@ -744,6 +749,37 @@ async function partyActionScenario(
   if (type === 'visitBlacksmith' || type === 'artificerWorkshop') {
     const malformed = blacksmithFormatScenario(operations)
     if (malformed) return malformed
+    const list: unknown[] = Array.isArray(operations) ? operations : []
+    const index = list.findIndex(
+      (item) => field(item, 'operation') === 'realign',
+    )
+    if (
+      index >= 0 &&
+      (type === 'visitBlacksmith' || partyId === partyArtificerFixture.id)
+    ) {
+      const refuse = (reason: string) =>
+        HttpResponse.json(
+          blacksmithRefusalFixture({ reason, operationIndex: index }),
+          { status: 409 },
+        )
+      if (type === 'artificerWorkshop') return refuse('realignNotAvailable')
+      const op = list[index]
+      const slot = field(field(op, 'target'), 'inventorySlotIndex')
+      if (slot === 1 || partyId === partyBlacksmithFixture.id)
+        return refuse('notRealignable')
+      if (
+        partyId === 'party-realinhar-sucesso' ||
+        (partyId === 'party-realinhar-falha' && slot !== 2)
+      )
+        return refuse('alreadyRealigned')
+      if (field(op, 'modifierIndex') !== 1)
+        return refuse('modifierIndexInvalid')
+      if (partyId === 'party-realinhar-falha')
+        return HttpResponse.json(realignFailure)
+      if (partyId === 'party-realinhar-quebra' && index === 1)
+        return HttpResponse.json(realignSkipped)
+      return HttpResponse.json(index === 0 ? realignOnly : realignSuccess)
+    }
   }
   if (
     type === 'prepare' &&
@@ -980,7 +1016,7 @@ function marketScenario(operations: unknown): Response {
  */
 function blacksmithFormatScenario(operations: unknown): Response | undefined {
   if (!Array.isArray(operations)) return undefined
-  const known = ['repair', 'refine', 'enchant', 'craft']
+  const known = ['repair', 'refine', 'realign', 'enchant', 'craft']
   for (const [index, item] of operations.entries()) {
     const invalid = (key: string, reason: string) =>
       HttpResponse.json(
@@ -990,6 +1026,14 @@ function blacksmithFormatScenario(operations: unknown): Response | undefined {
     const operation = field(item, 'operation')
     if (!known.includes(String(operation)))
       return invalid('operation', 'unknownOperation')
+    const modifier = field(item, 'modifierIndex')
+    if (
+      operation === 'realign' &&
+      (typeof modifier !== 'number' ||
+        !Number.isInteger(modifier) ||
+        modifier < 0)
+    )
+      return invalid('modifierIndex', 'notNonNegativeInteger')
     const location = field(field(item, 'target'), 'location')
     if (
       operation !== 'craft' &&
@@ -1206,6 +1250,7 @@ function knownParty(
     partyId === partyNoPointsFixture.id ||
     partyId === partyGearInSessionFixture.id ||
     partyId === partyWithBoosterFixture.id ||
+    realignParties.some((p) => p.id === partyId) ||
     partyId === partyBlacksmithFixture.id ||
     partyId === partyArtificerFixture.id ||
     partyId === partyFishingRodInSessionFixture.id ||
@@ -1242,6 +1287,8 @@ function field(body: unknown, key: string): unknown {
 }
 
 const progressionConfigLimits = {
+  realignGold: labConfigDefaultsFixture.limits.realignGold,
+  realignThreshold: labConfigDefaultsFixture.limits.realignThreshold,
   minPlayers: labConfigDefaultsFixture.limits.minPlayers,
   maxPlayers: labConfigDefaultsFixture.limits.maxPlayers,
   ...knockoutConfigLimits,
@@ -2129,6 +2176,7 @@ export const handlers: RequestHandler[] = [
             partyGearInSessionFixture,
             partyWithBoosterFixture,
             partyBlacksmithFixture,
+            ...realignParties,
             partyArtificerFixture,
             partyFishingRodInSessionFixture,
             partyEffectsReadyFixture,
@@ -2177,6 +2225,7 @@ export const handlers: RequestHandler[] = [
             partyGearInSessionFixture,
             partyWithBoosterFixture,
             partyBlacksmithFixture,
+            ...realignParties,
             partyArtificerFixture,
             partyFishingRodInSessionFixture,
             partyEffectsReadyFixture,

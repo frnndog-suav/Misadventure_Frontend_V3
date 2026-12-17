@@ -101,6 +101,8 @@ function describeOperation(
   switch (op.operation) {
     case 'repair':
       return `Consertar ${nameOf(cards, operationCardId(op, view, service))}`
+    case 'realign':
+      return 'Realinhar ' + nameOf(cards, operationCardId(op, view, service))
     case 'refine': {
       const entry = service.equipment.find((e) =>
         sameTarget(e.target, op.target),
@@ -136,6 +138,12 @@ function forecast(
           sum +
           (service.equipment.find((e) => sameTarget(e.target, op.target))
             ?.repair?.gold ?? 0)
+        )
+      case 'realign':
+        return (
+          sum +
+          (service.equipment.find((e) => sameTarget(e.target, op.target))
+            ?.realign?.gold ?? 0)
         )
       case 'refine': {
         const entry = service.equipment.find((e) =>
@@ -473,6 +481,8 @@ function resultDescription(
   switch (result.operation) {
     case 'repair':
       return `Consertar ${nameOf(cards, result.cardId)}`
+    case 'realign':
+      return 'Realinhar ' + nameOf(cards, result.cardId)
     case 'refine':
       return `Refinar ${nameOf(cards, result.cardId)} para +${result.targetLevel}`
     case 'enchant':
@@ -498,6 +508,11 @@ function resultText(
   switch (result.operation) {
     case 'repair':
       return `Consertou ${nameOf(cards, result.cardId)} por ${gold} de ouro (Reparado ×${result.repairMarks}).`
+    case 'realign':
+      return (
+        resultDescription(result, view, cards) +
+        (result.success ? ': sucesso.' : ': falha.')
+      )
     case 'refine': {
       const name = nameOf(cards, result.cardId)
       const roll = rollText(result.roll, result.threshold, result.d20Bonus)

@@ -72,6 +72,7 @@ const swordEntry = (
   cardId: W,
   state,
   repair: null,
+  realign: null,
   refineSteps: scenarioSteps.slice(state.refinement),
   enchantOptions: [],
   ...overrides,
@@ -102,12 +103,14 @@ const applied = (active: boolean) => ({
 })
 
 const brokenState: EquipmentState = {
+  ...standardEquipmentState,
   refinement: 3,
   enchantments: [applied(false)],
   repairMarks: 0,
   broken: true,
 }
 const repairedState: EquipmentState = {
+  ...standardEquipmentState,
   refinement: 3,
   enchantments: [applied(true)],
   repairMarks: 1,
@@ -442,3 +445,171 @@ export function blacksmithRefusalFixture(details: {
     },
   } as const
 }
+
+// FEAT-41 (D-145). Cada grupo representa uma fotografia independente.
+const blade = 'fixture.blade-of-dusk'
+const spare = { location: 'inventory', inventorySlotIndex: 2 } as const
+const offer = {
+  materials: [{ cardId: O, quantity: 1 }],
+  gold: 50,
+  threshold: 0,
+  modifierIndexes: [1],
+}
+const aligned = {
+  ...standardEquipmentState,
+  refinement: 1,
+  primaryModifierIndex: 1,
+  realigned: true,
+}
+const swordInBag = swordEntry(standardEquipmentState, {
+  target: { location: 'inventory', inventorySlotIndex: 1 },
+})
+const bladeEntry = swordEntry(standardEquipmentState, {
+  cardId: blade,
+  realign: offer,
+  refineSteps: scenarioSteps.slice(0, 3),
+})
+const alignedEntry = {
+  ...bladeEntry,
+  state: aligned,
+  realign: null,
+  refineSteps: scenarioSteps.slice(1, 3),
+}
+const spareEntry = {
+  ...bladeEntry,
+  target: spare,
+  realign: { ...offer, threshold: 21 },
+}
+const swordSlot = {
+  cardId: W,
+  quantity: 1,
+  equipmentState: standardEquipmentState,
+}
+const spareSlot = { ...swordSlot, cardId: blade }
+const initial: Partial<PlayerState> = {
+  gold: 300,
+  availableActions: [...cityActions],
+  equipment: { ...base.player.equipment, weapon: blade },
+  equipmentStates: {
+    ...base.player.equipmentStates,
+    weapon: standardEquipmentState,
+  },
+  inventory: [{ cardId: O, quantity: 4 }, swordSlot],
+  blacksmith: smithyView([bladeEntry, swordInBag]),
+}
+const success: Partial<PlayerState> = {
+  ...initial,
+  gold: 240,
+  inventory: [{ cardId: O, quantity: 2 }, swordSlot],
+  equipmentStates: { ...base.player.equipmentStates, weapon: aligned },
+  blacksmith: smithyView([alignedEntry, swordInBag]),
+}
+const retry: Partial<PlayerState> = {
+  ...success,
+  inventory: [{ cardId: O, quantity: 2 }, swordSlot, spareSlot],
+  blacksmith: smithyView([alignedEntry, swordInBag, spareEntry]),
+}
+const breakEntry = {
+  ...bladeEntry,
+  refineSteps: [step(1, 21, true), ...scenarioSteps.slice(1, 3)],
+}
+const shattered = { ...standardEquipmentState, broken: true }
+export const realignParties = [
+  withPlayer('party-realinhar', initial),
+  withPlayer('party-realinhar-sucesso', success),
+  withPlayer('party-realinhar-falha', retry),
+  withPlayer('party-realinhar-quebra', {
+    ...initial,
+    blacksmith: smithyView([breakEntry, swordInBag]),
+  }),
+]
+const refined = {
+  operation: 'refine',
+  target: weapon,
+  cardId: blade,
+  targetLevel: 1,
+  gold: -10,
+  roll: null,
+  d20Bonus: 0,
+  threshold: 0,
+  success: true,
+  broke: false,
+  skipped: false,
+} as const
+const realigned = {
+  operation: 'realign',
+  target: weapon,
+  cardId: blade,
+  modifierIndex: 1,
+  gold: -50,
+  roll: null,
+  threshold: 0,
+  success: true,
+  skipped: false,
+} as const
+function afterVisit(
+  id: string,
+  state: Partial<PlayerState>,
+  results: NonNullable<PlayerState['lastBlacksmithVisit']>['results'],
+): Party {
+  return {
+    ...withPlayer(id, {
+      ...state,
+      availableActions: ['prepare', 'endTurn'],
+      lastBlacksmithVisit: {
+        source: 'blacksmith',
+        zoneId: harbor,
+        actionPointsSpent: 3,
+        results,
+      },
+    }),
+    turn: noPoints,
+  }
+}
+export const realignSuccess = afterVisit('party-realinhar', success, [
+  refined,
+  realigned,
+])
+export const realignOnly = afterVisit(
+  'party-realinhar',
+  {
+    ...initial,
+    gold: 250,
+    inventory: [{ cardId: O, quantity: 3 }, swordSlot],
+    equipmentStates: {
+      ...base.player.equipmentStates,
+      weapon: { ...aligned, refinement: 0 },
+    },
+    blacksmith: smithyView([
+      { ...bladeEntry, state: { ...aligned, refinement: 0 }, realign: null },
+      swordInBag,
+    ]),
+  },
+  [realigned],
+)
+export const realignFailure = afterVisit(
+  'party-realinhar-falha',
+  {
+    ...retry,
+    gold: 190,
+    inventory: [{ cardId: O, quantity: 1 }, swordSlot, spareSlot],
+  },
+  [{ ...realigned, target: spare, roll: 9, threshold: 21, success: false }],
+)
+export const realignSkipped = afterVisit(
+  'party-realinhar-quebra',
+  {
+    ...initial,
+    gold: 290,
+    inventory: [{ cardId: O, quantity: 3 }, swordSlot],
+    equipmentStates: { ...base.player.equipmentStates, weapon: shattered },
+    blacksmith: smithyView([
+      { ...breakEntry, state: shattered, repair: { gold: 5 } },
+      swordInBag,
+    ]),
+  },
+  [
+    { ...refined, roll: 7, threshold: 21, broke: true, success: false },
+    { ...realigned, success: false, skipped: true, gold: 0 },
+  ],
+)
