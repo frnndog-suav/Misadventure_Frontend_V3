@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.65 · **Data:** 2026-12-17
+> **Versão da spec:** 2.67 · **Data:** 2026-12-17
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1846,9 +1846,18 @@ Altera o REQ-225.
 - **Dado** um 200, **quando** mostrar o resultado do REQ-81, **então** identificar equipamento e modificador por `cardId` e `modifierIndex`, ouro efetivo e resultado. Mostrar D20 e limiar quando houver rolagem. Priorizar `skipped` ("Ignorada", zero ouro) sobre falha. Sem rolagem e sem `skipped`, mostrar "Automático". Atualizar a cópia pelo grupo devolvido. Sucesso mantém o refino e muda o principal. Falha consome materiais e ouro e permite nova tentativa quando houver oferta.
 - **Dado** um 409 com `operationIndex`, **quando** receber a recusa, **então** manter e marcar o item conforme REQ-81 e acrescentar à mensagem o texto correspondente. Para `realignNotAvailable`, "A Oficina não realinha.". Para `notRealignable`, "{nome} não pode ser realinhado.". Para `alreadyRealigned`, "{nome} já foi realinhado.". Para `modifierIndexInvalid`, "Escolha outro modificador principal.". Demais erros seguem o REQ-81.
 
+### REQ-267 — Termos de resistência e imunidade a elemento
+
+Estende o REQ-223.
+
+- **Dado** um texto com destaque de termo (REQ-223) que contém "resistência" ou "imunidade" seguida de "a", "ao" ou "à" e de {Elemento}, com a inicial maiúscula ou minúscula e com {Elemento} entre os rótulos de elemento do glossário (ex.: "resistência a Gélido", "Imunidade ao Fogo", "resistência à Água"), **então** a expressão inteira recebe um só destaque de termo, com o tooltip da resistência ou da imunidade a elemento (README 19.2, Apêndice E17).
+- **Dado** "Resistência" sozinha, sem "a {Elemento}" logo depois, **então** o destaque continua sendo o do atributo Resistência (`endurance`).
+- **Dado** uma expressão com um nome que não é rótulo de elemento (ex.: "resistência a dor"), **então** só "Resistência" com inicial maiúscula ganha destaque, como antes; com minúscula, nada é destacado.
+
 ## Decisões
 
 - **D-145 — Realinhar (FEAT-41, aprovada em 2026-12-17).** Estende D-63 conforme CONTRATO v1.97. A oferta determina as opções e o alvo distingue cópias. Guardar no lote o índice original evita trocar o modificador ao excluir o principal atual da lista. Elegibilidade, ordem válida, cobrança, rolagem, refino de principal negativo e persistência pertencem ao backend. MSW usa respostas fixas (D-29), incluindo falha, operação ignorada e recusas. O catálogo e o editor preservam a ordem publicada.
+- **D-146 — Resistência e imunidade a elemento como termos (2026-12-17).** Elas são termos com destaque que se distinguem do atributo Resistência pela expressão inteira com o elemento. O termo mais longo vence, como já faz o `splitTerms`. Os tooltips explicam o efeito sem calcular nada. A vulnerabilidade a elemento fica de fora até o README ter uma regra para ela. *(Motivo: os efeitos `elementResistance` e `elementImmunity` já estão no contrato, e o texto das cartas já usa essas palavras sem explicação.)*
 
 - **D-83 — Apresentação e origem das cartas de atributo (FEAT-38):** o frontend usa a classificação acordada com a API para distinguir básicas padrão e exclusivas. Para desenvolver o componente visual, a classificação pode vir de fixtures locais com os dois casos. O formulário reutiliza a configuração de atributos e o vínculo de arte existentes. Dados de posse e validações da build seguem as regras do README §4.3 e a proposta do CONTRATO §3.38.
 
@@ -2481,6 +2490,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-266 — Escolha e lote do ferreiro** (REQ-265). Oferta, seleção, lista e envio. Cobrir Oficina, alvo quebrado e reordenação.
 - [x] **T-267 — Resultado e recusas** (REQ-266). Testar sucesso automático, falha, operação ignorada e erros com MSW. Verificar o fluxo integrado.
 - [x] **T-268 — Validar FEAT-41 contra a API real** (REQ-264 a REQ-266). MSW desligado, executar os sete cenários do CONTRATO v1.97 §FEAT-41, incluindo pedidos inválidos diretamente à API. Excluir os casos exclusivos dos e2e do backend. Registrar resultados antes de marcar como validada.
+- [x] **T-269 — Termos de resistência e imunidade a elemento** (REQ-267, D-146). Dois termos novos no catálogo de termos (`src/ui/terms.ts`), com as formas por elemento geradas dos rótulos de elemento. Os textos dos tooltips são aprovados pelo autor na tarefa (D-20). Testes do REQ-267 no `splitTerms`/`TermText` e e2e na prévia da carta do editor. Contrato sem mudança.
 
 ## 8. Histórico
 
@@ -2732,6 +2742,8 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.56 | 2026-12-17 | REQ-263, D-144, T-261 a T-263: frase de classes, efeitos sem [Buff]/[Debuff] com números coloridos, descrição da habilidade de volta, materiais em miniatura, ícones de modificador sem quadro e tabelas do editor na largura toda. Refino segue só no principal. |
 | 2.57 | 2026-12-17 | T-261 concluída. REQ-263 corrigido: "[Buff]/[Debuff]" é o `mark` do efeito (polaridade de zona não muda); só "classe/classes" tem destaque, os nomes das classes não são termos; atualiza também o REQ-243. |
 | 2.58 | 2026-12-17 | T-262 concluída: materiais do refino com a miniatura das recompensas (`RewardCard`); o popover segue o das recompensas (no Editor). |
+| 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
+| 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |
 | 2.64 | 2026-12-17 | T-267 concluída. Resultado e recusas de Realinhar (REQ-266, devlog 387). "Ignorada" no `skipped` de Realinhar vale como texto "{descrição}: Ignorada (a operação anterior falhou), 0 de ouro.". |
 | 2.63 | 2026-12-17 | T-266 concluída. Escolha e lote do ferreiro (REQ-265, devlog 386). |

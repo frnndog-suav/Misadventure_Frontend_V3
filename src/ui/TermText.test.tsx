@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { splitTerms } from './splitTerms'
 import { TermText } from './TermText'
+import { elementLabels } from './labels'
 import { CardFrame, type CardFrameProps } from './CardFrame'
 
 const base: CardFrameProps = {
@@ -84,7 +85,65 @@ describe('splitTerms — REQ-262', () => {
   })
 })
 
+describe('splitTerms — REQ-267', () => {
+  it('REQ-267: a expressão inteira com "a", "ao" e "à" vira um só termo', () => {
+    expect(
+      splitTerms('Ganha resistência a Gélido e Imunidade ao Fogo.'),
+    ).toEqual([
+      { text: 'Ganha ' },
+      { text: 'resistência a Gélido', id: 'elementResistance' },
+      { text: ' e ' },
+      { text: 'Imunidade ao Fogo', id: 'elementImmunity' },
+      { text: '.' },
+    ])
+    expect(splitTerms('Resistência à Água')).toEqual([
+      { text: 'Resistência à Água', id: 'elementResistance' },
+    ])
+  })
+
+  it('REQ-267: todos os rótulos de elemento formam o termo', () => {
+    for (const label of Object.values(elementLabels)) {
+      expect(splitTerms(`imunidade a ${label}`)).toEqual([
+        { text: `imunidade a ${label}`, id: 'elementImmunity' },
+      ])
+    }
+  })
+
+  it('REQ-267: "Resistência" sozinha segue sendo o atributo', () => {
+    expect(splitTerms('Soma Resistência ao dano.')).toEqual([
+      { text: 'Soma ' },
+      { text: 'Resistência', id: 'endurance' },
+      { text: ' ao dano.' },
+    ])
+  })
+
+  it('REQ-267: nome que não é elemento: só "Resistência" maiúscula é destacada', () => {
+    expect(splitTerms('Resistência a dor')).toEqual([
+      { text: 'Resistência', id: 'endurance' },
+      { text: ' a dor' },
+    ])
+    expect(splitTerms('resistência a dor')).toEqual([
+      { text: 'resistência a dor' },
+    ])
+  })
+})
+
 describe('TermText (REQ-223)', () => {
+  it('REQ-267: resistência e imunidade a elemento têm tooltip próprio', async () => {
+    render(<TermText text="Resistência a Gélido e imunidade ao Fogo." />)
+    const terms = document.querySelectorAll('.term')
+    expect(terms).toHaveLength(2)
+    fireEvent.mouseEnter(terms[0]!)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'O dano desse elemento recebido é reduzido pela metade.',
+    )
+    fireEvent.mouseLeave(terms[0]!)
+    fireEvent.mouseEnter(terms[1]!)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Nenhum dano desse elemento é recebido.',
+    )
+  })
+
   it('REQ-250: rodada tem o tooltip do README 2.1', async () => {
     render(<TermText text="Dura 2 rodadas." />)
     fireEvent.mouseEnter(screen.getByText('rodadas'))

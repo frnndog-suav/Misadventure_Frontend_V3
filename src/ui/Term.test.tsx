@@ -61,6 +61,9 @@ describe('Term', () => {
       'playerClass',
       'refinement',
       'enchantment',
+      // REQ-267 (T-269)
+      'elementResistance',
+      'elementImmunity',
     ]
     expect(Object.keys(termCatalog).sort()).toEqual([...ids].sort())
     expect(termCatalog.attack.name).toBe('Ataque')

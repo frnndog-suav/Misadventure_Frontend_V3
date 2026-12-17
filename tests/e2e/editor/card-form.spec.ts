@@ -1182,6 +1182,25 @@ test('REQ-258: "vezes suas" da coisa ruim em destaque na prévia e no popover, c
   await expect(page.getByRole('tooltip')).toContainText(tooltipText)
 })
 
+test('REQ-267: "resistência a Gélido" da coisa ruim é um só termo, com tooltip (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await newCard(page, 'Evento de combate')
+  const form = page.getByRole('region', { name: 'Carta', exact: true })
+  await form
+    .getByLabel('Coisa ruim', { exact: true })
+    .fill('O inimigo ganha resistência a Gélido por 2 vezes suas.')
+  const preview = page.getByRole('complementary', { name: 'Prévia da carta' })
+  const term = preview.locator('.term', { hasText: 'resistência a Gélido' })
+  await expect(term).toHaveText('resistência a Gélido')
+  await term.focus()
+  await expect(page.getByRole('tooltip')).toContainText(
+    'O dano desse elemento recebido é reduzido pela metade.',
+  )
+})
+
 test('REQ-263: classe, efeito com valor colorido e descrição da habilidade na prévia (MSW)', async ({
   page,
 }) => {

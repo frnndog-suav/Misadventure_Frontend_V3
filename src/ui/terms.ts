@@ -2,12 +2,25 @@
 // docs/CONTRATO.md §2; nome e texto em pt-BR, aprovados pelo autor.
 // O texto descreve o termo; não calcula nem decide regra.
 import type { Attribute, Modifier } from '../api/catalog'
+import { elementLabels } from './labels'
 
 // `forms`: outras formas que também ganham destaque, com o mesmo tooltip (D-131).
 export type TermEntry = {
   name: string
   description: string
   forms?: readonly string[]
+}
+
+// REQ-267: "resistência a Gélido", "Imunidade ao Fogo", "resistência à Água".
+// Uma forma por rótulo de elemento do glossário, com "a", "ao" e "à".
+function elementForms(words: readonly [string, string]): readonly string[] {
+  return words.flatMap((word) =>
+    ['a', 'ao', 'à'].flatMap((preposition) =>
+      Object.values(elementLabels).map(
+        (label) => `${word} ${preposition} ${label}`,
+      ),
+    ),
+  )
 }
 
 export const termCatalog = {
@@ -217,6 +230,18 @@ export const termCatalog = {
       'Espaço para encantar o equipamento no ferreiro com um elemento ou um efeito. Alguns só ficam disponíveis a partir de um nível de refino.',
     forms: ['Encantamentos'],
   },
+  // Resistência e imunidade do jogador a elemento (README 19.2, Apêndice E17),
+  // T-269. Textos aprovados pelo autor em 2026-12-17.
+  elementResistance: {
+    name: 'Resistência a elemento',
+    description: 'O dano desse elemento recebido é reduzido pela metade.',
+    forms: elementForms(['resistência', 'Resistência']),
+  },
+  elementImmunity: {
+    name: 'Imunidade a elemento',
+    description: 'Nenhum dano desse elemento é recebido.',
+    forms: elementForms(['imunidade', 'Imunidade']),
+  },
 } as const satisfies Record<
   | Attribute
   | Modifier
@@ -242,7 +267,9 @@ export const termCatalog = {
   | 'behavior'
   | 'playerClass'
   | 'refinement'
-  | 'enchantment',
+  | 'enchantment'
+  | 'elementResistance'
+  | 'elementImmunity',
   TermEntry
 >
 
