@@ -267,7 +267,12 @@
 
 .lab-card-fields
   .list-table
-  table:is([aria-label^='Habilidades'], [aria-label='Efeitos']) {
+  table:is(
+    [aria-label^='Habilidades'],
+    [aria-label='Efeitos'],
+    [aria-label='Materiais'],
+    [aria-label='Slots']
+  ) {
   min-inline-size: 100%;
 }
 

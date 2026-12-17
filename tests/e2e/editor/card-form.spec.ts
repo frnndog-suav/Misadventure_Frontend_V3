@@ -1024,19 +1024,41 @@ test('REQ-231: o modal de habilidade tem quatro etapas, custo da habilidade e te
   await expect(dialog).toBeHidden()
 })
 
-test('REQ-232: a tabela de materiais se ajusta ao conteúdo, sem esticar (MSW)', async ({
+test('REQ-263: as tabelas "Materiais" e "Slots" ocupam a largura do grupo (MSW)', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 2560, height: 1440 })
   await page.goto('/lab/editor')
   await chooseCollection(page, /Coleção de Teste/)
   await openCard(page, 'Espada Curta · Equipamento · Publicada')
-  const list = page.getByRole('group', { name: 'Materiais', exact: true })
-  const [table, region] = await Promise.all([
-    list.getByRole('table').boundingBox(),
-    list.getByRole('region', { name: 'Materiais' }).boundingBox(),
+  for (const name of ['Materiais', 'Slots']) {
+    const list = page.getByRole('group', { name, exact: true })
+    const [table, region] = await Promise.all([
+      list.getByRole('table').boundingBox(),
+      list.getByRole('region', { name }).boundingBox(),
+    ])
+    expect(table!.width).toBeGreaterThanOrEqual(region!.width - 4)
+  }
+})
+
+test('REQ-263: ícones de modificador da lateral sem quadro, glifo 1,5× e com filtro (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await openCard(page, 'Espada Curta · Equipamento · Publicada')
+  const preview = page.getByRole('complementary', { name: 'Prévia da carta' })
+  const icon = preview.locator('.ma-modifier-icons .modifier-icon').first()
+  await expect(icon).toBeVisible()
+  await expect(icon.locator('.modifier-icon__frame')).toBeHidden()
+  await expect(icon.locator('.modifier-icon__veil')).toBeHidden()
+  const glyph = icon.locator('.modifier-icon__glyph')
+  await expect(glyph).toHaveCSS('filter', /brightness\(1\.7\)/)
+  const [box, glyphBox] = await Promise.all([
+    icon.boundingBox(),
+    glyph.boundingBox(),
   ])
-  expect(table!.width).toBeLessThan(region!.width - 40)
+  expect(glyphBox!.width / box!.width).toBeCloseTo(0.75, 1)
 })
 
 test('REQ-236, REQ-232: a tabela de habilidades ocupa a largura e "Ver" mostra cada campo com o valor logo abaixo (MSW)', async ({

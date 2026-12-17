@@ -1136,6 +1136,18 @@
   aspect-ratio: 1;
 }
 
+/* REQ-263 — na coluna lateral o ícone fica sem o quadro e o véu, e o glifo
+   cresce 1,5× (50% → 75% da caixa); o filtro do REQ-260 vem de kit.css. */
+.ma-modifier-icons .modifier-icon__frame,
+.ma-modifier-icons .modifier-icon__veil {
+  display: none;
+}
+
+.ma-modifier-icons .modifier-icon__glyph {
+  inline-size: 75%;
+  block-size: 75%;
+}
+
 .ma-modifier-icons .modifier-icon__value {
   font-size: clamp(9px, 1.9cqi, 16px);
 }

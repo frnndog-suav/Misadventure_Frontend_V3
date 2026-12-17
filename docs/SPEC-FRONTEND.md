@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.58 · **Data:** 2026-12-17
+> **Versão da spec:** 2.59 · **Data:** 2026-12-17
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2454,7 +2454,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-260 — Ajustes do evento de combate e dos desfechos** (REQ-262, D-142). `CombatEventCard.tsx` (ordem do Comportamento), `terms.ts` (formas de `rewardDeck`, termo `attributeDeck`), `cardFace.ts` (rótulos), `CombatEventFace.tsx` (índice), `RandomEventFace.css` (borda, centralização, espaço), fixture "Carroça na estrada" e `docs/PROMPT-GERACAO-DE-CARTAS.md`. Unitários nos testes da área; e2e no combate e no evento do Editor. Devlog 373.
 - [x] **T-261 — Classes, efeitos e descrição na face** (REQ-263, D-144). `cardFace.ts` (frase de classes, efeito sem rótulo de polaridade), `CardFrame.tsx` (`AbilityBlockView` com o texto; números com sinal coloridos). Unitários na área; e2e no equipamento do Editor. Devlog 380.
 - [x] **T-262 — Materiais de refino em miniatura** (REQ-263, D-144). `CardFrame.tsx` e a miniatura de recompensa de `RandomEventFace.tsx` reaproveitada, com o rascunho no Editor. Unitário e e2e no equipamento do Editor. Devlog 381.
-- [ ] **T-263 — Ícones de modificador e tabelas do editor** (REQ-263, D-144). `CardFrame.css` (coluna sem quadro, 1,5×, filtro do REQ-260) e CSS das tabelas "Materiais" e "Slots", via `/visual`; e2e no equipamento do Editor.
+- [x] **T-263 — Ícones de modificador e tabelas do editor** (REQ-263, D-144). `CardFrame.css` (coluna sem quadro, 1,5×, filtro do REQ-260) e CSS das tabelas "Materiais" e "Slots", via `/visual`; e2e no equipamento do Editor. Devlog 382.
 
 ## 8. Histórico
 
@@ -2706,6 +2706,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.56 | 2026-12-17 | REQ-263, D-144, T-261 a T-263: frase de classes, efeitos sem [Buff]/[Debuff] com números coloridos, descrição da habilidade de volta, materiais em miniatura, ícones de modificador sem quadro e tabelas do editor na largura toda. Refino segue só no principal. |
 | 2.57 | 2026-12-17 | T-261 concluída. REQ-263 corrigido: "[Buff]/[Debuff]" é o `mark` do efeito (polaridade de zona não muda); só "classe/classes" tem destaque, os nomes das classes não são termos; atualiza também o REQ-243. |
 | 2.58 | 2026-12-17 | T-262 concluída: materiais do refino com a miniatura das recompensas (`RewardCard`); o popover segue o das recompensas (no Editor). |
+| 2.59 | 2026-12-17 | T-263 concluída: na coluna lateral do equipamento o ícone de modificador perde quadro e véu e o glifo vai de 50% a 75% da caixa (1,5×), com o filtro do REQ-260; "Materiais" e "Slots" na largura toda (o REQ-263 substitui, para essas duas tabelas, o "sem esticar" do REQ-232). |
 | 2.23 | 2026-12-10 | T-236 concluída com fundos por categoria e ajuda dos campos de mercado no Editor (REQ-242, devlog 330). |
 | 2.19 | 2026-12-09 | T-228: lado do contrato feito (CONTRATO v1.83, `ZoneCard.arrowSides`, `proposto (FE)`); tarefa segue aberta até o retorno do backend. |
 | 2.18 | 2026-12-09 | T-227 concluída: id da coleção em `<code>` no seletor, no painel e no cabeçalho, com "Copiar id" (REQ-234). D-123. |
