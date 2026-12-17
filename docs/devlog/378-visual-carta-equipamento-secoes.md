@@ -15,7 +15,7 @@ Reorganizar a face da carta de equipamento (pedido do autor):
 
 - `src/ui/cards/cardFace.ts`: `modifierIcons`, `classText`, `upgradeText` (equipamento deixa de usar `modifiersLine`).
 - `src/ui/CardFrame.tsx`, `src/ui/CardFrame.css`: coluna de `ModifierIcon` (o 1º com "(principal)" no tooltip), linha de classes, seção "Refino e encantamento".
-- `src/ui/terms.ts`: termos `playerClass`, `refinement`, `enchantment` (ids do CONTRATO §2). **Textos em rascunho, aguardando aprovação do autor.**
+- `src/ui/terms.ts`: termos `playerClass`, `refinement`, `enchantment` (ids do CONTRATO §2). Textos aprovados pelo autor em 2026-12-17; "efeito" = tipo de slot de encantamento (confirmado).
 - Testes: `cardFace.test.ts`, `Term.test.tsx`.
 
 ## Verificação

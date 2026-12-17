@@ -198,8 +198,8 @@ export const termCatalog = {
     description:
       'O perfil do inimigo no combate: define quem ele ataca e quando usa as habilidades.',
   },
-  // Termos da carta de equipamento (README 5.1, 8, 25.2, 25.3). Rascunho de
-  // 2026-12-17, aguardando aprovação do autor.
+  // Termos da carta de equipamento (README 5.1, 8, 25.2, 25.3);
+  // textos aprovados pelo autor em 2026-12-17.
   playerClass: {
     name: 'Classes',
     description:
