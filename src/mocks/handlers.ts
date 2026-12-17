@@ -1418,6 +1418,8 @@ const editorCards: Record<string, EditorCard> = Object.fromEntries(
     forcaDraftFixture,
     forcaBrutaRenamedFixture,
     forcaBrutaCopyFixture,
+    // FEAT-42: só o GET da carta o devolve; fora da lista da coleção.
+    { status: 'published' as const, card: runeAxeFixture },
   ].map((entry) => [entry.card.id, entry]),
 )
 const createdServiceCards = new Set<string>()

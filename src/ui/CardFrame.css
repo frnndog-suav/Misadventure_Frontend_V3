@@ -985,6 +985,15 @@
   white-space: pre-line;
 }
 
+.ma-ability-amplify {
+  grid-column: 1 / -1;
+  margin: 0.25em 0 0;
+  font-size: clamp(10px, 1.52cqi, 16px);
+  line-height: 1.36;
+  font-weight: 600;
+  color: #ffffff;
+}
+
 .ma-effect-body {
   margin: 0;
   font-size: clamp(10px, 1.52cqi, 16px);

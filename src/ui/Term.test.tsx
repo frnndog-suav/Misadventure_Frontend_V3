@@ -69,6 +69,8 @@ describe('Term', () => {
       'combatCycle',
       'elementVulnerability',
       'areaHalfDamage',
+      // REQ-269 (T-272)
+      'amplify',
       'earth',
       'water',
       'fire',

@@ -216,6 +216,11 @@ export function AbilityBlockView({ ability }: { ability: AbilityBlock }) {
           <TermText text={ability.text} />
         </p>
       )}
+      {ability.amplifyText && (
+        <p className="ma-ability-amplify">
+          <TermText text={ability.amplifyText} />
+        </p>
+      )}
     </div>
   )
 }

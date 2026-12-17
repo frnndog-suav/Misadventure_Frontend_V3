@@ -322,6 +322,11 @@ export const termCatalog = {
       'Habilidade de Área: atinge todos os oponentes sem rolar acerto, e cada alvo recebe metade do dano normal.',
     forms: ['metade do dano'],
   },
+  amplify: {
+    name: 'Amplificar',
+    description:
+      'Custo opcional de algumas habilidades: ao usá-las, você paga o custo de uma unidade uma ou mais vezes, até o máximo indicado, e cada unidade paga reforça a habilidade. Pagar zero unidades usa a habilidade normalmente.',
+  },
 } as const satisfies Record<
   | Attribute
   | Modifier
@@ -354,6 +359,7 @@ export const termCatalog = {
   | 'combatCycle'
   | 'elementVulnerability'
   | 'areaHalfDamage'
+  | 'amplify'
   | Element,
   TermEntry
 >

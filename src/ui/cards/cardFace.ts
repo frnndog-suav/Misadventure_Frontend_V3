@@ -53,6 +53,8 @@ export type AbilityBlock = {
   recharge?: number
   /** REQ-268: "Alvo: …" pelo campo `target`, só na executável. */
   target?: string
+  /** REQ-269: `amplify.text` do backend, só com Amplificar. */
+  amplifyText?: string
 }
 
 /** Ícone do inimigo no canto (REQ-252): só a vida traz `value` na base. */
@@ -152,6 +154,7 @@ export function abilityBlock(ability: Ability): AbilityBlock {
     form: { id: ability.form, label: abilityFormLabels[ability.form] },
     recharge: ability.cooldown,
     target: abilityTargetFaceLabels[ability.target],
+    ...(ability.amplify && { amplifyText: ability.amplify.text }),
   }
 }
 

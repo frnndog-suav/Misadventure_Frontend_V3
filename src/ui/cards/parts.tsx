@@ -227,6 +227,11 @@ function AbilityInfo({ ability }: { ability: Ability }) {
       <p className="card-info-ability__text">
         <em>{ability.text}</em>
       </p>
+      {summary.amplifyText && (
+        <p className="card-info-ability__amplify">
+          <TermText text={summary.amplifyText} />
+        </p>
+      )}
       {'id' in ability && (
         <table className="card-info-ability__table">
           <tbody>

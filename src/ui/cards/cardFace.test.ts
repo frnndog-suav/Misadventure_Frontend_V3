@@ -5,6 +5,7 @@ import type { Effect } from '../../api/effects'
 import {
   healingPotionFixture,
   howlingWolvesFixture,
+  runeAxeFixture,
   shortSwordFixture,
   strengthBasicFixture,
   testDimensionFixture,
@@ -397,5 +398,32 @@ describe('cardFace', () => {
     it('REQ-268: habilidade só textual não mostra alvo', () => {
       expect(abilityBlock({ name: 'Velha', text: 'x' }).target).toBeUndefined()
     })
+  })
+})
+
+describe('abilityBlock (REQ-269)', () => {
+  if (runeAxeFixture.type !== 'equipment') throw new Error('fixture')
+  const withAmplify = runeAxeFixture.abilities[0]
+  if (!withAmplify || !('id' in withAmplify)) throw new Error('fixture')
+
+  it('REQ-269: copia amplify.text do backend em amplifyText', () => {
+    expect(abilityBlock(withAmplify).amplifyText).toBe(
+      withAmplify.amplify?.text,
+    )
+  })
+
+  it.each([{ amplify: null }, { amplify: undefined }])(
+    'REQ-269: sem amplify (%o) nada aparece',
+    (override) => {
+      expect(
+        'amplifyText' in abilityBlock({ ...withAmplify, ...override }),
+      ).toBe(false)
+    },
+  )
+
+  it('REQ-269: habilidade legada (só texto) não tem amplifyText', () => {
+    expect('amplifyText' in abilityBlock({ name: 'Antiga', text: 'x' })).toBe(
+      false,
+    )
   })
 })

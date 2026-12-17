@@ -174,6 +174,16 @@ describe('splitTerms — REQ-268', () => {
   })
 })
 
+describe('splitTerms (REQ-269)', () => {
+  it('REQ-269: "Amplificar" tem destaque; minúscula não', () => {
+    expect(splitTerms('Amplificar (até 3×): descarte 1 carta.')).toEqual([
+      { text: 'Amplificar', id: 'amplify' },
+      { text: ' (até 3×): descarte 1 carta.' },
+    ])
+    expect(splitTerms('amplificar')).toEqual([{ text: 'amplificar' }])
+  })
+})
+
 describe('TermText (REQ-223)', () => {
   it('REQ-268: Arcano tem a descrição do elemento no tooltip', async () => {
     render(<TermText text="Habilidades de Arcano custam menos." />)

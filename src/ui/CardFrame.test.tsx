@@ -629,3 +629,39 @@ describe('CardFrame — carta de atributo (REQ-221)', () => {
     })
   })
 })
+
+describe('CardFrame (REQ-269)', () => {
+  it('REQ-269: mostra amplifyText abaixo do texto, com "Amplificar" em destaque', () => {
+    render(
+      <CardFrame
+        {...base}
+        cardType="equipment"
+        abilities={[
+          {
+            name: 'Golpe Rúnico',
+            text: 'Golpeia o oponente.',
+            amplifyText: 'Amplificar (até 3×): descarte 1 carta de Força.',
+          },
+        ]}
+      />,
+    )
+    const paragraph = screen.getByText('Amplificar').closest('p')
+    expect(paragraph).toHaveClass('ma-ability-amplify')
+    expect(paragraph).toHaveTextContent(
+      'Amplificar (até 3×): descarte 1 carta de Força.',
+    )
+    expect(paragraph?.previousElementSibling).toHaveClass('ma-ability-text')
+    expect(screen.getByText('Amplificar')).toHaveClass('term')
+  })
+
+  it('REQ-269: sem amplifyText, nenhum parágrafo de Amplificar', () => {
+    const { container } = render(
+      <CardFrame
+        {...base}
+        cardType="equipment"
+        abilities={[{ name: 'Golpe', text: 'Golpeia.' }]}
+      />,
+    )
+    expect(container.querySelector('.ma-ability-amplify')).toBeNull()
+  })
+})
