@@ -470,7 +470,10 @@ function MemberInventory({
               {cardId === null
                 ? 'vazio'
                 : nameOf(cards, cardId) +
-                  equipmentStateSuffix(player.equipmentStates[slot])}
+                  equipmentStateSuffix(
+                    player.equipmentStates[slot],
+                    cards.get(cardId),
+                  )}
               {cardId !== null && prepare?.onUnequip && (
                 <button
                   type="button"
@@ -495,7 +498,7 @@ function MemberInventory({
           {player.inventory.map(({ cardId, quantity, equipmentState }, i) => (
             <InventoryRow key={i} card={cards.get(cardId)}>
               {quantity}× {nameOf(cards, cardId)}
-              {equipmentStateSuffix(equipmentState)}
+              {equipmentStateSuffix(equipmentState, cards.get(cardId))}
               {/* Tipo da carta do catálogo: dado de exibição, não regra (D-58). */}
               {prepare?.onEquip && cards.get(cardId)?.type === 'equipment' && (
                 <button
@@ -556,7 +559,7 @@ function MemberInventory({
                   <li key={i}>
                     <span>
                       {quantity}× {nameOf(cards, cardId)}
-                      {equipmentStateSuffix(equipmentState)}
+                      {equipmentStateSuffix(equipmentState, cards.get(cardId))}
                     </span>
                     {prepare && (
                       <TransferControl
@@ -1599,7 +1602,7 @@ function VaultContents({
             <li key={i}>
               <span>
                 {quantity}× {nameOf(cards, cardId)}
-                {equipmentStateSuffix(equipmentState)}
+                {equipmentStateSuffix(equipmentState, cards.get(cardId))}
               </span>
               <AttributeCardPreview card={cards.get(cardId)} />
             </li>

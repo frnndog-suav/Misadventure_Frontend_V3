@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { partyBlacksmithFixture } from '../../mocks/blacksmithFixtures'
+import { bladeOfDuskFixture } from '../../mocks/catalogFixtures'
 import { equipmentStateSuffix } from './equipmentState'
 
 const ember =
@@ -19,6 +20,18 @@ const standard = {
   repairMarks: 0,
   broken: false,
 }
+
+it('REQ-264: duas cópias preservam a ordem da carta e têm principais independentes', () => {
+  expect(
+    equipmentStateSuffix(
+      { ...standard, primaryModifierIndex: 1, realigned: true },
+      bladeOfDuskFixture,
+    ),
+  ).toBe(', Principal: Precisão, Realinhado')
+  expect(equipmentStateSuffix(standard, bladeOfDuskFixture)).toBe(
+    ', Principal: Ataque',
+  )
+})
 
 describe('REQ-79: sufixo do estado do equipamento', () => {
   it('REQ-79: estado padrão ou ausente não acrescenta nada', () => {

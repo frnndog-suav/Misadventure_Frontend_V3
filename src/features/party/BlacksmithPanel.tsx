@@ -391,7 +391,7 @@ export function BlacksmithPanel({
                 : `inventory-${entry.target.inventorySlotIndex}`
             return (
               <li key={key}>
-                <span>{`${name}${equipmentStateSuffix(entry.state)} — ${targetLabel(entry.target)}`}</span>
+                <span>{`${name}${equipmentStateSuffix(entry.state, cards.get(entry.cardId))} — ${targetLabel(entry.target)}`}</span>
                 <ul>
                   {entry.repair !== null && (
                     <li>

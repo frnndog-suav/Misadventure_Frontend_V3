@@ -59,7 +59,7 @@ function describeOperation(
       return `Comprar ${nameOf(cards, offer?.cardId ?? '')} (slot ${op.slotIndex + 1})`
     }
     case 'sell':
-      return `Vender ${op.quantity}× ${nameOf(cards, op.cardId)}${equipmentStateSuffix(sellOffer(market, op)?.equipmentState)}`
+      return `Vender ${op.quantity}× ${nameOf(cards, op.cardId)}${equipmentStateSuffix(sellOffer(market, op)?.equipmentState, cards.get(op.cardId))}`
     case 'buyExpansion':
       return `Comprar ${expansionLabel[op.expansion]}`
     case 'buyMount':
@@ -395,7 +395,7 @@ export function MarketPanel({
               if (equipmentState !== undefined)
                 return (
                   <li key={`${source}:${cardId}:${inventorySlotIndex}`}>
-                    <span>{`${name}${equipmentStateSuffix(equipmentState)} (${sourceLabel[source]}, ${owned} unidades) — ${price} de ouro ${lotSize > 1 ? `por lote de ${lotSize}` : 'por unidade'}`}</span>
+                    <span>{`${name}${equipmentStateSuffix(equipmentState, cards.get(cardId))} (${sourceLabel[source]}, ${owned} unidades) — ${price} de ouro ${lotSize > 1 ? `por lote de ${lotSize}` : 'por unidade'}`}</span>
                     <button
                       type="button"
                       onClick={() =>

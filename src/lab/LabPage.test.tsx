@@ -201,11 +201,13 @@ const marketLabels = [
   ],
 ] as const
 
-/** FEAT-17 (REQ-77): as 19 chaves, na ordem da tela, depois das anteriores. */
+/** FEAT-17 e FEAT-41 (REQ-77 e REQ-264): as 21 chaves, na ordem da tela, depois das anteriores. */
 const blacksmithLabels = [
   ['repairBaseGold', 'Conserto: ouro base'],
   ['repairGoldPerLevel', 'Conserto: ouro por nível de refino'],
   ['repairMarkPercent', 'Desvalorização por marca de reparo (%)'],
+  ['realignGold', 'Realinhar — ouro'],
+  ['realignThreshold', 'Realinhar — limiar no D20'],
   ['refineGoldPerLevel', 'Refino: ouro por nível'],
   ['refineThreshold1to3', 'Limiar do refino +1 a +3'],
   ['refineThreshold4to6', 'Limiar do refino +4 a +6'],
@@ -482,7 +484,7 @@ describe('REQ-06: configuração ajustável do jogo', () => {
     expect(marketLabels).toHaveLength(37)
   })
 
-  it('REQ-77: as 19 chaves do ferreiro têm rótulo pt-BR, na ordem da tela', async () => {
+  it('REQ-77/REQ-264: as 21 chaves do ferreiro têm rótulo pt-BR, na ordem da tela', async () => {
     renderLab()
     await loaded()
     const wanted = blacksmithLabels.map(([, label]) => label as string)
@@ -493,13 +495,15 @@ describe('REQ-06: configuração ajustável do jogo', () => {
       )
       .filter((name) => wanted.includes(name))
     expect(names).toEqual(wanted)
-    expect(blacksmithLabels).toHaveLength(19)
+    expect(blacksmithLabels).toHaveLength(21)
   })
 
-  it('REQ-77: cada chave mostra "Padrão: … · Mín. … · Máx. …" e leva os limites ao campo', async () => {
+  it('REQ-77/REQ-264: cada chave mostra "Padrão: … · Mín. … · Máx. …" e leva os limites ao campo', async () => {
     renderLab()
     await loaded()
     const expected = [
+      ['Realinhar — ouro', '50', '0', '1000000'],
+      ['Realinhar — limiar no D20', '10', '0', '21'],
       ['Refino quebra a partir do nível', '7', '1', '11'],
       ['Limiar do refino +10', '16', '0', '21'],
       ['Bônus do Artífice no D20', '2', '0', '20'],
@@ -513,6 +517,29 @@ describe('REQ-06: configuração ajustável do jogo', () => {
         `Padrão: ${value} · Mín. ${min} · Máx. ${max}`,
       )
     }
+  })
+
+  it('REQ-264: salva os extremos de Realinhar e restaura os padrões', async () => {
+    renderLab()
+    await loaded()
+    const gold = 'Realinhar — ouro'
+    const threshold = 'Realinhar — limiar no D20'
+    const help = screen.getByRole('button', { name: `Sobre ${threshold}` })
+    fireEvent.focus(help)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      '0 é automático e 21 é impossível',
+    )
+    fireEvent.blur(help)
+    setField(gold, '0')
+    setField(threshold, '21')
+    fireEvent.click(saveButton())
+    await screen.findByText('Configuração salva.')
+    expect(field(gold)).toHaveValue(0)
+    expect(field(threshold)).toHaveValue(21)
+    fireEvent.click(screen.getByRole('button', { name: 'Restaurar padrões' }))
+    await screen.findByText('Padrões restaurados.')
+    expect(field(gold)).toHaveValue(50)
+    expect(field(threshold)).toHaveValue(10)
   })
 
   it('REQ-77: outOfRange e notInteger de uma chave do ferreiro usam os textos do REQ-06', async () => {

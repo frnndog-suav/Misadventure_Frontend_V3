@@ -415,6 +415,7 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 382 | T-263 | [Ícones de modificador e tabelas do editor](382-t-263-icones-de-modificador-e-tabelas.md) | coluna lateral sem quadro, glifo 1,5×; "Materiais" e "Slots" na largura toda |
 | 383 | FEAT-41 | [Planejamento de Realinhar](383-feat-41-planejamento.md) | spec v2.60, REQ-264 a REQ-266, D-145, T-264 a T-268 |
 | 384 | T-264 | [Contrato e MSW de Realinhar](384-t-264-realinhar.md) | estado da cópia, ofertas, operação, resultado, laboratório e recusas |
+| 385 | T-265 | [Laboratório e principal por cópia](385-t-265-principal.md) | controles de Realinhar, grupo, mercado e ferreiro |
 
 ## Como replicar
 

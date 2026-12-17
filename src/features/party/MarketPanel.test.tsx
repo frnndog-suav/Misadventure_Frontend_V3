@@ -654,10 +654,15 @@ describe('REQ-79: venda por cópia de equipamento no Mercado', () => {
       }),
     )
     await openSection()
-    const li = entry('Vender', /^Espada Curta \+3, Reparado ×1 \(/)
+    const li = entry(
+      'Vender',
+      /^Espada Curta \+3, Reparado ×1, Principal: Ataque \(/,
+    )
     expect(within(li).queryByRole('spinbutton')).toBeNull()
     fireEvent.click(within(li).getByRole('button', { name: 'Acrescentar' }))
-    expect(opTexts()).toEqual(['1. Vender 1× Espada Curta +3, Reparado ×1'])
+    expect(opTexts()).toEqual([
+      '1. Vender 1× Espada Curta +3, Reparado ×1, Principal: Ataque',
+    ])
     expect(section()).toHaveTextContent(
       'Total previsto: 0 de ouro a pagar, 3 de ouro a receber',
     )

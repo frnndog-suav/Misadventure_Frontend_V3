@@ -68,6 +68,7 @@ import {
   partySessionNotActiveFixture,
   partyVaultUsedFixture,
   partyWithHelpersFixture,
+  standardEquipmentState,
 } from '../../mocks/partyFixtures'
 
 const server = setupServer(...handlers)
@@ -1259,6 +1260,10 @@ describe('REQ-44: inventário, equipamentos e bolsa na tela do grupo', () => {
                   ...gear.player.equipment,
                   shield: 'fixture.oak-shield',
                 },
+                equipmentStates: {
+                  ...gear.player.equipmentStates,
+                  shield: standardEquipmentState,
+                },
               },
             },
           ],
@@ -1272,16 +1277,16 @@ describe('REQ-44: inventário, equipamentos e bolsa na tela do grupo', () => {
     })
     await waitFor(() =>
       expect(items(inventory)).toEqual([
-        '1× Lâmina do Crepúsculo',
-        '1× Escudo de Carvalho',
-        '1× Elmo de Ferro',
-        '1× Varinha Arcana',
+        '1× Lâmina do Crepúsculo, Principal: Ataque',
+        '1× Escudo de Carvalho, Principal: Defesa',
+        '1× Elmo de Ferro, Principal: Defesa',
+        '1× Varinha Arcana, Principal: Ataque',
         '2× Poção de Cura',
       ]),
     )
     expect(screen.queryByText('Inventário vazio.')).not.toBeInTheDocument()
     expect(items(screen.getByRole('list', { name: 'Equipamentos' }))).toContain(
-      'Escudo: Escudo de Carvalho',
+      'Escudo: Escudo de Carvalho, Principal: Defesa',
     )
   })
 })
@@ -2807,8 +2812,8 @@ describe('REQ-45: Preparar (equipar e guardar)', () => {
     })
     renderParty(partyGearInSessionFixture.id)
     await openInventory()
-    await screen.findByText(`Arma: ${bladeName}`)
-    await screen.findByText('1× Escudo de Carvalho')
+    await screen.findByText(`Arma: ${bladeName}, Principal: Ataque`)
+    await screen.findByText('1× Escudo de Carvalho, Principal: Defesa')
     expect(
       screen.queryByRole('button', { name: /^(Equipar|Guardar) / }),
     ).not.toBeInTheDocument()
@@ -2876,7 +2881,9 @@ describe('REQ-45: Preparar (equipar e guardar)', () => {
     await waitFor(() =>
       expect(status()).toHaveTextContent(`Equipou ${bladeName}.`),
     )
-    expect(screen.getByText(`Arma: ${bladeName}`)).toBeInTheDocument()
+    expect(
+      screen.getByText(`Arma: ${bladeName}, Principal: Ataque`),
+    ).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: `Guardar ${bladeName}` }),
     ).toBeEnabled()
@@ -2964,7 +2971,9 @@ describe('REQ-45: Preparar (equipar e guardar)', () => {
         'A arma em uso não deixa usar escudo.',
       ),
     )
-    expect(screen.getByText(`Arma: ${bladeName}`)).toBeInTheDocument()
+    expect(
+      screen.getByText(`Arma: ${bladeName}, Principal: Ataque`),
+    ).toBeInTheDocument()
     expect(guard).toBeInTheDocument()
   })
 
@@ -4681,7 +4690,23 @@ describe('REQ-75: abrir booster (Preparar e Usar cofre)', () => {
 })
 
 describe('REQ-79: estado do equipamento na tela do grupo', () => {
-  it('REQ-79: Equipamentos, Inventário e Cofre acrescentam ao nome o estado recebido, só o que difere do padrão', async () => {
+  it('REQ-264: só a Lâmina equipada foi realinhada para Precisão', async () => {
+    renderParty('party-realinhar-falha')
+    await openInventory()
+    const equipment = await screen.findByRole('list', { name: 'Equipamentos' })
+    await waitFor(() =>
+      expect(equipment).toHaveTextContent(
+        'Arma: Lâmina do Crepúsculo +1, Principal: Precisão, Realinhado',
+      ),
+    )
+    const inventory = screen.getByRole('list', { name: /^Inventário/ })
+    expect(inventory).toHaveTextContent(
+      '1× Lâmina do Crepúsculo, Principal: Ataque',
+    )
+    expect(inventory).not.toHaveTextContent('Realinhado')
+  })
+
+  it('REQ-264/REQ-79: Equipamentos, Inventário e Cofre acrescentam ao nome o estado recebido, só o que difere do padrão', async () => {
     const [smith] = partyBlacksmithBatchFixture.members
     const broken = smith.player.equipmentStates.weapon!
     const repaired = {
@@ -4746,12 +4771,12 @@ describe('REQ-79: estado do equipamento na tela do grupo', () => {
         .map((li) => li.textContent)
     await waitFor(() =>
       expect(texts(equipment)).toContain(
-        'Arma: Espada Curta +3, quebrado, encantamentos: Fio de Brasa (desligado)',
+        'Arma: Espada Curta +3, quebrado, encantamentos: Fio de Brasa (desligado), Principal: Ataque',
       ),
     )
     expect(texts(screen.getByRole('list', { name: /^Inventário/ }))).toEqual([
-      '1× Espada Curta +3, Reparado ×1, encantamentos: Fio de Brasa',
-      '1× Espada Curta',
+      '1× Espada Curta +3, Reparado ×1, encantamentos: Fio de Brasa, Principal: Ataque',
+      '1× Espada Curta, Principal: Ataque',
     ])
     // O cofre fica no modal "Cofre" (REQ-149).
     fireEvent.keyDown(screen.getByRole('dialog', { name: 'Inventário' }), {
@@ -4760,7 +4785,7 @@ describe('REQ-79: estado do equipamento na tela do grupo', () => {
     await openHere()
     fireEvent.click(screen.getByRole('button', { name: 'Usar cofre' }))
     expect(texts(await screen.findByRole('list', { name: /^Cofre/ }))).toEqual([
-      '1× Espada Curta, Reparado ×1, encantamentos: Fio de Brasa',
+      '1× Espada Curta, Reparado ×1, encantamentos: Fio de Brasa, Principal: Ataque',
     ])
   })
 })

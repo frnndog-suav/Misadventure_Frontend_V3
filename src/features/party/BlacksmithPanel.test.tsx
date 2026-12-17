@@ -199,7 +199,9 @@ describe('REQ-80: Ir ao Ferreiro e Oficina, o que é oferecido', () => {
     expect(s).toHaveTextContent('Ouro na bolsa 300')
     expect(s).toHaveTextContent('Gasta todos os pontos de ação restantes (3).')
     const item = equipmentItem()
-    expect(item).toHaveTextContent('Espada Curta — Em uso: Arma')
+    expect(item).toHaveTextContent(
+      'Espada Curta, Principal: Ataque — Em uso: Arma',
+    )
     expect(item).toHaveTextContent(
       'Refinar para +1 — 1× Minério de Ferro, 10 de ouro, sem teste',
     )
@@ -282,7 +284,7 @@ describe('REQ-80: Ir ao Ferreiro e Oficina, o que é oferecido', () => {
     await openSection()
     const item = equipmentItem()
     expect(item).toHaveTextContent(
-      'Espada Curta, quebrado, encantamentos: Fio de Brasa — Em uso: Arma',
+      'Espada Curta, quebrado, encantamentos: Fio de Brasa, Principal: Ataque — Em uso: Arma',
     )
     expect(item).toHaveTextContent('Consertar — 11 de ouro')
     expect(item).toHaveTextContent(
@@ -333,7 +335,7 @@ describe('REQ-80: Ir ao Ferreiro e Oficina, o que é oferecido', () => {
     renderParty()
     await openSection()
     expect(equipmentItem()).toHaveTextContent(
-      'Espada Curta — Inventário, slot 2',
+      'Espada Curta, Principal: Ataque — Inventário, slot 2',
     )
     expect(
       within(section()).getByRole('list', { name: 'Receitas' }),
