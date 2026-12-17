@@ -692,18 +692,18 @@ describe('FEAT-41 — Realinhar', () => {
   })
 
   it('REQ-265: formato do índice', async () => {
-    for (const modifierIndex of [undefined, -1, 1.5]) {
+    const cases: [number | undefined, string][] = [
+      [undefined, 'required'],
+      [-1, 'notNonNegativeInteger'],
+      [1.5, 'notNonNegativeInteger'],
+    ]
+    for (const [modifierIndex, reason] of cases) {
       expect(
         await invalidFields(
           visit([{ ...realign, modifierIndex } as typeof realign]),
         ),
       ).toEqual({
-        fields: [
-          {
-            field: 'operations.0.modifierIndex',
-            reason: 'notNonNegativeInteger',
-          },
-        ],
+        fields: [{ field: 'operations.0.modifierIndex', reason }],
       })
     }
   })

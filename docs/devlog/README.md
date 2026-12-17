@@ -418,6 +418,7 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 385 | T-265 | [Laboratório e principal por cópia](385-t-265-principal.md) | controles de Realinhar, grupo, mercado e ferreiro |
 | 386 | T-266 | [Escolha e lote do ferreiro](386-t-266-escolha-ferreiro.md) | seletor Novo principal e Realinhar no lote |
 | 387 | T-267 | [Resultado e recusas](387-t-267-resultado-recusas.md) | textos de resultado e dos 4 motivos de Realinhar |
+| 388 | T-268 | [Validação da FEAT-41](388-t-268-validacao-feat-41.md) | sete cenários contra a API real; MSW com `required` |
 
 ## Como replicar
 

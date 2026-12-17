@@ -1027,6 +1027,8 @@ function blacksmithFormatScenario(operations: unknown): Response | undefined {
     if (!known.includes(String(operation)))
       return invalid('operation', 'unknownOperation')
     const modifier = field(item, 'modifierIndex')
+    if (operation === 'realign' && modifier === undefined)
+      return invalid('modifierIndex', 'required')
     if (
       operation === 'realign' &&
       (typeof modifier !== 'number' ||

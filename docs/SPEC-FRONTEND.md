@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.64 · **Data:** 2026-12-17
+> **Versão da spec:** 2.65 · **Data:** 2026-12-17
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2480,7 +2480,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-265 — Laboratório e principal por cópia** (REQ-264). Controles, limites e apresentação do estado nos locais do REQ-79 e no ferreiro.
 - [x] **T-266 — Escolha e lote do ferreiro** (REQ-265). Oferta, seleção, lista e envio. Cobrir Oficina, alvo quebrado e reordenação.
 - [x] **T-267 — Resultado e recusas** (REQ-266). Testar sucesso automático, falha, operação ignorada e erros com MSW. Verificar o fluxo integrado.
-- [ ] **T-268 — Validar FEAT-41 contra a API real** (REQ-264 a REQ-266). MSW desligado, executar os sete cenários do CONTRATO v1.97 §FEAT-41, incluindo pedidos inválidos diretamente à API. Excluir os casos exclusivos dos e2e do backend. Registrar resultados antes de marcar como validada.
+- [x] **T-268 — Validar FEAT-41 contra a API real** (REQ-264 a REQ-266). MSW desligado, executar os sete cenários do CONTRATO v1.97 §FEAT-41, incluindo pedidos inválidos diretamente à API. Excluir os casos exclusivos dos e2e do backend. Registrar resultados antes de marcar como validada.
 
 ## 8. Histórico
 
@@ -2732,6 +2732,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.56 | 2026-12-17 | REQ-263, D-144, T-261 a T-263: frase de classes, efeitos sem [Buff]/[Debuff] com números coloridos, descrição da habilidade de volta, materiais em miniatura, ícones de modificador sem quadro e tabelas do editor na largura toda. Refino segue só no principal. |
 | 2.57 | 2026-12-17 | T-261 concluída. REQ-263 corrigido: "[Buff]/[Debuff]" é o `mark` do efeito (polaridade de zona não muda); só "classe/classes" tem destaque, os nomes das classes não são termos; atualiza também o REQ-243. |
 | 2.58 | 2026-12-17 | T-262 concluída: materiais do refino com a miniatura das recompensas (`RewardCard`); o popover segue o das recompensas (no Editor). |
+| 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |
 | 2.64 | 2026-12-17 | T-267 concluída. Resultado e recusas de Realinhar (REQ-266, devlog 387). "Ignorada" no `skipped` de Realinhar vale como texto "{descrição}: Ignorada (a operação anterior falhou), 0 de ouro.". |
 | 2.63 | 2026-12-17 | T-266 concluída. Escolha e lote do ferreiro (REQ-265, devlog 386). |
 | 2.62 | 2026-12-17 | T-265 concluída. Laboratório e principal por cópia (REQ-264, devlog 385). |
