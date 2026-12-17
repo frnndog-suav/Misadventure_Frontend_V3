@@ -1,7 +1,7 @@
 # Guia de geração de cartas do Misadventures (arte + dados)
 
 > **Para quem:** qualquer IA que gere cartas do Misadventures: ficha, prompt de imagem, imagem e JSON importável no Editor.
-> **Base:** regras do `README.md` e formatos do `CONTRATO.md` v1.92 (2026-12-16). Em conflito, valem esses dois documentos.
+> **Base:** regras do `README.md` e formatos do `CONTRATO.md` v1.95 (2026-12-16). Em conflito, valem esses dois documentos.
 > **Como ler:** §0 sempre; depois §1 a §4 (com o Dossiê da coleção, §2.1); da §5, só a ficha dos tipos pedidos; §7 para o formato da resposta; §8 só se pedirem JSON.
 
 ---
@@ -278,7 +278,7 @@ Ex.: *"Ao entrar numa zona Montanhosa, descarte 1 carta de Força: ganhe +5 de D
 | **Gatilho** | Ao entrar nesta zona; ao derrotar um inimigo; na fase de antecipação; se tiver 1 carta de Sanidade na mão; ao usar uma habilidade de Fogo; ao enfrentar um Morto-vivo |
 | **Custo** | Atributos (ex.: 2 Força + 1 qualquer); descartar cartas; doar vida; pagar ouro; gastar Vigor; reduzir o Pico (raro); oferecer recurso do inventário (vai para o limbo); abdicar de equipamento em uso (vai para o limbo); manipular cartas do deck |
 | **Ativação** | Ganhar/perder ouro, vida, Vigor, Pico; ±modificador; comprar/descartar cartas; anular efeitos ou habilidades; mudar uma regra (ex.: Recuperar cura 25%); mexer em elementos; ataque extra; teleportar para o respawn; bloquear tipos de pagamento |
-| **Duração** | Imediata; infinita; até o fim da vez; durante N rodadas; enquanto estiver nesta zona; até o fim deste evento; durante N turnos de combate; até o fim da partida |
+| **Duração** | Imediata; infinita; até o fim da vez; durante N vezes suas (escreva sempre "vezes suas" ou "vez sua": o jogo destaca o termo); durante N rodadas; enquanto estiver nesta zona; até o fim deste evento; durante N turnos de combate; até o fim da partida |
 
 Diga **quem** recebe, **quanto** e, para cartas, **de onde saem e para onde vão**.
 
@@ -730,7 +730,7 @@ Exemplo de autoria parcial: a coleção `vale-exemplo` precisa existir e os slug
 }
 ```
 
-### 8.4 Referência de tipos (contrato v1.86)
+### 8.4 Referência de tipos (contrato v1.95)
 
 Notação: `?` = pode ser omitido; `null` = valor explícito; `|` = alternativas; `&` = junta os campos dos dois lados; `Int` = inteiro. Comentários de mín./máx. valem para o número ou o tamanho da lista anterior. As formas `Card` trazem `id` e `collectionId`; para `CardInput`, aplique a conversão da §8.1. Campos da ficha sem chave aqui (Tema, Zona de origem da missão) não entram no JSON.
 
