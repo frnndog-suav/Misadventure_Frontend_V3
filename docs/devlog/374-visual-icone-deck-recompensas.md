@@ -2,7 +2,7 @@
 
 - Data: 2026-12-16
 - Horas: null
-- REQ-260, REQ-262 (sem mudança de comportamento)
+- REQ-260, REQ-262, D-143 (spec 2.55; sem mudança de comportamento)
 
 ## O que mudou
 

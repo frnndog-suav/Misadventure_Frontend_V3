@@ -28,7 +28,7 @@ description: Convenção de imagens e ícones do Misadventures (referência) - a
 | Categoria                                   | Ids disponíveis              | Planejados       |
 | ------------------------------------------- | ---------------------------- | ---------------- |
 | Categoria de carta (`src/ui/categories.ts`) | _(nenhum; catálogo vazio)_   | reais na FEAT-04 |
-| Recurso (`src/ui/resourceIcons.ts`, T-241)  | `gold`, `health`, `peak`, `vigor`, `action-points`, `move-bonus`, `attribute-deck`, `positive`, `negative` | — |
+| Recurso (`src/ui/resourceIcons.ts`, T-241)  | `gold`, `health`, `peak`, `vigor`, `action-points`, `move-bonus`, `attribute-deck`, `positive`, `negative`; `reward-deck` (D-143, usado direto no `RandomEventFace`, fora do catálogo e sem tooltip até os textos do autor) | — |
 | Ação de efeito (`src/ui/actionIcons.ts`, T-251) | `discard`, `attribute-select` | — |
 | Teste (`src/ui/test-assets/categories.ts`)  | `test-relic`, `test-pending` | —                |
 
