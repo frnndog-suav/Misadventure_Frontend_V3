@@ -1,7 +1,7 @@
 # DOC — Guia de geração de cartas: contrato 1.95, "vezes suas" e "Limiar de fuga"
 
 - Data: 2026-12-16
-- Status: aguardando revisão
+- Status: concluída
 - Spec 2.55 (sem mudança) · Contrato 1.95 (sem mudança)
 - REQ-258, D-140 (termo "vez sua"/"vezes suas")
 

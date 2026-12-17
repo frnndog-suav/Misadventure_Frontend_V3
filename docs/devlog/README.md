@@ -405,7 +405,8 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 372 | T-259, REQ-254 | [Estabilizar o e2e do carrossel de inimigos](372-T-259-estabilizar-e2e-carrossel.md) | concluído |
 | 373 | T-260, REQ-262 | [Ajustes do evento de combate e dos desfechos](373-T-260-ajustes-combate-desfechos.md) | concluído |
 | 374 | visual, REQ-260 | [Ícone do deck de recompensas e espaço dos desfechos](374-visual-icone-deck-recompensas.md) | concluído |
-| 375 | DOC, REQ-258 | [Guia de geração de cartas: contrato 1.95, "vezes suas" e "Limiar de fuga"](375-DOC-guia-cartas-contrato-1-95.md) | aguardando revisão |
+| 375 | DOC, REQ-258 | [Guia de geração de cartas: contrato 1.95, "vezes suas" e "Limiar de fuga"](375-DOC-guia-cartas-contrato-1-95.md) | concluída |
+| 376 | DOC | [Guia de geração de cartas: etapas de missão](376-DOC-guia-cartas-etapas-de-missao.md) | concluída |
 
 ## Como replicar
 

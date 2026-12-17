@@ -467,7 +467,13 @@ Entregue JSON **só quando pedirem**. Fichas e JSON com o mesmo conteúdo; JSON 
 - Atributo: `attributeArt: "standard"` só para Básica sem arte; demais `"exclusive"` (precisam de `artAssetId` para publicar). Básicas e Sinérgicas: `effects: []`; Aprimoradas: ao menos 1 efeito.
 - Zona: `arrowSides` obrigatório: lados das setas, sem repetir, na ordem `north`, `east`, `south`, `west`, um por seta (tamanho = `connectionArrows`); Urbana com os quatro. `arrowLayout` derivado dos lados: 2 opostos (`north`+`south` ou `east`+`west`) = `"straight"`; 2 vizinhos = `"corner"`; `null` com 1, 3 ou 4 lados. Envie os dois, coerentes. Inclua `startEvent` em `zoneActions`. `market` e `blacksmith` existem só se a ação correspondente estiver em `zoneActions`; senão `null`. `market.stock` = IDs de itens com `stockPrice`; `market.mounts` = IDs de montarias. Encantamentos com IDs únicos na zona; encantamento `effect` exige ao menos um efeito ou habilidade.
 - Ferramenta: `toolKind` (kebab-case) só em itens `tool`, com `scavengeZoneTypes` não vazia; coletável: `scavengeTool` = `toolKind` da ferramenta. `stockQuantity` > 1 só com `stockPrice`.
-- Missão: ligada à zona por `questDeck` (ordem inicial). Não repita o ID da missão no mapa. Etapa `randomEvent` exige evento executável da mesma coleção.
+- Missão: ligada à zona por `questDeck` (ordem inicial). Não repita o ID da missão no mapa. Etapa `randomEvent` exige evento executável da mesma coleção. A missão **não tem** `flavorText` nem campo de zona de origem. Cada etapa de `stages` leva `type`, `text` e `location` (`{ "type": "zoneType", "zoneType": "urban" }` ou `{ "type": "zoneTitle", "title": "..." }`), sem `id`. Os campos próprios de cada tipo de etapa são:
+  - `interaction`: nenhum.
+  - `objectives`: `randomEventSuccesses` e `combatVictories`.
+  - `randomEvent`: `eventCardId` com o **ID completo** (`<collectionId>.<slug>`).
+  - `combatEvent`: o bloco `combat` com os inimigos **dentro da etapa**. Uma etapa não aponta para uma carta de evento de combate. Para "vencer um combate qualquer", use `objectives` com `combatVictories`.
+
+  Veja o exemplo de cada tipo de etapa na missão `recado` da §8.3.
 - Dimensão: `eventDecks` e `rewardDecks` por tipo de zona, com IDs completos. Itens de conclusão: `completionItem: true` no item e `{ cardId, count }` em `completion.requirement`. `completion.finalBoss` usa o bloco de inimigos, sem desfechos.
 - `status: "draft"` por padrão; `"published"` só se pedirem e se as dependências estiverem publicadas.
 - Imagem já cadastrada: `artAssetId`. Sem imagem: `artAssetId: null` e `imageUrl: null`.
@@ -683,6 +689,54 @@ Exemplo de autoria parcial: a coleção `vale-exemplo` precisa existir e os slug
           "type": "interaction",
           "text": "Entregue o recado.",
           "location": { "type": "zoneTitle", "title": "Cidade das Lanternas" }
+        },
+        {
+          "type": "randomEvent",
+          "text": "Atravesse a Ponte Bamba.",
+          "location": { "type": "zoneType", "zoneType": "urban" },
+          "eventCardId": "vale-exemplo.ponte-bamba"
+        },
+        {
+          "type": "objectives",
+          "text": "Vença um combate na cidade.",
+          "location": { "type": "zoneType", "zoneType": "urban" },
+          "randomEventSuccesses": 0,
+          "combatVictories": 1
+        },
+        {
+          "type": "combatEvent",
+          "text": "Espante o lobo da zeladora.",
+          "location": { "type": "zoneTitle", "title": "Cidade das Lanternas" },
+          "combat": {
+            "enemies": [
+              {
+                "name": "Lobo",
+                "flavorText": null,
+                "count": 1,
+                "enemyTypes": ["beast"],
+                "creature": "Lobo",
+                "enemyCategory": "common",
+                "element": null,
+                "health": 20,
+                "modifiers": {
+                  "attack": 6,
+                  "defense": 2,
+                  "accuracy": 1,
+                  "evasion": 1,
+                  "celerity": 1,
+                  "piercing": 0,
+                  "reflection": 0
+                },
+                "vigor": null,
+                "abilities": [],
+                "behavior": "aggressive"
+              }
+            ],
+            "goodOutcome": { "text": "", "steps": [] },
+            "badOutcome": { "text": "", "steps": [] },
+            "noEscape": false,
+            "escapeThreshold": null
+          }
         }
       ],
       "rewards": [
