@@ -42,8 +42,8 @@ Cartas dependem umas das outras: a Dimensão cita zonas, itens e eventos; zonas 
 | 1 | **Itens** (consumíveis, materiais básicos, ferramentas) e **Equipamentos Comuns/Incomuns** | Não citam outras cartas. A arte é um objeto isolado: a mais fácil de acertar no PSX. **Melhor ponto de partida** para calibrar estilo e formato. |
 | 2 | **Eventos aleatórios** | Núcleo do jogo (desafios pagos com cartas da mão) e o maior volume (~30 por tipo de zona). Dependem só das recompensas do passo 1. Comece pelos de zona **Urbana**: é o único tipo garantido em toda dimensão. |
 | 3 | **Eventos de combate** | Usam os mesmos decks e recompensas. Comece por Comuns; Elite e Chefe de evento depois. |
-| 4 | **Missões de zona** | Citam títulos e tipos de zona que vão existir. |
-| 5 | **Zonas** | Listam estoque do mercado (itens), montarias do estábulo e missões. Crie a **Urbana de chegada** primeiro: ela vira a referência visual da dimensão. |
+| 4 | **Zonas**, com `questDeck: []` | Listam o estoque do mercado (itens) e as montarias do estábulo. Crie a **Urbana de chegada** primeiro: ela vira a referência visual da dimensão. Crie ao menos uma zona de cada tipo que as missões vão citar. |
+| 5 | **Missões de zona** | O local de cada etapa precisa citar um tipo de zona ou um título de zona que **já exista** na coleção; senão o backend recusa a missão. Depois, edite as zonas e preencha o `questDeck` com os IDs das missões. |
 | 6 | **Montarias** e cartas raras (Épica/Lendária) | Opcionais para jogar; dependem do balanço anterior. |
 | 7 | **Carta de Dimensão** | Por último: liga zonas, decks de eventos e recompensas, itens de conclusão e chefe final. |
 
@@ -487,7 +487,7 @@ Entregue JSON **só quando pedirem**. Fichas e JSON com o mesmo conteúdo; JSON 
 | **Lote de coleções** | Várias coleções | `{ formatVersion: 1, mode: "collections", collections: CollectionExport[] }`, 1 a 20 coleções, até 500 cartas no total |
 
 - **Coleção:** cada carta `{ status, card }`, com `card.id = <collectionId>.<slug>` e `card.collectionId = collection.id`. Use `classes: []` e `assets: []` quando não houver. O Editor recusa ID de coleção ocupado. Um erro recusa a coleção inteira.
-- **Lote de cartas (`CardInput`):** cada carta usa os campos do seu tipo **mais `slug`**, **sem** `id`, `collectionId` e `imageUrl`. A API cria rascunhos `<collectionId>.<slug>`. Ordene dependências antes de quem as usa (itens → eventos → missões → zonas → dimensão). Slugs ocupados são recusados.
+- **Lote de cartas (`CardInput`):** cada carta usa os campos do seu tipo **mais `slug`**, **sem** `id`, `collectionId` e `imageUrl`. A API cria rascunhos `<collectionId>.<slug>`. Ordene dependências antes de quem as usa (itens → eventos → zonas com `questDeck: []` → missões → dimensão; depois, edite as zonas para preencher o `questDeck`). Slugs ocupados são recusados.
 - **Converter `CardInput` em entrada de coleção:** retire `slug`; preencha `id`, `collectionId`, `artAssetId`, `imageUrl`; envolva em `{ "status": "draft", "card": … }`.
 - **Imagens no arquivo (`assets`, v2):** `{ id, contentType, base64 }`. `id` = SHA-256 em hex minúsculo dos bytes + `.png`/`.jpg`/`.webp`; `base64` sem prefixo `data:`. Só com o arquivo real em mãos; nunca invente hash. Até 2 MB por imagem e 50 MiB por lote.
 - A prévia do Editor simula sem gravar; ao confirmar, revalida e mostra o resultado por posição. Corrija os caminhos apontados.
