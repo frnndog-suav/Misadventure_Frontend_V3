@@ -31,17 +31,29 @@ const optionSchema = z.object({
   vigorCost: count,
   paymentCosts: z.array(paymentCostSchema),
 })
+/** FEAT-42: o que o jogador consegue pagar do Amplificar agora (README 17.2, regra 8). */
+export const abilityAmplifyOptionSchema = z.object({
+  maxUnits: positive,
+  payableUnits: count,
+  /** Custos de UMA unidade; `handCards.count` é por unidade. */
+  unitPaymentCosts: z.array(paymentCostSchema),
+  text: z.string(),
+})
+export type AbilityAmplifyOption = z.infer<typeof abilityAmplifyOptionSchema>
+const abilityOptionSchema = optionSchema.extend({
+  abilityId: id,
+  /** Ausente (backend anterior à FEAT-42) = `null`. */
+  amplify: abilityAmplifyOptionSchema.nullable().default(null),
+})
 /** Exatamente uma origem: slot de equipamento ou a montaria (FEAT-18). */
 export const combatAbilityOptionSchema = z.union([
-  optionSchema.extend({
+  abilityOptionSchema.extend({
     equipmentSlot: equipmentSlotSchema,
     mountAbility: z.undefined().optional(),
-    abilityId: id,
   }),
-  optionSchema.extend({
+  abilityOptionSchema.extend({
     equipmentSlot: z.undefined().optional(),
     mountAbility: z.literal(true),
-    abilityId: id,
   }),
 ])
 export type CombatAbilityOption = z.infer<typeof combatAbilityOptionSchema>
@@ -267,6 +279,8 @@ export const combatUpdateSchema = z.discriminatedUnion('type', [
     abilityId: id,
     equipmentSlot: equipmentSlotSchema.nullable(),
     mountAbility: z.boolean().default(false),
+    /** FEAT-42: unidades de Amplificar pagas (0 sem Amplificar). */
+    amplifiedUnits: count.default(0),
   }),
   update.extend({
     type: z.literal('combatEffectActivated'),
@@ -337,6 +351,9 @@ export type AbilitySource =
 type CombatTurnAction = { combatId: string; turnId: string }
 type PaidCombatAction = { targetId?: string; payment?: EventPayment }
 
+/** FEAT-42: `payment.handCards` traz as cópias de todas as unidades juntas. */
+export type AbilityAmplifyRequest = { units: number; payment?: EventPayment }
+
 export type CombatAction = CombatTurnAction &
   (
     | { type: 'combatAttack'; targetId: string }
@@ -345,6 +362,7 @@ export type CombatAction = CombatTurnAction &
     | (PaidCombatAction & {
         type: 'useAbility'
         abilityId: string
+        amplify?: AbilityAmplifyRequest
       } & AbilitySource)
     | (PaidCombatAction & { type: 'activateCombatEffect'; effectId: string })
   )

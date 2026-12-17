@@ -408,6 +408,7 @@ const combatAbility = {
   targetIds: [enemyId],
   vigorCost: 1,
   paymentCosts: [{ type: 'automatic', costIndex: 0, text: 'Pague 1 Vigor' }],
+  amplify: null,
 } satisfies NonNullable<Party['combat']>['abilities'][number]
 const combatEffect = {
   effectId: 'focus',
@@ -500,6 +501,7 @@ function soloAfterOption(
             abilityId: combatAbility.abilityId,
             equipmentSlot: 'weapon',
             mountAbility: false,
+            amplifiedUnits: 0,
           }
         : {
             type: 'combatEffectActivated',
@@ -580,6 +582,7 @@ const preparePlayer: Party['members'][number]['player'] = {
     {
       equipmentSlot: 'weapon',
       abilityId: 'focus',
+      amplify: null,
       targetIds: [],
       vigorCost: 0,
       paymentCosts: [
@@ -665,7 +668,103 @@ const withoutBadCard = (response: PartyActionResponse): PartyActionResponse => {
   }
 }
 
+/**
+ * FEAT-42 (CONTRATO v1.105): Machado Rúnico em combate, mão com 2 cartas de
+ * Força e 1 de Destreza, Vigor 10. Só respostas prontas por número de unidades.
+ */
+const amplifyHand = [
+  { copyId: 's1', cardId: 'fixture.strength-basic' },
+  { copyId: 's2', cardId: 'fixture.strength-basic' },
+  { copyId: 'd1', cardId: 'fixture.dexterity-basic' },
+]
+const amplifyOption = {
+  equipmentSlot: 'weapon',
+  abilityId: 'cleave',
+  targetIds: [enemyId],
+  vigorCost: 2,
+  paymentCosts: [{ type: 'automatic', costIndex: 0, text: 'Pague 2 Vigor' }],
+  amplify: {
+    maxUnits: 3,
+    payableUnits: 2,
+    unitPaymentCosts: [
+      {
+        type: 'handCards',
+        costIndex: 0,
+        count: 1,
+        eligibleCopyIds: ['s1', 's2'],
+        text: 'Descarte 1 carta de Força',
+      },
+    ],
+    text: 'Amplificar (até 3×): descarte 1 carta de Força: +4 de Poder.',
+  },
+} satisfies NonNullable<Party['combat']>['abilities'][number]
+const plainOption = {
+  ...amplifyOption,
+  abilityId: 'bash',
+  amplify: null,
+} satisfies NonNullable<Party['combat']>['abilities'][number]
+export const amplifyCombatOptionFixture = amplifyOption
+export const amplifyCombatHandFixture = amplifyHand
+const amplifySnapshot: Party = {
+  ...soloSnapshot,
+  id: 'party-combat-amplify',
+  combat: { ...soloCombat, abilities: [amplifyOption, plainOption] },
+  members: [
+    {
+      ...member,
+      player: {
+        ...soloSnapshot.members[0]!.player,
+        equipment: { ...player.equipment, weapon: 'fixture.rune-axe' },
+        hand: amplifyHand.map(({ cardId }) => cardId),
+        handCopies: amplifyHand,
+        vigor: 10,
+      },
+    },
+  ],
+}
+function amplifyAfter(units: number): PartyActionResponse {
+  const base = amplifySnapshot.members[0]!
+  const paid = amplifyHand.slice(units)
+  return {
+    ...soloActive,
+    combat: { ...soloCombat, abilities: [] },
+    members: [
+      {
+        ...base,
+        player: {
+          ...base.player,
+          vigor: 8,
+          hand: paid.map(({ cardId }) => cardId),
+          handCopies: paid,
+          availableActions: ['escapeCombat', 'combatAttack', 'endCombatTurn'],
+        },
+      },
+    ],
+    combatUpdates: [
+      {
+        type: 'combatAbilityUsed',
+        combatId,
+        actorId: member.id,
+        abilityId: 'cleave',
+        equipmentSlot: 'weapon',
+        mountAbility: false,
+        amplifiedUnits: units,
+      },
+    ],
+  }
+}
+
 const scenarios: ReadonlyMap<unknown, Scenario> = new Map<unknown, Scenario>([
+  [
+    amplifySnapshot.id,
+    {
+      party: amplifySnapshot,
+      actions: {
+        useAbility: amplifyAfter(0),
+        'useAbility:amplify:2': amplifyAfter(2),
+      },
+    },
+  ],
   [
     'party-combat-solo',
     {

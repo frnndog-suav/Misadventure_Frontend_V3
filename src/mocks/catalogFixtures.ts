@@ -412,6 +412,55 @@ export const shortSwordFixture: Card = {
   imageUrl: null,
 }
 
+/**
+ * FEAT-42 (CONTRATO v1.105, cenários de Amplificar): o Machado Rúnico não faz
+ * parte da lista da `fixture` do MSW; só o GET da carta o devolve.
+ */
+export const runeAxeFixture: Card = {
+  ...shortSwordFixture,
+  id: 'fixture.rune-axe',
+  name: 'Machado Rúnico',
+  tags: ['machado'],
+  modifiers: [{ modifier: 'attack', value: 3 }],
+  refinement: null,
+  enchantment: null,
+  priceMultiplier: 1,
+  abilities: [
+    {
+      id: 'cleave',
+      name: 'Golpe Rúnico',
+      text: 'Golpeia o oponente com Poder 5.',
+      form: 'targeted',
+      element: null,
+      cost: [{ kind: 'spendVigor', amount: 2 }],
+      power: 5,
+      effects: [],
+      cooldown: 0,
+      timing: 'combat',
+      classRestriction: [],
+      usesPerTurn: 1,
+      target: 'opponent',
+      duration: null,
+      channel: null,
+      amplify: {
+        unitCost: [
+          {
+            kind: 'discardFromHand',
+            requirements: [{ attribute: 'strength', count: 1 }],
+            excludeAttributes: [],
+            constraint: 'none',
+            random: false,
+          },
+        ],
+        maxUnits: 3,
+        powerPerUnit: 4,
+        effectsPerUnit: [],
+        text: 'Amplificar (até 3×): descarte 1 carta de Força: +4 de Poder.',
+      },
+    },
+  ],
+}
+
 export const oakShieldFixture: Card = {
   id: 'fixture.oak-shield',
   name: 'Escudo de Carvalho',

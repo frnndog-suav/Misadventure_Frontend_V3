@@ -114,6 +114,7 @@ import {
   fixtureCardsByTypeFixture,
   fixtureCardsFixture,
   respawnTownFixture,
+  runeAxeFixture,
 } from './catalogFixtures'
 import { classesFixture } from './classFixtures'
 import type {
@@ -557,8 +558,38 @@ async function partyActionScenario(
           return deny('wrongCombatPhase')
         if (target !== undefined) return deny('combatTargetUnavailable')
       }
-      if (field(body, 'payment') !== undefined) return deny('paymentInvalid')
-      key = type
+      const amplify = field(body, 'amplify')
+      if (type === 'useAbility' && amplify !== undefined) {
+        const units = field(amplify, 'units')
+        if (typeof units !== 'number' || !Number.isInteger(units) || units < 0)
+          return HttpResponse.json(
+            marketInvalidFixture('amplify.units', 'notNonNegativeInteger'),
+            { status: 400 },
+          )
+        const offer = activeCombat.abilities.find(
+          ({ abilityId }) => abilityId === field(body, 'abilityId'),
+        )?.amplify
+        if (units > 0) {
+          if (!offer) return deny('notAmplifiable')
+          if (units > offer.maxUnits) return deny('amplifyUnitsExceeded')
+          if (units > offer.payableUnits) return deny('notEnoughAmplifyCost')
+          const copies = field(field(amplify, 'payment'), 'handCards')
+          const eligible = offer.unitPaymentCosts.flatMap((cost) =>
+            cost.type === 'handCards' ? cost.eligibleCopyIds : [],
+          )
+          if (
+            !Array.isArray(copies) ||
+            copies.length !== units ||
+            new Set(copies).size !== units ||
+            copies.some((copy) => !eligible.includes(String(copy)))
+          )
+            return deny('paymentInvalid')
+          key = type + ':amplify:' + units
+        } else key = type
+      } else {
+        if (field(body, 'payment') !== undefined) return deny('paymentInvalid')
+        key = type
+      }
     }
     if (type === 'combatAttack') {
       const combatId = field(body, 'combatId')
@@ -1219,17 +1250,19 @@ function catalogCardScenario(cardId: string): Response {
   const card =
     cardId === executableCombatCardFixture.id
       ? executableCombatCardFixture
-      : cardId === combatWithoutBadOutcomeCardFixture.id
-        ? combatWithoutBadOutcomeCardFixture
-        : cardId === respawnTownFixture.id
-          ? respawnTownFixture
-          : [
-              ...fixtureCardsFixture,
-              ...attributeBuildCards,
-              bossDimensionFixture,
-              escapableBossDimensionFixture,
-              nextDimensionFixture,
-            ].find((entry) => entry.id === cardId)
+      : cardId === runeAxeFixture.id
+        ? runeAxeFixture
+        : cardId === combatWithoutBadOutcomeCardFixture.id
+          ? combatWithoutBadOutcomeCardFixture
+          : cardId === respawnTownFixture.id
+            ? respawnTownFixture
+            : [
+                ...fixtureCardsFixture,
+                ...attributeBuildCards,
+                bossDimensionFixture,
+                escapableBossDimensionFixture,
+                nextDimensionFixture,
+              ].find((entry) => entry.id === cardId)
   return card === undefined
     ? HttpResponse.json(catalogCardNotFoundFixture, { status: 404 })
     : HttpResponse.json(card)

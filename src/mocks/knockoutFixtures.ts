@@ -162,6 +162,7 @@ const readyAbility: NonNullable<PlayerState['usableAbilities']>[number] = {
   targetIds: [],
   vigorCost: 0,
   paymentCosts: [],
+  amplify: null,
 }
 const fullInventory: Partial<PlayerState> = {
   inventoryCapacity: 1,

@@ -40,6 +40,7 @@ import {
   pendingCombatDecisionSchema,
   combatUpdateSchema,
   triggeredEffectChoiceSchema,
+  type AbilityAmplifyRequest,
   type AbilitySource,
   type CombatAction,
   type CombatDecisionAction,
@@ -791,6 +792,7 @@ export type PrepareAction =
       operation: 'useAbility'
       abilityId: string
       payment?: EventPayment
+      amplify?: AbilityAmplifyRequest
     } & AbilitySource)
   | { type: 'prepare'; operation: 'unequip'; slot: EquipmentSlot }
   | {
@@ -959,6 +961,10 @@ const actionNotAllowedDetails = z.object({
     'tradeTargetUnavailable',
     'tradeOfferUnavailable',
     'staleTrade',
+    // FEAT-42
+    'notAmplifiable',
+    'amplifyUnitsExceeded',
+    'notEnoughAmplifyCost',
   ]),
   questId: z.string().optional(),
   questCardId: z.string().optional(),

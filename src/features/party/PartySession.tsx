@@ -922,6 +922,9 @@ function reasonText(error: ActionNotAllowedError, name: string): string {
     case 'mountNotEmpty':
     case 'notYourTurn':
     case 'staleTradeRevision':
+    case 'notAmplifiable':
+    case 'amplifyUnitsExceeded':
+    case 'notEnoughAmplifyCost':
     case 'tradeTargetUnavailable':
     case 'tradeOfferUnavailable':
     case 'staleTrade':
@@ -1209,6 +1212,9 @@ function vaultReasonText(error: ActionNotAllowedError, name: string): string {
     case 'mountNotEmpty':
     case 'notYourTurn':
     case 'staleTradeRevision':
+    case 'notAmplifiable':
+    case 'amplifyUnitsExceeded':
+    case 'notEnoughAmplifyCost':
     case 'tradeTargetUnavailable':
     case 'tradeOfferUnavailable':
     case 'staleTrade':

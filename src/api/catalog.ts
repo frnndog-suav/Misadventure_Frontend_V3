@@ -48,6 +48,16 @@ const releaseFormSchema = z.enum(['targeted', 'projectile', 'area'])
 const positive = z.number().int().positive()
 const nonNegative = z.number().int().nonnegative()
 
+/** FEAT-42 (README 17.2, regra 8): custo de uma unidade, ganho por unidade e texto pronto da face. */
+export const abilityAmplifySchema = z.object({
+  unitCost: z.array(costSchema),
+  maxUnits: positive,
+  powerPerUnit: nonNegative,
+  effectsPerUnit: z.array(effectSchema),
+  text: z.string(),
+})
+export type AbilityAmplify = z.infer<typeof abilityAmplifySchema>
+
 export const executableAbilitySchema = z
   .object({
     ...abilityFields,
@@ -73,6 +83,8 @@ export const executableAbilitySchema = z
     channel: z
       .object({ chargesRequired: positive, releaseForm: releaseFormSchema })
       .nullable(),
+    /** Ausente (conteúdo anterior à FEAT-42) = `null`; o schema não normaliza, para o editor devolver o que recebeu. */
+    amplify: abilityAmplifySchema.nullable().optional(),
   })
   .refine(
     (ability) => (ability.form === 'channeled') === (ability.channel !== null),

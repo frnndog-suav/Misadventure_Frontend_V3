@@ -151,6 +151,7 @@ const mountedPlayer = {
       vigorCost: 0,
       paymentCosts: [],
       abilityId: 'pony-trot',
+      amplify: null,
       mountAbility: true,
     },
   ],
