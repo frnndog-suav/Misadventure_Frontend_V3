@@ -14,10 +14,11 @@ O autor tentou importar 9 missões de zona da coleção `123-123-123` geradas co
 - A regra deixa claro que a etapa de combate leva os inimigos dentro dela e não aponta para uma carta de evento de combate. Para "vencer um combate qualquer", usa-se `objectives`.
 - No JSON do autor, as 11 etapas de combate viraram `objectives` com `combatVictories: 1`, a pedido do autor. O arquivo corrigido não é versionado.
 - Na segunda importação, as 9 missões foram recusadas com "Não há uma zona desse tipo na coleção.". O contrato exige que o tipo e o título de destino de cada etapa já existam na coleção. O guia mandava criar as missões antes das zonas, então a ordem foi invertida: zonas com `questDeck: []` → missões → edição das zonas para preencher o `questDeck`.
+- Na importação de 40 zonas geradas com o guia, todas foram recusadas: a IA criou chaves a partir da ficha (`connections`, `localActions`, `services`) e usou `zoneType` fora da lista. As regras gerais da §8 ganharam a regra "use só as chaves da §8.4".
 
 ## Arquivos
 
-- Alterado: `docs/PROMPT-GERACAO-DE-CARTAS.md` (passos 4 e 5 da ordem de criação na §1, ordem do lote na §8.1, regra de Missão na §8.2 e missão `recado` na §8.3).
+- Alterado: `docs/PROMPT-GERACAO-DE-CARTAS.md` (passos 4 e 5 da ordem de criação na §1, regra de chaves nas regras gerais da §8, ordem do lote na §8.1, regra de Missão na §8.2 e missão `recado` na §8.3).
 
 ## Como verificar
 

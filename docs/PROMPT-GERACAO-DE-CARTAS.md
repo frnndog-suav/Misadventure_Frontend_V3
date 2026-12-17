@@ -456,6 +456,7 @@ Entregue JSON **só quando pedirem**. Fichas e JSON com o mesmo conteúdo; JSON 
 **Regras gerais:**
 
 - JSON válido, sem comentários nem marcadores de template. Textos para o jogador em **pt-BR**; chaves e valores técnicos em inglês (tabela da §4).
+- **Use só as chaves da §8.4, com os mesmos nomes, formas e valores.** Os campos da ficha (§6) não viram chaves: confira cada carta com o tipo da §8.4 e com o exemplo da §8.3. Uma chave a mais é recusada («Campo desconhecido.»). Uma chave obrigatória ausente também é recusada. Valores de lista fechada (ex.: `zoneType`) usam o identificador em inglês, nunca o nome em pt-BR.
 - IDs e slugs em **kebab-case** (sem hífen nas pontas nem repetido). ID de carta = `<collectionId>.<slug>`.
 - Prefira a forma **executável** de requisitos, desfechos e habilidades; a forma só textual é legado. Desfecho sem ação = `steps: []`. Desfecho ausente (só no combate) = `text: ""` e `steps: []`.
 - Cada requisito executável tem `id` único na carta e `text` em pt-BR. `minimum` verifica sem consumir. `escapeThreshold: null` = fuga padrão; explícito, inteiro de 0 a 20.
