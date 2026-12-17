@@ -340,12 +340,12 @@ function useInvalidateEditor(): () => Promise<void> {
 
 // Coleções
 
-export function useEditorCollections(): UseQueryResult<
-  EditorCollectionSummary[],
-  Error
-> {
+export function useEditorCollections(
+  enabled = true,
+): UseQueryResult<EditorCollectionSummary[], Error> {
   return useQuery({
     queryKey: [...editorKey, 'collections'],
+    enabled,
     queryFn: () =>
       contentRequest(
         z.array(editorCollectionSummarySchema),
@@ -530,9 +530,15 @@ export function useEditorCards(
   return useQuery({ ...editorCardsQuery(collectionId, filters), enabled })
 }
 
-export function useEditorCardsByCollection(collectionIds: string[]) {
+export function useEditorCardsByCollection(
+  requests: { collectionId: string; type: CardType }[],
+) {
   return useQueries({
-    queries: collectionIds.map((id) => editorCardsQuery(id, {})),
+    queries: requests.map(({ collectionId, type }) => ({
+      ...editorCardsQuery(collectionId, { type }),
+      select: (cards: EditorCard[]) =>
+        cards.filter(({ card }) => card.type === type),
+    })),
   })
 }
 

@@ -32,6 +32,7 @@ import {
 import {
   artAssetMissingFixture,
   blueAssetFixture,
+  editorCollectionsFixture,
   fixtureEditorListFixture,
   redAssetFixture,
   forcaSorteInvalidFixture,
@@ -353,6 +354,31 @@ function recordBodies(): { method: string; url: string; body: unknown }[] {
 afterEach(() => server.events.removeAllListeners())
 
 describe('REQ-188: zona, vínculos e serviços', () => {
+  it('REQ-188: só consulta outras coleções ao ativar serviços da zona', async () => {
+    const types: (string | null)[] = []
+    server.use(
+      http.get('*/lab/content/collections', () =>
+        HttpResponse.json([
+          ...editorCollectionsFixture,
+          { ...editorCollectionsFixture[0], id: 'outra', name: 'Outra' },
+        ]),
+      ),
+      http.get('*/lab/content/collections/outra/cards', ({ request }) => {
+        const type = new URL(request.url).searchParams.get('type')
+        types.push(type)
+        return type ? HttpResponse.json([]) : HttpResponse.error()
+      }),
+    )
+    renderEditor()
+    await openCard('Bosque Sussurrante · Zona · Publicada')
+    expect(types).toEqual([])
+    fireEvent.click(field('Ir ao Mercado'))
+    await waitFor(() => expect(types.sort()).toEqual(['item', 'mount']))
+    expect(
+      screen.queryByText('Não foi possível consultar as cartas.'),
+    ).toBeNull()
+  })
+
   it('REQ-193: marca direções e salva três setas sem forma', async () => {
     const bodies = recordBodies()
     renderEditor()
@@ -4177,8 +4203,10 @@ describe('REQ-83: montaria no editor', () => {
     const stable = within(group('Mercado')).getByRole('group', {
       name: 'Estábulo',
     })
-    expect(within(stable).getByLabelText('Montaria 1')).toHaveValue(
-      'Cavalo de Arado',
+    await waitFor(() =>
+      expect(within(stable).getByLabelText('Montaria 1')).toHaveValue(
+        'Cavalo de Arado',
+      ),
     )
     fireEvent.click(within(stable).getByRole('button', { name: 'Adicionar' }))
     await chooseZoneReference(stable, 'Montaria 2', 'fixture.war-pony')

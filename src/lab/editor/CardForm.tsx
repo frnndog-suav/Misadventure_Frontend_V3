@@ -1313,14 +1313,30 @@ function ZoneFields({
   identifier: ReactNode
 }) {
   const { collectionId, cardId, status } = context
-  const collections = useEditorCollections()
+  const market = values.zoneActions.includes('visitMarket')
+  const services = market || values.zoneActions.includes('visitBlacksmith')
+  const collections = useEditorCollections(services)
   const collectionIds = [
     collectionId,
     ...(collections.data ?? [])
       .map(({ id }) => id)
       .filter((id) => id !== collectionId),
   ]
-  const queries = useEditorCardsByCollection(collectionIds)
+  const queries = useEditorCardsByCollection([
+    { collectionId, type: 'zoneQuest' },
+    ...(status === 'published'
+      ? [{ collectionId, type: 'zone' as const }]
+      : []),
+    ...(services
+      ? collectionIds.map((id) => ({ collectionId: id, type: 'item' as const }))
+      : []),
+    ...(market
+      ? collectionIds.map((id) => ({
+          collectionId: id,
+          type: 'mount' as const,
+        }))
+      : []),
+  ])
   const cards = queries.flatMap(({ data }) => data ?? [])
   const assignedQuests = new Set(
     cards.flatMap(({ status, card }) =>
@@ -1339,8 +1355,11 @@ function ZoneFields({
   const references: ZoneReferences = {
     cards,
     loading:
-      collections.isPending || queries.some(({ isPending }) => isPending),
-    failed: collections.isError || queries.some(({ isError }) => isError),
+      (services && collections.isPending) ||
+      queries.some(({ isPending }) => isPending),
+    failed:
+      (services && collections.isError) ||
+      queries.some(({ isError }) => isError),
     registrationLabel: (kind) => registration[kind].label,
     register: (kind, trigger) => setRegistering({ kind, trigger }),
     eligible: ({ card, status: referenceStatus }, kind) => {
