@@ -422,6 +422,7 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 389 | CONTEÚDO | [Texto das habilidades com os valores](389-conteudo-texto-habilidades.md) | guia de geração §5.2; 46 textos corrigidos no backend e revisados no Chromium |
 | 390 | T-269 | [Termos de resistência e imunidade a elemento](390-t-269-termos-resistencia-imunidade.md) | duas entradas no catálogo com formas geradas dos rótulos de elemento |
 | 391 | T-270 | [Correções de leitura da carta de equipamento](391-t-270-correcoes-carta-equipamento.md) | ordem das caixas, valor e Esquiva nos modificadores, escudo, alvo, % colorido, termos novos |
+| 392 | FEAT-42 | [Planejamento: Amplificar e efeitos que olham a mão](392-feat-42-planejamento-amplificar.md) | README B.28, CONTRATO v1.101 proposto, REQ-269 a REQ-271, T-271 a T-276, guia de cartas, prompt de revisão para o backend |
 
 ## Como replicar
 

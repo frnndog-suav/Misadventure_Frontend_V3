@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.68 · **Data:** 2026-12-17
+> **Versão da spec:** 2.69 · **Data:** 2026-12-17
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1865,7 +1865,34 @@ Atualiza o REQ-263 e estende o REQ-223 e o REQ-267 (D-147).
 - **Dado** um efeito com `mark` (REQ-263), **então**, além dos números com sinal, as expressões "{N}% a mais", "{N}% mais" e "{N}% menos" ficam verdes no buff e vermelhas no debuff. Sem `mark`, nada fica colorido.
 - **Dado** um texto com destaque de termo (REQ-223), **então** também ganham destaque e tooltip: "Turno de combate" (formas "turno", "turnos", "Turno", "Turnos", "turno de combate", "turnos de combate"; README 2.1), "Ciclo de combate" (formas "ciclo", "ciclos", "Ciclo", "Ciclos", "ciclo de combate", "ciclos de combate"; README 2.1), cada elemento do glossário pelo rótulo com inicial maiúscula (ex.: "Arcano"; tooltip com a descrição de README 16.2), "vulnerabilidade a {Elemento}" com "a", "ao" ou "à" e inicial maiúscula ou minúscula (README 13.3, Apêndice B AB3) e "metade do dano" (forma Área, README 17.4). A expressão mais longa vence: "resistência a Fogo" continua um só termo.
 
+### REQ-269 — Amplificar na face da carta (FEAT-42)
+
+Estende o REQ-263 e o REQ-268 (D-148).
+
+- **Dada** uma habilidade executável com `amplify` não nulo, **então** a face mostra, logo abaixo do texto da habilidade, um parágrafo com `amplify.text` copiado do backend; "Amplificar" tem destaque e tooltip do termo `amplify` (README 17.2, regra 8). Sem `amplify` (ou `null`, ou habilidade legada), nada aparece.
+- **Dado** o popover de informações da carta, **então** o mesmo parágrafo aparece na habilidade correspondente.
+
+### REQ-270 — Usar habilidade amplificada (FEAT-42)
+
+Estende o uso de habilidade em combate e fora dele (FEAT-13, FEAT-18) (D-148).
+
+- **Dada** uma opção de habilidade (`combat.abilities` ou `usableAbilities`) com `amplify` não nulo, **quando** o jogador for usá-la, **então** mostra `amplify.text`, um seletor "Unidades de Amplificar" de 0 a `payableUnits` (padrão 0) e "Máximo: {maxUnits}". Com `payableUnits` 0, o seletor fica desabilitado em 0 e a habilidade continua usável.
+- **Dadas** `units` > 0 e um `unitPaymentCosts` do tipo `handCards`, **então** mostra uma caixa por cópia de `eligibleCopyIds` (nome e número da cópia) e só permite confirmar com `count` × `units` cópias marcadas; cópias marcadas para o custo normal ficam indisponíveis para o Amplificar. Custos `automatic` (vida, ouro) mostram só o `text`. O frontend não filtra por atributo nem calcula o ganho.
+- **Quando** confirmar com `units` > 0, **então** envia `amplify: { units, payment }` junto do pedido de habilidade (com `payment.handCards` só se houver cópias escolhidas); com 0, envia o pedido sem `amplify`, igual a antes.
+- **Dado** `combatAbilityUsed` com `amplifiedUnits` > 0, **então** o registro do combate diz "{nome da habilidade} amplificada {N}×".
+- **Dada** uma recusa (`notAmplifiable`, `amplifyUnitsExceeded`, `notEnoughAmplifyCost`, `paymentInvalid`), **então** mostra a `message` do backend e preserva o estado e a escolha, como nas demais recusas de combate.
+
+### REQ-271 — Amplificar no editor de habilidade (FEAT-42)
+
+Estende o fluxo em etapas de habilidade do editor (D-95) (D-148).
+
+- **Dada** a etapa "Configuração" de uma habilidade de equipamento ou montaria que não seja Passiva, **então** existe a seção opcional "Amplificar" com: custo de uma unidade (só descartar cartas da mão, doar vida ou pagar ouro, até 3 itens), "Máximo de unidades" (1 a 5), "Poder por unidade" (≥ 0), "Efeitos por unidade" (mesma lista de efeitos da habilidade) e "Texto do Amplificar". Desligada, grava `amplify: null`.
+- **Dada** uma habilidade de inimigo ou Passiva, **então** a seção não aparece.
+- **Dada** uma recusa `CONTENT_INVALID` do backend ao salvar, **então** o campo apontado em `details` é marcado com a mensagem, como nos demais campos do editor. A prévia da carta mostra o REQ-269.
+
 ## Decisões
+
+- **D-148 — Amplificar e efeitos que olham a mão (FEAT-42, 2026-12-17, decisão do autor, README B.28).** Para dar mais uso às cartas de atributo da mão, o autor escolheu duas saídas: o Amplificar (custo opcional por unidades nas habilidades de jogador: cartas, vida ou ouro; ganho em Poder e/ou efeitos por unidade) e efeitos que olham a mão (só conteúdo). Rejeitados: converter cartas em Vigor como ação universal (o ciclo com o Recuperar, README 12.5, tiraria a escassez do Vigor) e pagar Vigor com cartas como regra global (esvazia o Bruxo). Tudo o que é regra chega pronto: `payableUnits`, cópias elegíveis e o texto. O frontend só escolhe unidades e cópias e mostra o resultado. Detalhes P-03 a P-06 (ROADMAP §4) em proposta até o contrato `acordado`. O conteúdo existente é revisado no backend na última tarefa (T-276), com o prompt registrado no devlog 392.
 
 - **D-147 — Correções de leitura da carta de equipamento (2026-12-17, pedidas pelo autor com prints).** A ordem das caixas põe o encantamento logo abaixo das habilidades. A cor de "X% mais/menos" segue o `mark` do backend e não a palavra, porque "custam 20% menos Vigor" é bom para o jogador. O alvo vem do campo `target` já existente no contrato, sem regra no frontend. Os textos de habilidades e efeitos ("usuário", "enquanto estiver nela", "metade do dano", cura sem valor) são dados do backend: o autor leva um pedido de reescrita ao backend, e o prompt de geração de cartas passa a pedir o sujeito pelo alvo real ("Você", "o aliado escolhido", "o alvo"), nunca "usuário". A vulnerabilidade a elemento sai do adiamento da D-146 com a regra AB3 do README. Contrato sem mudança de forma.
 
@@ -2506,6 +2533,17 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-269 — Termos de resistência e imunidade a elemento** (REQ-267, D-146). Dois termos novos no catálogo de termos (`src/ui/terms.ts`), com as formas por elemento geradas dos rótulos de elemento. Os textos dos tooltips são aprovados pelo autor na tarefa (D-20). Testes do REQ-267 no `splitTerms`/`TermText` e e2e na prévia da carta do editor. Contrato sem mudança.
 - [x] **T-270 — Correções de leitura da carta de equipamento** (REQ-268, D-147). Ordem das caixas, valor e tamanho dos ícones de modificador, texto do escudo, alvo da habilidade, cor de "X% mais/menos" e termos novos (turno e ciclo de combate, elementos, vulnerabilidade a elemento, "metade do dano"). Testes do REQ-268 no `cardFace`, no `CardFrame`, no `splitTerms` e e2e na prévia da carta do editor. Pedido de reescrita de textos ao backend (Aviso de backend). Contrato sem mudança.
 
+### FEAT-42 — Amplificar habilidades (D-148)
+
+Começa depois do CONTRATO `acordado` (hoje v1.101, `proposto`) e das pendências P-03 a P-06.
+
+- [ ] **T-271 — Contrato e MSW** (REQ-269 a REQ-271). Schemas e tipos de `AbilityAmplify`, `AbilityAmplifyOption`, `amplify` nas ações, `amplifiedUnits` e motivos novos; legado sem `amplify` = `null`. Fixtures com `fixture.rune-axe` e os cenários do CONTRATO §FEAT-42.
+- [ ] **T-272 — Amplificar na face da carta** (REQ-269). Parágrafo no `cardFace`/`CardFrame` e no popover; termo `amplify` no catálogo de termos (tooltip aprovado pelo autor, D-20). Testes do REQ-269 e e2e na prévia da carta.
+- [ ] **T-273 — Usar habilidade amplificada** (REQ-270). Seletor de unidades e escolha de cópias no combate e no Preparar, registro do combate e recusas. e2e com MSW no combate e fora dele.
+- [ ] **T-274 — Amplificar no editor** (REQ-271). Seção na etapa "Configuração" do `StepperModal` da habilidade, prévia e erro `CONTENT_INVALID`. e2e no editor.
+- [ ] **T-275 — Validar FEAT-42 contra a API real** (REQ-269 a REQ-271). MSW desligado, cenários do CONTRATO §FEAT-42; registrar os resultados antes de marcar como validada.
+- [ ] **T-276 — Revisão do conteúdo existente** (D-148, README AC1 e AC2). O autor leva ao backend o prompt do devlog 392 para acrescentar Amplificar e efeitos que olham a mão nos equipamentos já publicados. Aqui: conferir as faces no Chromium (Editor e combate) e registrar no devlog. Sem código, salvo correção de leitura encontrada.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -2757,6 +2795,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.57 | 2026-12-17 | T-261 concluída. REQ-263 corrigido: "[Buff]/[Debuff]" é o `mark` do efeito (polaridade de zona não muda); só "classe/classes" tem destaque, os nomes das classes não são termos; atualiza também o REQ-243. |
 | 2.58 | 2026-12-17 | T-262 concluída: materiais do refino com a miniatura das recompensas (`RewardCard`); o popover segue o das recompensas (no Editor). |
 | 2.68 | 2026-12-17 | Correções de leitura da carta de equipamento: REQ-268, D-147, T-270 (prints do autor). Vulnerabilidade a elemento com regra (README AB3). Contrato sem mudança. |
+| 2.69 | 2026-12-17 | Planejamento da FEAT-42 (Amplificar e efeitos que olham a mão, README B.28): REQ-269 a REQ-271, D-148, T-271 a T-276. CONTRATO v1.101 (`proposto`). |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |

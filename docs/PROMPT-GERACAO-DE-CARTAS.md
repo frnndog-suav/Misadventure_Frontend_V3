@@ -308,7 +308,7 @@ Efeitos de **zona, dimensão, evento e inimigo** são sempre obrigatórios; se p
 
 ### 5.2 Habilidade (dentro de equipamentos, montarias e inimigos)
 
-Campos: **Nome · Forma · Elemento (0 ou 1) · Custo (Vigor + extras) · Poder (+N somado ao Ataque quando causa dano) · Efeitos · Recarga · Momento de uso (em combate / fora / ambos) · Alvo · Restrição de classe (opcional)**.
+Campos: **Nome · Forma · Elemento (0 ou 1) · Custo (Vigor + extras) · Poder (+N somado ao Ataque quando causa dano) · Efeitos · Recarga · Momento de uso (em combate / fora / ambos) · Alvo · Restrição de classe (opcional) · Amplificar (opcional)**.
 Ex.: *Corte Flamejante — Direcionada, Fogo, 20 Vigor, Poder +40, recarga 1, em combate.*
 
 | Forma | Regra |
@@ -330,6 +330,17 @@ Ex.: *Corte Flamejante — Direcionada, Fogo, 20 Vigor, Poder +40, recarga 1, em
 - Efeitos de habilidade **não** usam a duração "enquanto a fonte estiver ativa".
 - Classes não têm habilidades (só efeitos). A habilidade usa o Requisito de Pico do equipamento.
 - Arma de munição (arco, pistola): a habilidade consome "X de munição"; o ataque básico, não.
+- **Amplificar (opcional, só equipamento e montaria; nunca inimigo nem Passiva):** custo extra que o jogador **escolhe** pagar no mesmo uso, em **unidades** de 0 até o máximo (1 a 5). Cada unidade tem o mesmo custo (descartar cartas de atributo da mão, doar vida ou pagar ouro; até 3 itens) e o mesmo ganho (+N de Poder e/ou efeitos). Ganho de Poder só em habilidade que tem Poder. Escreva o texto assim: "Amplificar (até {max}×): {custo de 1 unidade}: {ganho de 1 unidade}." Ex.: "Amplificar (até 3×): descarte 1 carta de Força: +4 de Poder."; "Amplificar (até 2×): descarte 1 carta de Espírito: o alvo sofre 5 de dano de Fogo no início de cada turno de combate dele, por 2 turnos de combate."; "Amplificar (1×): doe 5 de vida: atinge também um segundo oponente…" (só se houver efeito que faça isso). Sempre o número, como no texto da habilidade. O Amplificar **não** é custo obrigatório: nunca escreva "descarte… ou a habilidade falha".
+- **O atributo do custo combina com a habilidade:** Força e Resistência em golpes físicos e de defesa; Destreza em arcos, lâminas leves e golpes rápidos; Espírito, Sabedoria e Sanidade em habilidades mágicas e elementais; Carisma em apoio a aliados; Sorte em efeitos de sorte e dados. Assim a build de atributos pesa na escolha do equipamento.
+
+### 5.2.1 Cartas de atributo da mão como recurso (README B.28)
+
+As cartas de atributo não servem só para eventos. Em **todo lote com equipamentos**, use as duas saídas abaixo, sem forçar em toda carta:
+
+1. **Amplificar** (§5.2): a habilidade fica melhor quando o jogador gasta cartas da mão, vida ou ouro.
+2. **Efeitos que olham a mão:** bônus enquanto o jogador **guarda** cartas, criando a escolha entre guardar e gastar. Escreva com a condição e o número: "Enquanto equipado, com 3 ou mais cartas de Destreza na mão: +10% de Ataque."; "Enquanto equipado, com cartas de 4 atributos diferentes na mão: +5 de Defesa."; "Enquanto equipado, com 2 ou menos cartas na mão: +8 de Celeridade." (no JSON: `whileHandAttributeCount`, `whileHandDistinctAttributes`, `whileHandCount`, `whileAttributeInHand`).
+
+**Não existe** conversão de cartas em Vigor: nunca escreva "descarte N cartas: ganhe N de Vigor" como regra geral. Efeito pontual de uma carta que restaura Vigor com custo de descarte continua válido, como qualquer efeito.
 
 ### 5.3 Escalas de referência (sugestões; o autor balanceia)
 
@@ -344,6 +355,8 @@ Ex.: *Corte Flamejante — Direcionada, Fogo, 20 Vigor, Poder +40, recarga 1, em
 | Montaria (preço base) | Comum 80 · Incomum 150 · Rara 280 · Épica 550 · Lendária 1.100 |
 | Ajuste de preço da carta | ×0,8 a ×1,5 (padrão ×1) |
 | Recompensa de evento inicial | 1–2 compras do deck de recompensas, 3–15 de ouro ou um buff curto |
+| Amplificar, por unidade | Custo: 1 carta de um atributo (ou 2 cartas iguais/diferentes para ganhos maiores) · 3–8 de vida · 3–10 de ouro. Ganho: +3 a +8 de Poder (≈ 10–20% do Poder base) ou um efeito curto. Máximo: Comum 1–2 · Incomum/Rara 2–3 · Épica/Lendária 3–5 |
+| Efeito que olha a mão | Condição de 2–4 cartas de um atributo ou 3–5 atributos diferentes; bônus do tamanho de um efeito passivo da mesma raridade |
 
 O jogador começa com 10 de ouro: conteúdo inicial deve dar e cobrar pouco ouro.
 
@@ -1360,6 +1373,15 @@ type ExecutableAbility = {
   target: 'self' | 'opponent' | 'ally' | 'allOpponents'
   duration: Duration | null // só em 'continuous': forOwnCombatTurns | forCombatCycles; nas demais, null
   channel: { chargesRequired: Int; releaseForm: 'targeted' | 'projectile' | 'area' } | null
+  /** FEAT-42 (contrato v1.101, `proposto`): só use depois que o backend aceitar o Amplificar; antes, a importação recusa o campo.
+   *  `null` em Passiva e em toda habilidade de inimigo. */
+  amplify: {
+    unitCost: Array<Cost> /* 1 a 3; só discardFromHand, donateLife, payGold */
+    maxUnits: Int /* 1 a 5 */
+    powerPerUnit: Int /* mín 0; > 0 exige power não nulo */
+    effectsPerUnit: Array<Effect> /* powerPerUnit > 0 ou ao menos 1 efeito */
+    text: string /* "Amplificar (até N×): {custo}: {ganho}." */
+  } | null
 }
 
 type Ability = ExecutableAbility | { name: string; text: string }

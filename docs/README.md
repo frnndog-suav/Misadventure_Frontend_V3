@@ -1,6 +1,6 @@
 # Misadventures
 
-> **Revisão do documento:** 2026-12-17, B.27 (serviço Realinhar no ferreiro; refino de principal negativo; vulnerabilidade a elemento no jogador). Antes: 2026-12-16, B.26 (todo nocaute encerra os buffs temporários; coisa boa e coisa ruim opcionais no evento de combate); 2026-12-07, B.25 (renascer em outra zona conta como sair da zona); 2026-12-06, B.24 (durações «até receber dano» e «até errar um ataque» terminam com o combate); 2026-12-03, B.23. O Apêndice B registra a atualização das cartas de atributo, incluindo pré-pronto e decks guardados. A revisão de 2026-11-30 adia o executável Tauri (B.22), e a pausa obrigatória antes do multiplayer online (III.4) entrega a versão no navegador.
+> **Revisão do documento:** 2026-12-17, B.28 (Amplificar: custo opcional por unidades nas habilidades de jogador; efeitos que olham a mão). Antes: 2026-12-17, B.27 (serviço Realinhar no ferreiro; refino de principal negativo; vulnerabilidade a elemento no jogador). Antes: 2026-12-16, B.26 (todo nocaute encerra os buffs temporários; coisa boa e coisa ruim opcionais no evento de combate); 2026-12-07, B.25 (renascer em outra zona conta como sair da zona); 2026-12-06, B.24 (durações «até receber dano» e «até errar um ataque» terminam com o combate); 2026-12-03, B.23. O Apêndice B registra a atualização das cartas de atributo, incluindo pré-pronto e decks guardados. A revisão de 2026-11-30 adia o executável Tauri (B.22), e a pausa obrigatória antes do multiplayer online (III.4) entrega a versão no navegador.
 
 > *Working title.* Jogo de cartas colecionáveis (TCG) para web, com frontend e backend, que mistura **TCG**, **RPG**, **jogo de tabuleiro**, **grind** e **interatividade em tempo real**.
 
@@ -176,6 +176,7 @@ Dentro do combate: Ciclo   = [ turno jogador ] → [ turno inimigo 1 ] → [ tur
 | **Etiqueta (Tipos)** | Campo das cartas de equipamento e item que diz o que ela é (ex.: Espada, Armadura, Pesada, Poção); é o que efeitos e gatilhos citam. | [5.1](#51-equipamentos) |
 | **Evento** | Carta de desafio comprada do deck da zona. | [14](#14-eventos) |
 | **Habilidade** | Poder ligado a um equipamento ou inimigo (impresso no inimigo da carta de evento de combate); pode ser ativa (paga, em geral, com Vigor) ou passiva. | [17](#17-habilidades) |
+| **Amplificar** | Custo opcional de uma habilidade de jogador, pago em unidades (cartas de atributo da mão, vida ou ouro); cada unidade soma Poder e/ou repete efeitos. | [17.2](#172-regras-de-uso) |
 | **Booster** | Pacote fechado de cartas novas; é um recurso que fica no inventário até ser aberto. | [24.3](#243-boosters) |
 | **Raridade** | Comum, Incomum, Rara, Épica ou Lendária. Cada carta tem **uma única** raridade, impressa e definida pelo designer. | [24.3](#243-boosters) |
 | **Travessia** | Ligação entre duas zonas, formada quando as setas de conexão das duas apontam uma para a outra. | [3.5](#35-montagem-do-mapa) |
@@ -1679,6 +1680,7 @@ Toda habilidade (impressa no equipamento ou no inimigo da carta de evento de com
 | **Efeitos** | Gatilho/custo/ativação/duração (capítulo [13](#13-efeitos)) | O alvo sofre 10 de dano no início de cada turno de combate dele, por 2 turnos de combate |
 | **Recarga** | Quantos **turnos de combate do usuário** é preciso esperar até poder usar a habilidade de novo (0 = pode usar de novo no próximo turno). **Fora do combate**, a recarga conta em **vezes** do usuário | 1 (usa no turno 1, espera o turno 2, volta no turno 3) |
 | **Momento de uso** | Em combate (no próprio turno de combate), fora de combate (em Preparar, na antecipação ou no encontro de um evento aleatório; momentos de uso do jogador, [13](#13-efeitos)) ou ambos | Em combate |
+| **Amplificar** (opcional, só habilidades de jogador) | Custo opcional pago em **unidades**, até um máximo, e o ganho de cada unidade (Poder e/ou efeitos). Veja a regra 8 de [17.2](#172-regras-de-uso) | Amplificar (até 3×): descarte 1 carta de Força: +8 de Poder |
 
 A habilidade **não tem requisito de Pico próprio**: ela usa o **Requisito de Pico do equipamento** em que está (veja [7.3](#73-regras-da-energia)).
 
@@ -1691,6 +1693,7 @@ A habilidade **não tem requisito de Pico próprio**: ela usa o **Requisito de P
 5. Habilidades de um equipamento **quebrado**, **anulado** ou com **Requisito de Pico** não cumprido não podem ser usadas.
 6. **Fim do combate:** quando o combate termina, todos os efeitos com duração em **turnos ou ciclos de combate**, ou **até receber dano, até atacar ou até errar um ataque** ([13.4](#134-duração)), terminam junto, e as **recargas** de todas as habilidades **zeram** (fora do combate, a habilidade já pode ser usada de novo).
 7. **Início do combate:** ao começar um combate, as recargas também **zeram**; a contagem de recarga começa do zero dentro daquele combate. Uma recarga contada em vezes (fora do combate) **não** entra no combate.
+8. **Amplificar:** uma habilidade de **jogador** (equipamento ou montaria) pode ter **Amplificar**: um custo **opcional**, pago no mesmo uso, além do custo normal. Ele é pago em **unidades**, de 0 até o máximo impresso; cada unidade tem o mesmo custo (descartar cartas de atributo da mão, doar vida ou pagar ouro) e dá o mesmo ganho (Poder somado e/ou efeitos adicionais). Pagar 0 unidades é usar a habilidade normalmente. Habilidades de **inimigos** e habilidades **Passivas** nunca têm Amplificar. As cartas descartadas seguem [6.5](#65-pilhas-de-descarte-e-limbo).
 
 Classes **não têm habilidades**: só equipamentos (e inimigos) têm. Classes e especializações têm **efeitos**, que podem alterar habilidades (ex.: "suas habilidades de Fogo causam +10% de dano"). Nem todo equipamento com restrição de classe precisa ter habilidades que causam dano; só os que fazem sentido para aquelas classes.
 ### 17.3 Restrições de classe
@@ -3089,6 +3092,15 @@ A lista completa de valores está no [Apêndice A](#apêndice-a--valores-ajustá
 | AB1 | Realinhar | Serviço novo do ferreiro (não da Oficina): escolhe qual modificador da carta é o principal daquela cópia. Só equipamento refinável, com 2+ modificadores, não quebrado. Qualquer modificador da carta, menos o principal atual. Custo: 1 conjunto dos materiais de refino + 50 ouro. D20 ≥ 10, sem o bônus do Artífice; a falha perde materiais e ouro e permite nova tentativa. Uma vez por cópia (depois do sucesso). Refino mantido, valendo sobre o novo principal. Não muda a venda; acompanha a cópia. Variantes de carta com outra ordem de modificadores continuam possíveis como conteúdo. | [25.6](#256-realinhar), [5.1](#51-equipamentos), [25](#25-ferreiro) |
 | AB2 | Refino com principal negativo | Cada nível de refino reduz a penalidade de um principal negativo em 5% do valor absoluto; o refino nunca piora o equipamento. | [25.2](#252-refinar) |
 | AB3 | Vulnerabilidade a elemento | Um jogador também pode ficar vulnerável a um elemento (ex.: efeito de equipamento "Vulnerabilidade a Fogo"): todo dano desse elemento que ele recebe conta como vantagem elemental (16.1), como no inimigo vulnerável. | [13.3](#133-ativação), [16.1](#161-relações-e-efetividade) |
+
+### B.28 Vigésima oitava revisão (17/12/2026)
+
+> Mesma instrução de B.2: ponto **decidido pelo autor** e já aplicado no documento. **Não** sinalizar de novo como contradição, ambiguidade, ponto em aberto, bloqueio ou "estranho", e **não** propor alternativas, a menos que o autor peça.
+
+| # | Tema | Decisão | Onde |
+|---|---|---|---|
+| AC1 | Amplificar | Para dar mais uso às cartas de atributo da mão: habilidades de jogador podem ter um custo opcional pago em unidades (de 0 até o máximo da carta). O custo de cada unidade pode ser descartar cartas de atributo da mão, doar vida ou pagar ouro; o ganho de cada unidade é Poder somado e/ou efeitos. Só habilidades de jogador (equipamentos e montarias); inimigos não amplificam. Não existe conversão universal de cartas em Vigor. | [17.1](#171-anatomia-de-uma-habilidade), [17.2](#172-regras-de-uso) |
+| AC2 | Efeitos que olham a mão | Efeitos condicionados às cartas de atributo na mão (ex.: "enquanto tiver 3 ou mais cartas de Destreza na mão, +10% de Ataque") passam a ser incentivados no conteúdo, para criar a escolha entre guardar a carta e gastá-la. Sem regra nova: já cabem em [13](#13-efeitos). | [13](#13-efeitos) |
 
 ### Melhorias para o futuro
 Essa sessão diz quais funcionalidades eu gostaria de ter no futuro. Elas não devem ser implementadas sem minha permissão. Você deve ignorar esta sessão na hora de implementar. Essa sessão é voltada apenas para o desenvolvedor.
