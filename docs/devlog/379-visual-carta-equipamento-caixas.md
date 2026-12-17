@@ -15,7 +15,7 @@ Pedido do autor sobre a carta de equipamento, em todos os lugares onde ela apare
 
 - Face com moldura (`FramedCard` → `CardFrame`): `upgradeText` sai e entram `refinement` (nível máximo e materiais, com o nome resolvido por `CardName`) e `enchantmentText` (um slot por linha: "Slot 1: Elemento · a partir de Refino +3", com destaque em Elemento e Refino). Os efeitos do equipamento ganham uma caixa própria, "Efeitos".
 - A ficha do popover (`EquipmentCard`) já tinha as seções Refino e Encantamento com os materiais. Agora ela também tem a seção "Efeitos", o destaque nos títulos e a explicação dos slots (só com `CardInfoContext`). O texto parafraseia o README 25.3, sem números.
-- **Em aberto:** os materiais do encantamento não são do equipamento. Cada ferreiro de zona define os seus (README 25.3; `ZoneCard.blacksmith.enchantments[].materials`). Por isso a caixa de encantamento não lista materiais.
+- **Decidido pelo autor em 2026-12-17 (opção recomendada):** os materiais do encantamento não são do equipamento. Cada ferreiro de zona define os seus (README 25.3; `ZoneCard.blacksmith.enchantments[].materials`). A caixa de encantamento não lista materiais; o popover explica que eles dependem do ferreiro.
 
 ## Arquivos
 
