@@ -1295,6 +1295,14 @@ function blacksmithReasonText(
       return `${name} já está no refino máximo.`
     case 'refineLevelTooHigh':
       return 'A Oficina não refina acima desse nível.'
+    case 'realignNotAvailable':
+      return 'A Oficina não realinha.'
+    case 'notRealignable':
+      return `${name} não pode ser realinhado.`
+    case 'alreadyRealigned':
+      return `${name} já foi realinhado.`
+    case 'modifierIndexInvalid':
+      return 'Escolha outro modificador principal.'
     case 'enchantNotAvailable':
       return 'A Oficina não encanta.'
     case 'enchantmentNotOffered':

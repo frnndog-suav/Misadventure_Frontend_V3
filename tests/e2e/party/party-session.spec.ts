@@ -1169,6 +1169,36 @@ test.describe('REQ-80, REQ-81: Ir ao Ferreiro e Oficina (MSW)', () => {
       .getByRole('button', { name: 'Confirmar (todos os pontos de ação)' })
       .click()
     await expect(smithy).toHaveCount(0)
+    await expect(
+      page.getByRole('list', { name: 'Resultado do ferreiro' }),
+    ).toContainText(
+      'Realinhou Lâmina do Crepúsculo: novo principal Precisão por 50 de ouro, Automático.',
+    )
+  })
+
+  test('REQ-266: Realinhar após quebra no refino aparece como Ignorada', async ({
+    page,
+  }) => {
+    await page.goto('/grupo/party-realinhar-quebra')
+    await openHere(page)
+    await page.getByRole('button', { name: 'Ir ao Ferreiro' }).click()
+    const smithy = page.getByRole('region', { name: 'Ferreiro', exact: true })
+    await smithy
+      .getByRole('button', { name: 'Refinar Lâmina do Crepúsculo' })
+      .first()
+      .click()
+    await smithy
+      .getByRole('button', { name: 'Realinhar Lâmina do Crepúsculo' })
+      .first()
+      .click()
+    await smithy
+      .getByRole('button', { name: 'Confirmar (todos os pontos de ação)' })
+      .click()
+    await expect(
+      page.getByRole('list', { name: 'Resultado do ferreiro' }),
+    ).toContainText(
+      'Realinhar Lâmina do Crepúsculo para Precisão: Ignorada (a operação anterior falhou), 0 de ouro.',
+    )
   })
 
   test('REQ-81: recusa com operationIndex marca a operação na seção', async ({

@@ -417,6 +417,7 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 384 | T-264 | [Contrato e MSW de Realinhar](384-t-264-realinhar.md) | estado da cópia, ofertas, operação, resultado, laboratório e recusas |
 | 385 | T-265 | [Laboratório e principal por cópia](385-t-265-principal.md) | controles de Realinhar, grupo, mercado e ferreiro |
 | 386 | T-266 | [Escolha e lote do ferreiro](386-t-266-escolha-ferreiro.md) | seletor Novo principal e Realinhar no lote |
+| 387 | T-267 | [Resultado e recusas](387-t-267-resultado-recusas.md) | textos de resultado e dos 4 motivos de Realinhar |
 
 ## Como replicar
 

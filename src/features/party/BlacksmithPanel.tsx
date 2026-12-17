@@ -556,7 +556,7 @@ function resultDescription(
     case 'repair':
       return `Consertar ${nameOf(cards, result.cardId)}`
     case 'realign':
-      return 'Realinhar ' + nameOf(cards, result.cardId)
+      return `Realinhar ${nameOf(cards, result.cardId)} para ${modifierName(cards.get(result.cardId), result.modifierIndex)}`
     case 'refine':
       return `Refinar ${nameOf(cards, result.cardId)} para +${result.targetLevel}`
     case 'enchant':
@@ -577,16 +577,27 @@ function resultText(
   cards: Cards,
 ): string {
   if (result.skipped)
-    return `${resultDescription(result, view, cards)}: não feito (a operação anterior falhou).`
+    return result.operation === 'realign'
+      ? `${resultDescription(result, view, cards)}: Ignorada (a operação anterior falhou), 0 de ouro.`
+      : `${resultDescription(result, view, cards)}: não feito (a operação anterior falhou).`
   const gold = -result.gold
   switch (result.operation) {
     case 'repair':
       return `Consertou ${nameOf(cards, result.cardId)} por ${gold} de ouro (Reparado ×${result.repairMarks}).`
-    case 'realign':
-      return (
-        resultDescription(result, view, cards) +
-        (result.success ? ': sucesso.' : ': falha.')
+    case 'realign': {
+      const name = nameOf(cards, result.cardId)
+      const modifier = modifierName(
+        cards.get(result.cardId),
+        result.modifierIndex,
       )
+      const roll =
+        result.roll === null
+          ? ', Automático'
+          : rollText(result.roll, result.threshold)
+      return result.success
+        ? `Realinhou ${name}: novo principal ${modifier} por ${gold} de ouro${roll}.`
+        : `Falhou ao realinhar ${name} para ${modifier}: ${gold} de ouro perdidos${roll}.`
+    }
     case 'refine': {
       const name = nameOf(cards, result.cardId)
       const roll = rollText(result.roll, result.threshold, result.d20Bonus)

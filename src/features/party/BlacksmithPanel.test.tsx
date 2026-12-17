@@ -517,6 +517,140 @@ describe('REQ-265: escolher o principal no ferreiro', () => {
   })
 })
 
+describe('REQ-266: resultado e recusas de Realinhar', () => {
+  const bladeId = 'fixture.blade-of-dusk'
+  const weapon = { location: 'equipment', slot: 'weapon' } as const
+  const offer266 = {
+    materials: [{ cardId: 'fixture.iron-ore', quantity: 1 }],
+    gold: 50,
+    threshold: 0,
+    modifierIndexes: [1],
+  }
+  const realigned = {
+    operation: 'realign',
+    target: weapon,
+    cardId: bladeId,
+    modifierIndex: 1,
+    gold: -50,
+    roll: null,
+    threshold: 0,
+    success: true,
+    skipped: false,
+  }
+  const resultLines = () =>
+    within(screen.getByRole('list', { name: 'Resultado do ferreiro' }))
+      .getAllByRole('listitem')
+      .map((li) => li.textContent)
+
+  function respondVisit(results: unknown[]) {
+    server.use(
+      http.post('*/parties/:partyId/actions', () =>
+        HttpResponse.json(
+          sessionWithVisit({
+            source: 'blacksmith',
+            zoneId: base.player.zoneId,
+            actionPointsSpent: 3,
+            results,
+          }),
+        ),
+      ),
+    )
+  }
+
+  async function realignOnce(results: unknown[]) {
+    smithyWith([{ ...sword, cardId: bladeId, realign: offer266 }])
+    respondVisit(results)
+    renderParty()
+    await openSection()
+    fireEvent.click(inSection('Realinhar Lâmina do Crepúsculo'))
+    fireEvent.click(inSection('Confirmar (todos os pontos de ação)'))
+    await screen.findByRole('list', { name: 'Resultado do ferreiro' })
+  }
+
+  it('REQ-266: sucesso automático mostra equipamento, modificador, ouro e Automático', async () => {
+    await realignOnce([realigned])
+    expect(resultLines()).toEqual([
+      'Realinhou Lâmina do Crepúsculo: novo principal Precisão por 50 de ouro, Automático.',
+    ])
+  })
+
+  it('REQ-266: sucesso com rolagem mostra D20 e limiar', async () => {
+    await realignOnce([{ ...realigned, roll: 15, threshold: 10 }])
+    expect(resultLines()).toEqual([
+      'Realinhou Lâmina do Crepúsculo: novo principal Precisão por 50 de ouro, D20 15 contra 10.',
+    ])
+  })
+
+  it('REQ-266: falha consome o ouro e mostra a rolagem', async () => {
+    renderParty('party-realinhar-falha')
+    await openSection()
+    fireEvent.click(inSection('Realinhar Lâmina do Crepúsculo'))
+    fireEvent.click(inSection('Confirmar (todos os pontos de ação)'))
+    await screen.findByRole('list', { name: 'Resultado do ferreiro' })
+    expect(resultLines()).toEqual([
+      'Falhou ao realinhar Lâmina do Crepúsculo para Precisão: 50 de ouro perdidos, D20 9 contra 21.',
+    ])
+  })
+
+  it('REQ-266: operação ignorada mostra Ignorada e zero ouro, não falha', async () => {
+    renderParty('party-realinhar-quebra')
+    await openSection()
+    fireEvent.click(inSection('Refinar Lâmina do Crepúsculo'))
+    fireEvent.click(inSection('Realinhar Lâmina do Crepúsculo'))
+    fireEvent.click(inSection('Confirmar (todos os pontos de ação)'))
+    await screen.findByRole('list', { name: 'Resultado do ferreiro' })
+    expect(resultLines()).toEqual([
+      'Falhou ao refinar Lâmina do Crepúsculo para +1: 10 de ouro perdidos, D20 7 contra 21. Lâmina do Crepúsculo quebrou.',
+      'Realinhar Lâmina do Crepúsculo para Precisão: Ignorada (a operação anterior falhou), 0 de ouro.',
+    ])
+  })
+
+  it('REQ-266: fluxo integrado refina e realinha com as respostas do MSW', async () => {
+    renderParty('party-realinhar')
+    await openSection()
+    fireEvent.click(inSection('Refinar Lâmina do Crepúsculo'))
+    fireEvent.click(inSection('Realinhar Lâmina do Crepúsculo'))
+    fireEvent.click(inSection('Confirmar (todos os pontos de ação)'))
+    await screen.findByRole('list', { name: 'Resultado do ferreiro' })
+    expect(resultLines()).toEqual([
+      'Refinou Lâmina do Crepúsculo para +1 por 10 de ouro.',
+      'Realinhou Lâmina do Crepúsculo: novo principal Precisão por 50 de ouro, Automático.',
+    ])
+  })
+
+  it.each([
+    ['realignNotAvailable', 'A Oficina não realinha.'],
+    ['notRealignable', 'Lâmina do Crepúsculo não pode ser realinhado.'],
+    ['alreadyRealigned', 'Lâmina do Crepúsculo já foi realinhado.'],
+    ['modifierIndexInvalid', 'Escolha outro modificador principal.'],
+  ])('REQ-266: 409 %s marca o item e mostra o texto', async (reason, text) => {
+    smithyWith([{ ...sword, cardId: bladeId, realign: offer266 }])
+    server.use(
+      http.post('*/parties/:partyId/actions', () =>
+        HttpResponse.json(
+          blacksmithRefusalFixture({
+            reason,
+            operationIndex: 0,
+            cardId: bladeId,
+          }),
+          { status: 409 },
+        ),
+      ),
+    )
+    renderParty()
+    await openSection()
+    fireEvent.click(inSection('Realinhar Lâmina do Crepúsculo'))
+    fireEvent.click(inSection('Confirmar (todos os pontos de ação)'))
+    await within(section()).findByText('Recusada')
+    expect(section()).toHaveTextContent(
+      `Esta ação não é permitida agora. ${text}`,
+    )
+    expect(operations()).toEqual([
+      '1. Realinhar Lâmina do Crepúsculo: novo principal Precisão',
+    ])
+  })
+})
+
 describe('REQ-81: lote, confirmação e resultado', () => {
   it('REQ-81: lista vazia, Confirmar desabilitado e Cancelar fecha sem enviar', async () => {
     const box = captureActions(() => HttpResponse.json(partyBlacksmithFixture))
