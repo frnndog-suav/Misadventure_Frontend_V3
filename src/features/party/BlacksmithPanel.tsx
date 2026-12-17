@@ -13,6 +13,7 @@ import { categoryCatalog } from '../../ui/categories'
 import { nameOf } from './cardNames'
 import { equipmentStateSuffix } from './equipmentState'
 import { receiveSpaceText } from './receiveSpace'
+import { termCatalog } from '../../ui/terms'
 
 type Cards = ReadonlyMap<string, Card>
 type Player = PartyMember['player']
@@ -47,6 +48,21 @@ function testText(threshold: number, d20Bonus = 0): string {
 function rollText(roll: number | null, threshold: number, d20Bonus = 0) {
   if (roll === null) return ''
   return `, D20 ${roll}${d20Bonus > 0 ? ` + ${d20Bonus}` : ''} contra ${threshold}`
+}
+
+/** Nome do modificador de índice `index` da carta (ordem publicada). */
+function modifierName(card: Card | undefined, index: number): string {
+  if (card?.type !== 'equipment') return ''
+  const m = card.modifiers[index]
+  return m === undefined ? '' : termCatalog[m.modifier].name
+}
+
+/** "Precisão +1": nome e valor do modificador da carta. */
+function modifierOption(card: Card | undefined, index: number): string {
+  if (card?.type !== 'equipment') return String(index)
+  const m = card.modifiers[index]
+  if (m === undefined) return String(index)
+  return `${termCatalog[m.modifier].name} ${m.value >= 0 ? '+' : ''}${m.value}`
 }
 
 const enchantmentName = (view: BlacksmithView | null, id: string) =>
@@ -102,7 +118,7 @@ function describeOperation(
     case 'repair':
       return `Consertar ${nameOf(cards, operationCardId(op, view, service))}`
     case 'realign':
-      return 'Realinhar ' + nameOf(cards, operationCardId(op, view, service))
+      return `Realinhar ${nameOf(cards, operationCardId(op, view, service))}: novo principal ${modifierName(cards.get(operationCardId(op, view, service)), op.modifierIndex)}`
     case 'refine': {
       const entry = service.equipment.find((e) =>
         sameTarget(e.target, op.target),
@@ -176,6 +192,55 @@ function targetLabel(target: EquipmentTarget): string {
   return target.location === 'equipment'
     ? `Em uso: ${categoryCatalog[target.slot].label}`
     : `Inventário, slot ${target.inventorySlotIndex + 1}`
+}
+
+/** Oferta de Realinhar de um equipamento (REQ-265), com o seletor "Novo principal". */
+function RealignEntry({
+  entry,
+  offer,
+  cards,
+  disabled,
+  onAdd,
+}: {
+  entry: Entry
+  offer: NonNullable<Entry['realign']>
+  cards: Cards
+  disabled: boolean
+  onAdd: (op: BlacksmithOperation) => void
+}) {
+  const [modifierIndex, setModifierIndex] = useState(
+    offer.modifierIndexes[0] ?? 0,
+  )
+  const card = cards.get(entry.cardId)
+  const name = nameOf(cards, entry.cardId)
+  return (
+    <li>
+      <span>{`Realinhar — ${materialsText(offer.materials, cards)}, ${offer.gold} de ouro, ${offer.threshold === 0 ? 'Automático' : testText(offer.threshold)}`}</span>
+      <label>
+        Novo principal
+        <select
+          value={modifierIndex}
+          onChange={(e) => setModifierIndex(Number(e.target.value))}
+        >
+          {offer.modifierIndexes.map((index) => (
+            <option key={index} value={index}>
+              {modifierOption(card, index)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {entry.state.broken && <span>Inclua Consertar antes de Realinhar.</span>}
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() =>
+          onAdd({ operation: 'realign', target: entry.target, modifierIndex })
+        }
+      >
+        {`Realinhar ${name}`}
+      </button>
+    </li>
+  )
 }
 
 /** Um encantamento oferecido a um equipamento, com a seleção "Substituir". */
@@ -422,6 +487,15 @@ export function BlacksmithPanel({
                         {`Refinar ${name}`}
                       </button>
                     </li>
+                  )}
+                  {source === 'blacksmith' && entry.realign !== null && (
+                    <RealignEntry
+                      entry={entry}
+                      offer={entry.realign}
+                      cards={cards}
+                      disabled={addDisabled}
+                      onAdd={append}
+                    />
                   )}
                   {source === 'blacksmith' &&
                     entry.enchantOptions.map((option) => (

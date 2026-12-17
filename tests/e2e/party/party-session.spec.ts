@@ -1145,6 +1145,32 @@ test.describe('REQ-80, REQ-81: Ir ao Ferreiro e Oficina (MSW)', () => {
     )
   })
 
+  test('REQ-265: Realinhar escolhe o novo principal, entra no lote e é confirmado', async ({
+    page,
+  }) => {
+    await page.goto('/grupo/party-realinhar')
+    await openHere(page)
+    await page.getByRole('button', { name: 'Ir ao Ferreiro' }).click()
+    const smithy = page.getByRole('region', { name: 'Ferreiro', exact: true })
+    await expect(smithy.getByLabel('Novo principal').first()).toContainText(
+      'Precisão',
+    )
+    await smithy
+      .getByRole('button', { name: 'Realinhar Lâmina do Crepúsculo' })
+      .first()
+      .click()
+    await expect(
+      smithy.getByRole('list', { name: 'Operações' }).getByRole('listitem'),
+    ).toContainText([
+      '1. Realinhar Lâmina do Crepúsculo: novo principal Precisão',
+    ])
+    await expect(smithy).toContainText('Total previsto: 50 de ouro')
+    await smithy
+      .getByRole('button', { name: 'Confirmar (todos os pontos de ação)' })
+      .click()
+    await expect(smithy).toHaveCount(0)
+  })
+
   test('REQ-81: recusa com operationIndex marca a operação na seção', async ({
     page,
   }) => {

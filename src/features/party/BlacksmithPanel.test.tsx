@@ -378,6 +378,145 @@ describe('REQ-80: Ir ao Ferreiro e Oficina, o que é oferecido', () => {
   })
 })
 
+describe('REQ-265: escolher o principal no ferreiro', () => {
+  const offer = {
+    materials: [{ cardId: 'fixture.iron-ore', quantity: 1 }],
+    gold: 50,
+    threshold: 0,
+    modifierIndexes: [1],
+  }
+  const blade = {
+    ...sword,
+    cardId: 'fixture.blade-of-dusk',
+    realign: offer,
+    refineSteps: [],
+  }
+  const choose = () =>
+    within(equipmentItem()).getByRole('combobox', { name: 'Novo principal' })
+
+  it('REQ-265: mostra oferta, seletor com nome e valor e envia o índice original', async () => {
+    smithyWith([blade])
+    const box = captureActions(() => HttpResponse.json(partyBlacksmithFixture))
+    renderParty()
+    await openSection()
+    const item = equipmentItem()
+    expect(item).toHaveTextContent('50 de ouro')
+    expect(item).toHaveTextContent('Automático')
+    expect(
+      within(choose())
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Precisão +1'])
+    fireEvent.click(inSection('Realinhar Lâmina do Crepúsculo'))
+    expect(operations()).toEqual([
+      '1. Realinhar Lâmina do Crepúsculo: novo principal Precisão',
+    ])
+    expect(section()).toHaveTextContent('Total previsto: 50 de ouro')
+    fireEvent.click(inSection('Confirmar (todos os pontos de ação)'))
+    await waitFor(() => expect(box.sent).toHaveLength(1))
+    expect(box.sent[0]).toEqual({
+      type: 'visitBlacksmith',
+      operations: [
+        { operation: 'realign', target: blade.target, modifierIndex: 1 },
+      ],
+    })
+  })
+
+  it('REQ-265: lista modifierIndexes na ordem recebida e a escolha feita fica ao mudar o seletor', async () => {
+    smithyWith([
+      {
+        ...blade,
+        realign: { ...offer, threshold: 12, modifierIndexes: [1, 0] },
+      },
+    ])
+    renderParty()
+    await openSection()
+    expect(equipmentItem()).toHaveTextContent('D20 ≥ 12')
+    expect(
+      within(choose())
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Precisão +1', 'Ataque +3'])
+    fireEvent.change(choose(), { target: { value: '0' } })
+    fireEvent.click(inSection('Realinhar Lâmina do Crepúsculo'))
+    fireEvent.change(choose(), { target: { value: '1' } })
+    expect(operations()).toEqual([
+      '1. Realinhar Lâmina do Crepúsculo: novo principal Ataque',
+    ])
+  })
+
+  it('REQ-265: alvo quebrado mantém a escolha e avisa para consertar antes', async () => {
+    smithyWith([
+      {
+        ...blade,
+        state: { ...blade.state, broken: true },
+        repair: { gold: 11 },
+      },
+    ])
+    renderParty()
+    await openSection()
+    expect(equipmentItem()).toHaveTextContent(
+      'Inclua Consertar antes de Realinhar.',
+    )
+    expect(inSection('Realinhar Lâmina do Crepúsculo')).toBeEnabled()
+  })
+
+  it('REQ-265: reordenar preserva o índice de cada Realinhar', async () => {
+    smithyWith([blade])
+    const box = captureActions(() => HttpResponse.json(partyBlacksmithFixture))
+    renderParty()
+    await openSection()
+    fireEvent.click(inSection('Realinhar Lâmina do Crepúsculo'))
+    fireEvent.click(inSection('Realinhar Lâmina do Crepúsculo'))
+    fireEvent.click(
+      within(
+        within(section()).getByRole('list', { name: 'Operações' }),
+      ).getAllByRole('button', { name: 'Descer' })[0]!,
+    )
+    fireEvent.click(inSection('Confirmar (todos os pontos de ação)'))
+    await waitFor(() => expect(box.sent).toHaveLength(1))
+    expect(box.sent[0]).toEqual({
+      type: 'visitBlacksmith',
+      operations: [
+        { operation: 'realign', target: blade.target, modifierIndex: 1 },
+        { operation: 'realign', target: blade.target, modifierIndex: 1 },
+      ],
+    })
+  })
+
+  it('REQ-265: sem oferta (null) não há controles de Realinhar', async () => {
+    smithyWith([{ ...blade, realign: null }])
+    renderParty()
+    await openSection()
+    expect(
+      within(equipmentItem()).queryByRole('combobox', {
+        name: 'Novo principal',
+      }),
+    ).toBeNull()
+    expect(
+      within(equipmentItem()).queryByRole('button', { name: /^Realinhar/ }),
+    ).toBeNull()
+  })
+
+  it('REQ-265: na Oficina os controles são omitidos', async () => {
+    sessionWith({
+      blacksmith: {
+        ...view,
+        blacksmith: null,
+        workshop: { equipment: [blade] },
+      },
+      availableActions: ['artificerWorkshop', 'endTurn'],
+    })
+    renderParty()
+    await openSection('Oficina do Artífice', 'Oficina do Artífice')
+    expect(
+      within(section('Oficina do Artífice')).queryByRole('combobox', {
+        name: 'Novo principal',
+      }),
+    ).toBeNull()
+  })
+})
+
 describe('REQ-81: lote, confirmação e resultado', () => {
   it('REQ-81: lista vazia, Confirmar desabilitado e Cancelar fecha sem enviar', async () => {
     const box = captureActions(() => HttpResponse.json(partyBlacksmithFixture))
