@@ -419,7 +419,7 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 386 | T-266 | [Escolha e lote do ferreiro](386-t-266-escolha-ferreiro.md) | seletor Novo principal e Realinhar no lote |
 | 387 | T-267 | [Resultado e recusas](387-t-267-resultado-recusas.md) | textos de resultado e dos 4 motivos de Realinhar |
 | 388 | T-268 | [Validação da FEAT-41](388-t-268-validacao-feat-41.md) | sete cenários contra a API real; MSW com `required` |
-| 389 | CONTEÚDO | [Texto das habilidades com os valores](389-conteudo-texto-habilidades.md) | guia de geração §5.2; 46 textos corrigidos no backend; aguardando revisão |
+| 389 | CONTEÚDO | [Texto das habilidades com os valores](389-conteudo-texto-habilidades.md) | guia de geração §5.2; 46 textos corrigidos no backend e revisados no Chromium |
 | 390 | T-269 | [Termos de resistência e imunidade a elemento](390-t-269-termos-resistencia-imunidade.md) | duas entradas no catálogo com formas geradas dos rótulos de elemento |
 | 391 | T-270 | [Correções de leitura da carta de equipamento](391-t-270-correcoes-carta-equipamento.md) | ordem das caixas, valor e Esquiva nos modificadores, escudo, alvo, % colorido, termos novos |
 

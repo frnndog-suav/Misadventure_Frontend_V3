@@ -22,9 +22,13 @@ Pedido do autor com 10 prints, guardados em [`docs/images/correcoes-carta-equipa
 - typecheck, lint, client-guard, format:check e test:build ok.
 - Vitest no Windows: rodar a partir de `D:\` (maiúsculo). Com `d:\` o Vitest carrega duas vezes e nenhum teste roda ("failed to find the current suite").
 
-## Pendente
+## Fechamento dos registros 389 e 391 em 2026-12-17
 
-- Reescrita dos textos no banco (Aviso de backend da FEAT da coleção) e `mark` nos efeitos passivos de equipamento.
+O registro 207 do backend confirma a reescrita. Nos arquivos equipment.json das coleções, os 98 efeitos com duração tinham `mark` buff ou debuff e os 16 imediatos estavam sem marca, conforme a FEAT-11. Nenhum texto de efeito continha "usuário", "undefined" ou "null".
+
+No Chromium, a revisão isolada do CardFrame usou os dados locais da coleção 123-123-123, sem API. As 47 descrições de habilidades, incluindo as 46 do registro 389, coincidiram com a fonte, continham números e couberam na largura. Quatro exigiram rolagem para leitura integral. O início e o fim das quatro ficaram acessíveis. A Aura Glacial mostra a resistência a Gélido e a redução de 15% no custo de Vigor. A cor de buff ou debuff se aplica ao texto do efeito marcado. A descrição da habilidade não possui marca própria.
+
+Vite temporário encerrado e porta 5287 liberada. Sem mudança de código ou contrato.
 
 ## Commit sugerido
 

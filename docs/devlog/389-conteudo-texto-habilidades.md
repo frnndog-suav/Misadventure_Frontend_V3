@@ -1,6 +1,6 @@
 # 389 — CONTEÚDO · Texto das habilidades com os valores dos efeitos · 2026-12-17
 
-Sem FEAT. Status: aguardando revisão. Spec sem mudança (v2.65). Contrato sem mudança (v1.100). Regra citada: README 17.1 ("o texto descreve o que acontece").
+Sem FEAT. Status: revisão concluída no registro 391. Spec sem mudança (v2.65). Contrato sem mudança (v1.100). Regra citada: README 17.1 ("o texto descreve o que acontece").
 
 ## Objetivo
 
@@ -32,7 +32,7 @@ O autor viu, no editor do laboratório, o Amuleto do Coração Congelado com a h
 
 ## Como verificar
 
-- No laboratório, abra `/lab/editor/colecoes/123-123-123/cartas/123-123-123.amuleto-do-coracao-congelado`. A face mostra "Enquanto equipado, dá resistência a Gélido e reduz em 15% o custo de Vigor das habilidades de Gélido."
+- No laboratório, abra `/lab/editor/colecoes/123-123-123/cartas/123-123-123.amuleto-do-coracao-congelado`. A face mostra "Enquanto equipado, você tem resistência a Gélido e suas habilidades de Gélido custam 15% menos Vigor."
 - Baluarte Dracônico de Basalto: em "Ver informações da carta", o efeito diz "Resistência a Dracônico por 3 turnos de combate".
 - Leia a §5.2 de `docs/PROMPT-GERACAO-DE-CARTAS.md`.
 
