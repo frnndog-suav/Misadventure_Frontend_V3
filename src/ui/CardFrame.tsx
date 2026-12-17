@@ -29,7 +29,7 @@ import type {
 } from './cards/cardFace'
 import { Tooltip } from './overlays/Tooltip'
 import { TermText } from './TermText'
-import { CardName } from './cards/parts'
+import { RewardCard } from './cards/RandomEventFace'
 import { ModifierIcon } from './ModifierIcon'
 import { RemoteImage } from './RemoteImage'
 import { attributeIcons as attributeIconSrc } from './attributeIcons'
@@ -747,16 +747,25 @@ export function CardFrame({
                   <section className="ma-upgrade-section" aria-label="Refino">
                     <p className="ma-effect-body">
                       <TermText text={`Refino: até +${refinement.maxLevel}`} />
-                      {'\nMateriais por tentativa: '}
-                      {refinement.materials.length === 0
-                        ? 'não definidos'
-                        : refinement.materials.map((m, i) => (
-                            <span key={m.cardId}>
-                              {i > 0 && ', '}
-                              {m.quantity}× <CardName cardId={m.cardId} />
-                            </span>
-                          ))}
+                      {'\nMateriais por tentativa'}
+                      {refinement.materials.length === 0 && ': não definidos'}
                     </p>
+                    {refinement.materials.length > 0 && (
+                      <ul
+                        className="event-rewards ma-refine-materials"
+                        aria-label="Materiais por tentativa"
+                      >
+                        {refinement.materials.map((m) => (
+                          <RewardCard
+                            key={m.cardId}
+                            cardId={m.cardId}
+                            copies={m.quantity}
+                            search={false}
+                            alwaysCount
+                          />
+                        ))}
+                      </ul>
+                    )}
                   </section>
                 )}
                 {enchantmentText && (

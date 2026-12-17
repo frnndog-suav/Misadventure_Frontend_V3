@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.57 · **Data:** 2026-12-17
+> **Versão da spec:** 2.58 · **Data:** 2026-12-17
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1826,7 +1826,7 @@ Altera o REQ-225.
   - **Dada** uma carta de equipamento com restrição de classe, **então** a face mostra "Apenas a classe {X} pode usar este equipamento." com uma classe, ou "Apenas as classes {X}, {Y} e {Z} podem usar este equipamento." com duas ou mais (vírgulas e "e" antes da última), com o destaque do termo "classe"/"classes" (os nomes das classes não são termos do glossário); **sem** restrição, o texto não aparece.
   - **Dado** um efeito com marcação (`mark` buff ou debuff) em qualquer carta, **então** a face não mostra "[Buff]" nem "[Debuff]": mostra só o texto do efeito, e cada número com sinal do texto (ex.: "+8", "-3", "+20%") fica verde no buff e vermelho no debuff; o resto do texto fica na cor normal. Efeito sem número com sinal fica sem cor. A polaridade dos efeitos de zona ("[Positivo]"/"[Negativo]") não muda.
   - **Dada** uma habilidade na face de qualquer carta, **então** o texto da habilidade aparece num parágrafo próprio logo abaixo da linha do título (nome, Vigor, Poder e ícones), com destaque de termos.
-  - **Dada** uma carta de equipamento refinável, **então** a caixa "Refino" mostra "Refino: até +{N}", o título "Materiais por tentativa" e cada material como miniatura igual às recompensas de "Coisa boa"/"Coisa ruim" (REQ-260): a imagem abre o popover de informações da carta do material e o rótulo embaixo é "{quantidade}× {nome}". No Editor, nome e imagem vêm do rascunho da coleção (como as recompensas, `EditorRewards`); o id só aparece se a carta não existir.
+  - **Dada** uma carta de equipamento refinável, **então** a caixa "Refino" mostra "Refino: até +{N}", o título "Materiais por tentativa" e cada material como miniatura igual às recompensas de "Coisa boa"/"Coisa ruim" (REQ-260): como nas recompensas, a imagem abre o popover de informações da carta do material no Editor, e o rótulo embaixo é "{quantidade}× {nome}". No Editor, nome e imagem vêm do rascunho da coleção (como as recompensas, `EditorRewards`); o id só aparece se a carta não existir.
   - **Dada** a coluna de modificadores na lateral da carta de equipamento, **então** cada ícone aparece sem o quadro de fundo, cerca de 1,5× o tamanho atual, com o filtro de destaque do REQ-260 e o valor ao lado; tooltip e nome acessível não mudam.
   - **Dado** o editor de uma carta de equipamento, **então** as tabelas "Materiais" e "Slots" ocupam toda a largura do grupo que as contém.
 
@@ -2453,7 +2453,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-259 — Estabilizar o e2e do carrossel de inimigos** (REQ-254). Só teste, sem mudança de comportamento: `editor/combat-card.spec.ts` "REQ-254: carrossel de inimigos… Vigor alinhado" falha às vezes (2px em `x` entre Vigor e Defesa) quando o arquivo roda inteiro em paralelo; reproduzido no commit `2a48864`, antes da T-258 (devlog 371). Hipótese: as medidas depois do `expect.poll` são lidas de novo, fora da espera, e podem pegar o deslize do carrossel ainda em curso. Pronto quando o teste passa em `--repeat-each=10` com o arquivo inteiro, sem afrouxar a tolerância de 1px. Devlog 372.
 - [x] **T-260 — Ajustes do evento de combate e dos desfechos** (REQ-262, D-142). `CombatEventCard.tsx` (ordem do Comportamento), `terms.ts` (formas de `rewardDeck`, termo `attributeDeck`), `cardFace.ts` (rótulos), `CombatEventFace.tsx` (índice), `RandomEventFace.css` (borda, centralização, espaço), fixture "Carroça na estrada" e `docs/PROMPT-GERACAO-DE-CARTAS.md`. Unitários nos testes da área; e2e no combate e no evento do Editor. Devlog 373.
 - [x] **T-261 — Classes, efeitos e descrição na face** (REQ-263, D-144). `cardFace.ts` (frase de classes, efeito sem rótulo de polaridade), `CardFrame.tsx` (`AbilityBlockView` com o texto; números com sinal coloridos). Unitários na área; e2e no equipamento do Editor. Devlog 380.
-- [ ] **T-262 — Materiais de refino em miniatura** (REQ-263, D-144). `CardFrame.tsx` e a miniatura de recompensa de `RandomEventFace.tsx` reaproveitada, com o rascunho no Editor. Unitário e e2e no equipamento do Editor.
+- [x] **T-262 — Materiais de refino em miniatura** (REQ-263, D-144). `CardFrame.tsx` e a miniatura de recompensa de `RandomEventFace.tsx` reaproveitada, com o rascunho no Editor. Unitário e e2e no equipamento do Editor. Devlog 381.
 - [ ] **T-263 — Ícones de modificador e tabelas do editor** (REQ-263, D-144). `CardFrame.css` (coluna sem quadro, 1,5×, filtro do REQ-260) e CSS das tabelas "Materiais" e "Slots", via `/visual`; e2e no equipamento do Editor.
 
 ## 8. Histórico
@@ -2705,6 +2705,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.55 | 2026-12-16 | D-143: ícone do autor para o deck de recompensas e efeito em texto centralizado só quando está sozinho no bloco. |
 | 2.56 | 2026-12-17 | REQ-263, D-144, T-261 a T-263: frase de classes, efeitos sem [Buff]/[Debuff] com números coloridos, descrição da habilidade de volta, materiais em miniatura, ícones de modificador sem quadro e tabelas do editor na largura toda. Refino segue só no principal. |
 | 2.57 | 2026-12-17 | T-261 concluída. REQ-263 corrigido: "[Buff]/[Debuff]" é o `mark` do efeito (polaridade de zona não muda); só "classe/classes" tem destaque, os nomes das classes não são termos; atualiza também o REQ-243. |
+| 2.58 | 2026-12-17 | T-262 concluída: materiais do refino com a miniatura das recompensas (`RewardCard`); o popover segue o das recompensas (no Editor). |
 | 2.23 | 2026-12-10 | T-236 concluída com fundos por categoria e ajuda dos campos de mercado no Editor (REQ-242, devlog 330). |
 | 2.19 | 2026-12-09 | T-228: lado do contrato feito (CONTRATO v1.83, `ZoneCard.arrowSides`, `proposto (FE)`); tarefa segue aberta até o retorno do backend. |
 | 2.18 | 2026-12-09 | T-227 concluída: id da coleção em `<code>` no seletor, no painel e no cabeçalho, com "Copiar id" (REQ-234). D-123. |

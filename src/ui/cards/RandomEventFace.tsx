@@ -98,9 +98,12 @@ type RewardProps = {
   cardId: string
   copies: number
   search: boolean
+  /** Materiais do refino (REQ-263): "1× nome" mesmo com uma cópia. */
+  alwaysCount?: boolean
 }
 
-function RewardCard(props: RewardProps) {
+/** Miniatura de carta com rótulo (REQ-260); no Editor lê o rascunho e abre o popover. */
+export function RewardCard(props: RewardProps) {
   return useContext(EditorRewards) ? (
     <EditorReward {...props} />
   ) : (
@@ -156,6 +159,7 @@ function RewardThumbnail({
   cardId,
   copies,
   search,
+  alwaysCount = false,
   data,
   isError,
 }: RewardProps & { data: Card | undefined; isError: boolean }) {
@@ -198,7 +202,7 @@ function RewardThumbnail({
       )}
       {search && <small className="event-reward__tag">Busca</small>}
       <span className="event-reward__name">
-        {copies > 1 ? `${copies}× ${name}` : name}
+        {copies > 1 || alwaysCount ? `${copies}× ${name}` : name}
       </span>
     </li>
   )

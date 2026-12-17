@@ -169,12 +169,20 @@ describe('REQ-78: Refino e Encantamento no equipamento', () => {
     expect(screen.getByRole('region', { name: 'Efeitos' })).toHaveTextContent(
       'Brilha no escuro.',
     )
+    // REQ-263: materiais em miniatura, como as recompensas, com "quantidade× nome".
     const refino = screen.getByRole('region', { name: 'Refino' })
+    expect(refino).toHaveTextContent(
+      /Refino: até \+10\s*Materiais por tentativa/,
+    )
+    const materials = within(refino).getByRole('list', {
+      name: 'Materiais por tentativa',
+    })
     await waitFor(() =>
-      expect(refino).toHaveTextContent(
-        /Refino: até \+10\s*Materiais por tentativa: 2× Minério de Ferro/,
+      expect(within(materials).getByRole('listitem')).toHaveTextContent(
+        '2× Minério de Ferro',
       ),
     )
+    expect(materials.querySelector('.event-reward__thumb')).not.toBeNull()
     expect(
       screen.getByRole('region', { name: 'Encantamento' }),
     ).toHaveTextContent('Slot 1: Elemento · a partir de Refino +3')

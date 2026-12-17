@@ -411,6 +411,7 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 378 | — | [UX: seções da carta de equipamento](378-visual-carta-equipamento-secoes.md) | aprovada pelo autor em 2026-12-17 |
 | 379 | — | [UX: caixas separadas e slots na carta de equipamento](379-visual-carta-equipamento-caixas.md) | aguardando o autor |
 | 380 | T-261 | [Classes, efeitos e descrição na face](380-t-261-classes-efeitos-e-descricao-na-face.md) | frase de classes, efeitos sem [Buff]/[Debuff] com valor colorido, descrição da habilidade de volta; D-144 |
+| 381 | T-262 | [Materiais de refino em miniatura](381-t-262-materiais-de-refino-em-miniatura.md) | miniatura das recompensas na caixa Refino, "1× nome", nome do rascunho no Editor |
 
 ## Como replicar
 

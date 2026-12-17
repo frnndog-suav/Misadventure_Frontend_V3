@@ -1183,3 +1183,22 @@ test('REQ-263: classe, efeito com valor colorido e descrição da habilidade na 
   await openCard(page, 'Pônei de Guerra · Montaria · Publicada')
   await expect(preview.locator('.ma-ability-text').first()).toBeVisible()
 })
+
+test('REQ-263: materiais do refino em miniatura, com rótulo e popover (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await openCard(page, 'Espada Curta · Equipamento · Publicada')
+  const preview = page.getByRole('complementary', { name: 'Prévia da carta' })
+  const materials = preview
+    .getByRole('region', { name: 'Refino' })
+    .getByRole('list', { name: 'Materiais por tentativa' })
+  await expect(materials.getByRole('listitem')).toHaveText(
+    '1× Minério de Ferro',
+  )
+  await materials
+    .getByRole('button', { name: 'Informações: Minério de Ferro' })
+    .click()
+  await expect(page.getByRole('dialog')).toContainText('Minério de Ferro')
+})
