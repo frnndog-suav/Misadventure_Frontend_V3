@@ -7,7 +7,7 @@ import type {
   Rarity,
 } from '../../api/catalog'
 import type { Effect, ZoneEffect } from '../../api/effects'
-import type { Attribute, Modifier } from '../../api/vocabulary'
+import type { Attribute, Modifier, PlayerClass } from '../../api/vocabulary'
 import type { ItemCategory } from '../../api/vocabulary'
 import { categoryCatalog } from '../categories'
 import {
@@ -59,6 +59,9 @@ export type EnemyIconRow = {
   icons: { glyph: EnemyGlyph; label: string; value?: string }[]
 }
 
+/** Efeito na face (REQ-263): o texto e, com polaridade, o tom do valor. */
+export type FaceEffect = { text: string; tone?: 'buff' | 'debuff' }
+
 export type CardFaceData = {
   title: string
   /** Sub-linha: tipo e etiquetas, separados por " · ". */
@@ -77,6 +80,9 @@ export type CardFaceData = {
   /** Equipamento: um slot de encantamento por linha, em caixa própria. */
   enchantmentText?: string
   zoneActions?: string[]
+  /** Efeitos com polaridade ou marcação (REQ-263): sem rótulo de polaridade; `tone` colore os números com sinal. */
+  effects?: FaceEffect[]
+  /** Demais linhas da caixa de efeitos (serviços, bloqueio de escudo, coleta, resumo). */
   effectText?: string
   /** Habilidades em blocos próprios (REQ-220); ficam fora de `effectText`. */
   abilities?: AbilityBlock[]
@@ -163,6 +169,26 @@ export function effectLine(effect: Effect | ZoneEffect): string {
   return label ? `[${label}] ${effect.text}` : effect.text
 }
 
+/** Efeito da carta na face (REQ-263): sem "[Buff]/[Debuff]"; a marcação vira o tom do valor. */
+function faceEffect(effect: Effect): FaceEffect {
+  return effect.mark === null
+    ? { text: effect.text }
+    : { text: effect.text, tone: effect.mark }
+}
+
+function faceEffects(effects: readonly Effect[]): FaceEffect[] | undefined {
+  return effects.length > 0 ? effects.map(faceEffect) : undefined
+}
+
+/** "a classe X" / "as classes X, Y e Z" (REQ-263). */
+function classRestrictionText(classes: readonly PlayerClass[]) {
+  const names = classes.map((c) => playerClassLabels[c])
+  if (names.length === 1)
+    return `Apenas a classe ${names[0]} pode usar este equipamento.`
+  const list = `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`
+  return `Apenas as classes ${list} podem usar este equipamento.`
+}
+
 /** Orientação da carta sem girar: os lados gravados no contrato (`arrowSides`). */
 function arrowsOf(
   arrowSides: readonly Direction[],
@@ -177,7 +203,6 @@ function arrowsOf(
 
 function equipmentRules(card: EquipmentCard): string[] {
   return [
-    ...card.effects.map(effectLine),
     card.blocksShield && 'Bloqueia escudo',
     card.scavengeTool !== null && `Coletada com: ${card.scavengeTool}`,
   ].filter((l): l is string => typeof l === 'string')
@@ -212,8 +237,9 @@ export function cardFace(card: Card): CardFaceData {
             : undefined,
         classText:
           card.classRestriction.length > 0
-            ? `Classes: ${card.classRestriction.map((c) => playerClassLabels[c]).join(', ')}`
+            ? classRestrictionText(card.classRestriction)
             : undefined,
+        effects: faceEffects(card.effects),
         effectText: lines(equipmentRules(card)),
         refinement: card.refinement ?? undefined,
         enchantmentText: lines(enchantmentLines(card)),
@@ -315,8 +341,8 @@ export function cardFace(card: Card): CardFaceData {
         subtitle: join([category, ...card.tags], ' · '),
         rarity: card.rarity,
         peak: 0,
+        effects: faceEffects(card.effects),
         effectText: lines([
-          ...card.effects.map(effectLine),
           card.scavengeTool !== null && `Coletada com: ${card.scavengeTool}`,
         ]),
         flavorText: card.flavorText ?? undefined,
@@ -335,7 +361,7 @@ export function cardFace(card: Card): CardFaceData {
         ),
         rarity: card.rarity,
         peak: 0,
-        effectText: lines(card.effects.map(effectLine)),
+        effects: faceEffects(card.effects),
         abilities: blocks(card.abilities),
         flavorText: card.flavorText ?? undefined,
         imageUrl: card.imageUrl,

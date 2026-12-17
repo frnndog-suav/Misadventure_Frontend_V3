@@ -965,6 +965,26 @@
     -1px 1px 0 #000;
 }
 
+/* REQ-263 — valor do efeito: verde no buff, vermelho no debuff. */
+.ma-effect-value--buff {
+  color: #7ee08a;
+}
+
+.ma-effect-value--debuff {
+  color: #ff8a7a;
+}
+
+/* REQ-263 — descrição da habilidade em parágrafo próprio, sob o título. */
+.ma-ability-text {
+  grid-column: 1 / -1;
+  margin: 0.25em 0 0;
+  font-size: clamp(10px, 1.52cqi, 16px);
+  line-height: 1.36;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: pre-line;
+}
+
 .ma-effect-body {
   margin: 0;
   font-size: clamp(10px, 1.52cqi, 16px);

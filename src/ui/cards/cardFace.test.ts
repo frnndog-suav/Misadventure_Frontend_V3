@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Card } from '../../api/catalog'
 import type { Direction } from '../../api/catalog'
+import type { Effect } from '../../api/effects'
 import {
   healingPotionFixture,
   howlingWolvesFixture,
@@ -304,5 +305,61 @@ describe('cardFace', () => {
     const face = cardFace(testDimensionFixture)
     expect(face.subtitle).toBe('Ordem #1')
     expect(face.modifiersLine).toBe('Conclusão: Mina Velha')
+  })
+
+  describe('REQ-263: leitura do equipamento', () => {
+    function equipment(
+      overrides: Partial<Extract<Card, { type: 'equipment' }>>,
+    ): Card {
+      if (shortSwordFixture.type !== 'equipment') throw new Error('fixture')
+      return { ...shortSwordFixture, ...overrides }
+    }
+
+    it('REQ-263: uma classe usa o singular', () => {
+      expect(
+        cardFace(equipment({ classRestriction: ['bard'] })).classText,
+      ).toBe('Apenas a classe Bardo pode usar este equipamento.')
+    })
+
+    it('REQ-263: várias classes usam o plural com "e" antes da última', () => {
+      expect(
+        cardFace(equipment({ classRestriction: ['cleric', 'bard', 'mage'] }))
+          .classText,
+      ).toBe(
+        'Apenas as classes Clérigo, Bardo e Mago podem usar este equipamento.',
+      )
+      expect(
+        cardFace(equipment({ classRestriction: ['cleric', 'bard'] })).classText,
+      ).toBe('Apenas as classes Clérigo e Bardo podem usar este equipamento.')
+    })
+
+    it('REQ-263: sem restrição de classe, sem texto', () => {
+      expect(
+        cardFace(equipment({ classRestriction: [] })).classText,
+      ).toBeUndefined()
+    })
+
+    it('REQ-263: efeitos sem [Buff]/[Debuff], com o tom da marcação', () => {
+      const effect: Omit<Effect, 'text' | 'mark'> = {
+        trigger: null,
+        cost: [],
+        activation: [],
+        duration: { kind: 'immediate' },
+      }
+      const face = cardFace(
+        equipment({
+          effects: [
+            { ...effect, text: '+8 de Reflexão', mark: 'buff' },
+            { ...effect, text: '-3 de Defesa', mark: 'debuff' },
+          ],
+          blocksShield: true,
+        }),
+      )
+      expect(face.effects).toEqual([
+        { text: '+8 de Reflexão', tone: 'buff' },
+        { text: '-3 de Defesa', tone: 'debuff' },
+      ])
+      expect(face.effectText).toBe('Bloqueia escudo')
+    })
   })
 })

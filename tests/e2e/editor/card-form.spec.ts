@@ -1159,3 +1159,27 @@ test('REQ-258: "vezes suas" da coisa ruim em destaque na prévia e no popover, c
   await infoTerm.focus()
   await expect(page.getByRole('tooltip')).toContainText(tooltipText)
 })
+
+test('REQ-263: classe, efeito com valor colorido e descrição da habilidade na prévia (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  const preview = page.getByRole('complementary', { name: 'Prévia da carta' })
+
+  await openCard(page, 'Varinha Arcana · Equipamento · Publicada')
+  await expect(preview).toContainText(
+    'Apenas a classe Mago pode usar este equipamento.',
+  )
+
+  await page.goto('/lab/editor?colecao=fixture')
+  await openCard(page, 'Armadura do Guardião · Equipamento · Publicada')
+  await expect(preview).toContainText('+20% de Defesa enquanto estiver em uso.')
+  await expect(preview).not.toContainText('[Buff]')
+  await expect(preview).not.toContainText('Apenas a classe')
+  await expect(preview.locator('.ma-effect-value--buff')).toHaveText('+20%')
+
+  await page.goto('/lab/editor?colecao=fixture')
+  await openCard(page, 'Pônei de Guerra · Montaria · Publicada')
+  await expect(preview.locator('.ma-ability-text').first()).toBeVisible()
+})

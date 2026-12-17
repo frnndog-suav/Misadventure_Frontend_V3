@@ -208,7 +208,7 @@ describe('CardFrame (D-84)', () => {
     expect(css).not.toMatch(/\.is-sliding[^{]*\{[^}]*font-(family|size)/)
   })
 
-  it('REQ-243: cada habilidade mantém nome e poder sem a descrição na face', () => {
+  it('REQ-243 / REQ-263: cada habilidade mantém nome e poder, com a descrição abaixo', () => {
     render(
       <CardFrame
         {...base}
@@ -234,7 +234,14 @@ describe('CardFrame (D-84)', () => {
     expect(first.querySelector('.ma-ability-power')).toHaveTextContent(
       'Poder 5',
     )
-    expect(first.querySelector('.ma-ability-text')).toBeNull()
+    // REQ-263: a descrição volta num parágrafo próprio, depois da linha do título.
+    const text = first.querySelector('p.ma-ability-text')
+    expect(text).toHaveTextContent('Causa dano ao alvo.')
+    expect(
+      first
+        .querySelector('.ma-ability-head')
+        ?.compareDocumentPosition(text as Node),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     expect(
       within(first).getByRole('img', { name: 'Forma: Direcionada' }),
     ).toBeVisible()
@@ -505,5 +512,34 @@ describe('CardFrame — carta de atributo (REQ-221)', () => {
     expect(container.querySelector('.ma-rarity-pips')).toBeNull()
     expect(container.querySelector('.ma-attribute-icons')).toBeNull()
     expect(container.querySelector('[tabindex]')).toBeNull()
+  })
+
+  describe('REQ-263: efeitos com valor colorido', () => {
+    it('REQ-263: só o número com sinal ganha a cor do buff ou do debuff', () => {
+      render(
+        <CardFrame
+          {...base}
+          cardType="equipment"
+          effects={[
+            { text: '+8 de Reflexão', tone: 'buff' },
+            { text: 'Perde -3 de Defesa e +20% de custo', tone: 'debuff' },
+            { text: 'Sem número', tone: 'buff' },
+          ]}
+        />,
+      )
+      const card = screen.getByRole('article')
+      expect(card).not.toHaveTextContent('[Buff]')
+      expect(card).not.toHaveTextContent('Positivo')
+      const buff = [...card.querySelectorAll('.ma-effect-value--buff')]
+      const debuff = [...card.querySelectorAll('.ma-effect-value--debuff')]
+      expect(buff.map((e) => e.textContent)).toEqual(['+8'])
+      expect(debuff.map((e) => e.textContent)).toEqual(['-3', '+20%'])
+      expect(card).toHaveTextContent('Sem número')
+    })
+
+    it('REQ-263: as cores do buff e do debuff estão no CSS', () => {
+      expect(css).toMatch(/\.ma-effect-value--buff\s*\{[^}]*color:/)
+      expect(css).toMatch(/\.ma-effect-value--debuff\s*\{[^}]*color:/)
+    })
   })
 })

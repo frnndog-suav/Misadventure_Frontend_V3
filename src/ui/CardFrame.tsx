@@ -1,6 +1,13 @@
 import combatTimingIcon from '../assets/abilities/in-combat.png'
 import outsideCombatTimingIcon from '../assets/abilities/outside-combat.png'
-import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref,
+} from 'react'
 import { useReducedMotion } from '@react-spring/web'
 import type { CardType, Rarity } from '../api/catalog'
 import type { ItemCategory } from '../api/vocabulary'
@@ -14,7 +21,12 @@ import boosterBackground from '../assets/item-backgrounds/booster.webp'
 import specialBackground from '../assets/item-backgrounds/special.webp'
 import defaultCardArt from './cards/default-card-art.webp'
 import attributeBackground from '../assets/attributes/attribute_background_image.webp'
-import type { AbilityBlock, CardFaceData, EnemyIconRow } from './cards/cardFace'
+import type {
+  AbilityBlock,
+  CardFaceData,
+  EnemyIconRow,
+  FaceEffect,
+} from './cards/cardFace'
 import { Tooltip } from './overlays/Tooltip'
 import { TermText } from './TermText'
 import { CardName } from './cards/parts'
@@ -194,8 +206,37 @@ export function AbilityBlockView({ ability }: { ability: AbilityBlock }) {
           </Hint>
         )}
       </div>
+      {ability.text && (
+        <p className="ma-ability-text">
+          <TermText text={ability.text} />
+        </p>
+      )}
     </div>
   )
+}
+
+/** Número com sinal no texto do efeito (REQ-263): "+8", "-3", "+20%", "+1,5". */
+const signedNumber = /([+\-−]\d+(?:[.,]\d+)?%?)/
+
+/** Um efeito por linha; só os números com sinal ganham a cor do tom (REQ-263). */
+function FaceEffectLines({ effects }: { effects: readonly FaceEffect[] }) {
+  return effects.map((effect, index) => (
+    <Fragment key={index}>
+      {index > 0 && '\n'}
+      {effect.text.split(signedNumber).map((part, i) =>
+        i % 2 === 1 && effect.tone !== undefined ? (
+          <span
+            key={i}
+            className={`ma-effect-value ma-effect-value--${effect.tone}`}
+          >
+            {part}
+          </span>
+        ) : (
+          <TermText key={i} text={part} />
+        ),
+      )}
+    </Fragment>
+  ))
 }
 
 const arrowGlyphs = {
@@ -355,6 +396,7 @@ export function CardFrame({
   refinement,
   enchantmentText,
   zoneActions,
+  effects,
   effectText,
   abilities,
   attributeIcons,
@@ -381,12 +423,14 @@ export function CardFrame({
     />
   ) : null
   const hasZoneActions = zoneActions !== undefined && zoneActions.length > 0
+  const hasEffects = effects !== undefined && effects.length > 0
   const hasText =
     !compact &&
     body === undefined &&
     Boolean(
       modifiersLine ||
       hasZoneActions ||
+      hasEffects ||
       effectText ||
       classText ||
       refinement ||
@@ -679,19 +723,24 @@ export function CardFrame({
                 {abilities?.map((ability, index) => (
                   <AbilityBlockView key={index} ability={ability} />
                 ))}
-                {effectText &&
+                {(hasEffects || effectText) &&
                   (cardType === 'equipment' ? (
                     <section
                       className="ma-upgrade-section"
                       aria-label="Efeitos"
                     >
                       <p className="ma-effect-body">
-                        <TermText text={`Efeitos\n${effectText}`} />
+                        {'Efeitos\n'}
+                        {hasEffects && <FaceEffectLines effects={effects} />}
+                        {hasEffects && effectText && '\n'}
+                        {effectText && <TermText text={effectText} />}
                       </p>
                     </section>
                   ) : (
                     <p className="ma-effect-body">
-                      <TermText text={effectText} />
+                      {hasEffects && <FaceEffectLines effects={effects} />}
+                      {hasEffects && effectText && '\n'}
+                      {effectText && <TermText text={effectText} />}
                     </p>
                   ))}
                 {refinement && (
