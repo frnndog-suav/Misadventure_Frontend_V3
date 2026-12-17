@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Card } from '../../api/catalog'
+import type { Ability, Card } from '../../api/catalog'
 import type { Direction } from '../../api/catalog'
 import type { Effect } from '../../api/effects'
 import {
@@ -11,7 +11,7 @@ import {
   whisperingGroveFixture,
   woundedTravelerFixture,
 } from '../../mocks/catalogFixtures'
-import { cardFace } from './cardFace'
+import { abilityBlock, cardFace } from './cardFace'
 
 function zone(overrides: Partial<Extract<Card, { type: 'zone' }>>): Card {
   if (whisperingGroveFixture.type !== 'zone') throw new Error('fixture')
@@ -76,6 +76,7 @@ describe('cardFace', () => {
         text: 'Causa dano.',
         form: { id: 'targeted', label: 'Direcionada' },
         recharge: 2,
+        target: '1 oponente',
       },
       { name: 'Antiga', text: 'Só texto.' },
     ])
@@ -125,6 +126,7 @@ describe('cardFace', () => {
         vigorCost,
         timing: 'A qualquer momento',
         recharge: 0,
+        target: 'Você',
         text: 'Move.',
         form: { id: 'passive', label: 'Passiva' },
       })
@@ -359,7 +361,41 @@ describe('cardFace', () => {
         { text: '+8 de Reflexão', tone: 'buff' },
         { text: '-3 de Defesa', tone: 'debuff' },
       ])
-      expect(face.effectText).toBe('Bloqueia escudo')
+      // REQ-268: o texto do escudo diz o que acontece.
+      expect(face.effectText).toBe('Não pode ser usado junto com um escudo.')
+    })
+  })
+
+  describe('REQ-268: alvo da habilidade', () => {
+    const ability: Extract<Ability, { id: string }> = {
+      id: 'a1',
+      name: 'Estouro',
+      text: 'Recupera 30 de vida.',
+      form: 'targeted',
+      element: null,
+      cost: [],
+      power: null,
+      effects: [],
+      cooldown: 1,
+      timing: 'both',
+      classRestriction: [],
+      usesPerTurn: 1,
+      target: 'self',
+      duration: null,
+      channel: null,
+    }
+
+    it.each([
+      ['self', 'Você'],
+      ['ally', 'Aliado'],
+      ['opponent', '1 oponente'],
+      ['allOpponents', 'Todos os oponentes'],
+    ] as const)('REQ-268: alvo %s vira "%s"', (target, label) => {
+      expect(abilityBlock({ ...ability, target }).target).toBe(label)
+    })
+
+    it('REQ-268: habilidade só textual não mostra alvo', () => {
+      expect(abilityBlock({ name: 'Velha', text: 'x' }).target).toBeUndefined()
     })
   })
 })

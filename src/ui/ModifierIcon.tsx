@@ -43,7 +43,7 @@ export function ModifierIcon({
           <img className="modifier-icon__frame" src={frame} alt="" />
           <span className="modifier-icon__veil" />
           <img
-            className="modifier-icon__glyph"
+            className={`modifier-icon__glyph modifier-icon__glyph--${modifier}`}
             src={modifierGlyphs[modifier]}
             alt=""
           />

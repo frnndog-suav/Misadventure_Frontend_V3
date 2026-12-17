@@ -542,4 +542,90 @@ describe('CardFrame — carta de atributo (REQ-221)', () => {
       expect(css).toMatch(/\.ma-effect-value--debuff\s*\{[^}]*color:/)
     })
   })
+
+  describe('REQ-268: correções de leitura do equipamento', () => {
+    it('REQ-268: ordem das caixas — classes, habilidades, encantamento, efeitos, refino', () => {
+      render(
+        <CardFrame
+          {...base}
+          cardType="equipment"
+          classText="Apenas a classe Bardo pode usar este equipamento."
+          abilities={[{ name: 'Golpe', text: 'Ataca.' }]}
+          effects={[{ text: '+1 de Defesa', tone: 'buff' }]}
+          refinement={{ maxLevel: 5, materials: [] }}
+          enchantmentText="Slot 1: Efeito"
+          flavorText="Sabor."
+        />,
+      )
+      const card = screen.getByRole('article')
+      const order = [
+        card.querySelector('.ma-class-text'),
+        card.querySelector('.ma-ability-block'),
+        within(card).getByRole('region', { name: 'Encantamento' }),
+        within(card).getByRole('region', { name: 'Efeitos' }),
+        within(card).getByRole('region', { name: 'Refino' }),
+        card.querySelector('.ma-flavor-text'),
+      ]
+      order.slice(1).forEach((node, i) => {
+        expect((order[i] as Node).compareDocumentPosition(node as Node)).toBe(
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        )
+      })
+    })
+
+    it('REQ-268: o alvo aparece na linha do título, com o termo "Alvo"', () => {
+      render(
+        <CardFrame
+          {...base}
+          abilities={[{ name: 'Estouro', text: 'Cura.', target: 'Você' }]}
+        />,
+      )
+      const head = screen
+        .getByRole('article')
+        .querySelector('.ma-ability-head') as HTMLElement
+      expect(head).toHaveTextContent('Alvo: Você')
+      expect(within(head).getByText('Alvo')).toHaveClass('term')
+    })
+
+    it('REQ-268: "N% a mais" e "N% menos" ganham a cor da marcação', () => {
+      render(
+        <CardFrame
+          {...base}
+          cardType="equipment"
+          effects={[
+            {
+              text: 'Habilidades de Água custam 20% menos Vigor',
+              tone: 'buff',
+            },
+            {
+              text: 'Habilidades de Gélido custam 10% a mais de Vigor',
+              tone: 'debuff',
+            },
+            { text: 'Recebe 5% mais dano', tone: 'debuff' },
+            { text: 'Custam 30% menos' },
+          ]}
+        />,
+      )
+      const card = screen.getByRole('article')
+      const buff = [...card.querySelectorAll('.ma-effect-value--buff')]
+      const debuff = [...card.querySelectorAll('.ma-effect-value--debuff')]
+      expect(buff.map((e) => e.textContent)).toEqual(['20% menos'])
+      expect(debuff.map((e) => e.textContent)).toEqual([
+        '10% a mais',
+        '5% mais',
+      ])
+    })
+
+    it('REQ-268: valor do modificador na frente do glifo, maior; Esquiva sem crescer', () => {
+      expect(css).toMatch(
+        /\.ma-modifier-icons \.modifier-icon__value\s*\{[^}]*z-index:\s*1/,
+      )
+      expect(css).toMatch(
+        /\.ma-modifier-icons \.modifier-icon__value\s*\{[^}]*-webkit-text-stroke/,
+      )
+      expect(css).toMatch(
+        /\.ma-modifier-icons \.modifier-icon__glyph--evasion\s*\{[^}]*block-size:\s*(?!75%)/,
+      )
+    })
+  })
 })

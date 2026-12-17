@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.67 · **Data:** 2026-12-17
+> **Versão da spec:** 2.68 · **Data:** 2026-12-17
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1854,7 +1854,20 @@ Estende o REQ-223.
 - **Dado** "Resistência" sozinha, sem "a {Elemento}" logo depois, **então** o destaque continua sendo o do atributo Resistência (`endurance`).
 - **Dado** uma expressão com um nome que não é rótulo de elemento (ex.: "resistência a dor"), **então** só "Resistência" com inicial maiúscula ganha destaque, como antes; com minúscula, nada é destacado.
 
+### REQ-268 — Correções de leitura da carta de equipamento
+
+Atualiza o REQ-263 e estende o REQ-223 e o REQ-267 (D-147).
+
+- **Dada** a caixa de texto de uma carta de equipamento na face, **então** as caixas aparecem nesta ordem: classes, habilidades, "Encantamento", "Efeitos", "Refino" e o flavor text.
+- **Dada** a coluna de modificadores na lateral da carta de equipamento, **então** o valor fica na frente do ícone (por cima do glifo), no canto inferior direito, maior que antes, em negrito e com contorno escuro; todos os glifos ocupam a mesma altura visual (o de Esquiva, alto e estreito, não fica maior que os outros). Tooltip e nome acessível não mudam.
+- **Dado** um equipamento com `blocksShield`, **então** a face e o popover de informações mostram "Não pode ser usado junto com um escudo." no lugar de "Bloqueia escudo".
+- **Dada** uma habilidade executável na face, **então** a linha do título mostra "Alvo: {alvo}" pelo campo `target`: `self` "Você", `ally` "Aliado", `opponent` "1 oponente", `allOpponents` "Todos os oponentes"; "Alvo" tem o destaque do termo `abilityTarget`. Habilidade só textual (legado) não mostra o alvo.
+- **Dado** um efeito com `mark` (REQ-263), **então**, além dos números com sinal, as expressões "{N}% a mais", "{N}% mais" e "{N}% menos" ficam verdes no buff e vermelhas no debuff. Sem `mark`, nada fica colorido.
+- **Dado** um texto com destaque de termo (REQ-223), **então** também ganham destaque e tooltip: "Turno de combate" (formas "turno", "turnos", "Turno", "Turnos", "turno de combate", "turnos de combate"; README 2.1), "Ciclo de combate" (formas "ciclo", "ciclos", "Ciclo", "Ciclos", "ciclo de combate", "ciclos de combate"; README 2.1), cada elemento do glossário pelo rótulo com inicial maiúscula (ex.: "Arcano"; tooltip com a descrição de README 16.2), "vulnerabilidade a {Elemento}" com "a", "ao" ou "à" e inicial maiúscula ou minúscula (README 13.3, Apêndice B AB3) e "metade do dano" (forma Área, README 17.4). A expressão mais longa vence: "resistência a Fogo" continua um só termo.
+
 ## Decisões
+
+- **D-147 — Correções de leitura da carta de equipamento (2026-12-17, pedidas pelo autor com prints).** A ordem das caixas põe o encantamento logo abaixo das habilidades. A cor de "X% mais/menos" segue o `mark` do backend e não a palavra, porque "custam 20% menos Vigor" é bom para o jogador. O alvo vem do campo `target` já existente no contrato, sem regra no frontend. Os textos de habilidades e efeitos ("usuário", "enquanto estiver nela", "metade do dano", cura sem valor) são dados do backend: o autor leva um pedido de reescrita ao backend, e o prompt de geração de cartas passa a pedir o sujeito pelo alvo real ("Você", "o aliado escolhido", "o alvo"), nunca "usuário". A vulnerabilidade a elemento sai do adiamento da D-146 com a regra AB3 do README. Contrato sem mudança de forma.
 
 - **D-145 — Realinhar (FEAT-41, aprovada em 2026-12-17).** Estende D-63 conforme CONTRATO v1.97. A oferta determina as opções e o alvo distingue cópias. Guardar no lote o índice original evita trocar o modificador ao excluir o principal atual da lista. Elegibilidade, ordem válida, cobrança, rolagem, refino de principal negativo e persistência pertencem ao backend. MSW usa respostas fixas (D-29), incluindo falha, operação ignorada e recusas. O catálogo e o editor preservam a ordem publicada.
 - **D-146 — Resistência e imunidade a elemento como termos (2026-12-17).** Elas são termos com destaque que se distinguem do atributo Resistência pela expressão inteira com o elemento. O termo mais longo vence, como já faz o `splitTerms`. Os tooltips explicam o efeito sem calcular nada. A vulnerabilidade a elemento fica de fora até o README ter uma regra para ela. *(Motivo: os efeitos `elementResistance` e `elementImmunity` já estão no contrato, e o texto das cartas já usa essas palavras sem explicação.)*
@@ -2491,6 +2504,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 - [x] **T-267 — Resultado e recusas** (REQ-266). Testar sucesso automático, falha, operação ignorada e erros com MSW. Verificar o fluxo integrado.
 - [x] **T-268 — Validar FEAT-41 contra a API real** (REQ-264 a REQ-266). MSW desligado, executar os sete cenários do CONTRATO v1.97 §FEAT-41, incluindo pedidos inválidos diretamente à API. Excluir os casos exclusivos dos e2e do backend. Registrar resultados antes de marcar como validada.
 - [x] **T-269 — Termos de resistência e imunidade a elemento** (REQ-267, D-146). Dois termos novos no catálogo de termos (`src/ui/terms.ts`), com as formas por elemento geradas dos rótulos de elemento. Os textos dos tooltips são aprovados pelo autor na tarefa (D-20). Testes do REQ-267 no `splitTerms`/`TermText` e e2e na prévia da carta do editor. Contrato sem mudança.
+- [x] **T-270 — Correções de leitura da carta de equipamento** (REQ-268, D-147). Ordem das caixas, valor e tamanho dos ícones de modificador, texto do escudo, alvo da habilidade, cor de "X% mais/menos" e termos novos (turno e ciclo de combate, elementos, vulnerabilidade a elemento, "metade do dano"). Testes do REQ-268 no `cardFace`, no `CardFrame`, no `splitTerms` e e2e na prévia da carta do editor. Pedido de reescrita de textos ao backend (Aviso de backend). Contrato sem mudança.
 
 ## 8. Histórico
 
@@ -2742,6 +2756,7 @@ Uma tarefa por vez, nesta ordem, todas com MSW; a T-228 depende do backend.
 | 2.56 | 2026-12-17 | REQ-263, D-144, T-261 a T-263: frase de classes, efeitos sem [Buff]/[Debuff] com números coloridos, descrição da habilidade de volta, materiais em miniatura, ícones de modificador sem quadro e tabelas do editor na largura toda. Refino segue só no principal. |
 | 2.57 | 2026-12-17 | T-261 concluída. REQ-263 corrigido: "[Buff]/[Debuff]" é o `mark` do efeito (polaridade de zona não muda); só "classe/classes" tem destaque, os nomes das classes não são termos; atualiza também o REQ-243. |
 | 2.58 | 2026-12-17 | T-262 concluída: materiais do refino com a miniatura das recompensas (`RewardCard`); o popover segue o das recompensas (no Editor). |
+| 2.68 | 2026-12-17 | Correções de leitura da carta de equipamento: REQ-268, D-147, T-270 (prints do autor). Vulnerabilidade a elemento com regra (README AB3). Contrato sem mudança. |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |

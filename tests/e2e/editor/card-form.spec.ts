@@ -1243,3 +1243,24 @@ test('REQ-263: materiais do refino em miniatura, com rótulo e popover (MSW)', a
     .click()
   await expect(page.getByRole('dialog')).toContainText('Minério de Ferro')
 })
+
+test('REQ-268: escudo, alvo da habilidade e valor do modificador na prévia (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  const preview = page.getByRole('complementary', { name: 'Prévia da carta' })
+  await openCard(page, 'Lâmina do Crepúsculo · Equipamento · Publicada')
+  await expect(preview).toContainText('Não pode ser usado junto com um escudo.')
+  await expect(preview).not.toContainText('Bloqueia escudo')
+  const value = preview
+    .locator('.ma-modifier-icons .modifier-icon__value')
+    .first()
+  await expect(value).toHaveCSS('z-index', '1')
+
+  await page.goto('/lab/editor?colecao=fixture')
+  await openCard(page, 'Pônei de Guerra · Montaria · Publicada')
+  const head = preview.locator('.ma-ability-head').first()
+  await expect(head).toContainText('Alvo: Você')
+  await expect(head.locator('.term', { hasText: 'Alvo' })).toBeVisible()
+})

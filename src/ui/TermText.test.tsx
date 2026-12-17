@@ -128,7 +128,61 @@ describe('splitTerms — REQ-267', () => {
   })
 })
 
+describe('splitTerms — REQ-268', () => {
+  it('REQ-268: turno e ciclo de combate em todas as formas', () => {
+    for (const form of [
+      'turno',
+      'turnos',
+      'Turno',
+      'turno de combate',
+      'turnos de combate',
+    ])
+      expect(splitTerms(form)).toEqual([{ text: form, id: 'combatTurn' }])
+    for (const form of [
+      'ciclo',
+      'ciclos',
+      'Ciclos',
+      'ciclo de combate',
+      'ciclos de combate',
+    ])
+      expect(splitTerms(form)).toEqual([{ text: form, id: 'combatCycle' }])
+    expect(splitTerms('Usos por turno')).toEqual([
+      { text: 'Usos por turno', id: 'usesPerTurn' },
+    ])
+  })
+
+  it('REQ-268: cada elemento pelo rótulo com inicial maiúscula', () => {
+    for (const [id, label] of Object.entries(elementLabels))
+      expect(splitTerms(label)).toEqual([{ text: label, id }])
+    expect(splitTerms('arcano')).toEqual([{ text: 'arcano' }])
+    expect(splitTerms('resistência a Fogo')).toEqual([
+      { text: 'resistência a Fogo', id: 'elementResistance' },
+    ])
+  })
+
+  it('REQ-268: vulnerabilidade a elemento e "metade do dano"', () => {
+    expect(splitTerms('Vulnerabilidade a Fogo')).toEqual([
+      { text: 'Vulnerabilidade a Fogo', id: 'elementVulnerability' },
+    ])
+    expect(splitTerms('vulnerabilidade à Água')).toEqual([
+      { text: 'vulnerabilidade à Água', id: 'elementVulnerability' },
+    ])
+    expect(splitTerms('cada um recebe metade do dano')).toEqual([
+      { text: 'cada um recebe ' },
+      { text: 'metade do dano', id: 'areaHalfDamage' },
+    ])
+  })
+})
+
 describe('TermText (REQ-223)', () => {
+  it('REQ-268: Arcano tem a descrição do elemento no tooltip', async () => {
+    render(<TermText text="Habilidades de Arcano custam menos." />)
+    fireEvent.mouseEnter(document.querySelector('.term')!)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Energia mágica, feitiços, runas, encantamentos e forças sobrenaturais.',
+    )
+  })
+
   it('REQ-267: resistência e imunidade a elemento têm tooltip próprio', async () => {
     render(<TermText text="Resistência a Gélido e imunidade ao Fogo." />)
     const terms = document.querySelectorAll('.term')

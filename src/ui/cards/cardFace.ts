@@ -51,6 +51,8 @@ export type AbilityBlock = {
   form?: { id: Extract<Ability, { form: string }>['form']; label: string }
   /** Recarga da habilidade executável. */
   recharge?: number
+  /** REQ-268: "Alvo: …" pelo campo `target`, só na executável. */
+  target?: string
 }
 
 /** Ícone do inimigo no canto (REQ-252): só a vida traz `value` na base. */
@@ -98,6 +100,14 @@ export type CardFaceData = {
   imageUrl: string | null
 }
 
+/** Alvo da habilidade na face (REQ-268). */
+const abilityTargetFaceLabels = {
+  self: 'Você',
+  ally: 'Aliado',
+  opponent: '1 oponente',
+  allOpponents: 'Todos os oponentes',
+} as const
+
 const abilityFormLabels = {
   targeted: 'Direcionada',
   projectile: 'Projétil',
@@ -141,6 +151,7 @@ export function abilityBlock(ability: Ability): AbilityBlock {
     text: ability.text,
     form: { id: ability.form, label: abilityFormLabels[ability.form] },
     recharge: ability.cooldown,
+    target: abilityTargetFaceLabels[ability.target],
   }
 }
 
@@ -203,7 +214,7 @@ function arrowsOf(
 
 function equipmentRules(card: EquipmentCard): string[] {
   return [
-    card.blocksShield && 'Bloqueia escudo',
+    card.blocksShield && 'Não pode ser usado junto com um escudo.',
     card.scavengeTool !== null && `Coletada com: ${card.scavengeTool}`,
   ].filter((l): l is string => typeof l === 'string')
 }

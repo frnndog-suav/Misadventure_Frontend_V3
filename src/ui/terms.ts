@@ -2,6 +2,7 @@
 // docs/CONTRATO.md §2; nome e texto em pt-BR, aprovados pelo autor.
 // O texto descreve o termo; não calcula nem decide regra.
 import type { Attribute, Modifier } from '../api/catalog'
+import type { Element } from '../api/vocabulary'
 import { elementLabels } from './labels'
 
 // `forms`: outras formas que também ganham destaque, com o mesmo tooltip (D-131).
@@ -23,7 +24,44 @@ function elementForms(words: readonly [string, string]): readonly string[] {
   )
 }
 
+// REQ-268: cada elemento pelo rótulo, com a descrição de README 16.2.
+const elementDescriptions = {
+  earth:
+    'Rochas, minerais, areia, cristais e manifestações geológicas. Resistência, estabilidade e força.',
+  water: 'Água, líquidos, correntes, pressão e manipulação de fluidos.',
+  fire: 'Chamas, calor, combustão, explosões e energia térmica.',
+  air: 'Ventos, pressão atmosférica, tempestades e manipulação de gases.',
+  frost: 'Gelo, congelamento, baixas temperaturas e cristalização.',
+  electric: 'Eletricidade, raios, magnetismo e descargas energéticas.',
+  organic:
+    'Vegetação, raízes, fungos, flores e manifestações biológicas da natureza.',
+  toxic: 'Venenos, toxinas, ácidos, contaminação e substâncias nocivas.',
+  arcane:
+    'Energia mágica, feitiços, runas, encantamentos e forças sobrenaturais.',
+  dark: 'Sombras, maldições, corrupção, trevas e energia negativa.',
+  celestial:
+    'Luz divina, bênçãos, energia sagrada, purificação e manifestações celestiais.',
+  draconic: 'Poderes de dragões, sangue dracônico, sopros e energia ancestral.',
+  cosmic:
+    'Estrelas, gravidade, energia astral, dimensões, espaço e fenômenos cósmicos.',
+  sonic: 'Vibrações, frequências, ondas sonoras e ressonância.',
+  psychic: 'Telepatia, telecinese, ilusões e manipulação mental.',
+  blood: 'Sangue, vitalidade, sacrifícios e manipulação biológica.',
+  spiritual: 'Espíritos, almas, aparições e manifestações espectrais.',
+} satisfies Record<Element, string>
+
+const elementTerms = Object.fromEntries(
+  (Object.keys(elementDescriptions) as Element[]).map((id) => [
+    id,
+    {
+      name: elementLabels[id],
+      description: `Elemento: ${elementDescriptions[id]}`,
+    },
+  ]),
+) as Record<Element, TermEntry>
+
 export const termCatalog = {
+  ...elementTerms,
   priceMultiplier: {
     name: 'Preço',
     description:
@@ -132,7 +170,7 @@ export const termCatalog = {
   cooldown: {
     name: 'Recarga',
     description:
-      'Espera até usar a habilidade de novo. Conta em turnos do usuário em combate e em vezes do usuário fora de combate.',
+      'Espera até usar a habilidade de novo. Conta em turnos de combate de quem usou, em combate, e nas vezes dessa pessoa fora de combate.',
   },
   abilityTiming: {
     name: 'Momento de uso',
@@ -204,7 +242,7 @@ export const termCatalog = {
   abilityTarget: {
     name: 'Alvo',
     description:
-      'Quem recebe o efeito da habilidade: o próprio usuário, um aliado, um oponente ou todos os oponentes.',
+      'Quem recebe o efeito da habilidade: você, um aliado, um oponente ou todos os oponentes.',
   },
   behavior: {
     name: 'Comportamento',
@@ -242,6 +280,48 @@ export const termCatalog = {
     description: 'Nenhum dano desse elemento é recebido.',
     forms: elementForms(['imunidade', 'Imunidade']),
   },
+  // Correções da carta de equipamento (REQ-268, T-270); textos aprovados pelo
+  // autor em 2026-12-17. Turno e ciclo só existem dentro do combate (README 2.1).
+  combatTurn: {
+    name: 'Turno de combate',
+    description:
+      'A vez de uma parte do combate (um jogador ou um inimigo) agir.',
+    forms: [
+      'turno',
+      'turnos',
+      'Turno',
+      'Turnos',
+      'turno de combate',
+      'turnos de combate',
+      'Turnos de combate',
+    ],
+  },
+  combatCycle: {
+    name: 'Ciclo de combate',
+    description:
+      'Termina quando todas as partes do combate jogaram seu turno uma vez.',
+    forms: [
+      'ciclo',
+      'ciclos',
+      'Ciclo',
+      'Ciclos',
+      'ciclo de combate',
+      'ciclos de combate',
+      'Ciclos de combate',
+    ],
+  },
+  elementVulnerability: {
+    name: 'Vulnerabilidade a elemento',
+    description:
+      'Todo dano desse elemento recebido conta como vantagem elemental.',
+    forms: elementForms(['vulnerabilidade', 'Vulnerabilidade']),
+  },
+  areaHalfDamage: {
+    name: 'Metade do dano',
+    description:
+      'Habilidade de Área: atinge todos os oponentes sem rolar acerto, e cada alvo recebe metade do dano normal.',
+    forms: ['metade do dano'],
+  },
 } as const satisfies Record<
   | Attribute
   | Modifier
@@ -269,7 +349,12 @@ export const termCatalog = {
   | 'refinement'
   | 'enchantment'
   | 'elementResistance'
-  | 'elementImmunity',
+  | 'elementImmunity'
+  | 'combatTurn'
+  | 'combatCycle'
+  | 'elementVulnerability'
+  | 'areaHalfDamage'
+  | Element,
   TermEntry
 >
 

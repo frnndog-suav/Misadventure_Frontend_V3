@@ -105,7 +105,9 @@ describe('EquipmentCard', () => {
   it('REQ-10: campos opcionais ausentes não aparecem', () => {
     render(<EquipmentCard card={minimal} />)
     expect(screen.queryByText(/Pico/)).toBeNull()
-    expect(screen.queryByText('Bloqueia escudo')).toBeNull()
+    expect(
+      screen.queryByText('Não pode ser usado junto com um escudo.'),
+    ).toBeNull()
     expect(screen.queryByRole('region', { name: 'Refino' })).toBeNull()
     expect(screen.queryByRole('list', { name: 'Habilidades' })).toBeNull()
     expect(screen.queryByRole('list', { name: 'Efeitos' })).toBeNull()
@@ -140,7 +142,9 @@ describe('EquipmentCard', () => {
         .getAllByRole('listitem')
         .map((li) => li.textContent),
     ).toEqual(['Guerreiro', 'Monge'])
-    expect(screen.getByText('Bloqueia escudo')).toBeVisible()
+    expect(
+      screen.getByText('Não pode ser usado junto com um escudo.'),
+    ).toBeVisible()
     expect(screen.getByText('Golpe Real')).toBeVisible()
     expect(
       screen.getByText('Uma vez por combate, ataque duas vezes.'),

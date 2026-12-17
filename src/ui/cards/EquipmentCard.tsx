@@ -59,7 +59,7 @@ export function EquipmentCard({ card }: { card: EquipmentCardData }) {
           items={card.classRestriction}
           render={(c) => playerClassLabels[c]}
         />
-        {card.blocksShield && <p>Bloqueia escudo</p>}
+        {card.blocksShield && <p>Não pode ser usado junto com um escudo.</p>}
         {!showInfo && <Abilities abilities={card.abilities} />}
         {card.effects.length > 0 && (
           <section aria-label="Efeitos">

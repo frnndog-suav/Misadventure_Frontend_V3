@@ -421,6 +421,7 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 388 | T-268 | [Validação da FEAT-41](388-t-268-validacao-feat-41.md) | sete cenários contra a API real; MSW com `required` |
 | 389 | CONTEÚDO | [Texto das habilidades com os valores](389-conteudo-texto-habilidades.md) | guia de geração §5.2; 46 textos corrigidos no backend; aguardando revisão |
 | 390 | T-269 | [Termos de resistência e imunidade a elemento](390-t-269-termos-resistencia-imunidade.md) | duas entradas no catálogo com formas geradas dos rótulos de elemento |
+| 391 | T-270 | [Correções de leitura da carta de equipamento](391-t-270-correcoes-carta-equipamento.md) | ordem das caixas, valor e Esquiva nos modificadores, escudo, alvo, % colorido, termos novos |
 
 ## Como replicar
 

@@ -173,6 +173,11 @@ export function AbilityBlockView({ ability }: { ability: AbilityBlock }) {
         {ability.power !== undefined && (
           <span className="ma-ability-power">{ability.power}</span>
         )}
+        {ability.target !== undefined && (
+          <span className="ma-ability-target">
+            <TermText text={`Alvo: ${ability.target}`} />
+          </span>
+        )}
       </div>
       <div className="ma-ability-icons">
         {ability.timingIcon && (
@@ -215,8 +220,12 @@ export function AbilityBlockView({ ability }: { ability: AbilityBlock }) {
   )
 }
 
-/** Número com sinal no texto do efeito (REQ-263): "+8", "-3", "+20%", "+1,5". */
-const signedNumber = /([+\-−]\d+(?:[.,]\d+)?%?)/
+/**
+ * Valor colorido no texto do efeito: número com sinal (REQ-263: "+8", "-3",
+ * "+20%", "+1,5") ou porcentagem com "a mais", "mais" ou "menos" (REQ-268).
+ */
+const signedNumber =
+  /([+\-−]\d+(?:[.,]\d+)?%?|\d+(?:[.,]\d+)?% (?:a mais|mais|menos)(?![\p{L}\p{N}]))/u
 
 /** Um efeito por linha; só os números com sinal ganham a cor do tom (REQ-263). */
 function FaceEffectLines({ effects }: { effects: readonly FaceEffect[] }) {
@@ -723,6 +732,16 @@ export function CardFrame({
                 {abilities?.map((ability, index) => (
                   <AbilityBlockView key={index} ability={ability} />
                 ))}
+                {enchantmentText && (
+                  <section
+                    className="ma-upgrade-section"
+                    aria-label="Encantamento"
+                  >
+                    <p className="ma-effect-body">
+                      <TermText text={`Encantamento\n${enchantmentText}`} />
+                    </p>
+                  </section>
+                )}
                 {(hasEffects || effectText) &&
                   (cardType === 'equipment' ? (
                     <section
@@ -766,16 +785,6 @@ export function CardFrame({
                         ))}
                       </ul>
                     )}
-                  </section>
-                )}
-                {enchantmentText && (
-                  <section
-                    className="ma-upgrade-section"
-                    aria-label="Encantamento"
-                  >
-                    <p className="ma-effect-body">
-                      <TermText text={`Encantamento\n${enchantmentText}`} />
-                    </p>
                   </section>
                 )}
                 {flavorText && (

@@ -1148,8 +1148,22 @@
   block-size: 75%;
 }
 
+/* REQ-268 — o valor fica na frente do glifo, no canto inferior direito, maior
+   e com contorno escuro. */
 .ma-modifier-icons .modifier-icon__value {
-  font-size: clamp(9px, 1.9cqi, 16px);
+  z-index: 1;
+  font-size: clamp(12px, 2.6cqi, 21px);
+  font-weight: 900;
+  -webkit-text-stroke: 3px #000;
+  paint-order: stroke fill;
+  text-shadow: 1px 1px 0 #000;
+}
+
+/* REQ-268 — o glifo da Esquiva é alto e estreito: com a mesma caixa, ocupava a
+   altura toda e parecia maior que os outros. */
+.ma-modifier-icons .modifier-icon__glyph--evasion {
+  inline-size: 55%;
+  block-size: 55%;
 }
 
 /* Equipamento: efeitos, refino e encantamento, cada um na sua caixa, abaixo das habilidades. */

@@ -316,13 +316,17 @@ Ex.: *Corte Flamejante — Direcionada, Fogo, 20 Vigor, Poder +40, recarga 1, em
 | Direcionada | 1 alvo; rola acerto normal. |
 | Projétil | 1 alvo; +10% de Precisão; escudo do alvo reduz o dano à metade. |
 | Área | Todos os oponentes, sem rolar acerto, metade do dano por alvo. Compense com desvantagem ou canalização. |
-| Contínua | Paga uma vez e dura **N turnos de combate do usuário ou N ciclos de combate** (só essas duas durações). Uma ativa por equipamento. |
+| Contínua | Paga uma vez e dura **N turnos de combate de quem usou ou N ciclos de combate** (só essas duas durações). Uma ativa por equipamento. |
 | Canalizada | Indique quantas cargas precisa e a forma do disparo (Direcionada, Projétil ou Área). |
 | Passiva | Sem custo nem ativação; vale com a fonte ativa. |
 
 - **Texto da habilidade (`text`):** é o único texto da habilidade na face da carta. Diz o que acontece, com os mesmos valores dos efeitos e do Poder: o que a habilidade faz, quanto e por quanto tempo. Sem ambientação (ela vai no flavor text da carta) e sem palavras vagas como "barateia", "protege", "enfraquece" ou "ganha" sem o número. Ex.: "Enquanto equipado, dá resistência a Gélido e reduz em 15% o custo de Vigor das habilidades de Gélido." (nunca "protege do frio e barateia habilidades de Gélido").
-- **Texto de cada efeito:** escrito por extenso, com o nome do elemento ou modificador em pt-BR (tabela da §4). Confira se não saiu valor vazio, como "undefined" ou "null".
-- Recarga: em **turnos de combate do usuário** no combate; em **vezes** fora dele. Uso padrão: 1 vez por turno de combate, 1 vez por vez fora.
+- **Quem recebe, pelo campo Alvo:** nunca escreva "usuário" nem "o jogador" solto. Alvo próprio: "Você ganha 1 ataque extra neste turno."; aliado: "O aliado escolhido recupera 30 de vida."; oponente: "O alvo perde 10 de Esquiva…"; todos os oponentes: "Cada oponente…". A face já mostra "Alvo: …" ao lado do custo.
+- **Sempre o número:** cura, dano, ganho e perda dizem o valor ("recupera 30 de vida", nunca "recupera vida").
+- **Área:** escreva "cada oponente recebe metade do dano" e diga a base: "Atinge todos os oponentes; cada um recebe metade do dano do ataque (Ataque + Poder 20)." O jogo destaca "metade do dano" com a explicação da forma Área.
+- **Tempo:** em combate, "turno" e "ciclo" (o jogo destaca os dois); fora dele, "vez sua"/"vezes suas" e "rodada".
+- **Texto de cada efeito:** escrito por extenso, com o nome do elemento ou modificador em pt-BR (tabela da §4). Efeito passivo de equipamento diz "enquanto equipado" (nunca "enquanto estiver nela" ou outra fonte vaga); se depende da zona: "Enquanto equipado, numa zona Costeira, Lacustre ou Fluvial: +7 de Defesa.". Efeito que muda valor tem `mark` (buff ou debuff), inclusive o passivo: o jogo colore "+N", "N% a mais" e "N% menos" por ele; reduzir custo é buff. Confira se não saiu valor vazio, como "undefined" ou "null".
+- Recarga: em **turnos de combate de quem usou** no combate; em **vezes** fora dele. Uso padrão: 1 vez por turno de combate, 1 vez por vez fora.
 - Efeitos de habilidade **não** usam a duração "enquanto a fonte estiver ativa".
 - Classes não têm habilidades (só efeitos). A habilidade usa o Requisito de Pico do equipamento.
 - Arma de munição (arco, pistola): a habilidade consome "X de munição"; o ataque básico, não.

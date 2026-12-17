@@ -64,6 +64,28 @@ describe('Term', () => {
       // REQ-267 (T-269)
       'elementResistance',
       'elementImmunity',
+      // REQ-268 (T-270)
+      'combatTurn',
+      'combatCycle',
+      'elementVulnerability',
+      'areaHalfDamage',
+      'earth',
+      'water',
+      'fire',
+      'air',
+      'frost',
+      'electric',
+      'organic',
+      'toxic',
+      'arcane',
+      'dark',
+      'celestial',
+      'draconic',
+      'cosmic',
+      'sonic',
+      'psychic',
+      'blood',
+      'spiritual',
     ]
     expect(Object.keys(termCatalog).sort()).toEqual([...ids].sort())
     expect(termCatalog.attack.name).toBe('Ataque')
