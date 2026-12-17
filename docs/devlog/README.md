@@ -408,6 +408,7 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 375 | DOC, REQ-258 | [Guia de geração de cartas: contrato 1.95, "vezes suas" e "Limiar de fuga"](375-DOC-guia-cartas-contrato-1-95.md) | concluída |
 | 376 | DOC | [Guia de geração de cartas: etapas de missão](376-DOC-guia-cartas-etapas-de-missao.md) | concluída |
 | 377 | REQ-188, REQ-191 | [Consultas de referências da zona](377-consultas-zona.md) | verificada com MSW e confirmada pelo autor |
+| 378 | — | [UX: seções da carta de equipamento](378-visual-carta-equipamento-secoes.md) | aguardando roteiro do autor |
 
 ## Como replicar
 

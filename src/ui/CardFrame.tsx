@@ -17,6 +17,7 @@ import attributeBackground from '../assets/attributes/attribute_background_image
 import type { AbilityBlock, CardFaceData, EnemyIconRow } from './cards/cardFace'
 import { Tooltip } from './overlays/Tooltip'
 import { TermText } from './TermText'
+import { ModifierIcon } from './ModifierIcon'
 import { RemoteImage } from './RemoteImage'
 import { attributeIcons as attributeIconSrc } from './attributeIcons'
 import { cardTypeIcons } from './cardTypeIcons'
@@ -348,6 +349,9 @@ export function CardFrame({
   rarity,
   peak,
   modifiersLine,
+  modifierIcons,
+  classText,
+  upgradeText,
   zoneActions,
   effectText,
   abilities,
@@ -382,6 +386,8 @@ export function CardFrame({
       modifiersLine ||
       hasZoneActions ||
       effectText ||
+      classText ||
+      upgradeText ||
       flavorText ||
       (abilities !== undefined && abilities.length > 0),
     )
@@ -609,6 +615,25 @@ export function CardFrame({
             </div>
           )}
 
+        {!compact &&
+          modifierIcons !== undefined &&
+          modifierIcons.length > 0 && (
+            <ul
+              className="ma-attribute-icons ma-modifier-icons"
+              aria-label="Modificadores"
+            >
+              {modifierIcons.map(({ modifier, value }, index) => (
+                <li key={modifier}>
+                  <ModifierIcon
+                    modifier={modifier}
+                    value={value}
+                    detail={index === 0 ? ' (principal)' : undefined}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+
         {!compact && body !== undefined && (
           <section className="ma-event-body" aria-label="Texto da carta">
             <div className="ma-rpg-window">
@@ -643,6 +668,11 @@ export function CardFrame({
                     ))}
                   </ul>
                 )}
+                {classText && (
+                  <p className="ma-effect-body ma-class-text">
+                    <TermText text={classText} />
+                  </p>
+                )}
                 {abilities?.map((ability, index) => (
                   <AbilityBlockView key={index} ability={ability} />
                 ))}
@@ -650,6 +680,16 @@ export function CardFrame({
                   <p className="ma-effect-body">
                     <TermText text={effectText} />
                   </p>
+                )}
+                {upgradeText && (
+                  <section
+                    className="ma-upgrade-section"
+                    aria-label="Refino e encantamento"
+                  >
+                    <p className="ma-effect-body">
+                      <TermText text={upgradeText} />
+                    </p>
+                  </section>
                 )}
                 {flavorText && (
                   <div className="ma-flavor-text">{flavorText}</div>

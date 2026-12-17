@@ -198,6 +198,25 @@ export const termCatalog = {
     description:
       'O perfil do inimigo no combate: define quem ele ataca e quando usa as habilidades.',
   },
+  // Termos da carta de equipamento (README 5.1, 8, 25.2, 25.3). Rascunho de
+  // 2026-12-17, aguardando aprovação do autor.
+  playerClass: {
+    name: 'Classes',
+    description:
+      'As classes que podem usar o equipamento. Sem essa linha, qualquer classe pode.',
+    forms: ['Classe'],
+  },
+  refinement: {
+    name: 'Refino',
+    description:
+      'Nível máximo a que o equipamento pode ser refinado no ferreiro. Cada nível aumenta o modificador principal (o primeiro listado).',
+  },
+  enchantment: {
+    name: 'Encantamento',
+    description:
+      'Espaço para encantar o equipamento no ferreiro com um elemento ou um efeito. Alguns só ficam disponíveis a partir de um nível de refino.',
+    forms: ['Encantamentos'],
+  },
 } as const satisfies Record<
   | Attribute
   | Modifier
@@ -220,7 +239,10 @@ export const termCatalog = {
   | 'element'
   | 'usesPerTurn'
   | 'abilityTarget'
-  | 'behavior',
+  | 'behavior'
+  | 'playerClass'
+  | 'refinement'
+  | 'enchantment',
   TermEntry
 >
 

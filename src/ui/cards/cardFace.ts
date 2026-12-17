@@ -6,7 +6,7 @@ import type {
   Rarity,
 } from '../../api/catalog'
 import type { Effect, ZoneEffect } from '../../api/effects'
-import type { Attribute } from '../../api/vocabulary'
+import type { Attribute, Modifier } from '../../api/vocabulary'
 import type { ItemCategory } from '../../api/vocabulary'
 import { categoryCatalog } from '../categories'
 import {
@@ -31,7 +31,7 @@ import {
   type EnemyGlyph,
 } from '../enemyIcons'
 import { termCatalog } from '../terms'
-import { formatNumber, formatSigned } from './format'
+import { formatNumber } from './format'
 
 /**
  * Campos da face da carta no frame PSX (D-84, docs/referencias/frame-de-carta-psx.md §3).
@@ -67,6 +67,12 @@ export type CardFaceData = {
   /** Pico exigido; 0 quando a carta não exige. */
   peak: number
   modifiersLine?: string
+  /** Equipamento: modificadores na lateral esquerda, sob o título (o primeiro é o principal). */
+  modifierIcons?: { modifier: Modifier; value: number }[]
+  /** Equipamento: classes permitidas, acima das habilidades. */
+  classText?: string
+  /** Equipamento: refino e encantamento, em seção própria abaixo das habilidades. */
+  upgradeText?: string
   zoneActions?: string[]
   effectText?: string
   /** Habilidades em blocos próprios (REQ-220); ficam fora de `effectText`. */
@@ -169,10 +175,13 @@ function arrowsOf(
 function equipmentRules(card: EquipmentCard): string[] {
   return [
     ...card.effects.map(effectLine),
-    card.classRestriction.length > 0 &&
-      `Classes: ${card.classRestriction.map((c) => playerClassLabels[c]).join(', ')}`,
     card.blocksShield && 'Bloqueia escudo',
     card.scavengeTool !== null && `Coletada com: ${card.scavengeTool}`,
+  ].filter((l): l is string => typeof l === 'string')
+}
+
+function equipmentUpgrades(card: EquipmentCard): string[] {
+  return [
     card.refinement !== null && `Refino: até +${card.refinement.maxLevel}`,
     ...(card.enchantment?.slots.map(
       (slot, i) =>
@@ -192,14 +201,16 @@ export function cardFace(card: Card): CardFaceData {
         subtitle: join([categoryCatalog[card.slot].label, ...card.tags], ' · '),
         rarity: card.rarity,
         peak: card.peakRequirement ?? 0,
-        modifiersLine:
-          join(
-            card.modifiers.map(
-              (m) => `${formatSigned(m.value)} ${termCatalog[m.modifier].name}`,
-            ),
-            ' · ',
-          ) || undefined,
+        modifierIcons:
+          card.modifiers.length > 0
+            ? card.modifiers.map(({ modifier, value }) => ({ modifier, value }))
+            : undefined,
+        classText:
+          card.classRestriction.length > 0
+            ? `Classes: ${card.classRestriction.map((c) => playerClassLabels[c]).join(', ')}`
+            : undefined,
         effectText: lines(equipmentRules(card)),
+        upgradeText: lines(equipmentUpgrades(card)),
         abilities: blocks(card.abilities),
         flavorText: card.flavorText ?? undefined,
         imageUrl: card.imageUrl,

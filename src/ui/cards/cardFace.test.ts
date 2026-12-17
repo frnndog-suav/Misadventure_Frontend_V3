@@ -24,8 +24,10 @@ describe('cardFace', () => {
     expect(face.subtitle).toBe('Arma · espada')
     expect(face.rarity).toBe('common')
     expect(face.peak).toBe(0)
-    expect(face.modifiersLine).toBe('+2 Ataque')
-    expect(face.effectText).toContain('Refino: até +10')
+    expect(face.modifiersLine).toBeUndefined()
+    expect(face.modifierIcons).toEqual([{ modifier: 'attack', value: 2 }])
+    expect(face.upgradeText).toContain('Refino: até +10')
+    expect(face.effectText ?? '').not.toContain('Refino')
     expect(face.flavorText).toBeUndefined()
   })
 
@@ -70,8 +72,8 @@ describe('cardFace', () => {
       },
       { name: 'Antiga', text: 'Só texto.' },
     ])
-    expect(face.effectText).not.toContain('Golpe Rúnico')
-    expect(face.effectText).toContain('Refino: até +10')
+    expect(face.effectText ?? '').not.toContain('Golpe Rúnico')
+    expect(face.upgradeText).toContain('Refino: até +10')
   })
 
   it.each([

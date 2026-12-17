@@ -1102,3 +1102,29 @@
   line-height: 1.1;
   text-shadow: 1px 1px 0 #000;
 }
+
+/* Equipamento: modificadores na lateral esquerda, um sob o outro, no tamanho dos ícones de atributo. */
+.ma-modifier-icons {
+  margin-inline: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ma-modifier-icons .modifier-icon {
+  inline-size: clamp(28px, 8cqi, 60px);
+  block-size: auto;
+  aspect-ratio: 1;
+}
+
+.ma-modifier-icons .modifier-icon__value {
+  font-size: clamp(9px, 1.9cqi, 16px);
+}
+
+/* Refino e encantamento: seção própria, abaixo das habilidades e dos efeitos. */
+.ma-upgrade-section {
+  flex-shrink: 0;
+  background: rgba(8, 10, 14, 0.34);
+  border: 1px solid rgba(164, 172, 190, 0.45);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.14);
+  padding: 3px 7px;
+}

@@ -57,6 +57,10 @@ describe('Term', () => {
       'usesPerTurn',
       'abilityTarget',
       'behavior',
+      // Carta de equipamento (UX, 2026-12-17)
+      'playerClass',
+      'refinement',
+      'enchantment',
     ]
     expect(Object.keys(termCatalog).sort()).toEqual([...ids].sort())
     expect(termCatalog.attack.name).toBe('Ataque')
