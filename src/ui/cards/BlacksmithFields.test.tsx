@@ -24,7 +24,9 @@ import {
   whisperingGroveFixture,
 } from '../../mocks/catalogFixtures'
 import { handlers } from '../../mocks/handlers'
+import { CardInfoContext } from './cardInfoContext'
 import { EquipmentCard } from './EquipmentCard'
+import { FramedCard } from './FramedCard'
 import { ItemCard } from './ItemCard'
 import { ZoneCard } from './ZoneCard'
 
@@ -139,6 +141,69 @@ describe('REQ-78: Refino e Encantamento no equipamento', () => {
     )
     expect(screen.queryByRole('region', { name: 'Refino' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Encantamento' })).toBeNull()
+  })
+
+  it('REQ-78: na face da carta, efeitos, refino e encantamento ficam em caixas separadas, com os materiais do refino', async () => {
+    renderWithClient(
+      <FramedCard
+        card={{
+          ...sword,
+          effects: [
+            {
+              text: 'Brilha no escuro.',
+              trigger: null,
+              cost: [],
+              activation: [],
+              duration: { kind: 'immediate' },
+              mark: null,
+            },
+          ],
+          refinement: {
+            maxLevel: 10,
+            materials: [{ cardId: 'fixture.iron-ore', quantity: 2 }],
+          },
+          enchantment: { slots: [{ kind: 'element', minRefinement: 3 }] },
+        }}
+      />,
+    )
+    expect(screen.getByRole('region', { name: 'Efeitos' })).toHaveTextContent(
+      'Brilha no escuro.',
+    )
+    const refino = screen.getByRole('region', { name: 'Refino' })
+    await waitFor(() =>
+      expect(refino).toHaveTextContent(
+        /Refino: até \+10\s*Materiais por tentativa: 2× Minério de Ferro/,
+      ),
+    )
+    expect(
+      screen.getByRole('region', { name: 'Encantamento' }),
+    ).toHaveTextContent('Slot 1: Elemento · a partir de Refino +3')
+    expect(
+      screen.queryByRole('region', { name: 'Refino e encantamento' }),
+    ).toBeNull()
+  })
+
+  it('REQ-78: o popover de informações explica como funcionam os slots', () => {
+    renderWithClient(
+      <CardInfoContext value={true}>
+        <EquipmentCard
+          card={{
+            ...sword,
+            enchantment: { slots: [{ kind: 'effect', minRefinement: 0 }] },
+          }}
+        />
+      </CardInfoContext>,
+    )
+    expect(
+      within(screen.getByRole('region', { name: 'Encantamento' })).getByText(
+        /Cada slot recebe um encantamento do tipo indicado/,
+      ),
+    ).toBeVisible()
+  })
+
+  it('REQ-78: fora do popover, a explicação dos slots não aparece', () => {
+    renderWithClient(<EquipmentCard card={sword} />)
+    expect(screen.queryByText(/Cada slot recebe/)).toBeNull()
   })
 })
 

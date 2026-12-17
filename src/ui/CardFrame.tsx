@@ -17,6 +17,7 @@ import attributeBackground from '../assets/attributes/attribute_background_image
 import type { AbilityBlock, CardFaceData, EnemyIconRow } from './cards/cardFace'
 import { Tooltip } from './overlays/Tooltip'
 import { TermText } from './TermText'
+import { CardName } from './cards/parts'
 import { ModifierIcon } from './ModifierIcon'
 import { RemoteImage } from './RemoteImage'
 import { attributeIcons as attributeIconSrc } from './attributeIcons'
@@ -351,7 +352,8 @@ export function CardFrame({
   modifiersLine,
   modifierIcons,
   classText,
-  upgradeText,
+  refinement,
+  enchantmentText,
   zoneActions,
   effectText,
   abilities,
@@ -387,7 +389,8 @@ export function CardFrame({
       hasZoneActions ||
       effectText ||
       classText ||
-      upgradeText ||
+      refinement ||
+      enchantmentText ||
       flavorText ||
       (abilities !== undefined && abilities.length > 0),
     )
@@ -676,18 +679,44 @@ export function CardFrame({
                 {abilities?.map((ability, index) => (
                   <AbilityBlockView key={index} ability={ability} />
                 ))}
-                {effectText && (
-                  <p className="ma-effect-body">
-                    <TermText text={effectText} />
-                  </p>
+                {effectText &&
+                  (cardType === 'equipment' ? (
+                    <section
+                      className="ma-upgrade-section"
+                      aria-label="Efeitos"
+                    >
+                      <p className="ma-effect-body">
+                        <TermText text={`Efeitos\n${effectText}`} />
+                      </p>
+                    </section>
+                  ) : (
+                    <p className="ma-effect-body">
+                      <TermText text={effectText} />
+                    </p>
+                  ))}
+                {refinement && (
+                  <section className="ma-upgrade-section" aria-label="Refino">
+                    <p className="ma-effect-body">
+                      <TermText text={`Refino: até +${refinement.maxLevel}`} />
+                      {'\nMateriais por tentativa: '}
+                      {refinement.materials.length === 0
+                        ? 'não definidos'
+                        : refinement.materials.map((m, i) => (
+                            <span key={m.cardId}>
+                              {i > 0 && ', '}
+                              {m.quantity}× <CardName cardId={m.cardId} />
+                            </span>
+                          ))}
+                    </p>
+                  </section>
                 )}
-                {upgradeText && (
+                {enchantmentText && (
                   <section
                     className="ma-upgrade-section"
-                    aria-label="Refino e encantamento"
+                    aria-label="Encantamento"
                   >
                     <p className="ma-effect-body">
-                      <TermText text={upgradeText} />
+                      <TermText text={`Encantamento\n${enchantmentText}`} />
                     </p>
                   </section>
                 )}

@@ -26,7 +26,13 @@ describe('cardFace', () => {
     expect(face.peak).toBe(0)
     expect(face.modifiersLine).toBeUndefined()
     expect(face.modifierIcons).toEqual([{ modifier: 'attack', value: 2 }])
-    expect(face.upgradeText).toContain('Refino: até +10')
+    expect(face.refinement).toEqual({
+      maxLevel: 10,
+      materials: [{ cardId: 'fixture.iron-ore', quantity: 1 }],
+    })
+    expect(face.enchantmentText).toBe(
+      'Slot 1: Elemento · a partir de Refino +2',
+    )
     expect(face.effectText ?? '').not.toContain('Refino')
     expect(face.flavorText).toBeUndefined()
   })
@@ -73,7 +79,7 @@ describe('cardFace', () => {
       { name: 'Antiga', text: 'Só texto.' },
     ])
     expect(face.effectText ?? '').not.toContain('Golpe Rúnico')
-    expect(face.upgradeText).toContain('Refino: até +10')
+    expect(face.refinement?.maxLevel).toBe(10)
   })
 
   it.each([

@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { Card } from '../../api/catalog'
@@ -86,11 +87,17 @@ describe('REQ-207: equipamentos em uso', () => {
   })
 
   it('REQ-207: clique direito ou Shift+F10 abre a carta ampliada com o frame; Esc fecha', () => {
+    // A face do equipamento busca o nome dos materiais de refino (REQ-78).
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
     render(
-      <EquipmentViewer
-        player={player({ weapon: sword.id, shield: oakShieldFixture.id })}
-        cards={cards}
-      />,
+      <QueryClientProvider client={client}>
+        <EquipmentViewer
+          player={player({ weapon: sword.id, shield: oakShieldFixture.id })}
+          cards={cards}
+        />
+      </QueryClientProvider>,
     )
     const weapon = screen.getByRole('button', { name: 'Arma: Espada Curta' })
     fireEvent.contextMenu(weapon)

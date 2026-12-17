@@ -3,6 +3,7 @@ import type {
   Card,
   Direction,
   EquipmentCard,
+  MaterialRequirement,
   Rarity,
 } from '../../api/catalog'
 import type { Effect, ZoneEffect } from '../../api/effects'
@@ -71,8 +72,10 @@ export type CardFaceData = {
   modifierIcons?: { modifier: Modifier; value: number }[]
   /** Equipamento: classes permitidas, acima das habilidades. */
   classText?: string
-  /** Equipamento: refino e encantamento, em seção própria abaixo das habilidades. */
-  upgradeText?: string
+  /** Equipamento: refino (nível máximo e materiais por tentativa), em caixa própria. */
+  refinement?: { maxLevel: number; materials: MaterialRequirement[] }
+  /** Equipamento: um slot de encantamento por linha, em caixa própria. */
+  enchantmentText?: string
   zoneActions?: string[]
   effectText?: string
   /** Habilidades em blocos próprios (REQ-220); ficam fora de `effectText`. */
@@ -180,16 +183,18 @@ function equipmentRules(card: EquipmentCard): string[] {
   ].filter((l): l is string => typeof l === 'string')
 }
 
-function equipmentUpgrades(card: EquipmentCard): string[] {
-  return [
-    card.refinement !== null && `Refino: até +${card.refinement.maxLevel}`,
-    ...(card.enchantment?.slots.map(
+/** Uma linha por slot; "Elemento" e "Refino" saem com destaque (REQ-78). */
+function enchantmentLines(card: EquipmentCard): string[] {
+  return (
+    card.enchantment?.slots.map(
       (slot, i) =>
-        `Encantamento, slot ${i + 1}: ${enchantmentKindLabels[slot.kind].toLowerCase()}${
-          slot.minRefinement > 0 ? ` (refino +${slot.minRefinement})` : ''
+        `Slot ${i + 1}: ${enchantmentKindLabels[slot.kind]}${
+          slot.minRefinement > 0
+            ? ` · a partir de Refino +${slot.minRefinement}`
+            : ''
         }`,
-    ) ?? []),
-  ].filter((l): l is string => typeof l === 'string')
+    ) ?? []
+  )
 }
 
 /** Face da carta por tipo (D-84): `switch` exaustivo sobre `Card['type']`. */
@@ -210,7 +215,8 @@ export function cardFace(card: Card): CardFaceData {
             ? `Classes: ${card.classRestriction.map((c) => playerClassLabels[c]).join(', ')}`
             : undefined,
         effectText: lines(equipmentRules(card)),
-        upgradeText: lines(equipmentUpgrades(card)),
+        refinement: card.refinement ?? undefined,
+        enchantmentText: lines(enchantmentLines(card)),
         abilities: blocks(card.abilities),
         flavorText: card.flavorText ?? undefined,
         imageUrl: card.imageUrl,

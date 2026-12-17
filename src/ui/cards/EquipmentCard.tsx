@@ -61,13 +61,17 @@ export function EquipmentCard({ card }: { card: EquipmentCardData }) {
         />
         {card.blocksShield && <p>Bloqueia escudo</p>}
         {!showInfo && <Abilities abilities={card.abilities} />}
-        <Effects effects={card.effects} />
+        {card.effects.length > 0 && (
+          <section aria-label="Efeitos">
+            <Effects effects={card.effects} />
+          </section>
+        )}
         <ScavengeTool tool={card.scavengeTool} />
         {card.refinement !== null && (
           <Refinement refinement={card.refinement} />
         )}
         {card.enchantment !== null && (
-          <Enchantment enchantment={card.enchantment} />
+          <Enchantment enchantment={card.enchantment} explain={showInfo} />
         )}
       </InfoColumns>
     </CardFrame>
@@ -82,7 +86,9 @@ function Refinement({
 }) {
   return (
     <section aria-label="Refino">
-      <h4>Refino</h4>
+      <h4>
+        <Term id="refinement" />
+      </h4>
       <p>Até +{refinement.maxLevel}</p>
       {refinement.materials.length === 0 ? (
         <p>Sem materiais definidos.</p>
@@ -99,12 +105,17 @@ function Refinement({
 /** Bloco "Encantamento" (REQ-78): um slot por linha, com o refino mínimo quando > 0. */
 function Enchantment({
   enchantment,
+  explain,
 }: {
   enchantment: NonNullable<EquipmentCardData['enchantment']>
+  /** Popover de informações: explica como os slots funcionam (README 25.3). */
+  explain: boolean
 }) {
   return (
     <section aria-label="Encantamento">
-      <h4>Encantamento</h4>
+      <h4>
+        <Term id="enchantment" />
+      </h4>
       <LabeledList
         label="Slots"
         items={enchantment.slots}
@@ -116,6 +127,16 @@ function Enchantment({
           }`
         }
       />
+      {explain && (
+        <p>
+          Cada slot recebe um encantamento do tipo indicado (elemento ou
+          efeito), feito no ferreiro de uma zona com os materiais e o ouro que
+          aquele ferreiro pede. Um slot com refino mínimo só abre quando o
+          equipamento chega a esse nível; se o refino cair abaixo dele, o
+          encantamento fica desligado até o nível voltar. Sem slot livre, um
+          encantamento novo substitui um anterior, à sua escolha.
+        </p>
+      )}
     </section>
   )
 }

@@ -409,6 +409,7 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 376 | DOC | [Guia de geração de cartas: etapas de missão](376-DOC-guia-cartas-etapas-de-missao.md) | concluída |
 | 377 | REQ-188, REQ-191 | [Consultas de referências da zona](377-consultas-zona.md) | verificada com MSW e confirmada pelo autor |
 | 378 | — | [UX: seções da carta de equipamento](378-visual-carta-equipamento-secoes.md) | aprovada pelo autor em 2026-12-17 |
+| 379 | — | [UX: caixas separadas e slots na carta de equipamento](379-visual-carta-equipamento-caixas.md) | aguardando o autor |
 
 ## Como replicar
 

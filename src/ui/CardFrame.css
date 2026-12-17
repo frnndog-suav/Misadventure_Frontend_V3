@@ -1120,11 +1120,16 @@
   font-size: clamp(9px, 1.9cqi, 16px);
 }
 
-/* Refino e encantamento: seção própria, abaixo das habilidades e dos efeitos. */
+/* Equipamento: efeitos, refino e encantamento, cada um na sua caixa, abaixo das habilidades. */
 .ma-upgrade-section {
   flex-shrink: 0;
   background: rgba(8, 10, 14, 0.34);
   border: 1px solid rgba(164, 172, 190, 0.45);
   box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.14);
   padding: 3px 7px;
+}
+
+/* Uma linha por slot ou efeito. */
+.ma-upgrade-section .ma-effect-body {
+  white-space: pre-line;
 }
