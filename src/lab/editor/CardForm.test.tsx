@@ -3810,8 +3810,12 @@ describe('REQ-78: campos do ferreiro no editor', () => {
       expect(within(first).getByLabelText('Elemento')).toHaveValue('fire')
       expect(within(first).getByLabelText('Bônus (%)')).toHaveValue('10')
       const materials = within(first).getByRole('group', { name: 'Materiais' })
-      expect(within(materials).getByLabelText('Material 1')).toHaveValue(
-        'Fragmento de Brasa',
+      // Os itens só são consultados com o serviço ativo (devlog 377): o nome
+      // do material chega depois da abertura.
+      await waitFor(() =>
+        expect(within(materials).getByLabelText('Material 1')).toHaveValue(
+          'Fragmento de Brasa',
+        ),
       )
       expect(within(materials).getByLabelText('Quantidade 1')).toHaveValue('1')
       expect(within(first).queryByRole('group', { name: 'Efeitos' })).toBeNull()
