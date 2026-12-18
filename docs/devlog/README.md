@@ -430,6 +430,7 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 397 | T-275 | [Amplificar na API real](397-t-275-validacao-amplificar.md) | FEAT-42 validada com MSW desligado |
 | 398 | T-276 | [Revisão dos equipamentos](398-t-276-equipamentos.md) | 12 faces aprovadas na T-203 e conferidas no Chromium |
 | 399 | T-277 | [Leitura das cartas](399-t-277-leitura-cartas.md) | validação integrada concluída com a API 1.106 |
+| 400 | UX | [Título do refino em uma linha](400-ux-titulo-refino.md) | aguardando revisão: "[Refino] Até +N" com valor em destaque |
 
 ## Como replicar
 
