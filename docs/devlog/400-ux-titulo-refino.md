@@ -1,6 +1,6 @@
 # UX — Título do refino em uma linha
 
-2026-12-18 · horas: null · REQ-78 · REQ-263 · aguardando revisão · contrato sem alteração
+2026-12-18 · horas: null · REQ-78 · REQ-263 · concluída · contrato sem alteração
 
 ## Objetivo
 
