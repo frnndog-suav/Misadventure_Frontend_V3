@@ -714,6 +714,34 @@ function EffectSummary({ effect }: { effect: EffectForm }) {
   )
 }
 
+function abilityReady(ability: AbilityForm, step: number) {
+  const data = toAbilities([ability])?.[0]
+  if (!data) return false
+  if (step === 1) return true
+  // A etapa Uso precisa permitir o retorno para corrigir o Amplificar.
+  if (step === 2 && 'id' in data)
+    return abilitySchema.safeParse({ ...data, amplify: null }).success
+  if (!abilitySchema.safeParse(data).success) return false
+  if (!('id' in data) || !data.amplify) return true
+  const { maxUnits, text, unitCost, powerPerUnit, effectsPerUnit } =
+    data.amplify
+  return (
+    maxUnits <= 5 &&
+    text.trim().length > 0 &&
+    unitCost.length >= 1 &&
+    unitCost.length <= 3 &&
+    unitCost.every(
+      (cost) =>
+        cost.kind === 'discardFromHand' ||
+        ((cost.kind === 'donateLife' || cost.kind === 'payGold') &&
+          typeof cost.amount === 'number' &&
+          Number.isInteger(cost.amount) &&
+          cost.amount >= 1),
+    ) &&
+    (powerPerUnit > 0 ? data.power !== null : effectsPerUnit.length > 0)
+  )
+}
+
 const abilitySteps = [
   { id: 'description', label: 'Descrição' },
   { id: 'usage', label: 'Uso' },
@@ -827,13 +855,7 @@ function AbilityFields({
           power: 2,
         },
       ]}
-      ready={(ability, step) => {
-        const data = toAbilities([ability])?.[0]
-        return (
-          data !== undefined &&
-          (step === 1 || abilitySchema.safeParse(data).success)
-        )
-      }}
+      ready={abilityReady}
       fields={(ability, set, path, step) =>
         step === 1 ? (
           <>

@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.73 · **Data:** 2026-12-17
+> **Versão da spec:** 2.74 · **Data:** 2026-12-17
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1886,7 +1886,7 @@ Estende o uso de habilidade em combate e fora dele (FEAT-13, FEAT-18) (D-148).
 
 Estende o fluxo em etapas de habilidade do editor (D-95) (D-148).
 
-- **Dada** a etapa "Configuração" de uma habilidade de equipamento ou montaria que não seja Passiva, **então** existe a seção opcional "Amplificar" com: custo de uma unidade (só descartar cartas da mão, doar vida ou pagar ouro, até 3 itens), "Máximo de unidades" (1 a 5), "Poder por unidade" (≥ 0), "Efeitos por unidade" (mesma lista de efeitos da habilidade) e "Texto do Amplificar". Desligada, grava `amplify: null`.
+- **Dada** a etapa "Números e custo" de uma habilidade de equipamento ou montaria que não seja Passiva, **então** existe a seção opcional "Amplificar" com: custo de uma unidade (só descartar cartas da mão, doar vida ou pagar ouro, até 3 itens), "Máximo de unidades" (1 a 5), "Poder por unidade" (≥ 0), "Efeitos por unidade" (mesma lista de efeitos da habilidade) e "Texto do Amplificar". Desligada, grava `amplify: null`.
 - **Dada** uma habilidade de inimigo ou Passiva, **então** a seção não aparece.
 - **Dada** uma recusa `CONTENT_INVALID` do backend ao salvar, **então** o campo apontado em `details` é marcado com a mensagem, como nos demais campos do editor. A prévia da carta mostra o REQ-269.
 
@@ -2540,7 +2540,7 @@ CONTRATO v1.105, `implementado (BE)`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-271 — Contrato e MSW** (REQ-269 a REQ-271). Schemas e tipos de `AbilityAmplify`, `AbilityAmplifyOption`, `amplify` nas ações, `amplifiedUnits` e motivos novos; legado sem `amplify` = `null` (no conteúdo da carta, ausente é lido como `null` sem normalizar, para o editor devolver o que recebeu). Fixtures com `fixture.rune-axe` e os cenários do CONTRATO §FEAT-42.
 - [x] **T-272 — Amplificar na face da carta** (REQ-269). Parágrafo no `cardFace`/`CardFrame` e no popover; termo `amplify` no catálogo de termos (tooltip aprovado pelo autor, D-20). Testes do REQ-269 e e2e na prévia da carta.
 - [x] **T-273 — Usar habilidade amplificada** (REQ-270). Seletor de unidades e escolha de cópias no combate e no Preparar, registro do combate e recusas. e2e com MSW no combate e fora dele.
-- [ ] **T-274 — Amplificar no editor** (REQ-271). Seção na etapa "Configuração" do `StepperModal` da habilidade, prévia e erro `CONTENT_INVALID`. e2e no editor.
+- [x] **T-274 — Amplificar no editor** (REQ-271). Seção na etapa "Números e custo" do `StepperModal` da habilidade, prévia e erro `CONTENT_INVALID`. e2e no editor.
 - [ ] **T-275 — Validar FEAT-42 contra a API real** (REQ-269 a REQ-271). MSW desligado, cenários do CONTRATO §FEAT-42; registrar os resultados antes de marcar como validada.
 - [ ] **T-276 — Revisão do conteúdo existente** (D-148, README AC1 e AC2). O autor leva ao backend o prompt do devlog 392 para acrescentar Amplificar e efeitos que olham a mão nos equipamentos já publicados. Aqui: conferir as faces no Chromium (Editor e combate) e registrar no devlog. Sem código, salvo correção de leitura encontrada.
 
@@ -2800,6 +2800,7 @@ CONTRATO v1.105, `implementado (BE)`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.71 | 2026-12-17 | T-271 concluída (devlog 393). Contrato e MSW da FEAT-42 conforme CONTRATO v1.105: `amplify` na habilidade, na opção e no pedido, `amplifiedUnits`, 3 motivos novos, `fixture.rune-axe` e o cenário `party-combat-amplify`. |
 | 2.72 | 2026-12-17 | T-272 concluída (devlog 394). Amplificar na face e no popover (REQ-269); termo `amplify` (texto do tooltip proposto, a confirmar pelo autor, D-20). |
 | 2.73 | 2026-12-17 | T-273 concluída (devlog 395). Uso de Amplificar em combate e no Preparar, registro e recusas (REQ-270). |
+| 2.74 | 2026-12-17 | T-274 concluída (devlog 396). Amplificar na etapa "Números e custo" do editor, conforme ajuste aprovado do REQ-271 ao fluxo do REQ-231. |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |

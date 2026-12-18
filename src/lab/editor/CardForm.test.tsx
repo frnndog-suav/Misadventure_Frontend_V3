@@ -7272,6 +7272,95 @@ describe('REQ-231: modal de habilidade em etapas', () => {
     expect(dialog().queryByLabelText('Poder')).toBeNull()
   })
 
+  it.each(['Montaria', 'Inimigo'])(
+    'REQ-271: disponibilidade em %s',
+    async (source) => {
+      renderEditor()
+      const enemy = source === 'Inimigo'
+      if (enemy)
+        await openCard('Lobos Uivantes · Evento de combate · Publicada')
+      else await newCard('Montaria')
+      const group = rulesGroup(
+        enemy ? 'Habilidades do inimigo 1' : 'Habilidades',
+      )
+      fireEvent.click(within(group).getByRole('button', { name: 'Adicionar' }))
+      type('Nome', 'Golpe')
+      type('Texto', 'Ataque.')
+      goToStep(2)
+      fireEvent.click(field('Habilidade executável'))
+      type('Identificador da habilidade', 'golpe')
+      goToStep(3)
+      if (enemy) expect(dialog().queryByLabelText('Amplificar')).toBeNull()
+      else expect(field('Amplificar')).not.toBeChecked()
+    },
+  )
+
+  it('REQ-271: CONTENT_INVALID liga a recusa ao máximo de unidades ao reabrir', async () => {
+    server.use(
+      http.put(cardUrl, () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'CONTENT_INVALID',
+              message: 'Conteúdo inválido.',
+              details: {
+                fields: [
+                  {
+                    path: 'abilities.0.amplify.maxUnits',
+                    message: 'Limite recusado.',
+                  },
+                ],
+              },
+            },
+          },
+          { status: 400 },
+        ),
+      ),
+    )
+    const router = renderEditor()
+    await act(() =>
+      router.navigate('/lab/editor/colecoes/fixture/cartas/fixture.rune-axe'),
+    )
+    const list = within(
+      await screen.findByRole('group', { name: 'Habilidades' }),
+    )
+    fireEvent.click(saveButton())
+    await list.findByText('Limite recusado.')
+    fireEvent.click(list.getByRole('button', { name: 'Editar' }))
+    goToStep(3)
+    expect(field('Máximo de unidades')).toHaveAccessibleDescription(
+      'Limite recusado.',
+    )
+  })
+
+  it('REQ-271: Amplificar limita unidades, exige ganho e sai ao mudar para Passiva', async () => {
+    await openAbility()
+    goToStep(2)
+    fireEvent.click(field('Habilidade executável'))
+    type('Identificador da habilidade', 'golpe')
+    goToStep(3)
+    fireEvent.click(field('Amplificar'))
+    const costs = within(
+      dialog().getByRole('group', { name: 'Custo de uma unidade' }),
+    )
+    type('Tipo de custo por unidade', 'donateLife')
+    const add = costs.getByRole('button', { name: 'Adicionar' })
+    fireEvent.click(add)
+    fireEvent.click(add)
+    expect(add).toBeDisabled()
+    type('Texto do Amplificar', 'Amplificar por vida e cartas.')
+    expect(dialogButton('Avançar')).toBeDisabled()
+    fireEvent.click(dialog().getByText('Adicionar dano de efeito'))
+    type('Máximo de unidades', '6')
+    expect(dialogButton('Avançar')).toBeDisabled()
+    type('Máximo de unidades', '5')
+    expect(dialogButton('Avançar')).toBeEnabled()
+    goToStep(2)
+    type('Forma', 'passive')
+    goToStep(3)
+    expect(dialog().queryByLabelText('Amplificar')).toBeNull()
+  })
+
   it('REQ-231: a opção escolhida de forma, alvo, momento de uso e elemento tem texto embaixo, citando o README', async () => {
     await openAbility()
     goToStep(2)

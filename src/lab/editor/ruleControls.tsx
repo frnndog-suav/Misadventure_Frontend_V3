@@ -1,6 +1,7 @@
 import { useId, useState, type ComponentProps } from 'react'
 import { z } from 'zod'
-import { elementSchema } from '../../api/catalog'
+import { ListField, SelectField, TextField } from './CardForm'
+import { elementSchema, type AbilityAmplify } from '../../api/catalog'
 import {
   activationSchema,
   costSchema,
@@ -521,7 +522,9 @@ function AbilityActivationFields({
       <p id={helpId}>
         {kinds.length > 0 || reactiveHealingElement
           ? 'Os novos efeitos são imediatos e entram no fim da lista.'
-          : 'A cura recupera vida até o máximo ao receber dano do elemento do gatilho.'}
+          : reactiveHealing
+            ? 'A cura recupera vida até o máximo ao receber dano do elemento do gatilho.'
+            : 'Não há ativações imediatas para esta configuração.'}
       </p>
       {kinds.map((kind) => {
         const { label, text, help, initial } = abilityActivations[kind]
@@ -608,6 +611,9 @@ function AbilityActivationFields({
       {effects.map((effect, index) => (
         <div key={index}>
           {effect.text && <p>{effect.text}</p>}
+          {errors.errorText(path + '.' + index)}
+          {errors.errorText(path + '.' + index + '.trigger')}
+          {errors.errorText(path + '.' + index + '.cost')}
           {effect.duration.kind === 'immediate' &&
             effect.mark === null &&
             effect.activation.map((activation, activationIndex) => {
@@ -1668,6 +1674,182 @@ function HelpedInput({
   )
 }
 
+const amplifyCosts = [
+  { value: 'discardFromHand', label: 'Descartar cartas da mão' },
+  { value: 'donateLife', label: 'Doar vida' },
+  { value: 'payGold', label: 'Pagar ouro' },
+] as const
+
+function amplifyCost(kind: (typeof amplifyCosts)[number]['value']): Cost {
+  return kind === 'discardFromHand'
+    ? {
+        kind,
+        requirements: [{ attribute: 'any', count: 1 }],
+        excludeAttributes: [],
+        constraint: 'none',
+        random: false,
+      }
+    : { kind, amount: 1 }
+}
+
+function AmplifyFields({
+  value,
+  path,
+  errors,
+  onChange,
+  children,
+}: {
+  value?: AbilityAmplify | null
+  path: string
+  errors: Errors
+  onChange: (value: AbilityAmplify | null) => void
+  children: React.ReactNode
+}) {
+  function numberField(
+    label: string,
+    key: string,
+    n: number | null,
+    change: (n: number) => void,
+    min: number,
+    max?: number,
+  ) {
+    return (
+      <div>
+        <label>
+          {label}
+          <input
+            type="number"
+            min={min}
+            max={max}
+            value={n ?? ''}
+            aria-describedby={errors.describedBy(key)}
+            aria-invalid={!!errors.describedBy(key)}
+            onChange={(e) => change(e.target.valueAsNumber)}
+          />
+        </label>
+        {errors.errorText(key)}
+      </div>
+    )
+  }
+  return (
+    <fieldset>
+      <legend>
+        <label>
+          <input
+            type="checkbox"
+            checked={!!value}
+            onChange={(e) =>
+              onChange(
+                e.target.checked
+                  ? {
+                      unitCost: [amplifyCost('discardFromHand')],
+                      maxUnits: 1,
+                      powerPerUnit: 0,
+                      effectsPerUnit: [],
+                      text: '',
+                    }
+                  : null,
+              )
+            }
+          />
+          Amplificar
+        </label>
+        <StepperHelp
+          label="Amplificar"
+          help="Ao usar a habilidade, o jogador pode pagar o custo de cada unidade para ganhar Poder ou aplicar efeitos extras."
+        />
+      </legend>
+      {errors.errorText(path)}
+      {value && (
+        <>
+          <ListField<Cost>
+            label="Custo de uma unidade"
+            path={path + '.unitCost'}
+            errors={errors}
+            items={value.unitCost}
+            maxItems={3}
+            newItem={() => amplifyCost('discardFromHand')}
+            onChange={(unitCost) => onChange({ ...value, unitCost })}
+            renderItem={(cost, index, set) => {
+              const p = path + '.unitCost.' + index
+              const schema = costSchema.options.find(
+                (option) => option.shape.kind.value === cost.kind,
+              )
+              return (
+                <>
+                  {errors.errorText(p)}
+                  <SelectField
+                    label="Tipo de custo por unidade"
+                    path={p + '.kind'}
+                    errors={errors}
+                    options={amplifyCosts}
+                    emptyLabel={null}
+                    value={
+                      amplifyCosts.find((o) => o.value === cost.kind)?.value ??
+                      ''
+                    }
+                    onChange={(kind) => {
+                      if (kind) set(amplifyCost(kind))
+                    }}
+                  />
+                  {cost.kind === 'discardFromHand' && schema && (
+                    <RuleField
+                      schema={schema}
+                      omit={['kind']}
+                      label="Descarte"
+                      value={cost}
+                      set={(next) => set(next as Cost)}
+                      path={p}
+                      errors={errors}
+                    />
+                  )}
+                  {(cost.kind === 'payGold' || cost.kind === 'donateLife') &&
+                    numberField(
+                      'Quantidade',
+                      p + '.amount',
+                      typeof cost.amount === 'number' ? cost.amount : null,
+                      (amount) => set({ ...cost, amount }),
+                      1,
+                    )}
+                </>
+              )
+            }}
+          />
+          {numberField(
+            'Máximo de unidades',
+            path + '.maxUnits',
+            value.maxUnits,
+            (maxUnits) => onChange({ ...value, maxUnits }),
+            1,
+            5,
+          )}
+          {numberField(
+            'Poder por unidade',
+            path + '.powerPerUnit',
+            value.powerPerUnit,
+            (powerPerUnit) => onChange({ ...value, powerPerUnit }),
+            0,
+          )}
+          <fieldset>
+            <legend>Efeitos por unidade</legend>
+            {children}
+            {errors.errorText(path + '.effectsPerUnit')}
+          </fieldset>
+          <TextField
+            label="Texto do Amplificar"
+            multiline
+            path={path + '.text'}
+            errors={errors}
+            help="Texto exibido na carta. Exemplo: Amplificar (até 2×): pague 1 ouro para ganhar +2 de Poder."
+            value={value.text}
+            onChange={(text) => onChange({ ...value, text })}
+          />
+        </>
+      )}
+    </fieldset>
+  )
+}
+
 export function AbilityControls({
   step,
   value,
@@ -1765,6 +1947,7 @@ export function AbilityControls({
   const advantageDamage =
     activationKinds.includes('effectDamage') &&
     reactionKinds.includes('onElementalAdvantageHit')
+  const amplify = value?.amplify
   if (step === 2)
     return (
       <div className="ability-step">
@@ -1802,6 +1985,7 @@ export function AbilityControls({
                 onChange({
                   ...value,
                   form,
+                  ...(form === 'passive' && value.amplify && { amplify: null }),
                   channel:
                     form === 'channeled'
                       ? { chargesRequired: 1, releaseForm: 'targeted' }
@@ -1949,6 +2133,57 @@ export function AbilityControls({
           path={`${path}.cost`}
           errors={errors}
         />
+        {(equipment || mount) && !enemy && !passive && (
+          <AmplifyFields
+            path={path + '.amplify'}
+            errors={errors}
+            value={amplify}
+            onChange={(next) => onChange({ ...value, amplify: next })}
+          >
+            {amplify && (
+              <>
+                <p>
+                  Informe Poder na habilidade para ganhar Poder por unidade ou
+                  adicione um efeito por unidade.
+                </p>
+                <AbilityActivationFields
+                  effects={amplify.effectsPerUnit}
+                  kinds={activationKinds}
+                  reactiveHealing={false}
+                  reactiveHealingElement={null}
+                  advantageDamage={false}
+                  canAddAdvantageDamage={false}
+                  preparing={preparing}
+                  path={path + '.amplify.effectsPerUnit'}
+                  errors={errors}
+                  onChange={(effectsPerUnit) =>
+                    onChange({
+                      ...value,
+                      amplify: { ...amplify, effectsPerUnit },
+                    })
+                  }
+                />
+                {equipment &&
+                  value.form === 'targeted' &&
+                  value.target === 'self' &&
+                  combat && (
+                    <GuidedBuffFields
+                      effects={amplify.effectsPerUnit}
+                      path={path + '.amplify.effectsPerUnit'}
+                      abilityActiveCardId={abilityActiveCardId}
+                      errors={errors}
+                      onChange={(effectsPerUnit) =>
+                        onChange({
+                          ...value,
+                          amplify: { ...amplify, effectsPerUnit },
+                        })
+                      }
+                    />
+                  )}
+              </>
+            )}
+          </AmplifyFields>
+        )}
       </div>
     ) : (
       <p>

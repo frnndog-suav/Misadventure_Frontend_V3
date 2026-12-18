@@ -378,6 +378,7 @@ type AbilityConfig = Omit<
 >
 
 export const defaultAbilityConfig: AbilityConfig = {
+  amplify: null,
   id: '',
   form: 'targeted',
   element: null,

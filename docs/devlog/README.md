@@ -426,6 +426,7 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 393 | T-271 | [Contrato e MSW da FEAT-42](393-t-271-contrato-msw-amplificar.md) | `amplify` nos schemas, `amplifiedUnits`, motivos novos, `fixture.rune-axe`, cenário de combate com Amplificar |
 | 394 | T-272 | [Amplificar na face da carta](394-t-272-amplificar-face.md) | `amplifyText` no bloco da habilidade, parágrafo na face e no popover, termo `amplify` |
 | 395 | T-273 | [Usar habilidade amplificada](395-t-273-usar-amplificar.md) | Unidades e cópias no combate e no Preparar, registro e recusas |
+| 396 | T-274 | [Amplificar no editor](396-t-274-amplificar-editor.md) | Configuração por unidade, prévia e recusa no campo |
 
 ## Como replicar
 

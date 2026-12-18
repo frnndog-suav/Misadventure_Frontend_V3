@@ -790,3 +790,41 @@ test('REQ-251: passos de vitória e derrota do evento de combate usam o mesmo mo
     await expect(dialog).toBeHidden()
   }
 })
+
+test('REQ-271: configura Amplificar, confere a prévia e salva a habilidade', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/lab/editor/colecoes/fixture/cartas/fixture.rune-axe')
+  const list = page.getByRole('group', { name: 'Habilidades', exact: true })
+  const dialog = page.getByRole('dialog')
+  await list.getByRole('button', { name: 'Editar' }).click()
+  await goToStep(dialog, 3)
+  const toggle = dialog.getByLabel('Amplificar', { exact: true })
+  await toggle.uncheck()
+  await toggle.check()
+  await dialog
+    .getByLabel('Tipo de custo por unidade', { exact: true })
+    .selectOption('payGold')
+  await dialog.getByLabel('Máximo de unidades', { exact: true }).fill('2')
+  await dialog.getByLabel('Poder por unidade', { exact: true }).fill('3')
+  const text = 'Amplificar (até 2×): pague 1 ouro para ganhar +3 de Poder.'
+  await dialog.getByLabel('Texto do Amplificar', { exact: true }).fill(text)
+  await goToStep(dialog, 4)
+  await dialog.getByRole('button', { name: 'Concluir' }).click()
+  await expect(page.locator('.ma-ability-amplify').first()).toHaveText(text)
+  const saved = page.waitForRequest(
+    (r) =>
+      r.method() === 'PUT' &&
+      r.url().endsWith('/lab/content/cards/fixture.rune-axe'),
+  )
+  await page.getByRole('button', { name: 'Salvar rascunho' }).click()
+  expect((await saved).postDataJSON().abilities[0].amplify).toEqual({
+    unitCost: [{ kind: 'payGold', amount: 1 }],
+    maxUnits: 2,
+    powerPerUnit: 3,
+    effectsPerUnit: [],
+    text,
+  })
+  await expect(page.getByText('Carta salva.', { exact: true })).toBeVisible()
+})
