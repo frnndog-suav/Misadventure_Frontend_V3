@@ -731,9 +731,21 @@ export function CardFrame({
                     <TermText text={classText} />
                   </p>
                 )}
-                {abilities?.map((ability, index) => (
-                  <AbilityBlockView key={index} ability={ability} />
-                ))}
+                {abilities !== undefined && abilities.length > 0 && (
+                  <section
+                    className="ma-upgrade-section ma-abilities-section"
+                    aria-label="Habilidades"
+                  >
+                    <p className="ma-effect-body">
+                      <strong>
+                        [<span className="ma-section-title">Habilidades</span>]
+                      </strong>
+                    </p>
+                    {abilities.map((ability, index) => (
+                      <AbilityBlockView key={index} ability={ability} />
+                    ))}
+                  </section>
+                )}
                 {enchantmentText && (
                   <section
                     className="ma-upgrade-section"

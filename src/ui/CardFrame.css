@@ -1193,6 +1193,18 @@
   padding: 3px 7px;
 }
 
+/* Habilidades: caixa com título e cada habilidade num subcard mais escuro. */
+.ma-abilities-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ma-abilities-section .ma-ability-block {
+  background: rgba(4, 5, 8, 0.62);
+  border-color: rgba(164, 172, 190, 0.3);
+}
+
 /* Uma linha por slot ou efeito. */
 .ma-upgrade-section .ma-effect-body > strong {
   display: block;
