@@ -4130,6 +4130,39 @@ describe('REQ-61: combate solo', () => {
     ).not.toBeInTheDocument()
   })
 
+  it('REQ-270 preserva unidades e cópias após recusa e omite amplify ao voltar a zero', async () => {
+    const bodies: unknown[] = []
+    server.use(
+      http.post('*/parties/:id/actions', async ({ request }) => {
+        bodies.push(await request.json())
+        return HttpResponse.json(
+          {
+            error: {
+              ...actionNotAllowedFixture.error,
+              message: 'Custo recusado ' + bodies.length,
+              details: { reason: 'notEnoughAmplifyCost' },
+            },
+          },
+          { status: 409 },
+        )
+      }),
+    )
+    renderParty('party-combat-amplify')
+    const units = await screen.findByLabelText('Unidades de Amplificar')
+    const form = within(units.closest('fieldset')!)
+    fireEvent.change(units, { target: { value: '1' } })
+    fireEvent.click(form.getByLabelText(/s1/))
+    const use = form.getByRole('button', { name: 'Usar habilidade' })
+    fireEvent.click(use)
+    await screen.findByText('Custo recusado 1')
+    expect(units).toHaveValue('1')
+    expect(form.getByLabelText(/s1/)).toBeChecked()
+    fireEvent.change(units, { target: { value: '0' } })
+    fireEvent.click(use)
+    await screen.findByText('Custo recusado 2')
+    expect(bodies[1]).not.toHaveProperty('amplify')
+  })
+
   it('envia os custos manuais agregados de uma habilidade em Preparar com 0 PA', async () => {
     renderParty('party-combat-prepare')
     const ability = await screen.findByRole('group', {

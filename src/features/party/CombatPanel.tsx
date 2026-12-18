@@ -1,5 +1,10 @@
 import { useId, useState, type ReactNode } from 'react'
-import type { AbilitySource, CombatAction } from '../../api/combat'
+import type {
+  AbilityAmplifyOption,
+  AbilityAmplifyRequest,
+  AbilitySource,
+  CombatAction,
+} from '../../api/combat'
 import type { Card } from '../../api/catalog'
 import type {
   Party,
@@ -31,21 +36,35 @@ function ProjectedAction({
   children,
 }: {
   option: Pick<Option, 'paymentCosts'> &
-    Partial<Pick<Option, 'targetIds' | 'vigorCost'>>
+    Partial<Pick<Option, 'targetIds' | 'vigorCost'>> & {
+      amplify?: AbilityAmplifyOption | null
+    }
   label: string
   button: string
   host: PartyMember
   cards: Cards
   pending: boolean
   name?: (id: string) => string
-  onSubmit: (selection: { targetId?: string; payment?: EventPayment }) => void
+  onSubmit: (selection: {
+    targetId?: string
+    payment?: EventPayment
+    amplify?: AbilityAmplifyRequest
+  }) => void
   children?: ReactNode
 }) {
   const [target, setTarget] = useState('')
   const [choices, setChoices] = useState<Map<number, Map<string, number>>>(
     () => new Map(),
   )
-  const { targetIds = [], vigorCost } = option
+  const { targetIds = [], vigorCost, amplify } = option
+  const [units, setUnits] = useState(0)
+  const [extra, setExtra] = useState(new Map<string, number>())
+  function copyLabel(id: string) {
+    const cardId = host.player.handCopies.find(
+      ({ copyId }) => copyId === id,
+    )?.cardId
+    return cardId ? `${nameOf(cards, cardId, cardId)} (${id})` : id
+  }
   const targetId =
     targetIds.length === 1
       ? targetIds[0]
@@ -82,16 +101,11 @@ function ProjectedAction({
             max: maxCopies,
           }))
         : cost.type === 'handCards'
-          ? cost.eligibleCopyIds.map((id) => {
-              const cardId = host.player.handCopies.find(
-                ({ copyId }) => id === copyId,
-              )?.cardId
-              return {
-                id,
-                label: cardId ? `${nameOf(cards, cardId, cardId)} (${id})` : id,
-                max: 1,
-              }
-            })
+          ? cost.eligibleCopyIds.map((id) => ({
+              id,
+              label: copyLabel(id),
+              max: 1,
+            }))
           : cost.eligibleSlots.map((id) => {
               const cardId = host.player.equipment[id]
               return {
@@ -158,6 +172,46 @@ function ProjectedAction({
     )
   }
 
+  const extraCards: string[] = []
+  const extraCosts =
+    units > 0 &&
+    amplify?.unitPaymentCosts.map((cost) => {
+      const { costIndex, text } = cost
+      if (cost.type !== 'handCards') return <p key={costIndex}>{text}</p>
+      const required = cost.count * units
+      const selected = cost.eligibleCopyIds.filter(
+        (id) => !handCards.has(id) && extra.get(id) === costIndex,
+      )
+      extraCards.push(...selected)
+      if (selected.length !== required) valid = false
+      return (
+        <fieldset key={costIndex}>
+          <legend>
+            {text} ({required})
+          </legend>
+          {cost.eligibleCopyIds.map((id) => (
+            <label key={id}>
+              {copyLabel(id)}{' '}
+              <input
+                type="checkbox"
+                checked={selected.includes(id)}
+                disabled={
+                  handCards.has(id) ||
+                  (extra.has(id) && extra.get(id) !== costIndex)
+                }
+                onChange={(event) => {
+                  const next = new Map(extra)
+                  if (event.target.checked) next.set(id, costIndex)
+                  else next.delete(id)
+                  setExtra(next)
+                }}
+              />
+            </label>
+          ))}
+        </fieldset>
+      )
+    })
+
   function submit() {
     const payment: EventPayment = {
       ...(handCards.size > 0 && { handCards: [...handCards] }),
@@ -172,6 +226,12 @@ function ProjectedAction({
     onSubmit({
       ...(targetId !== undefined && { targetId }),
       ...(Object.keys(payment).length > 0 && { payment }),
+      ...(units > 0 && {
+        amplify: {
+          units,
+          ...(extraCards.length > 0 && { payment: { handCards: extraCards } }),
+        },
+      }),
     })
   }
 
@@ -200,6 +260,30 @@ function ProjectedAction({
         </label>
       )}
       {costs}
+      {amplify && (
+        <>
+          <p>{amplify.text}</p>
+          <label>
+            Unidades de Amplificar{' '}
+            <select
+              disabled={!amplify.payableUnits}
+              value={units}
+              onChange={(event) => {
+                setUnits(Number(event.target.value))
+                setExtra(new Map())
+              }}
+            >
+              {Array.from({ length: amplify.payableUnits + 1 }, (_, i) => (
+                <option key={i} value={i}>
+                  {i}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p>Máximo: {amplify.maxUnits}</p>
+          {extraCosts}
+        </>
+      )}
       <button type="button" disabled={!valid} onClick={submit}>
         {button}
       </button>
@@ -209,13 +293,15 @@ function ProjectedAction({
 }
 
 /** Carta da habilidade: a do slot de equipamento ou a da montaria (FEAT-18). */
+type AbilityOrigin =
+  Combat['abilities'][number] | Extract<Update, { type: 'combatAbilityUsed' }>
 function abilityCardId(
-  option: Combat['abilities'][number],
+  option: AbilityOrigin,
   host: PartyMember,
 ): string | null | undefined {
   return option.mountAbility
     ? host.player.mount?.cardId
-    : host.player.equipment[option.equipmentSlot]
+    : option.equipmentSlot && host.player.equipment[option.equipmentSlot]
 }
 
 /** Origem enviada com a habilidade: `equipmentSlot` ou `mountAbility`. */
@@ -226,7 +312,7 @@ function abilitySource(option: Combat['abilities'][number]): AbilitySource {
 }
 
 function equippedAbility(
-  option: Combat['abilities'][number],
+  option: AbilityOrigin,
   host: PartyMember,
   cards: Cards,
 ) {
@@ -326,13 +412,14 @@ export function PrepareAbilities({ host, cards, pending, onAction }: Controls) {
       cards={cards}
       pending={pending}
       name={() => host.characterName}
-      onSubmit={({ payment }) =>
+      onSubmit={({ payment, amplify }) =>
         onAction({
           type: 'prepare',
           operation: 'useAbility',
           ...abilitySource(option),
           abilityId: option.abilityId,
           ...(payment && { payment }),
+          ...(amplify && { amplify }),
         })
       }
     />
@@ -562,6 +649,7 @@ const cause = {
 }
 
 export function CombatReport({
+  members,
   result,
   updates,
   names,
@@ -569,6 +657,7 @@ export function CombatReport({
   onViewCompletion,
 }: {
   result: Result | null | undefined
+  members?: Party['members']
   updates: Update[] | undefined
   names: ReadonlyMap<string, string>
   cards: Cards
@@ -589,9 +678,24 @@ export function CombatReport({
         >
           {updates && updates.length > 0 && (
             <ol aria-label="Transições de combate">
-              {updates.map((update, index) => (
-                <li key={index}>{combatUpdateText(update, name)}</li>
-              ))}
+              {updates.map((update, index) => {
+                let abilityName
+                if (
+                  update.type === 'combatAbilityUsed' &&
+                  update.amplifiedUnits > 0
+                ) {
+                  const actor = members?.find(
+                    (member) => member.id === update.actorId,
+                  )
+                  if (actor)
+                    abilityName = equippedAbility(update, actor, cards)?.name
+                }
+                return (
+                  <li key={index}>
+                    {combatUpdateText(update, name, abilityName)}
+                  </li>
+                )
+              })}
             </ol>
           )}
           {result && (

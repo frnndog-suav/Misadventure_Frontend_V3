@@ -1,20 +1,65 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { describe, expect, it } from 'vitest'
 import type { Card } from '../../api/catalog'
 import type { Party } from '../../api/parties'
 import {
   combatFixture,
+  combatScenario,
+  amplifyCombatOptionFixture,
   executableCombatCardFixture,
 } from '../../mocks/combatFixtures'
-import { CombatPanel, CombatReport } from './CombatPanel'
+import { CombatPanel, CombatReport, PrepareAbilities } from './CombatPanel'
 
 type Result = NonNullable<Party['lastCombatResult']>
 
 const card = executableCombatCardFixture
 const cards: ReadonlyMap<string, Card> = new Map([[card.id, card]])
 const names = new Map<string, string>()
+
+it.each([0, 1])(
+  'REQ-270 respeita o custo normal com %i unidade pagável',
+  (payableUnits) => {
+    const base = combatScenario('party-combat-amplify')!.party.members[0]!
+    const { amplify } = amplifyCombatOptionFixture
+    const option = {
+      ...amplifyCombatOptionFixture,
+      targetIds: [],
+      paymentCosts: amplify.unitPaymentCosts,
+      amplify: { ...amplify, payableUnits },
+    }
+    render(
+      <PrepareAbilities
+        host={{
+          ...base,
+          player: {
+            ...base.player,
+            availableActions: ['prepare'],
+            usableAbilities: [option],
+          },
+        }}
+        cards={cards}
+        pending={false}
+        onAction={() => {}}
+      />,
+    )
+    fireEvent.click(screen.getByLabelText(/s1/))
+    const units = screen.getByLabelText('Unidades de Amplificar')
+    const use = screen.getByRole('button', { name: 'Usar habilidade' })
+    expect(use).toBeEnabled()
+    if (!payableUnits) {
+      expect(units).toBeDisabled()
+      expect(units).toHaveValue('0')
+      return
+    }
+    fireEvent.change(units, { target: { value: '1' } })
+    expect(screen.getAllByLabelText(/s1/)[1]).toBeDisabled()
+    expect(use).toBeDisabled()
+    fireEvent.click(screen.getAllByLabelText(/s2/)[1]!)
+    expect(use).toBeEnabled()
+  },
+)
 
 function result(resolution: Result['resolution']): Result {
   return {

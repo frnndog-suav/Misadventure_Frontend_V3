@@ -582,7 +582,14 @@ const preparePlayer: Party['members'][number]['player'] = {
     {
       equipmentSlot: 'weapon',
       abilityId: 'focus',
-      amplify: null,
+      amplify: {
+        text: 'Amplificar: pague 1 ouro por unidade.',
+        maxUnits: 1,
+        payableUnits: 1,
+        unitPaymentCosts: [
+          { type: 'automatic', costIndex: 0, text: 'Pague 1 ouro' },
+        ],
+      },
       targetIds: [],
       vigorCost: 0,
       paymentCosts: [

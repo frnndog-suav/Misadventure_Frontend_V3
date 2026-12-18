@@ -8,7 +8,11 @@ export const combatResolutionLabel = {
   escaped: 'Fuga',
 }
 
-export function combatUpdateText(update: Update, name: (id: string) => string) {
+export function combatUpdateText(
+  update: Update,
+  name: (id: string) => string,
+  abilityName?: string,
+) {
   switch (update.type) {
     case 'combatInviteOpened':
       return `${name(update.initiatorMemberId)} convidou ${name(update.inviteeMemberId)} para o combate`
@@ -27,6 +31,8 @@ export function combatUpdateText(update: Update, name: (id: string) => string) {
     case 'combatTurnStarted':
       return `Turno de ${name(update.actorId)} · ciclo ${update.cycle}`
     case 'combatAbilityUsed':
+      if (update.amplifiedUnits > 0)
+        return `${name(update.actorId)} usou ${abilityName ?? update.abilityId} amplificada ${update.amplifiedUnits}×`
       return `${name(update.actorId)} usou ${update.abilityId}`
     case 'combatEffectActivated':
       return `${name(update.actorId)} ativou ${update.effectId}`
