@@ -9,8 +9,8 @@ O autor mostrou um print dos Coturnos do Passo Espectral. O título "[Habilidade
 ## Decisões
 
 - **Termo `ability` no catálogo:** "Habilidade" (forma "Habilidades"), id do glossário do CONTRATO §2. O título usa `TermText`, como [Encantamento]. Isso reverte a decisão do devlog 402 de deixar o título sem tooltip.
-- **Efeito colateral aceito:** como todo termo, "Habilidade"/"Habilidades" com inicial maiúscula passa a ter destaque e tooltip em qualquer texto (ex.: "Habilidades de Água custam 20% menos Vigor"). Termos em minúscula não mudam.
-- **Texto do tooltip (para o autor aprovar):** "Ação especial que um equipamento ou montaria concede. A carta indica quando pode ser usada (em combate, fora dele ou nos dois), o custo, a recarga e os usos por turno."
+- **Destaque em todo texto (aprovado pelo autor em 2026-12-18):** como todo termo, "Habilidade"/"Habilidades" com inicial maiúscula passa a ter destaque e tooltip em qualquer texto (ex.: "Habilidades de Água custam 20% menos Vigor"). Termos em minúscula não mudam.
+- **Texto do tooltip (aprovado pelo autor em 2026-12-18):** "Ação especial que um equipamento ou montaria concede. A carta indica quando pode ser usada (em combate, fora dele ou nos dois), o custo, a recarga e os usos por turno."
 
 ## Arquivos
 

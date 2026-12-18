@@ -268,7 +268,8 @@ export const termCatalog = {
       'Espaço para encantar o equipamento no ferreiro com um elemento ou um efeito. Alguns só ficam disponíveis a partir de um nível de refino.',
     forms: ['Encantamentos'],
   },
-  // Título da caixa [Habilidades] do equipamento (REQ-272), 2026-12-18.
+  // Título da caixa [Habilidades] do equipamento (REQ-272); texto aprovado
+  // pelo autor em 2026-12-18.
   ability: {
     name: 'Habilidade',
     description:
