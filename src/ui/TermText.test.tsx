@@ -191,7 +191,7 @@ describe('splitTerms (REQ-269)', () => {
 describe('TermText (REQ-223)', () => {
   it('REQ-268: Arcano tem a descrição do elemento no tooltip', async () => {
     render(<TermText text="Habilidades de Arcano custam menos." />)
-    fireEvent.mouseEnter(document.querySelector('.term')!)
+    fireEvent.mouseEnter(screen.getByText('Arcano'))
     expect(await screen.findByRole('tooltip')).toHaveTextContent(
       'Energia mágica, feitiços, runas, encantamentos e forças sobrenaturais.',
     )
@@ -281,7 +281,7 @@ describe('CardFrame — termos (REQ-223)', () => {
     const terms = Array.from(card.querySelectorAll('.term')).map(
       (n) => n.textContent,
     )
-    expect(terms).toEqual(['Defesa', 'Vigor'])
+    expect(terms).toEqual(['Habilidades', 'Defesa', 'Vigor'])
     expect(card).toHaveTextContent('Aumenta a Defesa.')
   })
 })

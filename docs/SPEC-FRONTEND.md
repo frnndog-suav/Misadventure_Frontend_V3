@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.81 · **Data:** 2026-12-18
+> **Versão da spec:** 2.82 · **Data:** 2026-12-18
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1895,7 +1895,7 @@ Estende o fluxo em etapas de habilidade do editor (D-95) (D-148).
 - **Dada** qualquer carta, **quando** o nome aparece, **então** seu centro vertical coincide com o do ícone, inclusive durante a rolagem.
 - **Dada** uma habilidade, **quando** exibida na face ou no popover, **então** o cabeçalho omite o alvo e a descrição identifica quem recebe o efeito conforme a D-149.
 - **Dados** habilidade e Amplificar, **quando** renderizados, **então** cada trecho (texto da habilidade e `amplify.text`, agora no mesmo parágrafo pela D-150) usa os termos, dicas e destaques numéricos dos efeitos conforme sua própria marcação.
-- **Dado** um equipamento com essas seções, **então** [Encantamento], [Efeitos] e [Refino] aparecem em destaque em linhas próprias. [Encantamento] e [Refino] são termos do glossário, com tooltip. [Efeitos] não é termo: recebe a mesma cor, sem tooltip.
+- **Dado** um equipamento com essas seções, **então** [Encantamento], [Efeitos] e [Refino] aparecem em destaque em linhas próprias. [Encantamento] e [Refino] são termos do glossário, com tooltip; o título da caixa [Habilidades] também (termo Habilidade, 2026-12-18). [Efeitos] não é termo: recebe a mesma cor, sem tooltip.
 - **Dada** a caixa [Refino], **então** o título e o limite ficam na mesma linha, "[Refino] Até +{N}", com o "+{N}" na cor de benefício. Com materiais, a nota "Materiais por tentativa" fica no canto inferior direito da caixa, em texto menor e discreto. Sem materiais, a caixa mostra "Materiais não definidos" e não mostra a nota.
 
 ## Decisões

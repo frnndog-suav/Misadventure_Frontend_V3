@@ -268,6 +268,13 @@ export const termCatalog = {
       'Espaço para encantar o equipamento no ferreiro com um elemento ou um efeito. Alguns só ficam disponíveis a partir de um nível de refino.',
     forms: ['Encantamentos'],
   },
+  // Título da caixa [Habilidades] do equipamento (REQ-272), 2026-12-18.
+  ability: {
+    name: 'Habilidade',
+    description:
+      'Ação especial que um equipamento ou montaria concede. A carta indica quando pode ser usada (em combate, fora dele ou nos dois), o custo, a recarga e os usos por turno.',
+    forms: ['Habilidades'],
+  },
   // Resistência e imunidade do jogador a elemento (README 19.2, Apêndice E17),
   // T-269. Textos aprovados pelo autor em 2026-12-17.
   elementResistance: {
@@ -354,6 +361,7 @@ export const termCatalog = {
   | 'playerClass'
   | 'refinement'
   | 'enchantment'
+  | 'ability'
   | 'elementResistance'
   | 'elementImmunity'
   | 'combatTurn'

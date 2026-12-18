@@ -265,9 +265,10 @@ describe('CardFrame (D-84)', () => {
     const box = within(screen.getByRole('article')).getByRole('region', {
       name: 'Habilidades',
     })
-    expect(box.querySelector('.ma-section-title')).toHaveTextContent(
-      'Habilidades',
-    )
+    // Título é termo do glossário, com tooltip (como [Encantamento]).
+    const title = within(box).getByText('Habilidades')
+    expect(title).toHaveClass('term')
+    expect(title).toHaveAttribute('tabindex', '0')
     expect(box.querySelectorAll('.ma-ability-block')).toHaveLength(2)
     expect(css).toMatch(
       /\.ma-abilities-section \.ma-ability-block\s*\{[^}]*background:/,

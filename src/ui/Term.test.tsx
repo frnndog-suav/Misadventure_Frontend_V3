@@ -39,6 +39,7 @@ describe('Term', () => {
       'actionPoints',
       'vigor', // REQ-223 (T-217)
       'power',
+      'ability',
       'abilityForm',
       'cooldown',
       'abilityTiming',

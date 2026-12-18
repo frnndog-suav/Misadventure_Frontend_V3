@@ -742,7 +742,7 @@ export function CardFrame({
                   >
                     <p className="ma-effect-body">
                       <strong>
-                        [<span className="ma-section-title">Habilidades</span>]
+                        [<TermText text="Habilidades" />]
                       </strong>
                     </p>
                     {abilities.map((ability, index) => (
