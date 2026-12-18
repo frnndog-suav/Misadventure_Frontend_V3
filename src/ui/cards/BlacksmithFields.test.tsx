@@ -199,6 +199,19 @@ describe('REQ-78: Refino e Encantamento no equipamento', () => {
       ),
     )
     expect(materials.querySelector('.event-reward__thumb')).not.toBeNull()
+    // REQ-272: nota "Materiais por tentativa" depois da lista, em destaque menor.
+    const note = within(refino).getByText('Materiais por tentativa')
+    expect(note).toHaveClass('ma-refine-note')
+    expect(
+      materials.compareDocumentPosition(note) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    // REQ-272: [Efeitos] com o destaque dos termos, sem tooltip.
+    const efeitos = within(
+      screen.getByRole('region', { name: 'Efeitos' }),
+    ).getByText('Efeitos')
+    expect(efeitos).toHaveClass('ma-section-title')
+    expect(efeitos).not.toHaveClass('term')
     expect(
       screen.getByRole('region', { name: 'Encantamento' }),
     ).toHaveTextContent('Slot 1: Elemento · a partir de Refino +3')

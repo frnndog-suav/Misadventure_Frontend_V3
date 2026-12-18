@@ -754,7 +754,9 @@ export function CardFrame({
                       aria-label="Efeitos"
                     >
                       <p className="ma-effect-body">
-                        <strong>[Efeitos]</strong>
+                        <strong>
+                          [<span className="ma-section-title">Efeitos</span>]
+                        </strong>
                         {hasEffects && <FaceEffectLines effects={effects} />}
                         {hasEffects && effectText && '\n'}
                         {effectText && <TermText text={effectText} />}
@@ -795,6 +797,11 @@ export function CardFrame({
                           />
                         ))}
                       </ul>
+                    )}
+                    {refinement.materials.length > 0 && (
+                      <p className="ma-refine-note" aria-hidden="true">
+                        Materiais por tentativa
+                      </p>
                     )}
                   </section>
                 )}

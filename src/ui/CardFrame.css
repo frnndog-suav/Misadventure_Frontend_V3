@@ -1204,6 +1204,21 @@
   display: inline;
 }
 
+/* [Efeitos] não é termo do glossário: mesma cor dos termos, sem tooltip (REQ-272). */
+.ma-section-title {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+/* Refino: nota discreta no canto inferior direito da caixa (REQ-272). */
+.ma-refine-note {
+  margin: 0.25em 0 0;
+  text-align: right;
+  font-size: 0.75em;
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
 .ma-upgrade-section .ma-effect-body {
   white-space: pre-line;
 }

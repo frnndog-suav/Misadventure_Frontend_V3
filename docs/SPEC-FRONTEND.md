@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.77 · **Data:** 2026-12-17
+> **Versão da spec:** 2.78 · **Data:** 2026-12-18
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1826,7 +1826,7 @@ Altera o REQ-225.
   - **Dada** uma carta de equipamento com restrição de classe, **então** a face mostra "Apenas a classe {X} pode usar este equipamento." com uma classe, ou "Apenas as classes {X}, {Y} e {Z} podem usar este equipamento." com duas ou mais (vírgulas e "e" antes da última), com o destaque do termo "classe"/"classes" (os nomes das classes não são termos do glossário); **sem** restrição, o texto não aparece.
   - **Dado** um efeito com marcação (`mark` buff ou debuff) em qualquer carta, **então** a face não mostra "[Buff]" nem "[Debuff]": mostra só o texto do efeito, e cada número com sinal do texto (ex.: "+8", "-3", "+20%") fica verde no buff e vermelho no debuff; o resto do texto fica na cor normal. Efeito sem número com sinal fica sem cor. A polaridade dos efeitos de zona ("[Positivo]"/"[Negativo]") não muda.
   - **Dada** uma habilidade na face de qualquer carta, **então** o texto da habilidade aparece num parágrafo próprio logo abaixo da linha do título (nome, Vigor, Poder e ícones), com destaque de termos.
-  - **Dada** uma carta de equipamento refinável, **então** a caixa "Refino" mostra "Refino: até +{N}", o título "Materiais por tentativa" e cada material como miniatura igual às recompensas de "Coisa boa"/"Coisa ruim" (REQ-260): como nas recompensas, a imagem abre o popover de informações da carta do material no Editor, e o rótulo embaixo é "{quantidade}× {nome}". No Editor, nome e imagem vêm do rascunho da coleção (como as recompensas, `EditorRewards`); o id só aparece se a carta não existir.
+  - **Dada** uma carta de equipamento refinável, **então** a caixa "Refino" mostra "[Refino] Até +{N}" (atualizado pelo REQ-272), a nota "Materiais por tentativa" e cada material como miniatura igual às recompensas de "Coisa boa"/"Coisa ruim" (REQ-260): como nas recompensas, a imagem abre o popover de informações da carta do material no Editor, e o rótulo embaixo é "{quantidade}× {nome}". No Editor, nome e imagem vêm do rascunho da coleção (como as recompensas, `EditorRewards`); o id só aparece se a carta não existir.
   - **Dada** a coluna de modificadores na lateral da carta de equipamento, **então** cada ícone aparece sem o quadro de fundo, cerca de 1,5× o tamanho atual, com o filtro de destaque do REQ-260 e o valor ao lado; tooltip e nome acessível não mudam.
   - **Dado** o editor de uma carta de equipamento, **então** as tabelas "Materiais" e "Slots" ocupam toda a largura do grupo que as contém.
 
@@ -1895,7 +1895,8 @@ Estende o fluxo em etapas de habilidade do editor (D-95) (D-148).
 - **Dada** qualquer carta, **quando** o nome aparece, **então** seu centro vertical coincide com o do ícone, inclusive durante a rolagem.
 - **Dada** uma habilidade, **quando** exibida na face ou no popover, **então** o cabeçalho omite o alvo e a descrição identifica quem recebe o efeito conforme a D-149.
 - **Dados** habilidade e Amplificar, **quando** renderizados, **então** cada parágrafo usa os termos, dicas e destaques numéricos dos efeitos conforme sua própria marcação.
-- **Dado** um equipamento com essas seções, **então** [Encantamento], [Efeitos] e [Refino] aparecem em destaque em linhas próprias, com o limite abaixo de [Refino].
+- **Dado** um equipamento com essas seções, **então** [Encantamento], [Efeitos] e [Refino] aparecem em destaque em linhas próprias. [Encantamento] e [Refino] são termos do glossário, com tooltip. [Efeitos] não é termo: recebe a mesma cor, sem tooltip.
+- **Dada** a caixa [Refino], **então** o título e o limite ficam na mesma linha, "[Refino] Até +{N}", com o "+{N}" na cor de benefício. Com materiais, a nota "Materiais por tentativa" fica no canto inferior direito da caixa, em texto menor e discreto. Sem materiais, a caixa mostra "Materiais não definidos" e não mostra a nota.
 
 ## Decisões
 
@@ -2556,6 +2557,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 ### Ajustes de leitura
 
 - [x] **T-277 — Leitura das cartas** (REQ-272, D-149). Alvos e Amplificar (REQ-269) validados na API real. Ganho direto de Poder revisado (devlog 399).
+- [ ] **T-278 — Títulos das caixas do equipamento** (REQ-272). [Efeitos] em destaque, "[Refino] Até +{N}" numa linha e a nota "Materiais por tentativa" no canto inferior direito (devlog 400).
 
 ## 8. Histórico
 
@@ -2817,6 +2819,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.75 | 2026-12-17 | T-275 concluída (devlog 397). FEAT-42 validada contra a API real. |
 | 2.76 | 2026-12-17 | T-276 concluída (devlog 398). Revisão das faces em rascunho após aprovação da T-203. |
 | 2.77 | 2026-12-17 | T-277, REQ-272 e D-149. Revisão da apresentação das cartas. |
+| 2.78 | 2026-12-18 | REQ-272 e REQ-263: [Efeitos] em destaque sem tooltip, "[Refino] Até +{N}" numa linha e "Materiais por tentativa" como nota no canto inferior direito. T-278. |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |
