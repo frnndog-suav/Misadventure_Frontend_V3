@@ -427,6 +427,9 @@ O [painel de tempo e progresso](tempo.html#titulo-marcos) mostra o avanço do fr
 | 394 | T-272 | [Amplificar na face da carta](394-t-272-amplificar-face.md) | `amplifyText` no bloco da habilidade, parágrafo na face e no popover, termo `amplify` |
 | 395 | T-273 | [Usar habilidade amplificada](395-t-273-usar-amplificar.md) | Unidades e cópias no combate e no Preparar, registro e recusas |
 | 396 | T-274 | [Amplificar no editor](396-t-274-amplificar-editor.md) | Configuração por unidade, prévia e recusa no campo |
+| 397 | T-275 | [Amplificar na API real](397-t-275-validacao-amplificar.md) | FEAT-42 validada com MSW desligado |
+| 398 | T-276 | [Revisão dos equipamentos](398-t-276-equipamentos.md) | 12 faces aprovadas na T-203 e conferidas no Chromium |
+| 399 | T-277 | [Leitura das cartas](399-t-277-leitura-cartas.md) | validação integrada concluída com a API 1.106 |
 
 ## Como replicar
 

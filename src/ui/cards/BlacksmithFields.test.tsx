@@ -1,3 +1,5 @@
+import { EditorRewards } from './EditorRewards'
+import { Materials } from './parts'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import { setupServer } from 'msw/node'
@@ -68,6 +70,20 @@ const texts = (list: HTMLElement) =>
     .map((li) => li.textContent)
 
 describe('REQ-78: Refino e Encantamento no equipamento', () => {
+  it('REQ-78: no Editor resolve o material em rascunho pelo Lab', async () => {
+    renderWithClient(
+      <EditorRewards.Provider value={true}>
+        <Materials
+          label="Materiais"
+          materials={[{ cardId: 'bosque.forca', quantity: 2 }]}
+        />
+      </EditorRewards.Provider>,
+    )
+    await waitFor(() =>
+      expect(screen.getByRole('listitem')).toHaveTextContent('2× Força'),
+    )
+  })
+
   it('REQ-78: equipamento refinável mostra o bloco "Refino" com "Até +{maxLevel}" e "Materiais por tentativa"', async () => {
     renderWithClient(
       <EquipmentCard
@@ -172,7 +188,7 @@ describe('REQ-78: Refino e Encantamento no equipamento', () => {
     // REQ-263: materiais em miniatura, como as recompensas, com "quantidade× nome".
     const refino = screen.getByRole('region', { name: 'Refino' })
     expect(refino).toHaveTextContent(
-      /Refino: até \+10\s*Materiais por tentativa/,
+      /\[Refino\]\s*Até \+10\s*Materiais por tentativa/,
     )
     const materials = within(refino).getByRole('list', {
       name: 'Materiais por tentativa',

@@ -173,11 +173,6 @@ export function AbilityBlockView({ ability }: { ability: AbilityBlock }) {
         {ability.power !== undefined && (
           <span className="ma-ability-power">{ability.power}</span>
         )}
-        {ability.target !== undefined && (
-          <span className="ma-ability-target">
-            <TermText text={`Alvo: ${ability.target}`} />
-          </span>
-        )}
       </div>
       <div className="ma-ability-icons">
         {ability.timingIcon && (
@@ -213,12 +208,14 @@ export function AbilityBlockView({ ability }: { ability: AbilityBlock }) {
       </div>
       {ability.text && (
         <p className="ma-ability-text">
-          <TermText text={ability.text} />
+          <FaceEffectLines effects={[ability]} />
         </p>
       )}
       {ability.amplifyText && (
         <p className="ma-ability-amplify">
-          <TermText text={ability.amplifyText} />
+          <FaceEffectLines
+            effects={[{ text: ability.amplifyText, tone: ability.amplifyTone }]}
+          />
         </p>
       )}
     </div>
@@ -743,7 +740,10 @@ export function CardFrame({
                     aria-label="Encantamento"
                   >
                     <p className="ma-effect-body">
-                      <TermText text={`Encantamento\n${enchantmentText}`} />
+                      <strong>
+                        [<TermText text="Encantamento" />]
+                      </strong>
+                      <TermText text={enchantmentText} />
                     </p>
                   </section>
                 )}
@@ -754,7 +754,7 @@ export function CardFrame({
                       aria-label="Efeitos"
                     >
                       <p className="ma-effect-body">
-                        {'Efeitos\n'}
+                        <strong>[Efeitos]</strong>
                         {hasEffects && <FaceEffectLines effects={effects} />}
                         {hasEffects && effectText && '\n'}
                         {effectText && <TermText text={effectText} />}
@@ -770,7 +770,10 @@ export function CardFrame({
                 {refinement && (
                   <section className="ma-upgrade-section" aria-label="Refino">
                     <p className="ma-effect-body">
-                      <TermText text={`Refino: até +${refinement.maxLevel}`} />
+                      <strong>
+                        [<TermText text="Refino" />]
+                      </strong>
+                      <TermText text={`Até +${refinement.maxLevel}`} />
                       {'\nMateriais por tentativa'}
                       {refinement.materials.length === 0 && ': não definidos'}
                     </p>

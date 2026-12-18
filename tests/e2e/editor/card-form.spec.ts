@@ -1244,7 +1244,7 @@ test('REQ-263: materiais do refino em miniatura, com rótulo e popover (MSW)', a
   await expect(page.getByRole('dialog')).toContainText('Minério de Ferro')
 })
 
-test('REQ-268: escudo, alvo da habilidade e valor do modificador na prévia (MSW)', async ({
+test('REQ-268 REQ-272: escudo, título, alvo e modificador na prévia (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
@@ -1261,6 +1261,15 @@ test('REQ-268: escudo, alvo da habilidade e valor do modificador na prévia (MSW
   await page.goto('/lab/editor?colecao=fixture')
   await openCard(page, 'Pônei de Guerra · Montaria · Publicada')
   const head = preview.locator('.ma-ability-head').first()
-  await expect(head).toContainText('Alvo: Você')
-  await expect(head.locator('.term', { hasText: 'Alvo' })).toBeVisible()
+  await expect(head).not.toContainText('Alvo:')
+  const offset = await preview.locator('.ma-header-top').evaluate((header) => {
+    const center = (selector: string) => {
+      const rect = header.querySelector(selector)!.getBoundingClientRect()
+      return rect.top + rect.height / 2
+    }
+    return Math.abs(
+      center('.ma-card-type') - center('.ma-card-title:not(.ma-marquee-clone)'),
+    )
+  })
+  expect(offset).toBeLessThan(1)
 })

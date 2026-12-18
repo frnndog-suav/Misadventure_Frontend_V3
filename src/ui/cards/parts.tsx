@@ -1,3 +1,5 @@
+import { useEditorCard } from '../../api/editor'
+import { EditorRewards } from './EditorRewards'
 import type { Effect, ZoneEffect } from '../../api/effects'
 import { effectMarkLabels, effectPolarityLabels } from '../labels'
 import { useContext, useId, type ReactNode } from 'react'
@@ -397,6 +399,12 @@ export function Effects({
   )
 }
 
+function EditorMaterialName({ cardId }: { cardId: string }) {
+  const { data, isError } = useEditorCard(cardId)
+  if (!data) return isError ? cardId : '…'
+  return 'name' in data.card ? data.card.name : data.card.title
+}
+
 /** Materiais como "{quantity}× {nome}" (REQ-78); a lista some quando vazia. */
 export function Materials({
   label,
@@ -405,13 +413,14 @@ export function Materials({
   label: string
   materials: readonly MaterialRequirement[]
 }) {
+  const MaterialName = useContext(EditorRewards) ? EditorMaterialName : CardName
   return (
     <LabeledList
       label={label}
       items={materials}
       render={(m) => (
         <>
-          {formatNumber(m.quantity)}× <CardName cardId={m.cardId} />
+          {formatNumber(m.quantity)}× <MaterialName cardId={m.cardId} />
         </>
       )}
     />

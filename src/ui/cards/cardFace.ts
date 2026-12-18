@@ -51,8 +51,8 @@ export type AbilityBlock = {
   form?: { id: Extract<Ability, { form: string }>['form']; label: string }
   /** Recarga da habilidade executável. */
   recharge?: number
-  /** REQ-268: "Alvo: …" pelo campo `target`, só na executável. */
-  target?: string
+  tone?: FaceEffect['tone']
+  amplifyTone?: FaceEffect['tone']
   /** REQ-269: `amplify.text` do backend, só com Amplificar. */
   amplifyText?: string
 }
@@ -103,12 +103,12 @@ export type CardFaceData = {
 }
 
 /** Alvo da habilidade na face (REQ-268). */
-const abilityTargetFaceLabels = {
-  self: 'Você',
-  ally: 'Aliado',
-  opponent: '1 oponente',
-  allOpponents: 'Todos os oponentes',
-} as const
+function sharedTone(effects: readonly Effect[]) {
+  const mark = effects[0]?.mark
+  return mark && effects.every((effect) => effect.mark === mark)
+    ? mark
+    : undefined
+}
 
 const abilityFormLabels = {
   targeted: 'Direcionada',
@@ -153,8 +153,11 @@ export function abilityBlock(ability: Ability): AbilityBlock {
     text: ability.text,
     form: { id: ability.form, label: abilityFormLabels[ability.form] },
     recharge: ability.cooldown,
-    target: abilityTargetFaceLabels[ability.target],
-    ...(ability.amplify && { amplifyText: ability.amplify.text }),
+    tone: sharedTone(ability.effects),
+    ...(ability.amplify && {
+      amplifyText: ability.amplify.text,
+      amplifyTone: sharedTone(ability.amplify.effectsPerUnit),
+    }),
   }
 }
 

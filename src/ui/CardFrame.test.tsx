@@ -566,25 +566,38 @@ describe('CardFrame — carta de atributo (REQ-221)', () => {
         within(card).getByRole('region', { name: 'Refino' }),
         card.querySelector('.ma-flavor-text'),
       ]
+      for (const name of ['Encantamento', 'Efeitos', 'Refino']) {
+        expect(
+          within(card).getByRole('region', { name }).querySelector('strong'),
+        ).toHaveTextContent('[' + name + ']')
+      }
       order.slice(1).forEach((node, i) => {
         expect((order[i] as Node).compareDocumentPosition(node as Node)).toBe(
           Node.DOCUMENT_POSITION_FOLLOWING,
         )
       })
     })
-
-    it('REQ-268: o alvo aparece na linha do título, com o termo "Alvo"', () => {
+    it('REQ-272: termos e valores na habilidade e em Amplificar, sem alvo no título', () => {
       render(
         <CardFrame
           {...base}
-          abilities={[{ name: 'Estouro', text: 'Cura.', target: 'Você' }]}
+          abilities={[
+            {
+              name: 'Aura',
+              text: 'Você gasta 15% menos Vigor.',
+              tone: 'buff',
+              amplifyText: '-3 de Defesa',
+              amplifyTone: 'debuff',
+            },
+          ]}
         />,
       )
-      const head = screen
-        .getByRole('article')
-        .querySelector('.ma-ability-head') as HTMLElement
-      expect(head).toHaveTextContent('Alvo: Você')
-      expect(within(head).getByText('Alvo')).toHaveClass('term')
+      expect(
+        screen.getByRole('article').querySelector('.ma-ability-head'),
+      ).toHaveTextContent(/^Aura$/)
+      expect(screen.getByText('Vigor')).toHaveClass('term')
+      expect(screen.getByText('15% menos')).toHaveClass('ma-effect-value--buff')
+      expect(screen.getByText('-3')).toHaveClass('ma-effect-value--debuff')
     })
 
     it('REQ-268: "N% a mais" e "N% menos" ganham a cor da marcação', () => {

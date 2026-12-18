@@ -321,7 +321,7 @@ Ex.: *Corte Flamejante — Direcionada, Fogo, 20 Vigor, Poder +40, recarga 1, em
 | Passiva | Sem custo nem ativação; vale com a fonte ativa. |
 
 - **Texto da habilidade (`text`):** é o único texto da habilidade na face da carta. Diz o que acontece, com os mesmos valores dos efeitos e do Poder: o que a habilidade faz, quanto e por quanto tempo. Sem ambientação (ela vai no flavor text da carta) e sem palavras vagas como "barateia", "protege", "enfraquece" ou "ganha" sem o número. Ex.: "Enquanto equipado, dá resistência a Gélido e reduz em 15% o custo de Vigor das habilidades de Gélido." (nunca "protege do frio e barateia habilidades de Gélido").
-- **Quem recebe, pelo campo Alvo:** nunca escreva "usuário" nem "o jogador" solto. Alvo próprio: "Você ganha 1 ataque extra neste turno."; aliado: "O aliado escolhido recupera 30 de vida."; oponente: "O alvo perde 10 de Esquiva…"; todos os oponentes: "Cada oponente…". A face já mostra "Alvo: …" ao lado do custo.
+- **Quem recebe, pelo campo Alvo:** identifique o sujeito na descrição. Use "Você", "O aliado alvo", "O oponente alvo" ou "Todos os oponentes" conforme a regra. Use "O jogador alvo" apenas quando a regra permitir. Evite "usuário" e "o alvo" genérico. Exemplo: "O oponente alvo recebe um ataque (Ataque + Poder 15)."
 - **Sempre o número:** cura, dano, ganho e perda dizem o valor ("recupera 30 de vida", nunca "recupera vida").
 - **Área:** escreva "cada oponente recebe metade do dano" e diga a base: "Atinge todos os oponentes; cada um recebe metade do dano do ataque (Ataque + Poder 20)." O jogo destaca "metade do dano" com a explicação da forma Área.
 - **Tempo:** em combate, "turno" e "ciclo" (o jogo destaca os dois); fora dele, "vez sua"/"vezes suas" e "rodada".

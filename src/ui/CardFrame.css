@@ -640,6 +640,8 @@
 }
 
 .ma-header-top .ma-marquee {
+  display: flex;
+  align-items: center;
   min-inline-size: clamp(60px, 14cqi, 140px);
 }
 
@@ -719,6 +721,10 @@
   transform: translateX(0%);
 }
 
+.ma-title-viewport .ma-marquee-track {
+  flex: none;
+}
+
 .ma-title-viewport.is-sliding .ma-marquee-track {
   animation: ma-marquee-rtl 7s linear infinite;
 }
@@ -736,8 +742,11 @@
   display: inline-block;
 }
 
-.ma-card-title {
+.ma-title-viewport .ma-card-title {
   margin: 0;
+}
+
+.ma-card-title {
   font-size: clamp(13px, 2.35cqi, 24px);
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -1185,6 +1194,11 @@
 }
 
 /* Uma linha por slot ou efeito. */
+.ma-upgrade-section .ma-effect-body > strong {
+  display: block;
+  font-weight: 900;
+}
+
 .ma-upgrade-section .ma-effect-body {
   white-space: pre-line;
 }

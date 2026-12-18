@@ -77,7 +77,6 @@ describe('cardFace', () => {
         text: 'Causa dano.',
         form: { id: 'targeted', label: 'Direcionada' },
         recharge: 2,
-        target: '1 oponente',
       },
       { name: 'Antiga', text: 'Só texto.' },
     ])
@@ -127,7 +126,6 @@ describe('cardFace', () => {
         vigorCost,
         timing: 'A qualquer momento',
         recharge: 0,
-        target: 'Você',
         text: 'Move.',
         form: { id: 'passive', label: 'Passiva' },
       })
@@ -367,7 +365,7 @@ describe('cardFace', () => {
     })
   })
 
-  describe('REQ-268: alvo da habilidade', () => {
+  describe('REQ-272: descrição da habilidade', () => {
     const ability: Extract<Ability, { id: string }> = {
       id: 'a1',
       name: 'Estouro',
@@ -386,17 +384,42 @@ describe('cardFace', () => {
       channel: null,
     }
 
-    it.each([
-      ['self', 'Você'],
-      ['ally', 'Aliado'],
-      ['opponent', '1 oponente'],
-      ['allOpponents', 'Todos os oponentes'],
-    ] as const)('REQ-268: alvo %s vira "%s"', (target, label) => {
-      expect(abilityBlock({ ...ability, target }).target).toBe(label)
-    })
+    it.each(['self', 'ally', 'opponent', 'allOpponents'] as const)(
+      'REQ-272: %s fica na descrição',
+      (target) => {
+        const face = abilityBlock({ ...ability, target })
+        expect(face).not.toHaveProperty('target')
+        expect(face.text).toBe(ability.text)
+      },
+    )
 
-    it('REQ-268: habilidade só textual não mostra alvo', () => {
-      expect(abilityBlock({ name: 'Velha', text: 'x' }).target).toBeUndefined()
+    it('REQ-272: separa a marca da habilidade e de Amplificar e preserva ambiguidades', () => {
+      const buff: Effect = {
+        trigger: null,
+        cost: [],
+        activation: [],
+        duration: { kind: 'immediate' },
+        text: '15% menos Vigor',
+        mark: 'buff',
+      }
+      const debuff: Effect = { ...buff, mark: 'debuff', text: '-3 de Defesa' }
+      const amplify = {
+        unitCost: [],
+        maxUnits: 1,
+        powerPerUnit: 0,
+        effectsPerUnit: [debuff],
+        text: debuff.text,
+      }
+      expect(
+        abilityBlock({ ...ability, text: buff.text, effects: [buff], amplify }),
+      ).toMatchObject({ tone: 'buff', amplifyTone: 'debuff' })
+      expect(
+        abilityBlock({ ...ability, effects: [buff, debuff] }).tone,
+      ).toBeUndefined()
+      expect(
+        abilityBlock({ ...ability, effects: [buff, { ...buff, mark: null }] })
+          .tone,
+      ).toBeUndefined()
     })
   })
 })
