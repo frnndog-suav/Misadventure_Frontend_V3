@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.78 · **Data:** 2026-12-18
+> **Versão da spec:** 2.79 · **Data:** 2026-12-18
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1869,8 +1869,8 @@ Atualiza o REQ-263 e estende o REQ-223 e o REQ-267 (D-147).
 
 Estende o REQ-263 e o REQ-268 (D-148).
 
-- **Dada** uma habilidade executável com `amplify` não nulo, **então** a face mostra, logo abaixo do texto da habilidade, um parágrafo com `amplify.text` copiado do backend; "Amplificar" tem destaque e tooltip do termo `amplify` (README 17.2, regra 8). Sem `amplify` (ou `null`, ou habilidade legada), nada aparece.
-- **Dado** o popover de informações da carta, **então** o mesmo parágrafo aparece na habilidade correspondente.
+- **Dada** uma habilidade executável com `amplify` não nulo, **então** a face mostra `amplify.text`, copiado do backend, no **mesmo parágrafo** do texto da habilidade, logo depois dele e separado por um espaço (atualizado pela D-150); "Amplificar" e "amplificar" têm destaque e tooltip do termo `amplify` (README 17.2, regra 8). Sem `amplify` (ou `null`, ou habilidade legada), nada aparece.
+- **Dado** o popover de informações da carta, **então** o mesmo parágrafo único (texto da habilidade seguido de `amplify.text`) aparece na habilidade correspondente.
 
 ### REQ-270 — Usar habilidade amplificada (FEAT-42)
 
@@ -1894,12 +1894,13 @@ Estende o fluxo em etapas de habilidade do editor (D-95) (D-148).
 
 - **Dada** qualquer carta, **quando** o nome aparece, **então** seu centro vertical coincide com o do ícone, inclusive durante a rolagem.
 - **Dada** uma habilidade, **quando** exibida na face ou no popover, **então** o cabeçalho omite o alvo e a descrição identifica quem recebe o efeito conforme a D-149.
-- **Dados** habilidade e Amplificar, **quando** renderizados, **então** cada parágrafo usa os termos, dicas e destaques numéricos dos efeitos conforme sua própria marcação.
+- **Dados** habilidade e Amplificar, **quando** renderizados, **então** cada trecho (texto da habilidade e `amplify.text`, agora no mesmo parágrafo pela D-150) usa os termos, dicas e destaques numéricos dos efeitos conforme sua própria marcação.
 - **Dado** um equipamento com essas seções, **então** [Encantamento], [Efeitos] e [Refino] aparecem em destaque em linhas próprias. [Encantamento] e [Refino] são termos do glossário, com tooltip. [Efeitos] não é termo: recebe a mesma cor, sem tooltip.
 - **Dada** a caixa [Refino], **então** o título e o limite ficam na mesma linha, "[Refino] Até +{N}", com o "+{N}" na cor de benefício. Com materiais, a nota "Materiais por tentativa" fica no canto inferior direito da caixa, em texto menor e discreto. Sem materiais, a caixa mostra "Materiais não definidos" e não mostra a nota.
 
 ## Decisões
 
+- **D-150 — Amplificar emendado no texto da habilidade (2026-12-18, decisão do autor).** Atualiza o REQ-269 e o REQ-272. Dois parágrafos deixavam a habilidade com leitura picada; o texto da habilidade e o `amplify.text` passam a formar um parágrafo só, e a forma minúscula "amplificar" também é termo, para frases como "Ao amplificar, descartando…". A redação continua sendo do conteúdo (campo "Texto do Amplificar" do editor, REQ-271); o frontend não monta nem altera o texto. Sem mudança de contrato: `amplify.text` já é texto livre. Rejeitado: só aproximar os dois parágrafos (continuam dois blocos).
 - **D-149 — Leitura das cartas (2026-12-17).** Substitui o alvo no cabeçalho da D-147. O backend redige o sujeito pelo alvo real. A interface preserva o texto e usa a marca dos efeitos do respectivo parágrafo quando unânime e definida. Casos ambíguos ficam sem cor semântica até revisão do backend.
 
 - **D-148 — Amplificar e efeitos que olham a mão (FEAT-42, 2026-12-17, decisão do autor, README B.28).** Para dar mais uso às cartas de atributo da mão, o autor escolheu duas saídas: o Amplificar (custo opcional por unidades nas habilidades de jogador: cartas, vida ou ouro; ganho em Poder e/ou efeitos por unidade) e efeitos que olham a mão (só conteúdo). Rejeitados: converter cartas em Vigor como ação universal (o ciclo com o Recuperar, README 12.5, tiraria a escassez do Vigor) e pagar Vigor com cartas como regra global (esvazia o Bruxo). Tudo o que é regra chega pronto: `payableUnits`, cópias elegíveis e o texto. O frontend só escolhe unidades e cópias e mostra o resultado. Detalhes P-03 a P-06 (ROADMAP §4) aprovados pelo autor em 2026-12-17 (README B.28, AC3 a AC6). O conteúdo existente é revisado no backend na última tarefa (T-276), com o prompt registrado no devlog 392.
@@ -2558,6 +2559,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 
 - [x] **T-277 — Leitura das cartas** (REQ-272, D-149). Alvos e Amplificar (REQ-269) validados na API real. Ganho direto de Poder revisado (devlog 399).
 - [ ] **T-278 — Títulos das caixas do equipamento** (REQ-272). [Efeitos] em destaque, "[Refino] Até +{N}" numa linha e a nota "Materiais por tentativa" no canto inferior direito (devlog 400).
+- [ ] **T-279 — Alinhar Amplificar no parágrafo da habilidade** (REQ-269, REQ-272, D-150). Face (`CardFrame`) e popover com texto da habilidade e `amplify.text` num só parágrafo; forma "amplificar" no termo `amplify`. Testes do REQ-269 atualizados e e2e na prévia da carta.
 
 ## 8. Histórico
 
@@ -2820,6 +2822,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.76 | 2026-12-17 | T-276 concluída (devlog 398). Revisão das faces em rascunho após aprovação da T-203. |
 | 2.77 | 2026-12-17 | T-277, REQ-272 e D-149. Revisão da apresentação das cartas. |
 | 2.78 | 2026-12-18 | REQ-272 e REQ-263: [Efeitos] em destaque sem tooltip, "[Refino] Até +{N}" numa linha e "Materiais por tentativa" como nota no canto inferior direito. T-278. |
+| 2.79 | 2026-12-18 | D-150: REQ-269 e REQ-272 com o Amplificar no mesmo parágrafo do texto da habilidade e o termo "amplificar" em minúscula. T-279. |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |
