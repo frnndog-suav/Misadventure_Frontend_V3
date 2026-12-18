@@ -1,8 +1,8 @@
 # Guia de geração de cartas do Misadventures (arte + dados)
 
 > **Para quem:** qualquer IA que gere cartas do Misadventures: ficha, prompt de imagem, imagem e JSON importável no Editor.
-> **Base:** regras do `README.md` e formatos do `CONTRATO.md` v1.95 (2026-12-16). Em conflito, valem esses dois documentos.
-> **Como ler:** §0 sempre; depois §1 a §4 (com o Dossiê da coleção, §2.1); da §5, só a ficha dos tipos pedidos; §7 para o formato da resposta; §8 só se pedirem JSON.
+> **Base:** regras do `README.md` e formatos do `CONTRATO.md` v1.106 (2026-12-17). Em conflito, valem esses dois documentos.
+> **Como ler:** §0 sempre; depois §1 a §5 (com o Dossiê da coleção, §2.1); da §6, só a ficha dos tipos pedidos; §7 para o formato da resposta; §8 só se pedirem JSON.
 
 ---
 
@@ -24,8 +24,8 @@
 |---|---|---|
 | Uma carta | "Equipamento: espada rúnica de fogo, rara." | 1 ficha (§7) |
 | Lote | "3 eventos Pantanosos e 2 equipamentos." | Resumo + 5 fichas |
-| Zonas de uma dimensão | "Todas as zonas de uma dimensão de velho oeste." | Resumo + 1 ficha por zona + validação do mapa (§6) |
-| Dimensão completa | "Crie uma dimensão submarina jogável." | Dossiê da coleção (§2.1) + todas as cartas para jogar e concluir + validação (§6) |
+| Zonas de uma dimensão | "Todas as zonas de uma dimensão de velho oeste." | Resumo + 1 ficha por zona + validação do mapa (§7) |
+| Dimensão completa | "Crie uma dimensão submarina jogável." | Dossiê da coleção (§2.1) + todas as cartas para jogar e concluir + validação (§7) |
 | JSON | "…e me dê o JSON para importar." | Fichas + JSON (§8); se pedir só JSON, só JSON |
 
 Antes de escrever, extraia do pedido: **quantidade por tipo, tipos, tema, faixa de Pico, raridade, coleção de destino, Dossiê da coleção e cartas existentes citadas**. Sem dossiê para a coleção de destino: peça o dossiê ou, se o autor autorizar, proponha um (§2.1) e espere aprovação antes de gerar as cartas. Mantenha a ordem pedida. "Inimigo" sem contexto = **evento de combate** (salvo se o usuário disser inimigo de missão ou chefe final).
@@ -39,7 +39,7 @@ Cartas dependem umas das outras: a Dimensão cita zonas, itens e eventos; zonas 
 | Passo | O que criar | Por que nesta ordem |
 |---|---|---|
 | 0 | **Dossiê da coleção** (§2.1) | Fixa ambientação, história, povos, criaturas, zonas planejadas e recursos de cada zona. Sem ele, itens, missões e eventos não parecem do mesmo mundo nem dos mesmos lugares. |
-| 1 | **Itens** (consumíveis, materiais básicos, ferramentas) e **Equipamentos Comuns/Incomuns** | Não citam outras cartas. A arte é um objeto isolado: a mais fácil de acertar no PSX. **Melhor ponto de partida** para calibrar estilo e formato. |
+| 1 | **Itens** (consumíveis, materiais básicos, ferramentas) e **Equipamentos Comuns/Incomuns** | Quase não citam outras cartas (crie os materiais antes do equipamento refinável que os usa). A arte é um objeto isolado: a mais fácil de acertar no PSX. **Melhor ponto de partida** para calibrar estilo e formato. |
 | 2 | **Eventos aleatórios** | Núcleo do jogo (desafios pagos com cartas da mão) e o maior volume (~30 por tipo de zona). Dependem só das recompensas do passo 1. Comece pelos de zona **Urbana**: é o único tipo garantido em toda dimensão. |
 | 3 | **Eventos de combate** | Usam os mesmos decks e recompensas. Comece por Comuns; Elite e Chefe de evento depois. |
 | 4 | **Zonas**, com `questDeck: []` | Listam o estoque do mercado (itens) e as montarias do estábulo. Crie a **Urbana de chegada** primeiro: ela vira a referência visual da dimensão. Crie ao menos uma zona de cada tipo que as missões vão citar. |
@@ -125,7 +125,7 @@ Carta que não cabe em nenhuma zona, povo ou fio do dossiê: proponha uma linha 
 | Tamanho final | **512 × 768 px**, **2:3 retrato** (vertical). |
 | Formato | **WebP** qualidade ~85; sem WebP, **PNG**. Aceitos pelo jogo: PNG, JPEG ou WebP, **até 2 MB**. |
 | Pipeline ideal | Gerar ou reduzir para **256 × 384** e ampliar **2× por vizinho mais próximo** (sem suavização). |
-| Composição | Assunto central, legível em miniatura (~200 px de largura; o jogo gera miniaturas de 258 × 384). **Terço inferior** simples (a interface escreve ali). Nada importante nas bordas. |
+| Composição | Assunto central, legível em miniatura (~200 px de largura; o jogo gera miniaturas de 256 × 384). **Terço inferior** simples (a interface escreve ali). Nada importante nas bordas. |
 | Fundo | Cena completa, não transparente. |
 
 Se o gerador tiver parâmetros próprios, use-os também: proporção `2:3`, prompt negativo com a linha `NEVER` do bloco de estilo, mesma semente ou imagem de referência para todo o lote.
@@ -195,7 +195,7 @@ Refaça a imagem se qualquer item falhar:
 
 ### 3.5 Personagens do elenco e figurantes
 
-O jogo tem um **elenco fixo de 12 personagens**, os retratos da pasta `assets-src/avatars/` do repositório. **Nenhum outro personagem nomeado existe.** Não invente heróis nem misture os traços de dois personagens. Cada um existe em **versão masculina e feminina**: escolha a que combina com a cena e troque `[man/woman]` por `man` ou `woman`. Barba e cabelo podem acompanhar a versão; traje, cores e objetos, não.
+O jogo tem um **elenco fixo de 12 personagens**, os retratos da pasta `assets-src/avatars/` do repositório. **Nenhum outro personagem nomeado existe.** Não invente heróis nem misture os traços de dois personagens. Cada um existe em **versão masculina e feminina** (o nome do retrato não fixa o gênero: "Feiticeira" é a classe Feiticeiro `sorcerer`): escolha a que combina com a cena e troque `[man/woman]` por `man` ou `woman`. Barba e cabelo podem acompanhar a versão; traje, cores e objetos, não.
 
 **Quando usar**
 
@@ -384,6 +384,7 @@ Cada ficha diz o que **ilustrar**, os **campos** (na ordem da tabela da §7) e a
   - **Vasculhar** exige uma ferramenta que vasculhe aquele tipo de zona (picareta: Subterrânea/Montanhosa; vara de pesca: Fluvial/Lacustre/Costeira; foice: Florestal/Rural) e cartas coletáveis por ela no deck de recompensas do tipo.
   - Estoque do Mercado: só **consumíveis, materiais básicos e ferramentas** com preço de estoque. Munição e poções em todo mercado.
   - Setas: maioria com **2**; poucas com 1 ("beco") ou 3 ("encruzilhada").
+  - Zona com missões no deck tem **Pegar missão**.
 
 ### 6.2 Evento aleatório
 
@@ -396,7 +397,7 @@ Cada ficha diz o que **ilustrar**, os **campos** (na ordem da tabela da §7) e a
 
 - **Ilustrar:** os inimigos em pose ameaçadora no ambiente.
 - **Campos da carta:** Título · Tipo(s) de zona do deck · Flavor text · Coisa boa (recompensa da vitória, opcional) · Coisa ruim (penalidade de quem for nocauteado, opcional) · Sem fuga · Limiar de fuga
-- **Campos por inimigo:** Nome · Quantidade · Criatura (texto livre; misturas valem: "Rato-leão-pombo") · Tipo(s) · Categoria · Elemento (0 ou 1) · Vida · Ataque · Defesa · Precisão · Esquiva · Celeridade · Perfuração · Reflexão · Vigor (opcional) · Habilidades · Comportamento
+- **Campos por inimigo:** Nome · Flavor text (opcional) · Quantidade · Criatura (texto livre; misturas valem: "Rato-leão-pombo") · Tipo(s) · Categoria · Elemento (0 ou 1) · Vida · Ataque · Defesa · Precisão · Esquiva · Celeridade · Perfuração · Reflexão · Vigor (opcional) · Habilidades · Comportamento · Regras de combate (opcional: usos de habilidade por turno, prioridade, habilidades preferidas)
 - **Regras:** valores **finais** (o Pico não se aplica); sem equipamento, classe ou fuga. Elite é raro e paga melhor. **Chefe de evento** sai do jogo após a primeira derrota por qualquer jogador; pode haver vários na dimensão. Desfechos de combate não usam as durações "até o fim deste evento" nem "até o fim da fase".
 - **Nocaute já pune:** todo nocaute leva ao respawn, encerra os **buffs temporários** do jogador e tira Pico (README 20.2). A coisa ruim **nunca** remove buffs (sem `removeBuffs`, sem "Remova seus buffs"): use-a para dar identidade ao inimigo (perder ouro ou vida, um debuff de modificador ligado ao inimigo até sair da zona). Debuffs da coisa ruim continuam valendo depois do nocaute.
 - **Desfechos opcionais:** coisa boa e coisa ruim podem faltar. Desfecho ausente = `{ "text": "", "steps": [] }`. Texto vazio com passos é recusado. No evento aleatório, os dois continuam obrigatórios.
@@ -404,25 +405,25 @@ Cada ficha diz o que **ilustrar**, os **campos** (na ordem da tabela da §7) e a
 ### 6.4 Atributo
 
 - **Ilustrar:** cena simbólica (Força = braços musculosos erguendo uma rocha, sem rosto nem personagem do elenco; Sorte = moeda caindo de pé entre dados). Sinérgico mistura os temas.
-- **Campos:** Nome · Tipo (Básico / Sinérgico / Aprimorado) · Arte (Padrão / Exclusiva) · Raridade · Atributo(s) · Ajuste de preço · Efeito (só Aprimorado, com gatilho próprio)
+- **Campos:** Nome · Flavor text (opcional) · Tipo (Básico / Sinérgico / Aprimorado) · Arte (Padrão / Exclusiva) · Raridade · Atributo(s) · Ajuste de preço · Efeito (só Aprimorado, com gatilho próprio)
 - **Regras:** Básico vale 1 e é sempre **Comum**. Sinérgico vale 2 a 4 atributos **diferentes**, 1 de cada, entregues no mesmo pagamento; conta como 1 carta. Aprimorado vale 1 e tem ao menos um efeito. Arte **Padrão** só para Básico sem imagem; os demais são **Exclusiva** e precisam de imagem para publicar.
 
 ### 6.5 Equipamento
 
 - **Ilustrar:** o objeto em destaque, no ângulo e no lugar da zona que o contextualizam (§3.3).
-- **Campos:** Nome · Categoria · Tipos (etiquetas livres: Espada, Pesada, Duas mãos, Armadura…) · Raridade · Modificadores (o 1º é o principal, usado no refino) · Requisito de Pico · Restrição de classe · Bloqueia escudo (só armas) · Habilidades · Efeitos · Refino (refinável?, máx. até +10, materiais por tentativa) · Encantamentos (quantos, tipo elemento/efeito, refino mínimo) · Ajuste de preço · Ferramenta de coleta (se for coletável por Vasculhar)
+- **Campos:** Nome · Flavor text (1–2 frases, a ambientação) · Categoria · Tipos (etiquetas livres: Espada, Pesada, Duas mãos, Armadura…) · Raridade · Modificadores (o 1º é o principal, usado no refino) · Requisito de Pico · Restrição de classe · Bloqueia escudo (só armas) · Habilidades · Efeitos · Refino (refinável?, máx. até +10, materiais por tentativa) · Encantamentos (quantos, tipo elemento/efeito, refino mínimo) · Ajuste de preço · Ferramenta de coleta (se for coletável por Vasculhar)
 - **Regras:** sem elemento próprio. Desvantagem de arma pesada vem impressa como efeito (ex.: "−10% de Celeridade") com a etiqueta Pesada. Amuleto/talismã: Arma (foco mágico), Acessório (passivo) ou Relíquia (item). Equipamento refinável sempre lista os materiais.
 
 ### 6.6 Item
 
 - **Ilustrar:** o objeto isolado (poção borbulhando com rótulo em branco, mapa rasgado, moeda mordida).
-- **Campos:** Nome · Categoria · Tipos (etiquetas: Poção, Erva, Bomba, Minério…) · Raridade · Efeito ("Usar: …" para consumíveis) · Preço de estoque e cópias por compra (só consumível, material ou ferramenta vendidos no mercado) · Ferramenta: tipo e tipos de zona onde vasculha (só Ferramenta) · Ferramenta de coleta (se coletável) · Receita (só Documento: equipamento, materiais, ouro, consumida?) · Coleção do booster (só Booster) · Item de conclusão (sim/não)
+- **Campos:** Nome · Flavor text (opcional) · Categoria · Tipos (etiquetas: Poção, Erva, Bomba, Minério…) · Raridade · Efeito ("Usar: …" para consumíveis) · Preço de estoque e cópias por compra (só consumível, material ou ferramenta vendidos no mercado) · Ferramenta: tipo e tipos de zona onde vasculha (só Ferramenta) · Ferramenta de coleta (se coletável) · Receita (só Documento: equipamento, materiais, ouro, consumida?) · Coleção do booster (só Booster) · Item de conclusão (sim/não)
 - **Regras:** consumível usado vai para o limbo. **Booster:** 8 cartas novas da coleção; nunca traz montaria, tesouro, booster nem item de conclusão. **Tesouro** só como recompensa, nunca em loja. **Item de conclusão** é Objeto especial, não ocupa slot, fica fora de boosters e singles.
 
 ### 6.7 Montaria
 
 - **Ilustrar:** o animal ou veículo de corpo inteiro, no ângulo e na ação que o mostram melhor (§3.3).
-- **Campos:** Nome · Tipo(s) (os de inimigo) · Criatura · Raridade · Efeitos secundários (ex.: +Celeridade, bônus em fuga) · Habilidades
+- **Campos:** Nome · Flavor text (opcional) · Tipo(s) (os de inimigo) · Criatura · Raridade · Efeitos secundários (ex.: +Celeridade, bônus em fuga) · Habilidades
 - **Regras:** máximo 1 por jogador. Benefícios fixos do jogo (não vão na carta): Movimentar até 2 zonas, +4 slots de inventário e pasta extra de 10 cartas. Vem do Estábulo ou de evento/missão; nunca de booster. Tipo de montaria não tem mecânica própria.
 
 ### 6.8 Missão de zona
@@ -434,7 +435,7 @@ Cada ficha diz o que **ilustrar**, os **campos** (na ordem da tabela da §7) e a
 ### 6.9 Dimensão (Carta de Dimensão)
 
 - **Ilustrar:** vista épica do mundo e do tema, com o chefe final ao fundo (se houver).
-- **Campos:** Nome · Tema · Ordem de lançamento · Efeitos da dimensão (positivo/negativo) · Zona de chegada (Urbana, pelo título; opcional) · Zona de conclusão (título) · Itens de conclusão (carta e quantidade) · Prêmio máximo (cartas e ouro) · Chefe final (bloco de inimigo, Sem fuga?; opcional) · Deck de eventos por tipo de zona (cartas e cópias) · Deck de recompensas por tipo de zona (cartas e cópias) · Coleções estendidas / reimpressas (opcional)
+- **Campos:** Nome · Flavor text (opcional) · Tema · Ordem de lançamento · Efeitos da dimensão (positivo/negativo) · Zona de chegada (Urbana, pelo título; opcional) · Zona de conclusão (título) · Itens de conclusão (carta e quantidade) · Prêmio máximo (cartas e ouro) · Chefe final (opcional: título, flavor text, bloco de inimigos, Sem fuga, Limiar de fuga) · Deck de eventos por tipo de zona (cartas e cópias) · Deck de recompensas por tipo de zona (cartas e cópias) · Coleções estendidas / reimpressas (opcional)
 - **Regras:** a posse de **todos** os itens de conclusão por **um único jogador** libera **Concluir dimensão** na zona indicada. Sem chefe final, conclui na hora; com chefe, é preciso vencer. Todos recebem o prêmio máximo. Cada item de conclusão precisa de fonte (missão ou evento) e quantidade suficiente. Todo tipo de zona usado no mapa precisa de deck de eventos (~30 cartas, contando cópias) e de recompensas.
 
 ---
@@ -447,7 +448,7 @@ Para **cada carta**, este bloco, nesta ordem:
 2. **Tabela Markdown** `Campo | Valor`, em pt-BR. Primeira linha: `Tipo de carta`. Segunda linha: `Âncora` = zona(s) · povo/criatura · fio da história (§2.2); é só para revisão, não vai para o JSON. Depois os campos da ficha (§6) na ordem listada. Vazio = `—`. Valor seu = valor + `(sugerido)`. Inimigos: uma tabela por inimigo logo abaixo, com a quantidade.
 3. `Prompt usado:` + o prompt de imagem num bloco de código `text`, em inglês, terminando com o **bloco de estilo integral** (§3.2), repetido em cada carta.
 
-**Lotes:** abra com um resumo (quantidade por tipo, tema e o dossiê usado, ou as linhas novas propostas para ele). Separe fichas com linha horizontal. Conte só cartas principais. Limite de resposta: divida entre fichas e diga no resumo a faixa entregue e quantas faltam. Limite de imagens: entregue todas as fichas e prompts, na ordem.
+**Lotes:** abra com um resumo (quantidade por tipo, tema e o dossiê usado, ou as linhas novas propostas para ele). Separe fichas com linha horizontal. Na contagem entram só cartas (inimigos impressos e habilidades não contam). Limite de resposta: divida entre fichas e diga no resumo a faixa entregue e quantas faltam. Limite de imagens: entregue todas as fichas e prompts, na ordem.
 
 **Mapa ou dimensão:** inclua esta validação, com o valor encontrado (ex.: `38 ≥ 30`):
 
@@ -486,7 +487,7 @@ Entregue JSON **só quando pedirem**. Fichas e JSON com o mesmo conteúdo; JSON 
 - Habilidades: o `text` descreve os `effects` e o `power` com os mesmos números (§5.2); texto sem os valores dos efeitos é refeito.
 - Habilidades: `duration` só na **Contínua**, e só `forOwnCombatTurns` ou `forCombatCycles`; nas outras formas, `duration: null`. `channel` só na Canalizada (senão `null`). Efeitos de habilidade não usam `whileSourceActive`.
 - Atributo: `attributeArt: "standard"` só para Básica sem arte; demais `"exclusive"` (precisam de `artAssetId` para publicar). Básicas e Sinérgicas: `effects: []`; Aprimoradas: ao menos 1 efeito.
-- Zona: `arrowSides` obrigatório: lados das setas, sem repetir, na ordem `north`, `east`, `south`, `west`, um por seta (tamanho = `connectionArrows`); Urbana com os quatro. `arrowLayout` derivado dos lados: 2 opostos (`north`+`south` ou `east`+`west`) = `"straight"`; 2 vizinhos = `"corner"`; `null` com 1, 3 ou 4 lados. Envie os dois, coerentes. Inclua `startEvent` em `zoneActions`. `market` e `blacksmith` existem só se a ação correspondente estiver em `zoneActions`; senão `null`. `market.stock` = IDs de itens com `stockPrice`; `market.mounts` = IDs de montarias. Encantamentos com IDs únicos na zona; encantamento `effect` exige ao menos um efeito ou habilidade.
+- Zona: `arrowSides` obrigatório: lados das setas, sem repetir, na ordem `north`, `east`, `south`, `west`, um por seta (tamanho = `connectionArrows`); Urbana com os quatro. `arrowLayout` derivado dos lados: 2 opostos (`north`+`south` ou `east`+`west`) = `"straight"`; 2 vizinhos = `"corner"`; `null` com 1, 3 ou 4 lados. Envie os dois, coerentes. Inclua `startEvent` em `zoneActions`; zona com `questDeck` não vazio inclui também `takeQuest`. `market` e `blacksmith` existem só se a ação correspondente estiver em `zoneActions`; senão `null`. `market.stock` = IDs de itens com `stockPrice`; `market.mounts` = IDs de montarias. Encantamentos com IDs únicos na zona; encantamento `effect` exige ao menos um efeito ou habilidade.
 - Ferramenta: `toolKind` (kebab-case) só em itens `tool`, com `scavengeZoneTypes` não vazia; coletável: `scavengeTool` = `toolKind` da ferramenta. `stockQuantity` > 1 só com `stockPrice`.
 - Missão: ligada à zona por `questDeck` (ordem inicial). Não repita o ID da missão no mapa. Etapa `randomEvent` exige evento executável da mesma coleção. A missão **não tem** `flavorText` nem campo de zona de origem. Cada etapa de `stages` leva `type`, `text` e `location` (`{ "type": "zoneType", "zoneType": "urban" }` ou `{ "type": "zoneTitle", "title": "..." }`), sem `id`. Os campos próprios de cada tipo de etapa são:
   - `interaction`: nenhum.
@@ -701,6 +702,21 @@ Exemplo de autoria parcial: a coleção `vale-exemplo` precisa existir e os slug
       "badOutcome": { "text": "Nada acontece.", "steps": [] }
     },
     {
+      "slug": "cidade",
+      "type": "zone",
+      "title": "Cidade das Lanternas",
+      "zoneType": "urban",
+      "location": "Cidade",
+      "connectionArrows": 4,
+      "arrowLayout": null,
+      "arrowSides": ["north", "east", "south", "west"],
+      "zoneActions": ["startEvent", "useVault", "saveRespawnPoint", "trainWithMentor"],
+      "questDeck": [],
+      "effects": [],
+      "market": null,
+      "blacksmith": null
+    },
+    {
       "slug": "recado",
       "type": "zoneQuest",
       "title": "Recado na Cidade",
@@ -773,21 +789,6 @@ Exemplo de autoria parcial: a coleção `vale-exemplo` precisa existir e os slug
       ]
     },
     {
-      "slug": "cidade",
-      "type": "zone",
-      "title": "Cidade das Lanternas",
-      "zoneType": "urban",
-      "location": "Cidade",
-      "connectionArrows": 4,
-      "arrowLayout": null,
-      "arrowSides": ["north", "east", "south", "west"],
-      "zoneActions": ["startEvent", "useVault", "saveRespawnPoint", "trainWithMentor"],
-      "questDeck": [],
-      "effects": [],
-      "market": null,
-      "blacksmith": null
-    },
-    {
       "slug": "vale",
       "type": "dimension",
       "name": "Vale das Lanternas",
@@ -805,7 +806,7 @@ Exemplo de autoria parcial: a coleção `vale-exemplo` precisa existir e os slug
 }
 ```
 
-### 8.4 Referência de tipos (contrato v1.95)
+### 8.4 Referência de tipos (contrato v1.106)
 
 Notação: `?` = pode ser omitido; `null` = valor explícito; `|` = alternativas; `&` = junta os campos dos dois lados; `Int` = inteiro. Comentários de mín./máx. valem para o número ou o tamanho da lista anterior. As formas `Card` trazem `id` e `collectionId`; para `CardInput`, aplique a conversão da §8.1. Campos da ficha sem chave aqui (Tema, Zona de origem da missão) não entram no JSON.
 
@@ -1373,13 +1374,12 @@ type ExecutableAbility = {
   target: 'self' | 'opponent' | 'ally' | 'allOpponents'
   duration: Duration | null // só em 'continuous': forOwnCombatTurns | forCombatCycles; nas demais, null
   channel: { chargesRequired: Int; releaseForm: 'targeted' | 'projectile' | 'area' } | null
-  /** FEAT-42 (contrato v1.101, `proposto`): só use depois que o backend aceitar o Amplificar; antes, a importação recusa o campo.
-   *  `null` em Passiva e em toda habilidade de inimigo. */
-  amplify: {
-    unitCost: Array<Cost> /* 1 a 3; só discardFromHand, donateLife, payGold */
+  /** FEAT-42 (`validado`). Pode ser omitido (ausente = `null`). `null` em Passiva e em toda habilidade de inimigo. */
+  amplify?: {
+    unitCost: Array<Cost> /* 1 a 3; só discardFromHand, donateLife, payGold; em donateLife e payGold, amount é número fixo */
     maxUnits: Int /* 1 a 5 */
     powerPerUnit: Int /* mín 0; > 0 exige power não nulo */
-    effectsPerUnit: Array<Effect> /* powerPerUnit > 0 ou ao menos 1 efeito */
+    effectsPerUnit: Array<Effect> /* powerPerUnit > 0 ou ao menos 1 efeito; cada efeito com trigger: null e cost: [] */
     text: string /* "Amplificar (até N×): {custo}: {ganho}." */
   } | null
 }
@@ -1745,14 +1745,26 @@ type CollectionExport = {
 
 ## 9. Exemplo de ficha completa
 
-**Pedido:** "Equipamento: uma espada rúnica de fogo, rara."
+**Pedido:** "Equipamento: uma espada rúnica de fogo, rara." Junto veio o dossiê mínimo abaixo (num pedido real, o dossiê completo da §2.1).
+
+**Dossiê mínimo (exemplo):**
+
+| Campo | Valor |
+|---|---|
+| Tema em uma frase | Vale vulcânico onde forjas antigas ainda ardem sob templos de basalto |
+| Povos e facções | Ferreiros do Basalto (aventais de couro, braços cobertos de fuligem) |
+| Fio da história | "a Forja Adormecida", que só reacende com runas de fogo |
+| Frase de tema | `volcanic valley, black basalt temples, glowing forges, ember-red and ash-grey palette, smoky orange light` |
+| Zona planejada | Templo da Forja (Religiosa) · frase de zona `basalt temple interior, stone altar, cracked floor with glowing lava seams` |
 
 Imagem pendente
 
 | Campo | Valor |
 |---|---|
 | Tipo de carta | Equipamento |
+| Âncora | Templo da Forja · Ferreiros do Basalto · a Forja Adormecida |
 | Nome | Espada Rúnica (sugerido) |
+| Flavor text | Os Ferreiros do Basalto gravaram nela a última runa da Forja Adormecida. (sugerido) |
 | Categoria | Arma |
 | Tipos | Espada, Rúnica (sugerido) |
 | Raridade | Rara |
@@ -1760,16 +1772,17 @@ Imagem pendente
 | Requisito de Pico | Pico 30 (sugerido) |
 | Restrição de classe | — |
 | Bloqueia escudo | Não (sugerido) |
-| Habilidades | Corte Flamejante — Direcionada, Fogo, 20 Vigor, Poder +40, recarga 1, em combate (sugerido) |
+| Habilidades | Corte Flamejante — Direcionada, Fogo, 20 Vigor, Poder +40, recarga 1, em combate. Texto: "O oponente alvo recebe um ataque de Fogo (Ataque + Poder 40)." Amplificar (até 3×): descarte 1 carta de Força: +6 de Poder. (sugerido) |
 | Efeitos | — |
 | Refino | Refinável, máx. +10; 1 minério de ferro + 1 gema bruta por tentativa (sugerido) |
 | Encantamentos | 1 elemental a partir de +3 (sugerido) |
 | Ajuste de preço | ×1,2 (sugerido) |
+| Ferramenta de coleta | — |
 
 Prompt usado:
 
 ```text
-Close-up of a rune-engraved longsword resting on a stone altar. A faint orange glow spills from abstract grooves onto the dark temple floor. Centered subject, simple lower third, 2:3 portrait.
+Low-angle close-up of a rune-engraved longsword resting on a stone altar inside a basalt temple, a faint orange glow spilling from abstract grooves onto the cracked floor, basalt temple interior, stone altar, cracked floor with glowing lava seams, volcanic valley, black basalt temples, glowing forges, ember-red and ash-grey palette, smoky orange light. Centered subject, simple lower third, 2:3 portrait.
 STYLE (mandatory, overrides any theme or reference): a real screenshot from an original Sony PlayStation 1 (PS1/PSX) 3D game, around 1997–1999, running on original hardware.
 - Models: extremely low-poly; angular, faceted silhouettes; simple blocky shapes; stiff, primitive characters with few polygons.
 - Textures: tiny, blurry, pixelated, crude hand-painted textures; muddy colors; warped affine texture mapping; slight vertex jitter.
