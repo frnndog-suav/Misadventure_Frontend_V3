@@ -143,12 +143,6 @@
   color: var(--color-text-muted);
 }
 
-.card-info-ability__amplify {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  color: var(--color-text-muted);
-}
-
 .card-info-ability__table {
   inline-size: 100%;
   border-collapse: collapse;

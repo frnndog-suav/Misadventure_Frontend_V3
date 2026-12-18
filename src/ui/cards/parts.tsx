@@ -228,12 +228,16 @@ function AbilityInfo({ ability }: { ability: Ability }) {
       <h4>{ability.name}</h4>
       <p className="card-info-ability__text">
         <em>{ability.text}</em>
+        {summary.amplifyText && (
+          // D-150: o Amplificar emenda no mesmo parágrafo do texto.
+          <>
+            {' '}
+            <span className="card-info-ability__amplify">
+              <TermText text={summary.amplifyText} />
+            </span>
+          </>
+        )}
       </p>
-      {summary.amplifyText && (
-        <p className="card-info-ability__amplify">
-          <TermText text={summary.amplifyText} />
-        </p>
-      )}
       {'id' in ability && (
         <table className="card-info-ability__table">
           <tbody>

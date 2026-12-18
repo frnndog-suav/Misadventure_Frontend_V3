@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('REQ-269: a prévia da carta mostra o parágrafo de Amplificar com tooltip (MSW)', async ({
+test('REQ-269: a prévia da carta mostra o Amplificar no parágrafo da habilidade com tooltip (MSW)', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -10,8 +10,8 @@ test('REQ-269: a prévia da carta mostra o parágrafo de Amplificar com tooltip 
   await expect(amplify).toContainText(
     'Amplificar (até 3×): descarte 1 carta de Força: +4 de Poder.',
   )
-  // Logo abaixo do texto da habilidade.
-  await expect(amplify.locator('xpath=preceding-sibling::p[1]')).toHaveClass(
+  // No mesmo parágrafo do texto da habilidade (D-150).
+  await expect(amplify.locator('xpath=parent::p')).toHaveClass(
     /ma-ability-text/,
   )
 

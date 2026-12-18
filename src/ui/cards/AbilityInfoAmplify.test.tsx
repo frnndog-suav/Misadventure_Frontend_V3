@@ -16,11 +16,14 @@ function renderInfo(abilities: typeof axeAbilities) {
 }
 
 describe('Popover da habilidade (REQ-269)', () => {
-  it('REQ-269: mostra amplify.text na habilidade correspondente', () => {
+  it('REQ-269: mostra amplify.text no mesmo parágrafo do texto da habilidade', () => {
     renderInfo(axeAbilities)
     const section = screen.getByRole('region', { name: 'Golpe Rúnico' })
     expect(section).toHaveTextContent('Amplificar (até 3×)')
     expect(screen.getByText('Amplificar')).toHaveClass('term')
+    const paragraph = screen.getByText('Amplificar').closest('p')
+    expect(paragraph).toHaveClass('card-info-ability__text')
+    expect(section.querySelectorAll('p')).toHaveLength(1)
   })
 
   it('REQ-269: sem amplify, o popover não mostra o parágrafo', () => {

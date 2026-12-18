@@ -675,7 +675,7 @@ describe('CardFrame — carta de atributo (REQ-221)', () => {
 })
 
 describe('CardFrame (REQ-269)', () => {
-  it('REQ-269: mostra amplifyText abaixo do texto, com "Amplificar" em destaque', () => {
+  it('REQ-269: mostra amplifyText no mesmo parágrafo, logo depois do texto, com "Amplificar" em destaque', () => {
     render(
       <CardFrame
         {...base}
@@ -690,12 +690,36 @@ describe('CardFrame (REQ-269)', () => {
       />,
     )
     const paragraph = screen.getByText('Amplificar').closest('p')
-    expect(paragraph).toHaveClass('ma-ability-amplify')
-    expect(paragraph).toHaveTextContent(
+    expect(paragraph).toHaveClass('ma-ability-text')
+    expect(paragraph?.textContent).toBe(
+      'Golpeia o oponente. Amplificar (até 3×): descarte 1 carta de Força.',
+    )
+    expect(document.querySelectorAll('p.ma-ability-text')).toHaveLength(1)
+    expect(paragraph?.querySelector('.ma-ability-amplify')).toHaveTextContent(
       'Amplificar (até 3×): descarte 1 carta de Força.',
     )
-    expect(paragraph?.previousElementSibling).toHaveClass('ma-ability-text')
     expect(screen.getByText('Amplificar')).toHaveClass('term')
+  })
+
+  it('REQ-269: "amplificar" em minúscula, no meio da frase, também é termo', () => {
+    render(
+      <CardFrame
+        {...base}
+        cardType="equipment"
+        abilities={[
+          {
+            name: 'Olhar Sepultural',
+            text: 'Perde 6 de Defesa.',
+            amplifyText:
+              'Ao amplificar, descartando 1 carta, ganha +7 de Poder.',
+          },
+        ]}
+      />,
+    )
+    expect(screen.getByText('amplificar')).toHaveClass('term')
+    expect(screen.getByText('amplificar').closest('p')).toHaveTextContent(
+      'Perde 6 de Defesa. Ao amplificar, descartando 1 carta, ganha +7 de Poder.',
+    )
   })
 
   it('REQ-269: sem amplifyText, nenhum parágrafo de Amplificar', () => {

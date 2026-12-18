@@ -326,6 +326,7 @@ export const termCatalog = {
     name: 'Amplificar',
     description:
       'Custo opcional de algumas habilidades: ao usá-las, você paga o custo de uma unidade uma ou mais vezes, até o máximo indicado, e cada unidade paga reforça a habilidade. Pagar zero unidades usa a habilidade normalmente.',
+    forms: ['amplificar'],
   },
 } as const satisfies Record<
   | Attribute

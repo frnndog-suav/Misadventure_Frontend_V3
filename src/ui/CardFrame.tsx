@@ -206,16 +206,20 @@ export function AbilityBlockView({ ability }: { ability: AbilityBlock }) {
           </Hint>
         )}
       </div>
-      {ability.text && (
+      {(ability.text || ability.amplifyText) && (
+        // D-150: o Amplificar emenda no mesmo parágrafo do texto da habilidade.
         <p className="ma-ability-text">
-          <FaceEffectLines effects={[ability]} />
-        </p>
-      )}
-      {ability.amplifyText && (
-        <p className="ma-ability-amplify">
-          <FaceEffectLines
-            effects={[{ text: ability.amplifyText, tone: ability.amplifyTone }]}
-          />
+          {ability.text && <FaceEffectLines effects={[ability]} />}
+          {ability.text && ability.amplifyText && ' '}
+          {ability.amplifyText && (
+            <span className="ma-ability-amplify">
+              <FaceEffectLines
+                effects={[
+                  { text: ability.amplifyText, tone: ability.amplifyTone },
+                ]}
+              />
+            </span>
+          )}
         </p>
       )}
     </div>

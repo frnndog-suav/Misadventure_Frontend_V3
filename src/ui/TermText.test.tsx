@@ -175,12 +175,16 @@ describe('splitTerms — REQ-268', () => {
 })
 
 describe('splitTerms (REQ-269)', () => {
-  it('REQ-269: "Amplificar" tem destaque; minúscula não', () => {
+  it('REQ-269: "Amplificar" e "amplificar" têm destaque (D-150)', () => {
     expect(splitTerms('Amplificar (até 3×): descarte 1 carta.')).toEqual([
       { text: 'Amplificar', id: 'amplify' },
       { text: ' (até 3×): descarte 1 carta.' },
     ])
-    expect(splitTerms('amplificar')).toEqual([{ text: 'amplificar' }])
+    expect(splitTerms('Ao amplificar, descarte.')).toEqual([
+      { text: 'Ao ' },
+      { text: 'amplificar', id: 'amplify' },
+      { text: ', descarte.' },
+    ])
   })
 })
 
