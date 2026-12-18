@@ -1244,6 +1244,28 @@ test('REQ-263: materiais do refino em miniatura, com rótulo e popover (MSW)', a
   await expect(page.getByRole('dialog')).toContainText('Minério de Ferro')
 })
 
+test('REQ-272: [Refino] Até +N em uma linha, nota dos materiais e [Efeitos] em destaque (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  await openCard(page, 'Espada Curta · Equipamento · Publicada')
+  const preview = page.getByRole('complementary', { name: 'Prévia da carta' })
+  const refino = preview.getByRole('region', { name: 'Refino' })
+  await expect(refino).toContainText(/\[Refino\] Até \+\d+/)
+  const note = refino.locator('.ma-refine-note')
+  await expect(note).toHaveText('Materiais por tentativa')
+  await expect(note).toHaveCSS('text-align', 'right')
+
+  await page.goto('/lab/editor?colecao=fixture')
+  await openCard(page, 'Armadura do Guardião · Equipamento · Publicada')
+  const efeitos = preview
+    .getByRole('region', { name: 'Efeitos' })
+    .locator('.ma-section-title')
+  await expect(efeitos).toHaveText('Efeitos')
+  await expect(efeitos).not.toHaveClass(/\bterm\b/)
+})
+
 test('REQ-268 REQ-272: escudo, título, alvo e modificador na prévia (MSW)', async ({
   page,
 }) => {

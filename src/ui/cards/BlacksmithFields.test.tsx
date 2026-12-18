@@ -159,6 +159,23 @@ describe('REQ-78: Refino e Encantamento no equipamento', () => {
     expect(screen.queryByRole('region', { name: 'Encantamento' })).toBeNull()
   })
 
+  it('REQ-272: refino sem materiais mostra "Materiais não definidos" e não mostra a nota', () => {
+    renderWithClient(
+      <FramedCard
+        card={{
+          ...sword,
+          refinement: { maxLevel: 5, materials: [] },
+          enchantment: null,
+        }}
+      />,
+    )
+    const refino = screen.getByRole('region', { name: 'Refino' })
+    expect(refino).toHaveTextContent(/\[Refino\] Até \+5/)
+    expect(refino).toHaveTextContent('Materiais não definidos')
+    expect(within(refino).queryByText('Materiais por tentativa')).toBeNull()
+    expect(refino.querySelector('.ma-refine-note')).toBeNull()
+  })
+
   it('REQ-78: na face da carta, efeitos, refino e encantamento ficam em caixas separadas, com os materiais do refino', async () => {
     renderWithClient(
       <FramedCard

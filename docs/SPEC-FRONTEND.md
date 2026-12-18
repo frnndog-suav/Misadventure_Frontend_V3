@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.80 · **Data:** 2026-12-18
+> **Versão da spec:** 2.81 · **Data:** 2026-12-18
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2558,7 +2558,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 ### Ajustes de leitura
 
 - [x] **T-277 — Leitura das cartas** (REQ-272, D-149). Alvos e Amplificar (REQ-269) validados na API real. Ganho direto de Poder revisado (devlog 399).
-- [ ] **T-278 — Títulos das caixas do equipamento** (REQ-272). [Efeitos] em destaque, "[Refino] Até +{N}" numa linha e a nota "Materiais por tentativa" no canto inferior direito (devlog 400).
+- [x] **T-278 — Títulos das caixas do equipamento** (REQ-272). [Efeitos] em destaque, "[Refino] Até +{N}" numa linha e a nota "Materiais por tentativa" no canto inferior direito (devlog 400, 404).
 - [x] **T-279 — Alinhar Amplificar no parágrafo da habilidade** (REQ-269, REQ-272, D-150). Face (`CardFrame`) e popover com texto da habilidade e `amplify.text` num só parágrafo; forma "amplificar" no termo `amplify`. Testes do REQ-269 atualizados e e2e na prévia da carta (devlog 403).
 
 ## 8. Histórico
@@ -2824,6 +2824,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.78 | 2026-12-18 | REQ-272 e REQ-263: [Efeitos] em destaque sem tooltip, "[Refino] Até +{N}" numa linha e "Materiais por tentativa" como nota no canto inferior direito. T-278. |
 | 2.79 | 2026-12-18 | D-150: REQ-269 e REQ-272 com o Amplificar no mesmo parágrafo do texto da habilidade e o termo "amplificar" em minúscula. T-279. |
 | 2.80 | 2026-12-18 | T-279 concluída (devlog 403). Amplificar no parágrafo da habilidade, na face e no popover. |
+| 2.81 | 2026-12-18 | T-278 concluída (devlog 404). Teste do refino sem materiais e e2e na prévia da carta. |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |

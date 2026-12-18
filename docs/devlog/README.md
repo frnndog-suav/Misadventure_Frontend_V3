@@ -444,3 +444,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 5. Registro de tempo: copiar `docs/devlog/tempo.html` com o array `SESSOES` zerado e acrescentar o passo correspondente na skill de registrar etapa. Fica em `docs/`, nunca dentro do app (nenhum painel de desenvolvimento fora do laboratório).
 | 402 | UX | [Caixa de Habilidades do equipamento](402-ux-caixa-habilidades.md) | concluída: caixa [Habilidades] com título e cada habilidade num subcard mais escuro |
 | 403 | T-279 | [Amplificar no parágrafo da habilidade](403-t-279-amplificar-no-paragrafo.md) | concluída: texto da habilidade e Amplificar num só parágrafo; termo "amplificar" em minúscula |
+| 404 | T-278 | [Títulos das caixas do equipamento](404-t-278-titulos-caixas-equipamento.md) | concluída: teste do refino sem materiais e e2e de [Refino], nota dos materiais e [Efeitos] |
