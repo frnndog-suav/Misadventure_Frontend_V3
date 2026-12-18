@@ -442,3 +442,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 3. Registrar as instruções operacionais obrigatórias no `AGENTS.md`.
 4. Hook de guarda e regras de lint entram na primeira tarefa de código (aqui, T-02), quando já existe `src/` a proteger.
 5. Registro de tempo: copiar `docs/devlog/tempo.html` com o array `SESSOES` zerado e acrescentar o passo correspondente na skill de registrar etapa. Fica em `docs/`, nunca dentro do app (nenhum painel de desenvolvimento fora do laboratório).
+| 402 | UX | [Caixa de Habilidades do equipamento](402-ux-caixa-habilidades.md) | concluída: caixa [Habilidades] com título e cada habilidade num subcard mais escuro |

@@ -252,6 +252,37 @@ describe('CardFrame (D-84)', () => {
     expect(within(second).queryByRole('img')).toBeNull()
   })
 
+  it('REQ-272: as habilidades ficam numa caixa com o título [Habilidades], cada uma num subcard mais escuro', () => {
+    render(
+      <CardFrame
+        {...base}
+        abilities={[
+          { name: 'Corte', text: 'Ataca.' },
+          { name: 'Guarda', text: 'Defende.' },
+        ]}
+      />,
+    )
+    const box = within(screen.getByRole('article')).getByRole('region', {
+      name: 'Habilidades',
+    })
+    expect(box.querySelector('.ma-section-title')).toHaveTextContent(
+      'Habilidades',
+    )
+    expect(box.querySelectorAll('.ma-ability-block')).toHaveLength(2)
+    expect(css).toMatch(
+      /\.ma-abilities-section \.ma-ability-block\s*\{[^}]*background:/,
+    )
+  })
+
+  it('REQ-272: sem habilidades, a caixa [Habilidades] não aparece', () => {
+    render(<CardFrame {...base} />)
+    expect(
+      within(screen.getByRole('article')).queryByRole('region', {
+        name: 'Habilidades',
+      }),
+    ).toBeNull()
+  })
+
   it('REQ-220: o ícone da forma usa src/assets/abilities/{forma}.png e tem tooltip', async () => {
     render(
       <CardFrame
