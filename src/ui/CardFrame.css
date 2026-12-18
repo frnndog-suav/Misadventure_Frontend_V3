@@ -1199,6 +1199,11 @@
   font-weight: 900;
 }
 
+/* Refino: "[Refino] Até +N" numa linha só. */
+.ma-upgrade-section .ma-refine-title > strong {
+  display: inline;
+}
+
 .ma-upgrade-section .ma-effect-body {
   white-space: pre-line;
 }

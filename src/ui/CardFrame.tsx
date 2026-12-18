@@ -769,13 +769,16 @@ export function CardFrame({
                   ))}
                 {refinement && (
                   <section className="ma-upgrade-section" aria-label="Refino">
-                    <p className="ma-effect-body">
+                    <p className="ma-effect-body ma-refine-title">
                       <strong>
                         [<TermText text="Refino" />]
-                      </strong>
-                      <TermText text={`Até +${refinement.maxLevel}`} />
-                      {'\nMateriais por tentativa'}
-                      {refinement.materials.length === 0 && ': não definidos'}
+                      </strong>{' '}
+                      Até{' '}
+                      <span className="ma-effect-value ma-effect-value--buff">
+                        +{refinement.maxLevel}
+                      </span>
+                      {refinement.materials.length === 0 &&
+                        '\nMateriais não definidos'}
                     </p>
                     {refinement.materials.length > 0 && (
                       <ul

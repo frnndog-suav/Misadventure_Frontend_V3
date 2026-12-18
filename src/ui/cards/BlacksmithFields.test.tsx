@@ -187,9 +187,9 @@ describe('REQ-78: Refino e Encantamento no equipamento', () => {
     )
     // REQ-263: materiais em miniatura, como as recompensas, com "quantidade× nome".
     const refino = screen.getByRole('region', { name: 'Refino' })
-    expect(refino).toHaveTextContent(
-      /\[Refino\]\s*Até \+10\s*Materiais por tentativa/,
-    )
+    // Título e nível máximo na mesma linha; o valor tem destaque.
+    expect(refino).toHaveTextContent(/\[Refino\] Até \+10/)
+    expect(within(refino).getByText('+10')).toHaveClass('ma-effect-value--buff')
     const materials = within(refino).getByRole('list', {
       name: 'Materiais por tentativa',
     })
