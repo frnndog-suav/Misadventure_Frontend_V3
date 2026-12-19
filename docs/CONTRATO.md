@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.109 · **Data:** 2026-12-19
+> **Versão do contrato:** 1.111 · **Data:** 2026-12-19
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -5226,7 +5226,9 @@ Conteúdo de teste novo na `fixture`: `A` = `fixture.rune-axe` (arma, +3 Ataque,
 
 Só nos e2e do backend: `donateLife` e `payGold` por unidade; Área com Poder amplificado (metade por alvo); Canalizada e Contínua; habilidade da montaria; uso fora de combate; ajudante de IA com `units: 0`.
 
-### FEAT-43 — Lista global de habilidades, slot de habilidade e especializações nas restrições — `acordado`
+### FEAT-43 — Lista global de habilidades, slot de habilidade e especializações nas restrições — `implementado (BE)`
+
+Entrega T-210 em `http://localhost:3333`, `GET /health` com `contractVersion: "1.111"`. Usar o preparador `test/prepare-feat-43.cjs content` para a fixture e `migration` para a cópia de conteúdo real. Relatório `content/ability-migration-report.json` com 198 habilidades, 17 arquivos alterados, 25 renomeações, nenhum legado e nenhum encantamento dividido.
 
 Regras: README 17 (lista global), 17.3 (restrição de equipamento e especializações), 17.5, 25.3 (slot de habilidade), 5.1; Apêndice B AD1 a AD4 (B.29, 2026-12-19). Estende a FEAT-04, a FEAT-13, a FEAT-15 (especializações), a FEAT-17 (ferreiro), a FEAT-31/36/37 (editor) e a FEAT-42 sem mudar o que o jogador recebe nas telas da partida, a não ser os campos novos abaixo.
 
@@ -5254,6 +5256,8 @@ Regras: README 17 (lista global), 17.3 (restrição de equipamento e especializa
 Com qualquer `fit*` na query, só voltam habilidades que podem ser colocadas no equipamento descrito (`fitHolder: player`: `holder` ≠ `enemy` e restrição de equipamento cumprida) ou no inimigo (`fitHolder: enemy`: `holder` ≠ `player`). Os `fit*` combinam com os demais filtros.
 
 `PUT` que tornaria inválida uma carta que já usa a habilidade (`holder`, `equipmentRestriction` ou Amplificar incompatível com inimigo) → `400 CONTENT_INVALID` com o campo e `details.usedBy` listando as cartas afetadas. Carta publicada só referencia habilidade publicada; rascunho pode referenciar rascunho (mesma regra de referências da FEAT-31). Publicar uma carta cujo `abilityIds` aponta para rascunho → `400 CONTENT_INVALID` em `abilityIds.N`.
+
+**Uso da habilidade (v1.110, BE):** o `400` do `PUT` traz em `fields` o campo **da habilidade** (`holder`, `equipmentRestriction`, `amplify`) e `usedBy` só com as cartas afetadas. Renomear um rascunho que cartas usam → `400 CONTENT_INVALID` em `id`, com `usedBy`. No `409 CONTENT_IN_USE` de habilidade, a mensagem é "Esta habilidade é usada por cartas ou encantamentos e não pode ser apagada.". No `usedBy`, o encantamento do ferreiro leva `cardId` = zona e `name` = nome do encantamento; a lista sai ordenada por `cardId` e depois `enchantmentId`, e `usedByCount` conta as citações.
 
 **Encantamento `ability` aplicado (v1.108, BE):** a cópia em `AppliedEnchantment.enchantment` guarda só o `abilityId`; a habilidade é lida da lista na hora, como nas cartas. Encantamentos `effect` aplicados antes da migração, com habilidades dentro, continuam funcionando como foram gravados.
 
@@ -5342,15 +5346,15 @@ O relatório (pares id antigo → novo com a carta de cada um, legados encontrad
 
 #### Cenários de validação
 
-Conteúdo de teste na coleção `base` (Costa Velha) e na `fixture`. `H` = habilidade `fixture.flame-cut` (jogador, Direcionada), `E` = `fixture.shatter` (`holder: enemy`), `R` = `fixture.sword-only` (`equipmentRestriction.slots: ["weapon"]`, `tags: ["Espada"]`).
+Conteúdo de teste na `fixture` e, para migração, na `123-123-123` (consultar também `page=2` com `pageSize=100`). `H` = habilidade `fixture.flame-cut` (jogador, Direcionada), `E` = `fixture.shatter` (`holder: enemy`), `R` = `fixture.sword-only` (`equipmentRestriction.slots: ["weapon"]`, `tags: ["Espada"]`).
 
 | Cenário | Requisição e recorte esperado |
 |---|---|
 | Lista paginada | `GET /lab/content/abilities?pageSize=25` → 200 com `total` ≥ 3, `page: 1`, `pageSize: 25`, itens em ordem de nome. `?pageSize=30` → 400 `CONTENT_INVALID` em `pageSize`. |
 | Filtros | `?holder=enemy` → só `E`. `?inUse=false` → só habilidades com `usedByCount: 0`. `?q=flame` → `H`. |
-| Compatível | `?fitHolder=player&fitSlot=weapon&fitTag=Espada` → contém `H` e `R`, não `E`. `?fitHolder=player&fitSlot=armor` → contém `H`, não `R` nem `E`. |
+| Compatível | `?fitHolder=player&fitSlot=weapon&fitTag=Espada` → contém `H` e `R`, não `E`. `?fitHolder=player&fitSlot=torso` → contém `H`, não `R` nem `E`. |
 | Criar e publicar | POST `AbilityInput` novo → 201 `draft`. Carta publicada com esse id em `abilityIds` → 400 em `abilityIds.0`. Publicar a habilidade e repetir → 200; GET da carta no catálogo traz `abilities[0]` resolvida. |
-| Edição viva | PUT em `H` com `power` novo → 200; GET de toda carta que usa `H` traz o `power` novo. PUT em `R` com `slots: ["armor"]` usado por uma espada → 400 com `details.usedBy`. |
+| Edição viva | PUT em `H` com `power` novo → 200; GET de toda carta que usa `H` traz o `power` novo. PUT em `R` com `slots: ["torso"]` usado por uma espada → 400 com `details.usedBy`. |
 | Remover | DELETE de `H` em uso → 409 `CONTENT_IN_USE` com `usedBy`; DELETE de uma sem uso → 204. |
 | Pool de inimigo | Equipamento com `abilityIds: ["fixture.shatter"]` → 400 em `abilityIds.0`. |
 | Especialização | Equipamento com `classRestriction: []` e `specializationRestriction: [{warrior, knight}]`: jogador Guerreiro sem especialização → recusa de restrição de classe ao equipar; com Cavaleiro (trava não cumprida) → equipa. Habilidade com `specializationRestriction: [{warrior, knight}]`: some de `usableAbilities` com a trava do Cavaleiro não cumprida e aparece com ela cumprida. |
@@ -5628,3 +5632,5 @@ Decisão do autor de 2026-12-16 (README B.26, AA1 e AA2).
 | 1.107 | 2026-12-19 | FE | FEAT-43 `proposto (FE)` (README B.29, SPEC-FRONTEND v2.83): lista global de habilidades (`/lab/content/abilities`, paginada, filtros e `fit*`), `holder`, `equipmentRestriction`, `specializationRestriction` em equipamento e habilidade, `EnchantmentKind` `ability`, entrada do editor por `abilityIds`, exportação com `abilities`, migração dos dados existentes com relatório; glossário §2.23; código `ABILITY_NOT_FOUND`. |
 | 1.108 | 2026-12-19 | BE | FEAT-43 `proposto (BE)`: migração em todas as coleções (a `base` não tem habilidades; cenário passa a `123-123-123`); `abilityIds` também em montarias, inimigos de etapa de missão e chefe final; ids renomeados trocados na leitura de saves antigos; legados não convertidos (nenhum encontrado); encantamento `ability` aplicado guarda só o id; `replace=true` recusa o que invalida cartas de fora do arquivo. |
 | 1.109 | 2026-12-19 | FE | FEAT-43 `acordado`: os seis ajustes da v1.108 aceitos sem mudança. |
+| 1.110 | 2026-12-19 | BE | FEAT-43 (T-206, aprovado pelo autor): detalhes de `usedBy`, `400` ao renomear rascunho em uso e mensagem própria do `409 CONTENT_IN_USE` de habilidade. Seção continua `acordado`. |
+| 1.111 | 2026-12-19 | BE | FEAT-43 `implementado (BE)` (T-210). URL, versão e relatório de migração. Exemplos de compatibilidade e edição corrigidos para `torso` conforme EquipmentSlot. |

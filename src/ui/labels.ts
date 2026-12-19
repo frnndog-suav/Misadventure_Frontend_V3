@@ -176,4 +176,5 @@ export const effectPolarityLabels = {
 export const enchantmentKindLabels = {
   element: 'Elemento',
   effect: 'Efeito',
+  ability: 'Habilidade',
 } as const

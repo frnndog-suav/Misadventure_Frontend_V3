@@ -181,7 +181,7 @@ function toMaterials(forms: MaterialForm[]): MaterialRequirement[] | null {
 
 /** FEAT-17 (REQ-78): slot de encantamento; `''` = tipo ainda não escolhido. */
 export interface SlotForm {
-  kind: 'element' | 'effect' | ''
+  kind: BlacksmithEnchantment['kind'] | ''
   minRefinement: string
 }
 
@@ -190,6 +190,7 @@ export interface EnchantmentForm {
   id: string
   name: string
   kind: BlacksmithEnchantment['kind']
+  abilityId?: string
   element: Element | ''
   bonusPercent: string
   effects: EffectForm[]
@@ -217,6 +218,8 @@ function enchantmentToForm(e: BlacksmithEnchantment): EnchantmentForm {
     name: e.name,
     materials: e.materials.map(materialToForm),
   }
+  if (e.kind === 'ability')
+    return { ...base, kind: e.kind, abilityId: e.abilityId }
   return e.kind === 'element'
     ? {
         ...base,
@@ -240,7 +243,10 @@ function toEnchantments(
     if (!filled(form.id) || !filled(form.name) || materials === null)
       return null
     const base = { id: form.id, name: form.name, materials }
-    if (form.kind === 'element') {
+    if (form.kind === 'ability') {
+      if (!form.abilityId) return null
+      enchantments.push({ ...base, kind: 'ability', abilityId: form.abilityId })
+    } else if (form.kind === 'element') {
       const bonusPercent = parseNumber(form.bonusPercent)
       if (form.element === '' || bonusPercent === null) return null
       enchantments.push({
@@ -1338,7 +1344,10 @@ function typeInput(form: CardForm): CardInput | null {
       const price = parseNumber(form.priceMultiplier)
       const maxLevel = parseNumber(form.refinement.maxLevel)
       const refineMaterials = toMaterials(form.refinement.materials)
-      const slots: { kind: 'element' | 'effect'; minRefinement: number }[] = []
+      const slots: {
+        kind: BlacksmithEnchantment['kind']
+        minRefinement: number
+      }[] = []
       for (const { kind, minRefinement } of form.enchantment.slots) {
         const min = parseNumber(minRefinement)
         if (kind !== '' && min !== null)

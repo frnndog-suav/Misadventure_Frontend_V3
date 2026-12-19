@@ -58,6 +58,12 @@ export const abilityAmplifySchema = z.object({
 })
 export type AbilityAmplify = z.infer<typeof abilityAmplifySchema>
 
+export const specializationRefSchema = z.object({
+  classId: playerClassSchema,
+  specializationId: z.string().min(1),
+  name: z.string().optional(),
+})
+export type SpecializationRef = z.infer<typeof specializationRefSchema>
 export const executableAbilitySchema = z
   .object({
     ...abilityFields,
@@ -77,6 +83,7 @@ export const executableAbilitySchema = z
     cooldown: nonNegative,
     timing: z.enum(['combat', 'outsideCombat', 'both']),
     classRestriction: z.array(playerClassSchema),
+    specializationRestriction: z.array(specializationRefSchema).optional(),
     usesPerTurn: positive,
     target: z.enum(['self', 'opponent', 'ally', 'allOpponents']),
     duration: durationSchema.nullable(),
@@ -92,6 +99,20 @@ export const executableAbilitySchema = z
       path: ['channel'],
     },
   )
+
+const holder = z.enum(['player', 'enemy', 'both'])
+export const libraryAbilitySchema = executableAbilitySchema.safeExtend({
+  holder,
+  specializationRestriction: z.array(specializationRefSchema),
+  equipmentRestriction: z.object({
+    slots: z.array(equipmentSlotSchema),
+    tags: z.array(z.string()),
+    classes: z.array(playerClassSchema),
+    specializations: z.array(specializationRefSchema),
+    rarities: z.array(raritySchema),
+  }),
+})
+export type LibraryAbility = z.infer<typeof libraryAbilitySchema>
 
 export const abilitySchema = z.union([
   executableAbilitySchema,
@@ -137,10 +158,19 @@ export const blacksmithEnchantmentSchema = z.discriminatedUnion('kind', [
     name: z.string(),
     kind: z.literal('effect'),
     effects: z.array(effectSchema),
-    abilities: z.array(abilitySchema),
+    abilities: z.array(abilitySchema).default([]),
+    materials: z.array(materialRequirementSchema),
+  }),
+  z.object({
+    id: z.string().min(1),
+    name: z.string(),
+    kind: z.literal('ability'),
+    abilityId: z.string().min(1),
+    ability: executableAbilitySchema.optional(),
     materials: z.array(materialRequirementSchema),
   }),
 ])
+export type EnchantmentKind = BlacksmithEnchantment['kind']
 export type BlacksmithEnchantment = z.infer<typeof blacksmithEnchantmentSchema>
 
 const countByCardType = z.number().int().min(0)
@@ -246,7 +276,9 @@ export const equipmentCardSchema = z.object({
   modifiers: z.array(z.object({ modifier: modifierSchema, value: z.number() })),
   peakRequirement: z.number().nullable(),
   classRestriction: z.array(playerClassSchema),
+  specializationRestriction: z.array(specializationRefSchema).optional(),
   blocksShield: z.boolean(),
+  abilityIds: z.array(z.string().min(1)).optional(),
   abilities: z.array(abilitySchema),
   effects: z.array(effectSchema),
   /** FEAT-17: `materials` = 1 conjunto por tentativa (README 25.2). */
@@ -262,7 +294,7 @@ export const equipmentCardSchema = z.object({
       slots: z
         .array(
           z.object({
-            kind: z.enum(['element', 'effect']),
+            kind: z.enum(['element', 'effect', 'ability']),
             minRefinement: z.number().int().min(0).max(10),
           }),
         )
@@ -339,6 +371,7 @@ export const enemySchema = z.object({
   health: z.number().int().min(1),
   modifiers: modifierValuesSchema,
   vigor: z.number().nullable(),
+  abilityIds: z.array(z.string().min(1)).optional(),
   abilities: z.array(abilitySchema),
   behavior: enemyBehaviorSchema,
   combatRules: z
@@ -477,6 +510,7 @@ export const mountCardSchema = z.object({
   mountTypes: z.array(enemyTypeSchema).min(1),
   creature: z.string(),
   effects: z.array(effectSchema),
+  abilityIds: z.array(z.string().min(1)).optional(),
   abilities: z.array(abilitySchema),
 })
 

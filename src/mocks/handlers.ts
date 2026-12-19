@@ -1,3 +1,4 @@
+import { abilityHandlers } from './abilityHandlers'
 import {
   aiSimulationInvalidFixture,
   aiSimulationNoCompletionReportFixture,
@@ -1813,6 +1814,7 @@ function knownCard(cardId: unknown, ok: (id: string) => Response): Response {
 
 /** Editor de conteúdo (FEAT-31): tabela de cenários, sem estado (D-29, D-40). */
 const editorHandlers: RequestHandler[] = [
+  ...abilityHandlers(),
   http.get('*/lab/content/collections', () =>
     HttpResponse.json(editorCollectionsFixture),
   ),

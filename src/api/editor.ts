@@ -1,3 +1,4 @@
+import { libraryAbilitySchema } from './catalog'
 import {
   useMutation,
   useQueries,
@@ -178,6 +179,7 @@ export const collectionExportSchema = z.object({
     description: z.string(),
   }),
   cards: z.array(editorCardSchema),
+  abilities: z.array(libraryAbilitySchema).optional(),
   /** Um arquivo sem `classes` é lido como `[]` (D-40). */
   classes: z.array(editorClassSchema).default([]),
   /** Versão 2 (FEAT-35); ausente na versão 1, e vai como veio (D-40). */
@@ -278,7 +280,7 @@ const filterOrder = [
 export const editorKey = ['editor'] as const
 
 /** Pedido do editor: erros de campo viram `ContentInvalidError`. */
-function contentRequest<T>(
+export function contentRequest<T>(
   schema: z.ZodType<T>,
   method: Parameters<typeof requestJson>[0],
   path: string,
@@ -329,7 +331,7 @@ function classPath(playerClass: PlayerClass): string {
   return `/lab/content/classes/${encodeURIComponent(playerClass)}`
 }
 
-function useInvalidateEditor(): () => Promise<void> {
+export function useInvalidateEditor(): () => Promise<void> {
   const queryClient = useQueryClient()
   return () =>
     Promise.all([
