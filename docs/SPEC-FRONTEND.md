@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.82 · **Data:** 2026-12-19
+> **Versão da spec:** 2.83 · **Data:** 2026-12-19
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1898,8 +1898,60 @@ Estende o fluxo em etapas de habilidade do editor (D-95) (D-148).
 - **Dado** um equipamento com essas seções, **então** [Encantamento], [Efeitos] e [Refino] aparecem em destaque em linhas próprias. [Encantamento] e [Refino] são termos do glossário, com tooltip; o título da caixa [Habilidades] também (termo Habilidade, 2026-12-18). [Efeitos] não é termo: recebe a mesma cor, sem tooltip.
 - **Dada** a caixa [Refino], **então** o título e o limite ficam na mesma linha, "[Refino] Até +{N}", com o "+{N}" na cor de benefício. Com materiais, a nota "Materiais por tentativa" fica no canto inferior direito da caixa, em texto menor e discreto. Sem materiais, a caixa mostra "Materiais não definidos" e não mostra a nota.
 
+### REQ-273 — Aba "Habilidades" no Editor (FEAT-43)
+
+Lista global (README 17, B.29 AD1; CONTRATO FEAT-43). Global, como "Imagens" (REQ-156): fora das coleções.
+
+- **Dado** o Editor de conteúdo, **então** há a aba "Habilidades" ao lado das coleções, com uma tabela paginada das habilidades de `GET /lab/content/abilities`: colunas "Nome", "Id", "Forma", "Elemento", "Momento", "Quem pode ter" ("Jogador", "Inimigo", "Ambos"), "Situação" ("Rascunho"/"Publicada"), "Em uso" (número de `usedByCount`) e "Ações".
+- **Dado** a tabela, **então** há "Filtros" (mesmo painel do REQ da mesa de coleções) com "Buscar por nome ou id", "Situação", "Forma", "Elemento" (com "Sem elemento"), "Momento de uso", "Quem pode ter", "Classe", "Especialização", "Categoria", "Etiqueta", "Raridade" e "Em uso" ("Todas", "Em uso", "Sem uso"), e "Limpar filtros". Cada filtro vira o parâmetro da query; o frontend não filtra nada sozinho.
+- **Dado** o rodapé da tabela, **então** mostra "{início}–{fim} de {total}", "Anterior", "Próxima" e "Por página" com 25 (padrão), 50 e 100. Mudar filtro ou tamanho volta à página 1.
+- **Dado** "Ações" numa linha, **então** há "Ver" (popover do REQ-275), "Editar" (página do REQ-274), "Duplicar" e "Remover" (popover de confirmação do REQ-225). `CONTENT_IN_USE` mostra a mensagem e a lista de cartas de `details.usedBy`.
+- **Dado** "Nova habilidade", **então** abre a página do REQ-274 vazia.
+
+### REQ-274 — Página da habilidade (FEAT-43)
+
+Substitui o modal em etapas de habilidade (REQ-231, REQ-271) por uma página. O `StepperModal` continua nos outros usos.
+
+- **Dado** as rotas `/editor/habilidades/nova` e `/editor/habilidades/:abilityId`, **então** a página mostra, uma embaixo da outra, as seções "Descrição", "Uso", "Números e custo" (com "Amplificar", REQ-271) e "Efeitos", com os mesmos campos, ajudas "?" e textos de opção do REQ-231, e mais as seções "Quem pode ter" e "Restrições" (REQ-276). À direita, a prévia do parágrafo da habilidade como na face (REQ-269, REQ-272), fixa durante a rolagem.
+- **Dado** "Quem pode ter" = "Inimigo", **então** "Amplificar" e as restrições de classe e de equipamento não aparecem (CONTRATO FEAT-43).
+- **Dado** "Salvar rascunho" e "Publicar", **então** usam `POST`/`PUT` e `/publish`; `CONTENT_INVALID` marca os campos (REQ-229), inclusive `details.usedBy` como lista "Cartas afetadas". Saída com alterações não salvas pergunta "Sair sem salvar?".
+- **Dada** a habilidade em uso, **então** o topo diz "Usada por {N} cartas: mudanças valem para todas." com a lista em "Ver cartas".
+
+### REQ-275 — Escolha de habilidade por lista suspensa (FEAT-43)
+
+Altera o REQ-225 na seção "Habilidades" do equipamento e dos blocos de inimigo, e o encantamento `ability` do ferreiro na carta de zona.
+
+- **Dado** "Adicionar" na seção "Habilidades" (ou o campo "Habilidade" de um encantamento de habilidade), **então** abre uma lista suspensa pesquisável com as habilidades de `GET /lab/content/abilities` com `fit*` tirados do formulário atual (categoria, etiquetas, raridade, classes e especializações do equipamento; `fitHolder=enemy` no inimigo). Ela só mostra o que o backend devolveu. Já escolhidas não aparecem de novo.
+- **Dado** um item da lista, **então** mostra nome, forma, elemento e situação, e dois botões: "Ver habilidade" (popover não modal com todos os campos em blocos — Descrição, Uso, Números e custo, Amplificar, Efeitos, Quem pode ter, Restrições — com rótulo e valor em pt-BR) e "Editar habilidade" (abre `/editor/habilidades/:abilityId` em nova aba). Ao voltar o foco para a aba da carta, a lista e as habilidades escolhidas são buscadas de novo.
+- **Dada** a tabela "Habilidades" da carta, **então** cada linha mostra o nome e a situação da habilidade referenciada, com "Ver", "Editar" (nova aba) e "Remover" (tira só a referência); arrastar muda a ordem de `abilityIds`. Não há mais edição da habilidade dentro da carta.
+- **Dada** uma habilidade em rascunho numa carta que vai ser publicada, **então** o erro do backend em `abilityIds.N` aparece na linha.
+
+### REQ-276 — Restrições da habilidade (FEAT-43)
+
+- **Dada** a seção "Restrições" da página da habilidade, **então** tem "Quem pode usar" (seletor de classes e especializações do REQ-277, grava `classRestriction` e `specializationRestriction`) e "Onde pode ser colocada" com "Categorias", "Etiquetas", "Raridades" e "Classes do equipamento" (o mesmo seletor do REQ-277, grava `equipmentRestriction.classes` e `.specializations`). Cada um com "?" e o texto: "Preencha só o que quiser restringir. É preciso cumprir todos os itens preenchidos; dentro de cada um, basta um valor." (README 17.3).
+- **Dada** a face e o popover da habilidade, **então** a restrição de uso por especialização segue o texto do REQ de restrição de classe (com os nomes das especializações). A restrição de equipamento só aparece no editor, nunca na face.
+
+### REQ-277 — Classes e especializações agrupadas (FEAT-43)
+
+Altera o campo "Restrição de classe" do equipamento (REQ-224) e vale para os seletores do REQ-276.
+
+- **Dado** o seletor, **então** cada classe aparece com uma caixa de marcar e, logo abaixo e recuadas, as caixas das especializações dela (nomes vindos das classes do editor, `GET /lab/content/collections/:collectionId/classes` de todas as coleções).
+- **Quando** marca a classe, **então** todas as especializações dela ficam marcadas; grava a classe em `classRestriction` e nenhuma especialização dessa classe em `specializationRestriction`.
+- **Quando** desmarca uma especialização com a classe marcada, **então** a classe fica desmarcada e as especializações que continuam marcadas vão para `specializationRestriction`. Marcar todas as especializações sem marcar a classe grava só as especializações (classe sem especialização não equipa).
+- **Quando** a classe está desmarcada e só algumas especializações marcadas, **então** a caixa da classe fica em estado misto (`aria-checked="mixed"`).
+- **Dada** a face do equipamento, **então** o texto de restrição (REQ existente) lista as classes e, depois, as especializações com "{Especialização} ({Classe})".
+
+### REQ-278 — Slot de habilidade no encantamento (FEAT-43)
+
+Altera os REQs do encantamento no editor (REQ-225) e da carta (REQ-78).
+
+- **Dado** o "Tipo" de um slot de encantamento no editor, **então** as opções são "Elemento", "Efeito" e "Habilidade", com o "?" atualizado (README 25.3).
+- **Dado** um encantamento do ferreiro na carta de zona, **então** o tipo "Habilidade" mostra a lista suspensa do REQ-275 (`fitHolder=player`, sem outros `fit*`) e "Efeito" mostra só a lista de efeitos.
+- **Dado** o bloco "Encantamento" da carta e a tela do ferreiro, **então** slots e encantamentos do tipo `ability` aparecem como "Habilidade" (termo com tooltip); as opções continuam vindo de `enchantOptions`.
+
 ## Decisões
 
+- **D-152 — Lista global de habilidades e especializações nas restrições (2026-12-19, decisão do autor).** README B.29 (AD1 a AD4), CONTRATO FEAT-43. Referência viva por id; rascunho e publicação; uma lista para jogador e inimigo com `holder`; restrição de equipamento por categoria, etiqueta, classe/especialização e raridade ("e" entre critérios, "ou" dentro); slot `ability`; especializações agrupadas na restrição de classe (marcar a classe marca todas e quer dizer "toda a classe", inclusive sem especialização); "Editar habilidade" abre nova aba para não perder a carta; tabela paginada no backend com 25/50/100; migração e relatório no backend. Rejeitado: cópia da habilidade na carta (desatualiza), lista só de jogador, limite de habilidades impressas, custo próprio do slot de habilidade.
 - **D-151 — Desvantagem elemental como termo (2026-12-19, pedido do autor).** Estende o REQ-268. Habilidades como "ignora a desvantagem elemental" (efeito `ignoreElementalDisadvantage`) precisam explicar o conceito: "desvantagem elemental" e "Desvantagem elemental" ganham destaque e o tooltip "O elemento do ataque é fraco contra o elemento do alvo, e o dano fica menos efetivo." (README 16.1; texto proposto, a confirmar pelo autor, D-20). Sem o percentual, porque é valor de regra configurável no backend. Só a expressão completa: "desvantagem" sozinha continua texto comum (ex.: a desvantagem impressa de armas Pesadas). "Vantagem elemental" fica fora até o autor pedir. Sem mudança de contrato.
 - **D-150 — Amplificar emendado no texto da habilidade (2026-12-18, decisão do autor).** Atualiza o REQ-269 e o REQ-272. Dois parágrafos deixavam a habilidade com leitura picada; o texto da habilidade e o `amplify.text` passam a formar um parágrafo só, e a forma minúscula "amplificar" também é termo, para frases como "Ao amplificar, descartando…". A redação continua sendo do conteúdo (campo "Texto do Amplificar" do editor, REQ-271); o frontend não monta nem altera o texto. Sem mudança de contrato: `amplify.text` já é texto livre. Rejeitado: só aproximar os dois parágrafos (continuam dois blocos).
 - **D-149 — Leitura das cartas (2026-12-17).** Substitui o alvo no cabeçalho da D-147. O backend redige o sujeito pelo alvo real. A interface preserva o texto e usa a marca dos efeitos do respectivo parágrafo quando unânime e definida. Casos ambíguos ficam sem cor semântica até revisão do backend.
@@ -2563,6 +2615,16 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-279 — Alinhar Amplificar no parágrafo da habilidade** (REQ-269, REQ-272, D-150). Face (`CardFrame`) e popover com texto da habilidade e `amplify.text` num só parágrafo; forma "amplificar" no termo `amplify`. Testes do REQ-269 atualizados e e2e na prévia da carta (devlog 403).
 - [x] **T-280 — Desvantagem elemental com destaque** (REQ-268, D-151). Termo `elementalDisadvantage` no catálogo de termos, com a forma minúscula; vale em todo texto que passa pelo destaque de termos (face, popover, efeitos, combate). Testes do REQ-268 no `splitTerms` e e2e na prévia da carta (devlog 406).
 
+#### FEAT-43 — Lista global de habilidades (D-152). Bloqueadas até o contrato v1.107 ficar `acordado`.
+
+- [ ] **T-281 — Cliente da lista de habilidades** (CONTRATO FEAT-43). Tipos e validação (`LibraryAbility`, `EditorAbility`, `AbilityPage`, `SpecializationRef`, `EnchantmentKind` `ability`, `abilityIds`, `specializationRestriction`), consultas e mutações, fixtures e handlers do MSW.
+- [ ] **T-282 — Aba "Habilidades" com tabela paginada e filtros** (REQ-273). e2e no editor.
+- [ ] **T-283 — Página da habilidade** (REQ-274, REQ-276). Migra o conteúdo do modal em etapas para a página; tira o stepper de habilidade. e2e no editor.
+- [ ] **T-284 — Seletor de classes e especializações** (REQ-277). Componente em `src/ui/`, usado na restrição de classe do equipamento e na face. e2e no formulário de equipamento.
+- [ ] **T-285 — Lista suspensa de habilidades com "Ver" e "Editar"** (REQ-275). Equipamento, inimigo e ferreiro. e2e no editor.
+- [ ] **T-286 — Slot de habilidade** (REQ-278). Editor, carta e tela do ferreiro. e2e no editor e no ferreiro.
+- [ ] **T-287 — Validar a FEAT-43 contra o backend real** (`/retorno-backend`), com o relatório da migração da `base`.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -2828,6 +2890,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.80 | 2026-12-18 | T-279 concluída (devlog 403). Amplificar no parágrafo da habilidade, na face e no popover. |
 | 2.81 | 2026-12-18 | T-278 concluída (devlog 404). Teste do refino sem materiais e e2e na prévia da carta. |
 | 2.82 | 2026-12-19 | D-151, REQ-268 e T-280 concluída (devlog 406): "desvantagem elemental" com destaque e tooltip. Contrato sem mudança. |
+| 2.83 | 2026-12-19 | FEAT-43 planejada (README B.29): REQ-273 a REQ-278, D-152, T-281 a T-287. Contrato v1.107 `proposto (FE)`. |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |
