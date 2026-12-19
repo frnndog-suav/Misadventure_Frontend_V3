@@ -920,7 +920,7 @@ describe('REQ-164: abas e páginas de edição', () => {
       within(tabs())
         .getAllByRole('tab')
         .map((t) => t.textContent),
-    ).toEqual(['Coleções', 'Imagens', 'Avatares'])
+    ).toEqual(['Coleções', 'Habilidades', 'Imagens', 'Avatares'])
     expect(tab('Coleções')).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tabpanel')).toContainElement(section())
   })
@@ -949,6 +949,8 @@ describe('REQ-164: abas e páginas de edição', () => {
     renderEditor()
     tab('Coleções').focus()
     fireEvent.keyDown(tab('Coleções'), { key: 'ArrowRight' })
+    expect(tab('Habilidades')).toHaveFocus()
+    fireEvent.keyDown(tab('Habilidades'), { key: 'ArrowRight' })
     expect(tab('Imagens')).toHaveFocus()
     expect(tab('Imagens')).toHaveAttribute('aria-selected', 'true')
     fireEvent.keyDown(tab('Imagens'), { key: 'End' })
@@ -1327,3 +1329,54 @@ it.each([
     expect(kind === 'lote' ? input : trigger).toHaveFocus()
   },
 )
+
+it('REQ-273: pagina no servidor e volta à primeira página ao filtrar ou mudar o tamanho', async () => {
+  const calls: URLSearchParams[] = []
+  server.use(
+    http.get('*/lab/content/abilities', ({ request }) => {
+      const params = new URL(request.url).searchParams
+      calls.push(params)
+      const page = Number(params.get('page'))
+      const pageSize = Number(params.get('pageSize'))
+      const total = params.has('inUse') ? 0 : 26
+      const items = Array.from(
+        { length: Math.min(pageSize, total - (page - 1) * pageSize) },
+        (_, i) => ({
+          id: String(i),
+          name: 'Teste ' + i,
+          form: 'area',
+          element: null,
+          timing: 'combat',
+          holder: 'both',
+          status: 'draft',
+          usedByCount: 0,
+        }),
+      )
+      return HttpResponse.json({ items, total, page, pageSize })
+    }),
+  )
+  renderEditor('/lab/editor?aba=habilidades')
+  await screen.findByText('1–25 de 26')
+  fireEvent.click(screen.getByText('Próxima'))
+  await screen.findByText('26–26 de 26')
+  fireEvent.change(screen.getByRole('combobox', { name: 'Por página' }), {
+    target: { value: '50' },
+  })
+  await screen.findByText('1–26 de 26')
+  expect(calls.at(-1)?.get('page')).toBe('1')
+  fireEvent.change(screen.getByRole('combobox', { name: 'Por página' }), {
+    target: { value: '25' },
+  })
+  fireEvent.click(await screen.findByText('Próxima'))
+  await screen.findByText('26–26 de 26')
+  fireEvent.click(screen.getByText('Filtros'))
+  fireEvent.change(screen.getByRole('combobox', { name: 'Em uso' }), {
+    target: { value: 'false' },
+  })
+  await screen.findByText('0–0 de 0')
+  expect(Object.fromEntries(calls.at(-1)!)).toEqual({
+    page: '1',
+    pageSize: '25',
+    inUse: 'false',
+  })
+})

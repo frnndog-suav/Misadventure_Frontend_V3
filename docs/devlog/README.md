@@ -449,3 +449,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 406 | T-280 | [Desvantagem elemental com destaque](406-t-280-desvantagem-elemental.md) | concluída: "desvantagem elemental" vira termo com tooltip em todo texto com destaque |
 | 407 | FEAT-43 | [Planejamento da lista global de habilidades](407-feat-43-planejamento-habilidades-globais.md) | planejada: README B.29, contrato v1.109 `acordado`, REQ-273 a REQ-278, T-281 a T-288 |
 | 408 | T-281 | [Cliente da lista de habilidades](408-t-281-cliente-habilidades.md) | cliente, MSW e verifica??o parcial da fixture v1.111 |
+| 409 | T-282 | [Aba Habilidades](409-t-282-aba-habilidades.md) | tabela global, filtros, paginação e ações, com leitura na fixture v1.111 |

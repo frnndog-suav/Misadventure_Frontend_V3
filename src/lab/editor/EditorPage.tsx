@@ -1,3 +1,4 @@
+import { AbilitiesSection } from './AbilitiesSection'
 import { EditorRewards } from '../../ui/cards/EditorRewards'
 import { useRef, type KeyboardEvent } from 'react'
 import {
@@ -17,13 +18,14 @@ import './EditorPage.css'
 
 const tabs = [
   ['colecoes', 'Coleções'],
+  ['habilidades', 'Habilidades'],
   ['imagens', 'Imagens'],
   ['avatares', 'Avatares'],
 ] as const
 
 type TabId = (typeof tabs)[number][0]
 
-/** Abas "Coleções", "Imagens" e "Avatares" com `?aba=` (REQ-164). */
+/** Abas do editor com `?aba=` (REQ-164). */
 export function EditorPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
@@ -107,6 +109,7 @@ export function EditorPage() {
             </Routes>
           </EditorRewards.Provider>
         )}
+        {tab === 'habilidades' && <AbilitiesSection />}
         {tab === 'imagens' && <AssetsSection />}
         {tab === 'avatares' && <AvatarsSection />}
       </div>

@@ -21,21 +21,7 @@ import {
   zoneTypeLabels,
 } from '../../ui/labels'
 
-const statusLabels = {
-  draft: 'Rascunho',
-  published: 'Publicada',
-} satisfies Record<ContentStatus, string>
-
-const slots = [
-  'head',
-  'torso',
-  'legs',
-  'feet',
-  'cape',
-  'weapon',
-  'shield',
-  'accessory',
-] as const satisfies readonly EquipmentSlot[]
+import { slots, statusLabels } from './filterOptions'
 const itemCategories = [
   'consumable',
   'material',
@@ -160,13 +146,131 @@ export function CardFiltersButton({
   disabled: boolean
   filters: ReturnType<typeof useCardFilters>
 }) {
-  const [open, setOpen] = useState(false)
-  const buttonRef = useRef<HTMLButtonElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
   const { state, set } = filters
   const f = state.filters
   const count = activeFilterCount(state)
 
+  function onSearch(event: FormEvent): void {
+    event.preventDefault()
+    filters.submitSearch()
+  }
+
+  return (
+    <FilterPanel count={count} disabled={disabled} title="Filtros da coleção">
+      <RadioFilter<CardType>
+        label="Tipo de carta"
+        name="editor-card-type"
+        all="Todos"
+        labels={cardTypeLabels}
+        value={f.type}
+        onChange={(type) => set({ ...subtypeReset, type })}
+      />
+      <RadioFilter<ContentStatus>
+        label="Situação"
+        name="editor-card-status"
+        all="Todas"
+        labels={statusLabels}
+        value={f.status}
+        onChange={(status) => set({ status })}
+      />
+      <form role="search" onSubmit={onSearch}>
+        <label htmlFor="editor-card-search">Buscar por nome</label>
+        <input
+          id="editor-card-search"
+          type="search"
+          value={state.search}
+          onChange={(event) => filters.setSearch(event.target.value)}
+        />
+      </form>
+      <SelectFilter<Rarity>
+        label="Raridade"
+        all="Todas"
+        options={fromLabels(rarityLabels)}
+        value={f.rarity}
+        onChange={(rarity) => set({ rarity })}
+      />
+      <label>
+        <input
+          type="checkbox"
+          checked={f.hasArt === false}
+          onChange={(event) =>
+            set({ hasArt: event.target.checked ? false : undefined })
+          }
+        />
+        Só cartas sem arte
+      </label>
+      {f.type === 'zone' && (
+        <SelectFilter<ZoneType>
+          label="Tipo de zona"
+          all="Todos"
+          options={fromLabels(zoneTypeLabels)}
+          value={f.zoneType}
+          onChange={(zoneType) => set({ zoneType })}
+        />
+      )}
+      {f.type === 'equipment' && (
+        <SelectFilter<EquipmentSlot>
+          label="Slot"
+          all="Todos"
+          options={fromCategories(slots)}
+          value={f.slot}
+          onChange={(slot) => set({ slot })}
+        />
+      )}
+      {f.type === 'item' && (
+        <SelectFilter<ItemCategory>
+          label="Categoria"
+          all="Todas"
+          options={fromCategories(itemCategories)}
+          value={f.itemCategory}
+          onChange={(itemCategory) => set({ itemCategory })}
+        />
+      )}
+      {f.type === 'combatEvent' && (
+        <>
+          <SelectFilter<EnemyType>
+            label="Tipo de inimigo"
+            all="Todos"
+            options={fromLabels(enemyTypeLabels)}
+            value={f.enemyType}
+            onChange={(enemyType) => set({ enemyType })}
+          />
+          <SelectFilter<EnemyCategory>
+            label="Categoria de inimigo"
+            all="Todas"
+            options={fromLabels(enemyCategoryLabels)}
+            value={f.enemyCategory}
+            onChange={(enemyCategory) => set({ enemyCategory })}
+          />
+        </>
+      )}
+      <SelectFilter<PlayerClass>
+        label="Restrição de classe"
+        all="Todas"
+        options={fromLabels(playerClassLabels)}
+        value={f.classRestriction}
+        onChange={(classRestriction) => set({ classRestriction })}
+      />
+      <button type="button" onClick={filters.clear}>
+        Limpar filtros
+      </button>
+    </FilterPanel>
+  )
+}
+export function FilterPanel({
+  count,
+  disabled = false,
+  title,
+  children,
+}: {
+  count: number
+  disabled?: boolean
+  title: string
+  children: React.ReactNode
+}) {
+  const [open, setOpen] = useState(false)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   function close(): void {
     setOpen(false)
     buttonRef.current?.focus()
@@ -187,11 +291,6 @@ export function CardFiltersButton({
     return () => document.removeEventListener('pointerdown', onPointerDown)
   }, [open])
 
-  function onSearch(event: FormEvent): void {
-    event.preventDefault()
-    filters.submitSearch()
-  }
-
   return (
     <span className="editor-filters">
       <button
@@ -208,7 +307,7 @@ export function CardFiltersButton({
         <div
           ref={panelRef}
           role="dialog"
-          aria-label="Filtros da coleção"
+          aria-label={title}
           className="lab-filters editor-filters-panel"
           onKeyDown={(event) => {
             if (event.key === 'Escape') {
@@ -217,103 +316,7 @@ export function CardFiltersButton({
             }
           }}
         >
-          <RadioFilter<CardType>
-            label="Tipo de carta"
-            name="editor-card-type"
-            all="Todos"
-            labels={cardTypeLabels}
-            value={f.type}
-            onChange={(type) => set({ ...subtypeReset, type })}
-          />
-          <RadioFilter<ContentStatus>
-            label="Situação"
-            name="editor-card-status"
-            all="Todas"
-            labels={statusLabels}
-            value={f.status}
-            onChange={(status) => set({ status })}
-          />
-          <form role="search" onSubmit={onSearch}>
-            <label htmlFor="editor-card-search">Buscar por nome</label>
-            <input
-              id="editor-card-search"
-              type="search"
-              value={state.search}
-              onChange={(event) => filters.setSearch(event.target.value)}
-            />
-          </form>
-          <SelectFilter<Rarity>
-            label="Raridade"
-            all="Todas"
-            options={fromLabels(rarityLabels)}
-            value={f.rarity}
-            onChange={(rarity) => set({ rarity })}
-          />
-          <label>
-            <input
-              type="checkbox"
-              checked={f.hasArt === false}
-              onChange={(event) =>
-                set({ hasArt: event.target.checked ? false : undefined })
-              }
-            />
-            Só cartas sem arte
-          </label>
-          {f.type === 'zone' && (
-            <SelectFilter<ZoneType>
-              label="Tipo de zona"
-              all="Todos"
-              options={fromLabels(zoneTypeLabels)}
-              value={f.zoneType}
-              onChange={(zoneType) => set({ zoneType })}
-            />
-          )}
-          {f.type === 'equipment' && (
-            <SelectFilter<EquipmentSlot>
-              label="Slot"
-              all="Todos"
-              options={fromCategories(slots)}
-              value={f.slot}
-              onChange={(slot) => set({ slot })}
-            />
-          )}
-          {f.type === 'item' && (
-            <SelectFilter<ItemCategory>
-              label="Categoria"
-              all="Todas"
-              options={fromCategories(itemCategories)}
-              value={f.itemCategory}
-              onChange={(itemCategory) => set({ itemCategory })}
-            />
-          )}
-          {f.type === 'combatEvent' && (
-            <>
-              <SelectFilter<EnemyType>
-                label="Tipo de inimigo"
-                all="Todos"
-                options={fromLabels(enemyTypeLabels)}
-                value={f.enemyType}
-                onChange={(enemyType) => set({ enemyType })}
-              />
-              <SelectFilter<EnemyCategory>
-                label="Categoria de inimigo"
-                all="Todas"
-                options={fromLabels(enemyCategoryLabels)}
-                value={f.enemyCategory}
-                onChange={(enemyCategory) => set({ enemyCategory })}
-              />
-            </>
-          )}
-          <SelectFilter<PlayerClass>
-            label="Restrição de classe"
-            all="Todas"
-            options={fromLabels(playerClassLabels)}
-            value={f.classRestriction}
-            onChange={(classRestriction) => set({ classRestriction })}
-          />
-          <button type="button" onClick={filters.clear}>
-            Limpar filtros
-          </button>
+          {children}
         </div>
       )}
     </span>
