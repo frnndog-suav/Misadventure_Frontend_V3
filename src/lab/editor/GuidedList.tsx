@@ -1,3 +1,4 @@
+import { InStepper } from '../../ui/stepperContext'
 import {
   useEffect,
   useId,
@@ -99,6 +100,7 @@ export function GuidedList<Item, Data>({
   fields,
   aside,
   steps = guidedSteps,
+  stacked = false,
   view,
   ready,
   schema,
@@ -126,6 +128,7 @@ export function GuidedList<Item, Data>({
   /** Seção à direita da configuração (última etapa), como o resumo do efeito (REQ-202). */
   aside?: (draft: Item) => ReactNode
   /** Etapas do modal; a primeira é a descrição (padrão: Descrição e Configuração). */
+  stacked?: boolean
   steps?: readonly StepperStep[]
   /** Campos do modal "Ver" (REQ-232); sem isso, uma entrada por coluna da tabela. */
   view?: (item: Item) => readonly ReadOnlyEntry[]
@@ -299,7 +302,46 @@ export function GuidedList<Item, Data>({
           />
         </OverlayModal>
       )}
-      {!disabled && draft && (
+      {!disabled && draft && stacked && (
+        <OverlayModal
+          open
+          title={
+            (draft.index < items.length ? 'Editar' : 'Adicionar') +
+            ' ' +
+            singular
+          }
+          backdropClassName="stepper-backdrop"
+          onClose={() => setDraft(null)}
+        >
+          <InStepper value={true}>
+            <div className="stepper">
+              {steps.map(({ id, label }, index) => (
+                <StepSection key={id} title={label}>
+                  {fields(
+                    draft.item,
+                    (item) => setDraft({ ...draft, item }),
+                    path + '.' + draft.index,
+                    index + 1,
+                  )}
+                </StepSection>
+              ))}
+              <button
+                type="button"
+                disabled={!ready(draft.item, steps.length)}
+                onClick={() => {
+                  const next = [...items]
+                  next[draft.index] = draft.item
+                  onChange(next)
+                  setDraft(null)
+                }}
+              >
+                Concluir
+              </button>
+            </div>
+          </InStepper>
+        </OverlayModal>
+      )}
+      {!disabled && draft && !stacked && (
         <StepperModal
           open
           title={`${draft.index < items.length ? 'Editar' : 'Adicionar'} ${singular}`}

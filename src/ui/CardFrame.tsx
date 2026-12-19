@@ -206,9 +206,10 @@ export function AbilityBlockView({ ability }: { ability: AbilityBlock }) {
           </Hint>
         )}
       </div>
-      {(ability.text || ability.amplifyText) && (
+      {(ability.text || ability.amplifyText || ability.restrictionText) && (
         // D-150: o Amplificar emenda no mesmo parágrafo do texto da habilidade.
         <p className="ma-ability-text">
+          {ability.restrictionText && ability.restrictionText + ' '}
           {ability.text && <FaceEffectLines effects={[ability]} />}
           {ability.text && ability.amplifyText && ' '}
           {ability.amplifyText && (

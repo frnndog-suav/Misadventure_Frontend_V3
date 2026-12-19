@@ -160,6 +160,7 @@ export function abilityHandlers() {
     }),
     http.post(path, async ({ request }) => {
       const a = (await request.json()) as LibraryAbility
+      if (!a.id.trim()) return invalid('id')
       return db.has(a.id)
         ? error('CONTENT_ID_TAKEN', 409, { fields: [] })
         : HttpResponse.json(save(a, 'draft'), { status: 201 })
@@ -169,6 +170,21 @@ export function abilityHandlers() {
         row = db.get(id)
       if (!row) return missing()
       const a = (await request.json()) as LibraryAbility
+      if (!a.id.trim()) return invalid('id')
+      if (
+        row.usedBy.length &&
+        a.holder === 'enemy' &&
+        row.ability.holder === 'player'
+      )
+        return error('CONTENT_INVALID', 400, {
+          fields: [
+            {
+              path: 'holder',
+              message: 'Esta carta exige uma habilidade de jogador.',
+            },
+          ],
+          usedBy: row.usedBy,
+        })
       if (a.id !== id) {
         if (row.status === 'published') return error('CONTENT_LOCKED', 409)
         if (row.usedBy.length) return invalid('id')

@@ -2,6 +2,19 @@ import { contentInvalidDetailsSchema } from '../../api/editor'
 
 /** Nomes em pt-BR dos campos do conteúdo (REQ-229), usados nos erros do servidor. */
 const fieldNames: Record<string, string> = {
+  id: 'Identificador',
+  holder: 'Quem pode ter',
+  form: 'Forma',
+  target: 'Alvo',
+  timing: 'Momento de uso',
+  usesPerTurn: 'Usos por turno',
+  channel: 'Canalização',
+  duration: 'Duração',
+  amplify: 'Amplificar',
+  specializationRestriction: 'Especializações permitidas',
+  equipmentRestriction: 'Onde pode ser colocada',
+  classes: 'Classes',
+  rarities: 'Raridades',
   slug: 'Identificador',
   name: 'Nome',
   title: 'Título',

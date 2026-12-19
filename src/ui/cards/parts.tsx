@@ -269,6 +269,16 @@ function AbilityInfo({ ability }: { ability: Ability }) {
                   .join(', ')}
               </AbilityRow>
             )}
+            {!!ability.specializationRestriction?.length && (
+              <AbilityRow
+                label="Especializações permitidas"
+                help="Também pode usar a habilidade quem tiver uma destas especializações ativas."
+              >
+                {ability.specializationRestriction
+                  .map((s) => s.name ?? s.specializationId)
+                  .join(', ')}
+              </AbilityRow>
+            )}
             {ability.channel && (
               <AbilityRow
                 label="Cargas necessárias"

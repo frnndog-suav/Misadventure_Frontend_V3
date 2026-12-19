@@ -393,6 +393,23 @@ describe('cardFace', () => {
       },
     )
 
+    it('REQ-276: mostra o nome da especialização na restrição de uso da habilidade', () => {
+      expect(
+        abilityBlock({
+          ...ability,
+          specializationRestriction: [
+            {
+              classId: 'warrior',
+              specializationId: 'guardian',
+              name: 'Guardião',
+            },
+          ],
+        }),
+      ).toMatchObject({
+        restrictionText:
+          'Apenas a especialização Guardião pode usar esta habilidade.',
+      })
+    })
     it('REQ-272: separa a marca da habilidade e de Amplificar e preserva ambiguidades', () => {
       const buff: Effect = {
         trigger: null,

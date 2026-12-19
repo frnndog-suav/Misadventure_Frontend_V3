@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { chooseCollection, goToStep, newCard, openCard } from './helpers'
+import { chooseCollection, newCard, openCard } from './helpers'
 
 test('REQ-21 e REQ-187: cria um rascunho de atributo e volta à coleção (MSW)', async ({
   page,
@@ -851,7 +851,7 @@ test('REQ-199 e REQ-200: adiciona etiqueta e modificador pelas listas editáveis
   )
 })
 
-test('REQ-201: o stepper da habilidade tem etapas, rodapé fixo, "?" nos campos e descrição sem alça', async ({
+test('REQ-201: a habilidade tem seções, "?" nos campos e descrição sem alça', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
@@ -862,18 +862,17 @@ test('REQ-201: o stepper da habilidade tem etapas, rodapé fixo, "?" nos campos 
     .getByRole('button', { name: 'Adicionar' })
     .click()
   const dialog = page.getByRole('dialog', { name: 'Adicionar habilidade' })
-  await expect(dialog.getByRole('list', { name: 'Etapas' })).toContainText(
-    'Números e custo',
-  )
+  await expect(
+    dialog.getByRole('region', { name: 'Números e custo' }),
+  ).toBeVisible()
   const text = dialog.getByLabel('Texto', { exact: true })
   await expect(text).toHaveCSS('resize', 'none')
   expect((await text.boundingBox())?.height).toBeGreaterThan(150)
-  await expect(dialog.getByRole('button', { name: 'Avançar' })).toBeDisabled()
+  await expect(dialog.getByRole('button', { name: 'Concluir' })).toBeDisabled()
   await dialog.getByLabel('Nome', { exact: true }).fill('Golpe')
   await text.fill('Ataca o oponente.')
   await dialog.getByRole('button', { name: 'Ajuda: Nome' }).focus()
   await expect(page.getByRole('tooltip')).toContainText('Exemplo')
-  await goToStep(dialog, 4)
   await expect(dialog.getByRole('button', { name: 'Concluir' })).toBeVisible()
   await dialog.getByRole('button', { name: 'Concluir' }).click()
   await expect(dialog).toBeHidden()
@@ -980,7 +979,7 @@ test('REQ-230: a tela se divide ao meio e a prévia aparece já na carta nova (M
   expect(Math.abs(left.width - right.width)).toBeLessThan(40)
 })
 
-test('REQ-231: o modal de habilidade tem quatro etapas, custo da habilidade e texto da opção escolhida (MSW)', async ({
+test('REQ-231: a habilidade tem quatro seções, custo da habilidade e texto da opção escolhida (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor')
@@ -991,12 +990,9 @@ test('REQ-231: o modal de habilidade tem quatro etapas, custo da habilidade e te
     .getByRole('button', { name: 'Adicionar' })
     .click()
   const dialog = page.getByRole('dialog', { name: 'Adicionar habilidade' })
-  await expect(
-    dialog.getByRole('list', { name: 'Etapas' }).getByRole('listitem'),
-  ).toHaveText(['1Descrição', '2Uso', '3Números e custo', '4Efeitos'])
+  await expect(dialog.getByRole('list', { name: 'Etapas' })).toHaveCount(0)
   await dialog.getByLabel('Nome', { exact: true }).fill('Golpe')
   await dialog.getByLabel('Texto', { exact: true }).fill('Ataca o oponente.')
-  await goToStep(dialog, 2)
   await dialog.getByLabel('Habilidade executável', { exact: true }).check()
   await dialog
     .getByLabel('Identificador da habilidade', { exact: true })
@@ -1011,7 +1007,6 @@ test('REQ-231: o modal de habilidade tem quatro etapas, custo da habilidade e te
   expect(formBox!.height).toBeGreaterThanOrEqual(36)
   await form.selectOption('area')
   await expect(dialog.getByText(/todos os inimigos.*README 17.4/)).toBeVisible()
-  await goToStep(dialog, 3)
   await expect(
     dialog.getByLabel('Tipo de custo da habilidade', { exact: true }),
   ).toHaveValue('none')
@@ -1019,7 +1014,6 @@ test('REQ-231: o modal de habilidade tem quatro etapas, custo da habilidade e te
     .getByLabel('Tipo de custo da habilidade', { exact: true })
     .selectOption('spendVigor')
   await expect(dialog.getByText(/gasta vigor/i)).toBeVisible()
-  await goToStep(dialog, 4)
   await dialog.getByRole('button', { name: 'Concluir' }).click()
   await expect(dialog).toBeHidden()
 })
@@ -1072,7 +1066,6 @@ test('REQ-236, REQ-232: a tabela de habilidades ocupa a largura e "Ver" mostra c
   const dialog = page.getByRole('dialog', { name: 'Adicionar habilidade' })
   await dialog.getByLabel('Nome', { exact: true }).fill('Golpe')
   await dialog.getByLabel('Texto', { exact: true }).fill('Ataca.')
-  await goToStep(dialog, 4)
   await dialog.getByRole('button', { name: 'Concluir' }).click()
   const [table, region] = await Promise.all([
     list.getByRole('table').boundingBox(),
@@ -1099,21 +1092,17 @@ test('REQ-243: salva e reabre o Vigor da habilidade', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Adicionar habilidade' })
   await dialog.getByLabel('Nome', { exact: true }).fill('Golpe')
   await dialog.getByLabel('Texto', { exact: true }).fill('Ataca o oponente.')
-  await goToStep(dialog, 2)
   await dialog.getByRole('checkbox', { name: 'Habilidade executável' }).check()
   await dialog
     .getByRole('textbox', { name: 'Identificador da habilidade' })
     .fill('golpe')
-  await goToStep(dialog, 3)
   const vigor = dialog.getByRole('spinbutton', { name: 'Vigor a pagar' })
   await vigor.fill('12')
   await expect(vigor).toHaveValue('12')
-  await goToStep(dialog, 4)
   await dialog.getByRole('button', { name: 'Concluir' }).click()
   await expect(dialog).toBeHidden()
   await list.getByRole('button', { name: /Editar/ }).click()
   const edit = page.getByRole('dialog', { name: 'Editar habilidade' })
-  await goToStep(edit, 3)
   await expect(
     edit.getByRole('spinbutton', { name: 'Vigor a pagar' }),
   ).toHaveValue('12')

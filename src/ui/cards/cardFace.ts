@@ -54,6 +54,7 @@ export type AbilityBlock = {
   tone?: FaceEffect['tone']
   amplifyTone?: FaceEffect['tone']
   /** REQ-269: `amplify.text` do backend, só com Amplificar. */
+  restrictionText?: string
   amplifyText?: string
 }
 
@@ -135,6 +136,21 @@ function lines(parts: readonly (string | false | null | undefined)[]) {
 
 export function abilityBlock(ability: Ability): AbilityBlock {
   if (!('id' in ability)) return { name: ability.name, text: ability.text }
+  const classes = ability.classRestriction.map((id) => playerClassLabels[id])
+  const specs = (ability.specializationRestriction ?? []).map(
+    (s) => s.name ?? s.specializationId,
+  )
+  const list = new Intl.ListFormat('pt-BR', { type: 'disjunction' })
+  const allowed = [
+    classes.length &&
+      (classes.length === 1 ? 'a classe ' : 'as classes ') +
+        list.format(classes),
+    specs.length &&
+      (specs.length === 1 ? 'a especialização ' : 'as especializações ') +
+        list.format(specs),
+  ]
+    .filter(Boolean)
+    .join(' ou ')
   const vigorCosts = ability.cost
     .filter((cost) => cost.kind === 'spendVigor')
     .map(({ amount }) =>
@@ -144,6 +160,13 @@ export function abilityBlock(ability: Ability): AbilityBlock {
     )
   return {
     name: ability.name,
+    ...(allowed && {
+      restrictionText:
+        'Apenas ' +
+        allowed +
+        (classes.length + specs.length === 1 ? ' pode' : ' podem') +
+        ' usar esta habilidade.',
+    }),
     vigorCost: vigorCosts.join(' + ') || '0 Vigor',
     timing: abilityTimingLabels[ability.timing],
     ...(ability.timing !== 'both' && { timingIcon: ability.timing }),

@@ -714,13 +714,9 @@ function EffectSummary({ effect }: { effect: EffectForm }) {
   )
 }
 
-function abilityReady(ability: AbilityForm, step: number) {
+function abilityReady(ability: AbilityForm) {
   const data = toAbilities([ability])?.[0]
   if (!data) return false
-  if (step === 1) return true
-  // A etapa Uso precisa permitir o retorno para corrigir o Amplificar.
-  if (step === 2 && 'id' in data)
-    return abilitySchema.safeParse({ ...data, amplify: null }).success
   if (!abilitySchema.safeParse(data).success) return false
   if (!('id' in data) || !data.amplify) return true
   const { maxUnits, text, unitCost, powerPerUnit, effectsPerUnit } =
@@ -841,6 +837,7 @@ function AbilityFields({
           },
         },
       ]}
+      stacked
       steps={abilitySteps}
       view={abilityView}
       schema={abilitySchema}

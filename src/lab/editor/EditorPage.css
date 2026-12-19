@@ -1170,3 +1170,44 @@
 .ability-details dd {
   margin: 0 0 var(--space-2);
 }
+
+.ability-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 32%);
+  gap: 2rem;
+  align-items: start;
+}
+.ability-editor aside {
+  position: sticky;
+  top: 1rem;
+  overflow-wrap: anywhere;
+  padding: 1rem;
+  border: 1px solid currentColor;
+  border-radius: 0.6rem;
+}
+.ability-fields {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.ability-fields section {
+  padding: 1rem 0;
+  border-bottom: 1px solid currentColor;
+}
+.ability-fields fieldset label {
+  display: block;
+}
+.ability-fields .ability-specialization {
+  margin-inline-start: 1.5rem;
+}
+.ability-fields .lab-field-help {
+  display: none;
+}
+.ability-fields > button {
+  margin: 1rem 0.5rem 0 0;
+}
+@media (max-width: 700px) {
+  .ability-editor {
+    grid-template-columns: 1fr;
+  }
+}

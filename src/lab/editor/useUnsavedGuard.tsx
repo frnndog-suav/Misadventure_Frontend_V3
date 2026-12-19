@@ -10,7 +10,8 @@ import { ConfirmDialog } from './ConfirmDialog'
  */
 export function useUnsavedGuard(
   dirty: boolean,
-  subject: 'desta carta' | 'desta coleção' | 'desta classe',
+  subject:
+    'desta carta' | 'desta coleção' | 'desta classe' | 'desta habilidade',
 ): { guard: (action: () => void) => void; dialog: ReactNode } {
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
@@ -49,7 +50,11 @@ export function useUnsavedGuard(
   const dialog =
     blocked || pending ? (
       <ConfirmDialog
-        title="Descartar alterações?"
+        title={
+          subject === 'desta habilidade'
+            ? 'Sair sem salvar?'
+            : 'Descartar alterações?'
+        }
         text={`As alterações ${subject} ainda não foram salvas.`}
         confirmLabel="Descartar"
         cancelLabel="Continuar editando"

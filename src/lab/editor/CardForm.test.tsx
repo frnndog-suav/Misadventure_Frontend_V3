@@ -199,14 +199,15 @@ function addRule(
   configure?: () => void,
 ) {
   fireEvent.click(within(section).getByRole('button', { name: 'Adicionar' }))
-  expect(dialogButton('Avançar')).toBeDisabled()
+  const staged = screen.queryByRole('list', { name: 'Etapas' })
+  expect(dialogButton(staged ? 'Avançar' : 'Concluir')).toBeDisabled()
   if (name)
     fireEvent.change(
       within(screen.getByRole('dialog')).getByLabelText('Nome'),
       { target: { value: name } },
     )
   type('Texto', text)
-  fireEvent.click(dialogButton('Avançar'))
+  if (staged) fireEvent.click(dialogButton('Avançar'))
   configure?.()
   goToStep()
   fireEvent.click(dialogButton('Concluir'))
@@ -223,6 +224,7 @@ function currentStep(): number {
 /** Vai para a etapa pedida (REQ-231); sem etapa, até a última. */
 function goToStep(target = Number.POSITIVE_INFINITY): void {
   const dialog = within(screen.getByRole('dialog'))
+  if (!dialog.queryByRole('list', { name: 'Etapas' })) return
   for (;;) {
     const from = currentStep()
     const name = from < target ? 'Avançar' : 'Voltar'
@@ -7098,7 +7100,7 @@ describe('REQ-201: steppers do Editor', () => {
   const stepper = () =>
     within(screen.getByRole('dialog', { name: 'Adicionar habilidade' }))
 
-  async function openAbilityStepper(): Promise<void> {
+  async function openAbilityDialog(): Promise<void> {
     renderEditor()
     await newCard('Equipamento')
     fireEvent.click(
@@ -7114,53 +7116,16 @@ describe('REQ-201: steppers do Editor', () => {
     fireEvent.blur(badge)
   }
 
-  it('REQ-201: a habilidade abre no modal padrão com indicador de etapas e seções com título', async () => {
-    await openAbilityStepper()
-    const indicator = stepper().getByRole('list', { name: 'Etapas' })
-    expect(
-      within(indicator)
-        .getAllByRole('listitem')
-        .map((item) => item.textContent),
-    ).toEqual(['1Descrição', '2Uso', '3Números e custo', '4Efeitos'])
-    expect(within(indicator).getAllByRole('listitem')[0]).toHaveAttribute(
-      'aria-current',
-      'step',
-    )
-    expect(stepper().getByRole('region', { name: 'Descrição' })).toBeVisible()
-    expect(form().contains(screen.getByRole('dialog'))).toBe(false)
-  })
-
-  it('REQ-201: o rodapé tem Voltar, Avançar (desligado até preencher) e, na última etapa, Concluir', async () => {
-    await openAbilityStepper()
-    expect(dialogButton('Voltar')).toBeDisabled()
-    expect(dialogButton('Avançar')).toBeDisabled()
-    expect(
-      within(screen.getByRole('dialog')).queryByRole('button', {
-        name: 'Concluir',
-      }),
-    ).toBeNull()
-    type('Nome', 'Golpe')
-    type('Texto', 'Ataca o oponente.')
-    fireEvent.click(dialogButton('Avançar'))
-    expect(stepper().getByRole('region', { name: 'Uso' })).toBeVisible()
-    expect(dialogButton('Voltar')).toBeEnabled()
-    goToStep()
-    expect(
-      within(screen.getByRole('dialog')).queryByRole('button', {
-        name: 'Avançar',
-      }),
-    ).toBeNull()
-    goToStep(1)
-    expect(field('Nome')).toHaveValue('Golpe')
-    goToStep()
-    fireEvent.click(dialogButton('Concluir'))
-    expect(screen.queryByRole('dialog')).toBeNull()
-    expect(rulesGroup('Habilidades')).toHaveTextContent('Golpe')
-    expect(rulesGroup('Habilidades')).toHaveTextContent('Ataca o oponente.')
+  it('REQ-274: habilidade exibe as seções juntas sem etapas', async () => {
+    await openAbilityDialog()
+    expect(stepper().queryByRole('list', { name: 'Etapas' })).toBeNull()
+    for (const name of ['Descrição', 'Uso', 'Números e custo', 'Efeitos'])
+      expect(stepper().getByRole('region', { name })).toBeVisible()
+    expect(dialogButton('Concluir')).toBeDisabled()
   })
 
   it('REQ-201: "Fechar" e Esc descartam a habilidade em edição', async () => {
-    await openAbilityStepper()
+    await openAbilityDialog()
     type('Nome', 'Golpe')
     fireEvent.click(dialogButton('Fechar'))
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -7175,7 +7140,7 @@ describe('REQ-201: steppers do Editor', () => {
   })
 
   it('REQ-201: a etapa de descrição usa área de várias linhas para o texto da habilidade e do efeito', async () => {
-    await openAbilityStepper()
+    await openAbilityDialog()
     expect(field('Texto').tagName).toBe('TEXTAREA')
     fireEvent.click(dialogButton('Fechar'))
     fireEvent.click(
@@ -7189,12 +7154,11 @@ describe('REQ-201: steppers do Editor', () => {
   })
 
   it('REQ-201: cada campo da habilidade tem "?" que diz o que é, como funciona e dá exemplo', async () => {
-    await openAbilityStepper()
+    await openAbilityDialog()
     help('Nome', /nome.*exemplo/i)
     help('Texto', /texto.*exemplo/i)
     type('Nome', 'Golpe')
     type('Texto', 'Ataca o oponente.')
-    fireEvent.click(dialogButton('Avançar'))
     help('Habilidade executável', /Marcada:.*Desmarcada:/)
   })
 
@@ -7224,7 +7188,7 @@ describe('REQ-201: steppers do Editor', () => {
   })
 })
 
-describe('REQ-231: modal de habilidade em etapas', () => {
+describe('REQ-231: campos de habilidade', () => {
   const dialog = () =>
     within(screen.getByRole('dialog', { name: 'Adicionar habilidade' }))
 
@@ -7269,7 +7233,7 @@ describe('REQ-231: modal de habilidade em etapas', () => {
       expect(
         dialog().getByRole('button', { name: `Ajuda: ${label}` }),
       ).toBeInTheDocument()
-    expect(dialog().queryByLabelText('Poder')).toBeNull()
+    expect(dialog().getByLabelText('Poder')).toBeVisible()
   })
 
   it.each(['Montaria', 'Inimigo'])(
@@ -7349,12 +7313,16 @@ describe('REQ-231: modal de habilidade em etapas', () => {
     fireEvent.click(add)
     expect(add).toBeDisabled()
     type('Texto do Amplificar', 'Amplificar por vida e cartas.')
-    expect(dialogButton('Avançar')).toBeDisabled()
-    fireEvent.click(dialog().getByText('Adicionar dano de efeito'))
+    expect(dialogButton('Concluir')).toBeDisabled()
+    fireEvent.click(
+      within(
+        dialog().getByRole('region', { name: 'Números e custo' }),
+      ).getByText('Adicionar dano de efeito'),
+    )
     type('Máximo de unidades', '6')
-    expect(dialogButton('Avançar')).toBeDisabled()
+    expect(dialogButton('Concluir')).toBeDisabled()
     type('Máximo de unidades', '5')
-    expect(dialogButton('Avançar')).toBeEnabled()
+    expect(dialogButton('Concluir')).toBeEnabled()
     goToStep(2)
     type('Forma', 'passive')
     goToStep(3)
@@ -7405,7 +7373,7 @@ describe('REQ-231: modal de habilidade em etapas', () => {
         .getAllByRole('option')
         .map((option) => option.textContent),
     ).toContain('Sem custo')
-    expect(dialog().queryByLabelText('Forma')).toBeNull()
+    expect(dialog().getByLabelText('Forma')).toBeVisible()
   })
 
   it('REQ-231: o custo da habilidade escolhido no formulário é gravado e reaberto', async () => {

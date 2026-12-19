@@ -175,7 +175,9 @@ function Choices<T extends string>({
   onChange,
   help,
   explanations,
+  issue,
 }: {
+  issue?: { errors: Errors; path: string }
   label: string
   choices: readonly Choice<T>[]
   value: string
@@ -191,7 +193,11 @@ function Choices<T extends string>({
       <StepperHelp label={label} help={help} />
       <select
         id={id}
-        aria-describedby={help ? `${id}-help` : undefined}
+        aria-describedby={
+          [help && id + '-help', issue?.errors.describedBy(issue.path)]
+            .filter(Boolean)
+            .join(' ') || undefined
+        }
         value={value}
         onChange={(event) => {
           const choice = choices.find(([key]) => key === event.target.value)
@@ -204,6 +210,7 @@ function Choices<T extends string>({
           </option>
         ))}
       </select>
+      {issue?.errors.errorText(issue.path)}
       {help && (
         <p id={`${id}-help`} className="lab-field-help">
           {help}
@@ -1851,6 +1858,7 @@ function AmplifyFields({
 }
 
 export function AbilityControls({
+  library = false,
   step,
   value,
   onChange,
@@ -1861,7 +1869,8 @@ export function AbilityControls({
   path,
   errors,
 }: {
-  /** Etapa do modal: 2 Uso, 3 Números e custo, 4 Efeitos (REQ-231). */
+  library?: boolean
+  /** Seção da habilidade: 2 Uso, 3 Números e custo, 4 Efeitos (REQ-231). */
   step: number
   value: typeof defaultAbilityConfig | null
   onChange: (value: typeof defaultAbilityConfig | null) => void
@@ -1951,23 +1960,28 @@ export function AbilityControls({
   if (step === 2)
     return (
       <div className="ability-step">
-        <label>
-          <input
-            type="checkbox"
-            checked={value !== null}
-            onChange={(event) =>
-              onChange(event.target.checked ? defaultAbilityConfig : null)
-            }
-          />
-          Habilidade executável
-        </label>
-        <StepperHelp
-          label="Habilidade executável"
-          help="Marcada: a habilidade passa a ter regras que o jogo executa (forma, alvo, ativação), configuradas abaixo. Desmarcada: ela é só texto na carta e o jogo não faz nada ao usá-la. Exemplo: “Golpe” executável causa o dano sozinha."
-        />
+        {!library && (
+          <>
+            <label>
+              <input
+                type="checkbox"
+                checked={value !== null}
+                onChange={(event) =>
+                  onChange(event.target.checked ? defaultAbilityConfig : null)
+                }
+              />
+              Habilidade executável
+            </label>
+            <StepperHelp
+              label="Habilidade executável"
+              help="Marcada: a habilidade passa a ter regras que o jogo executa (forma, alvo, ativação), configuradas abaixo. Desmarcada: ela é só texto na carta e o jogo não faz nada ao usá-la. Exemplo: “Golpe” executável causa o dano sozinha."
+            />
+          </>
+        )}
         {value && (
           <>
             <HelpedInput
+              aria-describedby={errors.describedBy('id')}
               label="Identificador da habilidade"
               help="Nome interno único da habilidade, sem espaços. O jogo o usa para reconhecer a habilidade. Exemplo: “golpe-flamejante”."
               value={value.id}
@@ -1975,7 +1989,9 @@ export function AbilityControls({
                 onChange({ ...value, id: event.target.value })
               }
             />
+            {library && errors.errorText('id')}
             <Choices
+              issue={library ? { errors, path: 'form' } : undefined}
               label="Forma"
               help="Como a habilidade atinge o alvo. A forma define o acerto, o dano e se ela precisa de ativação."
               explanations={abilityOptionHelp.form}
@@ -2000,6 +2016,11 @@ export function AbilityControls({
             {value.channel && (
               <>
                 <HelpedInput
+                  aria-describedby={
+                    library
+                      ? errors.describedBy('channel.chargesRequired')
+                      : undefined
+                  }
                   label="Cargas necessárias"
                   help="Quantas vezes a habilidade precisa ser usada para carregar antes de disparar (README 17.4). Exemplo: 2."
                   type="number"
@@ -2016,7 +2037,13 @@ export function AbilityControls({
                       })
                   }}
                 />
+                {library && errors.errorText('channel.chargesRequired')}
                 <Choices
+                  issue={
+                    library
+                      ? { errors, path: 'channel.releaseForm' }
+                      : undefined
+                  }
                   label="Forma de liberação"
                   help="Forma que a habilidade assume ao disparar a carga final."
                   value={value.channel.releaseForm}
@@ -2036,6 +2063,7 @@ export function AbilityControls({
               </>
             )}
             <Choices
+              issue={library ? { errors, path: 'target' } : undefined}
               label="Alvo"
               help="Quem a habilidade afeta ao ser usada."
               explanations={abilityOptionHelp.target}
@@ -2044,6 +2072,7 @@ export function AbilityControls({
               onChange={(target) => onChange({ ...value, target })}
             />
             <Choices
+              issue={library ? { errors, path: 'timing' } : undefined}
               label="Momento de uso"
               help="Quando a habilidade pode ser usada: no combate, fora dele ou nos dois."
               explanations={abilityOptionHelp.timing}
@@ -2065,6 +2094,7 @@ export function AbilityControls({
     return value ? (
       <div className="ability-step">
         <HelpedInput
+          aria-describedby={library ? errors.describedBy('power') : undefined}
           label="Poder"
           help="Valor somado ao Ataque quando a habilidade causa dano (README 17.1). Exemplo: 40."
           type="number"
@@ -2078,6 +2108,7 @@ export function AbilityControls({
             })
           }
         />
+        {library && errors.errorText('power')}
         {(
           [
             [
@@ -2094,20 +2125,24 @@ export function AbilityControls({
             ],
           ] as const
         ).map(([key, label, min, help]) => (
-          <HelpedInput
-            key={key}
-            label={label}
-            help={help}
-            type="number"
-            min={min}
-            value={value[key]}
-            onChange={(event) => {
-              if (event.target.value !== '')
-                onChange({ ...value, [key]: event.target.valueAsNumber })
-            }}
-          />
+          <div key={key}>
+            <HelpedInput
+              aria-describedby={library ? errors.describedBy(key) : undefined}
+              label={label}
+              help={help}
+              type="number"
+              min={min}
+              value={value[key]}
+              onChange={(event) => {
+                if (event.target.value !== '')
+                  onChange({ ...value, [key]: event.target.valueAsNumber })
+              }}
+            />
+            {library && errors.errorText(key)}
+          </div>
         ))}
         <Choices
+          issue={library ? { errors, path: 'element' } : undefined}
           label="Elemento"
           help="Elemento da habilidade, se tiver. Define a efetividade contra o elemento do inimigo."
           explanations={abilityOptionHelp.element}
@@ -2187,7 +2222,7 @@ export function AbilityControls({
       </div>
     ) : (
       <p>
-        Marque “Habilidade executável” na etapa Uso para configurar números e
+        Marque “Habilidade executável” na seção Uso para configurar números e
         custo.
       </p>
     )
@@ -2195,7 +2230,7 @@ export function AbilityControls({
     <div className="ability-step">
       <p className="lab-field-help">
         Os efeitos disponíveis dependem da forma, do alvo e do momento de uso
-        escolhidos na etapa Uso.
+        escolhidos na seção Uso.
       </p>
       {(activationKinds.length > 0 ||
         reactiveHealing ||
@@ -2328,7 +2363,7 @@ export function AbilityControls({
     </div>
   ) : (
     <p>
-      Marque “Habilidade executável” na etapa Uso para configurar os efeitos.
+      Marque “Habilidade executável” na seção Uso para configurar os efeitos.
     </p>
   )
 }

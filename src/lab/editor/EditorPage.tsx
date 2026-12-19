@@ -1,3 +1,4 @@
+import { AbilityEditorPage } from './AbilityEditorPage'
 import { AbilitiesSection } from './AbilitiesSection'
 import { EditorRewards } from '../../ui/cards/EditorRewards'
 import { useRef, type KeyboardEvent } from 'react'
@@ -30,12 +31,13 @@ export function EditorPage() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const isHome = useMatch('/lab/editor') !== null
-  const requested = isHome ? params.get('aba') : null
+  const ability = useMatch('/lab/editor/habilidades/:abilityId')
+  const requested = ability ? 'habilidades' : isHome ? params.get('aba') : null
   const tab: TabId = tabs.find(([id]) => id === requested)?.[0] ?? 'colecoes'
   const refs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({})
 
   function select(id: TabId): void {
-    if (id === tab) return
+    if (id === tab && !ability) return
     // Trocar de aba descarta `colecao`, que só vale na aba "Coleções".
     navigate(id === 'colecoes' ? '/lab/editor' : `/lab/editor?aba=${id}`, {
       replace: isHome,
@@ -109,7 +111,15 @@ export function EditorPage() {
             </Routes>
           </EditorRewards.Provider>
         )}
-        {tab === 'habilidades' && <AbilitiesSection />}
+        {tab === 'habilidades' &&
+          (ability ? (
+            <AbilityEditorPage
+              key={ability.pathname}
+              id={ability.params.abilityId!}
+            />
+          ) : (
+            <AbilitiesSection />
+          ))}
         {tab === 'imagens' && <AssetsSection />}
         {tab === 'avatares' && <AvatarsSection />}
       </div>

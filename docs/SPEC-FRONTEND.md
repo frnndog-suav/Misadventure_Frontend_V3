@@ -2620,7 +2620,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 
 - [x] **T-281 — Cliente da lista de habilidades** (CONTRATO FEAT-43). Tipos e validação (`LibraryAbility`, `EditorAbility`, `AbilityPage`, `SpecializationRef`, `EnchantmentKind` `ability`, `abilityIds`, `specializationRestriction`), consultas e mutações, fixtures e handlers do MSW.
 - [x] **T-282 — Aba "Habilidades" com tabela paginada e filtros** (REQ-273). e2e no editor.
-- [ ] **T-283 — Página da habilidade** (REQ-274, REQ-276). Migra o conteúdo do modal em etapas para a página; tira o stepper de habilidade. e2e no editor.
+- [x] **T-283 — Página da habilidade** (REQ-274, REQ-276). Migra o conteúdo do modal em etapas para a página; tira o stepper de habilidade. e2e no editor.
 - [ ] **T-284 — Seletor de classes e especializações** (REQ-277). Componente em `src/ui/`, usado na restrição de classe do equipamento e na face. e2e no formulário de equipamento.
 - [ ] **T-285 — Lista suspensa de habilidades com "Ver" e "Editar"** (REQ-275). Equipamento, inimigo de evento de combate e ferreiro. e2e no editor.
 - [ ] **T-286 — Slot de habilidade** (REQ-278). Editor, carta e tela do ferreiro. e2e no editor e no ferreiro.

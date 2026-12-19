@@ -693,7 +693,10 @@ export function useDeleteCard(): UseMutationResult<void, Error, string> {
 export function useEditorClasses(
   collectionId: string,
 ): UseQueryResult<EditorClassSummary[], Error> {
-  return useQuery({
+  return useQuery(editorClassesOptions(collectionId))
+}
+export function editorClassesOptions(collectionId: string) {
+  return {
     queryKey: [...editorKey, 'classes', collectionId],
     queryFn: () =>
       contentRequest(
@@ -702,18 +705,21 @@ export function useEditorClasses(
         `${collectionPath(collectionId)}/classes`,
       ),
     retry: false,
-  })
+  }
 }
 
 export function useEditorClass(
   playerClass: PlayerClass,
 ): UseQueryResult<EditorClass, Error> {
-  return useQuery({
+  return useQuery(editorClassOptions(playerClass))
+}
+export function editorClassOptions(playerClass: PlayerClass) {
+  return {
     queryKey: [...editorKey, 'class', playerClass],
     queryFn: () =>
       contentRequest(editorClassSchema, 'GET', classPath(playerClass)),
     retry: false,
-  })
+  }
 }
 
 export function useCreateClass(): UseMutationResult<
