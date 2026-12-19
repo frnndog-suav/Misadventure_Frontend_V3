@@ -447,4 +447,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 404 | T-278 | [Títulos das caixas do equipamento](404-t-278-titulos-caixas-equipamento.md) | concluída: teste do refino sem materiais e e2e de [Refino], nota dos materiais e [Efeitos] |
 | 405 | UX | [Tooltip no título Habilidades](405-ux-tooltip-habilidades.md) | concluída: título da caixa vira termo do glossário com tooltip |
 | 406 | T-280 | [Desvantagem elemental com destaque](406-t-280-desvantagem-elemental.md) | concluída: "desvantagem elemental" vira termo com tooltip em todo texto com destaque |
-| 407 | FEAT-43 | [Planejamento da lista global de habilidades](407-feat-43-planejamento-habilidades-globais.md) | planejada: README B.29, contrato v1.107 `proposto (FE)`, REQ-273 a REQ-278 |
+| 407 | FEAT-43 | [Planejamento da lista global de habilidades](407-feat-43-planejamento-habilidades-globais.md) | planejada: README B.29, contrato v1.109 `acordado`, REQ-273 a REQ-278, T-281 a T-288 |

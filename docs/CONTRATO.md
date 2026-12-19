@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.107 · **Data:** 2026-12-19
+> **Versão do contrato:** 1.109 · **Data:** 2026-12-19
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -5226,7 +5226,7 @@ Conteúdo de teste novo na `fixture`: `A` = `fixture.rune-axe` (arma, +3 Ataque,
 
 Só nos e2e do backend: `donateLife` e `payGold` por unidade; Área com Poder amplificado (metade por alvo); Canalizada e Contínua; habilidade da montaria; uso fora de combate; ajudante de IA com `units: 0`.
 
-### FEAT-43 — Lista global de habilidades, slot de habilidade e especializações nas restrições — `proposto (FE)`
+### FEAT-43 — Lista global de habilidades, slot de habilidade e especializações nas restrições — `acordado`
 
 Regras: README 17 (lista global), 17.3 (restrição de equipamento e especializações), 17.5, 25.3 (slot de habilidade), 5.1; Apêndice B AD1 a AD4 (B.29, 2026-12-19). Estende a FEAT-04, a FEAT-13, a FEAT-15 (especializações), a FEAT-17 (ferreiro), a FEAT-31/36/37 (editor) e a FEAT-42 sem mudar o que o jogador recebe nas telas da partida, a não ser os campos novos abaixo.
 
@@ -5255,7 +5255,9 @@ Com qualquer `fit*` na query, só voltam habilidades que podem ser colocadas no 
 
 `PUT` que tornaria inválida uma carta que já usa a habilidade (`holder`, `equipmentRestriction` ou Amplificar incompatível com inimigo) → `400 CONTENT_INVALID` com o campo e `details.usedBy` listando as cartas afetadas. Carta publicada só referencia habilidade publicada; rascunho pode referenciar rascunho (mesma regra de referências da FEAT-31). Publicar uma carta cujo `abilityIds` aponta para rascunho → `400 CONTENT_INVALID` em `abilityIds.N`.
 
-**Exportar e importar:** `CollectionExport` ganha `abilities: LibraryAbility[]` com as habilidades referenciadas pela coleção (e pelos ferreiros dela). Na importação, habilidade com id existente e conteúdo igual é reaproveitada; com conteúdo diferente → `409 CONTENT_ID_TAKEN`, a menos que `replace=true`.
+**Encantamento `ability` aplicado (v1.108, BE):** a cópia em `AppliedEnchantment.enchantment` guarda só o `abilityId`; a habilidade é lida da lista na hora, como nas cartas. Encantamentos `effect` aplicados antes da migração, com habilidades dentro, continuam funcionando como foram gravados.
+
+**Exportar e importar:** `CollectionExport` ganha `abilities: LibraryAbility[]` com as habilidades referenciadas pela coleção (e pelos ferreiros dela). Na importação, habilidade com id existente e conteúdo igual é reaproveitada; com conteúdo diferente → `409 CONTENT_ID_TAKEN`, a menos que `replace=true`. Com `replace=true`, se a habilidade nova deixar inválida uma carta **fora** do arquivo importado → `400 CONTENT_INVALID` com `details.usedBy`, como no `PUT` (v1.108, BE).
 
 #### Tipos
 
@@ -5295,7 +5297,8 @@ interface EditorAbility {
   ability: LibraryAbility
   status: ContentStatus
   /** Cartas e encantamentos que usam a habilidade. */
-  usedBy: { kind: 'card' | 'blacksmithEnchantment'; collectionId: string; cardId: string; name: string; enchantmentId?: string }[]
+  usedBy: { kind: 'card' | 'blacksmithEnchantment'; // 'card' inclui montaria, missão e Carta de Dimensão (chefe final)
+   collectionId: string; cardId: string; name: string; enchantmentId?: string }[]
   updatedAt: string
 }
 
@@ -5311,6 +5314,7 @@ interface AbilityPage { items: EditorAbilitySummary[]; total: number; page: numb
 //   specializationRestriction: SpecializationRef[]   // vazio = só vale `classRestriction`
 // CardInput de equipamento: `abilities` sai, entra `abilityIds: string[]` (ordem = ordem impressa, sem repetição).
 // Bloco inimigo no CardInput: `abilities` sai, entra `abilityIds: string[]`; `preferredAbilityIds` continua.
+// v1.108 (BE): o mesmo vale para `MountCard.abilities`, para os inimigos das etapas de missão (`stages.N.combat.enemies.N`) e para o chefe final (`completion.finalBoss.enemies.N`): entrada por `abilityIds`, saída resolvida. Montaria: `holder` ≠ `enemy`, sem conferir `equipmentRestriction`; inimigos de missão e chefe: `holder` ≠ `player`.
 // A saída do editor (EditorCard) e do catálogo continua com `abilities: ExecutableAbility[]` resolvidas, na ordem de `abilityIds`, e passa a trazer `abilityIds`.
 
 type EnchantmentKind = 'element' | 'effect' | 'ability'
@@ -5327,14 +5331,14 @@ type BlacksmithEnchantment =
 #### Migração dos dados existentes (backend)
 
 Script único e idempotente no backend, rodado antes de publicar a FEAT, com relatório:
-1. Cada habilidade executável escrita em equipamentos, inimigos e encantamentos vira item da lista. Iguais (mesmo id e mesmo conteúdo) viram uma só. Mesmo id com conteúdo diferente: a segunda e seguintes ganham sufixo (`corte-flamejante-2`) e entram no relatório. `holder`: `player` se só aparece em equipamento/ferreiro, `enemy` se só em inimigo, `both` se nos dois. `equipmentRestriction` vazia; `specializationRestriction: []`. Status: `published` se alguma carta publicada a usa; senão `draft`.
-2. Habilidades legadas (só `name` e `text`) viram **rascunho** na lista com id gerado a partir do nome, `text` preservado e os demais campos nos padrões (`form: 'targeted'`, `cost: []`, `power: null`, `effects: []`, `cooldown: 0`, `timing: 'combat'`, `usesPerTurn: 1`, `target: 'opponent'`, `duration: null`, `channel: null`, `amplify: null`). A carta continua referenciando; se estava publicada, fica no relatório como "referência a rascunho" para o autor completar (o backend não despublica).
-3. Cartas passam a guardar `abilityIds` na ordem original; `preferredAbilityIds` acompanha os sufixos.
+1. Vale para **todas** as coleções do diretório de conteúdo (v1.108, BE: a `base` não tem habilidades; o grosso está em `123-123-123`). Cada habilidade executável escrita em equipamentos, montarias, inimigos de eventos de combate, inimigos de etapas de missão (`stages.N.combat.enemies`), chefe final (`completion.finalBoss.enemies`) e encantamentos vira item da lista. Iguais (mesmo id e mesmo conteúdo) viram uma só. Mesmo id com conteúdo diferente: a segunda e seguintes ganham sufixo (`corte-flamejante-2`) e entram no relatório. `holder`: `player` se só aparece em equipamento/montaria/ferreiro, `enemy` se só em inimigo, `both` se nos dois. `equipmentRestriction` vazia; `specializationRestriction: []`. Status: `published` se alguma carta publicada a usa; senão `draft`.
+2. (v1.108, BE) Habilidades legadas (só `name` e `text`) **não** são convertidas: o inventário de 2026-12-19 não achou nenhuma nos arquivos. Se aparecer alguma, fica onde está e entra no relatório para o autor reescrever.
+3. Cartas passam a guardar `abilityIds` na ordem original; `preferredAbilityIds` acompanha os sufixos. Saves gravados antes da migração (`abilityStates`, combate em andamento) têm o id antigo trocado pelo novo **da mesma carta** na leitura, pela tabela de renomeações da migração.
 4. Encantamentos `effect` do ferreiro: só habilidades → um encantamento `ability` por habilidade (o primeiro mantém o id; os demais com sufixo); efeitos e habilidades → o `effect` fica com os efeitos e cada habilidade vira um `ability` novo. Tudo no relatório.
 5. Slots `effect` dos equipamentos continuam `effect` (o autor decide quais viram `ability`). Saves existentes mantêm os encantamentos já aplicados como estão; o tipo do slot só vale para novas aplicações.
 6. `specializationRestriction: []` em todos os equipamentos e habilidades.
 
-O relatório (lista de ids renomeados, legados criados e referências a rascunho) é o "Traga de volta" do Aviso de backend.
+O relatório (pares id antigo → novo com a carta de cada um, legados encontrados e encantamentos divididos) é o "Traga de volta" do Aviso de backend.
 
 #### Cenários de validação
 
@@ -5351,7 +5355,7 @@ Conteúdo de teste na coleção `base` (Costa Velha) e na `fixture`. `H` = habil
 | Pool de inimigo | Equipamento com `abilityIds: ["fixture.shatter"]` → 400 em `abilityIds.0`. |
 | Especialização | Equipamento com `classRestriction: []` e `specializationRestriction: [{warrior, knight}]`: jogador Guerreiro sem especialização → recusa de restrição de classe ao equipar; com Cavaleiro (trava não cumprida) → equipa. Habilidade com `specializationRestriction: [{warrior, knight}]`: some de `usableAbilities` com a trava do Cavaleiro não cumprida e aparece com ela cumprida. |
 | Slot de habilidade | Equipamento com `enchantment.slots: [{ kind: "ability", minRefinement: 0 }]` num ferreiro com um `effect` e um `ability` (`H`): `enchantOptions` só traz o `ability`. Encantar → 200 e a habilidade aparece no equipamento. Encantamento `ability` com `R` num equipamento sem a etiqueta Espada não aparece em `enchantOptions`. |
-| Migração | Depois do script, `GET /lab/content/abilities?pageSize=100` lista as habilidades antes escritas na `base`; GET de um equipamento da `base` traz `abilityIds` e as mesmas `abilities` resolvidas de antes. Rodar o script de novo não muda nada. |
+| Migração | Depois do script, `GET /lab/content/abilities?pageSize=100` lista as habilidades antes escritas em `123-123-123` (equipamentos, eventos de combate e chefe final); GET de um equipamento da `123-123-123` traz `abilityIds` e as mesmas `abilities` resolvidas de antes. Rodar o script de novo não muda nada. |
 
 ## 4. Códigos de erro
 
@@ -5622,3 +5626,5 @@ Decisão do autor de 2026-12-16 (README B.26, AA1 e AA2).
 | 1.105 | 2026-12-17 | BE | FEAT-42 `implementado (BE)` (SPEC-BACKEND T-199 a T-202). Cenários Catálogo, Opção, Amplificado, Sem Amplificar, Recusas e Formato conferidos com `curl` contra o backend real nas campanhas do preparador `test/prepare-feat-42.cjs` (devlog 213); Editor coberto pelo e2e `import-collection/batch.e2e-spec.ts`; casos “só nos e2e do backend” em `index.amplify-forms.controller.e2e-spec.ts`. Sem mudança de formato. |
 | 1.106 | 2026-12-17 | FE | FEAT-42 validada na T-275 contra a API 1.105, sem mudança de formato (devlog 397). |
 | 1.107 | 2026-12-19 | FE | FEAT-43 `proposto (FE)` (README B.29, SPEC-FRONTEND v2.83): lista global de habilidades (`/lab/content/abilities`, paginada, filtros e `fit*`), `holder`, `equipmentRestriction`, `specializationRestriction` em equipamento e habilidade, `EnchantmentKind` `ability`, entrada do editor por `abilityIds`, exportação com `abilities`, migração dos dados existentes com relatório; glossário §2.23; código `ABILITY_NOT_FOUND`. |
+| 1.108 | 2026-12-19 | BE | FEAT-43 `proposto (BE)`: migração em todas as coleções (a `base` não tem habilidades; cenário passa a `123-123-123`); `abilityIds` também em montarias, inimigos de etapa de missão e chefe final; ids renomeados trocados na leitura de saves antigos; legados não convertidos (nenhum encontrado); encantamento `ability` aplicado guarda só o id; `replace=true` recusa o que invalida cartas de fora do arquivo. |
+| 1.109 | 2026-12-19 | FE | FEAT-43 `acordado`: os seis ajustes da v1.108 aceitos sem mudança. |

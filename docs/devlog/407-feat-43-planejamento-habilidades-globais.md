@@ -33,3 +33,7 @@ Contrato `proposto (FE)`: precisa ser acordado e a migração rodada no backend 
 ## Commit sugerido
 
 `docs/planning global ability list and specialization restrictions`
+
+## Acordo com o backend (2026-12-19)
+
+O backend pediu seis ajustes (CONTRATO v1.108): migração em todas as coleções; `abilityIds` também em montaria, inimigos de etapa de missão e chefe final; ids renomeados trocados na leitura de saves; habilidades legadas não convertidas; encantamento `ability` aplicado guarda só o id; `replace=true` recusa o que invalida cartas de fora do arquivo. O autor aprovou. CONTRATO v1.109 `acordado`, ROADMAP v1.76, spec v2.84 (REQ-275 estendido, T-288 nova).

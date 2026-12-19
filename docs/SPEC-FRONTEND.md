@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.83 · **Data:** 2026-12-19
+> **Versão da spec:** 2.84 · **Data:** 2026-12-19
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1919,12 +1919,13 @@ Substitui o modal em etapas de habilidade (REQ-231, REQ-271) por uma página. O 
 
 ### REQ-275 — Escolha de habilidade por lista suspensa (FEAT-43)
 
-Altera o REQ-225 na seção "Habilidades" do equipamento e dos blocos de inimigo, e o encantamento `ability` do ferreiro na carta de zona.
+Altera o REQ-225 na seção "Habilidades" do equipamento, da montaria e dos blocos de inimigo (evento de combate, etapa de missão e chefe final da Carta de Dimensão), e o encantamento `ability` do ferreiro na carta de zona.
 
-- **Dado** "Adicionar" na seção "Habilidades" (ou o campo "Habilidade" de um encantamento de habilidade), **então** abre uma lista suspensa pesquisável com as habilidades de `GET /lab/content/abilities` com `fit*` tirados do formulário atual (categoria, etiquetas, raridade, classes e especializações do equipamento; `fitHolder=enemy` no inimigo). Ela só mostra o que o backend devolveu. Já escolhidas não aparecem de novo.
+- **Dado** "Adicionar" na seção "Habilidades" (ou o campo "Habilidade" de um encantamento de habilidade), **então** abre uma lista suspensa pesquisável com as habilidades de `GET /lab/content/abilities` com `fit*` tirados do formulário atual (categoria, etiquetas, raridade, classes e especializações do equipamento; `fitHolder=player` sem outros `fit*` na montaria; `fitHolder=enemy` em todo bloco de inimigo). Ela só mostra o que o backend devolveu. Já escolhidas não aparecem de novo.
 - **Dado** um item da lista, **então** mostra nome, forma, elemento e situação, e dois botões: "Ver habilidade" (popover não modal com todos os campos em blocos — Descrição, Uso, Números e custo, Amplificar, Efeitos, Quem pode ter, Restrições — com rótulo e valor em pt-BR) e "Editar habilidade" (abre `/editor/habilidades/:abilityId` em nova aba). Ao voltar o foco para a aba da carta, a lista e as habilidades escolhidas são buscadas de novo.
 - **Dada** a tabela "Habilidades" da carta, **então** cada linha mostra o nome e a situação da habilidade referenciada, com "Ver", "Editar" (nova aba) e "Remover" (tira só a referência); arrastar muda a ordem de `abilityIds`. Não há mais edição da habilidade dentro da carta.
 - **Dada** uma habilidade em rascunho numa carta que vai ser publicada, **então** o erro do backend em `abilityIds.N` aparece na linha.
+- **Dada** uma importação com substituição recusada com `CONTENT_INVALID` e `details.usedBy` (habilidade do arquivo que invalidaria cartas de fora dele), **então** a mensagem aparece com a lista "Cartas afetadas" (nome e coleção de cada uma).
 
 ### REQ-276 — Restrições da habilidade (FEAT-43)
 
@@ -2615,15 +2616,16 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-279 — Alinhar Amplificar no parágrafo da habilidade** (REQ-269, REQ-272, D-150). Face (`CardFrame`) e popover com texto da habilidade e `amplify.text` num só parágrafo; forma "amplificar" no termo `amplify`. Testes do REQ-269 atualizados e e2e na prévia da carta (devlog 403).
 - [x] **T-280 — Desvantagem elemental com destaque** (REQ-268, D-151). Termo `elementalDisadvantage` no catálogo de termos, com a forma minúscula; vale em todo texto que passa pelo destaque de termos (face, popover, efeitos, combate). Testes do REQ-268 no `splitTerms` e e2e na prévia da carta (devlog 406).
 
-#### FEAT-43 — Lista global de habilidades (D-152). Bloqueadas até o contrato v1.107 ficar `acordado`.
+#### FEAT-43 — Lista global de habilidades (D-152). Contrato `acordado` na v1.109.
 
 - [ ] **T-281 — Cliente da lista de habilidades** (CONTRATO FEAT-43). Tipos e validação (`LibraryAbility`, `EditorAbility`, `AbilityPage`, `SpecializationRef`, `EnchantmentKind` `ability`, `abilityIds`, `specializationRestriction`), consultas e mutações, fixtures e handlers do MSW.
 - [ ] **T-282 — Aba "Habilidades" com tabela paginada e filtros** (REQ-273). e2e no editor.
 - [ ] **T-283 — Página da habilidade** (REQ-274, REQ-276). Migra o conteúdo do modal em etapas para a página; tira o stepper de habilidade. e2e no editor.
 - [ ] **T-284 — Seletor de classes e especializações** (REQ-277). Componente em `src/ui/`, usado na restrição de classe do equipamento e na face. e2e no formulário de equipamento.
-- [ ] **T-285 — Lista suspensa de habilidades com "Ver" e "Editar"** (REQ-275). Equipamento, inimigo e ferreiro. e2e no editor.
+- [ ] **T-285 — Lista suspensa de habilidades com "Ver" e "Editar"** (REQ-275). Equipamento, inimigo de evento de combate e ferreiro. e2e no editor.
 - [ ] **T-286 — Slot de habilidade** (REQ-278). Editor, carta e tela do ferreiro. e2e no editor e no ferreiro.
-- [ ] **T-287 — Validar a FEAT-43 contra o backend real** (`/retorno-backend`), com o relatório da migração da `base`.
+- [ ] **T-287 — Validar a FEAT-43 contra o backend real** (`/retorno-backend`), com o relatório da migração (todas as coleções; sobretudo `123-123-123`).
+- [ ] **T-288 — Lista suspensa de habilidades na montaria, na etapa de missão e no chefe final** (REQ-275), e a lista "Cartas afetadas" na importação com substituição. e2e no editor.
 
 ## 8. Histórico
 
@@ -2891,6 +2893,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.81 | 2026-12-18 | T-278 concluída (devlog 404). Teste do refino sem materiais e e2e na prévia da carta. |
 | 2.82 | 2026-12-19 | D-151, REQ-268 e T-280 concluída (devlog 406): "desvantagem elemental" com destaque e tooltip. Contrato sem mudança. |
 | 2.83 | 2026-12-19 | FEAT-43 planejada (README B.29): REQ-273 a REQ-278, D-152, T-281 a T-287. Contrato v1.107 `proposto (FE)`. |
+| 2.84 | 2026-12-19 | FEAT-43 com contrato v1.109 `acordado`: REQ-275 estendido a montaria, etapa de missão e chefe final, e cartas afetadas na importação com substituição; T-288 nova; T-285 e T-287 ajustadas. |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |
