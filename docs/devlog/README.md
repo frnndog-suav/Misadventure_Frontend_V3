@@ -446,3 +446,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 403 | T-279 | [Amplificar no parágrafo da habilidade](403-t-279-amplificar-no-paragrafo.md) | concluída: texto da habilidade e Amplificar num só parágrafo; termo "amplificar" em minúscula |
 | 404 | T-278 | [Títulos das caixas do equipamento](404-t-278-titulos-caixas-equipamento.md) | concluída: teste do refino sem materiais e e2e de [Refino], nota dos materiais e [Efeitos] |
 | 405 | UX | [Tooltip no título Habilidades](405-ux-tooltip-habilidades.md) | concluída: título da caixa vira termo do glossário com tooltip |
+| 406 | T-280 | [Desvantagem elemental com destaque](406-t-280-desvantagem-elemental.md) | concluída: "desvantagem elemental" vira termo com tooltip em todo texto com destaque |

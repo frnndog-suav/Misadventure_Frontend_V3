@@ -172,6 +172,22 @@ describe('splitTerms — REQ-268', () => {
       { text: 'metade do dano', id: 'areaHalfDamage' },
     ])
   })
+
+  it('REQ-268: "desvantagem elemental" é um termo (D-151)', () => {
+    expect(splitTerms('Você ignora a desvantagem elemental.')).toEqual([
+      { text: 'Você ignora a ' },
+      { text: 'desvantagem elemental', id: 'elementalDisadvantage' },
+      { text: '.' },
+    ])
+    expect(splitTerms('Desvantagem elemental some.')).toEqual([
+      { text: 'Desvantagem elemental', id: 'elementalDisadvantage' },
+      { text: ' some.' },
+    ])
+    // Sem "elemental", "desvantagem" segue texto comum.
+    expect(splitTerms('Tem uma desvantagem.')).toEqual([
+      { text: 'Tem uma desvantagem.' },
+    ])
+  })
 })
 
 describe('splitTerms (REQ-269)', () => {

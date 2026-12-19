@@ -72,6 +72,8 @@ describe('Term', () => {
       'areaHalfDamage',
       // REQ-269 (T-272)
       'amplify',
+      // REQ-268 (T-280, D-151)
+      'elementalDisadvantage',
       'earth',
       'water',
       'fire',

@@ -429,7 +429,7 @@ export const runeAxeFixture: Card = {
     {
       id: 'cleave',
       name: 'Golpe Rúnico',
-      text: 'Golpeia o oponente com Poder 5.',
+      text: 'Golpeia o oponente com Poder 5 e ignora a desvantagem elemental.',
       form: 'targeted',
       element: null,
       cost: [{ kind: 'spendVigor', amount: 2 }],

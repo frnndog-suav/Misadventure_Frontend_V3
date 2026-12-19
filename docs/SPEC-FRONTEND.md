@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.82 · **Data:** 2026-12-18
+> **Versão da spec:** 2.82 · **Data:** 2026-12-19
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1863,7 +1863,7 @@ Atualiza o REQ-263 e estende o REQ-223 e o REQ-267 (D-147).
 - **Dado** um equipamento com `blocksShield`, **então** a face e o popover de informações mostram "Não pode ser usado junto com um escudo." no lugar de "Bloqueia escudo".
 - **Dada** uma habilidade, **então** a apresentação do alvo segue o REQ-272, que substitui a linha de alvo da D-147.
 - **Dado** um efeito com `mark` (REQ-263), **então**, além dos números com sinal, as expressões "{N}% a mais", "{N}% mais" e "{N}% menos" ficam verdes no buff e vermelhas no debuff. Sem `mark`, nada fica colorido.
-- **Dado** um texto com destaque de termo (REQ-223), **então** também ganham destaque e tooltip: "Turno de combate" (formas "turno", "turnos", "Turno", "Turnos", "turno de combate", "turnos de combate"; README 2.1), "Ciclo de combate" (formas "ciclo", "ciclos", "Ciclo", "Ciclos", "ciclo de combate", "ciclos de combate"; README 2.1), cada elemento do glossário pelo rótulo com inicial maiúscula (ex.: "Arcano"; tooltip com a descrição de README 16.2), "vulnerabilidade a {Elemento}" com "a", "ao" ou "à" e inicial maiúscula ou minúscula (README 13.3, Apêndice B AB3) e "metade do dano" (forma Área, README 17.4). A expressão mais longa vence: "resistência a Fogo" continua um só termo.
+- **Dado** um texto com destaque de termo (REQ-223), **então** também ganham destaque e tooltip: "Turno de combate" (formas "turno", "turnos", "Turno", "Turnos", "turno de combate", "turnos de combate"; README 2.1), "Ciclo de combate" (formas "ciclo", "ciclos", "Ciclo", "Ciclos", "ciclo de combate", "ciclos de combate"; README 2.1), cada elemento do glossário pelo rótulo com inicial maiúscula (ex.: "Arcano"; tooltip com a descrição de README 16.2), "vulnerabilidade a {Elemento}" com "a", "ao" ou "à" e inicial maiúscula ou minúscula (README 13.3, Apêndice B AB3) , "metade do dano" (forma Área, README 17.4) e "desvantagem elemental" (inicial maiúscula ou minúscula; README 16.1; D-151). A expressão mais longa vence: "resistência a Fogo" continua um só termo.
 
 ### REQ-269 — Amplificar na face da carta (FEAT-42)
 
@@ -1900,6 +1900,7 @@ Estende o fluxo em etapas de habilidade do editor (D-95) (D-148).
 
 ## Decisões
 
+- **D-151 — Desvantagem elemental como termo (2026-12-19, pedido do autor).** Estende o REQ-268. Habilidades como "ignora a desvantagem elemental" (efeito `ignoreElementalDisadvantage`) precisam explicar o conceito: "desvantagem elemental" e "Desvantagem elemental" ganham destaque e o tooltip "O elemento do ataque é fraco contra o elemento do alvo, e o dano fica menos efetivo." (README 16.1; texto proposto, a confirmar pelo autor, D-20). Sem o percentual, porque é valor de regra configurável no backend. Só a expressão completa: "desvantagem" sozinha continua texto comum (ex.: a desvantagem impressa de armas Pesadas). "Vantagem elemental" fica fora até o autor pedir. Sem mudança de contrato.
 - **D-150 — Amplificar emendado no texto da habilidade (2026-12-18, decisão do autor).** Atualiza o REQ-269 e o REQ-272. Dois parágrafos deixavam a habilidade com leitura picada; o texto da habilidade e o `amplify.text` passam a formar um parágrafo só, e a forma minúscula "amplificar" também é termo, para frases como "Ao amplificar, descartando…". A redação continua sendo do conteúdo (campo "Texto do Amplificar" do editor, REQ-271); o frontend não monta nem altera o texto. Sem mudança de contrato: `amplify.text` já é texto livre. Rejeitado: só aproximar os dois parágrafos (continuam dois blocos).
 - **D-149 — Leitura das cartas (2026-12-17).** Substitui o alvo no cabeçalho da D-147. O backend redige o sujeito pelo alvo real. A interface preserva o texto e usa a marca dos efeitos do respectivo parágrafo quando unânime e definida. Casos ambíguos ficam sem cor semântica até revisão do backend.
 
@@ -2560,6 +2561,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-277 — Leitura das cartas** (REQ-272, D-149). Alvos e Amplificar (REQ-269) validados na API real. Ganho direto de Poder revisado (devlog 399).
 - [x] **T-278 — Títulos das caixas do equipamento** (REQ-272). [Efeitos] em destaque, "[Refino] Até +{N}" numa linha e a nota "Materiais por tentativa" no canto inferior direito (devlog 400, 404).
 - [x] **T-279 — Alinhar Amplificar no parágrafo da habilidade** (REQ-269, REQ-272, D-150). Face (`CardFrame`) e popover com texto da habilidade e `amplify.text` num só parágrafo; forma "amplificar" no termo `amplify`. Testes do REQ-269 atualizados e e2e na prévia da carta (devlog 403).
+- [x] **T-280 — Desvantagem elemental com destaque** (REQ-268, D-151). Termo `elementalDisadvantage` no catálogo de termos, com a forma minúscula; vale em todo texto que passa pelo destaque de termos (face, popover, efeitos, combate). Testes do REQ-268 no `splitTerms` e e2e na prévia da carta (devlog 406).
 
 ## 8. Histórico
 
@@ -2825,6 +2827,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.79 | 2026-12-18 | D-150: REQ-269 e REQ-272 com o Amplificar no mesmo parágrafo do texto da habilidade e o termo "amplificar" em minúscula. T-279. |
 | 2.80 | 2026-12-18 | T-279 concluída (devlog 403). Amplificar no parágrafo da habilidade, na face e no popover. |
 | 2.81 | 2026-12-18 | T-278 concluída (devlog 404). Teste do refino sem materiais e e2e na prévia da carta. |
+| 2.82 | 2026-12-19 | D-151, REQ-268 e T-280 concluída (devlog 406): "desvantagem elemental" com destaque e tooltip. Contrato sem mudança. |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |

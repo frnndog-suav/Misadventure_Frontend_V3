@@ -336,6 +336,14 @@ export const termCatalog = {
       'Custo opcional de algumas habilidades: ao usá-las, você paga o custo de uma unidade uma ou mais vezes, até o máximo indicado, e cada unidade paga reforça a habilidade. Pagar zero unidades usa a habilidade normalmente.',
     forms: ['amplificar'],
   },
+  // Desvantagem elemental (README 16.1), D-151. Sem o percentual: o valor é
+  // regra e pode mudar na configuração do backend.
+  elementalDisadvantage: {
+    name: 'Desvantagem elemental',
+    description:
+      'O elemento do ataque é fraco contra o elemento do alvo, e o dano fica menos efetivo.',
+    forms: ['desvantagem elemental'],
+  },
 } as const satisfies Record<
   | Attribute
   | Modifier
@@ -370,6 +378,7 @@ export const termCatalog = {
   | 'elementVulnerability'
   | 'areaHalfDamage'
   | 'amplify'
+  | 'elementalDisadvantage'
   | Element,
   TermEntry
 >
