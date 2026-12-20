@@ -81,7 +81,25 @@ const swordEntry = (
 const smithyView = (
   equipment: ServiceView['equipment'],
   recipes: BlacksmithView['recipes'] = [],
-): BlacksmithView => ({ ...baseView, blacksmith: { equipment }, recipes })
+): BlacksmithView => ({
+  ...baseView,
+  blacksmith: { equipment },
+  recipes,
+  enchantments: [
+    ...baseView.enchantments,
+    {
+      enchantment: {
+        id: 'flame',
+        kind: 'ability',
+        name: 'Corte Flamejante',
+        abilityId: 'fixture.flame-cut',
+        materials: [],
+      },
+      gold: 100,
+      threshold: 13,
+    },
+  ],
+})
 
 const cityActions = [
   'move',
@@ -140,6 +158,12 @@ export const partyBlacksmithFixture: Party = withPlayer('party-ferreiro', {
             replaceRequired: false,
             extra: false,
             requiresRefinement: 2,
+          },
+          {
+            enchantmentId: 'flame',
+            replaceRequired: false,
+            extra: true,
+            requiresRefinement: 0,
           },
         ],
       }),

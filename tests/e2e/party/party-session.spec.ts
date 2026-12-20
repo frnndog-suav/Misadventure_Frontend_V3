@@ -1107,6 +1107,25 @@ test.describe('REQ-79: estado do equipamento e venda por cópia (MSW)', () => {
 })
 
 test.describe('REQ-80, REQ-81: Ir ao Ferreiro e Oficina (MSW)', () => {
+  test('REQ-278 oferece habilidade com tooltip e custo da projeção', async ({
+    page,
+  }) => {
+    await page.goto('/grupo/party-ferreiro')
+    await openHere(page)
+    await page.getByRole('button', { name: 'Ir ao Ferreiro' }).click()
+    const smithy = page.getByRole('region', { name: 'Ferreiro', exact: true })
+    const add = smithy.getByRole('button', {
+      name: 'Encantar Espada Curta com Corte Flamejante',
+    })
+    const row = smithy.getByText(/Corte Flamejante —/)
+    await expect(row).toContainText('100 de ouro')
+    await row.getByText('Habilidade', { exact: true }).hover()
+    await expect(page.getByRole('tooltip')).toContainText('Ação especial')
+    await add.click()
+    await expect(smithy.getByRole('list', { name: 'Operações' })).toContainText(
+      'Corte Flamejante',
+    )
+  })
   test('REQ-80, REQ-81 e REQ-118: mostra falha e quebra na forja com movimento reduzido', async ({
     page,
   }) => {

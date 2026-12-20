@@ -988,7 +988,7 @@ const refinementMaxLevelHelp =
   'Nível mais alto a que o equipamento pode ser refinado (README 5.1, 25.2). Exemplo: 10 deixa refinar até +10.'
 
 const enchantmentKindOptions = options(
-  ['element', 'effect'] as const,
+  ['element', 'effect', 'ability'] as const,
   enchantmentKindLabels,
 )
 
@@ -1042,10 +1042,7 @@ function EnchantmentFields({
               label="Tipo"
               path={`${path}.kind`}
               value={enchantment.kind}
-              options={options(
-                ['element', 'effect', 'ability'] as const,
-                enchantmentKindLabels,
-              )}
+              options={enchantmentKindOptions}
               onChange={(kind) =>
                 set({ ...enchantment, kind: kind || enchantment.kind })
               }
@@ -1990,7 +1987,7 @@ function EquipmentFields({
               <>
                 <SelectField
                   label={`Tipo ${index + 1}`}
-                  help="Tipo de encantamento que este slot aceita: elemento (bônus de elemento) ou efeito/habilidade. Define qual oferta do Ferreiro cabe aqui. Exemplo: Elemento."
+                  help="Cada slot aceita apenas encantamentos do mesmo tipo: Elemento, Efeito ou Habilidade. Um slot de Habilidade recebe uma habilidade da lista global compatível com o equipamento."
                   path={`enchantment.slots.${index}.kind`}
                   value={slot.kind}
                   options={enchantmentKindOptions}

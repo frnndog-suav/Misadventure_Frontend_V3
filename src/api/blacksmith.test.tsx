@@ -113,6 +113,11 @@ describe('REQ-80: estado inicial com ferreiro', () => {
       workshop: null,
       enchantments: [
         { enchantment: { id: 'ember-edge' }, gold: 50, threshold: 0 },
+        {
+          enchantment: { id: 'flame', kind: 'ability' },
+          gold: 100,
+          threshold: 13,
+        },
       ],
     })
     const sword = p.blacksmith!.blacksmith!.equipment[0]!
@@ -139,6 +144,12 @@ describe('REQ-80: estado inicial com ferreiro', () => {
         replaceRequired: false,
         extra: false,
         requiresRefinement: 2,
+      },
+      {
+        enchantmentId: 'flame',
+        replaceRequired: false,
+        extra: true,
+        requiresRefinement: 0,
       },
     ])
   })

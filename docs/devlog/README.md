@@ -455,3 +455,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 412 | T-285 | [Lista suspensa de habilidades](412-t-285-lista-habilidades.md) | escolha por referência no equipamento, inimigo e ferreiro; e2e de criação na página |
 | 413 | DOC | [Acordo do aditivo FEAT-43](413-doc-aditivo-feat-43.md) | T-289 liberada com MSW |
 | 414 | T-289 | [Duração relativa à carta de origem](414-t-289-duracao-relativa.md) | aditivo validado na API real, prévia corrigida |
+| 415 | T-286 | [Slot de habilidade](415-t-286-slot-habilidade.md) | editor, cartas e ferreiro verificados com MSW |

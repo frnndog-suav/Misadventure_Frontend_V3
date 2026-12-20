@@ -1,4 +1,5 @@
 import { useContext } from 'react'
+import { Term } from '../Term'
 import type { ZoneCard as ZoneCardData } from '../../api/catalog'
 import { elementLabels, zoneActionLabels, zoneTypeLabels } from '../labels'
 import { Tooltip } from '../overlays/Tooltip'
@@ -87,9 +88,14 @@ function Blacksmith({
           {blacksmith.enchantments.map((enchantment) => (
             <li key={enchantment.id}>
               <span>
-                {enchantment.kind === 'element'
-                  ? `${enchantment.name} — elemento ${elementLabels[enchantment.element]} (+${formatNumber(enchantment.bonusPercent)}%)`
-                  : `${enchantment.name} — efeito`}
+                {enchantment.name} —{' '}
+                {enchantment.kind === 'element' ? (
+                  `elemento ${elementLabels[enchantment.element]} (+${formatNumber(enchantment.bonusPercent)}%)`
+                ) : enchantment.kind === 'ability' ? (
+                  <Term id="ability" />
+                ) : (
+                  'efeito'
+                )}
               </span>
               <Materials label="Materiais" materials={enchantment.materials} />
             </li>

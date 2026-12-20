@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Term } from '../../ui/Term'
 import type {
   BlacksmithOperation,
   BlacksmithOperationResult,
@@ -268,7 +269,14 @@ function EnchantEntry({
   const text = `${name} — ${materialsText(offer?.enchantment.materials ?? [], cards)}, ${offer?.gold ?? 0} de ouro, ${testText(offer?.threshold ?? 0)}${option.requiresRefinement > 0 ? `; requer refino +${option.requiresRefinement}` : ''}${option.extra ? '; encantamento extra' : ''}`
   return (
     <li>
-      <span>{text}</span>
+      <span>
+        {offer?.enchantment.kind === 'ability' && (
+          <>
+            <Term id="ability" /> ·{' '}
+          </>
+        )}
+        {text}
+      </span>
       {option.replaceRequired && (
         <label>
           Substituir

@@ -119,19 +119,25 @@ function Enchantment({
       <LabeledList
         label="Slots"
         items={enchantment.slots}
-        render={(slot, i) =>
-          `Slot ${i + 1}: ${enchantmentKindLabels[slot.kind].toLowerCase()}${
-            slot.minRefinement > 0
+        render={(slot, i) => (
+          <>
+            {`Slot ${i + 1}: `}
+            {slot.kind === 'ability' ? (
+              <Term id="ability" />
+            ) : (
+              enchantmentKindLabels[slot.kind].toLowerCase()
+            )}
+            {slot.minRefinement > 0
               ? `, a partir do refino +${slot.minRefinement}`
-              : ''
-          }`
-        }
+              : ''}
+          </>
+        )}
       />
       {explain && (
         <p>
-          Cada slot recebe um encantamento do tipo indicado (elemento ou
-          efeito), feito no ferreiro de uma zona com os materiais e o ouro que
-          aquele ferreiro pede. Um slot com refino mínimo só abre quando o
+          Cada slot recebe um encantamento do tipo indicado (elemento, efeito ou
+          habilidade), feito no ferreiro de uma zona com os materiais e o ouro
+          que aquele ferreiro pede. Um slot com refino mínimo só abre quando o
           equipamento chega a esse nível; se o refino cair abaixo dele, o
           encantamento fica desligado até o nível voltar. Sem slot livre, um
           encantamento novo substitui um anterior, à sua escolha.

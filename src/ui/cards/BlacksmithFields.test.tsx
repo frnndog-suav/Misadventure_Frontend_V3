@@ -70,6 +70,39 @@ const texts = (list: HTMLElement) =>
     .map((li) => li.textContent)
 
 describe('REQ-78: Refino e Encantamento no equipamento', () => {
+  it('REQ-278 mostra Habilidade como termo no slot e na oferta', () => {
+    renderWithClient(
+      <>
+        <EquipmentCard
+          card={{
+            ...sword,
+            enchantment: { slots: [{ kind: 'ability', minRefinement: 5 }] },
+          }}
+        />
+        <ZoneCard
+          card={{
+            ...harbor,
+            blacksmith: {
+              enchantments: [
+                {
+                  id: 'cut',
+                  name: 'Corte',
+                  kind: 'ability',
+                  abilityId: 'fixture.flame-cut',
+                  materials: [],
+                },
+              ],
+            },
+          }}
+        />
+      </>,
+    )
+    for (const name of ['Slots', 'Encantamentos']) {
+      expect(
+        within(screen.getByRole('list', { name })).getByText('Habilidade'),
+      ).toHaveAttribute('tabindex', '0')
+    }
+  })
   it('REQ-78: no Editor resolve o material em rascunho pelo Lab', async () => {
     renderWithClient(
       <EditorRewards.Provider value={true}>
