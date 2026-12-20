@@ -67,3 +67,58 @@ test('REQ-274 mostra as cartas em uso', async ({ page }) => {
     .filter({ hasText: 'Cartas afetadas' })
   await expect(affected).toContainText('Lâmina do Crepúsculo')
 })
+
+test('REQ-279 duração relativa na habilidade global', async ({ page }) => {
+  await page.goto('/lab/editor/habilidades/fixture.flame-cut')
+  await page.getByLabel('Alvo', { exact: true }).selectOption('self')
+  await page
+    .getByText('Adicionar modificador por turnos de combate próprios')
+    .click()
+  const duration = page.getByRole('combobox', { name: 'Duração do efeito 1' })
+  const label = 'Enquanto esta habilidade contínua estiver ativa'
+  await expect(
+    duration.locator('option[value="forAbilitiesUsed"] + option'),
+  ).toHaveText(label)
+  await duration.selectOption('whileAbilityActive')
+  await page.getByRole('button', { name: 'Ajuda: ' + label }).focus()
+  await expect(
+    page.getByText(
+      'Dura enquanto uma habilidade Contínua da carta que usou esta habilidade estiver ativa. Se a carta não tiver uma Contínua ativa, o efeito acaba na primeira troca de turno.',
+    ),
+  ).toBeVisible()
+  const preview = page.getByRole('complementary', { name: 'Prévia' })
+  const sentence = 'Ataque +2 enquanto a habilidade contínua estiver ativa.'
+  await expect(preview).toContainText(sentence)
+  await expect(preview).toContainText('Corta o alvo com fogo.')
+  const response = page.waitForResponse((r) => r.request().method() === 'PUT')
+  await page.getByText('Salvar alterações').click()
+  const saved = await response
+  expect(saved.ok()).toBeTruthy()
+  expect(saved.request().postDataJSON().effects[0].duration).toEqual({
+    kind: 'whileAbilityActive',
+    cardId: null,
+  })
+  await saved.finished()
+  const form = page.getByLabel('Forma', { exact: true })
+  await form.selectOption('continuous')
+  await expect(form).toHaveValue('continuous')
+  await expect(duration).toHaveValue('whileAbilityActive')
+  await duration.selectOption('forOwnCombatTurns')
+  await expect(preview).not.toContainText(sentence)
+  await expect(
+    duration.locator('option[value="whileAbilityActive"]'),
+  ).toHaveCount(0)
+})
+
+test('REQ-279 preserva a carta importada ao salvar', async ({ page }) => {
+  await page.goto('/lab/editor/habilidades/fixture.sword-only')
+  await expect(
+    page.getByRole('combobox', { name: 'Duração do efeito 1' }),
+  ).toHaveValue('whileAbilityActive')
+  await page.getByLabel('Texto', { exact: true }).fill('Novo texto')
+  const request = page.waitForRequest((r) => r.method() === 'PUT')
+  await page.getByText('Salvar alterações').click()
+  expect((await request).postDataJSON().effects[0].duration.cardId).toBe(
+    'fixture.blade-of-dusk',
+  )
+})

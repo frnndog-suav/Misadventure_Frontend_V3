@@ -14,7 +14,7 @@ import { abilityBlock } from '../../ui/cards/cardFace'
 import { InStepper } from '../../ui/stepperContext'
 import { TextField } from './CardForm'
 import { defaultAbilityConfig } from './cardFormValues'
-import { AbilityControls } from './ruleControls'
+import { AbilityControls, RelativeBuffPreview } from './ruleControls'
 import { AbilityRestrictions } from './AbilityRestrictions'
 import { fieldPathLabel } from './fieldPaths'
 import { useFieldErrors } from './formHelpers'
@@ -243,6 +243,13 @@ function Form({ initial }: { initial?: EditorAbility }) {
       <aside aria-label="Prévia">
         <h3>Prévia</h3>
         <AbilityBlockView ability={abilityBlock(a)} />
+        {a.effects.map((effect, index) => (
+          <RelativeBuffPreview
+            key={index}
+            effect={effect}
+            abilityText={a.text}
+          />
+        ))}
       </aside>
       {dialog}
     </div>

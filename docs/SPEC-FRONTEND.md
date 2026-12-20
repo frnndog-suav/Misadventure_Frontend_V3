@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.85 · **Data:** 2026-12-19
+> **Versão da spec:** 2.86 · **Data:** 2026-12-20
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1950,8 +1950,18 @@ Altera os REQs do encantamento no editor (REQ-225) e da carta (REQ-78).
 - **Dado** um encantamento do ferreiro na carta de zona, **então** o tipo "Habilidade" mostra a lista suspensa do REQ-275 (`fitHolder=player`, sem outros `fit*`) e "Efeito" mostra só a lista de efeitos.
 - **Dado** o bloco "Encantamento" da carta e a tela do ferreiro, **então** slots e encantamentos do tipo `ability` aparecem como "Habilidade" (termo com tooltip); as opções continuam vindo de `enchantOptions`.
 
+### REQ-279 — «Enquanto esta habilidade contínua estiver ativa» na habilidade global (FEAT-43)
+
+Altera a duração do efeito na seção "Efeitos" da página da habilidade (REQ-274). D-153.
+
+- **Dada** uma habilidade cuja forma não é Contínua, **então** a "Duração do efeito N" oferece «Enquanto esta habilidade contínua estiver ativa», depois de «Habilidades usadas», sem campo extra. Escolher grava `{ kind: 'whileAbilityActive', cardId: null }`, e a prévia diz «… enquanto a habilidade contínua estiver ativa.».
+- **Dada** uma habilidade de forma Contínua, **então** a opção não aparece (a duração da Contínua substitui a dos efeitos).
+- **Dado** um efeito reaberto com `whileAbilityActive` (com `cardId` nulo ou com o id de uma carta, vindo da migração ou da importação), **então** a opção aparece selecionada mesmo que a forma tenha virado Contínua, e o `cardId` é gravado sem mudança até o autor trocar a duração.
+- **Dado** o "?" da opção, **então** o texto é: "Dura enquanto uma habilidade Contínua da carta que usou esta habilidade estiver ativa. Se a carta não tiver uma Contínua ativa, o efeito acaba na primeira troca de turno."
+
 ## Decisões
 
+- **D-153 — `whileAbilityActive` relativa à carta que usa a habilidade (2026-12-20, decisão do autor).** Numa habilidade global não existe carta de origem. `cardId: null` quer dizer "a carta que usou a habilidade", e o backend resolve isso no uso (CONTRATO FEAT-43). Assim a habilidade continua reutilizável. O editor não confere se as cartas que usam a habilidade têm uma Contínua. Rejeitados: escolher uma carta fixa no editor, porque prende a habilidade global a uma carta, e tirar a opção.
 - **D-152 — Lista global de habilidades e especializações nas restrições (2026-12-19, decisão do autor).** README B.29 (AD1 a AD4), CONTRATO FEAT-43. Referência viva por id; rascunho e publicação; uma lista para jogador e inimigo com `holder`; restrição de equipamento por categoria, etiqueta, classe/especialização e raridade ("e" entre critérios, "ou" dentro); slot `ability`; especializações agrupadas na restrição de classe (marcar a classe marca todas e quer dizer "toda a classe", inclusive sem especialização); "Editar habilidade" abre nova aba para não perder a carta; tabela paginada no backend com 25/50/100; migração e relatório no backend. Rejeitado: cópia da habilidade na carta (desatualiza), lista só de jogador, limite de habilidades impressas, custo próprio do slot de habilidade.
 - **D-151 — Desvantagem elemental como termo (2026-12-19, pedido do autor).** Estende o REQ-268. Habilidades como "ignora a desvantagem elemental" (efeito `ignoreElementalDisadvantage`) precisam explicar o conceito: "desvantagem elemental" e "Desvantagem elemental" ganham destaque e o tooltip "O elemento do ataque é fraco contra o elemento do alvo, e o dano fica menos efetivo." (README 16.1; texto proposto, a confirmar pelo autor, D-20). Sem o percentual, porque é valor de regra configurável no backend. Só a expressão completa: "desvantagem" sozinha continua texto comum (ex.: a desvantagem impressa de armas Pesadas). "Vantagem elemental" fica fora até o autor pedir. Sem mudança de contrato.
 - **D-150 — Amplificar emendado no texto da habilidade (2026-12-18, decisão do autor).** Atualiza o REQ-269 e o REQ-272. Dois parágrafos deixavam a habilidade com leitura picada; o texto da habilidade e o `amplify.text` passam a formar um parágrafo só, e a forma minúscula "amplificar" também é termo, para frases como "Ao amplificar, descartando…". A redação continua sendo do conteúdo (campo "Texto do Amplificar" do editor, REQ-271); o frontend não monta nem altera o texto. Sem mudança de contrato: `amplify.text` já é texto livre. Rejeitado: só aproximar os dois parágrafos (continuam dois blocos).
@@ -2626,6 +2636,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [ ] **T-286 — Slot de habilidade** (REQ-278). Editor, carta e tela do ferreiro. e2e no editor e no ferreiro.
 - [ ] **T-287 — Validar a FEAT-43 contra o backend real** (`/retorno-backend`), com o relatório da migração (todas as coleções; sobretudo `123-123-123`).
 - [ ] **T-288 — Lista suspensa de habilidades na montaria, na etapa de missão e no chefe final** (REQ-275), e a lista "Cartas afetadas" na importação com substituição. e2e no editor.
+- [x] **T-289 — Duração «Enquanto esta habilidade contínua estiver ativa» na habilidade global** (REQ-279, D-153). Aditivo FEAT-43 (CONTRATO v1.115). Esquema de `effects.ts`, opção na página da habilidade e fixture do MSW. e2e no editor. Aditivo validado na API real (devlog 414). Validação completa da FEAT-43 na T-287.
 
 ## 8. Histórico
 
@@ -2895,6 +2906,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.83 | 2026-12-19 | FEAT-43 planejada (README B.29): REQ-273 a REQ-278, D-152, T-281 a T-287. Contrato v1.107 `proposto (FE)`. |
 | 2.84 | 2026-12-19 | FEAT-43 com contrato v1.109 `acordado`: REQ-275 estendido a montaria, etapa de missão e chefe final, e cartas afetadas na importação com substituição; T-288 nova; T-285 e T-287 ajustadas. |
 | 2.85 | 2026-12-19 | T-285 concluída (devlog 412). Equipamento, inimigo de evento de combate e encantamento do ferreiro escolhem habilidades por referência. Os e2e de criação de habilidade passam a usar a página (REQ-274). Lacuna: `whileAbilityActive` sem carta de origem numa habilidade global. Contrato sem mudança. |
+| 2.86 | 2026-12-20 | Fecha a lacuna da v2.85: REQ-279, D-153 (`whileAbilityActive` com `cardId: null` = a carta que usou a habilidade) e T-289. Contrato precisa de um aditivo na FEAT-43. |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |

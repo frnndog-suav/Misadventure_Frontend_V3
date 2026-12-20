@@ -1191,7 +1191,7 @@ function guidedBuffCount(duration: GuidedBuffDuration) {
 function guidedBuffDuration(
   kind: GuidedBuffDuration['kind'],
   count: number,
-  cardId = '',
+  cardId: string | null = null,
 ): GuidedBuffDuration {
   switch (kind) {
     case 'forOwnCombatTurns':
@@ -1316,6 +1316,24 @@ function guidedBuff(effect: Effect) {
   }
 }
 
+export function RelativeBuffPreview({
+  effect,
+  abilityText,
+}: {
+  effect: Effect
+  abilityText: string
+}) {
+  if (effect.duration.kind !== 'whileAbilityActive') return null
+  const buff = guidedBuff(effect)
+  if (!buff) return null
+  const text = guidedBuffText(
+    buff.change.modifier,
+    buff.change.amount,
+    buff.duration,
+  )
+  return abilityText.includes(text) ? null : <p>{text}</p>
+}
+
 function syncGuidedBuffText(previous: Effect, next: Effect): Effect {
   const before = guidedBuff(previous)
   const after = guidedBuff(next)
@@ -1348,6 +1366,7 @@ function syncGuidedBuffText(previous: Effect, next: Effect): Effect {
  * «Enquanto esta habilidade contínua estiver ativa» quando a carta tem uma Contínua.
  */
 function GuidedBuffFields({
+  canAdd = true,
   effects,
   path,
   errors,
@@ -1357,7 +1376,8 @@ function GuidedBuffFields({
   effects: Effect[]
   path: string
   errors: Errors
-  abilityActiveCardId?: string
+  abilityActiveCardId?: string | null
+  canAdd?: boolean
   onChange: (effects: Effect[]) => void
 }) {
   const helpId = useId()
@@ -1386,44 +1406,44 @@ function GuidedBuffFields({
         uso, qualquer que seja o desfecho. «Até usar uma habilidade» termina no
         próximo uso de habilidade (do elemento escolhido, se houver), e
         «Habilidades usadas» depois do último uso indicado, sem contar o uso que
-        cria o bônus. «Enquanto esta habilidade contínua estiver ativa»,
-        oferecida quando a carta tem uma habilidade Contínua, vale enquanto essa
-        Contínua estiver ativa e termina com o combate. «Até usar uma
-        habilidade» e «Habilidades usadas» continuam depois do fim do combate,
-        até serem consumidas. As durações de vez e de rodada também continuam
-        depois do combate: saem no fim da sua vez, no início da sua próxima vez
-        ou no fim da rodada, e as contagens incluem a vez e a rodada do uso. A
-        derrota em combate solo encerra a vez e as remove. Movimentar ou
-        renascer em outra zona encerra «Até sair desta zona»; a conclusão da
-        dimensão encerra «Até o fim da partida»; «Infinita» só sai por um efeito
-        que a remova. Fica marcado como bônus no usuário.
+        cria o bônus. «Até usar uma habilidade» e «Habilidades usadas» continuam
+        depois do fim do combate, até serem consumidas. As durações de vez e de
+        rodada também continuam depois do combate: saem no fim da sua vez, no
+        início da sua próxima vez ou no fim da rodada, e as contagens incluem a
+        vez e a rodada do uso. A derrota em combate solo encerra a vez e as
+        remove. Movimentar ou renascer em outra zona encerra «Até sair desta
+        zona»; a conclusão da dimensão encerra «Até o fim da partida»;
+        «Infinita» só sai por um efeito que a remova. Fica marcado como bônus no
+        usuário.
       </p>
-      <button
-        type="button"
-        onClick={() =>
-          onChange([
-            ...effects,
-            {
-              text: guidedBuffText('attack', initialAmount, {
-                kind: 'forOwnCombatTurns',
-                turns: initialTurns,
-              }),
-              trigger: null,
-              cost: [],
-              activation: [
-                {
-                  kind: 'modifierFlat',
-                  changes: [{ modifier: 'attack', amount: initialAmount }],
-                },
-              ],
-              duration: { kind: 'forOwnCombatTurns', turns: initialTurns },
-              mark: 'buff',
-            },
-          ])
-        }
-      >
-        Adicionar modificador por turnos de combate próprios
-      </button>
+      {canAdd && (
+        <button
+          type="button"
+          onClick={() =>
+            onChange([
+              ...effects,
+              {
+                text: guidedBuffText('attack', initialAmount, {
+                  kind: 'forOwnCombatTurns',
+                  turns: initialTurns,
+                }),
+                trigger: null,
+                cost: [],
+                activation: [
+                  {
+                    kind: 'modifierFlat',
+                    changes: [{ modifier: 'attack', amount: initialAmount }],
+                  },
+                ],
+                duration: { kind: 'forOwnCombatTurns', turns: initialTurns },
+                mark: 'buff',
+              },
+            ])
+          }
+        >
+          Adicionar modificador por turnos de combate próprios
+        </button>
+      )}
       {effects.map((effect, index) => {
         const buff = guidedBuff(effect)
         if (!buff) return null
@@ -1530,6 +1550,13 @@ function GuidedBuffFields({
                   ))}
               </select>
             </label>
+            {(abilityActiveCardId === null ||
+              duration.kind === 'whileAbilityActive') && (
+              <StepperHelp
+                label={guidedBuffDurations.whileAbilityActive}
+                help="Dura enquanto uma habilidade Contínua da carta que usou esta habilidade estiver ativa. Se a carta não tiver uma Contínua ativa, o efeito acaba na primeira troca de turno."
+              />
+            )}
             {duration.kind === 'untilAbilityUsed' && (
               <label>
                 Elemento da habilidade do efeito {index + 1}
@@ -1882,6 +1909,12 @@ export function AbilityControls({
   path: string
   errors: Errors
 }) {
+  const canAddBuff =
+    equipment &&
+    !enemy &&
+    value?.form === 'targeted' &&
+    value.target === 'self' &&
+    value.timing === 'combat'
   const direct =
     value &&
     !enemy &&
@@ -2252,19 +2285,19 @@ export function AbilityControls({
           onChange={(effects) => onChange({ ...value, effects })}
         />
       )}
-      {equipment &&
-        !enemy &&
-        value.form === 'targeted' &&
-        value.target === 'self' &&
-        value.timing === 'combat' && (
-          <GuidedBuffFields
-            effects={value.effects}
-            path={`${path}.effects`}
-            abilityActiveCardId={abilityActiveCardId}
-            errors={errors}
-            onChange={(effects) => onChange({ ...value, effects })}
-          />
-        )}
+      {(canAddBuff ||
+        (library && value.effects.some((effect) => guidedBuff(effect)))) && (
+        <GuidedBuffFields
+          canAdd={canAddBuff}
+          effects={value.effects}
+          path={`${path}.effects`}
+          abilityActiveCardId={
+            library && value.form !== 'continuous' ? null : abilityActiveCardId
+          }
+          errors={errors}
+          onChange={(effects) => onChange({ ...value, effects })}
+        />
+      )}
       {enemy && passive && combat && value.target === 'self' && (
         <>
           <GuidedDefenseFields

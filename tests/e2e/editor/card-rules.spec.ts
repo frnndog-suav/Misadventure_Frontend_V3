@@ -424,6 +424,7 @@ test('REQ-194: cria modificador por turnos de combate próprios pelo teclado', a
     'forCombats',
     'untilAbilityUsed',
     'forAbilitiesUsed',
+    'whileAbilityActive',
     'untilEndOfTurn',
     'untilStartOfNextTurn',
     'forOwnTurns',

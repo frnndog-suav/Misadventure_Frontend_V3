@@ -453,3 +453,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 410 | T-283 | [Página da habilidade](410-t-283-pagina-habilidade.md) | edição global, prévia, restrições e impacto dos e2e na fixture |
 | 411 | T-284 | [Seletor de classes e especializações](411-t-284-seletor-classes.md) | seletor compartilhado, formulário e face de equipamento |
 | 412 | T-285 | [Lista suspensa de habilidades](412-t-285-lista-habilidades.md) | escolha por referência no equipamento, inimigo e ferreiro; e2e de criação na página |
+| 413 | DOC | [Acordo do aditivo FEAT-43](413-doc-aditivo-feat-43.md) | T-289 liberada com MSW |
+| 414 | T-289 | [Duração relativa à carta de origem](414-t-289-duracao-relativa.md) | aditivo validado na API real, prévia corrigida |

@@ -71,6 +71,25 @@ export function abilityHandlers() {
     {
       ...seed,
       id: 'fixture.sword-only',
+      target: 'self',
+      effects: [
+        {
+          text: 'Ataque +2 enquanto a habilidade contínua estiver ativa.',
+          trigger: null,
+          cost: [],
+          activation: [
+            {
+              kind: 'modifierFlat',
+              changes: [{ modifier: 'attack', amount: 2 }],
+            },
+          ],
+          duration: {
+            kind: 'whileAbilityActive',
+            cardId: 'fixture.blade-of-dusk',
+          },
+          mark: 'buff',
+        },
+      ],
       name: 'Só Espada',
       equipmentRestriction: {
         ...seed.equipmentRestriction,

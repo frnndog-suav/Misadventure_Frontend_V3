@@ -778,7 +778,7 @@ export const durationSchema = z.discriminatedUnion('kind', [
   }),
   z.object({
     kind: z.literal('whileAbilityActive'),
-    cardId: z.string(),
+    cardId: z.string().nullable(),
   }),
   z.object({
     kind: z.literal('untilOtherResourceEffectActivated'),
