@@ -459,3 +459,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 416 | T-288 | [Habilidades e cartas afetadas](416-t-288-habilidades-cartas-afetadas.md) | montaria, missão, chefe e importação com MSW. T-287 pendente |
 | 417 | T-287 | [FEAT-43 na fixture real](417-t-287-fase-1.md) | fase 1 sem divergências observadas. Migração na API pendente |
 | 418 | T-287 | [Migração na API real](418-t-287-fase-2.md) | 206 referências conferidas, FEAT-43 validada |
+| 419 | UX | [Coletada com](419-ux-coletada-com.md) | destaque e tooltip na face da carta |

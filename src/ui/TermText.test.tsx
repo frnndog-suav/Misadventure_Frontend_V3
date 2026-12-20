@@ -271,6 +271,17 @@ describe('TermText (REQ-223)', () => {
     )
   })
 
+  it('REQ-48 e REQ-223: destaca Coletada com e explica a ferramenta', async () => {
+    const { container } = render(<TermText text="Coletada com: detector" />)
+    expect(container).toHaveTextContent('Coletada com: detector')
+    const term = screen.getByText('Coletada com')
+    expect(term).toHaveClass('term')
+    fireEvent.mouseEnter(term)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Tenha a ferramenta indicada no inventário para poder encontrar esta carta ao vasculhar.',
+    )
+  })
+
   it('REQ-223: o texto sem termos sai igual', () => {
     const { container } = render(<TermText text="Sem nada." />)
     expect(container).toHaveTextContent('Sem nada.')

@@ -344,6 +344,12 @@ export const termCatalog = {
       'O elemento do ataque é fraco contra o elemento do alvo, e o dano fica menos efetivo.',
     forms: ['desvantagem elemental'],
   },
+  scavengeTool: {
+    name: 'Coletada com',
+    description:
+      'Tenha a ferramenta indicada no inventário para poder encontrar esta carta ao vasculhar.',
+    forms: ['coletada com'],
+  },
 } as const satisfies Record<
   | Attribute
   | Modifier
@@ -379,6 +385,7 @@ export const termCatalog = {
   | 'areaHalfDamage'
   | 'amplify'
   | 'elementalDisadvantage'
+  | 'scavengeTool'
   | Element,
   TermEntry
 >
