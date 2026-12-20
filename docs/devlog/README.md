@@ -456,3 +456,6 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 413 | DOC | [Acordo do aditivo FEAT-43](413-doc-aditivo-feat-43.md) | T-289 liberada com MSW |
 | 414 | T-289 | [Duração relativa à carta de origem](414-t-289-duracao-relativa.md) | aditivo validado na API real, prévia corrigida |
 | 415 | T-286 | [Slot de habilidade](415-t-286-slot-habilidade.md) | editor, cartas e ferreiro verificados com MSW |
+| 416 | T-288 | [Habilidades e cartas afetadas](416-t-288-habilidades-cartas-afetadas.md) | montaria, missão, chefe e importação com MSW. T-287 pendente |
+| 417 | T-287 | [FEAT-43 na fixture real](417-t-287-fase-1.md) | fase 1 sem divergências observadas. Migração na API pendente |
+| 418 | T-287 | [Migração na API real](418-t-287-fase-2.md) | 206 referências conferidas, FEAT-43 validada |

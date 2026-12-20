@@ -6,6 +6,7 @@ import {
   type ZoneEffect,
 } from '../../api/effects'
 import {
+  abilitySchema,
   type executableAbilitySchema,
   attributeArtOf,
   attributeSchema,
@@ -579,6 +580,26 @@ function deckInput(decks: DimensionForm['rewardDecks']) {
   return result
 }
 
+const embeddedCombat = z.looseObject({
+  enemies: z.array(
+    z.looseObject({
+      abilityIds: z.array(z.string()).optional(),
+      abilities: z.array(abilitySchema).default([]),
+    }),
+  ),
+})
+export function questCombat(text: string) {
+  const parsed = embeddedCombat.safeParse(parseEffectPart(text))
+  if (!parsed.success) return null
+  return {
+    ...parsed.data,
+    enemies: parsed.data.enemies.map((enemy) => ({
+      ...enemy,
+      abilityIds: referenceIds(enemy),
+    })),
+  }
+}
+
 export type QuestStageForm = {
   type: 'interaction' | 'objectives' | 'randomEvent' | 'combatEvent'
   text: string
@@ -623,6 +644,7 @@ export interface MountForm {
   rarity: Rarity | ''
   mountTypes: EnemyType[]
   creature: string
+  abilityIds: string[]
   effects: EffectForm[]
   abilities: AbilityForm[]
 }
@@ -710,6 +732,7 @@ function emptyTypeForm(type: FormCardType): TypeForm {
         flavorText: '',
         rarity: '',
         mountTypes: [],
+        abilityIds: [],
         creature: '',
         effects: [],
         abilities: [],
@@ -1020,10 +1043,7 @@ function typeFormFromCard(card: Card): TypeForm {
         slug: slugOf(card),
         title: card.title,
         flavorText: card.flavorText ?? '',
-        enemies: card.enemies.map((e) => ({
-          ...enemyFromCard(e),
-          abilityIds: referenceIds(e),
-        })),
+        enemies: card.enemies.map(enemyFromCard),
         goodOutcome: card.goodOutcome.text,
         badOutcome: card.badOutcome.text,
         noEscape: card.noEscape,
@@ -1065,6 +1085,7 @@ function typeFormFromCard(card: Card): TypeForm {
         flavorText: card.flavorText ?? '',
         rarity: card.rarity,
         mountTypes: [...card.mountTypes],
+        abilityIds: referenceIds(card),
         creature: card.creature,
         effects: card.effects.map(effectToForm),
         abilities: card.abilities.map(abilityFromCard),
@@ -1115,7 +1136,6 @@ function chosen<T extends string>(values: readonly (T | '')[]): T[] | null {
   return result
 }
 
-/** Um inimigo no formato do contrato, ou `null` se falta formato. */
 function referenceIds(source: { abilityIds?: string[]; abilities: Ability[] }) {
   return (
     source.abilityIds ??
@@ -1136,6 +1156,7 @@ function enemyFromCard(enemy: Enemy): EnemyForm {
       modifierOrder.map((m) => [m, String(enemy.modifiers[m])]),
     ) as Record<Modifier, string>,
     vigor: numberText(enemy.vigor),
+    abilityIds: referenceIds(enemy),
     abilities: enemy.abilities.map(abilityFromCard),
     behavior: enemy.behavior,
     combatRules: JSON.stringify(enemy.combatRules, null, 2),
@@ -1177,6 +1198,7 @@ function toEnemy(form: EnemyForm): Enemy | null {
     health,
     modifiers: modifiers as Record<Modifier, number>,
     vigor,
+    abilityIds: form.abilityIds ?? [],
     abilities,
     ...(combatRules && { combatRules: combatRules as Enemy['combatRules'] }),
     behavior: form.behavior,
@@ -1223,7 +1245,7 @@ function typeInput(form: CardForm): CardInput | null {
           case 'randomEvent':
             return { ...base, eventCardId: stage.eventCardId }
           case 'combatEvent':
-            return { ...base, combat: parseEffectPart(stage.combat) }
+            return { ...base, combat: questCombat(stage.combat) }
         }
       })
       const result = zoneQuestCardSchema
@@ -1306,6 +1328,7 @@ function typeInput(form: CardForm): CardInput | null {
         flavorText: filled(form.flavorText) ? form.flavorText : null,
         rarity: form.rarity,
         mountTypes: form.mountTypes,
+        abilityIds: form.abilityIds,
         creature: form.creature,
         effects,
         abilities,
@@ -1528,7 +1551,7 @@ function typeInput(form: CardForm): CardInput | null {
       for (const enemy of form.enemies) {
         const parsed = toEnemy(enemy)
         if (parsed === null) return null
-        enemies.push({ ...parsed, abilityIds: enemy.abilityIds ?? [] })
+        enemies.push(parsed)
       }
       if (!filled(form.slug) || !filled(form.title)) return null
       return {

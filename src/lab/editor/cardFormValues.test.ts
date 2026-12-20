@@ -34,25 +34,32 @@ describe('REQ-49: campos da FEAT-32 no CardInput do editor', () => {
                     'saveRespawnPoint',
                   ],
                 }
-              : card.type === 'equipment'
+              : card.type === 'mount'
                 ? {
-                    specializationRestriction: [],
+                    ...card,
                     abilityIds: card.abilities.flatMap((a) =>
                       'id' in a ? [a.id] : [],
                     ),
-                    ...card,
                   }
-                : card.type === 'combatEvent'
+                : card.type === 'equipment'
                   ? {
+                      specializationRestriction: [],
+                      abilityIds: card.abilities.flatMap((a) =>
+                        'id' in a ? [a.id] : [],
+                      ),
                       ...card,
-                      enemies: card.enemies.map((e) => ({
-                        ...e,
-                        abilityIds: e.abilities.flatMap((a) =>
-                          'id' in a ? [a.id] : [],
-                        ),
-                      })),
                     }
-                  : card,
+                  : card.type === 'combatEvent'
+                    ? {
+                        ...card,
+                        enemies: card.enemies.map((e) => ({
+                          ...e,
+                          abilityIds: e.abilities.flatMap((a) =>
+                            'id' in a ? [a.id] : [],
+                          ),
+                        })),
+                      }
+                    : card,
         )
     }
     expect(toInput(formFromCard(pickaxeFixture))).toMatchObject({

@@ -1190,6 +1190,12 @@
   padding: 0;
   min-width: 0;
 }
+.ability-fields > section:first-child textarea {
+  block-size: 12rem;
+  resize: none;
+  overflow-y: auto;
+}
+
 .ability-fields section {
   padding: 1rem 0;
   border-bottom: 1px solid currentColor;

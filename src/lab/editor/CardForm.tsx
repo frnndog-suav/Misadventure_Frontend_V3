@@ -13,7 +13,6 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import {
-  abilitySchema,
   elementSchema,
   enemyBehaviorSchema,
   enemyCategorySchema,
@@ -75,13 +74,8 @@ import {
   type ZoneReferenceKind,
   type ZoneReferences,
 } from './ZoneReference'
-import { AbilityControls, EffectPartControl } from './ruleControls'
+import { EffectPartControl } from './ruleControls'
 import { effectOptionHelp, partKindLabel } from './effectOptionHelp'
-import {
-  abilityFormLabels,
-  abilityTargetLabels,
-  abilityTimingLabels,
-} from './abilityOptionHelp'
 import {
   behaviorHelp,
   enemyCategoryHelp,
@@ -104,8 +98,7 @@ import {
   type FieldErrors,
 } from './formHelpers'
 import {
-  abilityFromCard,
-  defaultAbilityConfig,
+  questCombat,
   effectPartLabels,
   effectParts,
   effectToForm,
@@ -119,11 +112,9 @@ import {
   parseEffectPart,
   requiredZoneActions,
   sameForm,
-  toAbilities,
   previewInput,
   toInput,
   zoneActionOrder,
-  type AbilityForm,
   type AttributeForm,
   type CardForm as CardFormValues,
   type CombatEventForm,
@@ -712,169 +703,6 @@ function EffectSummary({ effect }: { effect: EffectForm }) {
         ))}
       </ul>
     </StepSection>
-  )
-}
-
-function abilityReady(ability: AbilityForm) {
-  const data = toAbilities([ability])?.[0]
-  if (!data) return false
-  if (!abilitySchema.safeParse(data).success) return false
-  if (!('id' in data) || !data.amplify) return true
-  const { maxUnits, text, unitCost, powerPerUnit, effectsPerUnit } =
-    data.amplify
-  return (
-    maxUnits <= 5 &&
-    text.trim().length > 0 &&
-    unitCost.length >= 1 &&
-    unitCost.length <= 3 &&
-    unitCost.every(
-      (cost) =>
-        cost.kind === 'discardFromHand' ||
-        ((cost.kind === 'donateLife' || cost.kind === 'payGold') &&
-          typeof cost.amount === 'number' &&
-          Number.isInteger(cost.amount) &&
-          cost.amount >= 1),
-    ) &&
-    (powerPerUnit > 0 ? data.power !== null : effectsPerUnit.length > 0)
-  )
-}
-
-const abilitySteps = [
-  { id: 'description', label: 'Descrição' },
-  { id: 'usage', label: 'Uso' },
-  { id: 'numbers', label: 'Números e custo' },
-  { id: 'effects', label: 'Efeitos' },
-]
-
-/** Campos do "Ver" da habilidade, cada um com o valor logo abaixo (REQ-232). */
-function abilityView(ability: AbilityForm): ReadOnlyEntry[] {
-  const data = toAbilities([ability])?.[0]
-  const entries: ReadOnlyEntry[] = [
-    ['Nome', ability.name],
-    ['Texto', ability.text],
-    ['Habilidade executável', data && 'id' in data ? 'Sim' : 'Não'],
-  ]
-  if (data && 'id' in data)
-    entries.push(
-      ['Identificador da habilidade', data.id],
-      ['Forma', abilityFormLabels[data.form]],
-      ['Alvo', abilityTargetLabels[data.target]],
-      ['Momento de uso', abilityTimingLabels[data.timing]],
-      ['Poder', data.power === null ? '' : String(data.power)],
-      ['Recarga', String(data.cooldown)],
-      ['Usos por turno', String(data.usesPerTurn)],
-      ['Elemento', data.element ? elementLabels[data.element] : 'Sem elemento'],
-      [
-        'Custo da habilidade',
-        data.cost.length
-          ? data.cost.map(({ kind }) => partKindLabel('cost', kind)).join(', ')
-          : 'Sem custo',
-      ],
-      ['Efeitos', data.effects.map(({ text }) => text).join('\n')],
-    )
-  return entries
-}
-
-function AbilityFields({
-  items,
-  onChange,
-  errors,
-  listPath = 'abilities',
-  label = 'Habilidades',
-  mount = false,
-  enemy = false,
-}: {
-  items: AbilityForm[]
-  onChange: (abilities: AbilityForm[]) => void
-  errors: Errors
-  listPath?: string
-  label?: string
-  mount?: boolean
-  enemy?: boolean
-}) {
-  return (
-    <GuidedList
-      label={label}
-      singular="habilidade"
-      path={listPath}
-      items={items}
-      onChange={onChange}
-      empty={(): AbilityForm => ({ name: '', text: '' })}
-      errors={errors}
-      summary={(ability) => `${ability.name} · ${ability.text}`}
-      columns={[
-        { id: 'name', header: 'Nome', cell: (ability) => ability.name },
-        { id: 'text', header: 'Texto', cell: (ability) => ability.text },
-        {
-          id: 'power',
-          header: 'Poder',
-          cell: (ability) => {
-            const config: unknown = ability.executable
-              ? JSON.parse(ability.executable)
-              : null
-            const power =
-              typeof config === 'object' && config !== null && 'power' in config
-                ? config.power
-                : null
-            return typeof power === 'number' ? String(power) : '—'
-          },
-        },
-      ]}
-      stacked
-      steps={abilitySteps}
-      view={abilityView}
-      schema={abilitySchema}
-      fromData={abilityFromCard}
-      examples={[
-        { name: 'Sentinela', text: 'Observa os arredores.' },
-        {
-          ...defaultAbilityConfig,
-          id: 'golpe',
-          name: 'Golpe',
-          text: 'Ataca o oponente.',
-          power: 2,
-        },
-      ]}
-      ready={abilityReady}
-      fields={(ability, set, path, step) =>
-        step === 1 ? (
-          <>
-            <TextField
-              label="Nome"
-              help="Nome da habilidade como aparece na carta e no combate; cada habilidade tem o seu. Exemplo: “Golpe”."
-              path={`${path}.name`}
-              value={ability.name}
-              onChange={(name) => set({ ...ability, name })}
-              errors={errors}
-            />
-            <TextField
-              label="Texto"
-              multiline
-              help="Texto que o jogador lê na carta; só descreve, as regras ficam na configuração. Exemplo: “Ataca o oponente.”"
-              path={`${path}.text`}
-              value={ability.text}
-              onChange={(text) => set({ ...ability, text })}
-              errors={errors}
-            />
-          </>
-        ) : (
-          <AbilityControls
-            step={step}
-            mount={mount}
-            enemy={enemy}
-            path={path}
-            errors={errors}
-            value={ability.executable ? JSON.parse(ability.executable) : null}
-            onChange={(config) =>
-              set({
-                ...ability,
-                executable: config ? JSON.stringify(config) : undefined,
-              })
-            }
-          />
-        )
-      }
-    />
   )
 }
 
@@ -2462,25 +2290,14 @@ function EnemyFields({
         onChange={(vigor) => set({ ...enemy, vigor })}
         errors={errors}
       />
-      {finalBoss ? (
-        <AbilityFields
-          enemy
-          label={`Habilidades${suffix}`}
-          listPath={path('abilities')}
-          items={enemy.abilities}
-          onChange={(abilities) => set({ ...enemy, abilities })}
-          errors={errors}
-        />
-      ) : (
-        <AbilityReferences
-          label={'Habilidades' + suffix}
-          path={path('abilityIds')}
-          ids={enemy.abilityIds ?? []}
-          change={(abilityIds) => set({ ...enemy, abilityIds })}
-          errors={errors}
-          fit={{ fitHolder: 'enemy' }}
-        />
-      )}
+      <AbilityReferences
+        label={'Habilidades' + suffix}
+        path={path('abilityIds')}
+        ids={enemy.abilityIds ?? []}
+        change={(abilityIds) => set({ ...enemy, abilityIds })}
+        errors={errors}
+        fit={{ fitHolder: 'enemy' }}
+      />
       <TextField
         label={`Regras de combate${suffix} (JSON)`}
         path={path('combatRules')}
@@ -2949,10 +2766,10 @@ function MountFields({
         errors={errors}
         paymentSource="mount"
       />
-      <AbilityFields
-        mount
-        items={values.abilities}
-        onChange={(abilities) => set({ ...values, abilities })}
+      <AbilityReferences
+        ids={values.abilityIds}
+        change={(abilityIds) => set({ ...values, abilityIds })}
+        fit={{ fitHolder: 'player' }}
         errors={errors}
       />
     </>
@@ -3107,6 +2924,8 @@ function QuestFields({
         getName={(stage) => stage.text || 'sem texto'}
         renderItem={(stage, index, update) => {
           const path = `stages.${index}`
+          const combat =
+            stage.type === 'combatEvent' ? questCombat(stage.combat) : null
           return (
             <>
               <SelectField
@@ -3210,6 +3029,27 @@ function QuestFields({
                   help={stageHelp.combat}
                 />
               )}
+              {combat?.enemies.map((enemy, i) => (
+                <AbilityReferences
+                  key={i}
+                  label={'Habilidades do inimigo ' + (i + 1)}
+                  path={path + '.combat.enemies.' + i + '.abilityIds'}
+                  ids={enemy.abilityIds}
+                  fit={{ fitHolder: 'enemy' }}
+                  errors={errors}
+                  change={(abilityIds) => {
+                    const enemies = combat.enemies.map((entry, n) =>
+                      n === i
+                        ? { ...entry, abilities: undefined, abilityIds }
+                        : entry,
+                    )
+                    update({
+                      ...stage,
+                      combat: JSON.stringify({ ...combat, enemies }, null, 2),
+                    })
+                  }}
+                />
+              ))}
             </>
           )
         }}

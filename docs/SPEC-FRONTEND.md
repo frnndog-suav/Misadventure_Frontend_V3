@@ -2634,8 +2634,8 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-284 — Seletor de classes e especializações** (REQ-277). Componente em `src/ui/`, usado na restrição de classe do equipamento e na face. e2e no formulário de equipamento.
 - [x] **T-285 — Lista suspensa de habilidades com "Ver" e "Editar"** (REQ-275). Equipamento, inimigo de evento de combate e ferreiro. e2e no editor.
 - [x] **T-286 — Slot de habilidade** (REQ-278). Editor, carta e tela do ferreiro. e2e no editor e no ferreiro.
-- [ ] **T-287 — Validar a FEAT-43 contra o backend real** (`/retorno-backend`), com o relatório da migração (todas as coleções; sobretudo `123-123-123`).
-- [ ] **T-288 — Lista suspensa de habilidades na montaria, na etapa de missão e no chefe final** (REQ-275), e a lista "Cartas afetadas" na importação com substituição. e2e no editor.
+- [x] **T-287 — Validar a FEAT-43 contra o backend real** (`/retorno-backend`), com o relatório da migração (todas as coleções; sobretudo `123-123-123`).
+- [x] **T-288 — Lista suspensa de habilidades na montaria, na etapa de missão e no chefe final** (REQ-275), e a lista "Cartas afetadas" na importação com substituição. e2e no editor.
 - [x] **T-289 — Duração «Enquanto esta habilidade contínua estiver ativa» na habilidade global** (REQ-279, D-153). Aditivo FEAT-43 (CONTRATO v1.115). Esquema de `effects.ts`, opção na página da habilidade e fixture do MSW. e2e no editor. Aditivo validado na API real (devlog 414). Validação completa da FEAT-43 na T-287.
 
 ## 8. Histórico

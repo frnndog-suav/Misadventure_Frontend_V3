@@ -4,6 +4,8 @@ import { abilityOptions } from '../../api/abilities'
 import { editorKey } from '../../api/editor'
 import {
   abilityFromCard,
+  questCombat,
+  type EnemyForm,
   type CardForm,
   type AbilityForm,
 } from './cardFormValues'
@@ -21,22 +23,33 @@ export function useReferencedPreview(form: CardForm): CardForm {
     window.addEventListener('focus', refresh)
     return () => window.removeEventListener('focus', refresh)
   }, [client])
+
+  const boss = form.type === 'dimension' ? form.completion?.finalBoss : null
+  const combats =
+    form.type === 'zoneQuest'
+      ? form.stages.map((stage) =>
+          stage.type === 'combatEvent' ? questCombat(stage.combat) : null,
+        )
+      : []
+  const enemies =
+    form.type === 'combatEvent' ? form.enemies : (boss?.enemies ?? [])
   const ids = [
-    ...new Set(
-      form.type === 'equipment'
+    ...new Set([
+      ...(form.type === 'equipment' || form.type === 'mount'
         ? form.abilityIds
-        : form.type === 'combatEvent'
-          ? form.enemies.flatMap((e) => e.abilityIds ?? [])
-          : [],
-    ),
+        : []),
+      ...enemies.flatMap((e) => e.abilityIds ?? []),
+      ...combats.flatMap((c) => c?.enemies.flatMap((e) => e.abilityIds) ?? []),
+    ]),
   ]
   const results = useQueries({ queries: ids.map(abilityOptions) })
+  const currentAbility = (id: string) => results[ids.indexOf(id)]?.data?.ability
   function resolve(source: {
     abilityIds?: string[]
     abilities: AbilityForm[]
   }) {
     return (source.abilityIds ?? []).flatMap((id) => {
-      const current = results[ids.indexOf(id)]?.data?.ability
+      const current = currentAbility(id)
       return current
         ? [abilityFromCard(current)]
         : source.abilities.filter(
@@ -44,11 +57,39 @@ export function useReferencedPreview(form: CardForm): CardForm {
           )
     })
   }
-  if (form.type === 'equipment') return { ...form, abilities: resolve(form) }
+  const resolveEnemy = (e: EnemyForm) => ({ ...e, abilities: resolve(e) })
+  if (form.type === 'dimension' && form.completion && boss)
+    return {
+      ...form,
+      completion: {
+        ...form.completion,
+        finalBoss: { ...boss, enemies: boss.enemies.map(resolveEnemy) },
+      },
+    }
+  if (form.type === 'zoneQuest')
+    return {
+      ...form,
+      stages: form.stages.map((stage, index) => {
+        const combat = combats[index]
+        if (!combat) return stage
+        return {
+          ...stage,
+          combat: JSON.stringify({
+            ...combat,
+            enemies: combat.enemies.map((e) => ({
+              ...e,
+              abilities: e.abilityIds.map(currentAbility).filter(Boolean),
+            })),
+          }),
+        }
+      }),
+    }
+  if (form.type === 'equipment' || form.type === 'mount')
+    return { ...form, abilities: resolve(form) }
   if (form.type === 'combatEvent')
     return {
       ...form,
-      enemies: form.enemies.map((e) => ({ ...e, abilities: resolve(e) })),
+      enemies: form.enemies.map(resolveEnemy),
     }
   return form
 }

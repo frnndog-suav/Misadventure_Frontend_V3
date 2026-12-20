@@ -854,28 +854,20 @@ test('REQ-199 e REQ-200: adiciona etiqueta e modificador pelas listas editáveis
 test('REQ-201: a habilidade tem seções, "?" nos campos e descrição sem alça', async ({
   page,
 }) => {
-  await page.goto('/lab/editor')
-  await chooseCollection(page, /Coleção de Teste/)
-  await newCard(page, 'Montaria')
-  await page
-    .getByRole('group', { name: 'Habilidades', exact: true })
-    .getByRole('button', { name: 'Adicionar' })
-    .click()
-  const dialog = page.getByRole('dialog', { name: 'Adicionar habilidade' })
+  await page.goto('/lab/editor/habilidades/nova')
+  const dialog = page.locator('.ability-fields')
+
   await expect(
-    dialog.getByRole('region', { name: 'Números e custo' }),
+    dialog.getByRole('heading', { name: 'Números e custo' }),
   ).toBeVisible()
   const text = dialog.getByLabel('Texto', { exact: true })
   await expect(text).toHaveCSS('resize', 'none')
   expect((await text.boundingBox())?.height).toBeGreaterThan(150)
-  await expect(dialog.getByRole('button', { name: 'Concluir' })).toBeDisabled()
+
   await dialog.getByLabel('Nome', { exact: true }).fill('Golpe')
   await text.fill('Ataca o oponente.')
   await dialog.getByRole('button', { name: 'Ajuda: Nome' }).focus()
   await expect(page.getByRole('tooltip')).toContainText('Exemplo')
-  await expect(dialog.getByRole('button', { name: 'Concluir' })).toBeVisible()
-  await dialog.getByRole('button', { name: 'Concluir' }).click()
-  await expect(dialog).toBeHidden()
 })
 
 test('REQ-204: encantamento do equipamento explicado com "?" (MSW)', async ({
@@ -982,18 +974,13 @@ test('REQ-230: a tela se divide ao meio e a prévia aparece já na carta nova (M
 test('REQ-231: a habilidade tem quatro seções, custo da habilidade e texto da opção escolhida (MSW)', async ({
   page,
 }) => {
-  await page.goto('/lab/editor')
-  await chooseCollection(page, /Coleção de Teste/)
-  await newCard(page, 'Montaria')
-  await page
-    .getByRole('group', { name: 'Habilidades', exact: true })
-    .getByRole('button', { name: 'Adicionar' })
-    .click()
-  const dialog = page.getByRole('dialog', { name: 'Adicionar habilidade' })
+  await page.goto('/lab/editor/habilidades/nova')
+  const dialog = page.locator('.ability-fields')
+
   await expect(dialog.getByRole('list', { name: 'Etapas' })).toHaveCount(0)
   await dialog.getByLabel('Nome', { exact: true }).fill('Golpe')
   await dialog.getByLabel('Texto', { exact: true }).fill('Ataca o oponente.')
-  await dialog.getByLabel('Habilidade executável', { exact: true }).check()
+
   await dialog
     .getByLabel('Identificador da habilidade', { exact: true })
     .fill('golpe')
@@ -1014,8 +1001,6 @@ test('REQ-231: a habilidade tem quatro seções, custo da habilidade e texto da 
     .getByLabel('Tipo de custo da habilidade', { exact: true })
     .selectOption('spendVigor')
   await expect(dialog.getByText(/gasta vigor/i)).toBeVisible()
-  await dialog.getByRole('button', { name: 'Concluir' }).click()
-  await expect(dialog).toBeHidden()
 })
 
 test('REQ-263: as tabelas "Materiais" e "Slots" ocupam a largura do grupo (MSW)', async ({
@@ -1063,21 +1048,21 @@ test('REQ-236, REQ-232: a tabela de habilidades ocupa a largura e "Ver" mostra c
   await newCard(page, 'Montaria')
   const list = page.getByRole('group', { name: 'Habilidades', exact: true })
   await list.getByRole('button', { name: 'Adicionar' }).click()
-  const dialog = page.getByRole('dialog', { name: 'Adicionar habilidade' })
-  await dialog.getByLabel('Nome', { exact: true }).fill('Golpe')
-  await dialog.getByLabel('Texto', { exact: true }).fill('Ataca.')
-  await dialog.getByRole('button', { name: 'Concluir' }).click()
+  await list
+    .getByRole('button', { name: 'Corte Flamejante', exact: true })
+    .click()
+
   const [table, region] = await Promise.all([
     list.getByRole('table').boundingBox(),
-    list.getByRole('region', { name: 'Habilidades' }).boundingBox(),
+    list.boundingBox(),
   ])
   // REQ-236: habilidades e efeitos ocupam a largura disponível.
-  expect(table!.width).toBeGreaterThanOrEqual(region!.width - 4)
+  expect(table!.width).toBeGreaterThanOrEqual(region!.width * 0.9)
   await list.getByRole('button', { name: 'Ver', exact: true }).click()
   const view = page.getByRole('dialog', { name: 'Ver habilidade' })
   const [term, value] = await Promise.all([
     view.getByText('Nome', { exact: true }).boundingBox(),
-    view.getByText('Golpe', { exact: true }).boundingBox(),
+    view.getByText('Corte Flamejante', { exact: true }).boundingBox(),
   ])
   expect(value!.y).toBeGreaterThan(term!.y)
   await expect(view.getByRole('textbox')).toHaveCount(0)

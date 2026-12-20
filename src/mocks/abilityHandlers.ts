@@ -1,4 +1,4 @@
-﻿import { http, HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import type { EditorAbility, LibraryAbility } from '../api/abilities'
 
 const path = '*/lab/content/abilities'
@@ -38,8 +38,26 @@ const invalid = (path: string) =>
   })
 const normalize = (v: string) =>
   v.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+const db = new Map<string, EditorAbility>()
+export function resolveCardAbilities(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(resolveCardAbilities)
+  if (!value || typeof value !== 'object') return value
+  if ('abilityIds' in value && Array.isArray(value.abilityIds)) {
+    return {
+      ...value,
+      abilities: value.abilityIds
+        .map((id) => db.get(id)?.ability)
+        .filter(Boolean),
+    }
+  }
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [
+      key,
+      resolveCardAbilities(item),
+    ]),
+  )
+}
 export function abilityHandlers() {
-  const db = new Map<string, EditorAbility>()
   function save(
     ability: LibraryAbility,
     status: EditorAbility['status'],
@@ -49,6 +67,19 @@ export function abilityHandlers() {
     db.set(ability.id, row)
     return row
   }
+  save(
+    {
+      ...seed,
+      id: 'pony-trot',
+      name: 'Trote',
+      text: 'Remove os debuffs de quem monta.',
+      element: null,
+      power: null,
+      timing: 'outsideCombat',
+      target: 'self',
+    },
+    'published',
+  )
   save(seed, 'published', [
     {
       kind: 'card',

@@ -1,4 +1,4 @@
-import { abilityHandlers } from './abilityHandlers'
+import { abilityHandlers, resolveCardAbilities } from './abilityHandlers'
 import {
   aiSimulationInvalidFixture,
   aiSimulationNoCompletionReportFixture,
@@ -1552,7 +1552,7 @@ async function createCardScenario(
 ): Promise<Response> {
   if (!Object.hasOwn(editorCollections, collectionId))
     return notFound.collection()
-  const body = await jsonBody(request)
+  const body = resolveCardAbilities(await jsonBody(request))
   if (field(body, 'type') === 'zoneQuest')
     return saveQuestEditorCard(collectionId, body)
   if (field(body, 'slug') === 'forca-sorte') {
@@ -1587,12 +1587,12 @@ async function saveCardScenario(
   if (quest)
     return saveQuestEditorCard(
       quest.card.collectionId,
-      await jsonBody(request),
+      resolveCardAbilities(await jsonBody(request)),
       cardId,
     )
   const current = editorCards[cardId]
   if (current === undefined) return notFound.card()
-  const body = await jsonBody(request)
+  const body = resolveCardAbilities(await jsonBody(request))
   // FEAT-35: cenários de arte por tabela (id da imagem no pedido).
   const artAssetId = field(body, 'artAssetId')
   if (artAssetId === 'nope.png')
@@ -1626,6 +1626,7 @@ async function saveCardScenario(
     )
   }
   if (
+    current.card.type === 'mount' ||
     current.card.type === 'dimension' ||
     current.card.type === 'item' ||
     current.card.type === 'equipment' ||
@@ -1679,6 +1680,42 @@ async function importScenario(request: Request): Promise<Response> {
   )
     return HttpResponse.json(importAssetInvalidFixture, { status: 400 })
   const replace = new URL(request.url).searchParams.get('replace') === 'true'
+  const abilities = field(body, 'abilities')
+  if (
+    replace &&
+    Array.isArray(abilities) &&
+    abilities.some(
+      (a) =>
+        field(a, 'id') === 'fixture.flame-cut' &&
+        field(a, 'holder') === 'enemy',
+    )
+  )
+    return HttpResponse.json(
+      {
+        error: {
+          code: 'CONTENT_INVALID',
+          message: 'A substituição invalidaria cartas.',
+          details: {
+            fields: [{ path: 'holder', message: 'Incompatível.' }],
+            usedBy: [
+              {
+                kind: 'card',
+                collectionId: 'fixture',
+                cardId: 'fixture.sword',
+                name: 'Espada Curta',
+              },
+              {
+                kind: 'card',
+                collectionId: 'bosque',
+                cardId: 'bosque.pony',
+                name: 'Pônei de Guerra',
+              },
+            ],
+          },
+        },
+      },
+      { status: 400 },
+    )
   const collectionId = field(field(body, 'collection'), 'id')
   if (
     !replace &&

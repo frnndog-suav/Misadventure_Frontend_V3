@@ -237,19 +237,6 @@ function goToStep(target = Number.POSITIVE_INFINITY): void {
       throw new Error('Não saiu da etapa ' + from + ': ' + name + ' desligado?')
   }
 }
-
-const usageLabels = ['Forma', 'Alvo', 'Momento de uso']
-
-/** Muda um campo das etapas Uso ou Números e custo e volta à última etapa (REQ-231). */
-function setAt(label: string, value: string): void {
-  goToStep(usageLabels.includes(label) ? 2 : 3)
-  fireEvent.change(
-    within(screen.getByRole('dialog')).getByLabelText(label, { exact: true }),
-    { target: { value } },
-  )
-  goToStep()
-}
-
 function editRule(section: HTMLElement, step?: number) {
   fireEvent.click(within(section).getByRole('button', { name: 'Editar' }))
   goToStep(step)
@@ -4119,7 +4106,7 @@ describe('REQ-83: montaria no editor', () => {
       mountTypes: ['beast', 'undead'],
       creature: 'Pônei',
       effects: [],
-      abilities: [],
+      abilityIds: [],
     })
   })
 
@@ -4132,7 +4119,7 @@ describe('REQ-83: montaria no editor', () => {
     expect(within(group('Tipos')).getByLabelText('Fera')).toBeChecked()
     expect(field('Criatura')).toHaveValue('Pônei')
     expect(group('Efeitos')).toHaveTextContent('Ganha 2 de ouro.')
-    expect(group('Habilidades')).toHaveTextContent('Trote')
+    await within(group('Habilidades')).findByText('Trote')
 
     type('Criatura', 'Pônei velho')
     fireEvent.click(saveButton())
@@ -4142,7 +4129,7 @@ describe('REQ-83: montaria no editor', () => {
       mountTypes: ['beast'],
       creature: 'Pônei velho',
       effects: [{ text: 'Ganha 2 de ouro.' }],
-      abilities: [{ id: 'pony-trot', name: 'Trote' }],
+      abilityIds: ['pony-trot'],
     })
   })
 
@@ -4822,36 +4809,18 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
     },
   ]
   if (warPonyFixture.type !== 'mount') throw new Error('Fixture de montaria')
-  let card = cardSchema.parse({
-    ...warPonyFixture,
-    abilities: [{ ...warPonyFixture.abilities[0], effects: imported }],
+  const reopen = await editGlobalAbility({
+    ...warPonyFixture.abilities[0],
+    effects: imported,
   })
-  let reads = 0
-  const url = '*/lab/content/cards/fixture.war-pony'
-  server.use(
-    http.get(url, () => {
-      reads += 1
-      return HttpResponse.json({ status: 'published', card })
-    }),
-    http.put(url, async ({ request }) => {
-      const draft = (await request.json()) as Record<string, unknown>
-      card = cardSchema.parse({ ...card, ...draft })
-      return HttpResponse.json({ status: 'published', card })
-    }),
-  )
-  renderEditor()
-  const name = 'Pônei de Guerra · Montaria · Publicada'
-  await openCard(name)
-  editRule(rulesGroup('Habilidades'))
+
   fireEvent.change(
-    within(screen.getByRole('dialog')).getByLabelText(
-      'Pontos de vida da cura 1.1',
-    ),
+    abilityFields().getByLabelText('Pontos de vida da cura 1.1'),
     { target: { value: '5' } },
   )
-  fireEvent.click(dialogButton('Concluir'))
-  fireEvent.click(saveButton())
-  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
+
+  await saveAbilityChanges()
+
   expect(bodies[0].method).toBe('PUT')
   const editedEffects: Effect[] = [
     {
@@ -4860,14 +4829,11 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
     },
     imported[1],
   ]
-  expect(bodies[0].body).toHaveProperty('abilities.0.effects', editedEffects)
-  const readsBeforeReopen = reads
-  await waitFor(() => expect(saveButton()).toBeEnabled())
-  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
-  await openCard(name)
-  await waitFor(() => expect(reads).toBeGreaterThan(readsBeforeReopen))
-  editRule(rulesGroup('Habilidades'))
-  const reopened = within(screen.getByRole('dialog'))
+  expect(bodies[0].body).toHaveProperty('effects', editedEffects)
+
+  await reopen()
+
+  const reopened = abilityFields()
   expect(reopened.getByLabelText('Pontos de vida da cura 1.1')).toHaveValue(5)
   expect(reopened.getByLabelText('Quantidade de ouro ganho 1.2')).toHaveValue(1)
   fireEvent.change(reopened.getByLabelText('Quantidade de ouro ganho 1.2'), {
@@ -4894,8 +4860,8 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
   fireEvent.change(reopened.getByLabelText('Quantidade de ouro ganho 5.1'), {
     target: { value: '3' },
   })
-  fireEvent.click(dialogButton('Concluir'))
-  fireEvent.click(saveButton())
+
+  await saveAbilityChanges()
   await waitFor(() => expect(bodies).toHaveLength(2))
   expect(bodies[1].method).toBe('PUT')
   const effectsWithRepair: Effect[] = [
@@ -4932,29 +4898,25 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
       mark: null,
     },
   ]
-  expect(bodies[1].body).toHaveProperty(
-    'abilities.0.effects',
-    effectsWithRepair,
-  )
-  await waitFor(() => expect(saveButton()).toBeEnabled())
-  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
-  await openCard(name)
-  editRule(rulesGroup('Habilidades'))
-  const finalDialog = within(screen.getByRole('dialog'))
+  expect(bodies[1].body).toHaveProperty('effects', effectsWithRepair)
+
+  await reopen()
+
+  const finalDialog = abilityFields()
   expect(
     finalDialog.getByLabelText('Quantidade de ouro ganho 5.1'),
   ).toHaveValue(3)
   expect(
     finalDialog.getByRole('group', { name: 'Ativações em Preparar' }),
   ).toHaveTextContent('Equipamentos do próprio usuário')
-  setAt('Alvo', 'opponent')
+  setGlobalField('Alvo', 'opponent')
   expect(
     finalDialog.queryByRole('button', { name: 'Adicionar ganho de ouro' }),
   ).toBeNull()
   expect(
     finalDialog.queryByRole('button', { name: 'Adicionar dano de efeito' }),
   ).toBeNull()
-  setAt('Momento de uso', 'combat')
+  setGlobalField('Momento de uso', 'combat')
   fireEvent.click(
     finalDialog.getByRole('button', { name: 'Adicionar dano de efeito' }),
   )
@@ -4964,10 +4926,10 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
       target: { value: '6' },
     },
   )
-  fireEvent.click(dialogButton('Concluir'))
-  fireEvent.click(saveButton())
+
+  await saveAbilityChanges()
   await waitFor(() => expect(bodies).toHaveLength(3))
-  expect(bodies[2].body).toHaveProperty('abilities.0.effects', [
+  expect(bodies[2].body).toHaveProperty('effects', [
     ...effectsWithRepair,
     {
       text: 'Causa dano de efeito.',
@@ -4978,11 +4940,9 @@ it('REQ-194: altera a cura de uma habilidade legada de montaria e preserva o seg
       mark: null,
     },
   ])
-  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
-  await waitFor(() => expect(saveButton()).toBeEnabled())
-  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
-  await openCard(name)
-  editRule(rulesGroup('Habilidades'))
+
+  await reopen()
+
   expect(screen.getByLabelText('Quantidade de dano de efeito 6.1')).toHaveValue(
     6,
   )
@@ -5025,29 +4985,13 @@ it('REQ-194: edita custos de efeitos diretos e preserva a habilidade legada na r
     usesPerTurn: 3,
     effects: [direct, triggered],
   }
-  let card = cardSchema.parse({ ...warPonyFixture, abilities: [ability] })
-  let reads = 0
-  const url = '*/lab/content/cards/fixture.war-pony'
-  server.use(
-    http.get(url, () => {
-      reads += 1
-      return HttpResponse.json({ status: 'published', card })
-    }),
-    http.put(url, async ({ request }) => {
-      const draft = (await request.json()) as Record<string, unknown>
-      card = cardSchema.parse({ ...card, ...draft })
-      return HttpResponse.json({ status: 'published', card })
-    }),
-  )
-  renderEditor()
-  const name = 'Pônei de Guerra · Montaria · Publicada'
-  await openCard(name)
-  editRule(rulesGroup('Habilidades'))
-  setAt('Forma', 'passive')
+  const reopen = await editGlobalAbility(ability)
+
+  setGlobalField('Forma', 'passive')
   expect(
     screen.queryByRole('group', { name: 'Custos por efeito' }),
   ).not.toBeInTheDocument()
-  setAt('Forma', 'targeted')
+  setGlobalField('Forma', 'targeted')
   const costs = within(
     screen.getByRole('group', { name: 'Custos do efeito 1' }),
   )
@@ -5073,12 +5017,13 @@ it('REQ-194: edita custos de efeitos diretos e preserva a habilidade legada na r
       .filter(Boolean),
   ).toEqual(['millTop', 'millBottom', 'reshuffleDiscard', 'reshuffleHand'])
   fireEvent.click(costs.getByRole('button', { name: 'Remover custo 4' }))
-  fireEvent.click(dialogButton('Concluir'))
-  fireEvent.click(saveButton())
-  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
+
+  await saveAbilityChanges()
+
   expect(bodies[0].method).toBe('PUT')
-  expect(bodies[0].body).toHaveProperty('abilities.0', {
+  expect(bodies[0].body).toMatchObject({
     ...ability,
+    id: 'test',
     effects: [
       {
         ...direct,
@@ -5091,12 +5036,9 @@ it('REQ-194: edita custos de efeitos diretos e preserva a habilidade legada na r
       triggered,
     ],
   })
-  const readsBeforeReopen = reads
-  await waitFor(() => expect(saveButton()).toBeEnabled())
-  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
-  await openCard(name)
-  await waitFor(() => expect(reads).toBeGreaterThan(readsBeforeReopen))
-  editRule(rulesGroup('Habilidades'))
+
+  await reopen()
+
   const reopenedCosts = within(
     screen.getByRole('group', { name: 'Custos do efeito 1' }),
   )
@@ -5137,32 +5079,25 @@ it('REQ-194: cria cura reativa de Água e reabre gatilhos sem alterar o efeito i
     timing: 'both',
     effects: [heal, imported, modifier],
   }
-  let card = cardSchema.parse({ ...warPonyFixture, abilities: [ability] })
-  const url = '*/lab/content/cards/fixture.war-pony'
-  const read = vi.fn(() => HttpResponse.json({ status: 'published', card }))
-  server.use(
-    http.get(url, read),
-    http.put(url, async ({ request }) => {
-      const draft = (await request.json()) as Record<string, unknown>
-      card = cardSchema.parse({ ...card, ...draft })
-      return HttpResponse.json({ status: 'published', card })
-    }),
-  )
-  renderEditor()
-  const name = 'Pônei de Guerra · Montaria · Publicada'
-  await openCard(name)
-  editRule(rulesGroup('Habilidades'))
-  const dialog = within(screen.getByRole('dialog'))
-  const addReactiveHealing = 'Adicionar cura ao receber dano de Água'
-  setAt('Momento de uso', 'outsideCombat')
+  const reopen = await editGlobalAbility(ability)
+
+  const dialog = abilityFields()
+  const addReactiveHealing = 'Adicionar cura ao receber dano de Fogo'
+  setGlobalField('Momento de uso', 'outsideCombat')
   expect(dialog.queryByRole('button', { name: addReactiveHealing })).toBeNull()
   expect(
     dialog
       .getByLabelText('Tipo de gatilho do efeito 1')
       .querySelector('option[value="onElementDamageTaken"]'),
   ).toBeNull()
-  setAt('Momento de uso', 'both')
+  setGlobalField('Momento de uso', 'both')
   fireEvent.click(dialog.getByRole('button', { name: addReactiveHealing }))
+  fireEvent.change(
+    within(
+      dialog.getByRole('group', { name: 'Gatilho do efeito 4' }),
+    ).getByLabelText('Elemento'),
+    { target: { value: 'water' } },
+  )
   fireEvent.change(dialog.getByLabelText('Pontos de vida da cura 4.1'), {
     target: { value: '4' },
   })
@@ -5202,12 +5137,13 @@ it('REQ-194: cria cura reativa de Água e reabre gatilhos sem alterar o efeito i
   fireEvent.change(modifierGroup.getByLabelText('Comparação'), {
     target: { value: 'gte' },
   })
-  fireEvent.click(dialogButton('Concluir'))
-  fireEvent.click(saveButton())
-  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
+
+  await saveAbilityChanges()
+
   expect(bodies[0].method).toBe('PUT')
-  expect(bodies[0].body).toHaveProperty('abilities.0', {
+  expect(bodies[0].body).toMatchObject({
     ...ability,
+    id: 'test',
     effects: [
       {
         ...heal,
@@ -5227,13 +5163,10 @@ it('REQ-194: cria cura reativa de Água e reabre gatilhos sem alterar o efeito i
       },
     ],
   })
-  const reads = read.mock.calls.length
-  await waitFor(() => expect(saveButton()).toBeEnabled())
-  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
-  await openCard(name)
-  await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
-  editRule(rulesGroup('Habilidades'))
-  const reopened = within(screen.getByRole('dialog'))
+
+  await reopen()
+
+  const reopened = abilityFields()
   expect(reopened.getByLabelText('Tipo de gatilho do efeito 1')).toHaveValue(
     'onElementDamageTaken',
   )
@@ -5269,22 +5202,9 @@ it('REQ-194: cria dano por vantagem elemental em área e preserva o efeito legad
     power: 16,
     effects: [imported],
   }
-  let card = cardSchema.parse({ ...warPonyFixture, abilities: [ability] })
-  const url = '*/lab/content/cards/fixture.war-pony'
-  const read = vi.fn(() => HttpResponse.json({ status: 'published', card }))
-  server.use(
-    http.get(url, read),
-    http.put(url, async ({ request }) => {
-      const draft = (await request.json()) as Record<string, unknown>
-      card = cardSchema.parse({ ...card, ...draft })
-      return HttpResponse.json({ status: 'published', card })
-    }),
-  )
-  renderEditor()
-  const name = 'Pônei de Guerra · Montaria · Publicada'
-  await openCard(name)
-  editRule(rulesGroup('Habilidades'))
-  const dialog = within(screen.getByRole('dialog'))
+  const reopen = await editGlobalAbility(ability)
+
+  const dialog = abilityFields()
   const action = 'Adicionar dano ao acertar com vantagem elemental'
   for (const [label, excluded, eligible] of [
     ['Forma', 'targeted', 'area'],
@@ -5293,9 +5213,9 @@ it('REQ-194: cria dano por vantagem elemental em área e preserva o efeito legad
     ['Elemento', '', 'water'],
     ['Poder', '', '16'],
   ]) {
-    setAt(label, excluded)
+    setGlobalField(label, excluded)
     expect(dialog.queryByRole('button', { name: action })).toBeNull()
-    setAt(label, eligible)
+    setGlobalField(label, eligible)
   }
   fireEvent.click(dialog.getByRole('button', { name: action }))
   const amountLabel = 'Quantidade de dano de efeito 2.1'
@@ -5303,11 +5223,12 @@ it('REQ-194: cria dano por vantagem elemental em área e preserva o efeito legad
   fireEvent.change(dialog.getByLabelText(amountLabel), {
     target: { value: '4' },
   })
-  fireEvent.click(dialogButton('Concluir'))
-  fireEvent.click(saveButton())
-  await waitFor(() => expect(notifications()).toHaveTextContent('Carta salva.'))
-  expect(bodies[0].body).toHaveProperty('abilities.0', {
+
+  await saveAbilityChanges()
+
+  expect(bodies[0].body).toMatchObject({
     ...ability,
+    id: 'test',
     effects: [
       imported,
       {
@@ -5320,19 +5241,21 @@ it('REQ-194: cria dano por vantagem elemental em área e preserva o efeito legad
       },
     ],
   })
-  const reads = read.mock.calls.length
-  await waitFor(() => expect(saveButton()).toBeEnabled())
-  fireEvent.click(screen.getByRole('link', { name: 'Voltar à coleção' }))
-  await openCard(name)
-  await waitFor(() => expect(read.mock.calls.length).toBeGreaterThan(reads))
-  editRule(rulesGroup('Habilidades'))
-  const reopened = within(screen.getByRole('dialog'))
+
+  await reopen()
+
+  const reopened = abilityFields()
   expect(reopened.getByLabelText(amountLabel)).toHaveValue(4)
   expect(reopened.getByLabelText('Tipo de gatilho do efeito 2')).toHaveValue(
     'onElementalAdvantageHit',
   )
 })
 
+function setGlobalField(label: string, value: string) {
+  fireEvent.change(abilityFields().getByLabelText(label, { exact: true }), {
+    target: { value },
+  })
+}
 async function editGlobalAbility(source: object, holder = 'player') {
   let ability: unknown = {
     specializationRestriction: [],
@@ -5914,6 +5837,7 @@ it('REQ-194: troca a duração do modificador para ciclos de combate e fim do tu
     'Combates (contando este)',
     'Até usar uma habilidade',
     'Habilidades usadas',
+    'Enquanto esta habilidade contínua estiver ativa',
     'Até o fim da sua vez',
     'Até o início da sua próxima vez',
     'Vezes suas (contando esta)',
@@ -6056,7 +5980,7 @@ it('REQ-194: grava a duração até fazer um ataque sem quantidade e reabre', as
   )
 })
 
-it('REQ-194: não oferece «Enquanto esta habilidade contínua estiver ativa» sem uma Contínua na carta', async () => {
+it('REQ-194: oferece a duração relativa na biblioteca', async () => {
   if (warPonyFixture.type !== 'mount') throw new Error('Fixture de montaria')
   const ability = {
     ...warPonyFixture.abilities[0],
@@ -6078,7 +6002,7 @@ it('REQ-194: não oferece «Enquanto esta habilidade contínua estiver ativa» s
     within(dialog.getByLabelText('Duração do efeito 1'))
       .getAllByRole('option')
       .map((option) => option.textContent),
-  ).not.toContain('Enquanto esta habilidade contínua estiver ativa')
+  ).toContain('Enquanto esta habilidade contínua estiver ativa')
 })
 
 it.each([
@@ -6783,19 +6707,12 @@ it('REQ-194: oferece a duração da habilidade Contínua (turnos seus ou ciclos 
 })
 
 describe('REQ-201: steppers do Editor', () => {
-  const stepper = () =>
-    within(screen.getByRole('dialog', { name: 'Adicionar habilidade' }))
-
-  async function openAbilityDialog(): Promise<void> {
-    renderEditor()
-    await newCard('Montaria')
-    fireEvent.click(
-      within(rulesGroup('Habilidades')).getByRole('button', {
-        name: 'Adicionar',
-      }),
-    )
+  const stepper = abilityFields
+  async function openAbilityDialog() {
+    const router = renderEditor()
+    await act(() => router.navigate('/lab/editor/habilidades/nova'))
+    await screen.findByRole('button', { name: 'Salvar rascunho' })
   }
-
   function help(name: string, text: RegExp): void {
     const badge = stepper().getByRole('button', { name: `Ajuda: ${name}` })
     expect(helpText(badge)).toHaveTextContent(text)
@@ -6806,29 +6723,24 @@ describe('REQ-201: steppers do Editor', () => {
     await openAbilityDialog()
     expect(stepper().queryByRole('list', { name: 'Etapas' })).toBeNull()
     for (const name of ['Descrição', 'Uso', 'Números e custo', 'Efeitos'])
-      expect(stepper().getByRole('region', { name })).toBeVisible()
-    expect(dialogButton('Concluir')).toBeDisabled()
+      expect(stepper().getByRole('heading', { name })).toBeVisible()
   })
-
-  it('REQ-201: "Fechar" e Esc descartam a habilidade em edição', async () => {
-    await openAbilityDialog()
-    type('Nome', 'Golpe')
-    fireEvent.click(dialogButton('Fechar'))
-    expect(screen.queryByRole('dialog')).toBeNull()
-    expect(within(rulesGroup('Habilidades')).queryByRole('list')).toBeNull()
-    fireEvent.click(
-      within(rulesGroup('Habilidades')).getByRole('button', {
-        name: 'Adicionar',
-      }),
-    )
-    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
-    expect(screen.queryByRole('dialog')).toBeNull()
+  it('REQ-275: Esc fecha a lista sem adicionar uma habilidade', async () => {
+    renderEditor()
+    await newCard('Montaria')
+    const list = within(rulesGroup('Habilidades'))
+    fireEvent.click(list.getByRole('button', { name: 'Adicionar' }))
+    fireEvent.keyDown(list.getByRole('searchbox'), { key: 'Escape' })
+    expect(list.queryByRole('searchbox')).toBeNull()
+    expect(list.queryByRole('row')).toBeNull()
   })
 
   it('REQ-201: a etapa de descrição usa área de várias linhas para o texto da habilidade e do efeito', async () => {
     await openAbilityDialog()
-    expect(field('Texto').tagName).toBe('TEXTAREA')
-    fireEvent.click(dialogButton('Fechar'))
+    expect(stepper().getByLabelText('Texto').tagName).toBe('TEXTAREA')
+    cleanup()
+    renderEditor()
+    await newCard('Montaria')
     fireEvent.click(
       within(rulesGroup('Efeitos')).getByRole('button', { name: 'Adicionar' }),
     )
@@ -6843,9 +6755,6 @@ describe('REQ-201: steppers do Editor', () => {
     await openAbilityDialog()
     help('Nome', /nome.*exemplo/i)
     help('Texto', /texto.*exemplo/i)
-    type('Nome', 'Golpe')
-    type('Texto', 'Ataca o oponente.')
-    help('Habilidade executável', /Marcada:.*Desmarcada:/)
   })
 
   it('REQ-201: cada campo do efeito tem "?" no rótulo', async () => {
@@ -6875,34 +6784,26 @@ describe('REQ-201: steppers do Editor', () => {
 })
 
 describe('REQ-231: campos de habilidade', () => {
-  const dialog = () =>
-    within(screen.getByRole('dialog', { name: 'Adicionar habilidade' }))
-
-  async function openAbility(): Promise<void> {
-    renderEditor()
-    await newCard('Montaria')
-    fireEvent.click(
-      within(rulesGroup('Habilidades')).getByRole('button', {
-        name: 'Adicionar',
-      }),
-    )
-    type('Nome', 'Golpe')
-    type('Texto', 'Ataca o oponente.')
+  const dialog = abilityFields
+  async function openAbility() {
+    const router = renderEditor()
+    await act(() => router.navigate('/lab/editor/habilidades/nova'))
+    await screen.findByRole('button', { name: 'Salvar rascunho' })
+    setGlobalField('Nome', 'Golpe')
+    setGlobalField('Texto', 'Ataque.')
   }
-
   const explanation = (label: string): string =>
     dialog()
       .getByLabelText(label)
       .closest('div')!
       .querySelector('.option-explanation')?.textContent ?? ''
 
-  it('REQ-231: "Uso" tem identificador, executável, forma, alvo e momento de uso, um embaixo do outro, cada um com "?"', async () => {
+  it('REQ-231: "Uso" tem identificador, forma, alvo e momento de uso, um embaixo do outro, cada um com "?"', async () => {
     await openAbility()
-    goToStep(2)
-    expect(dialog().getByRole('region', { name: 'Uso' })).toBeVisible()
-    fireEvent.click(field('Habilidade executável'))
+
+    expect(dialog().getByRole('heading', { name: 'Uso' })).toBeVisible()
+
     const labels = [
-      'Habilidade executável',
       'Identificador da habilidade',
       'Forma',
       'Alvo',
@@ -6937,17 +6838,9 @@ describe('REQ-231: campos de habilidade', () => {
         return
       }
       await newCard('Montaria')
-      const group = rulesGroup('Habilidades')
-
-      fireEvent.click(within(group).getByRole('button', { name: 'Adicionar' }))
-      type('Nome', 'Golpe')
-      type('Texto', 'Ataque.')
-      goToStep(2)
-      fireEvent.click(field('Habilidade executável'))
-      type('Identificador da habilidade', 'golpe')
-      goToStep(3)
-      if (enemy) expect(dialog().queryByLabelText('Amplificar')).toBeNull()
-      else expect(field('Amplificar')).not.toBeChecked()
+      expect(
+        within(rulesGroup('Habilidades')).queryByText('Amplificar'),
+      ).toBeNull()
     },
   )
 
@@ -6989,68 +6882,62 @@ describe('REQ-231: campos de habilidade', () => {
 
   it('REQ-271: Amplificar limita unidades, exige ganho e sai ao mudar para Passiva', async () => {
     await openAbility()
-    goToStep(2)
-    fireEvent.click(field('Habilidade executável'))
-    type('Identificador da habilidade', 'golpe')
-    goToStep(3)
-    fireEvent.click(field('Amplificar'))
+    setGlobalField('Identificador da habilidade', 'golpe')
+
+    fireEvent.click(dialog().getByLabelText('Amplificar'))
     const costs = within(
       dialog().getByRole('group', { name: 'Custo de uma unidade' }),
     )
-    type('Tipo de custo por unidade', 'donateLife')
+    setGlobalField('Tipo de custo por unidade', 'donateLife')
     const add = costs.getByRole('button', { name: 'Adicionar' })
     fireEvent.click(add)
     fireEvent.click(add)
     expect(add).toBeDisabled()
-    type('Texto do Amplificar', 'Amplificar por vida e cartas.')
-    expect(dialogButton('Concluir')).toBeDisabled()
-    fireEvent.click(
-      within(
-        dialog().getByRole('region', { name: 'Números e custo' }),
-      ).getByText('Adicionar dano de efeito'),
+    setGlobalField('Texto do Amplificar', 'Amplificar por vida e cartas.')
+
+    const gains = within(
+      dialog().getByRole('group', { name: 'Efeitos por unidade' }),
     )
-    type('Máximo de unidades', '6')
-    expect(dialogButton('Concluir')).toBeDisabled()
-    type('Máximo de unidades', '5')
-    expect(dialogButton('Concluir')).toBeEnabled()
-    goToStep(2)
-    type('Forma', 'passive')
-    goToStep(3)
+    fireEvent.click(gains.getByText('Adicionar dano de efeito'))
+    expect(dialog().getByLabelText('Máximo de unidades')).toHaveAttribute(
+      'max',
+      '5',
+    )
+
+    setGlobalField('Máximo de unidades', '5')
+    setGlobalField('Forma', 'passive')
+
     expect(dialog().queryByLabelText('Amplificar')).toBeNull()
   })
 
   it('REQ-231: a opção escolhida de forma, alvo, momento de uso e elemento tem texto embaixo, citando o README', async () => {
     await openAbility()
-    goToStep(2)
-    fireEvent.click(field('Habilidade executável'))
-    type('Identificador da habilidade', 'golpe')
+    setGlobalField('Identificador da habilidade', 'golpe')
     expect(explanation('Forma')).toMatch(
       /Escolhe 1 alvo.*exemplo.*README 17\.4/i,
     )
-    type('Forma', 'area')
+    setGlobalField('Forma', 'area')
     expect(explanation('Forma')).toMatch(/todos os inimigos.*README 17\.4/i)
     expect(explanation('Alvo')).toMatch(/README 17/)
-    type('Alvo', 'self')
+    setGlobalField('Alvo', 'self')
     expect(explanation('Alvo')).toMatch(/próprio usuário/i)
     expect(explanation('Momento de uso')).toMatch(
       /turno de combate.*README 17/i,
     )
-    type('Momento de uso', 'outsideCombat')
+    setGlobalField('Momento de uso', 'outsideCombat')
     expect(explanation('Momento de uso')).toMatch(/Preparar.*README 17/i)
-    goToStep(3)
+
     expect(explanation('Elemento')).toMatch(/neutro.*README 16/i)
-    type('Elemento', 'fire')
+    setGlobalField('Elemento', 'fire')
     expect(explanation('Elemento')).toMatch(/Fogo.*README 16/i)
   })
 
   it('REQ-231: "Números e custo" tem poder, recarga, usos por turno, elemento e o custo, com "Sem custo"', async () => {
     await openAbility()
-    goToStep(2)
-    fireEvent.click(field('Habilidade executável'))
-    type('Identificador da habilidade', 'golpe')
-    goToStep(3)
+    setGlobalField('Identificador da habilidade', 'golpe')
+
     expect(
-      dialog().getByRole('region', { name: 'Números e custo' }),
+      dialog().getByRole('heading', { name: 'Números e custo' }),
     ).toBeVisible()
     for (const label of ['Poder', 'Recarga', 'Usos por turno', 'Elemento'])
       expect(
@@ -7116,17 +7003,10 @@ describe('REQ-231: campos de habilidade', () => {
       element: null,
       effects: [direct, { ...direct, text: 'Outra cura.', cost: [] }],
     }
-    const card = cardSchema.parse({ ...warPonyFixture, abilities: [ability] })
-    server.use(
-      http.get('*/lab/content/cards/fixture.war-pony', () =>
-        HttpResponse.json({ status: 'published', card }),
-      ),
-    )
-    renderEditor()
-    await openCard('Pônei de Guerra · Montaria · Publicada')
-    editRule(rulesGroup('Habilidades'))
+    await editGlobalAbility(ability)
+
     expect(
-      within(screen.getByRole('dialog')).getByRole('region', {
+      abilityFields().getByRole('heading', {
         name: 'Efeitos',
       }),
     ).toBeVisible()

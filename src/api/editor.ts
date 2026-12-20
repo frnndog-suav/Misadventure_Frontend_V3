@@ -612,21 +612,45 @@ export function usePublishCard(): UseMutationResult<EditorCard, Error, string> {
   })
 }
 
+function references<T extends { abilityIds?: string[] }>(source: T) {
+  return {
+    ...source,
+    abilities: undefined,
+    abilityIds: source.abilityIds ?? [],
+  }
+}
 function cardPayload(input: CardInput) {
-  if (input.type === 'equipment')
+  if (input.type === 'dimension' && input.completion?.finalBoss) {
+    const boss = input.completion.finalBoss
     return {
       ...input,
-      abilities: undefined,
-      abilityIds: input.abilityIds ?? [],
+      completion: {
+        ...input.completion,
+        finalBoss: { ...boss, enemies: boss.enemies.map(references) },
+      },
     }
+  }
+  if (input.type === 'zoneQuest')
+    return {
+      ...input,
+      stages: input.stages.map((stage) =>
+        stage.type === 'combatEvent'
+          ? {
+              ...stage,
+              combat: {
+                ...stage.combat,
+                enemies: stage.combat.enemies.map(references),
+              },
+            }
+          : stage,
+      ),
+    }
+  if (input.type === 'equipment' || input.type === 'mount')
+    return references(input)
   if (input.type === 'combatEvent')
     return {
       ...input,
-      enemies: input.enemies.map((enemy) => ({
-        ...enemy,
-        abilities: undefined,
-        abilityIds: enemy.abilityIds ?? [],
-      })),
+      enemies: input.enemies.map(references),
     }
   if (input.type === 'zone' && input.blacksmith)
     return {

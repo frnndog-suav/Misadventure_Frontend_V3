@@ -1,3 +1,4 @@
+import { editorAbilitySchema, type EditorAbility } from '../../api/abilities'
 import { CardInfoPopover } from '../../ui/cards/CardInfoPopover'
 import { HelpIcon } from '../../ui/HelpIcon'
 import { useId, useRef, useState, type ChangeEvent } from 'react'
@@ -74,6 +75,7 @@ export function CollectionsSection() {
 
   const [pinned, setPinned] = useState<EditorCard | null>(null)
   const [preview, setPreview] = useState<EditorCard | null>(null)
+  const [affected, setAffected] = useState<EditorAbility['usedBy']>([])
   const [problems, setProblems] = useState<ImportProblem[]>([])
   const [problemsOpen, setProblemsOpen] = useState(false)
   const [openPopover, setOpenPopover] = useState<
@@ -102,6 +104,7 @@ export function CollectionsSection() {
     if (id === selectedId) return
     setMessage('')
     setProblems([])
+    setAffected([])
     setProblemsOpen(false)
     setEnlarged(null)
     setInfoCard(null)
@@ -123,6 +126,7 @@ export function CollectionsSection() {
   async function importFile(file: File): Promise<void> {
     setMessage('')
     setProblems([])
+    setAffected([])
     setProblemsOpen(false)
     let content: unknown
     try {
@@ -143,8 +147,18 @@ export function CollectionsSection() {
         },
         onError: (error) => {
           if (error instanceof ContentInvalidError) {
+            const cards =
+              replace && error.code === 'CONTENT_INVALID'
+                ? editorAbilitySchema
+                    .pick({ usedBy: true })
+                    .safeParse(error.details).data?.usedBy
+                : undefined
+            if (cards?.length) {
+              setAffected(cards)
+              setMessage(error.message)
+            }
             setProblems(error.fields)
-            setProblemsOpen(error.fields.length > 0)
+            setProblemsOpen(!cards?.length && error.fields.length > 0)
           }
         },
       },
@@ -318,6 +332,18 @@ export function CollectionsSection() {
           </ul>
         </Popover>
       </div>
+      {affected.length > 0 && (
+        <div className="editor-import-problems">
+          <h3>Cartas afetadas</h3>
+          <ul aria-label="Cartas afetadas">
+            {affected.map(({ collectionId, cardId, name, enchantmentId }) => (
+              <li key={[collectionId, cardId, enchantmentId].join('/')}>
+                {name} &middot; {collectionId}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {problems.length > 0 && !problemsOpen && (
         <div className="editor-import-problems">
           <h3>Problemas</h3>
