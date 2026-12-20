@@ -451,3 +451,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 408 | T-281 | [Cliente da lista de habilidades](408-t-281-cliente-habilidades.md) | cliente, MSW e verifica??o parcial da fixture v1.111 |
 | 409 | T-282 | [Aba Habilidades](409-t-282-aba-habilidades.md) | tabela global, filtros, paginação e ações, com leitura na fixture v1.111 |
 | 410 | T-283 | [Página da habilidade](410-t-283-pagina-habilidade.md) | edição global, prévia, restrições e impacto dos e2e na fixture |
+| 411 | T-284 | [Seletor de classes e especializações](411-t-284-seletor-classes.md) | seletor compartilhado, formulário e face de equipamento |

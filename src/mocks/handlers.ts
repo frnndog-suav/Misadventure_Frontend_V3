@@ -1628,6 +1628,7 @@ async function saveCardScenario(
   if (
     current.card.type === 'dimension' ||
     current.card.type === 'item' ||
+    current.card.type === 'equipment' ||
     current.card.type === 'zone' ||
     createdServiceCards.has(cardId)
   ) {

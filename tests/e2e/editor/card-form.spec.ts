@@ -1284,3 +1284,31 @@ test('REQ-268 REQ-272: escudo, título, alvo e modificador na prévia (MSW)', as
   })
   expect(offset).toBeLessThan(1)
 })
+
+test('REQ-277: equipamento mantém especializações individuais ao salvar (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor')
+  await chooseCollection(page, /Coleção de Teste/)
+  const title = 'Espada Curta · Equipamento · Publicada'
+  await openCard(page, title)
+  const group = page.getByRole('group', { name: /Restrição de classe/ })
+  const warrior = group.getByLabel('Guerreiro', { exact: true })
+  const knight = group.getByLabel('Cavaleiro', { exact: true })
+  const champion = group.getByLabel('Campeão', { exact: true })
+  await warrior.check()
+  await expect(knight).toBeChecked()
+  await expect(champion).toBeChecked()
+  await knight.uncheck()
+  await expect(warrior).toHaveAttribute('aria-checked', 'mixed')
+  await expect(
+    page.getByRole('complementary', { name: 'Prévia da carta' }),
+  ).toContainText('Campeão (Guerreiro)')
+  await knight.check()
+  await expect(warrior).not.toBeChecked()
+  await page.getByRole('button', { name: 'Salvar rascunho' }).click()
+  await expect(page.getByText('Carta salva.', { exact: true })).toBeVisible()
+  await expect(knight).toBeChecked()
+  await expect(champion).toBeChecked()
+  await expect(warrior).not.toBeChecked()
+})

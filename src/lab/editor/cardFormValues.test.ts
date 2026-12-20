@@ -6,6 +6,7 @@ import {
   fixtureCardsFixture,
   howlingWolvesFixture,
   pickaxeFixture,
+  shortSwordFixture,
   testDimensionFixture,
   woundedTravelerFixture,
 } from '../../mocks/catalogFixtures'
@@ -33,7 +34,9 @@ describe('REQ-49: campos da FEAT-32 no CardInput do editor', () => {
                     'saveRespawnPoint',
                   ],
                 }
-              : card,
+              : card.type === 'equipment'
+                ? { specializationRestriction: [], ...card }
+                : card,
         )
     }
     expect(toInput(formFromCard(pickaxeFixture))).toMatchObject({
@@ -164,4 +167,22 @@ describe('REQ-255: desfechos opcionais do evento de combate', () => {
     expect(toInput({ ...random, goodOutcome: '' })).toBeNull()
     expect(toInput({ ...random, badOutcome: '' })).toBeNull()
   })
+})
+
+it('REQ-277: ao carregar e salvar equipamento, mantém classes e especializações distintas', () => {
+  if (shortSwordFixture.type !== 'equipment')
+    throw new Error('Equipamento esperado')
+  const restrictions = {
+    classRestriction: ['mage' as const],
+    specializationRestriction: [
+      {
+        classId: 'warrior' as const,
+        specializationId: 'knight',
+        name: 'Cavaleiro',
+      },
+    ],
+  }
+  const form = formFromCard({ ...shortSwordFixture, ...restrictions })
+  expect(form).toMatchObject(restrictions)
+  expect(toInput(form)).toMatchObject(restrictions)
 })

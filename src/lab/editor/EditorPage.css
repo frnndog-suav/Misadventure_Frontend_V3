@@ -1194,10 +1194,11 @@
   padding: 1rem 0;
   border-bottom: 1px solid currentColor;
 }
+.class-selector label,
 .ability-fields fieldset label {
   display: block;
 }
-.ability-fields .ability-specialization {
+.class-selector .class-specialization {
   margin-inline-start: 1.5rem;
 }
 .ability-fields .lab-field-help {

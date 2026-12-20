@@ -316,6 +316,25 @@ describe('cardFace', () => {
       return { ...shortSwordFixture, ...overrides }
     }
 
+    it('REQ-277: lista classes antes das especializações e aceita só especializações', () => {
+      const specializationRestriction = [
+        {
+          classId: 'warrior' as const,
+          specializationId: 'knight',
+          name: 'Cavaleiro',
+        },
+      ]
+      expect(
+        cardFace(
+          equipment({ classRestriction: ['mage'], specializationRestriction }),
+        ).classText,
+      ).toContain('Mago e Cavaleiro (Guerreiro)')
+      expect(
+        cardFace(equipment({ classRestriction: [], specializationRestriction }))
+          .classText,
+      ).toContain('Cavaleiro (Guerreiro)')
+    })
+
     it('REQ-263: uma classe usa o singular', () => {
       expect(
         cardFace(equipment({ classRestriction: ['bard'] })).classText,

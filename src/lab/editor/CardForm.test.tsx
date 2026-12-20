@@ -1490,6 +1490,7 @@ describe('REQ-21: equipamento', () => {
       modifiers: [],
       peakRequirement: null,
       classRestriction: [],
+      specializationRestriction: [],
       blocksShield: false,
       abilities: [],
       effects: [],
@@ -1530,6 +1531,7 @@ describe('REQ-21: equipamento', () => {
     expect(bodies[0].body).toMatchObject({
       peakRequirement: 2,
       classRestriction: ['warrior', 'mage'],
+      specializationRestriction: [],
       blocksShield: true,
       refinement: { maxLevel: 3, materials: [] },
       enchantment: { slots: [] },

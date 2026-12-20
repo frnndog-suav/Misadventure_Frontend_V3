@@ -1,3 +1,4 @@
+import { ClassSelector } from '../../ui/ClassSelector'
 import { HelpIcon } from '../../ui/HelpIcon'
 import {
   useContext,
@@ -51,7 +52,6 @@ import {
   enchantmentKindLabels,
   enemyCategoryLabels,
   enemyTypeLabels,
-  playerClassLabels,
   rarityLabels,
   zoneActionLabels,
   zoneTypeLabels,
@@ -103,7 +103,6 @@ import {
 } from './formHelpers'
 import {
   abilityFromCard,
-  classOrder,
   defaultAbilityConfig,
   effectPartLabels,
   effectParts,
@@ -1703,7 +1702,7 @@ const priceAdjustmentHelp =
 const peakRequirementHelp =
   'Pico mínimo para equipar e usar o equipamento e as habilidades dele (README 5.1, 7.3). Abaixo dele, o jogador não equipa; se o Pico cair com o item equipado, ele fica no slot, mas sem bônus nem ativações. Vazio: sem requisito. Exemplo: 30 só deixa equipar com Pico 30 ou mais.'
 const classRestrictionHelp =
-  'Classes que podem equipar este equipamento (README 5.1, 17.3). Quem não é de uma delas não o equipa. Nenhuma marcada: qualquer classe. Exemplo: Guerreiro e Monge marcados deixam só essas classes equipar.'
+  'Marque uma classe para permitir todos os seus integrantes, inclusive quem não tem especialização (README 5.1, 17.3). Para restringir a especializações, marque apenas as desejadas. Sem marcações, qualquer classe pode equipar. Exemplo: marque Mago e Cavaleiro para permitir qualquer Mago ou um Guerreiro Cavaleiro.'
 const blocksShieldHelp =
   'Só vale para armas (README 5.1): ao equipar esta arma, o slot de escudo fica ocupado e o jogador perde um slot. Se já houver escudo equipado, ele vai para o inventário, e a troca só é permitida com espaço livre. Exemplo: marcado numa espada de duas mãos.'
 const saveDraftHelp =
@@ -1855,29 +1854,29 @@ function EquipmentFields({
           onChange={(peakRequirement) => set({ ...values, peakRequirement })}
           errors={errors}
         />
-        <fieldset aria-describedby={errors.describedBy('classRestriction')}>
+        <fieldset
+          aria-describedby={
+            [
+              errors.describedBy('classRestriction'),
+              errors.describedBy('specializationRestriction', true),
+            ]
+              .filter(Boolean)
+              .join(' ') || undefined
+          }
+        >
           <legend>Restrição de classe</legend>
           <HelpBadge label="Restrição de classe">
             {classRestrictionHelp}
           </HelpBadge>
           {errors.errorText('classRestriction')}
-          {classOrder.map((playerClass) => (
-            <CheckboxField
-              key={playerClass}
-              label={playerClassLabels[playerClass]}
-              checked={values.classRestriction.includes(playerClass)}
-              onChange={(checked) =>
-                set({
-                  ...values,
-                  classRestriction: classOrder.filter((c) =>
-                    c === playerClass
-                      ? checked
-                      : values.classRestriction.includes(c),
-                  ),
-                })
-              }
-            />
-          ))}
+          {errors.errorText('specializationRestriction', true)}
+          <ClassSelector
+            classes={values.classRestriction}
+            specializations={values.specializationRestriction}
+            onChange={(classRestriction, specializationRestriction) =>
+              set({ ...values, classRestriction, specializationRestriction })
+            }
+          />
         </fieldset>
         <CheckboxField
           label="Bloqueia escudo"

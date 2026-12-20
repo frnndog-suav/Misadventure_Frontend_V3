@@ -33,6 +33,7 @@ import {
   type ItemCategory,
   type Modifier,
   type PlayerClass,
+  type SpecializationRef,
   type Rarity,
   type ZoneAction,
   type BlacksmithEnchantment,
@@ -290,6 +291,7 @@ export interface EquipmentForm {
   modifiers: { modifier: Modifier | ''; value: string }[]
   peakRequirement: string
   classRestriction: PlayerClass[]
+  specializationRestriction: SpecializationRef[]
   blocksShield: boolean
   abilities: AbilityForm[]
   effects: EffectForm[]
@@ -739,6 +741,7 @@ function emptyTypeForm(type: FormCardType): TypeForm {
         modifiers: [],
         peakRequirement: '',
         classRestriction: [],
+        specializationRestriction: [],
         blocksShield: false,
         abilities: [],
         effects: [],
@@ -937,6 +940,7 @@ function typeFormFromCard(card: Card): TypeForm {
         classRestriction: classOrder.filter((c) =>
           card.classRestriction.includes(c),
         ),
+        specializationRestriction: card.specializationRestriction ?? [],
         blocksShield: card.blocksShield,
         abilities: card.abilities.map(abilityFromCard),
         effects: card.effects.map(effectToForm),
@@ -1379,6 +1383,7 @@ function typeInput(form: CardForm): CardInput | null {
         modifiers,
         peakRequirement: peak,
         classRestriction: form.classRestriction,
+        specializationRestriction: form.specializationRestriction,
         blocksShield: form.blocksShield,
         abilities,
         effects,

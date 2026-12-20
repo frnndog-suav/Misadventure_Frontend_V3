@@ -7,7 +7,7 @@ import type {
   Rarity,
 } from '../../api/catalog'
 import type { Effect, ZoneEffect } from '../../api/effects'
-import type { Attribute, Modifier, PlayerClass } from '../../api/vocabulary'
+import type { Attribute, Modifier } from '../../api/vocabulary'
 import type { ItemCategory } from '../../api/vocabulary'
 import { categoryCatalog } from '../categories'
 import {
@@ -221,8 +221,17 @@ function faceEffects(effects: readonly Effect[]): FaceEffect[] | undefined {
 }
 
 /** "a classe X" / "as classes X, Y e Z" (REQ-263). */
-function classRestrictionText(classes: readonly PlayerClass[]) {
-  const names = classes.map((c) => playerClassLabels[c])
+function classRestrictionText(card: EquipmentCard) {
+  const names = card.classRestriction.map((c) => playerClassLabels[c])
+  if (card.specializationRestriction?.length) {
+    names.push(
+      ...card.specializationRestriction.map(
+        (s) =>
+          `${s.name ?? s.specializationId} (${playerClassLabels[s.classId]})`,
+      ),
+    )
+    return 'Uso restrito a ' + new Intl.ListFormat('pt-BR').format(names) + '.'
+  }
   if (names.length === 1)
     return `Apenas a classe ${names[0]} pode usar este equipamento.`
   const list = `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`
@@ -276,8 +285,9 @@ export function cardFace(card: Card): CardFaceData {
             ? card.modifiers.map(({ modifier, value }) => ({ modifier, value }))
             : undefined,
         classText:
-          card.classRestriction.length > 0
-            ? classRestrictionText(card.classRestriction)
+          card.classRestriction.length > 0 ||
+          card.specializationRestriction?.length
+            ? classRestrictionText(card)
             : undefined,
         effects: faceEffects(card.effects),
         effectText: lines(equipmentRules(card)),
