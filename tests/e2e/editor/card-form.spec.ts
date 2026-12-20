@@ -1084,27 +1084,19 @@ test('REQ-236, REQ-232: a tabela de habilidades ocupa a largura e "Ver" mostra c
 })
 
 test('REQ-243: salva e reabre o Vigor da habilidade', async ({ page }) => {
-  await page.goto('/lab/editor')
-  await chooseCollection(page, /Coleção de Teste/)
-  await newCard(page, 'Equipamento')
-  const list = page.getByRole('group', { name: 'Habilidades', exact: true })
-  await list.getByRole('button', { name: 'Adicionar' }).click()
-  const dialog = page.getByRole('dialog', { name: 'Adicionar habilidade' })
-  await dialog.getByLabel('Nome', { exact: true }).fill('Golpe')
-  await dialog.getByLabel('Texto', { exact: true }).fill('Ataca o oponente.')
-  await dialog.getByRole('checkbox', { name: 'Habilidade executável' }).check()
-  await dialog
+  await page.goto('/lab/editor/habilidades/nova')
+  await page.getByLabel('Nome', { exact: true }).fill('Golpe')
+  await page.getByLabel('Texto', { exact: true }).fill('Ataca o oponente.')
+  await page
     .getByRole('textbox', { name: 'Identificador da habilidade' })
     .fill('golpe')
-  const vigor = dialog.getByRole('spinbutton', { name: 'Vigor a pagar' })
+  const vigor = page.getByRole('spinbutton', { name: 'Vigor a pagar' })
   await vigor.fill('12')
   await expect(vigor).toHaveValue('12')
-  await dialog.getByRole('button', { name: 'Concluir' }).click()
-  await expect(dialog).toBeHidden()
-  await list.getByRole('button', { name: /Editar/ }).click()
-  const edit = page.getByRole('dialog', { name: 'Editar habilidade' })
+  await page.getByRole('button', { name: 'Salvar rascunho' }).click()
+  await expect(page).toHaveURL(/habilidades\/golpe$/)
   await expect(
-    edit.getByRole('spinbutton', { name: 'Vigor a pagar' }),
+    page.getByRole('spinbutton', { name: 'Vigor a pagar' }),
   ).toHaveValue('12')
 })
 

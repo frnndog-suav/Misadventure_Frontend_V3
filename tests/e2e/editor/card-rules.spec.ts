@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import { chooseCollection, goToStep, newCard, openCard } from './helpers'
+import { expect, test, type Page } from '@playwright/test'
+import { chooseCollection, goToStep, newCard } from './helpers'
 
 for (const section of ['Efeitos', 'Habilidades']) {
   test(`REQ-178: edita, cancela, reordena e importa ${section}`, async ({
@@ -243,229 +243,177 @@ test('REQ-194: configura gatilho e ativação de habilidade pelo teclado', async
   await expect(advantageAmount).toHaveValue('2')
 })
 
+async function newAbility(
+  page: Page,
+  name: string,
+  text: string,
+  id: string,
+  holder?: 'enemy',
+) {
+  await page.goto('/lab/editor/habilidades/nova')
+  if (holder)
+    await page.getByLabel('Quem pode ter', { exact: true }).selectOption(holder)
+  await page.getByLabel('Nome', { exact: true }).fill(name)
+  await page.getByLabel('Texto', { exact: true }).fill(text)
+  await page.getByLabel('Identificador da habilidade', { exact: true }).fill(id)
+}
+
+/** Grava pelo MSW e espera a página reabrir a habilidade salva. */
+async function saveAbility(page: Page, id: string) {
+  const saved = page.waitForRequest(
+    (r) =>
+      r.method() === 'POST' &&
+      new URL(r.url()).pathname === '/lab/content/abilities',
+  )
+  await page.getByRole('button', { name: 'Salvar rascunho' }).press('Enter')
+  await expect(page).toHaveURL(new RegExp('habilidades/' + id + '$'))
+  await expect(
+    page.getByRole('button', { name: 'Publicar', exact: true }),
+  ).toBeVisible()
+  return (await saved).postDataJSON()
+}
+
 test('REQ-194: cria cura de Fogo e custo em ouro pelo teclado', async ({
   page,
 }) => {
-  await page.goto('/lab/editor')
-  await chooseCollection(page, /Coleção de Teste/)
-  const card = 'Espada Curta · Equipamento · Publicada'
-  await openCard(page, card)
-  const list = page.getByRole('group', { name: 'Habilidades', exact: true })
-  const dialog = page.getByRole('dialog')
-  await list.getByRole('button', { name: 'Adicionar' }).press('Enter')
-  await dialog.getByLabel('Nome', { exact: true }).fill('Cura de Fogo')
-  await dialog
-    .getByLabel('Texto', { exact: true })
-    .fill('Cura ao receber dano de Fogo.')
-  await dialog
-    .getByLabel('Habilidade executável', { exact: true })
-    .press('Space')
-  await dialog
-    .getByLabel('Identificador da habilidade', { exact: true })
-    .fill('cura-fogo')
-  await dialog.getByLabel('Forma', { exact: true }).press('End')
-  await dialog.getByLabel('Alvo', { exact: true }).press('Home')
-  const timing = dialog.getByLabel('Momento de uso', { exact: true })
+  await newAbility(
+    page,
+    'Cura de Fogo',
+    'Cura ao receber dano de Fogo.',
+    'cura-fogo',
+  )
+  await page.getByLabel('Forma', { exact: true }).press('End')
+  await page.getByLabel('Alvo', { exact: true }).press('Home')
+  const timing = page.getByLabel('Momento de uso', { exact: true })
   await timing.press('Home')
   await expect(timing).toHaveValue('combat')
-  const add = dialog.getByRole('button', {
+  const add = page.getByRole('button', {
     name: 'Adicionar cura ao receber dano de Fogo',
   })
   await add.focus()
   await expect(add).toBeFocused()
   await page.keyboard.press('Enter')
   await page.keyboard.press('Tab')
-  const heal = dialog.getByLabel(/Pontos de vida da cura/)
+  const heal = page.getByLabel(/Pontos de vida da cura/)
   await expect(heal).toBeFocused()
   await page.keyboard.press('ArrowUp')
   await page.keyboard.press('Tab')
-  const cost = dialog.getByLabel('Novo custo', { exact: true })
+  const cost = page.getByLabel('Novo custo', { exact: true })
   await expect(cost).toBeFocused()
   await page.keyboard.press('End')
   await expect(cost).toHaveValue('payGold')
   await page.keyboard.press('Tab')
   await expect(
-    dialog.getByRole('button', { name: 'Adicionar custo' }),
+    page.getByRole('button', { name: 'Adicionar custo' }),
   ).toBeFocused()
   await page.keyboard.press('Enter')
-  const gold = dialog.getByLabel('Valor fixo', { exact: true })
+  const gold = page.getByLabel('Valor fixo', { exact: true })
   await gold.press('Control+a')
   await gold.press('2')
   await expect(gold).toHaveValue('2')
-  await dialog.getByRole('button', { name: 'Concluir' }).press('Enter')
-  const saved = page.waitForRequest(
-    (request) =>
-      request.method() === 'PUT' &&
-      new URL(request.url()).pathname ===
-        '/lab/content/cards/fixture.short-sword',
-  )
-  await page.getByRole('button', { name: 'Salvar rascunho' }).press('Enter')
-  await expect(
-    page
-      .getByRole('region', { name: 'Notificações do laboratório' })
-      .getByText('Carta salva.', { exact: true }),
-  ).toBeVisible()
-  expect((await saved).postDataJSON().abilities).toContainEqual(
-    expect.objectContaining({
-      id: 'cura-fogo',
-      effects: [
-        {
-          text: 'Recupera pontos de vida.',
-          trigger: { kind: 'onElementDamageTaken', element: 'fire' },
-          cost: [{ kind: 'payGold', amount: 2 }],
-          activation: [{ kind: 'heal', amount: 2 }],
-          duration: { kind: 'immediate' },
-          mark: null,
-        },
-      ],
-    }),
-  )
+  expect(await saveAbility(page, 'cura-fogo')).toMatchObject({
+    id: 'cura-fogo',
+    effects: [
+      {
+        text: 'Recupera pontos de vida.',
+        trigger: { kind: 'onElementDamageTaken', element: 'fire' },
+        cost: [{ kind: 'payGold', amount: 2 }],
+        activation: [{ kind: 'heal', amount: 2 }],
+        duration: { kind: 'immediate' },
+        mark: null,
+      },
+    ],
+  })
 })
 
-test('REQ-194: cria Defesa por contagem de inimigos vivos pelo teclado', async ({
-  page,
-}) => {
-  await page.goto('/lab/editor')
-  await chooseCollection(page, /Coleção de Teste/)
-  await openCard(page, 'Lobos Uivantes · Evento de combate · Publicada')
-  const list = page.getByRole('group', { name: 'Habilidades do inimigo 1' })
-  const dialog = page.getByRole('dialog')
-  await list.getByRole('button', { name: 'Adicionar' }).press('Enter')
-  await dialog.getByLabel('Nome', { exact: true }).fill('Defesa solitária')
-  await dialog
-    .getByLabel('Texto', { exact: true })
-    .fill('Ganha Defesa sozinho.')
-  await dialog
-    .getByLabel('Habilidade executável', { exact: true })
-    .press('Space')
-  await dialog
-    .getByLabel('Identificador da habilidade', { exact: true })
-    .fill('defesa-solitaria')
-  await dialog.getByLabel('Forma', { exact: true }).press('End')
-  await dialog.getByLabel('Alvo', { exact: true }).press('Home')
-  await dialog.getByLabel('Momento de uso', { exact: true }).press('Home')
-  const add = dialog.getByRole('button', {
-    name: 'Adicionar Defesa por contagem de inimigos vivos',
+for (const [action, text, id, reopened] of [
+  [
+    'Adicionar Defesa por contagem de inimigos vivos',
+    'Ganha Defesa sozinho.',
+    'defesa-solitaria',
+    async (page: Page) => {
+      await expect(page.getByLabel('Comparação', { exact: true })).toHaveValue(
+        'eq',
+      )
+      await expect(
+        page.getByLabel('Inimigos vivos', { exact: true }),
+      ).toHaveValue('1')
+    },
+  ],
+  [
+    'Adicionar Defesa por histórico elemental',
+    'Ganha Defesa pelo histórico elemental.',
+    'defesa-elemental',
+    async (page: Page) => {
+      await expect(
+        page.getByText(/Um uso sem elemento ou de outro elemento/),
+      ).toBeVisible()
+    },
+  ],
+] as const) {
+  test(`REQ-194: cria ${action.replace('Adicionar ', '')} pelo teclado`, async ({
+    page,
+  }) => {
+    await newAbility(page, 'Defesa solitária', text, id, 'enemy')
+    await page.getByLabel('Forma', { exact: true }).press('End')
+    await page.getByLabel('Alvo', { exact: true }).press('Home')
+    await page.getByLabel('Momento de uso', { exact: true }).press('Home')
+    const add = page.getByRole('button', { name: action })
+    await add.focus()
+    await expect(add).toBeFocused()
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Tab')
+    const amount = page.getByLabel('Bônus de Defesa do efeito 1', {
+      exact: true,
+    })
+    await expect(amount).toBeFocused()
+    await amount.press('ArrowUp')
+    await expect(amount).toHaveValue('5')
+    await saveAbility(page, id)
+    await expect(amount).toHaveValue('5')
+    await reopened(page)
   })
-  await add.focus()
-  await expect(add).toBeFocused()
-  await page.keyboard.press('Enter')
-  await page.keyboard.press('Tab')
-  const amount = dialog.getByLabel('Bônus de Defesa do efeito 1', {
-    exact: true,
-  })
-  await expect(amount).toBeFocused()
-  await amount.press('ArrowUp')
-  await expect(amount).toHaveValue('5')
-  await dialog.getByRole('button', { name: 'Concluir' }).press('Enter')
-  const edit = list.getByRole('button', { name: 'Editar' }).last()
-  await edit.press('Enter')
-  await expect(amount).toHaveValue('5')
-  await expect(dialog.getByLabel('Comparação', { exact: true })).toHaveValue(
-    'eq',
-  )
-  await expect(
-    dialog.getByLabel('Inimigos vivos', { exact: true }),
-  ).toHaveValue('1')
-})
-
-test('REQ-194: cria Defesa por histórico elemental pelo teclado', async ({
-  page,
-}) => {
-  await page.goto('/lab/editor')
-  await chooseCollection(page, /Coleção de Teste/)
-  await openCard(page, 'Lobos Uivantes · Evento de combate · Publicada')
-  const list = page.getByRole('group', { name: 'Habilidades do inimigo 1' })
-  const dialog = page.getByRole('dialog')
-  await list.getByRole('button', { name: 'Adicionar' }).press('Enter')
-  await dialog.getByLabel('Nome', { exact: true }).fill('Defesa solitária')
-  await dialog
-    .getByLabel('Texto', { exact: true })
-    .fill('Ganha Defesa pelo histórico elemental.')
-  await dialog
-    .getByLabel('Habilidade executável', { exact: true })
-    .press('Space')
-  await dialog
-    .getByLabel('Identificador da habilidade', { exact: true })
-    .fill('defesa-elemental')
-  await dialog.getByLabel('Forma', { exact: true }).press('End')
-  await dialog.getByLabel('Alvo', { exact: true }).press('Home')
-  await dialog.getByLabel('Momento de uso', { exact: true }).press('Home')
-  const add = dialog.getByRole('button', {
-    name: 'Adicionar Defesa por histórico elemental',
-  })
-  await add.focus()
-  await expect(add).toBeFocused()
-  await page.keyboard.press('Enter')
-  await page.keyboard.press('Tab')
-  const amount = dialog.getByLabel('Bônus de Defesa do efeito 1', {
-    exact: true,
-  })
-  await expect(amount).toBeFocused()
-  await amount.press('ArrowUp')
-  await expect(amount).toHaveValue('5')
-  await dialog.getByRole('button', { name: 'Concluir' }).press('Enter')
-  const edit = list.getByRole('button', { name: 'Editar' }).last()
-  await edit.press('Enter')
-  await expect(amount).toHaveValue('5')
-  await expect(
-    dialog.getByText(/Um uso sem elemento ou de outro elemento/),
-  ).toBeVisible()
-})
+}
 
 test('REQ-194: cria modificador por turnos de combate próprios pelo teclado', async ({
   page,
 }) => {
-  await page.goto('/lab/editor')
-  await chooseCollection(page, /Coleção de Teste/)
-  await openCard(page, 'Espada Curta · Equipamento · Publicada')
-  const list = page.getByRole('group', { name: 'Habilidades', exact: true })
-  const dialog = page.getByRole('dialog')
-  await list.getByRole('button', { name: 'Adicionar' }).press('Enter')
-  await dialog.getByLabel('Nome', { exact: true }).fill('Fúria')
-  await dialog.getByLabel('Texto', { exact: true }).fill('Ataque reforçado.')
-  await dialog
-    .getByLabel('Habilidade executável', { exact: true })
-    .press('Space')
-  await dialog
-    .getByLabel('Identificador da habilidade', { exact: true })
-    .fill('furia')
-  await dialog.getByLabel('Forma', { exact: true }).press('Home')
-  await dialog.getByLabel('Alvo', { exact: true }).press('Home')
-  await dialog.getByLabel('Momento de uso', { exact: true }).press('Home')
-  const add = dialog.getByRole('button', {
+  await newAbility(page, 'Fúria', 'Ataque reforçado.', 'furia')
+  await page.getByLabel('Forma', { exact: true }).press('Home')
+  await page.getByLabel('Alvo', { exact: true }).press('Home')
+  await page.getByLabel('Momento de uso', { exact: true }).press('Home')
+  const add = page.getByRole('button', {
     name: 'Adicionar modificador por turnos de combate próprios',
   })
   await add.focus()
   await page.keyboard.press('Enter')
-  const modifier = dialog.getByLabel('Modificador do efeito 1')
+  const modifier = page.getByLabel('Modificador do efeito 1')
   await modifier.focus()
   await modifier.press('ArrowDown')
   await expect(modifier).toHaveValue('defense')
-  const turns = dialog.getByLabel('Turnos de combate próprios do efeito 1', {
+  const turns = page.getByLabel('Turnos de combate próprios do efeito 1', {
     exact: true,
   })
   await turns.focus()
   await turns.press('ArrowUp')
   await expect(turns).toHaveValue('3')
-  await dialog.getByRole('button', { name: 'Concluir' }).press('Enter')
-  await list.getByRole('button', { name: 'Editar' }).last().press('Enter')
+  await saveAbility(page, 'furia')
   await expect(turns).toHaveValue('3')
   await expect(modifier).toHaveValue('defense')
   await expect(
-    dialog.getByLabel('Bônus do efeito 1', { exact: true }),
+    page.getByLabel('Bônus do efeito 1', { exact: true }),
   ).toHaveValue('2')
-  const duration = dialog.getByLabel('Duração do efeito 1')
+  const duration = page.getByLabel('Duração do efeito 1')
   await duration.focus()
   await duration.press('ArrowDown')
   await expect(duration).toHaveValue('forCombatCycles')
   await expect(
-    dialog.getByLabel('Ciclos de combate do efeito 1', { exact: true }),
+    page.getByLabel('Ciclos de combate do efeito 1', { exact: true }),
   ).toHaveValue('3')
   await duration.press('ArrowDown')
   await expect(duration).toHaveValue('untilOwnCombatTurnEnd')
   await expect(
-    dialog.getByLabel('Ciclos de combate do efeito 1', { exact: true }),
+    page.getByLabel('Ciclos de combate do efeito 1', { exact: true }),
   ).toHaveCount(0)
   for (const kind of [
     'untilAttackMade',
@@ -488,117 +436,40 @@ test('REQ-194: cria modificador por turnos de combate próprios pelo teclado', a
     await duration.press('ArrowDown')
     await expect(duration).toHaveValue(kind)
     await expect(
-      dialog.getByLabel('Ciclos de combate do efeito 1', { exact: true }),
+      page.getByLabel('Ciclos de combate do efeito 1', { exact: true }),
     ).toHaveCount(0)
   }
-  await dialog.getByRole('button', { name: 'Concluir' }).press('Enter')
-  await list.getByRole('button', { name: 'Editar' }).last().press('Enter')
+  const saved = page.waitForRequest((r) => r.method() === 'PUT')
+  await page.getByRole('button', { name: 'Salvar rascunho' }).press('Enter')
+  expect((await saved).postDataJSON().effects[0].duration.kind).toBe(
+    'untilPartyEnd',
+  )
   await expect(duration).toHaveValue('untilPartyEnd')
-})
-
-test('REQ-194: oferece «Enquanto esta habilidade contínua estiver ativa» pelo teclado quando a carta tem uma Contínua', async ({
-  page,
-}) => {
-  await page.goto('/lab/editor')
-  await chooseCollection(page, /Coleção de Teste/)
-  await openCard(page, 'Espada Curta · Equipamento · Publicada')
-  const list = page.getByRole('group', { name: 'Habilidades', exact: true })
-  const dialog = page.getByRole('dialog')
-  await list.getByRole('button', { name: 'Adicionar' }).press('Enter')
-  await dialog.getByLabel('Nome', { exact: true }).fill('Postura')
-  await dialog.getByLabel('Texto', { exact: true }).fill('Mantém a postura.')
-  await dialog
-    .getByLabel('Habilidade executável', { exact: true })
-    .press('Space')
-  await dialog
-    .getByLabel('Identificador da habilidade', { exact: true })
-    .fill('postura')
-  await dialog.getByLabel('Forma', { exact: true }).press('Home')
-  for (let i = 0; i < 3; i++)
-    await dialog.getByLabel('Forma', { exact: true }).press('ArrowDown')
-  await dialog.getByRole('button', { name: 'Concluir' }).press('Enter')
-  await list.getByRole('button', { name: 'Adicionar' }).press('Enter')
-  await dialog.getByLabel('Nome', { exact: true }).fill('Impulso')
-  await dialog.getByLabel('Texto', { exact: true }).fill('Reforça o ataque.')
-  await dialog
-    .getByLabel('Habilidade executável', { exact: true })
-    .press('Space')
-  await dialog
-    .getByLabel('Identificador da habilidade', { exact: true })
-    .fill('impulso')
-  await dialog.getByLabel('Forma', { exact: true }).press('Home')
-  await dialog.getByLabel('Alvo', { exact: true }).press('Home')
-  await dialog.getByLabel('Momento de uso', { exact: true }).press('Home')
-  const add = dialog.getByRole('button', {
-    name: 'Adicionar modificador por turnos de combate próprios',
-  })
-  await add.focus()
-  await page.keyboard.press('Enter')
-  const duration = dialog.getByLabel('Duração do efeito 1')
-  await duration.focus()
-  for (const kind of [
-    'forCombatCycles',
-    'untilOwnCombatTurnEnd',
-    'untilAttackMade',
-    'untilAttackMissed',
-    'untilDamageTaken',
-    'untilCombatWon',
-    'untilNextCombatEnd',
-    'forCombats',
-    'untilAbilityUsed',
-    'forAbilitiesUsed',
-    'whileAbilityActive',
-  ]) {
-    await duration.press('ArrowDown')
-    await expect(duration).toHaveValue(kind)
-  }
-  await expect(
-    dialog
-      .getByText('Ataque +2 enquanto a habilidade contínua estiver ativa.')
-      .first(),
-  ).toBeVisible()
-  await dialog.getByRole('button', { name: 'Concluir' }).press('Enter')
-  await list.getByRole('button', { name: 'Editar' }).last().press('Enter')
-  await expect(duration).toHaveValue('whileAbilityActive')
 })
 
 test('REQ-194: configura pelo teclado a duração da habilidade Contínua e reabre', async ({
   page,
 }) => {
-  await page.goto('/lab/editor')
-  await chooseCollection(page, /Coleção de Teste/)
-  await openCard(page, 'Espada Curta · Equipamento · Publicada')
-  const list = page.getByRole('group', { name: 'Habilidades', exact: true })
-  const dialog = page.getByRole('dialog')
-  await list.getByRole('button', { name: 'Adicionar' }).press('Enter')
-  await dialog.getByLabel('Nome', { exact: true }).fill('Postura')
-  await dialog.getByLabel('Texto', { exact: true }).fill('Mantém a postura.')
-  await dialog
-    .getByLabel('Habilidade executável', { exact: true })
-    .press('Space')
-  await dialog
-    .getByLabel('Identificador da habilidade', { exact: true })
-    .fill('postura')
+  await newAbility(page, 'Postura', 'Mantém a postura.', 'postura')
   await expect(
-    dialog.getByLabel('Duração da habilidade', { exact: true }),
+    page.getByLabel('Duração da habilidade', { exact: true }),
   ).toHaveCount(0)
-  await dialog.getByLabel('Forma', { exact: true }).press('Home')
+  await page.getByLabel('Forma', { exact: true }).press('Home')
   for (let i = 0; i < 3; i++)
-    await dialog.getByLabel('Forma', { exact: true }).press('ArrowDown')
-  const duration = dialog.getByLabel('Duração da habilidade', { exact: true })
+    await page.getByLabel('Forma', { exact: true }).press('ArrowDown')
+  const duration = page.getByLabel('Duração da habilidade', { exact: true })
   await expect(duration).toHaveValue('forOwnCombatTurns')
   await expect(
-    dialog.getByLabel('Turnos seus da habilidade', { exact: true }),
+    page.getByLabel('Turnos seus da habilidade', { exact: true }),
   ).toHaveValue('1')
   await duration.press('ArrowDown')
   await expect(duration).toHaveValue('forCombatCycles')
-  const cycles = dialog.getByLabel('Ciclos de combate da habilidade', {
+  const cycles = page.getByLabel('Ciclos de combate da habilidade', {
     exact: true,
   })
   await cycles.press('ArrowUp')
   await expect(cycles).toHaveValue('2')
-  await dialog.getByRole('button', { name: 'Concluir' }).press('Enter')
-  await list.getByRole('button', { name: 'Editar' }).last().press('Enter')
+  await saveAbility(page, 'postura')
   await expect(duration).toHaveValue('forCombatCycles')
   await expect(cycles).toHaveValue('2')
 })
@@ -770,34 +641,34 @@ test('REQ-271: configura Amplificar, confere a prévia e salva a habilidade', as
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/lab/editor/colecoes/fixture/cartas/fixture.rune-axe')
-  const list = page.getByRole('group', { name: 'Habilidades', exact: true })
-  const dialog = page.getByRole('dialog')
-  await list.getByRole('button', { name: 'Editar' }).click()
-  const toggle = dialog.getByLabel('Amplificar', { exact: true })
+  await page.goto('/lab/editor/habilidades/fixture.flame-cut')
+  const toggle = page.getByLabel('Amplificar', { exact: true })
+  await toggle.check()
   await toggle.uncheck()
   await toggle.check()
-  await dialog
+  await page
     .getByLabel('Tipo de custo por unidade', { exact: true })
     .selectOption('payGold')
-  await dialog.getByLabel('Máximo de unidades', { exact: true }).fill('2')
-  await dialog.getByLabel('Poder por unidade', { exact: true }).fill('3')
+  await page.getByLabel('Máximo de unidades', { exact: true }).fill('2')
+  await page.getByLabel('Poder por unidade', { exact: true }).fill('3')
   const text = 'Amplificar (até 2×): pague 1 ouro para ganhar +3 de Poder.'
-  await dialog.getByLabel('Texto do Amplificar', { exact: true }).fill(text)
-  await dialog.getByRole('button', { name: 'Concluir' }).click()
-  await expect(page.locator('.ma-ability-amplify').first()).toHaveText(text)
+  await page.getByLabel('Texto do Amplificar', { exact: true }).fill(text)
+  await expect(
+    page
+      .getByRole('complementary', { name: 'Prévia' })
+      .locator('.ma-ability-amplify'),
+  ).toHaveText(text)
   const saved = page.waitForRequest(
     (r) =>
       r.method() === 'PUT' &&
-      r.url().endsWith('/lab/content/cards/fixture.rune-axe'),
+      r.url().endsWith('/lab/content/abilities/fixture.flame-cut'),
   )
-  await page.getByRole('button', { name: 'Salvar rascunho' }).click()
-  expect((await saved).postDataJSON().abilities[0].amplify).toEqual({
+  await page.getByRole('button', { name: 'Salvar alterações' }).click()
+  expect((await saved).postDataJSON().amplify).toEqual({
     unitCost: [{ kind: 'payGold', amount: 1 }],
     maxUnits: 2,
     powerPerUnit: 3,
     effectsPerUnit: [],
     text,
   })
-  await expect(page.getByText('Carta salva.', { exact: true })).toBeVisible()
 })

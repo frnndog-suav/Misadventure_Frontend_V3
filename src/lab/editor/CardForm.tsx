@@ -1,3 +1,5 @@
+import { AbilityReferences } from './AbilityReferences'
+import { useReferencedPreview } from './useReferencedPreview'
 import { ClassSelector } from '../../ui/ClassSelector'
 import { HelpIcon } from '../../ui/HelpIcon'
 import {
@@ -780,9 +782,7 @@ function AbilityFields({
   listPath = 'abilities',
   label = 'Habilidades',
   mount = false,
-  equipment = false,
   enemy = false,
-  sourceCardId,
 }: {
   items: AbilityForm[]
   onChange: (abilities: AbilityForm[]) => void
@@ -790,24 +790,8 @@ function AbilityFields({
   listPath?: string
   label?: string
   mount?: boolean
-  equipment?: boolean
   enemy?: boolean
-  /** Id da carta em edição, usado por «Enquanto esta habilidade contínua estiver ativa». */
-  sourceCardId?: string
 }) {
-  const hasOtherContinuous = (path: string) => {
-    const edited = Number(path.split('.').at(-1))
-    return items.some(({ executable }, index) => {
-      if (index === edited || executable === undefined) return false
-      const config: unknown = JSON.parse(executable)
-      return (
-        typeof config === 'object' &&
-        config !== null &&
-        'form' in config &&
-        config.form === 'continuous'
-      )
-    })
-  }
   return (
     <GuidedList
       label={label}
@@ -877,11 +861,7 @@ function AbilityFields({
           <AbilityControls
             step={step}
             mount={mount}
-            equipment={equipment}
             enemy={enemy}
-            abilityActiveCardId={
-              hasOtherContinuous(path) ? sourceCardId : undefined
-            }
             path={path}
             errors={errors}
             value={ability.executable ? JSON.parse(ability.executable) : null}
@@ -1062,7 +1042,10 @@ function EnchantmentFields({
               label="Tipo"
               path={`${path}.kind`}
               value={enchantment.kind}
-              options={enchantmentKindOptions}
+              options={options(
+                ['element', 'effect', 'ability'] as const,
+                enchantmentKindLabels,
+              )}
               onChange={(kind) =>
                 set({ ...enchantment, kind: kind || enchantment.kind })
               }
@@ -1089,6 +1072,16 @@ function EnchantmentFields({
                   errors={errors}
                 />
               </>
+            ) : enchantment.kind === 'ability' ? (
+              <AbilityReferences
+                single
+                label="Habilidade"
+                path={path + '.abilityId'}
+                errors={errors}
+                ids={enchantment.abilityId ? [enchantment.abilityId] : []}
+                change={(ids) => set({ ...enchantment, abilityId: ids[0] })}
+                fit={{ fitHolder: 'player' }}
+              />
             ) : (
               <>
                 <EffectFields
@@ -1096,12 +1089,6 @@ function EnchantmentFields({
                   onChange={(effects) => set({ ...enchantment, effects })}
                   errors={errors}
                   listPath={`${path}.effects`}
-                />
-                <AbilityFields
-                  items={enchantment.abilities}
-                  onChange={(abilities) => set({ ...enchantment, abilities })}
-                  errors={errors}
-                  listPath={`${path}.abilities`}
                 />
               </>
             )}
@@ -1791,13 +1778,11 @@ function EquipmentFields({
   set,
   errors,
   tags,
-  cardId,
 }: {
   values: EquipmentForm
   set: (values: EquipmentForm) => void
   errors: Errors
   tags: readonly string[]
-  cardId: string
 }) {
   return (
     <>
@@ -1901,12 +1886,20 @@ function EquipmentFields({
           errors={errors}
         />
       </HelpBadges>
-      <AbilityFields
-        equipment
-        sourceCardId={cardId}
-        items={values.abilities}
-        onChange={(abilities) => set({ ...values, abilities })}
+      <AbilityReferences
+        ids={values.abilityIds}
+        change={(abilityIds) => set({ ...values, abilityIds })}
         errors={errors}
+        fit={{
+          fitHolder: 'player',
+          fitSlot: values.slot || undefined,
+          fitTag: values.tags,
+          fitRarity: values.rarity || undefined,
+          fitClass: values.classRestriction,
+          fitSpecialization: values.specializationRestriction.map(
+            (s) => s.classId + ':' + s.specializationId,
+          ),
+        }}
       />
       <EffectFields
         items={values.effects}
@@ -2472,14 +2465,25 @@ function EnemyFields({
         onChange={(vigor) => set({ ...enemy, vigor })}
         errors={errors}
       />
-      <AbilityFields
-        enemy
-        label={`Habilidades${suffix}`}
-        listPath={path('abilities')}
-        items={enemy.abilities}
-        onChange={(abilities) => set({ ...enemy, abilities })}
-        errors={errors}
-      />
+      {finalBoss ? (
+        <AbilityFields
+          enemy
+          label={`Habilidades${suffix}`}
+          listPath={path('abilities')}
+          items={enemy.abilities}
+          onChange={(abilities) => set({ ...enemy, abilities })}
+          errors={errors}
+        />
+      ) : (
+        <AbilityReferences
+          label={'Habilidades' + suffix}
+          path={path('abilityIds')}
+          ids={enemy.abilityIds ?? []}
+          change={(abilityIds) => set({ ...enemy, abilityIds })}
+          errors={errors}
+          fit={{ fitHolder: 'enemy' }}
+        />
+      )}
       <TextField
         label={`Regras de combate${suffix} (JSON)`}
         path={path('combatRules')}
@@ -3264,7 +3268,6 @@ function TypeFields({
           set={setType}
           errors={errors}
           tags={tags}
-          cardId={context.cardId ?? `${context.collectionId}.${values.slug}`}
         />
       )
     case 'item':
@@ -3469,6 +3472,7 @@ export function CardForm({
     assetPickerOption(asset, linkedNames.get(asset.id)),
   )
 
+  const preview = useReferencedPreview(values)
   const input = toInput(values)
   const imageUrl = usesLinkedArt
     ? (art?.url ??
@@ -3858,7 +3862,7 @@ export function CardForm({
       </section>
       {registrationCancel === undefined && (
         <CardPreview
-          input={previewInput(values)}
+          input={previewInput(preview)}
           collectionId={collectionId}
           imageUrl={imageUrl}
         />

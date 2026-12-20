@@ -90,12 +90,15 @@ export function useAbilities(query: AbilityQuery = {}) {
     queryFn: () => contentRequest(abilityPageSchema, 'GET', abilityPath(query)),
   })
 }
-export function useAbility(id: string) {
-  return useQuery({
+export function abilityOptions(id: string) {
+  return {
     queryKey: [...editorKey, 'ability', id],
     enabled: !!id,
     queryFn: () => contentRequest(editorAbilitySchema, 'GET', detail(id)),
-  })
+  }
+}
+export function useAbility(id: string) {
+  return useQuery(abilityOptions(id))
 }
 type AbilityMutation =
   | { action: 'create'; ability: LibraryAbility }

@@ -195,7 +195,6 @@ export interface EnchantmentForm {
   element: Element | ''
   bonusPercent: string
   effects: EffectForm[]
-  abilities: AbilityForm[]
   materials: MaterialForm[]
 }
 
@@ -207,7 +206,6 @@ export function emptyEnchantment(): EnchantmentForm {
     element: '',
     bonusPercent: '',
     effects: [],
-    abilities: [],
     materials: [],
   }
 }
@@ -231,7 +229,6 @@ function enchantmentToForm(e: BlacksmithEnchantment): EnchantmentForm {
         ...base,
         kind: 'effect',
         effects: e.effects.map(effectToForm),
-        abilities: e.abilities.map(abilityFromCard),
       }
 }
 
@@ -258,9 +255,8 @@ function toEnchantments(
       })
     } else {
       const effects = toEffects(form.effects, effectSchema)
-      const abilities = toAbilities(form.abilities)
-      if (effects === undefined || abilities === null) return null
-      enchantments.push({ ...base, kind: 'effect', effects, abilities })
+      if (effects === undefined) return null
+      enchantments.push({ ...base, kind: 'effect', effects, abilities: [] })
     }
   }
   return enchantments
@@ -293,6 +289,7 @@ export interface EquipmentForm {
   classRestriction: PlayerClass[]
   specializationRestriction: SpecializationRef[]
   blocksShield: boolean
+  abilityIds: string[]
   abilities: AbilityForm[]
   effects: EffectForm[]
   /** Desligado = não refinável; o que foi digitado fica guardado. */
@@ -357,6 +354,7 @@ export interface RandomEventForm {
 }
 
 export interface EnemyForm {
+  abilityIds?: string[]
   name: string
   flavorText: string
   count: string
@@ -743,6 +741,7 @@ function emptyTypeForm(type: FormCardType): TypeForm {
         classRestriction: [],
         specializationRestriction: [],
         blocksShield: false,
+        abilityIds: [],
         abilities: [],
         effects: [],
         refinement: { enabled: false, maxLevel: '', materials: [] },
@@ -942,6 +941,7 @@ function typeFormFromCard(card: Card): TypeForm {
         ),
         specializationRestriction: card.specializationRestriction ?? [],
         blocksShield: card.blocksShield,
+        abilityIds: referenceIds(card),
         abilities: card.abilities.map(abilityFromCard),
         effects: card.effects.map(effectToForm),
         refinement:
@@ -1020,7 +1020,10 @@ function typeFormFromCard(card: Card): TypeForm {
         slug: slugOf(card),
         title: card.title,
         flavorText: card.flavorText ?? '',
-        enemies: card.enemies.map(enemyFromCard),
+        enemies: card.enemies.map((e) => ({
+          ...enemyFromCard(e),
+          abilityIds: referenceIds(e),
+        })),
         goodOutcome: card.goodOutcome.text,
         badOutcome: card.badOutcome.text,
         noEscape: card.noEscape,
@@ -1113,6 +1116,12 @@ function chosen<T extends string>(values: readonly (T | '')[]): T[] | null {
 }
 
 /** Um inimigo no formato do contrato, ou `null` se falta formato. */
+function referenceIds(source: { abilityIds?: string[]; abilities: Ability[] }) {
+  return (
+    source.abilityIds ??
+    source.abilities.flatMap((a) => ('id' in a ? [a.id] : []))
+  )
+}
 function enemyFromCard(enemy: Enemy): EnemyForm {
   return {
     name: enemy.name,
@@ -1385,6 +1394,7 @@ function typeInput(form: CardForm): CardInput | null {
         classRestriction: form.classRestriction,
         specializationRestriction: form.specializationRestriction,
         blocksShield: form.blocksShield,
+        abilityIds: form.abilityIds,
         abilities,
         effects,
         refinement:
@@ -1518,7 +1528,7 @@ function typeInput(form: CardForm): CardInput | null {
       for (const enemy of form.enemies) {
         const parsed = toEnemy(enemy)
         if (parsed === null) return null
-        enemies.push(parsed)
+        enemies.push({ ...parsed, abilityIds: enemy.abilityIds ?? [] })
       }
       if (!filled(form.slug) || !filled(form.title)) return null
       return {

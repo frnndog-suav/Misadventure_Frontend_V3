@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.84 · **Data:** 2026-12-19
+> **Versão da spec:** 2.85 · **Data:** 2026-12-19
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2622,7 +2622,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-282 — Aba "Habilidades" com tabela paginada e filtros** (REQ-273). e2e no editor.
 - [x] **T-283 — Página da habilidade** (REQ-274, REQ-276). Migra o conteúdo do modal em etapas para a página; tira o stepper de habilidade. e2e no editor.
 - [x] **T-284 — Seletor de classes e especializações** (REQ-277). Componente em `src/ui/`, usado na restrição de classe do equipamento e na face. e2e no formulário de equipamento.
-- [ ] **T-285 — Lista suspensa de habilidades com "Ver" e "Editar"** (REQ-275). Equipamento, inimigo de evento de combate e ferreiro. e2e no editor.
+- [x] **T-285 — Lista suspensa de habilidades com "Ver" e "Editar"** (REQ-275). Equipamento, inimigo de evento de combate e ferreiro. e2e no editor.
 - [ ] **T-286 — Slot de habilidade** (REQ-278). Editor, carta e tela do ferreiro. e2e no editor e no ferreiro.
 - [ ] **T-287 — Validar a FEAT-43 contra o backend real** (`/retorno-backend`), com o relatório da migração (todas as coleções; sobretudo `123-123-123`).
 - [ ] **T-288 — Lista suspensa de habilidades na montaria, na etapa de missão e no chefe final** (REQ-275), e a lista "Cartas afetadas" na importação com substituição. e2e no editor.
@@ -2894,6 +2894,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.82 | 2026-12-19 | D-151, REQ-268 e T-280 concluída (devlog 406): "desvantagem elemental" com destaque e tooltip. Contrato sem mudança. |
 | 2.83 | 2026-12-19 | FEAT-43 planejada (README B.29): REQ-273 a REQ-278, D-152, T-281 a T-287. Contrato v1.107 `proposto (FE)`. |
 | 2.84 | 2026-12-19 | FEAT-43 com contrato v1.109 `acordado`: REQ-275 estendido a montaria, etapa de missão e chefe final, e cartas afetadas na importação com substituição; T-288 nova; T-285 e T-287 ajustadas. |
+| 2.85 | 2026-12-19 | T-285 concluída (devlog 412). Equipamento, inimigo de evento de combate e encantamento do ferreiro escolhem habilidades por referência. Os e2e de criação de habilidade passam a usar a página (REQ-274). Lacuna: `whileAbilityActive` sem carta de origem numa habilidade global. Contrato sem mudança. |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |

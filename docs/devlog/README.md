@@ -452,3 +452,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 409 | T-282 | [Aba Habilidades](409-t-282-aba-habilidades.md) | tabela global, filtros, paginação e ações, com leitura na fixture v1.111 |
 | 410 | T-283 | [Página da habilidade](410-t-283-pagina-habilidade.md) | edição global, prévia, restrições e impacto dos e2e na fixture |
 | 411 | T-284 | [Seletor de classes e especializações](411-t-284-seletor-classes.md) | seletor compartilhado, formulário e face de equipamento |
+| 412 | T-285 | [Lista suspensa de habilidades](412-t-285-lista-habilidades.md) | escolha por referência no equipamento, inimigo e ferreiro; e2e de criação na página |

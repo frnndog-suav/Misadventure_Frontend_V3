@@ -1,0 +1,39 @@
+.ability-references {
+  grid-column: 1/-1;
+  position: relative;
+  min-width: 0;
+}
+.ability-references table {
+  width: 100%;
+  text-align: left;
+}
+.ability-references tr[draggable='true'] {
+  cursor: grab;
+}
+.ability-references a {
+  margin-inline: 0.6rem;
+  color: inherit;
+}
+.ability-choices {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 5;
+  max-height: min(22rem, 45vh);
+  overflow: auto;
+  padding: 0.75rem;
+  background: Canvas;
+  color: CanvasText;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  box-shadow: 0 6px 18px #0003;
+}
+.ability-choices > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.5rem;
+}
+.ability-choices span {
+  flex: 1;
+}

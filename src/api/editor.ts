@@ -612,6 +612,33 @@ export function usePublishCard(): UseMutationResult<EditorCard, Error, string> {
   })
 }
 
+function cardPayload(input: CardInput) {
+  if (input.type === 'equipment')
+    return {
+      ...input,
+      abilities: undefined,
+      abilityIds: input.abilityIds ?? [],
+    }
+  if (input.type === 'combatEvent')
+    return {
+      ...input,
+      enemies: input.enemies.map((enemy) => ({
+        ...enemy,
+        abilities: undefined,
+        abilityIds: enemy.abilityIds ?? [],
+      })),
+    }
+  if (input.type === 'zone' && input.blacksmith)
+    return {
+      ...input,
+      blacksmith: {
+        enchantments: input.blacksmith.enchantments.map((e) =>
+          e.kind === 'effect' ? { ...e, abilities: undefined } : e,
+        ),
+      },
+    }
+  return input
+}
 function createCard(
   collectionId: string,
   input: CardInput,
@@ -620,12 +647,17 @@ function createCard(
     editorCardSchema,
     'POST',
     `${collectionPath(collectionId)}/cards`,
-    input,
+    cardPayload(input),
   )
 }
 
 function saveCard(cardId: string, input: CardInput): Promise<EditorCard> {
-  return contentRequest(editorCardSchema, 'PUT', cardPath(cardId), input)
+  return contentRequest(
+    editorCardSchema,
+    'PUT',
+    cardPath(cardId),
+    cardPayload(input),
+  )
 }
 
 function publishCard(cardId: string): Promise<EditorCard> {
