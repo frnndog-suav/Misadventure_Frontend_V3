@@ -463,3 +463,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 420 | FEAT-11 | [Redação de efeitos que recuperam atributos](420-redacao-descarte-mao.md) | orientação aprovada, levantamento no backend pendente |
 | 421 | DOC | [Montaria sempre ativa no guia de geração](421-doc-montaria-sempre-ativa.md) | aguardando revisão: §6.7 proíbe "enquanto montada"; cartas da 123-123-123 a corrigir pelo Editor |
 | 422 | T-290 | [Fundo da carta de montaria](422-t-290-fundo-da-montaria.md) | aguardando revisão |
+| 423 | FIX | [Testes do CardForm após a FEAT-43](423-testes-cardform-feat-43.md) | aguardando revisão |

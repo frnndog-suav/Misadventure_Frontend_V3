@@ -1815,7 +1815,7 @@ function EquipmentFields({
               <>
                 <SelectField
                   label={`Tipo ${index + 1}`}
-                  help="Cada slot aceita apenas encantamentos do mesmo tipo: Elemento, Efeito ou Habilidade. Um slot de Habilidade recebe uma habilidade da lista global compatível com o equipamento."
+                  help="Cada slot aceita apenas encantamentos do mesmo tipo: Elemento, Efeito ou Habilidade. Um slot de Habilidade recebe uma habilidade da lista global compatível com o equipamento. Define qual oferta do Ferreiro cabe aqui, como um bônus de elemento. Exemplo: Elemento."
                   path={`enchantment.slots.${index}.kind`}
                   value={slot.kind}
                   options={enchantmentKindOptions}

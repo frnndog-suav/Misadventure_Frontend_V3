@@ -872,17 +872,17 @@ describe('REQ-21: listas', () => {
     expect(values()).toEqual(['A', 'C'])
   })
 
-  it('REQ-232: "Ver" abre o modal de leitura da habilidade, com cada campo e o valor logo abaixo, sem controles', async () => {
+  // REQ-275 tirou a edição da habilidade de dentro da carta; o modal de
+  // leitura do REQ-232 segue nas listas editadas na própria carta (efeitos).
+  it('REQ-232: "Ver" abre o modal de leitura do efeito, com cada campo e o valor logo abaixo, sem controles', async () => {
     renderEditor()
     await newCard('Montaria')
-    const abilities = rulesGroup('Habilidades')
-    addRule(abilities, 'Ataca o oponente.', 'Golpe')
-    fireEvent.click(within(abilities).getByRole('button', { name: 'Ver' }))
-    const dialog = screen.getByRole('dialog', { name: 'Ver habilidade' })
-    const term = within(dialog).getByText('Nome', { selector: 'dt' })
-    expect(term.nextElementSibling).toHaveTextContent('Golpe')
-    expect(within(dialog).getByText('Texto', { selector: 'dt' })).toBeVisible()
-    expect(within(dialog).getByText('Habilidade executável')).toBeVisible()
+    const effects = rulesGroup('Efeitos')
+    addRule(effects, 'Ataca o oponente.')
+    fireEvent.click(within(effects).getByRole('button', { name: 'Ver' }))
+    const dialog = screen.getByRole('dialog', { name: 'Ver efeito' })
+    const term = within(dialog).getByText('Texto', { selector: 'dt' })
+    expect(term.nextElementSibling).toHaveTextContent('Ataca o oponente.')
     expect(
       within(dialog).queryByRole('textbox') ??
         within(dialog).queryByRole('checkbox') ??
