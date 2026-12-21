@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.88 · **Data:** 2026-12-21
+> **Versão da spec:** 2.89 · **Data:** 2026-12-21
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -82,7 +82,7 @@ Funções e hooks que as telas usam para ler o estado e enviar intenções. Regr
 | `useResetLabConfig()` | mutação `POST /lab/config/reset`; sucesso atualiza o cache de `useLabConfig` | T-08 |
 | `useCollections()` | consulta `GET /catalog/collections`: `CollectionSummary[]` validado (CONTRATO §3 FEAT-04) | T-11 |
 | `useCards(collectionId, type?)` | consulta `GET /catalog/collections/:collectionId/cards`: `Card[]` completo (união por `type`), filtrado pelo backend; `null`: consulta parada (T-48) | T-11 |
-| `useParties()` | consulta `GET /parties`: `PartySummary[]` validado (CONTRATO §3 FEAT-05) | T-16 |
+| `useParties(query)` | consulta `GET /parties` com `PartyQuery` (filtros, ordem, página e tamanho): `PartyPage` validada; a página anterior continua visível enquanto a nova chega; `PARTY_QUERY_INVALID` como `ApiError` (CONTRATO §3 FEAT-05 e aditivo de saves paginados). Todas as consultas ficam sob `partiesKey` | T-16, T-292 |
 | `useCreateParty()` | mutação `POST /parties` com `CreatePartyRequest`: `Party` validado; erro `PARTY_INVALID` com `details.fields` validado | T-16 |
 | `useStartSession(partyId)` | mutação `POST /parties/:partyId/session`: `Party` validado | T-16 |
 | `useEndSession(partyId)` | mutação `POST /parties/:partyId/session/end`: `Party` validado; sucesso invalida `useParties` | T-16 |
@@ -103,7 +103,7 @@ Base comum (T-08): `requestJson(method, path, body?)` em `src/api/http.ts` faz t
 
 | Área | Rota | Telas | FEAT |
 |---|---|---|---|
-| app | `/` | rota inicial: menu da campanha e "Seus jogos" com o abandono e o save congelado (REQ-14, REQ-17, REQ-96) + área de status da ponte com o servidor (REQ-01); tema e tipografia da base visual (REQ-02) | FEAT-01, FEAT-02, FEAT-19 |
+| app | `/` | rota inicial: menu da campanha e "Seus jogos" em tabela paginada, ordenável e com filtros guardados na URL, com o abandono e o save congelado (REQ-14, REQ-17, REQ-96, REQ-281 a REQ-283) + área de status da ponte com o servidor (REQ-01); tema e tipografia da base visual (REQ-02) | FEAT-01, FEAT-02, FEAT-19 |
 | lab | `/lab` (só dev, D-07) | laboratório: configuração ajustável do jogo e vitrine de componentes (REQ-05 a REQ-07); catálogo de cartas (REQ-08 a REQ-13); valores e cartas da FEAT-06 (REQ-27, REQ-28); valores da FEAT-09 (REQ-39); valores e doação da FEAT-10 (REQ-43, REQ-46); valores e cartas da FEAT-32 (REQ-47, REQ-48); valores e campos do mercado (REQ-71, REQ-72); valores e campos do ferreiro (REQ-77, REQ-78); valores e doação da montaria, carta de montaria (REQ-82, REQ-83); valores da conclusão, doação e carta de item de conclusão, conclusão na Carta de Dimensão (REQ-90, REQ-91); valores e métricas da IA (REQ-125 a REQ-127) | FEAT-03, FEAT-04, FEAT-06, FEAT-09, FEAT-10, FEAT-32, FEAT-16, FEAT-17, FEAT-18, FEAT-19, FEAT-24 |
 | party | `/novo`, `/grupo/:partyId` | novo jogo (grupo de 1) com escolha de classe e grupo em sessão com a partida preparada, o mapa, o Movimentar, a vez, o deck de atributos, o inventário com Preparar, o cofre e o Vasculhar, Ir ao Mercado e abrir booster (REQ-15, REQ-16, REQ-29, REQ-30, REQ-34 a REQ-38, REQ-40 a REQ-42, REQ-44, REQ-45, REQ-50 a REQ-52, REQ-73 a REQ-76, REQ-79 a REQ-81), a montaria, Transferir, Movimentar até 2 zonas e o Estábulo (REQ-84 a REQ-89), itens de conclusão, Concluir dimensão, chefe final, painel de conclusão e nova dimensão (REQ-92 a REQ-95), save congelado ao abrir (REQ-96) | FEAT-05, FEAT-06, FEAT-07, FEAT-08, FEAT-09, FEAT-10, FEAT-32, FEAT-16, FEAT-17, FEAT-18, FEAT-19 |
 | editor | `/lab/editor` (só dev, D-07) | editor de conteúdo: coleções, cartas, classes, imagens e avatares (REQ-18 a REQ-26, REQ-31 a REQ-33, REQ-49, REQ-72, REQ-78, REQ-83, REQ-91, REQ-156 a REQ-159); abas, páginas de edição em `/lab/editor/colecoes/…`, mesa de cartas e visualizador (REQ-164 a REQ-169); cabeçalho compacto, ajudas, organizar e ações rápidas (REQ-170 a REQ-174) | FEAT-31, FEAT-06, FEAT-32, FEAT-16, FEAT-17, FEAT-18, FEAT-19, FEAT-35, FEAT-36 |
@@ -209,7 +209,7 @@ A rota `/` deixa de ser placeholder: mantém o título "Misadventures" e a área
 
 - **Dado** a rota `/`, **quando** ela é exibida, **então** mostra o link "Novo jogo" (leva a `/novo`) e a seção "Seus jogos", com área de status própria (papel `status`).
 - **Dado** a consulta `GET /parties` em andamento, **então** a área de status da seção mostra "Carregando jogos…".
-- **Dado** a lista recebida, **então** cada save aparece na ordem recebida como um item com: `name`; os `characterNames` separados por ", "; a situação ("Pausado" para `idle`, "Em sessão" para `inSession`); "Salvo em {data e hora de `savedAt` no fuso do jogador, formato pt-BR, ex.: 14/11/2026 18:30}"; e os botões "Continuar" e "Abandonar". Com a lista vazia, a seção mostra "Nenhum jogo salvo.".
+- **Dado** a página recebida (`PartyPage`, aditivo FEAT-05 de saves paginados), **então** os saves aparecem na tabela do REQ-281, com os filtros do REQ-282. A situação é "Pausado" para `idle`, "Em sessão" para `inSession` (e a do REQ-96 para `frozen`); datas no fuso do jogador, formato pt-BR, ex.: 14/11/2026 18:30. Sem nenhum save e sem filtro ativo, a seção mostra "Nenhum jogo salvo." (alterado na v2.89: antes uma lista com "Salvo em {data}" em cada item).
 - **Dado** "Continuar" num save, **quando** clicado, **então** o app vai para `/grupo/:partyId` (REQ-16).
 - **Dado** um erro §1.4, **então** a área de status da seção mostra a `message`; falha de rede ou resposta fora do contrato mostra "Servidor indisponível. Tente novamente.". Nenhuma exceção chega à tela.
 
@@ -478,7 +478,7 @@ Alinha o REQ-30 e o REQ-40.
 
 Só no laboratório (dev, D-07); não é ação do jogo.
 
-- **Dado** `/lab`, **então** há a seção "Doação" com: o grupo de rádios "Grupo" (um por item de `GET /parties`, "{name} ({characterNames separados por vírgula})", nenhum escolhido); depois de escolher, o grupo de rádios "Membro" (um por membro do `Party` de `GET /parties/:partyId`, o primeiro já escolhido); o grupo de rádios "O que doar" ("Carta" ou "Ouro", "Carta" escolhido); com "Carta", a seleção "Coleção" (itens de `GET /catalog/collections`, a primeira já escolhida), a seleção "Carta" (as cartas de equipamento, item e atributo da coleção, de `GET /catalog/collections/:collectionId/cards`, na ordem recebida, cada uma "{nome} · {tipo}", com a opção vazia "Escolha…") e o campo "Quantidade" (número, começa em 1); "Doar" fica desabilitado sem carta escolhida; enquanto a lista não chega, a seleção mostra "Carregando cartas…", e erro nela vai para a área de status da seção; com "Ouro", o campo "Quantidade de ouro" (número); e o botão "Doar". Sem grupos, "Nenhum jogo salvo.".
+- **Dado** `/lab`, **então** há a seção "Doação" com: o grupo de rádios "Grupo" (um por item de `GET /parties?pageSize=50`, ou seja, os 50 saves gravados mais recentemente, desde a v2.89; "{name} ({characterNames separados por vírgula})", nenhum escolhido); depois de escolher, o grupo de rádios "Membro" (um por membro do `Party` de `GET /parties/:partyId`, o primeiro já escolhido); o grupo de rádios "O que doar" ("Carta" ou "Ouro", "Carta" escolhido); com "Carta", a seleção "Coleção" (itens de `GET /catalog/collections`, a primeira já escolhida), a seleção "Carta" (as cartas de equipamento, item e atributo da coleção, de `GET /catalog/collections/:collectionId/cards`, na ordem recebida, cada uma "{nome} · {tipo}", com a opção vazia "Escolha…") e o campo "Quantidade" (número, começa em 1); "Doar" fica desabilitado sem carta escolhida; enquanto a lista não chega, a seleção mostra "Carregando cartas…", e erro nela vai para a área de status da seção; com "Ouro", o campo "Quantidade de ouro" (número); e o botão "Doar". Sem grupos, "Nenhum jogo salvo.".
 - **Quando** o jogador clica "Doar", **então** o app envia `POST /lab/parties/:partyId/members/:memberId/grants` com `{ "type": "card", "cardId", "quantity" }` ou `{ "type": "gold", "amount" }`, com os números como digitados (o backend valida, inclusive não inteiros); enquanto o pedido está em curso, "Doar" fica desabilitado; campo numérico vazio desabilita "Doar" (não há número para enviar, como a D-23).
 - **Dado** o `200`, **então** a área de status da seção mostra "Doação feita. {characterName}: ouro {gold}, {inventory.length} slots no inventário, {tcgFolder.length} cartas diferentes na pasta." com os valores do membro devolvidos; uma tela do grupo aberta depois mostra o estado novo.
 - **Dado** `400` `LAB_GRANT_INVALID`, **então** a área de status mostra a `message` e, por campo: `notGrantable` → "Essa carta não pode ser doada (só equipamento, item ou atributo)."; `notPositiveInteger` → "Use um número inteiro a partir de 1."; outro motivo → só a `message`. **Dado** `409` `LAB_GRANT_NO_SPACE`, mostra a `message` e "Inventário cheio." ou "Pasta de TCG cheia." pelo `reason`. **Dado** outro erro §1.4 (`CARD_NOT_FOUND`, `MEMBER_NOT_FOUND`, `PARTY_NOT_FOUND`) ou falha de rede/validação, mostra a `message` ou "Servidor indisponível. Tente novamente.". Nenhuma exceção chega à tela.
@@ -1967,7 +1967,40 @@ Atualiza o REQ-262 (popover de uma carta `combatEvent`). D-155.
 - **Dado** um inimigo com Vigor, **então** "Vigor N" aparece logo depois de "Vida N", antes dos modificadores.
 - **Dado** o valor de "Comportamento", **então** ele tem destaque de termo e tooltip com o perfil (README 19.6): Agressivo "Ataca o jogador com menor Defesa e usa a habilidade de maior Poder disponível."; Defensivo "Ataca quem o atacou por último (se ninguém atacou, o jogador com menor Defesa) e prioriza buffs em si e habilidades Contínuas."; Suporte "Ataca o jogador com menor Defesa e prioriza curar ou fortalecer um inimigo aliado ferido; sem isso, age como o Agressivo."; Caçador "Ataca o jogador com menor vida atual e usa a habilidade de maior Poder disponível."
 
+### REQ-281 — Saves em tabela paginada e ordenável
+
+Atualiza o REQ-14. D-156. O backend filtra, ordena e pagina (CONTRATO §3, aditivo FEAT-05 de saves paginados); o frontend só envia a consulta e mostra a página recebida, na ordem recebida.
+
+- **Dado** uma página com itens, **então** a seção mostra a tabela "Seus jogos" com as colunas "Grupo", "Personagens", "Situação", "Salvo em", "Criado em" e "Ações". Cada linha: `name` (cabeçalho da linha); os `characterNames` separados por ", "; a situação (REQ-14, REQ-96); `savedAt` e `createdAt` em data e hora (REQ-14); e, em "Ações", "Continuar" (exceto `frozen`, REQ-96) e "Abandonar" (REQ-17).
+- **Dado** a tabela, **então** os cabeçalhos "Grupo", "Situação", "Salvo em" e "Criado em" são botões de ordenação; o padrão é "Salvo em" decrescente. **Quando** o jogador clica num cabeçalho que não é o atual, **então** a ordem passa a ser por ele, crescente em "Grupo" e "Situação" e decrescente em "Salvo em" e "Criado em"; clicar no atual inverte o sentido. O cabeçalho atual tem `aria-sort` (`ascending` ou `descending`). Mudar a ordem volta à página 1.
+- **Dado** uma página com itens, **então** abaixo da tabela aparecem "{primeiro}–{último} de {total}", os botões "Anterior" (desabilitado na página 1) e "Próxima" (desabilitado na última página) e a seleção "Por página" com 10, 25 e 50 (padrão 10). Mudar "Por página" volta à página 1.
+- **Dado** uma consulta nova em andamento (outra página, ordem ou filtro), **então** a página anterior continua na tela e a área de status mostra "Carregando jogos…" até a nova chegar.
+- **Dado** uma página pedida além do fim (`items` vazio com `total` > 0, ex.: depois de abandonar o último save da última página ou uma URL antiga), **então** o app pede a última página que tem itens.
+- **Dado** `total` 0, **então** a tabela e o rodapé não aparecem: sem filtro ativo, "Nenhum jogo salvo."; com algum filtro ativo, "Nenhum jogo encontrado.".
+
+### REQ-282 — Filtros dos saves
+
+D-156. Os filtros ficam acima da tabela, sempre visíveis, num grupo "Filtros de jogos".
+
+- **Dado** a seção, **então** há os campos de busca "Grupo" e "Personagem", a seleção "Situação" ("Todas", "Em sessão", "Pausado", "Congelado"; padrão "Todas"), os campos de data "Salvo de" e "Salvo até" e o botão "Limpar filtros".
+- **Quando** o jogador digita em "Grupo" ou "Personagem", **então** o texto é enviado 300 ms depois da última tecla, sem os espaços das pontas (`q` e `character`); campo vazio não envia o parâmetro. A comparação (contém, sem diferenciar maiúsculas e acentos) é do backend.
+- **Quando** o jogador escolhe uma "Situação" diferente de "Todas", **então** o app envia `status` com o valor dela.
+- **Quando** o jogador preenche "Salvo de" com o dia D, **então** o app envia `savedFrom` = início do dia D no fuso do jogador, em ISO 8601 UTC; "Salvo até" com o dia D envia `savedTo` = início do dia seguinte a D no fuso do jogador (o contrato trata `savedTo` como exclusivo, então o dia D entra inteiro). É só conversão de data, não regra do jogo.
+- **Dado** qualquer mudança de filtro aplicada, **então** a consulta volta à página 1. **Quando** o jogador clica "Limpar filtros", **então** todos os filtros voltam ao padrão (ordem e "Por página" ficam) e a consulta volta à página 1.
+- **Dado** `400` `PARTY_QUERY_INVALID` (ex.: "Salvo de" depois de "Salvo até"), **então** a área de status mostra a `message`, a tabela não aparece e os filtros continuam editáveis; outro erro §1.4, falha de rede ou resposta fora do contrato seguem o REQ-14.
+
+### REQ-283 — Consulta dos saves guardada na URL
+
+D-156.
+
+- **Dado** a rota `/`, **então** filtros, ordem, página e tamanho ficam na query da URL: `q`, `character`, `status`, `from` e `to` (dias, `AAAA-MM-DD`), `sort`, `order`, `page` e `pageSize`. Valores padrão não aparecem na URL.
+- **Quando** `/` abre (inclusive ao recarregar), **então** os campos, a ordem e a paginação refletem a query; um valor inválido (ex.: `status=x`, `page=0`, `pageSize=7`, data malformada) é ignorado e vale o padrão daquele parâmetro.
+- **Dado** uma mudança aplicada (texto depois dos 300 ms), **então** ela cria uma entrada no histórico do navegador; **quando** o jogador usa "Voltar" do navegador, **então** a tabela volta à consulta anterior.
+- **Dado** que o jogador chegou a `/grupo/:partyId` pelo "Continuar" da tabela, **quando** a tela volta a `/` ("Encerrar sessão", REQ-16; "Voltar ao início", REQ-16; "Continuar" do save congelado, REQ-96), **então** volta com a mesma query de antes, junto com a mensagem da área de status que já existia.
+
 ## Decisões
+
+- **D-156 — Saves em tabela paginada no backend (2026-12-21, pedido do autor).** REQ-281 a REQ-283. Respostas do autor em 2026-12-21: paginação, filtros e ordenação **no backend** (escala e segue o precedente da FEAT-43; o frontend não filtra nem ordena); filtros por nome do grupo, nome de personagem, situação e período do save; texto "contém", sem maiúsculas e acentos; "Por página" 10/25/50 (padrão 10, menor que o editor por ser a tela inicial); ordenação clicável em "Grupo", "Situação", "Salvo em" e "Criado em" (que vira coluna); "Situação" crescente = Em sessão, Pausado, Congelado; filtros aplicados na hora (texto com 300 ms de espera, como o editor); estado na URL; datas no fuso do jogador; mensagem própria para filtro sem resultado; página além do fim volta à última com itens. `GET /parties` passa a responder sempre paginado (mudança que quebra o formato anterior: os dois lados trocam juntos); a Doação do laboratório (REQ-46) pede `pageSize=50`, sem busca. Detalhes propostos pelo agente, sem pergunta própria: nomes dos parâmetros, `savedTo` exclusivo, direção inicial de cada coluna, nova entrada no histórico a cada mudança aplicada, e a volta de `/grupo` com a mesma query. O MSW devolve páginas prontas por consulta exata (Constituição 3), sem filtrar. Rejeitados: paginar no cliente (não escala), rota nova só para a tela (duas rotas para a mesma lista), Doação com busca (escopo).
 
 - **D-155 — Comportamento com tooltip e tipo com rótulo no popover (2026-12-21, pedido do autor).** REQ-280. Os quatro perfis ficam num mapa próprio (`behaviorDescriptions` em `src/ui/terms.ts`) e não no `termCatalog`: o destaque automático do texto (`splitTerms`) marcaria "Caçador" (também especialização, README 8.8) e "Suporte" (palavra comum) em qualquer frase. O destaque aparece só no valor do campo. Textos propostos a partir do README 19.6, sem números; aprovados pelo autor em 2026-12-21 (D-20). O rótulo do tipo é texto simples ("Tipo"/"Tipos"), como "Tipo: X" dos ícones da face (REQ-262), sem tooltip próprio. Rejeitados: termos no catálogo (falso destaque), tooltip nos tipos (não pedido).
 - **D-154 — Fundo da carta de montaria (2026-12-21, decisão do autor).** Estende o REQ-242 e o REQ-167. A montaria usa as mesmas camadas do item no frame PSX: atrás, o fundo `src/assets/card-backgrounds/mount.webp` (arte do autor, antes `docs/montaria.webp`); na frente, a arte da carta inteira e centralizada; mesmos filtros, animação (fundo gira em 60 s, arte oscila em 12 s) e regra de movimento reduzido. Sem arte ou com falha de carga, aparece só o fundo, como no item. Vale só onde o item tem fundo (frame PSX: mesa, mão, tabela e prévias); a visão detalhada antiga (`MountCard`) não muda, como a do item. O campo da face passa de `itemCategory` a `artBackground` (categoria de item ou `mount`). Sem mudança de contrato. Rejeitados: arte padrão "pendente" sem imagem (diverge do item) e guardar o fundo junto de `item-backgrounds/` (nome impreciso).
@@ -2650,6 +2683,14 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-290 — Fundo da carta de montaria** (REQ-242, REQ-167, D-154, devlog 422). Unitários no frame e na face; e2e na mesa do Editor.
 - [x] **T-289 — Duração «Enquanto esta habilidade contínua estiver ativa» na habilidade global** (REQ-279, D-153). Aditivo FEAT-43 (CONTRATO v1.115). Esquema de `effects.ts`, opção na página da habilidade e fixture do MSW. e2e no editor. Aditivo validado na API real (devlog 414). Validação completa da FEAT-43 na T-287.
 
+#### Aditivo FEAT-05 — Saves paginados (D-156). Contrato `proposto (FE)` na v1.117.
+
+- [ ] **T-292 — Cliente da lista paginada de saves** (REQ-14, REQ-46, CONTRATO aditivo FEAT-05). `PartyQuery`, `PartyPage`, `useParties(query)` com a página anterior visível, `PARTY_QUERY_INVALID`; fixtures e handlers do MSW com páginas prontas por consulta; alinha a Doação do laboratório a `pageSize=50` e os testes que usam `partiesKey`. e2e da Doação no laboratório.
+- [ ] **T-293 — Tabela, ordenação e paginação** (REQ-14, REQ-281; REQ-283 para ordem, página e tamanho). Alinha os testes do REQ-14, REQ-17 e REQ-96 à tabela. e2e em `tests/e2e/app/`.
+- [ ] **T-294 — Filtros** (REQ-282; REQ-283 para os filtros). e2e em `tests/e2e/app/`.
+- [ ] **T-295 — Volta a `/` com a mesma consulta** (REQ-283, último critério). e2e em `tests/e2e/party/`.
+- [ ] **T-296 — Validar o aditivo contra o backend real** (`/retorno-backend`).
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -2921,6 +2962,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.86 | 2026-12-20 | Fecha a lacuna da v2.85: REQ-279, D-153 (`whileAbilityActive` com `cardId: null` = a carta que usou a habilidade) e T-289. Contrato precisa de um aditivo na FEAT-43. |
 | 2.87 | 2026-12-21 | D-154 e T-290 concluída (devlog 422): montaria com fundo próprio sob a arte e a mesma animação do item; REQ-242 e REQ-167 estendidos. Sem mudança de contrato. |
 | 2.88 | 2026-12-21 | REQ-280, D-155 e T-291 concluída (devlog 424): no popover do evento de combate, tipo com rótulo, Vigor logo após a Vida e comportamento com destaque e tooltip. Sem mudança de contrato. |
+| 2.89 | 2026-12-21 | "Seus jogos" em tabela paginada, ordenável e com filtros na URL: REQ-281 a REQ-283, D-156, T-292 a T-296; REQ-14 e REQ-46 alterados; 3.4 e 3.5. Aditivo FEAT-05 proposto no CONTRATO v1.117. |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |

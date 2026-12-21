@@ -465,3 +465,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 422 | T-290 | [Fundo da carta de montaria](422-t-290-fundo-da-montaria.md) | concluída: revisada pelo autor em 2026-12-21 |
 | 423 | FIX | [Testes do CardForm após a FEAT-43](423-testes-cardform-feat-43.md) | concluída: texto da ajuda aprovado em 2026-12-21 |
 | 424 | T-291 | [Bloco do inimigo no popover](424-t-291-bloco-do-inimigo-no-popover.md) | concluída: textos dos tooltips aprovados em 2026-12-21 |
+| 425 | SPEC | [Saves em tabela paginada com filtros](425-spec-saves-paginados.md) | aguardando aprovação do autor e aditivo no backend |
