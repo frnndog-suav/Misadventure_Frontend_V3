@@ -356,6 +356,8 @@ export const mageDraftFixture: EditorClass = {
     attributeAffinity: {},
     artAssetId: null,
     imageUrl: null,
+    strengths: [],
+    weaknesses: [],
   },
 }
 

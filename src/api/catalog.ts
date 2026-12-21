@@ -584,6 +584,9 @@ export const classDefinitionSchema = z.object({
     .default({}),
   artAssetId: z.string().nullable().default(null),
   imageUrl: z.string().nullable().default(null),
+  /** Aditivo FEAT-39 (REQ-285): frases do autor; conteúdo antigo: `[]`. Limites ficam com o backend. */
+  strengths: z.array(z.string()).default([]),
+  weaknesses: z.array(z.string()).default([]),
 })
 export type ClassDefinition = z.infer<typeof classDefinitionSchema>
 

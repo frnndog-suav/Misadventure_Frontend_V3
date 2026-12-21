@@ -41,6 +41,8 @@ export const rogueClassFixture: ClassDefinition = {
   },
   artAssetId: null,
   imageUrl: null,
+  strengths: [],
+  weaknesses: [],
 }
 
 export const warriorClassFixture: ClassDefinition = {
@@ -115,6 +117,9 @@ export const warriorClassFixture: ClassDefinition = {
   },
   artAssetId: null,
   imageUrl: null,
+  // Aditivo FEAT-39: cenário do CONTRATO.
+  strengths: ['Aguenta a linha de frente.', 'Dano alto corpo a corpo.'],
+  weaknesses: ['Pouca defesa contra magia.'],
 }
 
 /** GET /catalog/classes — ordem por `playerClass`. */

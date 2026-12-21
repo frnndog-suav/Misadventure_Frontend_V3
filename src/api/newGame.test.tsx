@@ -20,7 +20,10 @@ import {
   buildCheckTooSmallFixture,
   uploadedAvatarFixture,
 } from '../mocks/newGameFixtures'
-import { useAvatars, useClasses } from './catalog'
+import { warriorClassFixture } from '../mocks/classFixtures'
+import { mageDraftFixture, mageInput } from '../mocks/editorFixtures'
+import { classDefinitionSchema, useAvatars, useClasses } from './catalog'
+import type { ClassInput } from './editor'
 import { ApiError } from './http'
 import { useBuildCheck, useUploadAvatar } from './newGame'
 
@@ -112,6 +115,48 @@ describe('REQ-213: classes com dados de apresentação (FEAT-39)', () => {
       attributeAffinity: {},
       imageUrl: null,
     })
+  })
+})
+
+describe('REQ-285: pontos fortes e fracos da classe (aditivo FEAT-39)', () => {
+  it('REQ-285: GET /catalog/classes traz strengths e weaknesses do warrior e [] nas sem texto', async () => {
+    const { result } = renderHook(() => useClasses(), { wrapper })
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    const warrior = result.current.data?.find(
+      (c) => c.playerClass === 'warrior',
+    )
+    const rogue = result.current.data?.find((c) => c.playerClass === 'rogue')
+    expect(warrior?.strengths).toEqual([
+      'Aguenta a linha de frente.',
+      'Dano alto corpo a corpo.',
+    ])
+    expect(warrior?.weaknesses).toEqual(['Pouca defesa contra magia.'])
+    expect(rogue?.strengths).toEqual([])
+    expect(rogue?.weaknesses).toEqual([])
+  })
+
+  it('REQ-285: conteúdo antigo (sem os campos) é lido com []', () => {
+    const old: Record<string, unknown> = { ...warriorClassFixture }
+    delete old.strengths
+    delete old.weaknesses
+    const parsed = classDefinitionSchema.parse(old)
+    expect(parsed.strengths).toEqual([])
+    expect(parsed.weaknesses).toEqual([])
+  })
+
+  it('REQ-285: ClassInput aceita os dois campos e eles são opcionais', () => {
+    const withTexts: ClassInput = {
+      ...mageInput,
+      strengths: ['Resistente.'],
+      weaknesses: [],
+    }
+    expect(withTexts.strengths).toEqual(['Resistente.'])
+    expect(mageInput.strengths).toBeUndefined()
+  })
+
+  it('REQ-285: o rascunho do mage no Editor volta com os dois campos vazios', () => {
+    expect(mageDraftFixture.classDefinition.strengths).toEqual([])
+    expect(mageDraftFixture.classDefinition.weaknesses).toEqual([])
   })
 })
 
