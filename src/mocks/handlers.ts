@@ -221,6 +221,8 @@ import {
   actionNoActionPointsFixture,
   actionNotAllowedFixture,
   partiesFixture,
+  partyPageFixture,
+  partyQueryInvalidFixture,
   partyBelowMinPlayersFixture,
   partyClassRequiredFixture,
   partyCreatedFixture,
@@ -2222,9 +2224,18 @@ export const handlers: RequestHandler[] = [
       buildCheckScenario(await request.json().catch(() => null)),
     ),
   ),
-  http.get('*/parties', () =>
-    HttpResponse.json([...partiesFixture, ...completionPartySummaries]),
-  ),
+  http.get('*/parties', ({ request }) => {
+    // Páginas prontas por consulta exata; nenhum filtro ou ordenação aqui (D-156).
+    const savedGames = [...partiesFixture, ...completionPartySummaries]
+    switch (new URL(request.url).search) {
+      case '':
+        return HttpResponse.json(partyPageFixture(savedGames, 1, 10))
+      case '?pageSize=50':
+        return HttpResponse.json(partyPageFixture(savedGames, 1, 50))
+      default:
+        return HttpResponse.json(partyQueryInvalidFixture, { status: 400 })
+    }
+  }),
   http.post('*/parties', ({ request }) => createPartyScenario(request)),
   http.get('*/parties/creation-options', () =>
     HttpResponse.json(partyCreationOptions()),

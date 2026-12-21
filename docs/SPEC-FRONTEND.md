@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.89 · **Data:** 2026-12-21
+> **Versão da spec:** 2.90 · **Data:** 2026-12-21
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2685,7 +2685,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 
 #### Aditivo FEAT-05 — Saves paginados (D-156). Contrato `proposto (FE)` na v1.117.
 
-- [ ] **T-292 — Cliente da lista paginada de saves** (REQ-14, REQ-46, CONTRATO aditivo FEAT-05). `PartyQuery`, `PartyPage`, `useParties(query)` com a página anterior visível, `PARTY_QUERY_INVALID`; fixtures e handlers do MSW com páginas prontas por consulta; alinha a Doação do laboratório a `pageSize=50` e os testes que usam `partiesKey`. e2e da Doação no laboratório.
+- [x] **T-292 — Cliente da lista paginada de saves** (REQ-14, REQ-46, CONTRATO aditivo FEAT-05). `PartyQuery`, `PartyPage`, `useParties(query)` com a página anterior visível, `PARTY_QUERY_INVALID`; fixtures e handlers do MSW com páginas prontas por consulta; alinha a Doação do laboratório a `pageSize=50` e os testes que usam `partiesKey`. e2e da Doação no laboratório.
 - [ ] **T-293 — Tabela, ordenação e paginação** (REQ-14, REQ-281; REQ-283 para ordem, página e tamanho). Alinha os testes do REQ-14, REQ-17 e REQ-96 à tabela. e2e em `tests/e2e/app/`.
 - [ ] **T-294 — Filtros** (REQ-282; REQ-283 para os filtros). e2e em `tests/e2e/app/`.
 - [ ] **T-295 — Volta a `/` com a mesma consulta** (REQ-283, último critério). e2e em `tests/e2e/party/`.
@@ -2963,6 +2963,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.87 | 2026-12-21 | D-154 e T-290 concluída (devlog 422): montaria com fundo próprio sob a arte e a mesma animação do item; REQ-242 e REQ-167 estendidos. Sem mudança de contrato. |
 | 2.88 | 2026-12-21 | REQ-280, D-155 e T-291 concluída (devlog 424): no popover do evento de combate, tipo com rótulo, Vigor logo após a Vida e comportamento com destaque e tooltip. Sem mudança de contrato. |
 | 2.89 | 2026-12-21 | "Seus jogos" em tabela paginada, ordenável e com filtros na URL: REQ-281 a REQ-283, D-156, T-292 a T-296; REQ-14 e REQ-46 alterados; 3.4 e 3.5. Aditivo FEAT-05 proposto no CONTRATO v1.117. |
+| 2.90 | 2026-12-21 | T-292 concluída (devlog 426). CONTRATO v1.118 `acordado`; `GET /parties` do MSW devolve `PartyPage` por consulta exata (`""` e `?pageSize=50`; outra consulta → 400 `PARTY_QUERY_INVALID`, a ampliar nas T-293 a T-295). |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |

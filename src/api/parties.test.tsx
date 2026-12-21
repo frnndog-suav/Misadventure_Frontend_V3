@@ -18,6 +18,7 @@ import { ApiError } from './http'
 import { useAvatars } from './catalog'
 import {
   PartyInvalidError,
+  PartyQueryInvalidError,
   partiesKey,
   partySchema,
   partySummarySchema,
@@ -188,20 +189,109 @@ it('REQ-102 / REQ-104: applies creation limits and parses automatic turns', asyn
 })
 
 describe('REQ-14: useParties (GET /parties)', () => {
-  it('REQ-14: entrega PartySummary[] validado na ordem recebida', async () => {
+  it('REQ-14: entrega PartyPage validada, itens na ordem recebida', async () => {
     const { result } = renderHook(() => useParties(), { wrapper })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
-    expect(result.current.data).toEqual([
-      ...partiesFixture,
-      ...completionPartySummaries,
-    ])
+    expect(result.current.data).toEqual({
+      items: [...partiesFixture, ...completionPartySummaries],
+      total: partiesFixture.length + completionPartySummaries.length,
+      page: 1,
+      pageSize: 10,
+    })
   })
 
-  it('REQ-14: lista vazia é válida', async () => {
-    server.use(http.get('*/parties', () => HttpResponse.json([])))
+  it('REQ-14: página vazia é válida', async () => {
+    server.use(
+      http.get('*/parties', () =>
+        HttpResponse.json({ items: [], total: 0, page: 1, pageSize: 10 }),
+      ),
+    )
     const { result } = renderHook(() => useParties(), { wrapper })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
-    expect(result.current.data).toEqual([])
+    expect(result.current.data?.items).toEqual([])
+  })
+
+  it('REQ-281: envia a consulta na query, só com o que foi preenchido', async () => {
+    const urls: string[] = []
+    server.use(
+      http.get('*/parties', ({ request }) => {
+        urls.push(new URL(request.url).search)
+        return HttpResponse.json({ items: [], total: 0, page: 2, pageSize: 25 })
+      }),
+    )
+    const { result } = renderHook(
+      () =>
+        useParties({
+          q: 'teim',
+          character: '',
+          status: 'inSession',
+          savedFrom: '2026-12-01T03:00:00.000Z',
+          sort: 'name',
+          order: 'asc',
+          page: 2,
+          pageSize: 25,
+        }),
+      { wrapper },
+    )
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(urls).toHaveLength(1)
+    const params = new URLSearchParams(urls[0])
+    expect(Object.fromEntries(params)).toEqual({
+      q: 'teim',
+      status: 'inSession',
+      savedFrom: '2026-12-01T03:00:00.000Z',
+      sort: 'name',
+      order: 'asc',
+      page: '2',
+      pageSize: '25',
+    })
+  })
+
+  it('REQ-281: sem consulta, não envia parâmetros', async () => {
+    const urls: string[] = []
+    server.use(
+      http.get('*/parties', ({ request }) => {
+        urls.push(new URL(request.url).search)
+        return HttpResponse.json({ items: [], total: 0, page: 1, pageSize: 10 })
+      }),
+    )
+    const { result } = renderHook(() => useParties(), { wrapper })
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    expect(urls).toEqual([''])
+  })
+
+  it('REQ-281: a página anterior continua enquanto a nova chega', async () => {
+    const { result, rerender } = renderHook(
+      ({ page }: { page: number }) => useParties(page === 1 ? {} : { page }),
+      { wrapper, initialProps: { page: 1 } },
+    )
+    await waitFor(() => expect(result.current.isSuccess).toBe(true))
+    const first = result.current.data
+    server.use(
+      http.get('*/parties', async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50))
+        return HttpResponse.json({ items: [], total: 2, page: 2, pageSize: 10 })
+      }),
+    )
+    rerender({ page: 2 })
+    expect(result.current.isPlaceholderData).toBe(true)
+    expect(result.current.data).toEqual(first)
+    await waitFor(() => expect(result.current.isPlaceholderData).toBe(false))
+    expect(result.current.data?.page).toBe(2)
+  })
+
+  it('REQ-282: 400 PARTY_QUERY_INVALID vira ApiError com a message', async () => {
+    const { result } = renderHook(() => useParties({ status: 'x' as 'idle' }), {
+      wrapper,
+    })
+    await waitFor(() => expect(result.current.isError).toBe(true))
+    const error = result.current.error
+    expect(error).toBeInstanceOf(PartyQueryInvalidError)
+    expect((error as PartyQueryInvalidError).code).toBe('PARTY_QUERY_INVALID')
+    expect((error as PartyQueryInvalidError).fields).toEqual([
+      { field: 'status', reason: 'invalidValue' },
+    ])
+    expect(error?.message).toBe('Filtro de jogos inválido.')
   })
 
   it('REQ-14: erro §1.4 vira ApiError com a message', async () => {
@@ -222,7 +312,12 @@ describe('REQ-14: useParties (GET /parties)', () => {
   it('REQ-14: resposta fora do contrato e falha de rede não são ApiError', async () => {
     server.use(
       http.get('*/parties', () =>
-        HttpResponse.json([{ ...partiesFixture[0], status: 'paused' }]),
+        HttpResponse.json({
+          items: [{ ...partiesFixture[0], status: 'paused' }],
+          total: 1,
+          page: 1,
+          pageSize: 10,
+        }),
       ),
     )
     const outOfContract = renderHook(() => useParties(), { wrapper })

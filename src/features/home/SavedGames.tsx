@@ -104,11 +104,11 @@ export function SavedGames() {
       <h2 id="saved-games-title">Seus jogos</h2>
       <p role="status">{status}</p>
       {parties.isSuccess &&
-        (parties.data.length === 0 ? (
+        (parties.data.items.length === 0 ? (
           <p>Nenhum jogo salvo.</p>
         ) : (
           <ul className="campaign-saves">
-            {parties.data.map((party) => (
+            {parties.data.items.map((party) => (
               <li key={party.id}>
                 <div>
                   <strong>{party.name}</strong>

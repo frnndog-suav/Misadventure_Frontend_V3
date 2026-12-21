@@ -1,4 +1,5 @@
 import {
+  keepPreviousData,
   useMutation,
   useQuery,
   useQueryClient,
@@ -631,10 +632,6 @@ export function usePartyCreationOptions(): UseQueryResult<
   })
 }
 
-async function getParties(): Promise<PartySummary[]> {
-  return z.array(partySummarySchema).parse(await requestJson('GET', '/parties'))
-}
-
 /** `details` de um erro esperado validado; fora do contrato → erro genérico. */
 export function parseDetails<T>(error: ApiError, schema: z.ZodType<T>): T {
   const details = schema.safeParse(error.details)
@@ -644,6 +641,100 @@ export function parseDetails<T>(error: ApiError, schema: z.ZodType<T>): T {
     })
   }
   return details.data
+}
+
+export const partyPageSizes = [10, 25, 50] as const
+export type PartyPageSize = (typeof partyPageSizes)[number]
+
+export const partyPageSchema = z.object({
+  items: z.array(partySummarySchema),
+  total: z.number().int().nonnegative(),
+  page: z.number().int().positive(),
+  pageSize: z.union([z.literal(10), z.literal(25), z.literal(50)]),
+})
+export type PartyPage = z.infer<typeof partyPageSchema>
+
+export type PartySort = 'savedAt' | 'createdAt' | 'name' | 'status'
+
+/** Consulta de `GET /parties`; campo ausente ou vazio não vai na URL. */
+export interface PartyQuery {
+  q?: string
+  character?: string
+  status?: PartyStatus
+  savedFrom?: string
+  savedTo?: string
+  sort?: PartySort
+  order?: 'asc' | 'desc'
+  page?: number
+  pageSize?: PartyPageSize
+}
+
+const partyQueryFields = [
+  'q',
+  'character',
+  'status',
+  'savedFrom',
+  'savedTo',
+  'sort',
+  'order',
+  'page',
+  'pageSize',
+] as const satisfies readonly (keyof PartyQuery)[]
+
+function partiesPath(query: PartyQuery): string {
+  const params = new URLSearchParams()
+  for (const field of partyQueryFields) {
+    const value = query[field]
+    if (value === undefined || value === '') continue
+    params.set(field, String(value))
+  }
+  const search = params.toString()
+  return search ? `/parties?${search}` : '/parties'
+}
+
+export const partyQueryInvalidDetailsSchema = z.object({
+  fields: z.array(
+    z.object({
+      field: z.enum([
+        'status',
+        'savedFrom',
+        'savedTo',
+        'sort',
+        'order',
+        'page',
+        'pageSize',
+      ]),
+      reason: z.enum(['invalidValue', 'invalidDate', 'rangeInverted']),
+    }),
+  ),
+})
+export type PartyQueryInvalidDetails = z.infer<
+  typeof partyQueryInvalidDetailsSchema
+>
+
+/** `400 PARTY_QUERY_INVALID` com `details` já validado. */
+export class PartyQueryInvalidError extends ApiError {
+  readonly fields: PartyQueryInvalidDetails['fields']
+
+  constructor(message: string, details: PartyQueryInvalidDetails) {
+    super('PARTY_QUERY_INVALID', message, details)
+    this.name = 'PartyQueryInvalidError'
+    this.fields = details.fields
+  }
+}
+
+async function getParties(query: PartyQuery): Promise<PartyPage> {
+  try {
+    return partyPageSchema.parse(await requestJson('GET', partiesPath(query)))
+  } catch (error) {
+    if (error instanceof ApiError && error.code === 'PARTY_QUERY_INVALID') {
+      throw new PartyQueryInvalidError(
+        error.message,
+        parseDetails(error, partyQueryInvalidDetailsSchema),
+      )
+    }
+    throw error
+  }
 }
 
 async function createParty(request: CreatePartyRequest): Promise<Party> {
@@ -670,11 +761,14 @@ function partyPath(partyId: string): string {
   return `/parties/${encodeURIComponent(partyId)}`
 }
 
-/** Saves do servidor, na ordem recebida. */
-export function useParties(): UseQueryResult<PartySummary[], Error> {
+/** Uma página de saves, na ordem recebida; a anterior fica visível enquanto a nova chega. */
+export function useParties(
+  query: PartyQuery = {},
+): UseQueryResult<PartyPage, Error> {
   return useQuery({
-    queryKey: partiesKey,
-    queryFn: getParties,
+    queryKey: [...partiesKey, 'list', query],
+    queryFn: () => getParties(query),
+    placeholderData: keepPreviousData,
     retry: false,
     staleTime: 0,
   })

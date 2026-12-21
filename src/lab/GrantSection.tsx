@@ -255,20 +255,20 @@ function GrantForm({ party }: { party: Party }) {
 
 /** Seção "Doação" do laboratório (REQ-46); não é ação do jogo (D-07, D-58). */
 export function GrantSection() {
-  const parties = useParties()
+  const parties = useParties({ pageSize: 50 })
   const [partyId, setPartyId] = useState<string | null>(null)
   const party = useParty(partyId)
 
   let body: ReactNode
   if (parties.isPending) body = <p role="status">Carregando jogos…</p>
   else if (parties.error) body = <p role="status">{errorText(parties.error)}</p>
-  else if (parties.data.length === 0) body = <p>Nenhum jogo salvo.</p>
+  else if (parties.data.items.length === 0) body = <p>Nenhum jogo salvo.</p>
   else {
     body = (
       <>
         <fieldset role="radiogroup" aria-label="Grupo">
           <legend>Grupo</legend>
-          {parties.data.map((p) => (
+          {parties.data.items.map((p) => (
             <label key={p.id}>
               <input
                 type="radio"

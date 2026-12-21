@@ -14,6 +14,7 @@ import {
 } from 'vitest'
 import { internalErrorFixture } from '../mocks/fixtures'
 import { handlers } from '../mocks/handlers'
+import { partyPageFixture } from '../mocks/partyFixtures'
 import { GrantSection } from './GrantSection'
 
 const server = setupServer(...handlers)
@@ -129,7 +130,11 @@ describe('REQ-46: seção "Doação" do laboratório', () => {
   })
 
   it('REQ-46: sem grupos, mostra "Nenhum jogo salvo."', async () => {
-    server.use(http.get('*/parties', () => HttpResponse.json([])))
+    server.use(
+      http.get('*/parties', () =>
+        HttpResponse.json(partyPageFixture([], 1, 50)),
+      ),
+    )
     renderGrant()
     expect(await screen.findByText('Nenhum jogo salvo.')).toBeInTheDocument()
   })

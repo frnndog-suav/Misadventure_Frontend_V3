@@ -9,7 +9,7 @@ import { cardSchema } from './catalog'
 import {
   actionNotAllowedDetailsSchema,
   partySchema,
-  partySummarySchema,
+  partyPageSchema,
 } from './parties'
 import { partyInSessionFixture } from '../mocks/partyFixtures'
 import { testDimensionFixture } from '../mocks/catalogFixtures'
@@ -116,9 +116,9 @@ describe('FEAT-19', () => {
   })
 
   it('REQ-96: anuncia o save congelado e devolve PARTY_FROZEN ao abrir', async () => {
-    const summaries = partySummarySchema
-      .array()
-      .parse(await requestJson('GET', '/parties'))
+    const summaries = partyPageSchema.parse(
+      await requestJson('GET', '/parties'),
+    ).items
     expect(summaries).toContainEqual(
       expect.objectContaining({ id: 'party-congelado', status: 'frozen' }),
     )

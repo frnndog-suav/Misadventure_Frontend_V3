@@ -22,7 +22,11 @@ import {
 import App from '../../App'
 import { internalErrorFixture } from '../../mocks/fixtures'
 import { handlers } from '../../mocks/handlers'
-import { partiesFixture, partyNotFoundFixture } from '../../mocks/partyFixtures'
+import {
+  partiesFixture,
+  partyNotFoundFixture,
+  partyPageFixture,
+} from '../../mocks/partyFixtures'
 import type { PartySummary } from '../../api/parties'
 
 const server = setupServer(...handlers)
@@ -100,7 +104,11 @@ describe('REQ-14: menu inicial com os jogos salvos', () => {
   })
 
   it('REQ-14: cada save mostra nome, personagens, situação, data e os botões, na ordem recebida', async () => {
-    server.use(http.get('*/parties', () => HttpResponse.json(twoParties)))
+    server.use(
+      http.get('*/parties', () =>
+        HttpResponse.json(partyPageFixture(twoParties, 1, 10)),
+      ),
+    )
     renderHome()
     const items = await within(section()).findAllByRole('listitem')
     expect(items).toHaveLength(2)
@@ -125,7 +133,11 @@ describe('REQ-14: menu inicial com os jogos salvos', () => {
   })
 
   it('REQ-14: com a lista vazia, mostra "Nenhum jogo salvo."', async () => {
-    server.use(http.get('*/parties', () => HttpResponse.json([])))
+    server.use(
+      http.get('*/parties', () =>
+        HttpResponse.json(partyPageFixture([], 1, 10)),
+      ),
+    )
     renderHome()
     expect(
       await within(section()).findByText('Nenhum jogo salvo.'),
@@ -164,7 +176,16 @@ describe('REQ-14: menu inicial com os jogos salvos', () => {
   })
 
   it('REQ-14: com resposta fora do contrato, mostra "Servidor indisponível. Tente novamente."', async () => {
-    server.use(http.get('*/parties', () => HttpResponse.json([{ id: 1 }])))
+    server.use(
+      http.get('*/parties', () =>
+        HttpResponse.json({
+          items: [{ id: 1 }],
+          total: 1,
+          page: 1,
+          pageSize: 10,
+        }),
+      ),
+    )
     renderHome()
     await waitFor(() =>
       expect(gamesStatus()).toHaveTextContent(
@@ -241,7 +262,7 @@ describe('REQ-17: abandonar a partida', () => {
     server.use(
       http.get('*/parties', () => {
         listCalls += 1
-        return HttpResponse.json(partiesFixture)
+        return HttpResponse.json(partyPageFixture(partiesFixture, 1, 10))
       }),
       http.delete('*/parties/:partyId', ({ params }) => {
         deletedIds.push(params.partyId)
@@ -264,7 +285,7 @@ describe('REQ-17: abandonar a partida', () => {
     server.use(
       http.get('*/parties', () => {
         listCalls += 1
-        return HttpResponse.json(partiesFixture)
+        return HttpResponse.json(partyPageFixture(partiesFixture, 1, 10))
       }),
       http.delete('*/parties/:partyId', () =>
         HttpResponse.json(partyNotFoundFixture, { status: 404 }),

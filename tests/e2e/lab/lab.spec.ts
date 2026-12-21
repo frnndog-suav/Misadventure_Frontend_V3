@@ -185,6 +185,24 @@ test('REQ-47: os 3 campos do cofre com padrão e limites (MSW)', async ({
   ).toBeVisible()
 })
 
+test('REQ-46: a Doação lista os saves pedindo pageSize=50', async ({
+  page,
+}) => {
+  const searches: string[] = []
+  page.on('request', (request) => {
+    const url = new URL(request.url())
+    if (request.method() === 'GET' && url.pathname === '/parties') {
+      searches.push(url.search)
+    }
+  })
+  await page.goto('/lab/ferramentas/doacao')
+  const section = page.getByRole('region', { name: 'Doação' })
+  await expect(
+    section.getByRole('radio', { name: 'Os Teimosos (Lia)' }),
+  ).toBeVisible()
+  expect(searches).toEqual(['?pageSize=50'])
+})
+
 test('REQ-46: doa carta e ouro na seção "Doação" (MSW)', async ({ page }) => {
   await page.goto('/lab/ferramentas/doacao')
   const section = page.getByRole('region', { name: 'Doação' })

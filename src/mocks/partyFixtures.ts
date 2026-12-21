@@ -2,6 +2,7 @@ import type {
   DimensionInvalidDetails,
   Party,
   PartyInvalidDetails,
+  PartyPage,
   PartySummary,
 } from '../api/parties'
 
@@ -669,6 +670,27 @@ export const partiesFixture: PartySummary[] = [
     savedAt: '2026-11-14T21:30:00.000Z',
   },
 ]
+
+/** Página de `GET /parties` (CONTRATO §3 FEAT-05, aditivo de saves paginados). */
+export function partyPageFixture(
+  items: PartySummary[],
+  page: number,
+  pageSize: PartyPage['pageSize'],
+  total: number = items.length,
+): PartyPage {
+  return { items, total, page, pageSize }
+}
+
+/** 400 de `GET /parties` com consulta inválida. */
+export const partyQueryInvalidFixture = {
+  error: {
+    code: 'PARTY_QUERY_INVALID',
+    message: 'Filtro de jogos inválido.',
+    details: {
+      fields: [{ field: 'status', reason: 'invalidValue' }],
+    },
+  },
+} as const
 
 interface PartyInvalidEnvelope {
   error: {
