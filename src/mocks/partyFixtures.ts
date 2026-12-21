@@ -671,6 +671,16 @@ export const partiesFixture: PartySummary[] = [
   },
 ]
 
+/** Últimos dois saves de um servidor com 12 (página 2, `?page=2`). */
+export const partiesSecondPageFixture: PartySummary[] = [11, 12].map((n) => ({
+  id: `party-apoio-${n}`,
+  name: `Grupo de apoio ${n}`,
+  status: 'idle',
+  characterNames: ['Teo'],
+  createdAt: '2026-11-01T12:00:00.000Z',
+  savedAt: '2026-11-02T12:00:00.000Z',
+}))
+
 /** Página de `GET /parties` (CONTRATO §3 FEAT-05, aditivo de saves paginados). */
 export function partyPageFixture(
   items: PartySummary[],

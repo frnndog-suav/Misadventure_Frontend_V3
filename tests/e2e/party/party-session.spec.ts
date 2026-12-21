@@ -432,7 +432,7 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
     await page.goto('/')
     const games = page.getByRole('region', { name: 'Seus jogos' })
     await games
-      .getByRole('listitem')
+      .getByRole('row')
       .filter({ hasText: 'Os Teimosos' })
       .getByRole('button', { name: 'Continuar' })
       .click()

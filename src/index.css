@@ -78,29 +78,37 @@ h1 {
 }
 
 .campaign-menu [role='status'],
-.campaign-saves span,
+.campaign-saves td,
 .campaign-session-header p {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
 
 .campaign-saves {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  inline-size: 100%;
+  border-collapse: collapse;
+  text-align: start;
 }
 
-.campaign-saves li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-4);
-  padding-block: var(--space-4);
+.campaign-saves th,
+.campaign-saves td {
+  padding: var(--space-3) var(--space-4);
   border-block-start: 1px solid var(--color-border);
+  text-align: start;
+  vertical-align: middle;
 }
 
-.campaign-saves span {
-  display: block;
+.campaign-saves thead th {
+  border-block-start: 0;
+  font-weight: inherit;
+}
+
+.campaign-saves tbody th {
+  font-weight: bold;
+}
+
+.campaign-saves + .campaign-controls {
+  margin-block-start: var(--space-4);
 }
 
 .campaign-creation,
@@ -552,8 +560,7 @@ h1 {
 }
 
 @media (max-width: 38rem) {
-  .campaign-creation,
-  .campaign-saves li {
+  .campaign-creation {
     grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -37,7 +37,7 @@ test('REQ-96: save congelado oferece Abandonar e oculta Continuar', async ({
   page,
 }) => {
   await page.goto('/')
-  const save = page.getByRole('listitem').filter({ hasText: 'Save congelado' })
+  const save = page.getByRole('row').filter({ hasText: 'Save congelado' })
   await expect(save).toContainText('Congelado · aguardando a próxima dimensão')
   await expect(save.getByRole('button', { name: 'Continuar' })).toHaveCount(0)
   await save.getByRole('button', { name: 'Abandonar' }).click()
@@ -50,9 +50,7 @@ test('REQ-96: save descongelado aparece pausado e abre a nova dimensão', async 
   page,
 }) => {
   await page.goto('/')
-  const save = page
-    .getByRole('listitem')
-    .filter({ hasText: 'Save descongelado' })
+  const save = page.getByRole('row').filter({ hasText: 'Save descongelado' })
   await expect(save).toContainText('Pausado')
   await save.getByRole('button', { name: 'Continuar' }).click()
   const dialog = page.getByRole('dialog', { name: /^Dimensão concluída:/ })
@@ -74,12 +72,12 @@ test.describe('REQ-14 e REQ-17: menu inicial e abandono (MSW)', () => {
       '/novo',
     )
     const games = page.getByRole('region', { name: 'Seus jogos' })
-    const save = games.getByRole('listitem').filter({ hasText: 'Os Teimosos' })
+    const save = games.getByRole('row').filter({ hasText: 'Os Teimosos' })
     await expect(save).toHaveCount(1)
     await expect(save).toContainText('Os Teimosos')
     await expect(save).toContainText('Lia')
     await expect(save).toContainText('Pausado')
-    await expect(save).toContainText('Salvo em 14/11/2026 18:30')
+    await expect(save).toContainText('14/11/2026 18:30')
 
     await save.getByRole('button', { name: 'Continuar' }).click()
     await expect(page).toHaveURL(/\/grupo\/party-os-teimosos$/)
@@ -91,7 +89,7 @@ test.describe('REQ-14 e REQ-17: menu inicial e abandono (MSW)', () => {
     await page.goto('/')
     const games = page.getByRole('region', { name: 'Seus jogos' })
     const abandon = games
-      .getByRole('listitem')
+      .getByRole('row')
       .filter({ hasText: 'Os Teimosos' })
       .getByRole('button', { name: 'Abandonar' })
 
@@ -108,6 +106,131 @@ test.describe('REQ-14 e REQ-17: menu inicial e abandono (MSW)', () => {
     await dialog.getByRole('button', { name: 'Abandonar' }).click()
     await expect(dialog).toHaveCount(0)
     await expect(games.getByRole('status')).toHaveText('Grupo abandonado.')
+  })
+})
+
+test.describe('REQ-281 e REQ-283: tabela, ordem e páginas (MSW)', () => {
+  test('REQ-281: a tabela mostra as colunas e "Salvo em" decrescente por padrão', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    const games = page.getByRole('region', { name: 'Seus jogos' })
+    await expect(games.getByRole('columnheader')).toHaveText([
+      'Grupo',
+      'Personagens',
+      'Situação',
+      'Salvo em',
+      'Criado em',
+      'Ações',
+    ])
+    await expect(
+      games.getByRole('columnheader', { name: 'Salvo em' }),
+    ).toHaveAttribute('aria-sort', 'descending')
+    await expect(
+      games.getByRole('combobox', { name: 'Por página' }),
+    ).toHaveValue('10')
+  })
+
+  test('REQ-281 e REQ-283: ordenar pelo cabeçalho troca a ordem e a URL, e "Voltar" desfaz', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    const games = page.getByRole('region', { name: 'Seus jogos' })
+    const firstRow = games.getByRole('row').nth(1)
+    await expect(firstRow).toContainText('Os Teimosos')
+
+    await games.getByRole('button', { name: 'Grupo' }).click()
+    await expect(page).toHaveURL(/\/\?sort=name&order=asc$/)
+    await expect(
+      games.getByRole('columnheader', { name: 'Grupo' }),
+    ).toHaveAttribute('aria-sort', 'ascending')
+    await expect(firstRow).not.toContainText('Os Teimosos')
+
+    await page.goBack()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(firstRow).toContainText('Os Teimosos')
+    await expect(
+      games.getByRole('columnheader', { name: 'Salvo em' }),
+    ).toHaveAttribute('aria-sort', 'descending')
+  })
+
+  test('REQ-281 e REQ-283: página além do fim cai na última; "Anterior" volta à primeira', async ({
+    page,
+  }) => {
+    await page.goto('/?page=3')
+    const games = page.getByRole('region', { name: 'Seus jogos' })
+    await expect(games).toContainText('11–12 de 12')
+    await expect(page).toHaveURL(/\/\?page=2$/)
+    await expect(games.getByRole('button', { name: 'Próxima' })).toBeDisabled()
+    await games.getByRole('button', { name: 'Anterior' }).click()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(games.getByRole('button', { name: 'Anterior' })).toBeDisabled()
+  })
+
+  test('REQ-281 e REQ-283: "Por página" 25 guarda o tamanho na URL', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    const games = page.getByRole('region', { name: 'Seus jogos' })
+    await games.getByRole('combobox', { name: 'Por página' }).selectOption('25')
+    await expect(page).toHaveURL(/\/\?pageSize=25$/)
+    await expect(
+      games.getByRole('combobox', { name: 'Por página' }),
+    ).toHaveValue('25')
+  })
+
+  test('REQ-283: valor inválido na URL é ignorado', async ({ page }) => {
+    await page.goto('/?page=0&pageSize=7&sort=x')
+    const games = page.getByRole('region', { name: 'Seus jogos' })
+    await expect(
+      games.getByRole('columnheader', { name: 'Salvo em' }),
+    ).toHaveAttribute('aria-sort', 'descending')
+    await expect(games.getByRole('row').nth(1)).toContainText('Os Teimosos')
+  })
+})
+
+test.describe('REQ-282 e REQ-283: filtros dos saves (MSW)', () => {
+  test('REQ-282: "Grupo" filtra depois da digitação e vai para a URL; "Limpar filtros" desfaz', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    const games = page.getByRole('region', { name: 'Seus jogos' })
+    const filters = games.getByRole('group', { name: 'Filtros de jogos' })
+    await filters.getByRole('searchbox', { name: 'Grupo' }).fill(' Teimosos ')
+    await expect(page).toHaveURL(/\/\?q=Teimosos$/)
+    await expect(games.getByRole('row')).toHaveCount(2)
+    await expect(games.getByRole('row').nth(1)).toContainText('Os Teimosos')
+
+    await filters.getByRole('button', { name: 'Limpar filtros' }).click()
+    await expect(page).toHaveURL(/\/$/)
+    await expect(filters.getByRole('searchbox', { name: 'Grupo' })).toHaveValue(
+      '',
+    )
+  })
+
+  test('REQ-282: filtro sem resultado mostra "Nenhum jogo encontrado."', async ({
+    page,
+  }) => {
+    await page.goto('/?q=zzz')
+    const games = page.getByRole('region', { name: 'Seus jogos' })
+    await expect(games.getByText('Nenhum jogo encontrado.')).toBeVisible()
+    await expect(games.getByRole('searchbox', { name: 'Grupo' })).toHaveValue(
+      'zzz',
+    )
+  })
+
+  test('REQ-282: datas invertidas mostram a message do 400 e os filtros seguem editáveis', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    const games = page.getByRole('region', { name: 'Seus jogos' })
+    await games.getByLabel('Salvo de').fill('2026-12-02')
+    await games.getByLabel('Salvo até').fill('2026-12-01')
+    await expect(games.getByRole('status')).toHaveText(
+      'Filtro de jogos inválido.',
+    )
+    await expect(games.getByRole('table')).toHaveCount(0)
+    await expect(games.getByLabel('Salvo de')).toBeEditable()
   })
 })
 

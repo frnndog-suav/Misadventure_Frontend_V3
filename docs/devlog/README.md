@@ -467,3 +467,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 424 | T-291 | [Bloco do inimigo no popover](424-t-291-bloco-do-inimigo-no-popover.md) | concluída: textos dos tooltips aprovados em 2026-12-21 |
 | 425 | SPEC | [Saves em tabela paginada com filtros](425-spec-saves-paginados.md) | aguardando aprovação do autor e aditivo no backend |
 | 426 | T-292 | [Cliente da lista paginada de saves](426-t-292-cliente-saves-paginados.md) | concluída: `useParties(query)`, `PartyPage`, `PARTY_QUERY_INVALID` e páginas do MSW; Doação com `pageSize=50` |
+| 427 | T-293 | [Tabela, ordenação e paginação dos saves](427-t-293-tabela-ordenacao-paginacao.md) | concluída: aguardando revisão do autor |
+| 428 | T-294 | [Filtros dos saves](428-t-294-filtros-dos-saves.md) | concluída: aguardando revisão do autor |

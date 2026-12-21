@@ -221,6 +221,7 @@ import {
   actionNoActionPointsFixture,
   actionNotAllowedFixture,
   partiesFixture,
+  partiesSecondPageFixture,
   partyPageFixture,
   partyQueryInvalidFixture,
   partyBelowMinPlayersFixture,
@@ -2230,8 +2231,32 @@ export const handlers: RequestHandler[] = [
     switch (new URL(request.url).search) {
       case '':
         return HttpResponse.json(partyPageFixture(savedGames, 1, 10))
+      // Filtros com resposta pronta (REQ-282): um com resultado, um sem.
+      case '?q=Teimosos':
+        return HttpResponse.json(partyPageFixture(partiesFixture, 1, 10))
+      case '?q=zzz':
+        return HttpResponse.json(partyPageFixture([], 1, 10))
+      case '?pageSize=25':
+        return HttpResponse.json(partyPageFixture(savedGames, 1, 25))
       case '?pageSize=50':
         return HttpResponse.json(partyPageFixture(savedGames, 1, 50))
+      // Ordem trocada pronta (a fixture não ordena nada, D-156): só o sentido muda.
+      case '?sort=name':
+      case '?order=asc':
+        return HttpResponse.json(
+          partyPageFixture([...savedGames].reverse(), 1, 10),
+        )
+      case '?sort=name&order=desc':
+      case '?sort=status':
+      case '?sort=createdAt':
+        return HttpResponse.json(partyPageFixture(savedGames, 1, 10))
+      // Servidor com 12 saves: a página 2 tem os dois últimos; a 3 está além do fim.
+      case '?page=2':
+        return HttpResponse.json(
+          partyPageFixture(partiesSecondPageFixture, 2, 10, 12),
+        )
+      case '?page=3':
+        return HttpResponse.json(partyPageFixture([], 3, 10, 12))
       default:
         return HttpResponse.json(partyQueryInvalidFixture, { status: 400 })
     }

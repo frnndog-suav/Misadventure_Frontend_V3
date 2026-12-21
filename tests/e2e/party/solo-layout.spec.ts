@@ -82,7 +82,7 @@ for (const viewport of [
       await tabTo(
         page,
         saves
-          .getByRole('listitem')
+          .getByRole('row')
           .filter({ hasText: 'Os Teimosos' })
           .getByRole('button', { name: 'Continuar' }),
       )
