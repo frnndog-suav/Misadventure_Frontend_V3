@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.100 · **Data:** 2026-12-21
+> **Versão da spec:** 2.101 · **Data:** 2026-12-21
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2740,8 +2740,8 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 
 ### Novo jogo — galeria padrão e upload (D-158, REQ-287)
 
-- [ ] **T-303 — Conferir o catálogo e coordenar o conteúdo padrão com o backend.** Identificar a fonte ativa (MSW ou API) e comparar IDs, origem e URLs com os arquivos do devlog 438. Alinhar com o backend a carga inicial e a atualização sem duplicar registros, sobrescrever edições ou romper vínculos. Verificar a procedência dos itens suspeitos antes de propor remoção.
-- [ ] **T-304 — Reproduzir e diagnosticar o upload.** Seguir o roteiro do devlog 438. Registrar a primeira divergência e encaminhar ao backend se aplicável. Antes de corrigir o frontend, demonstrar a falha em teste do REQ-287. Cobrir também o envio recusado e a escolha livre.
+- [x] **T-303 — Conferir o catálogo e coordenar o conteúdo padrão com o backend.** Identificar a fonte ativa (MSW ou API) e comparar IDs, origem e URLs com os arquivos do devlog 438. Alinhar com o backend a carga inicial e a atualização sem duplicar registros, sobrescrever edições ou romper vínculos. Verificar a procedência dos itens suspeitos antes de propor remoção.
+- [x] **T-304 — Reproduzir e diagnosticar o upload.** Seguir o roteiro do devlog 438. Registrar a primeira divergência e encaminhar ao backend se aplicável. Antes de corrigir o frontend, demonstrar a falha em teste do REQ-287. Cobrir também o envio recusado e a escolha livre.
 - [x] **T-305 — Validar a galeria e o envio.** Após a entrega do conteúdo, validar REQ-287 no navegador com API real e MSW desligado. Conferir os 12 retratos, uploads preservados, criação do grupo e retrato no cabeçalho e na ficha. Registrar evidências e pendências.
 
 ## 8. Histórico
@@ -3026,6 +3026,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.97 | 2026-12-21 | T-297 concluída (devlog 433): zoom do fundo em CSS (30 s, parado com movimento reduzido), entrada da etapa com `useSpring` (220 ms, sentido da navegação) e modal do avatar em duas seções (REQ-284). Prints movidos para `docs/visual-references/correcoes-2026-12-21/`. |
 | 2.98 | 2026-12-21 | T-299 concluída (devlog 434). Apresentação da classe e arte dos atributos (REQ-285). |
 | 2.99 | 2026-12-21 | T-300 concluída (devlog 435). Pontos fortes e fracos no Editor de classes (REQ-285). |
+| 2.101 | 2026-12-21 | T-303 e T-304 concluídas com as evidências das T-214 e T-215 do backend e da T-305 (REQ-287, devlog 438). |
 | 2.100 | 2026-12-21 | Planejamento da galeria padrão e investigação do upload em /novo (REQ-287, D-158, T-303 a T-305, devlog 438). |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |

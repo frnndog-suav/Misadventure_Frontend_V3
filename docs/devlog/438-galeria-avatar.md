@@ -43,3 +43,15 @@ O Editor listou só os 12 padrões e abriu Alquimista para edição, sem salvar.
 O backend confirmou no devlog 254 que os dois testes da T-214 passaram em processo isolado, sem banco de dados. O conteúdo limpo extraído do commit `3a347d4` continha exatamente os 12 retratos padrão na ordem prevista. A segunda inicialização do `ContentModule` não duplicou registros e preservou integralmente as alterações de nome e imagem feitas pelo caso de uso do Editor.
 
 O backend concluiu a T-215 após receber a revalidação do frontend descrita acima. Com essas evidências e a validação no navegador com API real e MSW desligado, a T-305 está concluída sem pendências do REQ-287. O CONTRATO permanece na v1.124, sem mudanças em documentos compartilhados.
+
+## T-303 e T-304 — Conferência em 2026-12-21 · horas: null
+
+Revisão documental a partir de `e8359d8`. Ambas concluídas na spec 2.101, sem mudança de critérios, código ou contrato.
+
+**T-303.** O devlog 253 do backend (T-214) confirma IDs, ordem, nomes, origem e URLs dos 12 padrões em `GET /catalog/avatars` e os bytes dos 12 originais e das 12 miniaturas. A T-305 conferiu os originais com a API real e MSW desligado. Avatar A/B ficaram nas fixtures isoladas. A inicialização limpa e a repetição após edição estão documentadas no devlog 254 e no encerramento acima.
+
+Na T-215 (devlog 254), cada PNG de teste tinha vínculo com um grupo. O backend preservou ambos e manteve também o WebP 237×260, cuja presença nas fixtures não comprovava a finalidade do envio. Os três continuaram depois dos padrões, sem exclusão ou alteração no banco.
+
+**T-304.** A primeira divergência reproduzida foi o GET 404 do PNG 1×1 já cadastrado. A T-215 confirmou o arquivo ausente, verificou o hash e restaurou o original, a entrada de assets e a miniatura. O GET passou a 200 image/png e a T-305 confirmou a decodificação. Não foi possível atribuir a esse 404 o modal aberto do relato inicial.
+
+Na revalidação acima, o cliente selecionou cada envio aceito (201), fechou o modal e exibiu o retrato. A galeria confirmou a seleção e a nova consulta após recarga confirmou a imagem. A recusa (400) manteve o modal aberto com erro e sem opção extra. A troca de classe, a comparação da Build e o avatarId do grupo confirmaram a escolha livre. Os corpos completos dos três POSTs e os IDs individuais não foram transcritos. Não houve falha reproduzida no frontend que exigisse correção ou teste de regressão. Sem pendência funcional do REQ-287.
