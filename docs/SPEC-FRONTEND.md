@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.101 · **Data:** 2026-12-21
+> **Versão da spec:** 2.102 · **Data:** 2026-12-21
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2032,7 +2032,18 @@ D-158. Complementa REQ-152, REQ-155, REQ-212 e REQ-284.
 - **Dado** qualquer retrato disponível, **quando** o jogador o seleciona e escolhe outra classe, **então** o retrato continua selecionado e o grupo usa o mesmo `avatarId`, sem efeito nos atributos ou nas regras.
 - **Dado** um PNG, JPEG ou WebP válido aceito pelo servidor, **quando** o envio termina com sucesso, **então** o modal fecha e o círculo exibe a imagem enviada. Ao reabrir a galeria e após recarregar a página e consultar o catálogo, a miniatura deve carregar. **Dado** um envio recusado, **então** o modal permanece aberto com o erro na seção de envio, sem criar uma opção vazia.
 
+### REQ-288 — Novo jogo: classe enxuta e modal do avatar mais largo
+
+D-159. Substitui o primeiro critério do REQ-285 e altera o terceiro critério do REQ-284 quanto à largura.
+
+- **Dada** a etapa Classe, **então** a coluna esquerda mostra, nesta ordem, para a classe selecionada: arte; nome; logo abaixo do nome, sem título próprio, o parágrafo da `description` (principais mecânicas e interações da classe); "Atributos principais" (essencial e alta, como no REQ-285) com um "?" de ajuda ao lado do título; "Pontos fortes" e "Pontos fracos"; o flavor text; "Especializações". "Introdução" e "Outras afinidades" não aparecem mais. Uma seção sem conteúdo não aparece.
+- **Dado** o "?" ao lado de "Atributos principais" (`HelpBadge`, nome acessível "Ajuda: Atributos principais"), **quando** o cursor passa ou ele recebe foco, **então** aparece o tooltip: "Atributos principais são os que a classe usa melhor: o deck dela rende mais com cartas desses atributos. Você pode montar a build com outros atributos, mas fica mais difícil e talvez não encontre recursos para ela (cartas de equipamento, itens etc.)." (README 8.5).
+- **Dada** a lista "Especializações", **então** cada especialização aparece como um parágrafo breve, sem cartão: o nome em destaque, a `description` e, abaixo, "Reforça:" com os ícones dos `reinforcedAttributes` e "Adiciona:" com os ícones dos `additionalAttributes`. Um rótulo sem atributos não aparece; sem `description`, só o nome e os ícones. O texto de ambientação da especialização não aparece nesta tela.
+- **Quando** o modal "Avatar" abre, **então** ele tem até 56rem de largura (limitado pela tela) e a grade "Escolher um avatar" usa 4 colunas; em telas estreitas, as colunas diminuem sem rolagem horizontal.
+
 ## Decisões
+
+- **D-159 — Classe enxuta no Novo jogo (2026-12-21, pedido do autor).** REQ-288. Respostas do autor em 2026-12-21: o parágrafo de mecânicas é a `description` existente, movida para logo abaixo do nome (rejeitado: campo novo no contrato, que geraria um segundo texto e um Aviso de backend); a "afinidade principal" da especialização mostra os reforçados e os adicionais com rótulo (README 8.5); especialização como parágrafo, sem cartão e sem ambientação; modal do avatar com 4 colunas e até 56rem (rejeitados: 3 colunas e 44rem, 6 colunas e 76rem). "Outras afinidades" sai a pedido do autor. O texto do tooltip foi proposto pelo agente a partir do README 8.5, sem números de regra. Sem mudança de contrato nem do MSW. A tela só fica completa quando o conteúdo da classe tem a `description` e as descrições das especializações preenchidas no Editor (no print, o Alquimista está sem elas).
 
 - **D-158 — Galeria padrão (2026-12-21, autor).** Atualiza a D-89 quanto ao cadastro inicial. O backend fornece os 12 WebP como conteúdo padrão desde a primeira execução. O Editor continua gerenciando a galeria. Mantêm-se D-79 e D-157, com IDs e URLs do catálogo e escolha livre de classe. Os dois itens “Imagem enviada” do print têm origem incerta. Nome, cor ou falha de carregamento não comprovam que sejam testes.
 
@@ -2743,6 +2754,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-303 — Conferir o catálogo e coordenar o conteúdo padrão com o backend.** Identificar a fonte ativa (MSW ou API) e comparar IDs, origem e URLs com os arquivos do devlog 438. Alinhar com o backend a carga inicial e a atualização sem duplicar registros, sobrescrever edições ou romper vínculos. Verificar a procedência dos itens suspeitos antes de propor remoção.
 - [x] **T-304 — Reproduzir e diagnosticar o upload.** Seguir o roteiro do devlog 438. Registrar a primeira divergência e encaminhar ao backend se aplicável. Antes de corrigir o frontend, demonstrar a falha em teste do REQ-287. Cobrir também o envio recusado e a escolha livre.
 - [x] **T-305 — Validar a galeria e o envio.** Após a entrega do conteúdo, validar REQ-287 no navegador com API real e MSW desligado. Conferir os 12 retratos, uploads preservados, criação do grupo e retrato no cabeçalho e na ficha. Registrar evidências e pendências.
+- [ ] **T-306 — Alinhar a apresentação da classe e a largura do modal do avatar** (REQ-288, D-159). Altera `NewGameClass.tsx` e `NewGame.css`; remove o que fica sem uso (`otherLevels`, `affinityText` se ninguém mais usar, estilos de `.new-game__affinities` e dos cartões de especialização). Ajusta os testes do REQ-285 em `NewGame.test.tsx`. e2e em `tests/e2e/party/new-game.spec.ts`.
 
 ## 8. Histórico
 
@@ -3026,6 +3038,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.97 | 2026-12-21 | T-297 concluída (devlog 433): zoom do fundo em CSS (30 s, parado com movimento reduzido), entrada da etapa com `useSpring` (220 ms, sentido da navegação) e modal do avatar em duas seções (REQ-284). Prints movidos para `docs/visual-references/correcoes-2026-12-21/`. |
 | 2.98 | 2026-12-21 | T-299 concluída (devlog 434). Apresentação da classe e arte dos atributos (REQ-285). |
 | 2.99 | 2026-12-21 | T-300 concluída (devlog 435). Pontos fortes e fracos no Editor de classes (REQ-285). |
+| 2.102 | 2026-12-21 | Classe enxuta no Novo jogo e modal do avatar mais largo (REQ-288, D-159, T-306). |
 | 2.101 | 2026-12-21 | T-303 e T-304 concluídas com as evidências das T-214 e T-215 do backend e da T-305 (REQ-287, devlog 438). |
 | 2.100 | 2026-12-21 | Planejamento da galeria padrão e investigação do upload em /novo (REQ-287, D-158, T-303 a T-305, devlog 438). |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
