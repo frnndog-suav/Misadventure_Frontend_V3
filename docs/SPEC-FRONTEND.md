@@ -2742,7 +2742,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 
 - [ ] **T-303 — Conferir o catálogo e coordenar o conteúdo padrão com o backend.** Identificar a fonte ativa (MSW ou API) e comparar IDs, origem e URLs com os arquivos do devlog 438. Alinhar com o backend a carga inicial e a atualização sem duplicar registros, sobrescrever edições ou romper vínculos. Verificar a procedência dos itens suspeitos antes de propor remoção.
 - [ ] **T-304 — Reproduzir e diagnosticar o upload.** Seguir o roteiro do devlog 438. Registrar a primeira divergência e encaminhar ao backend se aplicável. Antes de corrigir o frontend, demonstrar a falha em teste do REQ-287. Cobrir também o envio recusado e a escolha livre.
-- [ ] **T-305 — Validar a galeria e o envio.** Após a entrega do conteúdo, validar REQ-287 no navegador com API real e MSW desligado. Conferir os 12 retratos, uploads preservados, criação do grupo e retrato no cabeçalho e na ficha. Registrar evidências e pendências.
+- [x] **T-305 — Validar a galeria e o envio.** Após a entrega do conteúdo, validar REQ-287 no navegador com API real e MSW desligado. Conferir os 12 retratos, uploads preservados, criação do grupo e retrato no cabeçalho e na ficha. Registrar evidências e pendências.
 
 ## 8. Histórico
 
