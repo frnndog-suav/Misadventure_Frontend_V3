@@ -462,6 +462,6 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 419 | UX | [Coletada com](419-ux-coletada-com.md) | destaque e tooltip na face da carta |
 | 420 | FEAT-11 | [Redação de efeitos que recuperam atributos](420-redacao-descarte-mao.md) | orientação aprovada, levantamento no backend pendente |
 | 421 | DOC | [Montaria sempre ativa no guia de geração](421-doc-montaria-sempre-ativa.md) | aguardando revisão: §6.7 proíbe "enquanto montada"; cartas da 123-123-123 a corrigir pelo Editor |
-| 422 | T-290 | [Fundo da carta de montaria](422-t-290-fundo-da-montaria.md) | aguardando revisão |
+| 422 | T-290 | [Fundo da carta de montaria](422-t-290-fundo-da-montaria.md) | concluída: revisada pelo autor em 2026-12-21 |
 | 423 | FIX | [Testes do CardForm após a FEAT-43](423-testes-cardform-feat-43.md) | concluída: texto da ajuda aprovado em 2026-12-21 |
 | 424 | T-291 | [Bloco do inimigo no popover](424-t-291-bloco-do-inimigo-no-popover.md) | concluída: textos dos tooltips aprovados em 2026-12-21 |

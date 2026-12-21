@@ -1,6 +1,6 @@
 # 422 — T-290: fundo da carta de montaria
 
-2026-12-21 · T-290 · REQ-242, REQ-167, D-154 · spec v2.87 · status: aguardando revisão · horas: null
+2026-12-21 · T-290 · REQ-242, REQ-167, D-154 · spec v2.87 · status: concluída (revisada pelo autor em 2026-12-21) · horas: null
 
 ## Objetivo
 
