@@ -305,6 +305,38 @@ describe('REQ-32: formulário de classe', () => {
 })
 
 describe('REQ-32: salvar classe', () => {
+  it('REQ-285: descarta pontos em branco e preserva a ordem escolhida', async () => {
+    let body: unknown
+    server.use(
+      http.post(classesUrl, async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json(mageDraftFixture, { status: 201 })
+      }),
+    )
+    await openCollectionPage(/Coleção de Teste/)
+    fireEvent.click(
+      await within(classes()).findByRole('button', { name: 'Nova classe' }),
+    )
+    fillNewClass('mage')
+    const strong = within(form()).getByRole('group', { name: 'Pontos fortes' })
+    for (const value of ['Alcance', 'Dano', '   ']) {
+      fireEvent.click(within(strong).getByText('Adicionar'))
+      fireEvent.change(within(strong).getAllByRole('textbox').at(-1)!, {
+        target: { value },
+      })
+    }
+    fireEvent.click(within(strong).getAllByText('Descer')[0])
+    const weak = within(form()).getByRole('group', { name: 'Pontos fracos' })
+    fireEvent.click(within(weak).getByText('Adicionar'))
+    fireEvent.click(saveButton())
+    await waitFor(() =>
+      expect(body).toMatchObject({
+        strengths: ['Dano', 'Alcance'],
+        weaknesses: [],
+      }),
+    )
+  })
+
   it('REQ-32: cria a classe, mostra a devolvida, consulta a lista de novo e mostra "Classe salva."', async () => {
     let body: unknown
     let listRequests = 0
@@ -329,6 +361,8 @@ describe('REQ-32: salvar classe', () => {
       expect(notifications()).toHaveTextContent('Classe salva.'),
     )
     expect(body).toEqual({
+      strengths: [],
+      weaknesses: [],
       description: null,
       flavorText: null,
       attributeAffinity: {},

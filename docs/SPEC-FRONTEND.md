@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.98 · **Data:** 2026-12-21
+> **Versão da spec:** 2.99 · **Data:** 2026-12-21
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2723,7 +2723,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-297 — Fundo em movimento, troca de etapa e modal do avatar** (REQ-284). e2e em `tests/e2e/party/new-game.spec.ts`. Move os prints de `FIXES/` para `docs/visual-references/correcoes-2026-12-21/`.
 - [x] **T-298 — Cliente: pontos fortes e fracos da classe** (CONTRATO aditivo FEAT-39). `strengths` e `weaknesses` no esquema da classe (padrão `[]` para conteúdo antigo), no `PUT` do Editor e nas fixtures do MSW.
 - [x] **T-299 — Apresentação da classe e ícone de atributo com arte** (REQ-285, dois primeiros critérios). e2e em `new-game.spec.ts`.
-- [ ] **T-300 — "Pontos fortes" e "Pontos fracos" no Editor de classes** (REQ-285, último critério). e2e no editor.
+- [x] **T-300 — "Pontos fortes" e "Pontos fracos" no Editor de classes** (REQ-285, último critério). e2e no editor.
 - [ ] **T-301 — Ajuda, ícones e "Restaurar padrão" na Build** (REQ-286). e2e em `new-game.spec.ts`.
 - [ ] **T-302 — Validar o aditivo contra o backend real** (`/retorno-backend`). Fecha D-157 e apaga `FIXES/` (se ainda existir).
 
@@ -3008,6 +3008,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.96 | 2026-12-21 | T-298 concluída (devlog 432): `strengths` e `weaknesses` no esquema da classe (padrão `[]`, sem conferir os limites, que são do backend), opcionais no `ClassInput` e nas fixtures do MSW (CONTRATO v1.122). |
 | 2.97 | 2026-12-21 | T-297 concluída (devlog 433): zoom do fundo em CSS (30 s, parado com movimento reduzido), entrada da etapa com `useSpring` (220 ms, sentido da navegação) e modal do avatar em duas seções (REQ-284). Prints movidos para `docs/visual-references/correcoes-2026-12-21/`. |
 | 2.98 | 2026-12-21 | T-299 concluída (devlog 434). Apresentação da classe e arte dos atributos (REQ-285). |
+| 2.99 | 2026-12-21 | T-300 concluída (devlog 435). Pontos fortes e fracos no Editor de classes (REQ-285). |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |

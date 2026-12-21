@@ -43,7 +43,7 @@ test('REQ-32: lista as classes e abre uma publicada com "Classe" travada (MSW)',
   )
 })
 
-test('REQ-32: cria, publica (erro do deck) e exclui uma classe (MSW)', async ({
+test('REQ-32 / REQ-285: cria com pontos fortes e fracos, publica (erro do deck) e exclui uma classe (MSW)', async ({
   page,
 }) => {
   await page.goto('/lab/editor/colecoes/fixture')
@@ -75,7 +75,26 @@ test('REQ-32: cria, publica (erro do deck) e exclui uma classe (MSW)', async ({
   await deck.getByRole('button', { name: 'Adicionar' }).click()
   await deck.getByLabel('Carta 1').fill('bosque.forca-bruta')
   await deck.getByLabel('Cópias 1').fill('60')
+  for (const [name, text] of [
+    ['Pontos fortes', 'Alcance'],
+    ['Pontos fracos', 'Defesa baixa'],
+  ]) {
+    const group = form.getByRole('group', { name })
+    await group.getByText('Adicionar').click()
+    await group.getByRole('textbox').fill(text)
+    await group.getByText('Adicionar').click()
+    await group.getByRole('textbox').last().fill('   ')
+  }
+  const creation = page.waitForRequest(
+    (request) =>
+      request.method() === 'POST' &&
+      request.url().endsWith('/collections/fixture/classes'),
+  )
   await save.click()
+  expect((await creation).postDataJSON()).toMatchObject({
+    strengths: ['Alcance'],
+    weaknesses: ['Defesa baixa'],
+  })
   await expect(
     page
       .getByRole('region', { name: 'Notificações do laboratório' })
@@ -102,6 +121,27 @@ test('REQ-32: cria, publica (erro do deck) e exclui uma classe (MSW)', async ({
       .getByText('Classe excluída.', { exact: true }),
   ).toBeVisible()
   await expect(form).toHaveCount(0)
+})
+
+test('REQ-285: carrega e remove pontos da classe publicada (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/editor/colecoes/fixture')
+  await page.getByRole('button', { name: 'Guerreiro · Publicada' }).click()
+  await expect(page.getByLabel('Ponto forte 1')).toHaveValue(
+    'Aguenta a linha de frente.',
+  )
+  await expect(page.getByLabel('Ponto fraco 1')).toHaveValue(
+    'Pouca defesa contra magia.',
+  )
+  await page
+    .getByRole('group', { name: 'Pontos fortes' })
+    .getByText('Remover')
+    .first()
+    .click()
+  await expect(page.getByLabel('Ponto forte 1')).toHaveValue(
+    'Dano alto corpo a corpo.',
+  )
 })
 
 test('REQ-32: alteração não salva da classe pergunta antes de trocar (MSW)', async ({

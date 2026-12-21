@@ -36,6 +36,8 @@ export interface ClassForm {
   baseModifiers: Record<Modifier, string>
   specializations?: SpecializationForm[]
   starterDeck: { cardId: string; copies: string }[]
+  strengths: string[]
+  weaknesses: string[]
   /** REQ-218. */
   description: string
   flavorText: string
@@ -62,6 +64,8 @@ export function emptyClassForm(): ClassForm {
     ) as Record<Modifier, string>,
     starterDeck: [],
     description: '',
+    strengths: [],
+    weaknesses: [],
     flavorText: '',
     attributeAffinity: noAffinity(),
     artAssetId: '',
@@ -90,6 +94,8 @@ export function formFromClass({ classDefinition }: EditorClass): ClassForm {
       copies: String(copies),
     })),
     description: classDefinition.description ?? '',
+    strengths: classDefinition.strengths,
+    weaknesses: classDefinition.weaknesses,
     flavorText: classDefinition.flavorText ?? '',
     attributeAffinity: {
       ...noAffinity(),
@@ -155,6 +161,8 @@ export function toClassInput(form: ClassForm): ClassInput | null {
     ...(form.specializations !== undefined ? { specializations } : {}),
     starterDeck,
     description: blankToNull(form.description),
+    strengths: form.strengths.filter((text) => text.trim() !== ''),
+    weaknesses: form.weaknesses.filter((text) => text.trim() !== ''),
     flavorText: blankToNull(form.flavorText),
     attributeAffinity: Object.fromEntries(
       Object.entries(form.attributeAffinity).filter(

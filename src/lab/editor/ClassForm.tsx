@@ -191,6 +191,31 @@ export function ClassForm({
           errors={errors}
           multiline
         />
+        {(
+          [
+            ['strengths', 'Pontos fortes', 'Ponto forte'],
+            ['weaknesses', 'Pontos fracos', 'Ponto fraco'],
+          ] as const
+        ).map(([path, label, itemLabel]) => (
+          <ListField
+            key={path}
+            label={label}
+            path={path}
+            items={values[path]}
+            onChange={(items) => setValues({ ...values, [path]: items })}
+            newItem={() => ''}
+            errors={errors}
+            renderItem={(item, index, set) => (
+              <TextField
+                label={`${itemLabel} ${index + 1}`}
+                path={`${path}.${index}`}
+                value={item}
+                onChange={set}
+                errors={errors}
+              />
+            )}
+          />
+        ))}
         <TextField
           label="Texto de ambientação"
           path="flavorText"
