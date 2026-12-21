@@ -1,6 +1,6 @@
 # 424 — T-291: bloco do inimigo no popover de informações
 
-2026-12-21 · T-291 · REQ-280, D-155 · spec v2.88 · status: aguardando revisão · horas: null
+2026-12-21 · T-291 · REQ-280, D-155 · spec v2.88 · status: concluída · horas: null
 
 ## Objetivo
 
@@ -15,7 +15,7 @@ Também registra a aprovação do autor (2026-12-21) do texto da ajuda de "Tipo 
 ## Decisões (D-155)
 
 - Os perfis ficam em `behaviorDescriptions` (`src/ui/terms.ts`) e não no `termCatalog`. O destaque automático de texto (`splitTerms`) marcaria "Caçador" (especialização, README 8.8) e "Suporte" (palavra comum) em qualquer frase. O destaque aparece só no valor do campo.
-- Os textos dos tooltips foram derivados do README 19.6, sem números, e **aguardam a confirmação do autor** (D-20).
+- Os textos dos tooltips foram derivados do README 19.6, sem números, e foram **aprovados pelo autor em 2026-12-21** (D-20).
 - O rótulo do tipo é "Tipo: X" (ou "Tipos: X, Y"), o mesmo padrão dos ícones da face (REQ-262), sem tooltip próprio.
 
 ## Passos

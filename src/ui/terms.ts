@@ -393,7 +393,7 @@ export const termCatalog = {
 export type TermId = keyof typeof termCatalog
 
 // Perfis de comportamento do inimigo (REQ-280, D-155; README 19.6), só no
-// valor do campo "Comportamento". Fora do `termCatalog` para o destaque
+// valor do campo "Comportamento"; textos aprovados pelo autor em 2026-12-21. Fora do `termCatalog` para o destaque
 // automático não marcar "Caçador" (especialização, README 8.8) nem "Suporte" (palavra comum).
 export const behaviorDescriptions = {
   aggressive:
