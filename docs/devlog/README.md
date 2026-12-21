@@ -460,3 +460,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 417 | T-287 | [FEAT-43 na fixture real](417-t-287-fase-1.md) | fase 1 sem divergências observadas. Migração na API pendente |
 | 418 | T-287 | [Migração na API real](418-t-287-fase-2.md) | 206 referências conferidas, FEAT-43 validada |
 | 419 | UX | [Coletada com](419-ux-coletada-com.md) | destaque e tooltip na face da carta |
+| 420 | FEAT-11 | [Redação de efeitos que recuperam atributos](420-redacao-descarte-mao.md) | orientação aprovada, levantamento no backend pendente |
