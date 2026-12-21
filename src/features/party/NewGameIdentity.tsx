@@ -37,59 +37,65 @@ function AvatarGallery({
   return (
     <Modal open title="Avatar" onClose={onClose}>
       {avatars.length > 0 && (
-        <div
-          role="radiogroup"
-          className="new-game__avatars"
-          aria-labelledby="avatar-gallery-label"
+        <section className="new-game__avatar-section">
+          <h3 id="avatar-gallery-label">Escolher um avatar</h3>
+          <div
+            role="radiogroup"
+            className="new-game__avatars"
+            aria-labelledby="avatar-gallery-label"
+          >
+            {avatars.map((a) => (
+              <label key={a.id}>
+                <input
+                  type="radio"
+                  name="avatar"
+                  value={a.id}
+                  checked={avatarId === a.id}
+                  onChange={() => {
+                    onChoose(a.id)
+                    onClose()
+                  }}
+                />
+                {/* Sem imagem (ou sem carregar), só o nome (REQ-155). */}
+                <span className="new-game__portrait">
+                  <RemoteImage src={a.imageUrl} fallback={null} />
+                </span>
+                {a.name}
+              </label>
+            ))}
+          </div>
+        </section>
+      )}
+      <section className="new-game__avatar-section new-game__upload">
+        <h3>Enviar do computador</h3>
+        <p>PNG, JPEG ou WebP</p>
+        <button
+          type="button"
+          disabled={upload.isPending}
+          onClick={() => fileInput.current?.click()}
         >
-          <p id="avatar-gallery-label" className="new-game__visually-hidden">
-            Avatar
+          Escolher arquivo
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          aria-label="Arquivo do avatar"
+          className="new-game__visually-hidden"
+          tabIndex={-1}
+          onChange={(event) => {
+            send(event.target.files?.[0])
+            event.target.value = ''
+          }}
+        />
+        {upload.isError && (
+          <p role="alert">
+            {upload.error instanceof ApiError
+              ? upload.error.message
+              : uploadFailedText}
           </p>
-          {avatars.map((a) => (
-            <label key={a.id}>
-              <input
-                type="radio"
-                name="avatar"
-                value={a.id}
-                checked={avatarId === a.id}
-                onChange={() => {
-                  onChoose(a.id)
-                  onClose()
-                }}
-              />
-              {/* Sem imagem (ou sem carregar), só o nome (REQ-155). */}
-              <RemoteImage src={a.imageUrl} fallback={null} />
-              {a.name}
-            </label>
-          ))}
-        </div>
-      )}
-      <button
-        type="button"
-        disabled={upload.isPending}
-        onClick={() => fileInput.current?.click()}
-      >
-        Enviar imagem
-      </button>
-      <input
-        ref={fileInput}
-        type="file"
-        accept="image/png,image/jpeg,image/webp"
-        aria-label="Arquivo do avatar"
-        className="new-game__visually-hidden"
-        tabIndex={-1}
-        onChange={(event) => {
-          send(event.target.files?.[0])
-          event.target.value = ''
-        }}
-      />
-      {upload.isError && (
-        <p role="alert">
-          {upload.error instanceof ApiError
-            ? upload.error.message
-            : uploadFailedText}
-        </p>
-      )}
+        )}
+      </section>
     </Modal>
   )
 }

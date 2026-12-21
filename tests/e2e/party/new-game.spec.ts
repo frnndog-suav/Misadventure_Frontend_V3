@@ -17,6 +17,84 @@ async function toBuild(page: Page, cls: RegExp = /^Guerreiro/) {
   await expect(page.getByText(/Cartas no deck:/)).toBeVisible()
 }
 
+test.describe('REQ-284: fundo em movimento e troca de etapa (MSW)', () => {
+  test('REQ-284: o fundo faz o zoom lento (~30 s); com movimento reduzido, fica parado', async ({
+    page,
+  }) => {
+    await page.goto('/novo')
+    const animation = () =>
+      page.locator('.new-game').evaluate((el) => {
+        const style = getComputedStyle(el, '::before')
+        return {
+          name: style.animationName,
+          duration: style.animationDuration,
+          iterations: style.animationIterationCount,
+        }
+      })
+    const moving = await animation()
+    expect(moving.name).not.toBe('none')
+    expect(moving.duration).toBe('30s')
+    expect(moving.iterations).toBe('infinite')
+
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    expect((await animation()).name).toBe('none')
+  })
+
+  test('REQ-284: a etapa nova entra com fade e deslize e não bloqueia cliques', async ({
+    page,
+  }) => {
+    await page.goto('/novo')
+    await identity(page)
+    const content = page.locator('.new-game__step-content')
+    await next(page).click()
+    // Sem esperar: o clique seguinte já vale, mesmo no meio da animação.
+    await page.getByRole('radio', { name: /^Guerreiro/ }).check()
+    await expect(content).toHaveCSS('opacity', '1')
+    await next(page).click()
+    await expect(page.getByText(/Cartas no deck:/)).toBeVisible()
+  })
+
+  test('REQ-284: a entrada começa transparente e deslocada no sentido da navegação', async ({
+    page,
+  }) => {
+    await page.goto('/novo')
+    await identity(page)
+    await next(page).click()
+    const sample = () =>
+      page.locator('.new-game__step-content').evaluate((el) => {
+        const style = getComputedStyle(el)
+        const matrix =
+          style.transform === 'none' ? [] : style.transform.split(',')
+        return {
+          opacity: Number(style.opacity),
+          x: matrix.length > 4 ? Number(matrix[4]) : 0,
+        }
+      })
+    const forward = await sample()
+    expect(forward.opacity).toBeLessThan(1)
+    expect(forward.x).toBeGreaterThan(0)
+
+    await page.getByRole('button', { name: 'Voltar' }).click()
+    expect((await sample()).x).toBeLessThan(0)
+  })
+
+  test('REQ-284: com movimento reduzido, a etapa só troca', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/novo')
+    await identity(page)
+    await next(page).click()
+    const style = await page
+      .locator('.new-game__step-content')
+      .evaluate((el) => {
+        const s = getComputedStyle(el)
+        return { opacity: s.opacity, transform: s.transform }
+      })
+    expect(style).toEqual({ opacity: '1', transform: 'none' })
+  })
+})
+
 test.describe('REQ-212: novo jogo em etapas (MSW)', () => {
   test('REQ-102: cria um grupo com o máximo padrão de cinco ajudantes', async ({
     page,
@@ -87,7 +165,7 @@ test.describe('REQ-212: novo jogo em etapas (MSW)', () => {
     await page.getByRole('button', { name: 'Escolher avatar' }).click()
     const gallery = page
       .getByRole('dialog', { name: 'Avatar' })
-      .getByRole('radiogroup', { name: 'Avatar' })
+      .getByRole('radiogroup', { name: 'Escolher um avatar' })
     await expect(gallery.getByRole('radio')).toHaveCount(2)
     await gallery.getByRole('radio', { name: 'Avatar B' }).click()
     await expect(page.getByRole('dialog')).toHaveCount(0)

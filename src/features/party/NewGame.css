@@ -21,6 +21,25 @@
 .new-game::before {
   background: url('../../assets/backgrounds/new-game.jpg') center / cover
     no-repeat;
+  /* Zoom lento de 1,00 a 1,08 e volta (REQ-284). */
+  animation: new-game-zoom 30s ease-in-out infinite;
+}
+
+@keyframes new-game-zoom {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-game::before {
+    animation: none;
+  }
 }
 
 .new-game::after {
@@ -93,11 +112,40 @@
   border-color: var(--color-accent);
 }
 
-.new-game__avatars img {
+.new-game__portrait {
   inline-size: 5rem;
   block-size: 5rem;
+  overflow: hidden;
   border-radius: 50%;
+  background: var(--color-bg);
+}
+
+.new-game__portrait img {
+  inline-size: 100%;
+  block-size: 100%;
   object-fit: cover;
+}
+
+.new-game__avatars label:has(input:checked) .new-game__portrait {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.new-game__avatar-section h3 {
+  margin-block: 0 var(--space-2);
+}
+
+.new-game__upload {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.new-game__upload p {
+  margin: 0;
+  color: var(--color-text-muted);
 }
 
 .new-game__visually-hidden {

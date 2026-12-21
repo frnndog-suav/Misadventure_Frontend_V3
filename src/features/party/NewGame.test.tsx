@@ -247,7 +247,7 @@ describe('REQ-212: novo jogo em etapas', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Escolher avatar' }))
     const dialog = await screen.findByRole('dialog')
     const group = await within(dialog).findByRole('radiogroup', {
-      name: 'Avatar',
+      name: 'Escolher um avatar',
     })
     expect(
       within(group)
@@ -255,8 +255,50 @@ describe('REQ-212: novo jogo em etapas', () => {
         .map((r) => r.closest('label')?.textContent),
     ).toEqual(['Avatar A', 'Avatar B'])
     expect(
-      within(dialog).getByRole('button', { name: 'Enviar imagem' }),
+      within(dialog).getByRole('button', { name: 'Escolher arquivo' }),
     ).toBeInTheDocument()
+  })
+
+  it('REQ-284: o modal "Avatar" tem as seções "Escolher um avatar" e "Enviar do computador", com os formatos aceitos', async () => {
+    renderNewGame()
+    fireEvent.click(screen.getByRole('button', { name: 'Escolher avatar' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Avatar' })
+    await within(dialog).findByRole('radiogroup')
+    const headings = within(dialog)
+      .getAllByRole('heading')
+      .map((h) => h.textContent)
+    expect(headings).toContain('Escolher um avatar')
+    expect(headings).toContain('Enviar do computador')
+    const upload = within(dialog)
+      .getByRole('heading', { name: 'Enviar do computador' })
+      .closest('section')
+    expect(upload).not.toBeNull()
+    expect(upload).toHaveTextContent('PNG, JPEG ou WebP')
+    expect(
+      within(upload as HTMLElement).getByRole('button', {
+        name: 'Escolher arquivo',
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('REQ-284: cada retrato da grade é redondo, com o nome abaixo, e o escolhido fica marcado', async () => {
+    renderNewGame()
+    fireEvent.click(screen.getByRole('button', { name: 'Escolher avatar' }))
+    const group = await screen.findByRole('radiogroup', {
+      name: 'Escolher um avatar',
+    })
+    const labels = within(group)
+      .getAllByRole('radio')
+      .map((r) => r.closest('label') as HTMLElement)
+    expect(labels.map((l) => l.textContent)).toEqual(['Avatar A', 'Avatar B'])
+    for (const label of labels) {
+      expect(label.querySelector('.new-game__portrait')).not.toBeNull()
+    }
+    fireEvent.click(within(group).getByRole('radio', { name: 'Avatar B' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    fireEvent.click(screen.getByRole('button', { name: 'Escolher avatar' }))
+    expect(await screen.findByRole('radio', { name: 'Avatar B' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Avatar A' })).not.toBeChecked()
   })
 
   it('REQ-212: escolher na galeria fecha o modal e o avatar vai no pedido; sem escolha, não vai avatarId', async () => {
@@ -283,7 +325,7 @@ describe('REQ-212: novo jogo em etapas', () => {
     expect(bodies[1]).toMatchObject({ avatarId: 'test-avatar-b' })
   })
 
-  it('REQ-212: "Enviar imagem" manda o arquivo, escolhe o avatar enviado e fecha o modal', async () => {
+  it('REQ-212: "Escolher arquivo" manda o arquivo, escolhe o avatar enviado e fecha o modal', async () => {
     const bodies: unknown[] = []
     server.use(
       http.post('*/parties', async ({ request }) => {
@@ -350,20 +392,22 @@ describe('REQ-212: novo jogo em etapas', () => {
     await pickClass(/^Guerreiro/)
     fireEvent.click(nextButton())
     await submitParty()
-    expect(
-      await screen.findByText('Este avatar não está mais disponível.'),
-    ).toBeVisible()
+    const message = await screen.findByText(
+      'Este avatar não está mais disponível.',
+    )
+    // A etapa entra com um fade (REQ-284): espera o fim dele.
+    await waitFor(() => expect(message).toBeVisible())
     expect(stepButton('Identidade')).toHaveAttribute('aria-current', 'step')
   })
 
-  it('REQ-152: galeria vazia → o modal só tem "Enviar imagem"', async () => {
+  it('REQ-152: galeria vazia → o modal só tem o envio ("Escolher arquivo")', async () => {
     server.use(http.get('*/catalog/avatars', () => HttpResponse.json([])))
     renderNewGame()
     fireEvent.click(screen.getByRole('button', { name: 'Escolher avatar' }))
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).queryByRole('radiogroup')).toBeNull()
     expect(
-      within(dialog).getByRole('button', { name: 'Enviar imagem' }),
+      within(dialog).getByRole('button', { name: 'Escolher arquivo' }),
     ).toBeInTheDocument()
   })
 })

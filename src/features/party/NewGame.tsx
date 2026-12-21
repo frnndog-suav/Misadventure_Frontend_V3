@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { animated, useReducedMotion, useSpring } from '@react-spring/web'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '../../api/http'
 import { useAvatars, useClasses, type PlayerClass } from '../../api/catalog'
@@ -123,6 +124,42 @@ function feedbackFor(error: Error): Feedback {
   return feedback
 }
 
+const slideDistance = 24
+const slideDuration = 220
+
+/**
+ * Conteúdo da etapa: entra com fade e um deslize curto no sentido da
+ * navegação (REQ-284). Remontado a cada etapa (`key`); sem sentido (primeira
+ * exibição) ou com movimento reduzido, só aparece. Nunca bloqueia cliques.
+ */
+function StepContent({
+  direction,
+  children,
+}: {
+  direction: -1 | 0 | 1
+  children: ReactNode
+}) {
+  const reduced = useReducedMotion()
+  const still = reduced === true || direction === 0
+  const style = useSpring({
+    from: { opacity: still ? 1 : 0, x: still ? 0 : direction * slideDistance },
+    to: { opacity: 1, x: 0 },
+    config: { duration: slideDuration },
+    immediate: still,
+  })
+  return (
+    <animated.div
+      className="new-game__step-content"
+      style={{
+        opacity: style.opacity,
+        transform: style.x.to((x) => (x === 0 ? 'none' : `translateX(${x}px)`)),
+      }}
+    >
+      {children}
+    </animated.div>
+  )
+}
+
 /**
  * Tela "Novo jogo" em três etapas (REQ-212 a REQ-214, REQ-15, REQ-29,
  * REQ-102, REQ-152). Tudo o que depende de regra (mínimo e trava da build,
@@ -134,7 +171,8 @@ export function NewGame() {
   const avatars = useAvatars()
   const options = usePartyCreationOptions()
   const navigate = useNavigate()
-  const [step, setStep] = useState(0)
+  const [step, setStepState] = useState(0)
+  const [direction, setDirection] = useState<-1 | 0 | 1>(0)
   const [name, setName] = useState('')
   const [characterName, setCharacterName] = useState('')
   const [playerClass, setPlayerClass] = useState<PlayerClass | null>(null)
@@ -183,6 +221,12 @@ export function NewGame() {
   /** Editar qualquer campo encerra o erro do envio anterior (REQ-212). */
   function touch(): void {
     if (create.isError) create.reset()
+  }
+
+  function setStep(target: number): void {
+    if (target === step) return
+    setDirection(target > step ? 1 : -1)
+    setStepState(target)
   }
 
   function canLeave(index: number): boolean {
@@ -240,61 +284,63 @@ export function NewGame() {
       <h1>Novo jogo</h1>
       <form className="new-game__form" onSubmit={submit} noValidate>
         <div className="new-game__step">
-          {step === identityStep && (
-            <NewGameIdentity
-              name={name}
-              onName={(value) => {
-                touch()
-                setName(value)
-              }}
-              characterName={characterName}
-              onCharacterName={(value) => {
-                touch()
-                setCharacterName(value)
-              }}
-              avatars={avatars.data ?? []}
-              avatarId={avatarId}
-              onAvatar={(id) => {
-                touch()
-                setAvatarId(id)
-              }}
-              options={options}
-              aiHelperCount={aiHelperCount}
-              minHelpers={minHelpers}
-              maxHelpers={maxHelpers}
-              countInRange={countInRange}
-              onHelpers={(count) => {
-                touch()
-                setSelectedHelpers(count)
-              }}
-              busy={create.isPending}
-              feedback={feedback}
-              messageOf={messageOf}
-            />
-          )}
-          {step === classStep && (
-            <NewGameClass
-              classes={classes.data}
-              playerClass={playerClass}
-              onClass={(value) => {
-                touch()
-                setPlayerClass(value)
-              }}
-              error={feedback.playerClass}
-            />
-          )}
-          {step === buildStep && chosen !== undefined && (
-            <NewGameBuild
-              definition={chosen}
-              build={build}
-              onBuild={(entries) => {
-                touch()
-                setEdited({ playerClass: chosen.playerClass, entries })
-              }}
-              check={check}
-              error={feedback.build}
-            />
-          )}
+          <StepContent key={step} direction={direction}>
+            {step === identityStep && (
+              <NewGameIdentity
+                name={name}
+                onName={(value) => {
+                  touch()
+                  setName(value)
+                }}
+                characterName={characterName}
+                onCharacterName={(value) => {
+                  touch()
+                  setCharacterName(value)
+                }}
+                avatars={avatars.data ?? []}
+                avatarId={avatarId}
+                onAvatar={(id) => {
+                  touch()
+                  setAvatarId(id)
+                }}
+                options={options}
+                aiHelperCount={aiHelperCount}
+                minHelpers={minHelpers}
+                maxHelpers={maxHelpers}
+                countInRange={countInRange}
+                onHelpers={(count) => {
+                  touch()
+                  setSelectedHelpers(count)
+                }}
+                busy={create.isPending}
+                feedback={feedback}
+                messageOf={messageOf}
+              />
+            )}
+            {step === classStep && (
+              <NewGameClass
+                classes={classes.data}
+                playerClass={playerClass}
+                onClass={(value) => {
+                  touch()
+                  setPlayerClass(value)
+                }}
+                error={feedback.playerClass}
+              />
+            )}
+            {step === buildStep && chosen !== undefined && (
+              <NewGameBuild
+                definition={chosen}
+                build={build}
+                onBuild={(entries) => {
+                  touch()
+                  setEdited({ playerClass: chosen.playerClass, entries })
+                }}
+                check={check}
+                error={feedback.build}
+              />
+            )}
+          </StepContent>
         </div>
         <p role="status" className="new-game__status">
           {feedback.status}
