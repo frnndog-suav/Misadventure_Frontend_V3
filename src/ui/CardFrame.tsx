@@ -19,6 +19,7 @@ import treasureBackground from '../assets/item-backgrounds/treasure.webp'
 import documentBackground from '../assets/item-backgrounds/document.webp'
 import boosterBackground from '../assets/item-backgrounds/booster.webp'
 import specialBackground from '../assets/item-backgrounds/special.webp'
+import mountBackground from '../assets/card-backgrounds/mount.webp'
 import defaultCardArt from './cards/default-card-art.webp'
 import attributeBackground from '../assets/attributes/attribute_background_image.webp'
 import type {
@@ -44,7 +45,8 @@ import targetedIcon from '../assets/abilities/targeted.png'
 import { cardTypeLabels } from './labels'
 import './CardFrame.css'
 
-const itemBackgrounds = {
+/** Fundos sob a arte centralizada (REQ-242): categorias de item e montaria (D-154). */
+const artBackgrounds = {
   consumable: consumableBackground,
   material: materialBackground,
   relic: relicBackground,
@@ -53,7 +55,8 @@ const itemBackgrounds = {
   document: documentBackground,
   booster: boosterBackground,
   special: specialBackground,
-} satisfies Record<ItemCategory, string>
+  mount: mountBackground,
+} satisfies Record<ItemCategory | 'mount', string>
 
 /**
  * Frame de carta PSX (REQ-196, D-84). Só apresenta os campos que recebe;
@@ -419,7 +422,7 @@ export function CardFrame({
   flavorText,
   zoneArrows,
   standardArt,
-  itemCategory,
+  artBackground,
   imageUrl,
   compact = false,
   body,
@@ -465,9 +468,9 @@ export function CardFrame({
       aria-label={`${title}. ${subtitle}`}
     >
       <div className="ma-art-viewport">
-        {itemCategory !== undefined && (
+        {artBackground !== undefined && (
           <img
-            src={itemBackgrounds[itemCategory]}
+            src={artBackgrounds[artBackground]}
             className="ma-art-image ma-item-background"
             alt=""
             loading="lazy"
@@ -477,12 +480,12 @@ export function CardFrame({
         <RemoteImage
           src={imageUrl}
           className={
-            itemCategory === undefined
+            artBackground === undefined
               ? 'ma-art-image'
               : 'ma-art-image ma-item-art'
           }
           fallback={
-            itemCategory !== undefined ? null : standardArt !== undefined &&
+            artBackground !== undefined ? null : standardArt !== undefined &&
               standardArt.length > 0 ? (
               <div className="ma-standard-art" aria-hidden="true">
                 <img

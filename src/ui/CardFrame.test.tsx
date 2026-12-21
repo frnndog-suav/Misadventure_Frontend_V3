@@ -30,13 +30,14 @@ describe('CardFrame (D-84)', () => {
     'document',
     'booster',
     'special',
+    'mount',
   ] as const)(
     'REQ-242: mantém o fundo %s sob a arte e após falha de carga',
-    (itemCategory) => {
+    (artBackground) => {
       const { container } = render(
         <CardFrame
           {...base}
-          itemCategory={itemCategory}
+          artBackground={artBackground}
           imageUrl="/arte.webp"
         />,
       )
@@ -44,7 +45,7 @@ describe('CardFrame (D-84)', () => {
       const art = container.querySelector('img[src="/arte.webp"]')
       expect(background).toHaveAttribute(
         'src',
-        expect.stringContaining(`${itemCategory}.webp`),
+        expect.stringContaining(`${artBackground}.webp`),
       )
       expect(background?.nextElementSibling).toBe(art)
       expect(art).toHaveClass('ma-item-art')

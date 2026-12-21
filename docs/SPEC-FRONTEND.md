@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.86 · **Data:** 2026-12-20
+> **Versão da spec:** 2.87 · **Data:** 2026-12-21
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1243,9 +1243,9 @@ Alinha o REQ-20: a lista em botões dá lugar à mesa; filtros e consultas segue
 
 #### REQ-167 — Visualizador
 
-- **Dada** uma carta de item, **quando** o visualizador a exibe por ponteiro, foco ou seleção, **então** ela mantém a animação descrita abaixo enquanto estiver visível, mesmo sem fixação. Com movimento reduzido, permanece estática.
+- **Dada** uma carta de item ou de montaria (D-154), **quando** o visualizador a exibe por ponteiro, foco ou seleção, **então** ela mantém a animação descrita abaixo enquanto estiver visível, mesmo sem fixação. Com movimento reduzido, permanece estática.
 
-- **Dada** uma carta de item na mesa do Editor, **quando** ela está fixada, **então** o fundo gira continuamente uma volta a cada 60 s e a ilustração, sem girar, alterna suavemente entre 100% e 108% em ciclos completos de 12 s. A moldura fica imóvel. Ao soltar a carta ou com movimento reduzido, os dois efeitos ficam desativados.
+- **Dada** uma carta de item ou de montaria na mesa do Editor, **quando** ela está fixada, **então** o fundo gira continuamente uma volta a cada 60 s e a ilustração, sem girar, alterna suavemente entre 100% e 108% em ciclos completos de 12 s. A moldura fica imóvel. Ao soltar a carta ou com movimento reduzido, os dois efeitos ficam desativados.
 
 - **Dado** uma coleção escolhida e nenhuma carta sob o ponteiro nem fixada, **então** o visualizador mostra a coleção: `name`, o identificador, a descrição, "{p} publicadas · {r} rascunhos", as contagens por tipo e por raridade (as do painel do REQ-19) e o link "Editar coleção". Sem coleção: "Escolha uma coleção.".
 - **Dado** o ponteiro sobre uma carta da mesa, **então** o visualizador mostra a carta inteira, legível, pelos componentes do catálogo, com a situação, o identificador `{collectionId}.{slug}` e o link "Editar carta". Ao sair da carta, volta ao que mostrava antes (a carta fixada ou a coleção).
@@ -1679,7 +1679,7 @@ Altera o REQ-225.
 - **REQ-239 — Ações de zona.** Dada uma carta de zona com ações, quando exibida, então as ações aparecem uma por linha, na ordem recebida, com rolagem vertical na caixa de texto quando necessário.
 - **REQ-240 — Avisos e upload de capa.** Dado um fluxo do Editor de Conteúdo, quando produzir um aviso transitório, então ele aparece em toast. Criar e editar coleção permite pesquisar capas ou selecionar automaticamente o resultado do upload. Orientações de campo e resultados detalhados continuam disponíveis no contexto da operação.
 - **REQ-241 — Origem da arte.** Dado um upload pelo formulário de carta, classe ou coleção com nome ou título e ID preenchidos, quando uma imagem nova for criada, então o backend registra os dois valores como origem. Reutilizar a imagem ou reenviar os mesmos bytes preserva a origem. Os seletores exibem e pesquisam alias de origem, ID de origem e ID da imagem, omitindo segmentos ausentes. Persistência e tratamento de uploads concorrentes dependem de acordo de contrato.
-- **REQ-242 — Fundo e ajuda de item.** Dado um item, quando exibido no frame, então recebe o fundo da sua categoria, com a arte enviada centralizada acima. Uma imagem transparente deixa o fundo aparecer e uma arte opaca no formato da carta o cobre. O editor explica preço de estoque, lote e coleção do booster, com exemplos e o efeito no jogo.
+- **REQ-242 — Fundo e ajuda de item.** Dado um item, quando exibido no frame, então recebe o fundo da sua categoria, com a arte enviada centralizada acima. Uma montaria recebe da mesma forma o fundo de montaria (D-154). Uma imagem transparente deixa o fundo aparecer e uma arte opaca no formato da carta o cobre. O editor explica preço de estoque, lote e coleção do booster, com exemplos e o efeito no jogo.
 
 - **REQ-243 — Revisão complementar das cartas e da navegação.** Atualiza os trechos correspondentes de REQ-176, REQ-235, REQ-237 e REQ-238.
   - **Dada** uma face de carta, **quando** exibida, **então** o tipo usa o tamanho do medalhão de Pico, a categoria recebe destaque com tooltip, o título e a caixa de texto usam vidro translúcido e o item omite a faixa que repetia sua categoria.
@@ -1961,6 +1961,7 @@ Altera a duração do efeito na seção "Efeitos" da página da habilidade (REQ-
 
 ## Decisões
 
+- **D-154 — Fundo da carta de montaria (2026-12-21, decisão do autor).** Estende o REQ-242 e o REQ-167. A montaria usa as mesmas camadas do item no frame PSX: atrás, o fundo `src/assets/card-backgrounds/mount.webp` (arte do autor, antes `docs/montaria.webp`); na frente, a arte da carta inteira e centralizada; mesmos filtros, animação (fundo gira em 60 s, arte oscila em 12 s) e regra de movimento reduzido. Sem arte ou com falha de carga, aparece só o fundo, como no item. Vale só onde o item tem fundo (frame PSX: mesa, mão, tabela e prévias); a visão detalhada antiga (`MountCard`) não muda, como a do item. O campo da face passa de `itemCategory` a `artBackground` (categoria de item ou `mount`). Sem mudança de contrato. Rejeitados: arte padrão "pendente" sem imagem (diverge do item) e guardar o fundo junto de `item-backgrounds/` (nome impreciso).
 - **D-153 — `whileAbilityActive` relativa à carta que usa a habilidade (2026-12-20, decisão do autor).** Numa habilidade global não existe carta de origem. `cardId: null` quer dizer "a carta que usou a habilidade", e o backend resolve isso no uso (CONTRATO FEAT-43). Assim a habilidade continua reutilizável. O editor não confere se as cartas que usam a habilidade têm uma Contínua. Rejeitados: escolher uma carta fixa no editor, porque prende a habilidade global a uma carta, e tirar a opção.
 - **D-152 — Lista global de habilidades e especializações nas restrições (2026-12-19, decisão do autor).** README B.29 (AD1 a AD4), CONTRATO FEAT-43. Referência viva por id; rascunho e publicação; uma lista para jogador e inimigo com `holder`; restrição de equipamento por categoria, etiqueta, classe/especialização e raridade ("e" entre critérios, "ou" dentro); slot `ability`; especializações agrupadas na restrição de classe (marcar a classe marca todas e quer dizer "toda a classe", inclusive sem especialização); "Editar habilidade" abre nova aba para não perder a carta; tabela paginada no backend com 25/50/100; migração e relatório no backend. Rejeitado: cópia da habilidade na carta (desatualiza), lista só de jogador, limite de habilidades impressas, custo próprio do slot de habilidade.
 - **D-151 — Desvantagem elemental como termo (2026-12-19, pedido do autor).** Estende o REQ-268. Habilidades como "ignora a desvantagem elemental" (efeito `ignoreElementalDisadvantage`) precisam explicar o conceito: "desvantagem elemental" e "Desvantagem elemental" ganham destaque e o tooltip "O elemento do ataque é fraco contra o elemento do alvo, e o dano fica menos efetivo." (README 16.1; texto proposto, a confirmar pelo autor, D-20). Sem o percentual, porque é valor de regra configurável no backend. Só a expressão completa: "desvantagem" sozinha continua texto comum (ex.: a desvantagem impressa de armas Pesadas). "Vantagem elemental" fica fora até o autor pedir. Sem mudança de contrato.
@@ -2636,6 +2637,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-286 — Slot de habilidade** (REQ-278). Editor, carta e tela do ferreiro. e2e no editor e no ferreiro.
 - [x] **T-287 — Validar a FEAT-43 contra o backend real** (`/retorno-backend`), com o relatório da migração (todas as coleções; sobretudo `123-123-123`).
 - [x] **T-288 — Lista suspensa de habilidades na montaria, na etapa de missão e no chefe final** (REQ-275), e a lista "Cartas afetadas" na importação com substituição. e2e no editor.
+- [x] **T-290 — Fundo da carta de montaria** (REQ-242, REQ-167, D-154, devlog 422). Unitários no frame e na face; e2e na mesa do Editor.
 - [x] **T-289 — Duração «Enquanto esta habilidade contínua estiver ativa» na habilidade global** (REQ-279, D-153). Aditivo FEAT-43 (CONTRATO v1.115). Esquema de `effects.ts`, opção na página da habilidade e fixture do MSW. e2e no editor. Aditivo validado na API real (devlog 414). Validação completa da FEAT-43 na T-287.
 
 ## 8. Histórico
@@ -2907,6 +2909,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.84 | 2026-12-19 | FEAT-43 com contrato v1.109 `acordado`: REQ-275 estendido a montaria, etapa de missão e chefe final, e cartas afetadas na importação com substituição; T-288 nova; T-285 e T-287 ajustadas. |
 | 2.85 | 2026-12-19 | T-285 concluída (devlog 412). Equipamento, inimigo de evento de combate e encantamento do ferreiro escolhem habilidades por referência. Os e2e de criação de habilidade passam a usar a página (REQ-274). Lacuna: `whileAbilityActive` sem carta de origem numa habilidade global. Contrato sem mudança. |
 | 2.86 | 2026-12-20 | Fecha a lacuna da v2.85: REQ-279, D-153 (`whileAbilityActive` com `cardId: null` = a carta que usou a habilidade) e T-289. Contrato precisa de um aditivo na FEAT-43. |
+| 2.87 | 2026-12-21 | D-154 e T-290 concluída (devlog 422): montaria com fundo próprio sob a arte e a mesma animação do item; REQ-242 e REQ-167 estendidos. Sem mudança de contrato. |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |

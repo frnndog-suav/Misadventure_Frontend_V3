@@ -91,6 +91,34 @@ test('REQ-167: anima o item no visualizador e só o fixado na mesa (MSW)', async
   )
 })
 
+test('REQ-242 e REQ-167: montaria com fundo próprio sob a arte e a mesma animação do item (MSW)', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/lab/editor?colecao=fixture')
+  const mount = page.locator(
+    '.card-table__card[data-card-id="fixture.plow-horse"]',
+  )
+  await expect(mount).toBeVisible({ timeout: 15000 })
+  const background = mount.locator('.ma-item-background')
+  await expect(background).toHaveAttribute('src', /mount.*\.webp/)
+  await expect(background).toHaveCSS('animation-name', 'none')
+  await mount.click()
+  await page.mouse.move(0, 0)
+  await expect(background).toHaveCSS('animation-duration', '60s')
+  const viewer = page.locator('.card-viewer')
+  await expect(viewer.locator('.ma-item-background')).toHaveAttribute(
+    'src',
+    /mount.*\.webp/,
+  )
+  await expect(viewer.locator('.ma-item-background')).toHaveCSS(
+    'animation-duration',
+    '60s',
+  )
+  await page.keyboard.press('Escape')
+  await expect(background).toHaveCSS('animation-name', 'none')
+})
+
 async function box(locator: Locator) {
   const rect = await locator.boundingBox()
   if (rect === null) throw new Error('sem caixa')

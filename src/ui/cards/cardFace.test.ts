@@ -5,6 +5,7 @@ import type { Effect } from '../../api/effects'
 import {
   healingPotionFixture,
   howlingWolvesFixture,
+  plowHorseFixture,
   runeAxeFixture,
   shortSwordFixture,
   strengthBasicFixture,
@@ -299,7 +300,11 @@ describe('cardFace', () => {
   })
 
   it('REQ-242: entrega a categoria do item ao frame', () => {
-    expect(cardFace(healingPotionFixture).itemCategory).toBe('consumable')
+    expect(cardFace(healingPotionFixture).artBackground).toBe('consumable')
+  })
+
+  it('REQ-242: entrega o fundo de montaria ao frame (D-154)', () => {
+    expect(cardFace(plowHorseFixture).artBackground).toBe('mount')
   })
 
   it('REQ-196: dimensão — ordem no subtítulo e zona de conclusão', () => {

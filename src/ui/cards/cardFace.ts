@@ -97,7 +97,8 @@ export type CardFaceData = {
   zoneArrows?: { top: boolean; right: boolean; bottom: boolean; left: boolean }
   /** Carta de atributo sem arte (REQ-228): ícones centralizados sobre o fundo padrão. */
   standardArt?: Attribute[]
-  itemCategory?: ItemCategory
+  /** Fundo sob a arte centralizada (REQ-242): categoria do item ou montaria (D-154). */
+  artBackground?: ItemCategory | 'mount'
   /** Carta de combate (REQ-252, REQ-257): uma fileira de ícones por inimigo, na linha do nome dele. */
   enemyIcons?: EnemyIconRow[]
   imageUrl: string | null
@@ -386,7 +387,7 @@ export function cardFace(card: Card): CardFaceData {
     case 'item': {
       const category = categoryCatalog[card.itemCategory].label
       return {
-        itemCategory: card.itemCategory,
+        artBackground: card.itemCategory,
         title: card.name,
         subtitle: join([category, ...card.tags], ' · '),
         rarity: card.rarity,
@@ -401,6 +402,7 @@ export function cardFace(card: Card): CardFaceData {
     }
     case 'mount':
       return {
+        artBackground: 'mount',
         title: card.name,
         subtitle: join(
           [
