@@ -425,7 +425,7 @@ Cada ficha diz o que **ilustrar**, os **campos** (na ordem da tabela da §7) e a
 
 - **Ilustrar:** o animal ou veículo de corpo inteiro, no ângulo e na ação que o mostram melhor (§3.3).
 - **Campos:** Nome · Flavor text (opcional) · Tipo(s) (os de inimigo) · Criatura · Raridade · Efeitos secundários (ex.: +Celeridade, bônus em fuga) · Habilidades
-- **Regras:** máximo 1 por jogador. Benefícios fixos do jogo (não vão na carta): Movimentar até 2 zonas, +4 slots de inventário e pasta extra de 10 cartas. Vem do Estábulo ou de evento/missão; nunca de booster. Tipo de montaria não tem mecânica própria.
+- **Regras:** máximo 1 por jogador. Benefícios fixos do jogo (não vão na carta): Movimentar até 2 zonas, +4 slots de inventário e pasta extra de 10 cartas. Vem do Estábulo ou de evento/missão; nunca de booster. Tipo de montaria não tem mecânica própria. **Não existe montar nem desmontar:** a montaria está sempre ativa enquanto o jogador a tem, dentro e fora de combate. Não escreva "enquanto montada", "ao montar" nem condições parecidas; escreva o efeito direto (ex.: "+3 de Defesa e +2 de Reflexão.").
 
 ### 6.8 Missão de zona
 
