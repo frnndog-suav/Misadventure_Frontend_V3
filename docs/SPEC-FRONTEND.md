@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.94 · **Data:** 2026-12-21
+> **Versão da spec:** 2.95 · **Data:** 2026-12-21
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1998,7 +1998,34 @@ D-156.
 - **Dado** uma mudança aplicada (texto depois dos 300 ms), **então** ela cria uma entrada no histórico do navegador; **quando** o jogador usa "Voltar" do navegador, **então** a tabela volta à consulta anterior.
 - **Dado** que o jogador chegou a `/grupo/:partyId` pelo "Continuar" da tabela, **quando** a tela volta a `/` ("Encerrar sessão", REQ-16; "Voltar ao início", REQ-16; "Continuar" do save congelado, REQ-96), **então** volta com a mesma query de antes, junto com a mensagem da área de status que já existia.
 
+### REQ-284 — Novo jogo: fundo em movimento, troca de etapa e modal do avatar
+
+D-157. Estende o REQ-212.
+
+- **Dado** "Novo jogo", **então** a imagem de fundo (D-89) faz um zoom lento de 1,00 a 1,08 e volta, em ciclo de cerca de 30 s com suavização; com `prefers-reduced-motion`, fica parada.
+- **Quando** o jogador troca de etapa, **então** o conteúdo da etapa nova entra com fade e um deslize curto (até 250 ms) no sentido da navegação; com `prefers-reduced-motion`, só troca. A animação nunca bloqueia cliques.
+- **Quando** o jogador clica no círculo do avatar, **então** abre o modal "Avatar" com duas seções: "Escolher um avatar", uma grade de retratos redondos do catálogo (avatares do autor e os enviados por este jogador) com o nome abaixo de cada um e destaque no escolhido; e "Enviar do computador", uma área com o botão "Escolher arquivo" e os formatos aceitos ("PNG, JPEG ou WebP"). Escolher um retrato ou concluir o envio fecha o modal com o avatar escolhido. O erro do envio aparece dentro da seção de envio.
+
+### REQ-285 — Novo jogo: apresentação da classe
+
+D-157. Substitui o primeiro critério do REQ-213 e estende o REQ-218.
+
+- **Dada** a etapa Classe, **então** a coluna esquerda (rolagem vertical sem barra visível) mostra, nesta ordem, para a classe selecionada: arte; nome; "Introdução" (`description`); "Atributos principais" (os de afinidade essencial e alta, cada um com a arte do atributo e o nome escrito abaixo); "Pontos fortes" e "Pontos fracos" (listas de frases vindas do backend); "Outras afinidades" (média e baixa, com o nível e ícones menores); o flavor text; "Especializações" (cartões como no REQ-213). Uma seção sem conteúdo não aparece.
+- **Dado** qualquer ícone de atributo (`AttributeIcon`), **então** mostra a arte do atributo de `src/assets/attributes/` em vez da inicial; o nome continua como rótulo acessível e tooltip.
+- **Dado** o formulário de classe no Editor, **então** há "Pontos fortes" e "Pontos fracos", listas editáveis de textos (como "Efeitos"); itens em branco não são enviados.
+
+### REQ-286 — Novo jogo: ajuda e restauração da build
+
+D-157. Estende o REQ-214.
+
+- **Dada** a etapa Build, **então** acima do círculo aparece "Como montar: clique com o botão esquerdo num atributo para somar uma carta e com o botão direito para tirar. No teclado, Enter soma e Delete tira. O deck precisa de pelo menos o mínimo de cartas para criar o grupo." e, acima dos modificadores, "Modificadores base da classe. Passe o cursor para ver o efeito de cada um."
+- **Dado** o círculo da Build, **então** cada botão mostra a arte do atributo com o brilho claro do REQ-260, e o contador da carta; os modificadores aparecem sem a moldura e com o mesmo brilho. Os ícones têm o mesmo tamanho aparente (a arte da Esquiva recebe escala própria). Fora da Build, os ícones não mudam.
+- **Dados** "Salvar build", "Duplicar", "Atualizar com a build atual" e "Apagar", **quando** o cursor passa ou recebem foco, **então** um tooltip explica a ação: "Guarda a build atual neste navegador com o nome digitado.", "Cria uma cópia da build selecionada.", "Troca as cartas da build selecionada pelas da build atual." e "Apaga a build selecionada deste navegador.".
+- **Quando** o jogador clica em "Restaurar padrão", **então** a build volta ao `starterDeck` da classe (vindo do backend), sem confirmação; o tooltip diz "Volta às cartas iniciais da classe.".
+
 ## Decisões
+
+- **D-157 — Correções do Novo jogo (2026-12-21, pedido do autor).** REQ-284 a REQ-286. Prints em `docs/visual-references/correcoes-2026-12-21/`. Respostas do autor em 2026-12-21: modal do avatar redesenhado, com os avatares ainda vindos do catálogo do backend (o `avatarId` precisa existir lá; embutir os 12 de `assets-src/avatars` no frontend foi rejeitado); "Pontos fortes" e "Pontos fracos" como campos novos da classe no contrato (`strengths`, `weaknesses`, listas de frases editáveis no Editor), com a introdução usando a `description` que já existe (rejeitados: derivar das afinidades, que dá só ícones, e reorganizar sem campos novos); "Atributos principais" = essencial e alta; ícones sem moldura e com brilho só na Build. Propostos pelo agente, sem pergunta própria: zoom de 1,00 a 1,08 em ~30 s, transição de etapa até 250 ms, textos de ajuda e tooltips, "Restaurar padrão" sem confirmação (o `starterDeck` já é o ponto de partida da D-105 e não se perde nada salvo), e a escala própria da Esquiva (a arte tem menos margem transparente, como o Vigor no REQ-260).
 
 - **D-156 — Saves em tabela paginada no backend (2026-12-21, pedido do autor).** REQ-281 a REQ-283. Respostas do autor em 2026-12-21: paginação, filtros e ordenação **no backend** (escala e segue o precedente da FEAT-43; o frontend não filtra nem ordena); filtros por nome do grupo, nome de personagem, situação e período do save; texto "contém", sem maiúsculas e acentos; "Por página" 10/25/50 (padrão 10, menor que o editor por ser a tela inicial); ordenação clicável em "Grupo", "Situação", "Salvo em" e "Criado em" (que vira coluna); "Situação" crescente = Em sessão, Pausado, Congelado; filtros aplicados na hora (texto com 300 ms de espera, como o editor); estado na URL; datas no fuso do jogador; mensagem própria para filtro sem resultado; página além do fim volta à última com itens. `GET /parties` passa a responder sempre paginado (mudança que quebra o formato anterior: os dois lados trocam juntos); a Doação do laboratório (REQ-46) pede `pageSize=50`, sem busca. Detalhes propostos pelo agente, sem pergunta própria: nomes dos parâmetros, `savedTo` exclusivo, direção inicial de cada coluna, nova entrada no histórico a cada mudança aplicada, e a volta de `/grupo` com a mesma query. O MSW devolve páginas prontas por consulta exata (Constituição 3), sem filtrar. Implementação da T-293 (sem pergunta ao autor): na URL, `sort` e `order` omitem só o padrão do app (`savedAt` e `desc`); na consulta ao backend, `sort` e `order` também omitem o padrão do **backend** (`order` `asc` em `name` e `status`, `desc` nas datas), então "Grupo" crescente pede `?sort=name` e a URL mostra `?sort=name&order=asc`. Páginas além do fim trocam a URL sem nova entrada no histórico. As linhas entram com fade (REQ-227). O MSW devolve, por consulta exata, a lista de fixtures na ordem original ou invertida, e um servidor de 12 saves em `?page=2` e `?page=3`. Implementação da T-294 (sem pergunta ao autor): "Grupo" e "Personagem" são campos de busca com rascunho local; a URL guarda o texto já aparado e, quando muda por fora ("Voltar", "Limpar filtros"), o campo acompanha. Datas inválidas na URL (formato ou dia inexistente) são ignoradas. As datas se aplicam na hora, e um par invertido segue para o backend, que responde `PARTY_QUERY_INVALID`. O MSW responde `?q=Teimosos` e `?q=zzz`; outras consultas de filtro caem no 400 de fixture. Implementação da T-295 (sem pergunta ao autor): o "Continuar" da tabela leva a query em `state.homeSearch` (só aceita se começar com `?`); sem ela (link direto, recarga em `/grupo`), a volta é a `/` sem query. Rejeitados: paginar no cliente (não escala), rota nova só para a tela (duas rotas para a mesma lista), Doação com busca (escopo).
 
@@ -2691,6 +2718,15 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-295 — Volta a `/` com a mesma consulta** (REQ-283, último critério). e2e em `tests/e2e/party/` (devlog 429).
 - [x] **T-296 — Validar o aditivo contra o backend real** (`/retorno-backend`). Os 14 cenários passaram contra a API real (CONTRATO v1.120).
 
+#### Correções do Novo jogo (D-157). Aditivo FEAT-39 (`strengths`, `weaknesses`) a propor no contrato.
+
+- [ ] **T-297 — Fundo em movimento, troca de etapa e modal do avatar** (REQ-284). e2e em `tests/e2e/party/new-game.spec.ts`. Move os prints de `FIXES/` para `docs/visual-references/correcoes-2026-12-21/`.
+- [ ] **T-298 — Cliente: pontos fortes e fracos da classe** (CONTRATO aditivo FEAT-39). `strengths` e `weaknesses` no esquema da classe (padrão `[]` para conteúdo antigo), no `PUT` do Editor e nas fixtures do MSW.
+- [ ] **T-299 — Apresentação da classe e ícone de atributo com arte** (REQ-285, dois primeiros critérios). e2e em `new-game.spec.ts`.
+- [ ] **T-300 — "Pontos fortes" e "Pontos fracos" no Editor de classes** (REQ-285, último critério). e2e no editor.
+- [ ] **T-301 — Ajuda, ícones e "Restaurar padrão" na Build** (REQ-286). e2e em `new-game.spec.ts`.
+- [ ] **T-302 — Validar o aditivo contra o backend real** (`/retorno-backend`). Fecha D-157 e apaga `FIXES/` (se ainda existir).
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -2968,6 +3004,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.92 | 2026-12-21 | T-294 concluída (devlog 428): filtros "Grupo", "Personagem", "Situação", "Salvo de" e "Salvo até" e "Limpar filtros", com a URL (REQ-282, REQ-283); "Nenhum jogo encontrado." com filtro ativo; detalhes em D-156. Sem mudança de contrato. |
 | 2.93 | 2026-12-21 | T-295 concluída (devlog 429): o "Continuar" da tabela guarda a query no `state` da navegação; "Encerrar sessão", "Voltar ao início" e o "Continuar" do save congelado voltam a `/` com ela (REQ-283); detalhes em D-156. Sem mudança de contrato. |
 | 2.94 | 2026-12-21 | T-296 concluída (devlog 430): aditivo FEAT-05 de saves paginados validado contra a API real (CONTRATO v1.120). |
+| 2.95 | 2026-12-21 | Correções do Novo jogo: REQ-284 a REQ-286, D-157, T-297 a T-302. Aditivo FEAT-39 (`strengths`, `weaknesses`) a propor no contrato. |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |
