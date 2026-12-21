@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.121 · **Data:** 2026-12-21
+> **Versão do contrato:** 1.122 · **Data:** 2026-12-21
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -4976,7 +4976,7 @@ Regras do formato (o frontend não calcula):
 - (v1.77) Sem imagens enviadas, `GET /player/map-backgrounds` → só as capas (`origin: "collectionCover"`); com a fixture sem capa, `[]`.
 - (v1.77) `standardBasics` de `warrior` na fixture traz `strength: "fixture.strength-basic"`, `endurance: "fixture.endurance-basic"` e `dexterity: "fixture.dexterity-basic"`; atributos sem básica padrão publicada ficam de fora.
 
-### Aditivo FEAT-39 — Pontos fortes e fracos da classe — `proposto (FE)`
+### Aditivo FEAT-39 — Pontos fortes e fracos da classe — `acordado`
 
 Origem: spec FE REQ-285, D-157 (revisão do autor de 2026-12-21). A etapa Classe do Novo jogo mostra "Pontos fortes" e "Pontos fracos" escritos pelo autor no Editor. A introdução usa a `description` que já existe. Só textos de apresentação: nenhuma regra do jogo muda.
 
@@ -4999,6 +4999,11 @@ Validação no Editor (`400 CONTENT_INVALID`, `ContentInvalidDetails` da FEAT-31
 - mais de 6 itens → mesmo `path`, "Use no máximo 6 itens.";
 - item que não é texto, vazio ou só espaços → `path` `strengths.2`, "Preencha o texto.";
 - item acima de 160 caracteres → `path` `strengths.2`, "Use no máximo 160 caracteres.".
+
+Esclarecimentos (v1.122, BE):
+- o limite de 1–160 caracteres conta o texto já sem os espaços das pontas;
+- com mais de 6 itens e um item inválido, vêm os dois problemas: primeiro o da lista (`strengths`), depois o do item (`strengths.N`);
+- na importação, os caminhos levam o prefixo `classes.N.classDefinition.` (ex.: `classes.0.classDefinition.strengths.1`), como os demais campos da classe.
 
 #### Cenários de validação
 
@@ -5768,3 +5773,4 @@ Decisão do autor de 2026-12-16 (README B.26, AA1 e AA2).
 | 1.119 | 2026-12-21 | BE | Aditivo FEAT-05 de saves paginados `implementado (BE)` (T-212, REQ-268 a REQ-270): `GET /parties` devolve `PartyPage`; `PARTY_QUERY_INVALID` (400). Os 14 cenários cobertos por e2e. Datas `savedFrom`/`savedTo` exigem data, hora e fuso (`Z` ou ±hh:mm); sem fuso → `invalidDate`. Sem mudança de formato. |
 | 1.120 | 2026-12-21 | FE | Aditivo FEAT-05 de saves paginados `validado` (T-296): os 14 cenários passaram com chamadas HTTP contra o backend real (`http://localhost:3333`, health 1.119, banco limpo `misadventures_t296`), MSW desligado; também data sem fuso → `invalidDate` e parâmetro repetido → `invalidValue`. O frontend envia `savedFrom`/`savedTo` com `toISOString()` (fuso `Z`). Sem mudança de formato. |
 | 1.121 | 2026-12-21 | FE | Aditivo FEAT-39 `proposto (FE)` (SPEC-FRONTEND v2.95, REQ-285, D-157): `ClassDefinition` e `ClassInput` ganham `strengths` e `weaknesses` (listas de 0–6 frases de 1–160 caracteres; antigo = `[]`), com validação `CONTENT_INVALID` no Editor, exportação e importação. Termo no §2.22. |
+| 1.122 | 2026-12-21 | BE | Aditivo FEAT-39 de pontos fortes e fracos `acordado`, sem mudança de formato. Esclarecimentos: limite conta o texto aparado; lista longa e item inválido vêm juntos (lista antes); prefixo `classes.N.classDefinition.` na importação. |
