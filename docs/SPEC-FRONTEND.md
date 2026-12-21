@@ -2718,14 +2718,14 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-295 — Volta a `/` com a mesma consulta** (REQ-283, último critério). e2e em `tests/e2e/party/` (devlog 429).
 - [x] **T-296 — Validar o aditivo contra o backend real** (`/retorno-backend`). Os 14 cenários passaram contra a API real (CONTRATO v1.120).
 
-#### Correções do Novo jogo (D-157). Aditivo FEAT-39 (`strengths`, `weaknesses`) a propor no contrato.
+#### Correções do Novo jogo (D-157). Aditivo FEAT-39 (`strengths`, `weaknesses`) validado pelo frontend na v1.123.
 
 - [x] **T-297 — Fundo em movimento, troca de etapa e modal do avatar** (REQ-284). e2e em `tests/e2e/party/new-game.spec.ts`. Move os prints de `FIXES/` para `docs/visual-references/correcoes-2026-12-21/`.
 - [x] **T-298 — Cliente: pontos fortes e fracos da classe** (CONTRATO aditivo FEAT-39). `strengths` e `weaknesses` no esquema da classe (padrão `[]` para conteúdo antigo), no `PUT` do Editor e nas fixtures do MSW.
 - [x] **T-299 — Apresentação da classe e ícone de atributo com arte** (REQ-285, dois primeiros critérios). e2e em `new-game.spec.ts`.
 - [x] **T-300 — "Pontos fortes" e "Pontos fracos" no Editor de classes** (REQ-285, último critério). e2e no editor.
 - [x] **T-301 — Ajuda, ícones e "Restaurar padrão" na Build** (REQ-286). e2e em `new-game.spec.ts`.
-- [ ] **T-302 — Validar o aditivo contra o backend real** (`/retorno-backend`). Fecha D-157 e apaga `FIXES/` (se ainda existir).
+- [x] **T-302 — Validar o aditivo contra o backend real** (`/retorno-backend`). Fecha D-157 e apaga `FIXES/` (se ainda existir).
 
 ## 8. Histórico
 
