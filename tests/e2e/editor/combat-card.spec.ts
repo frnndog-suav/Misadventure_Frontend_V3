@@ -389,6 +389,18 @@ test('REQ-259: popover largo com o evento à esquerda e os inimigos à direita',
   expect(m.overflowX).toBe(0)
 })
 
+test('REQ-280: no popover, tipo com rótulo, Vigor depois da Vida e comportamento com tooltip', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  const info = await openInfo(page)
+  const enemy = info.getByRole('region', { name: '2× Lobo Cinzento' })
+  await expect(enemy.getByText('Tipo: Fera', { exact: true })).toBeVisible()
+  const value = enemy.locator('.term', { hasText: 'Agressivo' })
+  await value.hover()
+  await expect(page.getByRole('tooltip')).toContainText('menor Defesa')
+})
+
 test('REQ-259: com menos de 48rem de espaço o popover volta a uma coluna', async ({
   page,
 }) => {

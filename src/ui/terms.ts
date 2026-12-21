@@ -2,7 +2,7 @@
 // docs/CONTRATO.md §2; nome e texto em pt-BR, aprovados pelo autor.
 // O texto descreve o termo; não calcula nem decide regra.
 import type { Attribute, Modifier } from '../api/catalog'
-import type { Element } from '../api/vocabulary'
+import type { Element, EnemyBehavior } from '../api/vocabulary'
 import { elementLabels } from './labels'
 
 // `forms`: outras formas que também ganham destaque, com o mesmo tooltip (D-131).
@@ -391,6 +391,20 @@ export const termCatalog = {
 >
 
 export type TermId = keyof typeof termCatalog
+
+// Perfis de comportamento do inimigo (REQ-280, D-155; README 19.6), só no
+// valor do campo "Comportamento". Fora do `termCatalog` para o destaque
+// automático não marcar "Caçador" (especialização, README 8.8) nem "Suporte" (palavra comum).
+export const behaviorDescriptions = {
+  aggressive:
+    'Ataca o jogador com menor Defesa e usa a habilidade de maior Poder disponível.',
+  defensive:
+    'Ataca quem o atacou por último (se ninguém atacou, o jogador com menor Defesa) e prioriza buffs em si e habilidades Contínuas.',
+  support:
+    'Ataca o jogador com menor Defesa e prioriza curar ou fortalecer um inimigo aliado ferido; sem isso, age como o Agressivo.',
+  hunter:
+    'Ataca o jogador com menor vida atual e usa a habilidade de maior Poder disponível.',
+} satisfies Record<EnemyBehavior, string>
 
 // Descrição das ações da partida (REQ-150, D-77 item 8), por tipo de ação do
 // contrato e opção do Recuperar. Textos aprovados pelo autor em 2026-12-01;

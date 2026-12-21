@@ -74,6 +74,8 @@ describe('Term', () => {
       'amplify',
       // REQ-268 (T-280, D-151)
       'elementalDisadvantage',
+      // "Coletada com" (UX, devlog 419)
+      'scavengeTool',
       'earth',
       'water',
       'fire',

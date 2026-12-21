@@ -10,7 +10,9 @@ import {
   enemyCategoryLabels,
   enemyTypeLabels,
 } from '../labels'
+import { Tooltip } from '../overlays/Tooltip'
 import { Term } from '../Term'
+import { behaviorDescriptions } from '../terms'
 import { CardInfoContext } from './cardInfoContext'
 import { formatNumber } from './format'
 import { isEmptyOutcome } from './outcome'
@@ -101,11 +103,13 @@ export function EnemyBlock({ enemy }: { enemy: Enemy }) {
       {enemy.flavorText !== null && (
         <p className="game-card-flavor">{enemy.flavorText}</p>
       )}
-      <LabeledList
-        label="Tipos"
-        items={enemy.enemyTypes}
-        render={(t) => enemyTypeLabels[t]}
-      />
+      {/* REQ-280: o valor com rótulo, como os ícones da face ("Tipo: X"). */}
+      {enemy.enemyTypes.length > 0 && (
+        <p>
+          {enemy.enemyTypes.length === 1 ? 'Tipo' : 'Tipos'}:{' '}
+          {enemy.enemyTypes.map((t) => enemyTypeLabels[t]).join(', ')}
+        </p>
+      )}
       <p>
         <Term id="creature" />: {enemy.creature}
       </p>
@@ -119,9 +123,22 @@ export function EnemyBlock({ enemy }: { enemy: Enemy }) {
       )}
       {/* REQ-262: Comportamento logo depois de Elemento. */}
       <p>
-        <Term id="behavior" />: {behaviorLabels[enemy.behavior]}
+        <Term id="behavior" />:{' '}
+        <Tooltip text={behaviorDescriptions[enemy.behavior]}>
+          {(trigger) => (
+            <span {...trigger} className="term" tabIndex={0}>
+              {behaviorLabels[enemy.behavior]}
+            </span>
+          )}
+        </Tooltip>
       </p>
       <p>Vida {formatNumber(enemy.health)}</p>
+      {/* REQ-280: Vigor logo depois da Vida. */}
+      {enemy.vigor !== null && (
+        <p>
+          <Term id="vigor" /> {formatNumber(enemy.vigor)}
+        </p>
+      )}
       <LabeledList
         label="Modificadores"
         items={modifierOrder}
@@ -131,11 +148,6 @@ export function EnemyBlock({ enemy }: { enemy: Enemy }) {
           </>
         )}
       />
-      {enemy.vigor !== null && (
-        <p>
-          <Term id="vigor" /> {formatNumber(enemy.vigor)}
-        </p>
-      )}
       <Abilities abilities={enemy.abilities} />
       {enemy.combatRules && (
         <details>

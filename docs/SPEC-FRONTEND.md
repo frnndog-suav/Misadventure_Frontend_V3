@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.87 · **Data:** 2026-12-21
+> **Versão da spec:** 2.88 · **Data:** 2026-12-21
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1959,8 +1959,17 @@ Altera a duração do efeito na seção "Efeitos" da página da habilidade (REQ-
 - **Dado** um efeito reaberto com `whileAbilityActive` (com `cardId` nulo ou com o id de uma carta, vindo da migração ou da importação), **então** a opção aparece selecionada mesmo que a forma tenha virado Contínua, e o `cardId` é gravado sem mudança até o autor trocar a duração.
 - **Dado** o "?" da opção, **então** o texto é: "Dura enquanto uma habilidade Contínua da carta que usou esta habilidade estiver ativa. Se a carta não tiver uma Contínua ativa, o efeito acaba na primeira troca de turno."
 
+### REQ-280 — Bloco do inimigo no popover de informações
+
+Atualiza o REQ-262 (popover de uma carta `combatEvent`). D-155.
+
+- **Dado** o bloco de um inimigo, **então** os tipos aparecem com rótulo: "Tipo: X" com um tipo e "Tipos: X, Y" com mais de um, no lugar da lista solta.
+- **Dado** um inimigo com Vigor, **então** "Vigor N" aparece logo depois de "Vida N", antes dos modificadores.
+- **Dado** o valor de "Comportamento", **então** ele tem destaque de termo e tooltip com o perfil (README 19.6): Agressivo "Ataca o jogador com menor Defesa e usa a habilidade de maior Poder disponível."; Defensivo "Ataca quem o atacou por último (se ninguém atacou, o jogador com menor Defesa) e prioriza buffs em si e habilidades Contínuas."; Suporte "Ataca o jogador com menor Defesa e prioriza curar ou fortalecer um inimigo aliado ferido; sem isso, age como o Agressivo."; Caçador "Ataca o jogador com menor vida atual e usa a habilidade de maior Poder disponível."
+
 ## Decisões
 
+- **D-155 — Comportamento com tooltip e tipo com rótulo no popover (2026-12-21, pedido do autor).** REQ-280. Os quatro perfis ficam num mapa próprio (`behaviorDescriptions` em `src/ui/terms.ts`) e não no `termCatalog`: o destaque automático do texto (`splitTerms`) marcaria "Caçador" (também especialização, README 8.8) e "Suporte" (palavra comum) em qualquer frase. O destaque aparece só no valor do campo. Textos propostos a partir do README 19.6, sem números; a confirmar pelo autor (D-20). O rótulo do tipo é texto simples ("Tipo"/"Tipos"), como "Tipo: X" dos ícones da face (REQ-262), sem tooltip próprio. Rejeitados: termos no catálogo (falso destaque), tooltip nos tipos (não pedido).
 - **D-154 — Fundo da carta de montaria (2026-12-21, decisão do autor).** Estende o REQ-242 e o REQ-167. A montaria usa as mesmas camadas do item no frame PSX: atrás, o fundo `src/assets/card-backgrounds/mount.webp` (arte do autor, antes `docs/montaria.webp`); na frente, a arte da carta inteira e centralizada; mesmos filtros, animação (fundo gira em 60 s, arte oscila em 12 s) e regra de movimento reduzido. Sem arte ou com falha de carga, aparece só o fundo, como no item. Vale só onde o item tem fundo (frame PSX: mesa, mão, tabela e prévias); a visão detalhada antiga (`MountCard`) não muda, como a do item. O campo da face passa de `itemCategory` a `artBackground` (categoria de item ou `mount`). Sem mudança de contrato. Rejeitados: arte padrão "pendente" sem imagem (diverge do item) e guardar o fundo junto de `item-backgrounds/` (nome impreciso).
 - **D-153 — `whileAbilityActive` relativa à carta que usa a habilidade (2026-12-20, decisão do autor).** Numa habilidade global não existe carta de origem. `cardId: null` quer dizer "a carta que usou a habilidade", e o backend resolve isso no uso (CONTRATO FEAT-43). Assim a habilidade continua reutilizável. O editor não confere se as cartas que usam a habilidade têm uma Contínua. Rejeitados: escolher uma carta fixa no editor, porque prende a habilidade global a uma carta, e tirar a opção.
 - **D-152 — Lista global de habilidades e especializações nas restrições (2026-12-19, decisão do autor).** README B.29 (AD1 a AD4), CONTRATO FEAT-43. Referência viva por id; rascunho e publicação; uma lista para jogador e inimigo com `holder`; restrição de equipamento por categoria, etiqueta, classe/especialização e raridade ("e" entre critérios, "ou" dentro); slot `ability`; especializações agrupadas na restrição de classe (marcar a classe marca todas e quer dizer "toda a classe", inclusive sem especialização); "Editar habilidade" abre nova aba para não perder a carta; tabela paginada no backend com 25/50/100; migração e relatório no backend. Rejeitado: cópia da habilidade na carta (desatualiza), lista só de jogador, limite de habilidades impressas, custo próprio do slot de habilidade.
@@ -2637,6 +2646,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-286 — Slot de habilidade** (REQ-278). Editor, carta e tela do ferreiro. e2e no editor e no ferreiro.
 - [x] **T-287 — Validar a FEAT-43 contra o backend real** (`/retorno-backend`), com o relatório da migração (todas as coleções; sobretudo `123-123-123`).
 - [x] **T-288 — Lista suspensa de habilidades na montaria, na etapa de missão e no chefe final** (REQ-275), e a lista "Cartas afetadas" na importação com substituição. e2e no editor.
+- [x] **T-291 — Bloco do inimigo no popover** (REQ-280, D-155, devlog 424). Unitários em `CombatEventCard.test.tsx`; e2e em `combat-card.spec.ts`.
 - [x] **T-290 — Fundo da carta de montaria** (REQ-242, REQ-167, D-154, devlog 422). Unitários no frame e na face; e2e na mesa do Editor.
 - [x] **T-289 — Duração «Enquanto esta habilidade contínua estiver ativa» na habilidade global** (REQ-279, D-153). Aditivo FEAT-43 (CONTRATO v1.115). Esquema de `effects.ts`, opção na página da habilidade e fixture do MSW. e2e no editor. Aditivo validado na API real (devlog 414). Validação completa da FEAT-43 na T-287.
 
@@ -2910,6 +2920,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.85 | 2026-12-19 | T-285 concluída (devlog 412). Equipamento, inimigo de evento de combate e encantamento do ferreiro escolhem habilidades por referência. Os e2e de criação de habilidade passam a usar a página (REQ-274). Lacuna: `whileAbilityActive` sem carta de origem numa habilidade global. Contrato sem mudança. |
 | 2.86 | 2026-12-20 | Fecha a lacuna da v2.85: REQ-279, D-153 (`whileAbilityActive` com `cardId: null` = a carta que usou a habilidade) e T-289. Contrato precisa de um aditivo na FEAT-43. |
 | 2.87 | 2026-12-21 | D-154 e T-290 concluída (devlog 422): montaria com fundo próprio sob a arte e a mesma animação do item; REQ-242 e REQ-167 estendidos. Sem mudança de contrato. |
+| 2.88 | 2026-12-21 | REQ-280, D-155 e T-291 concluída (devlog 424): no popover do evento de combate, tipo com rótulo, Vigor logo após a Vida e comportamento com destaque e tooltip. Sem mudança de contrato. |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |

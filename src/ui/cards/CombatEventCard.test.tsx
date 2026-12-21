@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type {
   CombatEventCard as CombatEventCardData,
@@ -58,7 +58,7 @@ describe('CombatEventCard', () => {
     const enemy = within(card).getByRole('region', {
       name: '2× Lobo Cinzento',
     })
-    expect(within(enemy).getByText('Fera')).toBeVisible()
+    expect(within(enemy).getByText(line('Tipo: Fera'))).toBeVisible()
     expect(within(enemy).getByText(line('Criatura: Lobo'))).toBeVisible()
     expect(within(enemy).getByText(line('Categoria: Comum'))).toBeVisible()
     expect(within(enemy).getByText('Vida 6')).toBeVisible()
@@ -87,12 +87,9 @@ describe('CombatEventCard', () => {
     expect(screen.getByText('Sem fuga')).toBeVisible()
     const enemy = screen.getByRole('region', { name: '3× Lich Ancestral' })
     expect(within(enemy).getByText('Seus olhos ardem.')).toBeVisible()
-    const types = within(enemy).getByRole('list', { name: 'Tipos' })
     expect(
-      within(types)
-        .getAllByRole('listitem')
-        .map((li) => li.textContent),
-    ).toEqual(['Morto-vivo', 'Espírito'])
+      within(enemy).getByText(line('Tipos: Morto-vivo, Espírito')),
+    ).toBeVisible()
     expect(within(enemy).getByText(line('Categoria: Chefe'))).toBeVisible()
     expect(within(enemy).getByText(line('Elemento: Obscuro'))).toBeVisible()
     expect(within(enemy).getByText('Vida 40')).toBeVisible()
@@ -114,6 +111,33 @@ describe('CombatEventCard', () => {
     expect(behavior).toBeGreaterThan(element)
     expect(behavior).toBeLessThan(text.indexOf('Vida 40'))
   })
+
+  it('REQ-280: o tipo tem rótulo e o Vigor vem logo depois da Vida', () => {
+    render(<CombatEventCard card={{ ...wolves, enemies: [boss] }} />)
+    const enemy = screen.getByRole('region', { name: '3× Lich Ancestral' })
+    expect(within(enemy).queryByRole('list', { name: 'Tipos' })).toBeNull()
+    const life = within(enemy).getByText('Vida 40')
+    expect(life.nextElementSibling).toHaveTextContent(/^Vigor 12$/)
+  })
+
+  it.each([
+    ['aggressive', 'Agressivo', /menor Defesa.*maior Poder/],
+    ['defensive', 'Defensivo', /atacou por último.*Contínuas/],
+    ['support', 'Suporte', /aliado ferido.*Agressivo/],
+    ['hunter', 'Caçador', /menor vida atual.*maior Poder/],
+  ] as const)(
+    'REQ-280: o comportamento %s tem destaque e tooltip',
+    async (behavior, label, text) => {
+      render(
+        <CombatEventCard
+          card={{ ...wolves, enemies: [{ ...boss, behavior }] }}
+        />,
+      )
+      const value = screen.getByText(label, { selector: '.term' })
+      fireEvent.focus(value)
+      expect(await screen.findByRole('tooltip')).toHaveTextContent(text)
+    },
+  )
 
   it('REQ-257: rótulos do inimigo e o limiar de fuga têm o destaque do glossário', () => {
     render(
