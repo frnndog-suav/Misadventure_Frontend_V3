@@ -7,10 +7,12 @@ import {
   type PlayerClass,
 } from '../../api/catalog'
 import { AttributeIcon } from '../../ui/AttributeIcon'
+import { HelpBadge } from '../../ui/HelpBadge'
 import { RemoteImage } from '../../ui/RemoteImage'
-import { affinityText } from './affinity'
 
-const otherLevels: AttributeAffinity[] = ['medium', 'low']
+/** Tooltip do "?" de "Atributos principais" (REQ-288, README 8.5). */
+const mainAttributesHelp =
+  'Atributos principais são os que a classe usa melhor: o deck dela rende mais com cartas desses atributos. Você pode montar a build com outros atributos, mas fica mais difícil e talvez não encontre recursos para ela (cartas de equipamento, itens etc.).'
 
 /** Atributos de cada nível, na ordem canônica do glossário. */
 function attributesAt(
@@ -22,32 +24,47 @@ function attributesAt(
   )
 }
 
-/** Cartão de uma especialização (REQ-213). */
-function SpecializationCard({
-  specialization,
+/** Linha de ícones com rótulo ("Reforça:", "Adiciona:"); sem atributos, não aparece. */
+function SpecializationAttributes({
+  label,
+  attributes,
 }: {
-  specialization: ClassDefinition['specializations'][number]
+  label: string
+  attributes: Attribute[]
 }) {
-  const attributes = [
-    ...new Set([
-      ...specialization.additionalAttributes,
-      ...specialization.reinforcedAttributes,
-    ]),
-  ]
+  if (!attributes.length) return null
   return (
-    <li className="new-game__specialization glass-panel">
-      <h4>{specialization.name}</h4>
-      {specialization.description !== null && (
-        <p>{specialization.description}</p>
-      )}
-      {specialization.flavorText !== null && (
-        <p className="new-game__flavor">{specialization.flavorText}</p>
-      )}
-      <span className="new-game__icons">
+    <span className="new-game__spec-attributes">
+      <span aria-hidden="true">{label}:</span>
+      <span role="group" aria-label={label} className="new-game__icons">
         {attributes.map((a) => (
           <AttributeIcon key={a} attribute={a} />
         ))}
       </span>
+    </span>
+  )
+}
+
+/** Especialização como parágrafo breve, sem cartão nem ambientação (REQ-288). */
+function SpecializationEntry({
+  specialization,
+}: {
+  specialization: ClassDefinition['specializations'][number]
+}) {
+  return (
+    <li className="new-game__specialization">
+      <h4>{specialization.name}</h4>
+      {specialization.description !== null && (
+        <p>{specialization.description}</p>
+      )}
+      <SpecializationAttributes
+        label="Reforça"
+        attributes={specialization.reinforcedAttributes}
+      />
+      <SpecializationAttributes
+        label="Adiciona"
+        attributes={specialization.additionalAttributes}
+      />
     </li>
   )
 }
@@ -66,11 +83,8 @@ function ClassPoints({ title, items }: { title: string; items: string[] }) {
   )
 }
 
-/** Coluna esquerda: a classe selecionada (REQ-285). */
+/** Coluna esquerda: a classe selecionada (REQ-288). */
 function ClassDetails({ definition }: { definition: ClassDefinition }) {
-  const levels = otherLevels.filter(
-    (level) => attributesAt(definition, level).length > 0,
-  )
   const headline = [
     ...attributesAt(definition, 'essential'),
     ...attributesAt(definition, 'high'),
@@ -83,15 +97,15 @@ function ClassDetails({ definition }: { definition: ClassDefinition }) {
         fallback={null}
       />
       <h2>{definition.name}</h2>
-      {definition.description && (
-        <>
-          <h3>Introdução</h3>
-          <p>{definition.description}</p>
-        </>
-      )}
+      {definition.description && <p>{definition.description}</p>}
       {headline.length > 0 && (
         <>
-          <h3>Atributos principais</h3>
+          <h3>
+            Atributos principais
+            <HelpBadge label="Atributos principais">
+              {mainAttributesHelp}
+            </HelpBadge>
+          </h3>
           <ul aria-label="Atributos principais" className="new-game__primary">
             {headline.map((a) => (
               <li key={a}>
@@ -104,23 +118,6 @@ function ClassDetails({ definition }: { definition: ClassDefinition }) {
       )}
       <ClassPoints title="Pontos fortes" items={definition.strengths} />
       <ClassPoints title="Pontos fracos" items={definition.weaknesses} />
-      {levels.length > 0 && (
-        <>
-          <h3>Outras afinidades</h3>
-          <ul aria-label="Outras afinidades" className="new-game__affinities">
-            {levels.map((level) => (
-              <li key={level}>
-                <span>{affinityText[level]}</span>
-                <span className="new-game__icons">
-                  {attributesAt(definition, level).map((a) => (
-                    <AttributeIcon key={a} attribute={a} />
-                  ))}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
       {definition.flavorText && (
         <p className="new-game__flavor">{definition.flavorText}</p>
       )}
@@ -132,7 +129,7 @@ function ClassDetails({ definition }: { definition: ClassDefinition }) {
             className="new-game__specializations"
           >
             {definition.specializations.map((s) => (
-              <SpecializationCard key={s.id} specialization={s} />
+              <SpecializationEntry key={s.id} specialization={s} />
             ))}
           </ul>
         </>

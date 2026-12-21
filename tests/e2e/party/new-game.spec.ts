@@ -247,7 +247,24 @@ test.describe('REQ-213: classe (MSW)', () => {
     await expect(backToTop).toBeHidden()
   })
 
-  test('REQ-285: a classe mostra descrição, afinidades e especializações', async ({
+  test('REQ-288: o modal do avatar é largo, com 4 colunas', async ({
+    page,
+  }) => {
+    await page.goto('/novo')
+    await page.getByRole('button', { name: 'Escolher avatar' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Avatar' })
+    await expect(dialog).toBeVisible()
+    const box = await dialog.boundingBox()
+    expect(box?.width ?? 0).toBeGreaterThan(700)
+    const columns = await dialog
+      .getByRole('radiogroup')
+      .evaluate(
+        (el) => getComputedStyle(el).gridTemplateColumns.split(' ').length,
+      )
+    expect(columns).toBe(4)
+  })
+
+  test('REQ-288: a classe mostra mecânicas, ajuda dos atributos principais e especializações', async ({
     page,
   }) => {
     await page.goto('/novo')
@@ -261,11 +278,12 @@ test.describe('REQ-213: classe (MSW)', () => {
     await expect(
       details.getByText('Onde o escudo pisa, a linha não recua.'),
     ).toBeVisible()
-    await expect(
-      details
-        .getByRole('list', { name: 'Outras afinidades' })
-        .getByRole('listitem'),
-    ).toHaveCount(2)
+    await expect(details.getByText('Outras afinidades')).toHaveCount(0)
+    await expect(details.getByText('Introdução')).toHaveCount(0)
+    await details
+      .getByRole('button', { name: 'Ajuda: Atributos principais' })
+      .hover()
+    await expect(page.getByRole('tooltip')).toContainText('outros atributos')
     await expect(
       details
         .getByRole('list', { name: 'Pontos fortes' })

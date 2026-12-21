@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.102 · **Data:** 2026-12-21
+> **Versão da spec:** 2.103 · **Data:** 2026-12-21
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2754,7 +2754,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-303 — Conferir o catálogo e coordenar o conteúdo padrão com o backend.** Identificar a fonte ativa (MSW ou API) e comparar IDs, origem e URLs com os arquivos do devlog 438. Alinhar com o backend a carga inicial e a atualização sem duplicar registros, sobrescrever edições ou romper vínculos. Verificar a procedência dos itens suspeitos antes de propor remoção.
 - [x] **T-304 — Reproduzir e diagnosticar o upload.** Seguir o roteiro do devlog 438. Registrar a primeira divergência e encaminhar ao backend se aplicável. Antes de corrigir o frontend, demonstrar a falha em teste do REQ-287. Cobrir também o envio recusado e a escolha livre.
 - [x] **T-305 — Validar a galeria e o envio.** Após a entrega do conteúdo, validar REQ-287 no navegador com API real e MSW desligado. Conferir os 12 retratos, uploads preservados, criação do grupo e retrato no cabeçalho e na ficha. Registrar evidências e pendências.
-- [ ] **T-306 — Alinhar a apresentação da classe e a largura do modal do avatar** (REQ-288, D-159). Altera `NewGameClass.tsx` e `NewGame.css`; remove o que fica sem uso (`otherLevels`, `affinityText` se ninguém mais usar, estilos de `.new-game__affinities` e dos cartões de especialização). Ajusta os testes do REQ-285 em `NewGame.test.tsx`. e2e em `tests/e2e/party/new-game.spec.ts`.
+- [x] **T-306 — Alinhar a apresentação da classe e a largura do modal do avatar** (REQ-288, D-159). Altera `NewGameClass.tsx` e `NewGame.css`; remove o que fica sem uso (`otherLevels`, `affinityText` se ninguém mais usar, estilos de `.new-game__affinities` e dos cartões de especialização). Ajusta os testes do REQ-285 em `NewGame.test.tsx`. e2e em `tests/e2e/party/new-game.spec.ts`.
 
 ## 8. Histórico
 
@@ -3038,6 +3038,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.97 | 2026-12-21 | T-297 concluída (devlog 433): zoom do fundo em CSS (30 s, parado com movimento reduzido), entrada da etapa com `useSpring` (220 ms, sentido da navegação) e modal do avatar em duas seções (REQ-284). Prints movidos para `docs/visual-references/correcoes-2026-12-21/`. |
 | 2.98 | 2026-12-21 | T-299 concluída (devlog 434). Apresentação da classe e arte dos atributos (REQ-285). |
 | 2.99 | 2026-12-21 | T-300 concluída (devlog 435). Pontos fortes e fracos no Editor de classes (REQ-285). |
+| 2.103 | 2026-12-21 | T-306 concluída (devlog 439). Classe enxuta no Novo jogo e modal do avatar com 4 colunas (REQ-288). |
 | 2.102 | 2026-12-21 | Classe enxuta no Novo jogo e modal do avatar mais largo (REQ-288, D-159, T-306). |
 | 2.101 | 2026-12-21 | T-303 e T-304 concluídas com as evidências das T-214 e T-215 do backend e da T-305 (REQ-287, devlog 438). |
 | 2.100 | 2026-12-21 | Planejamento da galeria padrão e investigação do upload em /novo (REQ-287, D-158, T-303 a T-305, devlog 438). |

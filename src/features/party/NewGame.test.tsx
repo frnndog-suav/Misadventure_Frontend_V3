@@ -461,7 +461,7 @@ describe('REQ-213: classe', () => {
     )
   })
 
-  it('REQ-285: apresenta a classe na ordem prevista', async () => {
+  it('REQ-288: apresenta a classe na ordem prevista, sem "Introdução" nem "Outras afinidades"', async () => {
     await goToClass()
     await pickClass(/^Guerreiro/)
     const details = screen.getByRole('region', { name: 'Detalhes da classe' })
@@ -472,13 +472,15 @@ describe('REQ-213: classe', () => {
         .getAllByRole('heading', { level: 3 })
         .map((h) => h.textContent),
     ).toEqual([
-      'Introdução',
       'Atributos principais',
       'Pontos fortes',
       'Pontos fracos',
-      'Outras afinidades',
       'Especializações',
     ])
+    expect(within(details).queryByText('Outras afinidades')).toBeNull()
+    expect(heading.nextElementSibling).toHaveTextContent(
+      'Linha de frente: aguenta o dano, abre caminho e protege o grupo.',
+    )
     const main = within(details).getByRole('list', {
       name: 'Atributos principais',
     })
@@ -500,42 +502,47 @@ describe('REQ-213: classe', () => {
     expect(
       within(details).getByText('Onde o escudo pisa, a linha não recua.'),
     ).toBeInTheDocument()
-    const affinity = within(details).getByRole('list', {
-      name: 'Outras afinidades',
-    })
-    expect(
-      within(affinity)
-        .getAllByRole('listitem')
-        .map((li) => [
-          li.firstElementChild?.textContent,
-          ...within(li)
-            .getAllByRole('img')
-            .map((i) => i.getAttribute('aria-label')),
-        ]),
-    ).toEqual([
-      ['Média', 'Sabedoria', 'Espírito'],
-      ['Baixa', 'Inteligência', 'Carisma', 'Sanidade', 'Sorte'],
-    ])
   })
 
-  it('REQ-213: as especializações aparecem em cartões com nome, mecânica, flavor text e ícones dos atributos', async () => {
+  it('REQ-288: o "?" ao lado de "Atributos principais" explica o termo e as builds com outros atributos', async () => {
+    await goToClass()
+    await pickClass(/^Guerreiro/)
+    const details = screen.getByRole('region', { name: 'Detalhes da classe' })
+    fireEvent.focus(
+      within(details).getByRole('button', {
+        name: 'Ajuda: Atributos principais',
+      }),
+    )
+    const tip = await screen.findByRole('tooltip')
+    expect(tip).toHaveTextContent('Atributos principais são os que a classe')
+    expect(tip).toHaveTextContent(
+      'Você pode montar a build com outros atributos',
+    )
+    expect(tip).toHaveTextContent('cartas de equipamento, itens')
+  })
+
+  it('REQ-288: cada especialização é um parágrafo com nome, descrição, "Reforça:" e "Adiciona:", sem ambientação', async () => {
     await goToClass()
     await pickClass(/^Guerreiro/)
     const list = screen.getByRole('list', { name: 'Especializações' })
-    const cards = within(list).getAllByRole('listitem')
-    expect(cards).toHaveLength(4)
-    expect(within(cards[0]).getByText('Cavaleiro')).toBeInTheDocument()
+    const items = within(list).getAllByRole('listitem')
+    expect(items[0]).toHaveTextContent('Cavaleiro')
+    expect(items[0]).toHaveTextContent('Defende com a armadura e a sabedoria.')
+    expect(items[0]).not.toHaveTextContent('Juramento antes da espada.')
+    expect(items[0]).toHaveTextContent('Reforça:')
+    expect(items[0]).toHaveTextContent('Adiciona:')
+    const reinforces = within(items[0]).getByRole('group', { name: 'Reforça' })
     expect(
-      within(cards[0]).getByText('Defende com a armadura e a sabedoria.'),
-    ).toBeInTheDocument()
-    expect(
-      within(cards[0]).getByText('Juramento antes da espada.'),
-    ).toBeInTheDocument()
-    expect(
-      within(cards[0])
+      within(reinforces)
         .getAllByRole('img')
         .map((i) => i.getAttribute('aria-label')),
-    ).toEqual(['Sabedoria', 'Resistência'])
+    ).toEqual(['Resistência'])
+    const adds = within(items[0]).getByRole('group', { name: 'Adiciona' })
+    expect(
+      within(adds)
+        .getAllByRole('img')
+        .map((i) => i.getAttribute('aria-label')),
+    ).toEqual(['Sabedoria'])
   })
 
   it('REQ-213: sem classe escolhida pede uma e não mostra detalhes', async () => {
@@ -543,7 +550,9 @@ describe('REQ-213: classe', () => {
     expect(
       screen.getByText('Escolha uma classe para ver os detalhes.'),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('list', { name: 'Outras afinidades' })).toBeNull()
+    expect(
+      screen.queryByRole('list', { name: 'Atributos principais' }),
+    ).toBeNull()
   })
 
   it('REQ-213: conteúdo antigo (sem textos nem afinidade) mostra só o nome', async () => {

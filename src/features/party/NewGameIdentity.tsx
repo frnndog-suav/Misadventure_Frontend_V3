@@ -35,7 +35,12 @@ function AvatarGallery({
   }
 
   return (
-    <Modal open title="Avatar" onClose={onClose}>
+    <Modal
+      open
+      title="Avatar"
+      onClose={onClose}
+      backdropClassName="new-game__avatar-backdrop"
+    >
       {avatars.length > 0 && (
         <section className="new-game__avatar-section">
           <h3 id="avatar-gallery-label">Escolher um avatar</h3>

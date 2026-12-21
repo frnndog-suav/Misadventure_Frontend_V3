@@ -92,11 +92,22 @@
   object-fit: cover;
 }
 
+/* Modal do avatar mais largo (REQ-288): até 56rem, 4 colunas. */
+.new-game__avatar-backdrop .overlay-modal {
+  inline-size: min(56rem, 92vw);
+}
+
 .new-game__avatars {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-2);
   margin-block-end: var(--space-3);
+}
+
+@media (max-width: 40rem) {
+  .new-game__avatars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .new-game__avatars label {
@@ -217,32 +228,24 @@
   object-fit: contain;
 }
 
-.new-game__affinities,
 .new-game__specializations {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.new-game__affinities li {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.new-game__affinities li > span:first-child {
-  min-inline-size: 6rem;
-}
-
-.new-game__specializations {
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-}
-
 .new-game__specialization h4,
 .new-game__specialization p {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--space-1);
+}
+
+.new-game__spec-attributes {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-end: var(--space-4);
 }
 
 .new-game__class-list label {
