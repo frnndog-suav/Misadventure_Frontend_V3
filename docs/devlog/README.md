@@ -474,3 +474,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 431 | SPEC | [Correções do Novo jogo](431-spec-correcoes-novo-jogo.md) | aguardando aditivo FEAT-39 no backend (CONTRATO v1.121) |
 | 432 | T-298 | [Cliente: pontos fortes e fracos da classe](432-t-298-pontos-fortes-fracos-cliente.md) | concluída |
 | 433 | T-297 | [Fundo em movimento, troca de etapa e modal do avatar](433-t-297-fundo-etapa-modal-avatar.md) | concluída |
+| 434 | T-299 | [Classe e arte dos atributos](434-t-299-classe-atributos.md) | concluída |

@@ -198,6 +198,25 @@
   font-style: italic;
 }
 
+.new-game__primary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.new-game__primary li {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+.new-game__primary img {
+  inline-size: 4rem;
+  block-size: 4rem;
+  object-fit: contain;
+}
+
 .new-game__affinities,
 .new-game__specializations {
   display: grid;

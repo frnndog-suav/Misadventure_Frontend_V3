@@ -1,13 +1,9 @@
+import { attributeIcons } from './attributeIcons'
 import { Tooltip } from './overlays/Tooltip'
 import { termCatalog } from './terms'
 import type { Attribute } from '../api/catalog'
 import './kit.css'
 
-/**
- * Ícone redondo de atributo (REQ-213). A arte é do autor e ainda não foi
- * entregue (/assets, `art: 'pending'`): a moldura mostra a inicial do nome,
- * e o nome é o rótulo acessível e o tooltip.
- */
 export function AttributeIcon({ attribute }: { attribute: Attribute }) {
   const { name } = termCatalog[attribute]
   return (
@@ -20,7 +16,7 @@ export function AttributeIcon({ attribute }: { attribute: Attribute }) {
           tabIndex={0}
           {...trigger}
         >
-          <span aria-hidden="true">{name.slice(0, 1)}</span>
+          <img src={attributeIcons[attribute]} alt="" width={32} height={32} />
         </span>
       )}
     </Tooltip>

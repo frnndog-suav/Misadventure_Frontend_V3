@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { AttributeIcon } from './AttributeIcon'
 
 describe('REQ-213: ícone de atributo', () => {
-  it('REQ-213: tem o nome do atributo como rótulo acessível', () => {
+  it('REQ-285: mostra a arte e tem o nome do atributo como rótulo acessível', () => {
     render(<AttributeIcon attribute="strength" />)
-    expect(screen.getByRole('img', { name: 'Força' })).toBeInTheDocument()
+    expect(
+      screen.getByRole('img', { name: 'Força' }).querySelector('img')?.src,
+    ).toContain('strength.webp')
   })
 
   it('REQ-213: com o cursor ou o foco aparece o nome do atributo', () => {

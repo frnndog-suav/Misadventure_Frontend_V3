@@ -1,3 +1,4 @@
+import { termCatalog } from '../../ui/terms'
 import {
   attributeSchema,
   type Attribute,
@@ -9,12 +10,7 @@ import { AttributeIcon } from '../../ui/AttributeIcon'
 import { RemoteImage } from '../../ui/RemoteImage'
 import { affinityText } from './affinity'
 
-const affinityOrder: AttributeAffinity[] = [
-  'essential',
-  'high',
-  'medium',
-  'low',
-]
+const otherLevels: AttributeAffinity[] = ['medium', 'low']
 
 /** Atributos de cada nível, na ordem canônica do glossário. */
 function attributesAt(
@@ -56,9 +52,23 @@ function SpecializationCard({
   )
 }
 
-/** Coluna esquerda: a classe selecionada (REQ-213). */
+function ClassPoints({ title, items }: { title: string; items: string[] }) {
+  if (!items.length) return null
+  return (
+    <>
+      <h3>{title}</h3>
+      <ul aria-label={title}>
+        {items.map((item, index) => (
+          <li key={index}>{item}</li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+/** Coluna esquerda: a classe selecionada (REQ-285). */
 function ClassDetails({ definition }: { definition: ClassDefinition }) {
-  const levels = affinityOrder.filter(
+  const levels = otherLevels.filter(
     (level) => attributesAt(definition, level).length > 0,
   )
   const headline = [
@@ -72,31 +82,47 @@ function ClassDetails({ definition }: { definition: ClassDefinition }) {
         className="new-game__class-art"
         fallback={null}
       />
-      <h2>
-        {definition.name}{' '}
-        <span className="new-game__icons">
-          {headline.map((a) => (
-            <AttributeIcon key={a} attribute={a} />
-          ))}
-        </span>
-      </h2>
-      {definition.description !== null && <p>{definition.description}</p>}
-      {definition.flavorText !== null && (
-        <p className="new-game__flavor">{definition.flavorText}</p>
+      <h2>{definition.name}</h2>
+      {definition.description && (
+        <>
+          <h3>Introdução</h3>
+          <p>{definition.description}</p>
+        </>
       )}
+      {headline.length > 0 && (
+        <>
+          <h3>Atributos principais</h3>
+          <ul aria-label="Atributos principais" className="new-game__primary">
+            {headline.map((a) => (
+              <li key={a}>
+                <AttributeIcon attribute={a} />
+                <span aria-hidden="true">{termCatalog[a].name}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <ClassPoints title="Pontos fortes" items={definition.strengths} />
+      <ClassPoints title="Pontos fracos" items={definition.weaknesses} />
       {levels.length > 0 && (
-        <ul aria-label="Afinidades" className="new-game__affinities">
-          {levels.map((level) => (
-            <li key={level}>
-              <span>{affinityText[level]}</span>
-              <span className="new-game__icons">
-                {attributesAt(definition, level).map((a) => (
-                  <AttributeIcon key={a} attribute={a} />
-                ))}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <h3>Outras afinidades</h3>
+          <ul aria-label="Outras afinidades" className="new-game__affinities">
+            {levels.map((level) => (
+              <li key={level}>
+                <span>{affinityText[level]}</span>
+                <span className="new-game__icons">
+                  {attributesAt(definition, level).map((a) => (
+                    <AttributeIcon key={a} attribute={a} />
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {definition.flavorText && (
+        <p className="new-game__flavor">{definition.flavorText}</p>
       )}
       {definition.specializations.length > 0 && (
         <>

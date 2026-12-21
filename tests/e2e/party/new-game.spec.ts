@@ -247,7 +247,7 @@ test.describe('REQ-213: classe (MSW)', () => {
     await expect(backToTop).toBeHidden()
   })
 
-  test('REQ-213: a classe mostra descrição, afinidades e especializações', async ({
+  test('REQ-285: a classe mostra descrição, afinidades e especializações', async ({
     page,
   }) => {
     await page.goto('/novo')
@@ -262,8 +262,32 @@ test.describe('REQ-213: classe (MSW)', () => {
       details.getByText('Onde o escudo pisa, a linha não recua.'),
     ).toBeVisible()
     await expect(
-      details.getByRole('list', { name: 'Afinidades' }).getByRole('listitem'),
-    ).toHaveCount(4)
+      details
+        .getByRole('list', { name: 'Outras afinidades' })
+        .getByRole('listitem'),
+    ).toHaveCount(2)
+    await expect(
+      details
+        .getByRole('list', { name: 'Pontos fortes' })
+        .getByRole('listitem'),
+    ).toHaveText(['Aguenta a linha de frente.', 'Dano alto corpo a corpo.'])
+    await expect(
+      details.getByRole('list', { name: 'Pontos fracos' }),
+    ).toHaveText('Pouca defesa contra magia.')
+    const main = details.getByRole('list', { name: 'Atributos principais' })
+    await expect(main.getByRole('listitem')).toHaveText([
+      'Força',
+      'Resistência',
+      'Destreza',
+    ])
+    await expect
+      .poll(() =>
+        main
+          .locator('img')
+          .first()
+          .evaluate((img: HTMLImageElement) => img.naturalWidth),
+      )
+      .toBeGreaterThan(0)
     await expect(
       details
         .getByRole('list', { name: 'Especializações' })

@@ -461,14 +461,34 @@ describe('REQ-213: classe', () => {
     )
   })
 
-  it('REQ-213: a classe escolhida mostra nome, ícones de afinidade alta, descrição, flavor text e afinidades', async () => {
+  it('REQ-285: apresenta a classe na ordem prevista', async () => {
     await goToClass()
     await pickClass(/^Guerreiro/)
     const details = screen.getByRole('region', { name: 'Detalhes da classe' })
     const heading = within(details).getByRole('heading', { level: 2 })
     expect(heading).toHaveTextContent('Guerreiro')
     expect(
-      within(heading)
+      within(details)
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => h.textContent),
+    ).toEqual([
+      'Introdução',
+      'Atributos principais',
+      'Pontos fortes',
+      'Pontos fracos',
+      'Outras afinidades',
+      'Especializações',
+    ])
+    const main = within(details).getByRole('list', {
+      name: 'Atributos principais',
+    })
+    expect(
+      within(main)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Força', 'Resistência', 'Destreza'])
+    expect(
+      within(main)
         .getAllByRole('img')
         .map((i) => i.getAttribute('aria-label')),
     ).toEqual(['Força', 'Resistência', 'Destreza'])
@@ -480,7 +500,9 @@ describe('REQ-213: classe', () => {
     expect(
       within(details).getByText('Onde o escudo pisa, a linha não recua.'),
     ).toBeInTheDocument()
-    const affinity = within(details).getByRole('list', { name: 'Afinidades' })
+    const affinity = within(details).getByRole('list', {
+      name: 'Outras afinidades',
+    })
     expect(
       within(affinity)
         .getAllByRole('listitem')
@@ -491,8 +513,6 @@ describe('REQ-213: classe', () => {
             .map((i) => i.getAttribute('aria-label')),
         ]),
     ).toEqual([
-      ['Essencial', 'Força', 'Resistência'],
-      ['Alta', 'Destreza'],
       ['Média', 'Sabedoria', 'Espírito'],
       ['Baixa', 'Inteligência', 'Carisma', 'Sanidade', 'Sorte'],
     ])
@@ -523,7 +543,7 @@ describe('REQ-213: classe', () => {
     expect(
       screen.getByText('Escolha uma classe para ver os detalhes.'),
     ).toBeInTheDocument()
-    expect(screen.queryByRole('list', { name: 'Afinidades' })).toBeNull()
+    expect(screen.queryByRole('list', { name: 'Outras afinidades' })).toBeNull()
   })
 
   it('REQ-213: conteúdo antigo (sem textos nem afinidade) mostra só o nome', async () => {
@@ -555,9 +575,7 @@ describe('REQ-213: classe', () => {
     expect(
       within(details).getByRole('heading', { level: 2 }),
     ).toHaveTextContent('Ladino')
-    expect(
-      within(details).queryByRole('list', { name: 'Afinidades' }),
-    ).toBeNull()
+    expect(within(details).queryByRole('heading', { level: 3 })).toBeNull()
   })
 
   it('REQ-29: unknownClass mostra "Esta classe não está mais disponível." na etapa Classe', async () => {
