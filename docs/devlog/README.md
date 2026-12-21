@@ -478,3 +478,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 435 | T-300 | [Pontos fortes e fracos no Editor](435-t-300-pontos-classe.md) | concluída |
 | 436 | T-301 | [Ajuda, ícones e restauração na Build](436-t-301-build.md) | concluída |
 | 437 | T-302 | [Validação real dos pontos da classe](437-t-302-pontos-classe.md) | concluída |
+| 438 | T-303 a T-305 | [Galeria padrão e upload no Novo jogo](438-galeria-avatar.md) | planejada |

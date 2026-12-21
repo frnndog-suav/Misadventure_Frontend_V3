@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.99 · **Data:** 2026-12-21
+> **Versão da spec:** 2.100 · **Data:** 2026-12-21
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2023,7 +2023,18 @@ D-157. Estende o REQ-214.
 - **Dados** "Salvar build", "Duplicar", "Atualizar com a build atual" e "Apagar", **quando** o cursor passa ou recebem foco, **então** um tooltip explica a ação: "Guarda a build atual neste navegador com o nome digitado.", "Cria uma cópia da build selecionada.", "Troca as cartas da build selecionada pelas da build atual." e "Apaga a build selecionada deste navegador.".
 - **Quando** o jogador clica em "Restaurar padrão", **então** a build volta ao `starterDeck` da classe (vindo do backend), sem confirmação; o tooltip diz "Volta às cartas iniciais da classe.".
 
+### REQ-287 — Retratos padrão e envio no Novo jogo
+
+D-158. Complementa REQ-152, REQ-155, REQ-212 e REQ-284.
+
+- **Dada** uma instalação nova com conteúdo padrão, **quando** o jogador abre a galeria de `/novo`, **então** vê os 12 retratos de `assets-src/avatars/` com seus nomes, na ordem do catálogo, sem cadastro manual. Cada imagem corresponde ao arquivo de origem. A galeria continua editável pelo Editor.
+- **Dado** um catálogo existente, **quando** o conteúdo padrão for incorporado, **então** os uploads legítimos continuam disponíveis após os avatares da galeria. Só saem da galeria de jogo registros comprovadamente de teste, preservando referências de grupos existentes. Manter os casos de teste em ambiente isolado.
+- **Dado** qualquer retrato disponível, **quando** o jogador o seleciona e escolhe outra classe, **então** o retrato continua selecionado e o grupo usa o mesmo `avatarId`, sem efeito nos atributos ou nas regras.
+- **Dado** um PNG, JPEG ou WebP válido aceito pelo servidor, **quando** o envio termina com sucesso, **então** o modal fecha e o círculo exibe a imagem enviada. Ao reabrir a galeria e após recarregar a página e consultar o catálogo, a miniatura deve carregar. **Dado** um envio recusado, **então** o modal permanece aberto com o erro na seção de envio, sem criar uma opção vazia.
+
 ## Decisões
+
+- **D-158 — Galeria padrão (2026-12-21, autor).** Atualiza a D-89 quanto ao cadastro inicial. O backend fornece os 12 WebP como conteúdo padrão desde a primeira execução. O Editor continua gerenciando a galeria. Mantêm-se D-79 e D-157, com IDs e URLs do catálogo e escolha livre de classe. Os dois itens “Imagem enviada” do print têm origem incerta. Nome, cor ou falha de carregamento não comprovam que sejam testes.
 
 - **D-157 — Correções do Novo jogo (2026-12-21, pedido do autor).** REQ-284 a REQ-286. Prints em `docs/visual-references/correcoes-2026-12-21/`. Respostas do autor em 2026-12-21: modal do avatar redesenhado, com os avatares ainda vindos do catálogo do backend (o `avatarId` precisa existir lá; embutir os 12 de `assets-src/avatars` no frontend foi rejeitado); "Pontos fortes" e "Pontos fracos" como campos novos da classe no contrato (`strengths`, `weaknesses`, listas de frases editáveis no Editor), com a introdução usando a `description` que já existe (rejeitados: derivar das afinidades, que dá só ícones, e reorganizar sem campos novos); "Atributos principais" = essencial e alta; ícones sem moldura e com brilho só na Build. Propostos pelo agente, sem pergunta própria: zoom de 1,00 a 1,08 em ~30 s, transição de etapa até 250 ms, textos de ajuda e tooltips, "Restaurar padrão" sem confirmação (o `starterDeck` já é o ponto de partida da D-105 e não se perde nada salvo), e a escala própria da Esquiva (a arte tem menos margem transparente, como o Vigor no REQ-260). Na T-298 (agente): o esquema não confere os limites de `strengths`/`weaknesses` (0–6 itens, 1–160 caracteres), que ficam com o backend; o Editor mostra o `400 CONTENT_INVALID`.
 
@@ -2727,6 +2738,12 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-301 — Ajuda, ícones e "Restaurar padrão" na Build** (REQ-286). e2e em `new-game.spec.ts`.
 - [x] **T-302 — Validar o aditivo contra o backend real** (`/retorno-backend`). Fecha D-157 e apaga `FIXES/` (se ainda existir).
 
+### Novo jogo — galeria padrão e upload (D-158, REQ-287)
+
+- [ ] **T-303 — Conferir o catálogo e coordenar o conteúdo padrão com o backend.** Identificar a fonte ativa (MSW ou API) e comparar IDs, origem e URLs com os arquivos do devlog 438. Alinhar com o backend a carga inicial e a atualização sem duplicar registros, sobrescrever edições ou romper vínculos. Verificar a procedência dos itens suspeitos antes de propor remoção.
+- [ ] **T-304 — Reproduzir e diagnosticar o upload.** Seguir o roteiro do devlog 438. Registrar a primeira divergência e encaminhar ao backend se aplicável. Antes de corrigir o frontend, demonstrar a falha em teste do REQ-287. Cobrir também o envio recusado e a escolha livre.
+- [ ] **T-305 — Validar a galeria e o envio.** Após a entrega do conteúdo, validar REQ-287 no navegador com API real e MSW desligado. Conferir os 12 retratos, uploads preservados, criação do grupo e retrato no cabeçalho e na ficha. Registrar evidências e pendências.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3009,6 +3026,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.97 | 2026-12-21 | T-297 concluída (devlog 433): zoom do fundo em CSS (30 s, parado com movimento reduzido), entrada da etapa com `useSpring` (220 ms, sentido da navegação) e modal do avatar em duas seções (REQ-284). Prints movidos para `docs/visual-references/correcoes-2026-12-21/`. |
 | 2.98 | 2026-12-21 | T-299 concluída (devlog 434). Apresentação da classe e arte dos atributos (REQ-285). |
 | 2.99 | 2026-12-21 | T-300 concluída (devlog 435). Pontos fortes e fracos no Editor de classes (REQ-285). |
+| 2.100 | 2026-12-21 | Planejamento da galeria padrão e investigação do upload em /novo (REQ-287, D-158, T-303 a T-305, devlog 438). |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |
