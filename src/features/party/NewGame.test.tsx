@@ -622,6 +622,16 @@ describe('REQ-214: build', () => {
   const counter = () => screen.getByText(/Cartas no deck:/)
   const icon = (name: RegExp | string) => screen.getByRole('button', { name })
 
+  it('REQ-286: restaura as cópias iniciais sem confirmação', async () => {
+    await goToBuild()
+    await waitFor(() => expect(icon(/^Força/)).toBeEnabled())
+    fireEvent.contextMenu(icon(/^Força/))
+    expect(counter()).toHaveTextContent('Cartas no deck: 59')
+    fireEvent.click(icon('Restaurar padrão'))
+    expect(icon(/^Força/)).toHaveAccessibleName('Força: 30')
+    expect(counter()).toHaveTextContent('Cartas no deck: 60')
+  })
+
   it('REQ-214: parte do deck pré-pronto da classe; o contador soma as cópias e mostra o mínimo vindo do backend', async () => {
     await goToBuild()
     expect(counter()).toHaveTextContent('Cartas no deck: 60')

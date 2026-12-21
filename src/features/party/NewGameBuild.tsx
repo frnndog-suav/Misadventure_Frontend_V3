@@ -9,6 +9,7 @@ import {
 import type { BuildCheck, BuildEntry } from '../../api/newGame'
 import { Modal } from '../../ui/overlays/Modal'
 import { Tooltip } from '../../ui/overlays/Tooltip'
+import { attributeIcons } from '../../ui/attributeIcons'
 import { ModifierIcon } from '../../ui/ModifierIcon'
 import { termCatalog } from '../../ui/terms'
 import { affinityText } from './affinity'
@@ -93,7 +94,11 @@ function AttributeButton({
           }}
           {...trigger}
         >
-          <span aria-hidden="true">{name.slice(0, 1)}</span>
+          <img
+            className="new-game__art"
+            src={attributeIcons[attribute]}
+            alt=""
+          />
           <span className="new-game__attribute-count" aria-hidden="true">
             {copies}
           </span>
@@ -153,9 +158,18 @@ function SavedBuilds({
           setName(event.target.value)
         }}
       />
-      <button type="button" disabled={name.trim() === ''} onClick={save}>
-        Salvar build
-      </button>
+      <Tooltip text="Guarda a build atual neste navegador com o nome digitado.">
+        {(trigger) => (
+          <button
+            {...trigger}
+            type="button"
+            disabled={name.trim() === ''}
+            onClick={save}
+          >
+            Salvar build
+          </button>
+        )}
+      </Tooltip>
       {error !== null && <p role="alert">{error}</p>}
       <div role="radiogroup" aria-label="Builds salvas">
         {mine.map((b) => (
@@ -174,34 +188,68 @@ function SavedBuilds({
         ))}
       </div>
       <div className="new-game__saved-actions">
-        <button
-          type="button"
-          disabled={current === undefined}
-          onClick={() =>
-            current &&
-            commit([...all, { ...current, name: copyName(all, current.name) }])
-          }
-        >
-          Duplicar
-        </button>
-        <button
-          type="button"
-          disabled={current === undefined}
-          onClick={() =>
-            current &&
-            commit(all.map((b) => (b === current ? { ...b, build: sent } : b)))
-          }
-        >
-          Atualizar com a build atual
-        </button>
-        <button
-          type="button"
-          disabled={current === undefined}
-          onClick={() => setConfirming(true)}
-        >
-          Apagar
-        </button>
+        <Tooltip text="Cria uma cópia da build selecionada.">
+          {(trigger) => (
+            <button
+              {...trigger}
+              type="button"
+              disabled={current === undefined}
+              onClick={() =>
+                current &&
+                commit([
+                  ...all,
+                  { ...current, name: copyName(all, current.name) },
+                ])
+              }
+            >
+              Duplicar
+            </button>
+          )}
+        </Tooltip>
+        <Tooltip text="Troca as cartas da build selecionada pelas da build atual.">
+          {(trigger) => (
+            <button
+              {...trigger}
+              type="button"
+              disabled={current === undefined}
+              onClick={() =>
+                current &&
+                commit(
+                  all.map((b) => (b === current ? { ...b, build: sent } : b)),
+                )
+              }
+            >
+              Atualizar com a build atual
+            </button>
+          )}
+        </Tooltip>
+        <Tooltip text="Apaga a build selecionada deste navegador.">
+          {(trigger) => (
+            <button
+              {...trigger}
+              type="button"
+              disabled={current === undefined}
+              onClick={() => setConfirming(true)}
+            >
+              Apagar
+            </button>
+          )}
+        </Tooltip>
       </div>
+      <Tooltip text="Volta às cartas iniciais da classe.">
+        {(trigger) => (
+          <button
+            {...trigger}
+            type="button"
+            onClick={() => {
+              setSelected(null)
+              onLoad(definition.starterDeck)
+            }}
+          >
+            Restaurar padrão
+          </button>
+        )}
+      </Tooltip>
       {current !== undefined && (
         <Modal
           open={confirming}
@@ -255,27 +303,37 @@ export function NewGameBuild({
   return (
     <div className="new-game__build">
       <SavedBuilds definition={definition} build={build} onLoad={onBuild} />
-      <div className="new-game__circle">
-        <div className="new-game__counter">
-          <p>Cartas no deck: {total}</p>
-          {check.data !== undefined && <p>Mínimo: {check.data.minDeckSize}</p>}
+      <div className="new-game__assembly">
+        <p>
+          Como montar: clique com o botão esquerdo num atributo para somar uma
+          carta e com o botão direito para tirar. No teclado, Enter soma e
+          Delete tira. O deck precisa de pelo menos o mínimo de cartas para
+          criar o grupo.
+        </p>
+        <div className="new-game__circle">
+          <div className="new-game__counter">
+            <p>Cartas no deck: {total}</p>
+            {check.data !== undefined && (
+              <p>Mínimo: {check.data.minDeckSize}</p>
+            )}
+          </div>
+          {basics.map(([attribute, cardId], index) => (
+            <AttributeButton
+              key={attribute}
+              attribute={attribute}
+              copies={copiesOf(build, cardId)}
+              affinity={
+                definition.attributeAffinity[attribute] === undefined
+                  ? undefined
+                  : affinityText[definition.attributeAffinity[attribute]]
+              }
+              slot={index}
+              slots={basics.length}
+              onAdd={() => onBuild(changeCopies(build, cardId, 1))}
+              onRemove={() => onBuild(changeCopies(build, cardId, -1))}
+            />
+          ))}
         </div>
-        {basics.map(([attribute, cardId], index) => (
-          <AttributeButton
-            key={attribute}
-            attribute={attribute}
-            copies={copiesOf(build, cardId)}
-            affinity={
-              definition.attributeAffinity[attribute] === undefined
-                ? undefined
-                : affinityText[definition.attributeAffinity[attribute]]
-            }
-            slot={index}
-            slots={basics.length}
-            onAdd={() => onBuild(changeCopies(build, cardId, 1))}
-            onRemove={() => onBuild(changeCopies(build, cardId, -1))}
-          />
-        ))}
       </div>
       {error !== undefined && <p role="alert">{error}</p>}
       {issues.length > 0 && (
@@ -285,16 +343,22 @@ export function NewGameBuild({
           ))}
         </ul>
       )}
-      <ul
-        className="new-game__modifiers glass-panel"
-        aria-label="Modificadores base"
-      >
-        {modifierSchema.options.map((m) => (
-          <li key={m}>
-            <ModifierIcon modifier={m} value={definition.baseModifiers[m]} />
-          </li>
-        ))}
-      </ul>
+      <div className="new-game__base">
+        <p>
+          Modificadores base da classe. Passe o cursor para ver o efeito de cada
+          um.
+        </p>
+        <ul
+          className="new-game__modifiers glass-panel"
+          aria-label="Modificadores base"
+        >
+          {modifierSchema.options.map((m) => (
+            <li key={m}>
+              <ModifierIcon modifier={m} value={definition.baseModifiers[m]} />
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   )
 }

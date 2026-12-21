@@ -299,6 +299,52 @@ test.describe('REQ-213: classe (MSW)', () => {
 })
 
 test.describe('REQ-214: build (MSW)', () => {
+  test('REQ-286: ajuda, ícones e restauração preservam a build salva', async ({
+    page,
+  }) => {
+    await page.goto('/novo')
+    await identity(page)
+    await toBuild(page)
+    await expect(page.getByText(/^Como montar:/)).toBeVisible()
+    await expect(page.getByText(/^Modificadores base da classe/)).toBeVisible()
+    const strength = page.getByRole('button', { name: /^Força/ })
+    await expect(strength.locator('img')).toHaveCSS('filter', /drop-shadow/)
+    const modifiers = page.getByRole('list', { name: 'Modificadores base' })
+    await expect(
+      modifiers.locator('.modifier-icon__frame').first(),
+    ).toBeHidden()
+    await expect(modifiers.locator('.modifier-icon__glyph--evasion')).toHaveCSS(
+      'filter',
+      /drop-shadow/,
+    )
+    await strength.click()
+    await page.getByLabel('Nome da build').fill('Extra')
+    const save = page.getByRole('button', { name: 'Salvar build' })
+    await save.hover()
+    await expect(page.getByRole('tooltip')).toHaveText(
+      'Guarda a build atual neste navegador com o nome digitado.',
+    )
+    await save.click()
+    const saved = page.getByRole('radio', { name: 'Extra' })
+    await saved.check()
+    for (const [name, text] of [
+      ['Duplicar', 'Cria uma cópia da build selecionada.'],
+      [
+        'Atualizar com a build atual',
+        'Troca as cartas da build selecionada pelas da build atual.',
+      ],
+      ['Apagar', 'Apaga a build selecionada deste navegador.'],
+      ['Restaurar padrão', 'Volta às cartas iniciais da classe.'],
+    ] as const) {
+      await page.getByRole('button', { name }).focus()
+      await expect(page.getByRole('tooltip')).toHaveText(text)
+    }
+    await page.getByRole('button', { name: 'Restaurar padrão' }).click()
+    await expect(strength).toHaveAccessibleName('Força: 30')
+    await saved.check()
+    await expect(strength).toHaveAccessibleName('Força: 31')
+  })
+
   test('REQ-214: somar, tirar e a trava vinda do backend', async ({ page }) => {
     await page.goto('/novo')
     await identity(page)

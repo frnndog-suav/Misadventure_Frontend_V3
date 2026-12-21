@@ -279,8 +279,11 @@
   gap: var(--space-2);
 }
 
-.new-game__circle {
+.new-game__assembly {
   grid-area: circle;
+  container-type: inline-size;
+}
+.new-game__circle {
   position: relative;
   justify-self: center;
   inline-size: min(26rem, 100%);
@@ -312,8 +315,8 @@
   border-radius: 50%;
   font-size: var(--text-lg);
   font-weight: 700;
-  transform: translate(-50%, -50%) rotate(var(--angle)) translateX(11rem)
-    rotate(calc(-1 * var(--angle)));
+  transform: translate(-50%, -50%) rotate(var(--angle))
+    translateX(min(11rem, 50cqi - 2rem)) rotate(calc(-1 * var(--angle)));
 }
 
 .new-game__attribute-count {
@@ -333,8 +336,28 @@
   grid-area: issues;
 }
 
-.new-game__modifiers {
+.new-game__base {
   grid-area: modifiers;
+}
+.new-game__modifiers .modifier-icon__frame,
+.new-game__modifiers .modifier-icon__veil {
+  display: none;
+}
+.new-game__modifiers .modifier-icon {
+  inline-size: 4rem;
+  block-size: 4rem;
+}
+.new-game__art,
+.new-game__modifiers .modifier-icon__glyph {
+  inline-size: 75%;
+  block-size: 75%;
+  object-fit: contain;
+}
+.new-game__modifiers .modifier-icon__glyph--evasion {
+  inline-size: 55%;
+  block-size: 55%;
+}
+.new-game__modifiers {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
@@ -388,8 +411,8 @@
   }
 
   .new-game__saved,
-  .new-game__circle,
-  .new-game__modifiers {
+  .new-game__assembly,
+  .new-game__base {
     grid-area: auto;
   }
 }

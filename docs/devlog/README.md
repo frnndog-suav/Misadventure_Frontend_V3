@@ -476,3 +476,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 433 | T-297 | [Fundo em movimento, troca de etapa e modal do avatar](433-t-297-fundo-etapa-modal-avatar.md) | concluída |
 | 434 | T-299 | [Classe e arte dos atributos](434-t-299-classe-atributos.md) | concluída |
 | 435 | T-300 | [Pontos fortes e fracos no Editor](435-t-300-pontos-classe.md) | concluída |
+| 436 | T-301 | [Ajuda, ícones e restauração na Build](436-t-301-build.md) | concluída |

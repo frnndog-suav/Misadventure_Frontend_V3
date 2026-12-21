@@ -2724,7 +2724,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-298 — Cliente: pontos fortes e fracos da classe** (CONTRATO aditivo FEAT-39). `strengths` e `weaknesses` no esquema da classe (padrão `[]` para conteúdo antigo), no `PUT` do Editor e nas fixtures do MSW.
 - [x] **T-299 — Apresentação da classe e ícone de atributo com arte** (REQ-285, dois primeiros critérios). e2e em `new-game.spec.ts`.
 - [x] **T-300 — "Pontos fortes" e "Pontos fracos" no Editor de classes** (REQ-285, último critério). e2e no editor.
-- [ ] **T-301 — Ajuda, ícones e "Restaurar padrão" na Build** (REQ-286). e2e em `new-game.spec.ts`.
+- [x] **T-301 — Ajuda, ícones e "Restaurar padrão" na Build** (REQ-286). e2e em `new-game.spec.ts`.
 - [ ] **T-302 — Validar o aditivo contra o backend real** (`/retorno-backend`). Fecha D-157 e apaga `FIXES/` (se ainda existir).
 
 ## 8. Histórico
