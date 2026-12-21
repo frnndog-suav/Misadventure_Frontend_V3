@@ -228,6 +228,14 @@
   object-fit: contain;
 }
 
+/* O "?" é só a imagem (REQ-288): sem o padding, a borda e o fundo de `.campaign button`. */
+.new-game button.help-badge {
+  margin-inline-start: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
 .new-game__specializations {
   display: grid;
   gap: var(--space-3);

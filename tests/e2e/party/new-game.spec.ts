@@ -280,9 +280,13 @@ test.describe('REQ-213: classe (MSW)', () => {
     ).toBeVisible()
     await expect(details.getByText('Outras afinidades')).toHaveCount(0)
     await expect(details.getByText('Introdução')).toHaveCount(0)
-    await details
-      .getByRole('button', { name: 'Ajuda: Atributos principais' })
-      .hover()
+    const help = details.getByRole('button', {
+      name: 'Ajuda: Atributos principais',
+    })
+    // O "?" aparece de fato: a imagem ocupa o botão (sem o padding de `.campaign button`).
+    const icon = await help.locator('img').boundingBox()
+    expect(icon?.width ?? 0).toBeGreaterThan(16)
+    await help.hover()
     await expect(page.getByRole('tooltip')).toContainText('outros atributos')
     await expect(
       details
