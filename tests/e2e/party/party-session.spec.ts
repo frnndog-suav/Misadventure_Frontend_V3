@@ -455,6 +455,30 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
     await expect(games.getByRole('status')).toHaveText('Sessão encerrada.')
   })
 
+  test('REQ-283: "Encerrar sessão" volta a / com a mesma consulta e a mensagem', async ({
+    page,
+  }) => {
+    await page.goto('/?sort=name&order=asc')
+    const games = page.getByRole('region', { name: 'Seus jogos' })
+    await games
+      .getByRole('row')
+      .filter({ hasText: 'Os Teimosos' })
+      .getByRole('button', { name: 'Continuar' })
+      .click()
+    await expect(page).toHaveURL(/\/grupo\/party-os-teimosos$/)
+
+    await page.getByRole('button', { name: 'Menu' }).click()
+    await page
+      .getByRole('dialog', { name: 'Menu' })
+      .getByRole('button', { name: 'Encerrar sessão' })
+      .click()
+    await expect(page).toHaveURL(/\/\?sort=name&order=asc$/)
+    await expect(
+      games.getByRole('columnheader', { name: 'Grupo' }),
+    ).toHaveAttribute('aria-sort', 'ascending')
+    await expect(games.getByRole('status')).toHaveText('Sessão encerrada.')
+  })
+
   test('REQ-30: a tela do grupo mostra a partida preparada', async ({
     page,
   }) => {

@@ -2,6 +2,7 @@ import { animated, useReducedMotion, useSpring } from '@react-spring/web'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../../api/http'
+import { homeReturnState } from './homeReturn'
 import {
   useAbandonParty,
   useParties,
@@ -493,7 +494,9 @@ export function SavedGames() {
                     key={party.id}
                     party={party}
                     onContinue={() =>
-                      navigate(`/grupo/${encodeURIComponent(party.id)}`)
+                      navigate(`/grupo/${encodeURIComponent(party.id)}`, {
+                        state: homeReturnState(location.search),
+                      })
                     }
                     onAbandon={() => {
                       setMessage('')

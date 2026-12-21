@@ -469,3 +469,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 426 | T-292 | [Cliente da lista paginada de saves](426-t-292-cliente-saves-paginados.md) | concluída: `useParties(query)`, `PartyPage`, `PARTY_QUERY_INVALID` e páginas do MSW; Doação com `pageSize=50` |
 | 427 | T-293 | [Tabela, ordenação e paginação dos saves](427-t-293-tabela-ordenacao-paginacao.md) | concluída: aguardando revisão do autor |
 | 428 | T-294 | [Filtros dos saves](428-t-294-filtros-dos-saves.md) | concluída: aguardando revisão do autor |
+| 429 | T-295 | [Volta a `/` com a mesma consulta](429-t-295-volta-com-a-mesma-consulta.md) | concluída: aguardando revisão do autor |

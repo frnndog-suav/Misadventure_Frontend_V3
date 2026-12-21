@@ -10,7 +10,7 @@ import {
   type ReactNode,
   type SyntheticEvent,
 } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
   equipmentSlotSchema,
   modifierSchema,
@@ -85,6 +85,7 @@ import {
 import { CombatRecruitment } from './CombatRecruitment'
 import { formatComponent } from './modifierBreakdown'
 import { MemberAvatar } from './MemberAvatar'
+import { homeReturnTo } from '../home/homeReturn'
 import { EquipmentViewer } from './EquipmentViewer'
 
 type Cards = ReadonlyMap<string, Card>
@@ -2697,6 +2698,12 @@ export function PartySession() {
 
 function PartySessionView({ partyId }: { partyId: string }) {
   const navigate = useNavigate()
+  const location = useLocation()
+  /** Volta a `/` com a consulta de antes do "Continuar" (REQ-283). */
+  function goHome(message: string): void {
+    const back = homeReturnTo(location.state, message)
+    navigate(back.to, { state: back.state })
+  }
   const [sheetMemberId, setSheetMemberId] = useState<string | null>(null)
   const [hudModal, setHudModal] = useState<'menu' | 'objective' | null>(null)
   const [hudPanel, setHudPanel] = useState<HudPanel | null>(null)
@@ -2805,8 +2812,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
 
   function endSession(): void {
     end.mutate(undefined, {
-      onSuccess: () =>
-        navigate('/', { state: { message: 'Sessão encerrada.' } }),
+      onSuccess: () => goHome('Sessão encerrada.'),
     })
   }
 
@@ -3399,7 +3405,9 @@ function PartySessionView({ partyId }: { partyId: string }) {
             cards={cards.cards}
           />
         )}
-      {canReturnHome && <Link to="/">Voltar ao início</Link>}
+      {canReturnHome && (
+        <Link to={homeReturnTo(location.state).to}>Voltar ao início</Link>
+      )}
       {completionParty && completionPending && !bossReportPending && (
         <DimensionCompletionDialog
           summary={completionPending}
@@ -3407,7 +3415,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
           cards={cards.cards}
           onContinue={() => {
             if (completionPending.next.type === 'frozen') {
-              navigate('/', { state: { message: 'Save congelado.' } })
+              goHome('Save congelado.')
             } else {
               setDismissedCompletion(completionPending.completedAt)
             }
