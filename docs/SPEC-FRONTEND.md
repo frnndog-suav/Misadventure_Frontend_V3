@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.93 · **Data:** 2026-12-21
+> **Versão da spec:** 2.94 · **Data:** 2026-12-21
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2689,7 +2689,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-293 — Tabela, ordenação e paginação** (REQ-14, REQ-281; REQ-283 para ordem, página e tamanho). Alinha os testes do REQ-14, REQ-17 e REQ-96 à tabela. e2e em `tests/e2e/app/` (devlog 427).
 - [x] **T-294 — Filtros** (REQ-282; REQ-283 para os filtros). e2e em `tests/e2e/app/` (devlog 428).
 - [x] **T-295 — Volta a `/` com a mesma consulta** (REQ-283, último critério). e2e em `tests/e2e/party/` (devlog 429).
-- [ ] **T-296 — Validar o aditivo contra o backend real** (`/retorno-backend`).
+- [x] **T-296 — Validar o aditivo contra o backend real** (`/retorno-backend`). Os 14 cenários passaram contra a API real (CONTRATO v1.120).
 
 ## 8. Histórico
 
@@ -2967,6 +2967,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.91 | 2026-12-21 | T-293 concluída (devlog 427): tabela "Seus jogos" com ordenação, paginação e "Por página"; ordem e página na URL (REQ-281, REQ-283); detalhes em D-156. Sem mudança de contrato. O MSW ganha as consultas `?sort`, `?order`, `?pageSize=25` e `?page=2`/`?page=3`. |
 | 2.92 | 2026-12-21 | T-294 concluída (devlog 428): filtros "Grupo", "Personagem", "Situação", "Salvo de" e "Salvo até" e "Limpar filtros", com a URL (REQ-282, REQ-283); "Nenhum jogo encontrado." com filtro ativo; detalhes em D-156. Sem mudança de contrato. |
 | 2.93 | 2026-12-21 | T-295 concluída (devlog 429): o "Continuar" da tabela guarda a query no `state` da navegação; "Encerrar sessão", "Voltar ao início" e o "Continuar" do save congelado voltam a `/` com ela (REQ-283); detalhes em D-156. Sem mudança de contrato. |
+| 2.94 | 2026-12-21 | T-296 concluída (devlog 430): aditivo FEAT-05 de saves paginados validado contra a API real (CONTRATO v1.120). |
 | 2.67 | 2026-12-17 | T-269 concluída (devlog 390). Termos `elementResistance` e `elementImmunity` com tooltips aprovados pelo autor: "O dano desse elemento recebido é reduzido pela metade." e "Nenhum dano desse elemento é recebido.". |
 | 2.66 | 2026-12-17 | Termos de resistência e imunidade a elemento: REQ-267, D-146, T-269. Formas com "a", "ao" e "à" (aprovadas pelo autor). Vulnerabilidade a elemento adiada até haver regra no README. Contrato sem mudança. |
 | 2.65 | 2026-12-17 | T-268 concluída. FEAT-41 validada contra a API real (CONTRATO v1.100, devlog 388). MSW alinhado ao contrato: `modifierIndex` ausente → `required`. |
