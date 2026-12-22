@@ -63,7 +63,7 @@ Situação por lado: `a fazer` · `em andamento` · `aguardando outro lado` · `
 | FEAT-09 | Deck de atributos: mão, Recuperar, Ajustar deck, build e trava | 4, 8.2, 12.5 | validado | validado |
 | FEAT-10 | Inventário, equipar e bolsa: inventário e empilhamento, Preparar (trocar equipamentos), modificadores com equipamentos, bolsa de ouro; doação do laboratório para montar o estado | 5, 6.1, 6.2, 9.1, 12.2 | validado | validado |
 | FEAT-32 | Cofre e Vasculhar: Usar cofre (slots, slots de decks, ouro, Descartar), limbo, deck de recompensas na Carta de Dimensão, Vasculhar | 3.4, 6.4, 6.5, 12.6 | validado | validado |
-| FEAT-11 | Efeitos e status: exibição de efeitos, buffs e debuffs; catálogo de variações de efeitos validado pelo autor (BE/design) | 13, III.3 | validado (aditivo da mão: `aguardando outro lado`) | validado (aditivo da mão: `a fazer`) |
+| FEAT-11 | Efeitos e status: exibição de efeitos, buffs e debuffs; catálogo de variações de efeitos validado pelo autor (BE/design) | 13, III.3 | validado (aditivo da mão: `pronto`) | validado (aditivo da mão: `a fazer`) |
 | FEAT-12 | Eventos aleatórios: fases, pagamento por partes, desistência, reposição, fuga | 14, 15 | validado | validado |
 | FEAT-13 | Combate 1 jogador × 1 ou mais inimigos: inimigos e IA deles, habilidades, elementos, cálculo de dano | 16, 17, 18, 19.1 a 19.4, 19.6 | validado | validado |
 | FEAT-14 | Nocaute, spawn, respawn e Salvar ponto de respawn (inclui o nocaute no jogo solo) | 20, 12.2 | validado | validado |
@@ -335,4 +335,4 @@ O Momento 1 fecha com uma campanha solo jogável no navegador. Após o acabament
 | 1.91 | 2026-12-21 | Aditivo FEAT-39 "Conteúdo padrão das classes" `validado` nos dois lados (T-308 contra a API real, MSW desligado; CONTRATO v1.128). |
 | 1.92 | 2026-12-22 | Aditivo FEAT-11 "Efeitos ativáveis das cartas da mão" `proposto (FE)` (CONTRATO v1.129, T-315, REQ-297). FE `aguardando outro lado`: a implementação espera o aceite do BE. |
 | 1.93 | 2026-12-22 | Aditivo FEAT-11 "Efeitos ativáveis das cartas da mão" `acordado` (CONTRATO v1.130). FE: T-315 liberada com MSW. BE `a fazer` (planejar na SPEC-BACKEND). |
-| 1.94 | 2026-12-22 | Aditivo FEAT-11 "Efeitos ativáveis das cartas da mão": FE `aguardando outro lado` (T-315 pronta com MSW). Falta o BE e a validação contra o backend real. |
+| 1.94 | 2026-12-22 | Aditivo FEAT-11 "Efeitos ativáveis das cartas da mão": BE `pronto` (`implementado (BE)`, CONTRATO v1.131, T-217); falta o frontend validar contra o backend real. |
