@@ -64,7 +64,11 @@ import { HelperPresentation } from './HelperPresentation'
 import { EffectsPanel, type ActivateEffect } from './EffectsPanel'
 import { nameOf } from './cardNames'
 import { equipmentStateSuffix } from './equipmentState'
-import { RandomEventEncounter, RandomEventResult } from './RandomEventPanel'
+import {
+  RandomEventEncounter,
+  RandomEventResult,
+  type RandomEventOutcome,
+} from './RandomEventPanel'
 import { receiveSpaceText } from './receiveSpace'
 import { RewardChoice } from './RewardChoice'
 import { CombatQuestProgress, QuestPanel } from './QuestPanel'
@@ -2466,6 +2470,8 @@ function PreparedMatch({
   onEvent,
   eventError,
   eventStatus,
+  outcome,
+  onLeaveOutcome,
   adjustError,
   adjusting,
   setAdjusting,
@@ -2534,6 +2540,9 @@ function PreparedMatch({
   onEvent: (action: RandomEventAction) => void
   eventError: Error | null
   eventStatus?: ReactNode
+  /** Desfecho do encontro visto nesta sessão, até o retorno ao mapa (REQ-299). */
+  outcome: RandomEventOutcome | null
+  onLeaveOutcome: () => void
   adjustError: string
   adjusting: boolean
   setAdjusting: (open: boolean) => void
@@ -2623,20 +2632,28 @@ function PreparedMatch({
       interactions={interactionsOf(host, cards, hostPrepare)}
     />
   )
-  /* REQ-210: o evento sai do mapa e abre numa sobreposição no palco. */
-  const event = party.randomEventEncounter && (
+  /* REQ-210 e REQ-299: o evento e o seu desfecho ocupam o palco no lugar do mapa. */
+  const event = (party.randomEventEncounter || outcome) && (
     <section className="event-overlay" aria-label="Evento em andamento">
       <div className="event-overlay__left">{equipment}</div>
       <div className="event-overlay__center">
-        <RandomEventEncounter
-          party={party}
-          host={host}
-          cards={cards}
-          pending={moving}
-          onAction={onEvent}
-          error={eventError}
-          status={eventStatus}
-        />
+        {outcome ? (
+          <RandomEventResult
+            result={outcome}
+            cards={cards}
+            onLeave={onLeaveOutcome}
+          />
+        ) : (
+          <RandomEventEncounter
+            party={party}
+            host={host}
+            cards={cards}
+            pending={moving}
+            onAction={onEvent}
+            error={eventError}
+            status={eventStatus}
+          />
+        )}
       </div>
       {host && (
         <section className="event-overlay__right" aria-label="Inventário">
@@ -2708,7 +2725,6 @@ function PreparedMatch({
                 />
               )}
             >
-              <RandomEventResult host={host} cards={cards} />
               {!party.triggeredEffectChoice &&
                 adjusting &&
                 host !== undefined && (
@@ -3046,6 +3062,17 @@ function PartySessionView({ partyId }: { partyId: string }) {
       : undefined)
   const hasHelpers = party?.members.some((member) => member.kind === 'aiHelper')
   const host = party?.members.find((m) => m.isHost)
+  /* REQ-299: só o desfecho de um encontro visto nesta sessão é apresentado;
+     o registro que já veio gravado na partida não reabre. */
+  const [seenEncounterId, setSeenEncounterId] = useState<string>()
+  const encounterId = party?.randomEventEncounter?.id
+  if (encounterId && encounterId !== seenEncounterId)
+    setSeenEncounterId(encounterId)
+  const lastEvent = host?.player.lastRandomEvent
+  const outcome =
+    !encounterId && lastEvent && lastEvent.encounterId === seenEncounterId
+      ? lastEvent
+      : null
   const pendingTrade = party?.pendingTrade
   const ownedTrade =
     pendingTrade?.inviteeMemberId === host?.id &&
@@ -3927,6 +3954,8 @@ function PartySessionView({ partyId }: { partyId: string }) {
           onEvent={(event) => sendAction(event)}
           eventError={eventAction ? action.error : null}
           eventStatus={eventStatus ? feedback : undefined}
+          outcome={outcome}
+          onLeaveOutcome={() => setSeenEncounterId(undefined)}
           adjustError={
             adjustFailed
               ? refusalText(

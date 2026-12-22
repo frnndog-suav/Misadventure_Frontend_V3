@@ -540,67 +540,73 @@ export function RandomEventEncounter({
   )
 }
 
-/** Desfecho do último evento, no mapa depois que a sobreposição fecha. */
+export type RandomEventOutcome = NonNullable<
+  PartyMember['player']['lastRandomEvent']
+>
+
+/** REQ-299: desfecho do encontro, no palco até "Voltar ao mapa". */
 export function RandomEventResult({
-  host,
+  result,
   cards,
+  onLeave,
 }: {
-  host: PartyMember | undefined
+  result: RandomEventOutcome
   cards: Cards
+  onLeave: () => void
 }) {
-  const result = host?.player.lastRandomEvent
-  const resultCard = result && cards.get(result.cardId)
+  const resultCard = cards.get(result.cardId)
   return (
     <>
-      {result && (
-        <section
-          className="campaign-panel campaign-outcome"
-          aria-label="Resultado do último evento"
-        >
-          <h2>{resultText[result.cause]}</h2>
-          <p>{nameOf(cards, result.cardId, result.cardId)}</p>
-          {/* REQ-245: só o desfecho decidido (nenhum na fuga). */}
-          {resultCard?.type === 'randomEvent' && (
-            <div className="campaign-reveal">
-              <FramedCard
-                card={resultCard}
-                eventView="inGame"
-                resolution={result.resolution}
-              />
-            </div>
-          )}
-          <p>
-            Reposição: {result.replacement.drawn} de{' '}
-            {result.replacement.requested} cartas.
-          </p>
-          <p>
-            <ResourceIcon resource="peak" inline /> Variação de Pico:{' '}
-            {result.peakDelta}
-          </p>
-          {result.escape && (
-            <>
+      <section
+        className="campaign-panel campaign-outcome"
+        aria-label="Resultado do último evento"
+      >
+        <h2>{resultText[result.cause]}</h2>
+        <p>{nameOf(cards, result.cardId, result.cardId)}</p>
+        {/* REQ-245: só o desfecho decidido (nenhum na fuga). */}
+        {resultCard?.type === 'randomEvent' && (
+          <div className="campaign-reveal">
+            <FramedCard
+              card={resultCard}
+              eventView="inGame"
+              resolution={result.resolution}
+            />
+          </div>
+        )}
+        <p>
+          Reposição: {result.replacement.drawn} de{' '}
+          {result.replacement.requested} cartas.
+        </p>
+        <p>
+          <ResourceIcon resource="peak" inline /> Variação de Pico:{' '}
+          {result.peakDelta}
+        </p>
+        {result.escape && (
+          <>
+            <p>
+              <ResourceIcon resource="vigor" inline /> Vigor gasto:{' '}
+              {result.escape.vigorSpent}
+            </p>
+            {result.escape.naturalRoll === null ? (
+              <p>Fuga automática</p>
+            ) : (
               <p>
-                <ResourceIcon resource="vigor" inline /> Vigor gasto:{' '}
-                {result.escape.vigorSpent}
+                Rolagem {result.escape.naturalRoll} · total{' '}
+                {result.escape.total} · limiar {result.escape.threshold}
               </p>
-              {result.escape.naturalRoll === null ? (
-                <p>Fuga automática</p>
-              ) : (
-                <p>
-                  Rolagem {result.escape.naturalRoll} · total{' '}
-                  {result.escape.total} · limiar {result.escape.threshold}
-                </p>
-              )}
-              <p>PA perdidos: {result.escape.actionPointsLost}</p>
-              <p>
-                Dívida de PA na próxima vez:{' '}
-                {result.escape.nextTurnActionPointDebtAdded}
-              </p>
-            </>
-          )}
-          <Receipts payments={result.payments} cards={cards} />
-        </section>
-      )}
+            )}
+            <p>PA perdidos: {result.escape.actionPointsLost}</p>
+            <p>
+              Dívida de PA na próxima vez:{' '}
+              {result.escape.nextTurnActionPointDebtAdded}
+            </p>
+          </>
+        )}
+        <Receipts payments={result.payments} cards={cards} />
+      </section>
+      <button type="button" className="campaign-primary" onClick={onLeave}>
+        Voltar ao mapa
+      </button>
     </>
   )
 }

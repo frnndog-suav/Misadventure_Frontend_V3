@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.120 · **Data:** 2026-12-22
+> **Versão da spec:** 2.121 · **Data:** 2026-12-22
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2127,6 +2127,8 @@ Critérios aprovados pelo autor em 2026-12-22. A execução segue a ordem T-316 
 
 - **Dado** um evento aleatório, **quando** a resolução ou fuga produz um desfecho, **então** a carta e o resultado permanecem no palco do encontro, com escolhas obrigatórias acessíveis. Se o encontro continua, o fluxo ativo prevalece.
 - **Dado** o desfecho sem pendências, **quando** clico em “Voltar ao mapa”, **então** volto à exploração sem repetir a ação, gastar PA ou exibir o resultado na lateral. Atualizar a partida depois disso não reabre o resultado antigo. Testar eventos consecutivos da mesma carta.
+- **Dado** um desfecho já gravado na partida, **quando** abro ou recarrego a partida sem encontro em andamento, **então** vejo o mapa: só é apresentado o desfecho de um encontro visto desde que a tela da partida foi aberta (comparação por `encounterId`).
+- **Dado** o desfecho no palco em 1280×720 ou 2560×1440, **então** a carta ocupa a coluna central e “Voltar ao mapa” fica à vista sem rolar.
 
 #### REQ-300 — Mão legível e movimento contínuo (REQ-198 e REQ-297)
 
@@ -2887,7 +2889,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 
 - [x] **T-316 — Conferir o saldo inicial** (REQ-36, FEAT-08). Comparar configuração na criação, primeiro turno humano e HUD antes de agir. Verificar também o saldo após uma ação e a renovação da vez.
 - [x] **T-317 — Diagnosticar as artes das zonas** (REQ-294). Comparar na coleção 123-123-123 uma zona com arte visível, uma com arte cadastrada ausente na mesa e uma sem arte, se disponível. Corrigir a causa comprovada.
-- [ ] **T-318 — Manter o desfecho no encontro** (REQ-299). Retirar o resultado persistente do mapa antes de reorganizar o palco.
+- [x] **T-318 — Manter o desfecho no encontro** (REQ-299). Retirar o resultado persistente do mapa antes de reorganizar o palco.
 - [ ] **T-319 — Expandir o mapa e corrigir o arrasto** (REQ-298). Conferir todos os painéis auxiliares.
 - [ ] **T-320 — Ajustar composição e transições da mão** (REQ-300). Validar em conjunto com o espaço do mapa.
 - [ ] **T-321 — Guiar a progressão da coleção** (REQ-301). Auditar dados e lacunas antes de definir eventual proposta de contrato.
@@ -3186,6 +3188,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.114 | 2026-12-21 | Mapa legível e destaque de interação (D-163): peças fixas maiores com a arte inteira e o título sem corte (REQ-294), "onde estou" com moldura, selo e câmera centrada (REQ-295), destaque e mini menu nas cartas com ação (REQ-296) e, a acordar no contrato, nas cartas da mão (REQ-297). T-313 a T-315. |
 | 2.115 | 2026-12-21 | T-313 concluída (devlog 447): peças fixas de 9rem com a arte inteira e título em faixa (REQ-294); moldura pulsante, selo "Você está aqui", ficha maior e câmera centrada ao abrir e quando a vez chega ao host (REQ-295). |
 | 2.116 | 2026-12-22 | T-314 concluída (devlog 448): contorno ", tem ação" e mini menu nas zonas, no equipamento em uso, no inventário e no título da montaria (REQ-296, critério de onde fica a carta). |
+| 2.121 | 2026-12-22 | T-318 concluída (devlog 454): o desfecho do evento fica no palco até “Voltar ao mapa” e sai da lateral do mapa. REQ-299 ganha os critérios do registro antigo, que não reabre ao recarregar, e do botão sempre à vista. |
 | 2.120 | 2026-12-22 | T-317 concluída sem mudança de código (devlog 453): o jogo usa a coleção `base`, que só tinha arte em 1 de 22 zonas. As outras 21 receberam arte pelo editor, por decisão do autor (REQ-294). |
 | 2.119 | 2026-12-22 | T-316 concluída sem mudança de código (devlog 452): o saldo de 1 PA veio da configuração do laboratório, gravada por um preparador de testes do backend. O HUD mostra o valor recebido (REQ-36). |
 | 2.118 | 2026-12-22 | Revisão da partida aprovada pelo autor (D-164, devlog 451). T-316 a T-321, REQ-298 a REQ-301 e alinhamento dos REQ-141, REQ-143 e REQ-210. |

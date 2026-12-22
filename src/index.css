@@ -224,11 +224,6 @@ h1 {
   min-inline-size: 0;
 }
 
-/* REQ-245: com a carta do resultado, a coluna lateral cresce para a carta ficar legível. */
-.campaign-map-layout:has(.campaign-outcome .ma-card-root) {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
-
 .campaign-outcome .campaign-reveal .ma-card-root {
   inline-size: min(100%, 22rem);
 }
@@ -1185,6 +1180,17 @@ h1 {
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+/* REQ-299: a carta do desfecho fica legível e o retorno ao mapa, sempre à vista. */
+.event-overlay__center > .campaign-outcome {
+  inline-size: min(100%, 26rem);
+}
+
+.event-overlay__center > .campaign-outcome ~ .campaign-primary {
+  position: sticky;
+  inset-block-end: 0;
+  flex-shrink: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {

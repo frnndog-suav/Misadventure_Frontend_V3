@@ -50,8 +50,12 @@ import { resetQuestScenarios } from '../../mocks/questFixtures'
 import {
   eventMinimumNotMetFixture,
   eventScenarios,
+  partyAnticipationFixture,
   partyEncounterFixture,
+  partyEventSetbackFixture,
+  partyEventSuccessFixture,
   partyPartialEventFixture,
+  partyRandomEventReadyFixture,
   partyScavengePendingFixture,
   partyScavengeLeftFixture,
 } from '../../mocks/randomEventFixtures'
@@ -6389,6 +6393,138 @@ it('REQ-210: o evento abre em sobreposição no lugar do mapa, com a fase acesa 
   expect(timeline.querySelector('[aria-current="step"]')).toHaveTextContent(
     'Encontro',
   )
+})
+
+describe('REQ-299: desfecho no encontro', () => {
+  const outcome = () =>
+    screen.queryByRole('region', { name: 'Resultado do último evento' })
+  const backToMap = () =>
+    screen.queryByRole('button', { name: 'Voltar ao mapa' })
+
+  it('REQ-299: o desfecho fica no palco, volta ao mapa sem pedir nada e a atualização não o reabre', async () => {
+    renderParty('party-evento-minimo-ok')
+    const resolve = await screen.findByRole('button', {
+      name: 'Resolver evento',
+    })
+    let posts = 0
+    server.events.on('request:start', ({ request }) => {
+      if (request.method === 'POST') posts += 1
+    })
+    fireEvent.click(resolve)
+
+    const result = await screen.findByRole('region', {
+      name: 'Resultado do último evento',
+    })
+    expect(
+      screen.getByRole('region', { name: 'Evento em andamento' }),
+    ).toContainElement(result)
+    expect(screen.queryByRole('region', { name: 'Mapa' })).toBeNull()
+
+    const sent = posts
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar ao mapa' }))
+
+    expect(
+      await screen.findByRole('region', { name: 'Mapa' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('region', { name: 'Evento em andamento' }),
+    ).toBeNull()
+    expect(outcome()).toBeNull()
+    expect(posts).toBe(sent)
+    await queryClient.refetchQueries()
+    expect(outcome()).toBeNull()
+  })
+
+  it('REQ-299: o registro antigo de um evento não aparece ao abrir a partida', async () => {
+    const party = { ...partyEventSuccessFixture, id: 'party-registro-antigo' }
+    server.use(
+      http.get('*/parties/party-registro-antigo', () =>
+        HttpResponse.json(party),
+      ),
+      http.post('*/parties/party-registro-antigo/session', () =>
+        HttpResponse.json(party),
+      ),
+    )
+    renderParty(party.id)
+    expect(
+      await screen.findByRole('region', { name: 'Mapa' }),
+    ).toBeInTheDocument()
+    expect(outcome()).toBeNull()
+    expect(backToMap()).toBeNull()
+  })
+
+  it('REQ-299: eventos seguidos da mesma carta mostram só o desfecho do encontro atual', async () => {
+    const member = partyRandomEventReadyFixture.members[0]!
+    /** Estado do backend após o desfecho, ainda podendo iniciar outro evento. */
+    const concluded = (base: Party, encounterId: string): Party => {
+      const player = base.members[0]!.player
+      return {
+        ...base,
+        members: [
+          {
+            ...member,
+            player: {
+              ...player,
+              availableActions: member.player.availableActions,
+              lastRandomEvent: { ...player.lastRandomEvent!, encounterId },
+            },
+          },
+        ],
+      }
+    }
+    const first = concluded(partyEventSuccessFixture, 'e1')
+    const responses: Party[] = [
+      partyAnticipationFixture,
+      first,
+      {
+        ...partyAnticipationFixture,
+        members: [
+          {
+            ...member,
+            player: {
+              ...partyAnticipationFixture.members[0]!.player,
+              lastRandomEvent: first.members[0]!.player.lastRandomEvent,
+            },
+          },
+        ],
+        randomEventEncounter: {
+          ...partyAnticipationFixture.randomEventEncounter!,
+          id: 'e2',
+        },
+      },
+      concluded(partyEventSetbackFixture, 'e2'),
+    ]
+    server.use(
+      http.post('*/parties/:partyId/actions', () =>
+        HttpResponse.json(responses.shift()),
+      ),
+    )
+    renderParty(partyRandomEventReadyFixture.id)
+    async function startAndReveal(): Promise<void> {
+      await openHere()
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Iniciar evento' }),
+      )
+      const reveal = await screen.findByRole('button', {
+        name: 'Revelar carta',
+      })
+      expect(outcome()).toBeNull()
+      fireEvent.click(reveal)
+    }
+
+    await startAndReveal()
+    expect(
+      await screen.findByRole('heading', { name: 'Êxito' }),
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar ao mapa' }))
+
+    await startAndReveal()
+    expect(
+      await screen.findByRole('heading', { name: 'Revés por desistência' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Êxito' })).toBeNull()
+    expect(backToMap()).toBeInTheDocument()
+  })
 })
 
 describe('REQ-209: Configurações pelo Menu da partida', () => {

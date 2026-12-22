@@ -11,13 +11,19 @@ async function openHere(page: Page) {
   return here
 }
 
-test('REQ-59, REQ-117 e REQ-118: consulta a recompensa sem arte e retoma após recusa', async ({
+test('REQ-59, REQ-117, REQ-118 e REQ-299: consulta a recompensa sem arte e retoma após recusa', async ({
   page,
 }) => {
   await page.goto('/grupo/party-evento-premio-urbano')
   await page.reload()
   const reward = page.getByRole('region', { name: 'Recompensa pendente' })
   await expect(reward).toContainText('Minério de Ferro')
+  // REQ-299: o palco segue no encontro, com a escolha obrigatória acessível.
+  const overlay = page.getByRole('region', { name: 'Evento em andamento' })
+  await expect(overlay).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Voltar ao mapa' }),
+  ).toHaveCount(0)
   const details = reward.getByText('Ver carta · Item', { exact: true })
   await details.focus()
   await details.press('Enter')
@@ -42,6 +48,11 @@ test('REQ-59, REQ-117 e REQ-118: consulta a recompensa sem arte e retoma após r
   await reward.getByRole('button', { name: 'Deixar' }).click()
   await expect(page.getByText('Poção de Cura saiu da reserva.')).toBeVisible()
   await expect(reward).toHaveCount(0)
+  await expect(
+    overlay.getByRole('region', { name: 'Resultado do último evento' }),
+  ).toBeVisible()
+  await overlay.getByRole('button', { name: 'Voltar ao mapa' }).click()
+  await expect(page.getByRole('region', { name: 'Mapa' })).toBeVisible()
 })
 
 test('REQ-57 e REQ-58: revela, paga por cópia e encerra o evento', async ({
@@ -88,7 +99,7 @@ test('REQ-57 e REQ-58: revela, paga por cópia e encerra o evento', async ({
   await expect(page.getByRole('tooltip')).toHaveText('Ganhe 5 de ouro.')
 })
 
-test('REQ-210: o evento abre em sobreposição e fecha ao terminar', async ({
+test('REQ-210 e REQ-299: o evento abre em sobreposição e fecha em "Voltar ao mapa"', async ({
   page,
 }) => {
   await page.goto('/grupo/party-evento-aleatorio')
@@ -107,6 +118,40 @@ test('REQ-210: o evento abre em sobreposição e fecha ao terminar', async ({
   await overlay.getByRole('button', { name: 'Pagar requisito' }).click()
   await overlay.getByRole('checkbox', { name: /\(h1\)/ }).check()
   await overlay.getByRole('button', { name: 'Pagar requisito' }).click()
+  // REQ-299: a carta e o resultado ficam no palco até o retorno explícito.
+  const result = overlay.getByRole('region', {
+    name: 'Resultado do último evento',
+  })
+  await expect(result.getByRole('heading', { name: 'Êxito' })).toBeVisible()
+  await expect(result.getByRole('article')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Mapa' })).toHaveCount(0)
+  await overlay.getByRole('button', { name: 'Voltar ao mapa' }).click()
   await expect(overlay).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'Mapa' })).toBeVisible()
+  await expect(
+    page.getByRole('region', { name: 'Resultado do último evento' }),
+  ).toHaveCount(0)
 })
+
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 2560, height: 1440 },
+])
+  test(`REQ-299: ${viewport.width}×${viewport.height} — carta legível e "Voltar ao mapa" à vista sem rolar`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await page.goto('/grupo/party-evento-minimo-ok')
+    await page.getByRole('button', { name: 'Resolver evento' }).click()
+    const overlay = page.getByRole('region', { name: 'Evento em andamento' })
+    const face = overlay
+      .getByRole('region', { name: 'Resultado do último evento' })
+      .getByRole('article')
+    await expect(face).toBeVisible()
+    const card = await face.boundingBox()
+    const center = await overlay.locator('.event-overlay__center').boundingBox()
+    expect(card!.width).toBeGreaterThan(center!.width * 0.6)
+    await expect(
+      overlay.getByRole('button', { name: 'Voltar ao mapa' }),
+    ).toBeInViewport({ ratio: 1 })
+  })
