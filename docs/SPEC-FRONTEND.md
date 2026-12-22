@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.118 · **Data:** 2026-12-22
+> **Versão da spec:** 2.119 · **Data:** 2026-12-22
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2885,7 +2885,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 
 ### Revisão da partida — fila aprovada (D-164)
 
-- [ ] **T-316 — Conferir o saldo inicial** (REQ-36, FEAT-08). Comparar configuração na criação, primeiro turno humano e HUD antes de agir. Verificar também o saldo após uma ação e a renovação da vez.
+- [x] **T-316 — Conferir o saldo inicial** (REQ-36, FEAT-08). Comparar configuração na criação, primeiro turno humano e HUD antes de agir. Verificar também o saldo após uma ação e a renovação da vez.
 - [ ] **T-317 — Diagnosticar as artes das zonas** (REQ-294). Comparar na coleção 123-123-123 uma zona com arte visível, uma com arte cadastrada ausente na mesa e uma sem arte, se disponível. Corrigir a causa comprovada.
 - [ ] **T-318 — Manter o desfecho no encontro** (REQ-299). Retirar o resultado persistente do mapa antes de reorganizar o palco.
 - [ ] **T-319 — Expandir o mapa e corrigir o arrasto** (REQ-298). Conferir todos os painéis auxiliares.
@@ -3186,6 +3186,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.114 | 2026-12-21 | Mapa legível e destaque de interação (D-163): peças fixas maiores com a arte inteira e o título sem corte (REQ-294), "onde estou" com moldura, selo e câmera centrada (REQ-295), destaque e mini menu nas cartas com ação (REQ-296) e, a acordar no contrato, nas cartas da mão (REQ-297). T-313 a T-315. |
 | 2.115 | 2026-12-21 | T-313 concluída (devlog 447): peças fixas de 9rem com a arte inteira e título em faixa (REQ-294); moldura pulsante, selo "Você está aqui", ficha maior e câmera centrada ao abrir e quando a vez chega ao host (REQ-295). |
 | 2.116 | 2026-12-22 | T-314 concluída (devlog 448): contorno ", tem ação" e mini menu nas zonas, no equipamento em uso, no inventário e no título da montaria (REQ-296, critério de onde fica a carta). |
+| 2.119 | 2026-12-22 | T-316 concluída sem mudança de código (devlog 452): o saldo de 1 PA veio da configuração do laboratório, gravada por um preparador de testes do backend. O HUD mostra o valor recebido (REQ-36). |
 | 2.118 | 2026-12-22 | Revisão da partida aprovada pelo autor (D-164, devlog 451). T-316 a T-321, REQ-298 a REQ-301 e alinhamento dos REQ-141, REQ-143 e REQ-210. |
 | 2.117 | 2026-12-22 | T-315 concluída (devlog 449): `ActivatableEffect.source` aceita `hand` (CONTRATO v1.130); a carta da mão com efeito ativável tem o contorno ", tem ação" e o mini menu "Ativar efeito {n}" (REQ-297, critério de onde fica a carta). |
 | 2.104 | 2026-12-21 | T-306 validada com backend real (devlog 439): modal e classe sem textos conferidos; corrigido o "?" de "Atributos principais", que `.campaign button` escondia. |

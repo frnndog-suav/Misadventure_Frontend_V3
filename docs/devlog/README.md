@@ -492,3 +492,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 449 | T-315 | [Destaque nas cartas da mão](449-t-315-destaque-mao.md) | aguardando revisão |
 | 450 | T-315 | [Aditivo da mão validado no backend real](450-t-315-validacao-backend.md) | validado |
 | 451 | T-316 a T-321 | [Revisão da partida na Costa Velha](451-revisao-costa-velha.md) | planejamento aprovado |
+| 452 | T-316 | [Saldo inicial de 1 PA](452-t-316-saldo-inicial.md) | concluída |
