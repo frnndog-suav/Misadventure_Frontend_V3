@@ -24,50 +24,42 @@ function attributesAt(
   )
 }
 
-/** Linha de ícones com rótulo ("Reforça:", "Adiciona:"); sem atributos, não aparece. */
-function SpecializationAttributes({
-  label,
-  attributes,
-}: {
-  label: string
-  attributes: Attribute[]
-}) {
-  if (!attributes.length) return null
-  return (
-    <span className="new-game__spec-attributes">
-      <span aria-hidden="true">{label}:</span>
-      <span role="group" aria-label={label} className="new-game__icons">
-        {attributes.map((a) => (
-          <span key={a} className="new-game__icon-named">
-            <AttributeIcon attribute={a} />
-            <span aria-hidden="true">{termCatalog[a].name}</span>
-          </span>
-        ))}
-      </span>
-    </span>
-  )
-}
+/** Tooltip do "?" de "Especializações" (REQ-290, README 8.2, 8.3). */
+const specializationsHelp =
+  'Uma especialização aprofunda a sua classe e muda o jeito de jogar com ela. Você não escolhe agora: nesta etapa, só a classe. Mais tarde na partida, você ganha uma especialização ao concluir a missão de provação e escolhe qual das especializações da classe quer seguir. Cada classe tem uma só especialização, e não dá para trocar depois. Os ícones mostram os atributos que ela pede no deck: os benefícios só valem quando a build tiver cartas suficientes desses atributos.'
 
-/** Especialização como parágrafo breve, sem cartão nem ambientação (REQ-288). */
+/** Especialização como parágrafo breve com uma linha só de ícones (REQ-290). */
 function SpecializationEntry({
   specialization,
 }: {
   specialization: ClassDefinition['specializations'][number]
 }) {
+  const attributes = [
+    ...new Set([
+      ...specialization.reinforcedAttributes,
+      ...specialization.additionalAttributes,
+    ]),
+  ]
   return (
     <li className="new-game__specialization">
       <h4>{specialization.name}</h4>
       {specialization.description !== null && (
         <p>{specialization.description}</p>
       )}
-      <SpecializationAttributes
-        label="Reforça"
-        attributes={specialization.reinforcedAttributes}
-      />
-      <SpecializationAttributes
-        label="Adiciona"
-        attributes={specialization.additionalAttributes}
-      />
+      {attributes.length > 0 && (
+        <span
+          role="group"
+          aria-label={`Atributos de ${specialization.name}`}
+          className="new-game__icons"
+        >
+          {attributes.map((a) => (
+            <span key={a} className="new-game__icon-named">
+              <AttributeIcon attribute={a} />
+              <span aria-hidden="true">{termCatalog[a].name}</span>
+            </span>
+          ))}
+        </span>
+      )}
     </li>
   )
 }
@@ -126,7 +118,10 @@ function ClassDetails({ definition }: { definition: ClassDefinition }) {
       )}
       {definition.specializations.length > 0 && (
         <>
-          <h3>Especializações</h3>
+          <h3>
+            Especializações
+            <HelpBadge label="Especializações">{specializationsHelp}</HelpBadge>
+          </h3>
           <ul
             aria-label="Especializações"
             className="new-game__specializations"

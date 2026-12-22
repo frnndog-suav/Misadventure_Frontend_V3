@@ -317,12 +317,19 @@ test.describe('REQ-213: classe (MSW)', () => {
     ).toHaveCount(4)
     await expect(
       details
-        .getByRole('group', { name: 'Reforça' })
+        .getByRole('list', { name: 'Especializações' })
+        .getByRole('listitem')
         .first()
+        .getByRole('group', { name: /^Atributos de / })
         .getByText('Resistência'),
     ).toBeVisible()
     await details.getByRole('img', { name: 'Força' }).first().hover()
     await expect(page.getByRole('tooltip')).toContainText('Força')
+    await expect(details).not.toContainText('Reforça')
+    await details
+      .getByRole('button', { name: 'Ajuda: Especializações' })
+      .hover()
+    await expect(page.getByRole('tooltip')).toContainText('missão de provação')
   })
 })
 

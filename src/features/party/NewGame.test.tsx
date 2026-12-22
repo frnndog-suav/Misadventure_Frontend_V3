@@ -20,6 +20,7 @@ import {
   vi,
 } from 'vitest'
 import App from '../../App'
+import { classesFixture } from '../../mocks/classFixtures'
 import { internalErrorFixture } from '../../mocks/fixtures'
 import { handlers } from '../../mocks/handlers'
 import {
@@ -521,45 +522,64 @@ describe('REQ-213: classe', () => {
     expect(tip).toHaveTextContent('cartas de equipamento, itens')
   })
 
-  it('REQ-288: cada especialização é um parágrafo com nome, descrição, "Reforça:" e "Adiciona:", sem ambientação', async () => {
+  it('REQ-290: cada especialização tem nome, descrição e uma linha só de ícones (reforço e depois adicional), sem rótulos nem ambientação', async () => {
     await goToClass()
     await pickClass(/^Guerreiro/)
     const list = screen.getByRole('list', { name: 'Especializações' })
-    const items = within(list).getAllByRole('listitem')
-    expect(items[0]).toHaveTextContent('Cavaleiro')
-    expect(items[0]).toHaveTextContent('Defende com a armadura e a sabedoria.')
-    expect(items[0]).not.toHaveTextContent('Juramento antes da espada.')
-    expect(items[0]).toHaveTextContent('Reforça:')
-    expect(items[0]).toHaveTextContent('Adiciona:')
-    const reinforces = within(items[0]).getByRole('group', { name: 'Reforça' })
+    const item = within(list).getAllByRole('listitem')[0]
+    expect(item).toHaveTextContent('Cavaleiro')
+    expect(item).toHaveTextContent('Defende com a armadura e a sabedoria.')
+    expect(item).not.toHaveTextContent('Juramento antes da espada.')
+    expect(item).not.toHaveTextContent('Reforça')
+    expect(item).not.toHaveTextContent('Adiciona')
+    const groups = within(item).getAllByRole('group')
+    expect(groups).toHaveLength(1)
+    expect(groups[0]).toHaveAccessibleName('Atributos de Cavaleiro')
     expect(
-      within(reinforces)
+      within(groups[0])
         .getAllByRole('img')
         .map((i) => i.getAttribute('aria-label')),
-    ).toEqual(['Resistência'])
-    const adds = within(items[0]).getByRole('group', { name: 'Adiciona' })
-    expect(
-      within(adds)
-        .getAllByRole('img')
-        .map((i) => i.getAttribute('aria-label')),
-    ).toEqual(['Sabedoria'])
+    ).toEqual(['Resistência', 'Sabedoria'])
+    for (const name of ['Resistência', 'Sabedoria']) {
+      expect(within(groups[0]).getByText(name)).toHaveAttribute(
+        'aria-hidden',
+        'true',
+      )
+    }
   })
 
-  it('REQ-289: cada ícone de "Reforça" e "Adiciona" tem o nome do atributo embaixo, aria-hidden', async () => {
+  it('REQ-290: atributo nas duas listas aparece uma vez; sem atributos, a linha não aparece', async () => {
+    const classes = structuredClone(classesFixture)
+    const warrior = classes.find((c) => c.playerClass === 'warrior')!
+    warrior.specializations[0].reinforcedAttributes = ['strength']
+    warrior.specializations[0].additionalAttributes = ['strength', 'wisdom']
+    warrior.specializations[1].reinforcedAttributes = []
+    warrior.specializations[1].additionalAttributes = []
+    server.use(http.get('*/catalog/classes', () => HttpResponse.json(classes)))
     await goToClass()
     await pickClass(/^Guerreiro/)
-    const item = within(
+    const items = within(
       screen.getByRole('list', { name: 'Especializações' }),
-    ).getAllByRole('listitem')[0]
-    for (const [label, name] of [
-      ['Reforça', 'Resistência'],
-      ['Adiciona', 'Sabedoria'],
-    ]) {
-      const group = within(item).getByRole('group', { name: label })
-      const caption = within(group).getByText(name)
-      expect(caption).toHaveAttribute('aria-hidden', 'true')
-      expect(within(group).getAllByRole('img')).toHaveLength(1)
-    }
+    ).getAllByRole('listitem')
+    expect(
+      within(within(items[0]).getByRole('group'))
+        .getAllByRole('img')
+        .map((i) => i.getAttribute('aria-label')),
+    ).toEqual(['Força', 'Sabedoria'])
+    expect(within(items[1]).queryByRole('group')).toBeNull()
+  })
+
+  it('REQ-290: o "?" ao lado de "Especializações" explica o que é, como se ganha e a trava', async () => {
+    await goToClass()
+    await pickClass(/^Guerreiro/)
+    const details = screen.getByRole('region', { name: 'Detalhes da classe' })
+    fireEvent.focus(
+      within(details).getByRole('button', { name: 'Ajuda: Especializações' }),
+    )
+    const tip = await screen.findByRole('tooltip')
+    expect(tip).toHaveTextContent(
+      'Uma especialização aprofunda a sua classe e muda o jeito de jogar com ela. Você não escolhe agora: nesta etapa, só a classe. Mais tarde na partida, você ganha uma especialização ao concluir a missão de provação e escolhe qual das especializações da classe quer seguir. Cada classe tem uma só especialização, e não dá para trocar depois. Os ícones mostram os atributos que ela pede no deck: os benefícios só valem quando a build tiver cartas suficientes desses atributos.',
+    )
   })
 
   it('REQ-213: sem classe escolhida pede uma e não mostra detalhes', async () => {

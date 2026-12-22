@@ -483,3 +483,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 440 | D-160 | [Conteúdo padrão das classes](440-d-160-conteudo-classes.md) | concluída (T-307 e T-308) |
 | 441 | T-307 | [Nome embaixo dos ícones da especialização](441-t-307-nome-icones-especializacao.md) | concluída |
 | 442 | T-308 | [Validação do conteúdo padrão das classes](442-t-308-validacao-conteudo-classes.md) | concluída |
+| 443 | T-309 | [Especializações só com ícones e ajuda no título](443-t-309-especializacoes-so-icones.md) | aguardando revisão |

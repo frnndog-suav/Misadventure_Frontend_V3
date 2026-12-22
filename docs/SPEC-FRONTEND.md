@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.107 · **Data:** 2026-12-21
+> **Versão da spec:** 2.109 · **Data:** 2026-12-21
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2049,7 +2049,16 @@ D-160. Altera o terceiro critério do REQ-288 quanto aos ícones. CONTRATO, Adit
 - **Dada** uma instalação nova do backend, **quando** o jogador abre a etapa Classe e escolhe qualquer uma das 12 classes, **então** vê o parágrafo da classe logo abaixo do nome e as 4 especializações do README 8.6. Cada especialização tem o parágrafo (mecânica, comportamento e um exemplo) e os ícones de reforço e de adicionais. Os textos são os de `docs/CONTEUDO-CLASSES.md` e vêm do backend; o frontend não guarda nenhum.
 - **Dado** um texto gravado pelo autor no Editor, **então** ele continua aparecendo no lugar do texto de fábrica.
 
+### REQ-290 — Novo jogo: especializações só com ícones e ajuda no título
+
+D-161. Substitui o terceiro critério do REQ-288 e o primeiro do REQ-289 quanto aos rótulos.
+
+- **Dada** a lista "Especializações", **então** cada especialização mostra o nome em destaque, a `description` e, abaixo, uma única linha de ícones: primeiro os `reinforcedAttributes`, depois os `additionalAttributes`, na ordem recebida, sem rótulo e sem diferença visual entre reforço e adicional. Cada ícone tem o nome do atributo embaixo (`aria-hidden`), e a linha é um grupo com nome acessível "Atributos de <nome da especialização>". Um atributo que vier nas duas listas aparece uma vez só. Sem atributos, a linha não aparece. "Reforça:" e "Adiciona:" não aparecem mais.
+- **Dado** o título "Especializações", **então** ao lado dele há um "?" (`HelpBadge`, nome acessível "Ajuda: Especializações"); **quando** o cursor passa ou ele recebe foco, **então** aparece o tooltip: "Uma especialização aprofunda a sua classe e muda o jeito de jogar com ela. Você não escolhe agora: nesta etapa, só a classe. Mais tarde na partida, você ganha uma especialização ao concluir a missão de provação e escolhe qual das especializações da classe quer seguir. Cada classe tem uma só especialização, e não dá para trocar depois. Os ícones mostram os atributos que ela pede no deck: os benefícios só valem quando a build tiver cartas suficientes desses atributos." (README 8.2, 8.3).
+
 ## Decisões
+
+- **D-161 — Especializações só com ícones e ajuda no título (2026-12-21, pedido do autor).** REQ-290. O autor achou "Reforça:" e "Adiciona:" vagos. O agente explicou que os dois têm papéis diferentes (README 8.5) e ofereceu manter os rótulos mais claros com tooltip; o autor escolheu **só os ícones, sem rótulo**, ciente de que a diferença entre reforço e adicional deixa de aparecer nesta tela (revê a parte de D-159 e D-160 que mantinha os rótulos). O "?" de "Especializações" tem a explicação completa (o que é, uma por classe e sem troca, como se ganha, trava do deck), proposta pelo agente sem números de regra. Propostos pelo agente, sem pergunta própria: ordem reforço depois adicional; atributo repetido aparece uma vez; nome acessível do grupo. Sem mudança de contrato nem do MSW. A organização e a formatação da coluna ficam para uma `/visual` separada.
 
 - **D-160 — Conteúdo padrão das classes e nome nos ícones da especialização (2026-12-21, pedido do autor).** REQ-289. O print do autor mostrava o Guerreiro sem parágrafo e sem especializações. Diagnóstico: o frontend já desenha tudo (REQ-288), mas no backend real a coleção `base` tem `description: null` e `specializations: []` nas 12 classes. Respostas do autor em 2026-12-21: os parágrafos cobrem as 12 classes e as 48 especializações; o conteúdo vem de fábrica no backend, como os avatares (D-158), e continua editável no Editor (rejeitado: o autor cadastrar tudo à mão no Editor); o agente escreve os textos a partir do README 8.6 a 8.8, com exemplos e sem números de regra, no arquivo compartilhado `docs/CONTEUDO-CLASSES.md`; o nome entra embaixo dos ícones da especialização, mantendo "Reforça:" e "Adiciona:" (rejeitados: só os ícones; um bloco "Atributos principais" por especialização, que apagaria a diferença entre reforço e adicional do README 8.5). Propostos pelo agente, sem pergunta própria: ids das especializações em inglês, em minúsculas e com hífen (ex.: `martial-master`), e, no banco existente, preencher só o que está vazio. `flavorText`, `strengths` e `weaknesses` ficam de fora, porque não foram pedidos.
 - **D-159 — Classe enxuta no Novo jogo (2026-12-21, pedido do autor).** REQ-288. Respostas do autor em 2026-12-21: o parágrafo de mecânicas é a `description` existente, movida para logo abaixo do nome (rejeitado: campo novo no contrato, que geraria um segundo texto e um Aviso de backend); a "afinidade principal" da especialização mostra os reforçados e os adicionais com rótulo (README 8.5); especialização como parágrafo, sem cartão e sem ambientação; modal do avatar com 4 colunas e até 56rem (rejeitados: 3 colunas e 44rem, 6 colunas e 76rem). "Outras afinidades" sai a pedido do autor. O texto do tooltip foi proposto pelo agente a partir do README 8.5, sem números de regra. Sem mudança de contrato nem do MSW. A tela só fica completa quando o conteúdo da classe tem a `description` e as descrições das especializações preenchidas no Editor (no print, o Alquimista está sem elas).
@@ -2770,6 +2779,10 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-307 — Nome embaixo dos ícones da especialização** (REQ-289, 1º critério). Altera `SpecializationAttributes` em `NewGameClass.tsx` e o CSS. Testes do REQ-289 em `NewGame.test.tsx` e e2e em `tests/e2e/party/new-game.spec.ts`. Só com MSW; não depende do backend.
 - [x] **T-308 — Validar o conteúdo padrão contra o backend real** (`/retorno-backend`, REQ-289, 2º e 3º critérios). Depende de o backend entregar o Aditivo FEAT-39 "Conteúdo padrão das classes". Rodar os cenários do contrato com o MSW desligado e conferir as 12 classes no navegador.
 
+### Novo jogo — especializações só com ícones (D-161, REQ-290)
+
+- [x] **T-309 — Alinhar a lista de especializações e a ajuda do título** (REQ-290). Altera `NewGameClass.tsx` (uma linha de ícones sem rótulo, `HelpBadge` em "Especializações") e o CSS; remove o que ficar sem uso. Ajusta os testes do REQ-288 e do REQ-289 em `NewGame.test.tsx` e o e2e em `tests/e2e/party/new-game.spec.ts`. Só com MSW; não depende do backend.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3055,6 +3068,8 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.105 | 2026-12-21 | Nome embaixo dos ícones da especialização e conteúdo padrão das 12 classes e 48 especializações vindo do backend (REQ-289, D-160, T-307, T-308; CONTRATO v1.125, CONTEUDO-CLASSES v1.0). |
 | 2.106 | 2026-12-21 | T-307 concluída: nome do atributo embaixo dos ícones "Reforça" e "Adiciona" (REQ-289, 1º critério). |
 | 2.107 | 2026-12-21 | T-308 concluída: conteúdo padrão das 12 classes validado contra o backend real (REQ-289, 2º e 3º critérios; CONTRATO v1.128). |
+| 2.108 | 2026-12-21 | Especializações só com ícones, sem "Reforça:"/"Adiciona:", e "?" de ajuda no título "Especializações" (REQ-290, D-161, T-309). |
+| 2.109 | 2026-12-21 | T-309 concluída: uma linha só de ícones por especialização e "?" em "Especializações" (REQ-290). |
 | 2.104 | 2026-12-21 | T-306 validada com backend real (devlog 439): modal e classe sem textos conferidos; corrigido o "?" de "Atributos principais", que `.campaign button` escondia. |
 | 2.103 | 2026-12-21 | T-306 concluída (devlog 439). Classe enxuta no Novo jogo e modal do avatar com 4 colunas (REQ-288). |
 | 2.102 | 2026-12-21 | Classe enxuta no Novo jogo e modal do avatar mais largo (REQ-288, D-159, T-306). |
