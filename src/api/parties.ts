@@ -369,6 +369,57 @@ export type DimensionCompletionResult = z.infer<
   typeof dimensionCompletionResultSchema
 >
 
+/** Passos obrigatórios da dimensão atual, na ordem recebida (REQ-301). */
+export const objectiveStepSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('gatherItems'),
+    status: z.enum(['completed', 'current']),
+    items: z.array(
+      z.object({ cardId: z.string(), required: z.number().int().min(1) }),
+    ),
+    members: z.array(
+      z.object({
+        memberId: z.string(),
+        items: z.array(
+          z.object({
+            cardId: z.string(),
+            quantity: nonNegativeInt,
+            missing: nonNegativeInt,
+          }),
+        ),
+      }),
+    ),
+  }),
+  z.object({
+    type: z.literal('completeDimension'),
+    status: z.literal('current'),
+    zoneTitle: z.string(),
+    finalBoss: z
+      .object({ title: z.string(), noEscape: z.boolean() })
+      .nullable(),
+  }),
+])
+export type ObjectiveStep = z.infer<typeof objectiveStepSchema>
+
+export const partyObjectivesSchema = z.object({
+  completedDimensions: z.array(
+    z.object({
+      dimensionCardId: z.string(),
+      name: z.string(),
+      completedAt: z.iso.datetime(),
+    }),
+  ),
+  /** `null` no save congelado; `steps` vazio = sem conclusão cadastrada. */
+  current: z
+    .object({
+      dimensionCardId: z.string(),
+      name: z.string(),
+      steps: z.array(objectiveStepSchema),
+    })
+    .nullable(),
+})
+export type PartyObjectives = z.infer<typeof partyObjectivesSchema>
+
 export const partySchema = z.object({
   availableActions: z.array(partyActionTypeSchema).optional(),
   tradeOptions: tradeOptionsSchema.nullable().optional(),
@@ -377,6 +428,8 @@ export const partySchema = z.object({
   lastDimensionCompletion: dimensionCompletionResultSchema
     .nullable()
     .default(null),
+  /** Ausente só em recibos históricos (REQ-301). */
+  objectives: partyObjectivesSchema.optional(),
   id: z.string(),
   name: z.string(),
   status: partyStatusSchema,

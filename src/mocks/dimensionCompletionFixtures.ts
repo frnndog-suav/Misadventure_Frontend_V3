@@ -1,6 +1,12 @@
 import { HttpResponse } from 'msw'
 import type { DimensionCard } from '../api/catalog'
-import type { Party, PartyActionResponse, PartySummary } from '../api/parties'
+import type {
+  ObjectiveStep,
+  Party,
+  PartyActionResponse,
+  PartyObjectives,
+  PartySummary,
+} from '../api/parties'
 import { testDimensionFixture } from './catalogFixtures'
 import { combatFixture, executableCombatCardFixture } from './combatFixtures'
 import { partyInSessionFixture, actionNotAllowedFixture } from './partyFixtures'
@@ -44,10 +50,56 @@ export const escapableBossDimensionFixture: DimensionCard = {
   },
 }
 
+type FinalBoss = Extract<
+  ObjectiveStep,
+  { type: 'completeDimension' }
+>['finalBoss']
+
+const gatherStep = (
+  status: 'completed' | 'current',
+  quantity: number,
+  missing: number,
+): ObjectiveStep => ({
+  type: 'gatherItems',
+  status,
+  items: [{ cardId: shard, required: 3 }],
+  members: [
+    { memberId: member.id, items: [{ cardId: shard, quantity, missing }] },
+  ],
+})
+const objectivesOf = (
+  dimensionCardId: string,
+  steps: ObjectiveStep[],
+): PartyObjectives => ({
+  completedDimensions: [],
+  current: { dimensionCardId, name: testDimensionFixture.name, steps },
+})
+/** Requisito cumprido: falta concluir na zona. */
+const readyObjectives = (dimensionCardId: string, finalBoss: FinalBoss) =>
+  objectivesOf(dimensionCardId, [
+    gatherStep('completed', 3, 0),
+    {
+      type: 'completeDimension',
+      status: 'current',
+      zoneTitle: 'Mina Velha',
+      finalBoss,
+    },
+  ])
+
+/** Objetivos prontos da partida padrão, por quantidade concedida. */
+const grantedObjectives = new Map<number, PartyObjectives>([
+  [1, objectivesOf(testDimensionFixture.id, [gatherStep('current', 1, 2)])],
+  [2, objectivesOf(testDimensionFixture.id, [gatherStep('current', 2, 1)])],
+  [3, readyObjectives(testDimensionFixture.id, null)],
+])
+
 export function grantCompletionShard(party: Party, quantity: number): Party {
   const [owner, ...others] = party.members
   return {
     ...party,
+    objectives:
+      (party.id === base.id ? grantedObjectives.get(quantity) : undefined) ??
+      party.objectives,
     members: [
       {
         ...owner,
@@ -65,6 +117,7 @@ const ready: Party = {
   ...base,
   id: 'party-conclusao',
   name: 'Conclusão na Mina Velha',
+  objectives: readyObjectives(testDimensionFixture.id, null),
   members: [
     {
       ...member,
@@ -96,10 +149,30 @@ const result = {
   completedAt: ready.savedAt,
 }
 
+const completedObjectives = (
+  dimensionCardId: string,
+  current: PartyObjectives['current'],
+): PartyObjectives => ({
+  completedDimensions: [
+    {
+      dimensionCardId,
+      name: result.completedDimensionName,
+      completedAt: result.completedAt,
+    },
+  ],
+  current,
+})
+const nextObjective = {
+  dimensionCardId: nextDimensionFixture.id,
+  name: nextDimensionFixture.name,
+  steps: [],
+}
+
 const completed: Party = {
   ...base,
   id: 'party-dimensao-concluida',
   name: 'Dimensão concluída',
+  objectives: completedObjectives(testDimensionFixture.id, nextObjective),
   dimension: { ...base.dimension, dimensionCardId: nextDimensionFixture.id },
   lastDimensionCompletion: {
     ...result,
@@ -126,6 +199,7 @@ const frozen: Party = {
   ...completed,
   id: 'party-congelado',
   name: 'Save congelado',
+  objectives: completedObjectives(testDimensionFixture.id, null),
   status: 'frozen',
   dimension: ready.dimension,
   turn: { ...ready.turn, actionPoints: 0 },
@@ -146,11 +220,19 @@ const bossReady: Party = {
   ...ready,
   id: 'party-chefe-final',
   name: 'Conclusão com chefe final',
+  objectives: readyObjectives(bossDimensionFixture.id, {
+    title: finalBoss.title,
+    noEscape: true,
+  }),
   dimension: { ...ready.dimension, dimensionCardId: bossDimensionFixture.id },
 }
 const bossEscapeReady: Party = {
   ...bossReady,
   id: 'party-chefe-final-fuga',
+  objectives: readyObjectives(escapableBossDimensionFixture.id, {
+    title: finalBoss.title,
+    noEscape: false,
+  }),
   dimension: {
     ...bossReady.dimension,
     dimensionCardId: escapableBossDimensionFixture.id,
@@ -249,6 +331,7 @@ function bossResult(
   const outcome: Party = victory
     ? {
         ...completed,
+        objectives: completedObjectives(bossDimensionFixture.id, nextObjective),
         lastDimensionCompletion: {
           ...completed.lastDimensionCompletion!,
           completedDimensionCardId: bossDimensionFixture.id,

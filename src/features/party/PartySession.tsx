@@ -54,6 +54,7 @@ import { actionCatalog } from '../../ui/terms'
 import { formatSavedAt } from '../../ui/formatSavedAt'
 import { Term } from '../../ui/Term'
 import { Modal } from '../../ui/overlays/Modal'
+import { Popover } from '../../ui/overlays/Popover'
 import { ModifierIcon } from '../../ui/ModifierIcon'
 import { Tooltip } from '../../ui/overlays/Tooltip'
 import { ResourceIcon } from '../../ui/ResourceIcon'
@@ -63,6 +64,7 @@ import { TradeDecision, TradeOffer, type NegotiateAction } from './TradeOffer'
 import { HelperPresentation } from './HelperPresentation'
 import { EffectsPanel, type ActivateEffect } from './EffectsPanel'
 import { nameOf } from './cardNames'
+import { Objectives } from './Objectives'
 import { equipmentStateSuffix } from './equipmentState'
 import {
   RandomEventEncounter,
@@ -191,6 +193,9 @@ function cardIdsOf(party: Party): string[] {
     party.dimension.dimensionCardId,
     party.dimension.startingCityZoneId,
     ...party.dimension.map.zones.map(({ zoneId }) => zoneId),
+    ...(party.objectives?.current?.steps.flatMap((step) =>
+      step.type === 'gatherItems' ? step.items.map(({ cardId }) => cardId) : [],
+    ) ?? []),
     ...[
       party.pendingTrade?.offered,
       party.pendingTrade?.requested,
@@ -2346,38 +2351,6 @@ function HereActions({
   )
 }
 
-function DimensionCompletion({ card }: { card: Card | undefined }) {
-  const completion = card?.type === 'dimension' ? card.completion : null
-  const { cards } = useCatalogCards(
-    completion?.requirement.map(({ cardId }) => cardId) ?? [],
-  )
-  if (!completion) return null
-
-  return (
-    <section
-      className="campaign-panel"
-      aria-labelledby="dimension-completion-title"
-    >
-      <h2 id="dimension-completion-title">Conclusão da dimensão</h2>
-      <p>Zona de conclusão: {completion.zoneTitle}</p>
-      <h3 id="dimension-requirement-title">Requisito</h3>
-      <ul aria-labelledby="dimension-requirement-title">
-        {completion.requirement.map(({ cardId, count }) => (
-          <li key={cardId}>
-            {count}× {nameOf(cards, cardId)}
-          </li>
-        ))}
-      </ul>
-      {completion.finalBoss && (
-        <p>
-          Chefe final: {completion.finalBoss.title}
-          {completion.finalBoss.noEscape && ' · Sem fuga'}
-        </p>
-      )}
-    </section>
-  )
-}
-
 /** Estado da partida preparada (REQ-30) com a vez (REQ-36) e o mapa (REQ-34). */
 function DimensionCompletionDialog({
   summary,
@@ -2930,7 +2903,8 @@ function PartySessionView({ partyId }: { partyId: string }) {
     navigate(back.to, { state: back.state })
   }
   const [sheetMemberId, setSheetMemberId] = useState<string | null>(null)
-  const [hudModal, setHudModal] = useState<'menu' | 'objective' | null>(null)
+  const [hudModal, setHudModal] = useState<'menu' | 'objectives' | null>(null)
+  const objectivesButton = useRef<HTMLButtonElement>(null)
   const [hudPanel, setHudPanel] = useState<HudPanel | null>(null)
   const storageScope = `${import.meta.env.VITE_API_URL ?? ''}:${partyId}`
   const storageKey = `party-action:${storageScope}`
@@ -3715,23 +3689,37 @@ function PartySessionView({ partyId }: { partyId: string }) {
               ))}
             </ul>
           </details>
-          <button type="button" onClick={() => setHudModal('objective')}>
-            Objetivo
+          <button
+            ref={objectivesButton}
+            type="button"
+            className="hud-objectives"
+            aria-haspopup="dialog"
+            aria-expanded={hudModal === 'objectives'}
+            onClick={() =>
+              setHudModal(hudModal === 'objectives' ? null : 'objectives')
+            }
+          >
+            {/* Arte pendente do autor: moldura neutra com o rótulo visível. */}
+            <span className="hud-objectives__icon" aria-hidden="true" />
+            Objetivos
           </button>
           <button type="button" onClick={() => setHudModal('menu')}>
             Menu
           </button>
         </div>
       </header>
-      <Modal
-        open={hudModal === 'objective'}
-        title="Objetivo"
+      <Popover
+        open={hudModal === 'objectives'}
+        anchor={objectivesButton}
+        title="Objetivos"
         onClose={() => setHudModal(null)}
       >
-        <DimensionCompletion
-          card={cards.cards.get(party.dimension.dimensionCardId)}
+        <Objectives
+          objectives={party.objectives}
+          cards={cards.cards}
+          members={party.members}
         />
-      </Modal>
+      </Popover>
       <Modal
         open={hudModal === 'menu'}
         title="Menu"

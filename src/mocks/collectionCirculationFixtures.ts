@@ -58,6 +58,14 @@ function partyWithMarket(id: string, boosters: typeof offers): Party {
   return {
     ...partyInSessionFixture,
     id,
+    objectives: {
+      completedDimensions: [],
+      current: {
+        dimensionCardId: circulationDimension.id,
+        name: circulationDimension.name,
+        steps: partyInSessionFixture.objectives?.current?.steps ?? [],
+      },
+    },
     dimension: {
       ...partyInSessionFixture.dimension,
       dimensionCardId: circulationDimension.id,

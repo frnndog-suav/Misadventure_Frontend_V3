@@ -1,6 +1,6 @@
 # Misadventures — Roadmap de desenvolvimento
 
-> **Versão:** 1.97 · **Data:** 2026-12-22
+> **Versão:** 1.98 · **Data:** 2026-12-22
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend; o autor copia o arquivo inteiro quando ele muda. Base: README Parte III (III.2 e III.4). As regras estão em [`README.md`](README.md); o que trafega entre os lados, em [`CONTRATO.md`](CONTRATO.md).
 
@@ -339,3 +339,4 @@ O Momento 1 fecha com uma campanha solo jogável no navegador. Após o acabament
 | 1.95 | 2026-12-22 | Aditivo FEAT-11 "Efeitos ativáveis das cartas da mão" `validado` nos dois lados (CONTRATO v1.132, T-315 / T-217): os 7 cenários passaram contra o backend real. |
 | 1.96 | 2026-12-22 | Aditivo FEAT-19 "Objetivos da coleção" `proposto (FE)` (CONTRATO v1.133, T-321, REQ-301, D-166). FE `aguardando outro lado`: a implementação espera o aceite do BE. A FEAT-19 continua `validado` no restante. |
 | 1.97 | 2026-12-22 | Aditivo FEAT-19 "Objetivos da coleção" `acordado` (CONTRATO v1.134). T-321 liberada para MSW. Implementação BE pendente. Restante da FEAT-19 permanece `validado`. |
+| 1.98 | 2026-12-22 | Aditivo FEAT-19 "Objetivos da coleção": FE pronto com MSW (T-321, SPEC-FRONTEND v2.126), `aguardando outro lado`. Falta o BE entregar `Party.objectives` e a validação integrada. Restante da FEAT-19 permanece `validado`. |

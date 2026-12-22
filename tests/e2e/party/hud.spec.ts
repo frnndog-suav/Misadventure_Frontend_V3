@@ -121,7 +121,7 @@ for (const viewport of [
       ).toHaveCount(0)
     })
 
-    test('REQ-143 — "Menu" e "Objetivo" abrem modais no cabeçalho', async ({
+    test('REQ-143 e REQ-301: "Menu" abre modal e "Objetivos" abre popover no cabeçalho', async ({
       page,
     }) => {
       await page.goto('/grupo/party-conclusao')
@@ -147,17 +147,25 @@ for (const viewport of [
       await expect(menu).toHaveCount(0)
       await expect(menuButton).toBeFocused()
 
-      await header.getByRole('button', { name: 'Objetivo' }).click()
-      const objective = page.getByRole('dialog', { name: 'Objetivo' })
-      const completion = objective.getByRole('region', {
-        name: 'Conclusão da dimensão',
+      const objectivesButton = header.getByRole('button', {
+        name: 'Objetivos',
       })
-      await expect(completion).toContainText('Zona de conclusão: Mina Velha')
+      await objectivesButton.focus()
+      await page.keyboard.press('Enter')
+      const objectives = page.getByRole('dialog', { name: 'Objetivos' })
       await expect(
-        completion.getByRole('list', { name: 'Requisito' }),
-      ).toHaveText('3× Fragmento')
-      await objective.getByRole('button', { name: 'Fechar' }).click()
-      await expect(objective).toHaveCount(0)
+        objectives.getByRole('list', { name: 'Progressão' }),
+      ).toContainText('Concluir a dimensão em Mina Velha')
+      // O popover cabe na janela.
+      await expect(objectives).toBeInViewport({ ratio: 1 })
+      await page.keyboard.press('Escape')
+      await expect(objectives).toHaveCount(0)
+      await expect(objectivesButton).toBeFocused()
+
+      await objectivesButton.click()
+      await objectives.getByRole('button', { name: 'Fechar' }).click()
+      await expect(objectives).toHaveCount(0)
+      await expect(objectivesButton).toBeFocused()
     })
   })
 }

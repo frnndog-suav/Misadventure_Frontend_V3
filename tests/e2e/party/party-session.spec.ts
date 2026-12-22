@@ -11,6 +11,14 @@ async function openHere(page: Page) {
   return here
 }
 
+/** Abre o popover "Objetivos" do cabeçalho (REQ-301). */
+async function openObjectives(page: Page) {
+  await page.getByRole('button', { name: 'Objetivos', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Objetivos' })
+  await expect(dialog).toBeVisible()
+  return dialog
+}
+
 /** Abre o modal de um botão de painel do HUD (REQ-146), se ainda não estiver aberto. */
 async function openPanel(page: Page, name: 'Inventário' | 'Pasta TCG') {
   const dialog = page.getByRole('dialog', { name, exact: true })
@@ -75,22 +83,22 @@ test('REQ-103 a REQ-105: abre com IA em primeiro e recupera o fim da vez sem env
   await expect(retry).toHaveCount(0)
 })
 
-test('REQ-92 e REQ-143: conclusão no modal "Objetivo" e itens na seção do membro', async ({
+test('REQ-301 e REQ-92: passos no popover "Objetivos" e itens na seção do membro', async ({
   page,
 }) => {
   await page.goto('/grupo/party-conclusao')
-  await page.getByRole('button', { name: 'Objetivo' }).click()
-  const completion = page
-    .getByRole('dialog', { name: 'Objetivo' })
-    .getByRole('region', { name: 'Conclusão da dimensão' })
-  await expect(completion).toBeVisible()
-  await expect(completion).toContainText('Zona de conclusão: Mina Velha')
-  await expect(completion.getByRole('list', { name: 'Requisito' })).toHaveText(
-    '3× Fragmento',
-  )
-  await expect(completion.getByText('Chefe final:')).toHaveCount(0)
+  const objectives = await openObjectives(page)
+  const list = objectives.getByRole('list', { name: 'Progressão' })
+  await expect(list).toContainText('Dimensão de Teste')
+  await expect(list).toContainText(/Reunir os itens\W*Concluído/)
+  await expect(list).toContainText(/Concluir a dimensão em Mina Velha\W*Atual/)
+  await expect(objectives.getByText('Chefe final:')).toHaveCount(0)
 
   await page.keyboard.press('Escape')
+  await expect(objectives).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { name: 'Objetivos', exact: true }),
+  ).toBeFocused()
   const lia = await openSheet(page, 'Lia')
   await expect(
     lia.getByRole('list', { name: 'Itens de conclusão' }),
@@ -98,33 +106,39 @@ test('REQ-92 e REQ-143: conclusão no modal "Objetivo" e itens na seção do mem
   await expect(lia.getByText('3× Fragmento', { exact: true })).toHaveCount(1)
 })
 
-test('REQ-92: chefe sem fuga, membro sem itens e dimensão legada', async ({
+test('REQ-301 e REQ-92: chefe sem fuga, histórico persistido e dimensão sem conclusão', async ({
   page,
 }) => {
   await page.goto('/grupo/party-chefe-final')
-  await page.getByRole('button', { name: 'Objetivo' }).click()
   await expect(
-    page.getByText('Chefe final: Guardião da Mina · Sem fuga'),
+    (await openObjectives(page)).getByText(
+      'Chefe final: Guardião da Mina · Sem fuga',
+    ),
   ).toBeVisible()
 
   await page.goto('/grupo/party-dimensao-concluida')
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Continuar' })
-    .click()
-  await expect(page.getByText('Dimensão: Segunda Dimensão')).toBeVisible()
-  await page.getByRole('button', { name: 'Objetivo' }).click()
-  await expect(page.getByRole('dialog', { name: 'Objetivo' })).toBeVisible()
-  await expect(
-    page.getByRole('region', { name: 'Conclusão da dimensão' }),
-  ).toHaveCount(0)
+  const summary = page.getByRole('dialog', { name: /^Dimensão concluída:/ })
+  await summary.getByRole('button', { name: 'Continuar' }).click()
+  for (const reopened of [false, true]) {
+    if (reopened) {
+      await page.reload()
+      await summary.getByRole('button', { name: 'Continuar' }).click()
+    }
+    const objectives = await openObjectives(page)
+    const list = objectives.getByRole('list', { name: 'Progressão' })
+    await expect(list).toContainText(/Dimensão de Teste\W*Concluído/)
+    await expect(list).toContainText(/Segunda Dimensão\W*Atual/)
+    await expect(objectives).toContainText(
+      'Esta dimensão não tem conclusão cadastrada.',
+    )
+  }
   await page.keyboard.press('Escape')
   await expect(
     (await openSheet(page, 'Lia')).getByText('Nenhum item de conclusão.'),
   ).toBeVisible()
 })
 
-test('REQ-93 e REQ-95: concluir dimensão e continuar na próxima', async ({
+test('REQ-93, REQ-95 e REQ-301: concluir dimensão e continuar na próxima', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -172,6 +186,12 @@ test('REQ-93 e REQ-95: concluir dimensão e continuar na próxima', async ({
   await expect(dialog).toHaveCount(0)
   await expect(page.getByText('Dimensão: Segunda Dimensão')).toBeVisible()
   await expect(conclude).toHaveCount(0)
+  // REQ-301: o avanço confirmado aparece ao abrir os objetivos.
+  const list = (await openObjectives(page)).getByRole('list', {
+    name: 'Progressão',
+  })
+  await expect(list).toContainText(/Dimensão de Teste\W*Concluído/)
+  await expect(list).toContainText(/Segunda Dimensão\W*Atual/)
 })
 
 test('REQ-93: concluir com chefe abre o combate com o título e as ações recebidas', async ({

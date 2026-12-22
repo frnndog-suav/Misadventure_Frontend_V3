@@ -2,6 +2,7 @@ import type {
   DimensionInvalidDetails,
   Party,
   PartyInvalidDetails,
+  PartyObjectives,
   PartyPage,
   PartySummary,
 } from '../api/parties'
@@ -291,9 +292,32 @@ const dimension: Party['dimension'] = {
   },
 }
 
+/** Início da coleção (CONTRATO, "Objetivos da coleção"): nada reunido. */
+export const startObjectives = (
+  members: Party['members'],
+): PartyObjectives => ({
+  completedDimensions: [],
+  current: {
+    dimensionCardId: 'fixture.test-dimension',
+    name: 'Dimensão de Teste',
+    steps: [
+      {
+        type: 'gatherItems',
+        status: 'current',
+        items: [{ cardId: 'fixture.shard', required: 3 }],
+        members: members.map(({ id }) => ({
+          memberId: id,
+          items: [{ cardId: 'fixture.shard', quantity: 0, missing: 3 }],
+        })),
+      },
+    ],
+  },
+})
+
 /** 201 de POST /parties com "Os Teimosos" / "Lia" / `warrior`. */
 export const partyCreatedFixture: Party = {
   lastDimensionCompletion: null,
+  objectives: startObjectives([member]),
   id: partyId,
   name: 'Os Teimosos',
   status: 'idle',
@@ -327,11 +351,13 @@ export function partyWithHelpersFixture(count: number): Party {
       availableActions: [],
     },
   }))
+  const members = [human, ...helpers]
   return {
     ...partyCreatedFixture,
     id: `fixture.party-with-${count}-helpers`,
     status: 'idle',
-    members: [human, ...helpers],
+    members,
+    objectives: startObjectives(members),
     turnOrder: [
       helpers[0].id,
       human.id,

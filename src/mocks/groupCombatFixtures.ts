@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { combatDecisionActionSchema } from '../api/combat'
 import type { Party, PartyActionResponse } from '../api/parties'
 import { combatFixture } from './combatFixtures'
-import { partyWithHelpersFixture } from './partyFixtures'
+import { partyWithHelpersFixture, startObjectives } from './partyFixtures'
 
 type Decision = NonNullable<Party['pendingCombatDecision']>
 type Update = NonNullable<PartyActionResponse['combatUpdates']>[number]
@@ -87,6 +87,9 @@ function setup(suffix: string, pending: Decision): Party {
   const invitedCampaign = [human, suffix === 'decline' ? helper : questOwner]
   return {
     ...campaign,
+    ...(pending.type !== 'roster' && {
+      objectives: startObjectives(invitedCampaign),
+    }),
     id: 'fixture.group-combat-' + suffix,
     status: 'inSession',
     revision: 1,
@@ -139,6 +142,7 @@ function setupRotation(): Party {
   return {
     ...base,
     members,
+    objectives: startObjectives(members),
     turnOrder,
     combat: started(base, members, turnOrder).combat,
     pendingCombatDecision: { ...decision('turn'), turnId },

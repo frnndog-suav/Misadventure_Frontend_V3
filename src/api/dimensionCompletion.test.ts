@@ -11,7 +11,10 @@ import {
   partySchema,
   partyPageSchema,
 } from './parties'
-import { partyInSessionFixture } from '../mocks/partyFixtures'
+import {
+  partyInSessionFixture,
+  partyWithHelpersFixture,
+} from '../mocks/partyFixtures'
 import { testDimensionFixture } from '../mocks/catalogFixtures'
 import { labConfigSchema } from './labConfig'
 import { labConfigDefaultsFixture } from '../mocks/fixtures'
@@ -211,5 +214,172 @@ describe('FEAT-19', () => {
         },
       ],
     })
+  })
+})
+
+describe('REQ-301', () => {
+  it('REQ-301: a contagem traz todos os membros, na ordem do grupo', () => {
+    const party = partySchema.parse(partyWithHelpersFixture(3))
+    const step = party.objectives?.current?.steps[0]
+    expect(
+      step?.type === 'gatherItems' && step.members.map((m) => m.memberId),
+    ).toEqual(party.members.map(({ id }) => id))
+  })
+
+  const memberId = partyInSessionFixture.members[0].id
+  const gather = (status: 'completed' | 'current') => ({
+    type: 'gatherItems',
+    status,
+    items: [{ cardId: 'fixture.shard', required: 3 }],
+    members: [
+      {
+        memberId,
+        items: [{ cardId: 'fixture.shard', quantity: 1, missing: 2 }],
+      },
+    ],
+  })
+  const complete = {
+    type: 'completeDimension',
+    status: 'current',
+    zoneTitle: 'Mina Velha',
+    finalBoss: null,
+  }
+  const completed = {
+    dimensionCardId: 'fixture.test-dimension',
+    name: 'Dimensão de Teste',
+    completedAt: partyInSessionFixture.savedAt,
+  }
+  const current = (steps: unknown[]) => ({
+    dimensionCardId: 'fixture.test-dimension',
+    name: 'Dimensão de Teste',
+    steps,
+  })
+  const parse = (objectives: unknown) =>
+    partySchema.safeParse({ ...partyInSessionFixture, objectives })
+
+  it.each([
+    [
+      'reunir os itens como passo atual',
+      { completedDimensions: [], current: current([gather('current')]) },
+    ],
+    [
+      'concluir sem chefe',
+      {
+        completedDimensions: [],
+        current: current([gather('completed'), complete]),
+      },
+    ],
+    [
+      'concluir com chefe',
+      {
+        completedDimensions: [completed],
+        current: current([
+          gather('completed'),
+          {
+            ...complete,
+            finalBoss: { title: 'Guardião da Mina', noEscape: true },
+          },
+        ]),
+      },
+    ],
+    [
+      'dimensão sem conclusão cadastrada',
+      { completedDimensions: [completed], current: current([]) },
+    ],
+    [
+      'nenhuma dimensão em andamento',
+      { completedDimensions: [completed], current: null },
+    ],
+  ])('REQ-301: entrega Party.objectives: %s', (_name, objectives) => {
+    const result = parse(objectives)
+    expect(result.success).toBe(true)
+    expect(result.data).toHaveProperty('objectives', objectives)
+  })
+
+  it('REQ-301: aceita o recibo antigo sem objectives', () => {
+    const receipt: Record<string, unknown> = { ...partyInSessionFixture }
+    delete receipt.objectives
+    const result = partySchema.safeParse(receipt)
+    expect(result.success).toBe(true)
+    expect(result.data).not.toHaveProperty('objectives')
+  })
+
+  it.each([
+    ['sem a chave current', { completedDimensions: [] }],
+    ['sem completedDimensions', { current: null }],
+    [
+      'data de conclusão inválida',
+      {
+        completedDimensions: [{ ...completed, completedAt: 'ontem' }],
+        current: null,
+      },
+    ],
+    [
+      'tipo de passo desconhecido',
+      {
+        completedDimensions: [],
+        current: current([{ type: 'visitZone', status: 'current' }]),
+      },
+    ],
+    [
+      'situação desconhecida em reunir os itens',
+      {
+        completedDimensions: [],
+        current: current([{ ...gather('current'), status: 'future' }]),
+      },
+    ],
+    [
+      'concluir a dimensão como passo concluído',
+      {
+        completedDimensions: [],
+        current: current([{ ...complete, status: 'completed' }]),
+      },
+    ],
+    [
+      'concluir a dimensão sem a chave finalBoss',
+      {
+        completedDimensions: [],
+        current: current([
+          {
+            type: 'completeDimension',
+            status: 'current',
+            zoneTitle: 'Mina Velha',
+          },
+        ]),
+      },
+    ],
+    [
+      'membro sem quantity',
+      {
+        completedDimensions: [],
+        current: current([
+          {
+            ...gather('current'),
+            members: [
+              { memberId, items: [{ cardId: 'fixture.shard', missing: 3 }] },
+            ],
+          },
+        ]),
+      },
+    ],
+    [
+      'missing negativo',
+      {
+        completedDimensions: [],
+        current: current([
+          {
+            ...gather('current'),
+            members: [
+              {
+                memberId,
+                items: [{ cardId: 'fixture.shard', quantity: 4, missing: -1 }],
+              },
+            ],
+          },
+        ]),
+      },
+    ],
+  ])('REQ-301: rejeita objectives inválido: %s', (_name, objectives) => {
+    expect(parse(objectives).success).toBe(false)
   })
 })

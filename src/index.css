@@ -1182,6 +1182,47 @@ h1 {
   content: '▶ ';
 }
 
+/* REQ-301: botão e popover "Objetivos"; a moldura guarda o lugar do ícone. */
+.hud-objectives {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hud-objectives__icon {
+  inline-size: 1em;
+  block-size: 1em;
+  border: 1px solid currentcolor;
+}
+
+.objectives ol {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.objectives ol ol {
+  margin-block-start: var(--space-2);
+  padding-inline-start: var(--space-4);
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.objectives p {
+  margin: var(--space-1) 0 0;
+}
+
+.objectives__status {
+  margin-inline-start: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.objectives__status--current {
+  color: var(--color-accent);
+  font-weight: bold;
+}
+
 .hud-menu {
   display: grid;
   justify-items: start;

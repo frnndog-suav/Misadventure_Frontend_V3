@@ -181,10 +181,10 @@ function openMenu(): HTMLElement {
   return screen.getByRole('dialog', { name: 'Menu' })
 }
 
-/** Abre o modal "Objetivo" do cabeçalho (REQ-143). */
-function openObjective(): HTMLElement {
-  fireEvent.click(screen.getByRole('button', { name: 'Objetivo' }))
-  return screen.getByRole('dialog', { name: 'Objetivo' })
+/** Abre o popover "Objetivos" do cabeçalho (REQ-301). */
+function openObjectives(): HTMLElement {
+  fireEvent.click(screen.getByRole('button', { name: 'Objetivos' }))
+  return screen.getByRole('dialog', { name: 'Objetivos' })
 }
 
 const endButton = () =>
@@ -1387,11 +1387,6 @@ describe('REQ-30: partida preparada na tela do grupo', () => {
     expect(
       await screen.findByText('Classe: Guerreiro (trava não cumprida)'),
     ).toBeInTheDocument()
-    // O requisito é consultado depois que a Carta de Dimensão chega.
-    const completion = await within(openObjective()).findByRole('region', {
-      name: 'Conclusão da dimensão',
-    })
-    await within(completion).findByText('3× Fragmento')
   })
 
   it('REQ-30 e REQ-196: "Mão (7)" mostra cada carta completa na ordem recebida, repetidas repetidas, uma consulta por id distinto', async () => {
@@ -6031,21 +6026,6 @@ describe('T-133 — estrutura do HUD e faixa de status', () => {
     expect(opener).toHaveFocus()
   })
 
-  it('REQ-143: "Objetivo" abre o modal com a conclusão da dimensão', async () => {
-    renderParty()
-    await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' })
-    expect(
-      screen.queryByRole('heading', { name: 'Conclusão da dimensão' }),
-    ).toBeNull()
-    const completion = await within(openObjective()).findByRole('region', {
-      name: 'Conclusão da dimensão',
-    })
-    expect(completion).toHaveTextContent(/Zona de conclusão: /)
-    expect(
-      await within(completion).findByRole('list', { name: 'Requisito' }),
-    ).toBeVisible()
-  })
-
   it('REQ-142: ouro, vida, pico e vigor do host, nesta ordem, com nome acessível "{nome}: {valor}"', async () => {
     renderParty()
     const strip = await screen.findByRole('list', { name: 'Status' })
@@ -6780,5 +6760,312 @@ describe('REQ-297: destaque nas cartas da mão', () => {
       expect(within(hand).getAllByRole('group').length).toBeGreaterThan(0),
     )
     expect(hand.querySelector('[data-interaction]')).toBeNull()
+  })
+})
+
+describe('REQ-301 — Objetivos da coleção', () => {
+  type Objectives = NonNullable<Party['objectives']>
+  type Current = NonNullable<Objectives['current']>
+  type Step = Current['steps'][number]
+  type Gather = Extract<Step, { type: 'gatherItems' }>
+
+  const [lia] = partyInSessionFixture.members
+  const shard = 'fixture.shard'
+
+  const gather = (
+    status: Gather['status'],
+    members: Gather['members'] = [
+      {
+        memberId: lia.id,
+        items: [{ cardId: shard, quantity: 1, missing: 2 }],
+      },
+    ],
+  ): Step => ({
+    type: 'gatherItems',
+    status,
+    items: [{ cardId: shard, required: 3 }],
+    members,
+  })
+  const complete = (
+    finalBoss: { title: string; noEscape: boolean } | null = null,
+  ): Step => ({
+    type: 'completeDimension',
+    status: 'current',
+    zoneTitle: 'Mina Velha',
+    finalBoss,
+  })
+  const current = (steps: Step[], name = 'Dimensão de Teste'): Current => ({
+    dimensionCardId: 'fixture.test-dimension',
+    name,
+    steps,
+  })
+  const done = (name: string, completedAt: string) => ({
+    dimensionCardId: `fixture.${name}`,
+    name,
+    completedAt,
+  })
+  const initial: Objectives = {
+    completedDimensions: [],
+    current: current([gather('current')]),
+  }
+
+  /** Estado pronto: a mesma partida, com os objetivos recebidos. */
+  function serveObjectives(
+    objectives: Objectives | undefined,
+    party: Party = partyInSessionFixture,
+  ) {
+    const snapshot = () => HttpResponse.json({ ...party, objectives })
+    server.use(
+      http.get('*/parties/:partyId', snapshot),
+      http.post('*/parties/:partyId/session', snapshot),
+    )
+  }
+
+  async function render301(party: Party = partyInSessionFixture) {
+    renderParty(party.id)
+    await screen.findByRole('heading', { level: 1, name: party.name })
+  }
+
+  const directItems = (list: HTMLElement) =>
+    within(list)
+      .getAllByRole('listitem')
+      .filter((item) => item.parentElement === list)
+
+  const progression = (dialog: HTMLElement) =>
+    directItems(within(dialog).getByRole('list', { name: 'Progressão' }))
+
+  /** Passos da dimensão atual: a lista aninhada no último item. */
+  const stepsOf = (dialog: HTMLElement) =>
+    directItems(within(progression(dialog).at(-1)!).getAllByRole('list')[0])
+
+  it('REQ-301: o botão "Objetivos" substitui "Objetivo", o modal e a "Conclusão da dimensão"', async () => {
+    serveObjectives(initial)
+    await render301()
+    const header = screen.getByRole('banner')
+    expect(
+      within(header).getByRole('button', { name: 'Objetivos' }),
+    ).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Objetivo' })).toBeNull()
+    expect(screen.queryByRole('dialog', { name: 'Objetivos' })).toBeNull()
+    const dialog = openObjectives()
+    expect(dialog).not.toHaveAttribute('aria-modal', 'true')
+    expect(screen.queryByRole('dialog', { name: 'Objetivo' })).toBeNull()
+    expect(
+      screen.queryByRole('heading', { name: 'Conclusão da dimensão' }),
+    ).toBeNull()
+  })
+
+  it.each(['Escape', 'Fechar'])(
+    'REQ-301: %s fecha o popover e devolve o foco ao botão',
+    async (way) => {
+      serveObjectives(initial)
+      await render301()
+      const opener = screen.getByRole('button', { name: 'Objetivos' })
+      opener.focus()
+      const dialog = openObjectives()
+      expect(dialog).toContainElement(document.activeElement as HTMLElement)
+      if (way === 'Escape')
+        fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+      else
+        fireEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }))
+      expect(screen.queryByRole('dialog', { name: 'Objetivos' })).toBeNull()
+      expect(opener).toHaveFocus()
+    },
+  )
+
+  it('REQ-301: lista as dimensões concluídas na ordem recebida e a atual por último, sem numerar nem deduzir', async () => {
+    serveObjectives({
+      // Datas fora de ordem e lacuna no histórico: a tela não reordena.
+      completedDimensions: [
+        done('Pântano', '2026-12-20T10:00:00.000Z'),
+        done('Deserto', '2026-12-01T10:00:00.000Z'),
+      ],
+      current: current([gather('current')], 'Geleira'),
+    })
+    await render301()
+    const dialog = openObjectives()
+    const items = progression(dialog)
+    expect(items).toHaveLength(3)
+    expect(items[0]).toHaveTextContent(/^Pântano\W*Concluído$/)
+    expect(items[1]).toHaveTextContent(/^Deserto\W*Concluído$/)
+    expect(items[2]).toHaveTextContent(/^Geleira\W*Atual/)
+  })
+
+  it('REQ-301: reunir os itens como passo atual mostra o requisito e a contagem recebida, sem zona nem chefe', async () => {
+    const boss = partyWithHelpersFixture(1)
+    const [host, helper] = boss.members
+    serveObjectives(
+      {
+        completedDimensions: [],
+        current: current([
+          gather('current', [
+            {
+              memberId: host.id,
+              // Valores que não fecham a conta: a tela só repete o contrato.
+              items: [{ cardId: shard, quantity: 1, missing: 7 }],
+            },
+            {
+              memberId: helper.id,
+              items: [{ cardId: shard, quantity: 0, missing: 3 }],
+            },
+          ]),
+        ]),
+      },
+      // A Carta de Dimensão tem zona e chefe: o popover não os lê dela.
+      {
+        ...boss,
+        dimension: {
+          ...boss.dimension,
+          dimensionCardId: 'fixture.boss-dimension',
+        },
+      },
+    )
+    await render301(boss)
+    const dialog = openObjectives()
+    const steps = stepsOf(dialog)
+    expect(steps).toHaveLength(1)
+    expect(steps[0]).toHaveTextContent(/^Reunir os itens\W*Atual/)
+    // O nome vem do catálogo: o id dos objetivos entra nas consultas.
+    expect(
+      await within(steps[0]).findByText('3× Fragmento'),
+    ).toBeInTheDocument()
+    expect(
+      within(steps[0]).getByText(
+        `${host.characterName}: Fragmento — tem 1, falta 7`,
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(steps[0]).getByText(
+        `${helper.characterName}: Fragmento — tem 0, falta 3`,
+      ),
+    ).toBeInTheDocument()
+    expect(dialog).not.toHaveTextContent('Concluir a dimensão')
+    expect(dialog).not.toHaveTextContent('Mina Velha')
+    expect(dialog).not.toHaveTextContent('Chefe final')
+  })
+
+  it('REQ-301: não deduz o cumprimento pelos itens em posse do membro', async () => {
+    serveObjectives(initial, {
+      ...partyInSessionFixture,
+      members: [
+        {
+          ...lia,
+          player: {
+            ...lia.player,
+            completionItems: [{ cardId: shard, quantity: 3 }],
+          },
+        },
+      ],
+    })
+    await render301()
+    const steps = stepsOf(openObjectives())
+    expect(steps).toHaveLength(1)
+    expect(steps[0]).toHaveTextContent(/^Reunir os itens\W*Atual/)
+  })
+
+  it('REQ-301: com os itens reunidos, o passo atual é concluir na zona, sem requisito nem contagem', async () => {
+    serveObjectives({
+      completedDimensions: [],
+      current: current([gather('completed'), complete()]),
+    })
+    await render301()
+    const dialog = openObjectives()
+    const steps = stepsOf(dialog)
+    expect(steps).toHaveLength(2)
+    expect(steps[0]).toHaveTextContent(/^Reunir os itens\W*Concluído$/)
+    expect(steps[1]).toHaveTextContent(
+      /^Concluir a dimensão em Mina Velha\W*Atual$/,
+    )
+    expect(dialog).not.toHaveTextContent('3×')
+    expect(dialog).not.toHaveTextContent('falta')
+    expect(dialog).not.toHaveTextContent('Chefe final')
+  })
+
+  it.each([
+    [true, 'Chefe final: Guardião da Mina · Sem fuga'],
+    [false, 'Chefe final: Guardião da Mina'],
+  ])(
+    'REQ-301: o chefe final aparece no passo de concluir (noEscape %s)',
+    async (noEscape, text) => {
+      serveObjectives({
+        completedDimensions: [],
+        current: current([
+          gather('completed'),
+          complete({ title: 'Guardião da Mina', noEscape }),
+        ]),
+      })
+      await render301()
+      const steps = stepsOf(openObjectives())
+      expect(within(steps[1]).getByText(text)).toBeInTheDocument()
+    },
+  )
+
+  it('REQ-301: "steps" vazio informa que a dimensão não tem conclusão cadastrada', async () => {
+    serveObjectives({ completedDimensions: [], current: current([]) })
+    await render301()
+    const dialog = openObjectives()
+    expect(
+      within(dialog).getByText('Esta dimensão não tem conclusão cadastrada.'),
+    ).toBeInTheDocument()
+    const items = progression(dialog)
+    expect(items).toHaveLength(1)
+    expect(items[0]).toHaveTextContent(/^Dimensão de Teste\W*Atual/)
+  })
+
+  it('REQ-301: "current" nulo informa que não há dimensão em andamento e mantém o histórico', async () => {
+    serveObjectives({
+      completedDimensions: [done('Pântano', '2026-12-20T10:00:00.000Z')],
+      current: null,
+    })
+    await render301()
+    const dialog = openObjectives()
+    expect(
+      within(dialog).getByText('Nenhuma dimensão em andamento.'),
+    ).toBeInTheDocument()
+    const items = progression(dialog)
+    expect(items).toHaveLength(1)
+    expect(items[0]).toHaveTextContent(/^Pântano\W*Concluído$/)
+    expect(dialog).not.toHaveTextContent('Atual')
+  })
+
+  it('REQ-301: sem "objectives" o popover informa que o save não os tem', async () => {
+    serveObjectives(undefined)
+    await render301()
+    const dialog = openObjectives()
+    expect(
+      within(dialog).getByText('Objetivos indisponíveis neste save.'),
+    ).toBeInTheDocument()
+    expect(
+      within(dialog).queryByRole('list', { name: 'Progressão' }),
+    ).toBeNull()
+  })
+
+  it('REQ-301: depois de um avanço confirmado, reabrir mostra o progresso recebido', async () => {
+    serveObjectives(initial)
+    server.use(
+      http.post('*/parties/:partyId/actions', () =>
+        HttpResponse.json({
+          ...partyNextRoundFixture,
+          objectives: {
+            completedDimensions: [],
+            current: current([gather('completed'), complete()]),
+          },
+        }),
+      ),
+    )
+    await render301()
+    let dialog = openObjectives()
+    expect(stepsOf(dialog)).toHaveLength(1)
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }))
+    const turn = screen.getByRole('region', { name: 'A vez' })
+    fireEvent.click(
+      within(turn).getByRole('button', { name: 'Encerrar a vez' }),
+    )
+    await waitFor(() => expect(turn).toHaveTextContent('Rodada 2'))
+    dialog = openObjectives()
+    const steps = stepsOf(dialog)
+    expect(steps).toHaveLength(2)
+    expect(steps[0]).toHaveTextContent(/^Reunir os itens\W*Concluído$/)
+    expect(steps[1]).toHaveTextContent(/^Concluir a dimensão em Mina Velha/)
   })
 })
