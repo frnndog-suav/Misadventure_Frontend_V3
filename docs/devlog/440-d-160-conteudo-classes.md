@@ -28,3 +28,7 @@ Nenhum código mudou nesta etapa.
 - T-307 espera a autorização do autor; T-308 espera o backend.
 
 Commit sugerido: `docs/plan default class and specialization content`
+
+## 2026-12-21 — Retorno do backend
+
+O backend marcou o aditivo como `acordado` no CONTRATO v1.126, sem mudança de formato. Ele conferiu que todos os textos ficam abaixo de 600 caracteres e que as travas estão válidas. O banco existente é `content/base/class.json`, e o backend só preenche a `description` nula e as `specializations` vazias. ROADMAP v1.89 recebido. A T-307 está liberada com MSW. A T-308 aguarda `implementado (BE)`. Fixtures e tipos não mudam.
