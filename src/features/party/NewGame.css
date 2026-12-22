@@ -249,6 +249,12 @@
   margin: 0 0 var(--space-1);
 }
 
+.new-game__icon-named {
+  display: inline-grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+
 .new-game__spec-attributes {
   display: inline-flex;
   align-items: center;

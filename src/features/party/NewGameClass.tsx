@@ -38,7 +38,10 @@ function SpecializationAttributes({
       <span aria-hidden="true">{label}:</span>
       <span role="group" aria-label={label} className="new-game__icons">
         {attributes.map((a) => (
-          <AttributeIcon key={a} attribute={a} />
+          <span key={a} className="new-game__icon-named">
+            <AttributeIcon attribute={a} />
+            <span aria-hidden="true">{termCatalog[a].name}</span>
+          </span>
         ))}
       </span>
     </span>

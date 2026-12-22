@@ -315,6 +315,12 @@ test.describe('REQ-213: classe (MSW)', () => {
         .getByRole('list', { name: 'Especializações' })
         .getByRole('listitem'),
     ).toHaveCount(4)
+    await expect(
+      details
+        .getByRole('group', { name: 'Reforça' })
+        .first()
+        .getByText('Resistência'),
+    ).toBeVisible()
     await details.getByRole('img', { name: 'Força' }).first().hover()
     await expect(page.getByRole('tooltip')).toContainText('Força')
   })

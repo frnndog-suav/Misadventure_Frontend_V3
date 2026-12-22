@@ -545,6 +545,23 @@ describe('REQ-213: classe', () => {
     ).toEqual(['Sabedoria'])
   })
 
+  it('REQ-289: cada ícone de "Reforça" e "Adiciona" tem o nome do atributo embaixo, aria-hidden', async () => {
+    await goToClass()
+    await pickClass(/^Guerreiro/)
+    const item = within(
+      screen.getByRole('list', { name: 'Especializações' }),
+    ).getAllByRole('listitem')[0]
+    for (const [label, name] of [
+      ['Reforça', 'Resistência'],
+      ['Adiciona', 'Sabedoria'],
+    ]) {
+      const group = within(item).getByRole('group', { name: label })
+      const caption = within(group).getByText(name)
+      expect(caption).toHaveAttribute('aria-hidden', 'true')
+      expect(within(group).getAllByRole('img')).toHaveLength(1)
+    }
+  })
+
   it('REQ-213: sem classe escolhida pede uma e não mostra detalhes', async () => {
     await goToClass()
     expect(
