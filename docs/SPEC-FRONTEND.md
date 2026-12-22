@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.109 · **Data:** 2026-12-21
+> **Versão da spec:** 2.111 · **Data:** 2026-12-21
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2056,7 +2056,35 @@ D-161. Substitui o terceiro critério do REQ-288 e o primeiro do REQ-289 quanto 
 - **Dada** a lista "Especializações", **então** cada especialização mostra o nome em destaque, a `description` e, abaixo, uma única linha de ícones: primeiro os `reinforcedAttributes`, depois os `additionalAttributes`, na ordem recebida, sem rótulo e sem diferença visual entre reforço e adicional. Cada ícone tem o nome do atributo embaixo (`aria-hidden`), e a linha é um grupo com nome acessível "Atributos de <nome da especialização>". Um atributo que vier nas duas listas aparece uma vez só. Sem atributos, a linha não aparece. "Reforça:" e "Adiciona:" não aparecem mais.
 - **Dado** o título "Especializações", **então** ao lado dele há um "?" (`HelpBadge`, nome acessível "Ajuda: Especializações"); **quando** o cursor passa ou ele recebe foco, **então** aparece o tooltip: "Uma especialização aprofunda a sua classe e muda o jeito de jogar com ela. Você não escolhe agora: nesta etapa, só a classe. Mais tarde na partida, você ganha uma especialização ao concluir a missão de provação e escolhe qual das especializações da classe quer seguir. Cada classe tem uma só especialização, e não dá para trocar depois. Os ícones mostram os atributos que ela pede no deck: os benefícios só valem quando a build tiver cartas suficientes desses atributos." (README 8.2, 8.3).
 
+### REQ-291 — Novo jogo: classes em ordem alfabética e especializações separadas
+
+D-162.
+
+- **Dada** a etapa Classe, **então** a lista "Classe" mostra as classes em ordem alfabética do nome exibido (`name`), com `localeCompare` em `pt-BR` sem diferença de acento nem de maiúsculas (ex.: Alquimista, Artífice, Bardo, Bruxo, Clérigo, Druida, Feiticeiro, Guerreiro, Ladino, Mago, Monge, Patrulheiro). A ordem vale qualquer que seja a ordem recebida do backend.
+- **Dada** a lista "Especializações", **então** entre duas especializações seguidas há um divisor horizontal fino (um `<hr>` decorativo, `aria-hidden`), com mais espaço acima e abaixo do que hoje. Não há divisor antes da primeira nem depois da última.
+- **Dado** qualquer ícone de atributo (`AttributeIcon` e os botões da Build), **então** a imagem mantém a proporção original, sem esticar nem achatar (a de Sabedoria tem 279×180).
+
+### REQ-292 — Novo jogo: tipografia de cada classe e cabeçalho da classe na Build
+
+D-162.
+
+- **Dada** cada uma das 12 classes, **então** ela tem uma fonte própria servida pelo frontend: Guerreiro Cinzel, Mago Almendra Display, Ladino IM Fell English SC, Clérigo Uncial Antiqua, Patrulheiro MedievalSharp, Druida Macondo, Monge Marcellus SC, Bardo Berkshire Swash, Alquimista Fondamento, Artífice Germania One, Bruxo Pirata One, Feiticeiro Eagle Lake. Cada especialização usa a fonte da sua classe com uma variação própria de cor, peso, itálico ou espaçamento. Uma especialização com `id` que o frontend não conhece usa o estilo da classe.
+- **Dada** a lista "Especializações" da etapa Classe, **então** o nome de cada especialização aparece no estilo dela.
+- **Dada** a etapa Build, **então** no topo, à esquerda, aparece o nome da classe escolhida como título (`h2`), grande e no estilo da classe. Ao lado ficam os ícones dos atributos da classe, num grupo com nome acessível "Atributos de <nome da classe>": primeiro os **principais** (afinidade `essential` e `high`, como no REQ-288), maiores e com brilho; depois os **secundários** (os outros atributos que aparecem em `reinforcedAttributes` ou `additionalAttributes` de alguma especialização), menores e esmaecidos. Cada atributo aparece uma vez, na ordem canônica do glossário dentro de cada grupo. Nenhum texto acompanha os ícones. Cada ícone tem o nome do atributo como nome acessível e, **quando** o cursor passa ou ele recebe foco, **então** aparece um tooltip com o nome do atributo.
+
+### REQ-293 — Novo jogo: grafo de atributos em destaque, química, trava e "Como montar"
+
+D-162. Altera o REQ-214 quanto ao layout e ao texto de ajuda.
+
+- **Dada** a etapa Build, **então** o card "Builds salvas" fica encostado à esquerda da área da tela, e o grafo de atributos ocupa o resto da largura. O círculo e os ícones dos atributos são maiores do que hoje, e o grafo é o elemento visual dominante da etapa.
+- **Dado** um atributo do grafo que é principal da classe ou aparece em alguma especialização dela (os mesmos do cabeçalho, REQ-292), **então** o nó tem destaque (brilho na cor da classe). **Quando** o cursor passa ou ele recebe foco, **então** o tooltip traz, além do que já mostra, um texto em destaque: "Tem química com <nomes>.", onde `<nomes>` lista a classe (se o atributo for principal dela) e as especializações em que ele aparece, na ordem recebida, separados por vírgula e "e" antes do último (ex.: "Tem química com Guerreiro, Cavaleiro e Bárbaro."). Atributos sem química não têm destaque nem esse texto.
+- **Dado** um atributo com mínimo em `BuildCheck.lockMinimums` (trava da classe, README 8.2), **então** o nó tem um anel que se preenche na proporção das cópias até o mínimo e fica completo quando as cópias chegam a ele. O tooltip traz "Trava: mínimo <N>". O frontend não decide se a build cumpre a trava: isso continua vindo de `deckLockMet` e `issues`.
+- **Dada** a etapa Build, **então** acima do grafo aparece o título "Como montar" (`h3`) e, abaixo dele, o parágrafo: "A build é o deck de cartas de atributo que você leva para a partida. Cada círculo do grafo é um atributo: clique com o botão esquerdo para somar uma carta dele e com o botão direito para tirar uma. No teclado, Enter soma e Delete tira. O número no centro mostra quantas cartas o deck tem e o mínimo para criar o grupo. Os atributos com anel formam a trava da classe: a quantidade mínima de cartas deles que ativa a classe. Você pode criar o grupo sem cumprir a trava, mas, enquanto ela não for cumprida, você não tem os efeitos, os modificadores base nem as habilidades restritas da classe. Os atributos em destaque têm química com a sua classe e as especializações dela. As outras cartas são livres. Comece pelo deck padrão da classe e salve as suas builds neste navegador." O texto antigo "Como montar: clique com o botão esquerdo…" sai.
+- **Dada** a lista "Modificadores base", **então** o ícone de Esquiva fica alinhado aos outros: o desenho centrado na moldura e o número na mesma posição dos demais.
+
 ## Decisões
+
+- **D-162 — Classe em ordem alfabética, tipografia por classe e grafo da Build em destaque (2026-12-21, pedido do autor).** REQ-291 a REQ-293. Respostas do autor em 2026-12-21: principais = afinidade `essential`/`high` e secundários = os demais atributos das especializações (rejeitados: principais = atributos da trava; incluir a afinidade `medium`); 12 fontes OFL do Google Fonts baixadas e servidas de `src/assets/fonts/` (woff2, só latin, com a licença), lista aprovada pelo autor (rejeitados: só as fontes atuais; fontes entregues pelo autor); fonte por classe e variação por especialização (rejeitado: 60 fontes); o estilo da especialização vale na tela Classe (rejeitados: só registrar tokens; listar especializações na Build); trava como anel + tooltip (rejeitados: só tooltip; "x/N" no nó); ordem alfabética pelo nome pt-BR (rejeitado: pelo `id`). Diagnóstico do agente: a imagem de Sabedoria (279×180) é larga e era espremida num quadrado; o glifo de Esquiva (124×320) é alto e fino e ficava fora do eixo. Ressalva do agente: o preenchimento do anel compara as cópias com o `lockMinimums` recebido só para exibir; cumprir ou não a trava continua sendo decisão do backend (`deckLockMet`). O contrato não tem a trava das especializações, então só a da classe aparece. Propostos pelo agente, sem pergunta própria: o parágrafo de "Como montar" (a partir do README 8.2, sem números de regra), o texto "Tem química com …" e a variação de cada especialização. Sem mudança de contrato nem do MSW.
 
 - **D-161 — Especializações só com ícones e ajuda no título (2026-12-21, pedido do autor).** REQ-290. O autor achou "Reforça:" e "Adiciona:" vagos. O agente explicou que os dois têm papéis diferentes (README 8.5) e ofereceu manter os rótulos mais claros com tooltip; o autor escolheu **só os ícones, sem rótulo**, ciente de que a diferença entre reforço e adicional deixa de aparecer nesta tela (revê a parte de D-159 e D-160 que mantinha os rótulos). O "?" de "Especializações" tem a explicação completa (o que é, uma por classe e sem troca, como se ganha, trava do deck), proposta pelo agente sem números de regra. Propostos pelo agente, sem pergunta própria: ordem reforço depois adicional; atributo repetido aparece uma vez; nome acessível do grupo. Sem mudança de contrato nem do MSW. A organização e a formatação da coluna ficam para uma `/visual` separada.
 
@@ -2783,6 +2811,12 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 
 - [x] **T-309 — Alinhar a lista de especializações e a ajuda do título** (REQ-290). Altera `NewGameClass.tsx` (uma linha de ícones sem rótulo, `HelpBadge` em "Especializações") e o CSS; remove o que ficar sem uso. Ajusta os testes do REQ-288 e do REQ-289 em `NewGame.test.tsx` e o e2e em `tests/e2e/party/new-game.spec.ts`. Só com MSW; não depende do backend.
 
+### Novo jogo — ordem, tipografia e grafo da Build (D-162, REQ-291 a REQ-293)
+
+- [x] **T-310 — Ordem alfabética, divisores das especializações e proporção dos ícones** (REQ-291). Altera `NewGameClass.tsx` (ordena com `localeCompare('pt-BR', { sensitivity: 'base' })`, `<hr>` entre especializações) e o CSS de `AttributeIcon` e `.new-game__art` (`object-fit: contain`). Testes em `NewGame.test.tsx` e e2e em `tests/e2e/party/new-game.spec.ts`. Só com MSW; não depende do backend.
+- [ ] **T-311 — Paleta tipográfica por classe e cabeçalho da classe na Build** (REQ-292). Baixa as 12 fontes (woff2 latin + OFL) para `src/assets/fonts/`, cria `src/ui/classTypography.ts` (estilo por `playerClass` e por `id` de especialização, `satisfies Record<PlayerClass, …>`) e o CSS; aplica no nome das especializações e no cabeçalho novo de `NewGameBuild.tsx`. Testes e e2e na área `party`. Só com MSW; não depende do backend.
+- [ ] **T-312 — Layout da Build, química, anel da trava, "Como montar" e Esquiva** (REQ-293). Altera `NewGameBuild.tsx` e o CSS (card à esquerda, grafo maior, destaque e tooltip de química, anel com `lockMinimums`, título e parágrafo novos, escala do glifo de Esquiva em `kit.css`); ajusta os testes do REQ-214. Testes e e2e na área `party`. Só com MSW; não depende do backend.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3070,6 +3104,8 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.107 | 2026-12-21 | T-308 concluída: conteúdo padrão das 12 classes validado contra o backend real (REQ-289, 2º e 3º critérios; CONTRATO v1.128). |
 | 2.108 | 2026-12-21 | Especializações só com ícones, sem "Reforça:"/"Adiciona:", e "?" de ajuda no título "Especializações" (REQ-290, D-161, T-309). |
 | 2.109 | 2026-12-21 | T-309 concluída: uma linha só de ícones por especialização e "?" em "Especializações" (REQ-290). |
+| 2.110 | 2026-12-21 | Classes em ordem alfabética, divisores e proporção dos ícones (REQ-291); tipografia por classe e cabeçalho na Build (REQ-292); grafo maior, química, anel da trava, "Como montar" e Esquiva (REQ-293). D-162, T-310 a T-312. |
+| 2.111 | 2026-12-21 | T-310 concluída (devlog 444): classes em ordem alfabética, divisor entre especializações e ícones de atributo sem esticar (REQ-291). |
 | 2.104 | 2026-12-21 | T-306 validada com backend real (devlog 439): modal e classe sem textos conferidos; corrigido o "?" de "Atributos principais", que `.campaign button` escondia. |
 | 2.103 | 2026-12-21 | T-306 concluída (devlog 439). Classe enxuta no Novo jogo e modal do avatar com 4 colunas (REQ-288). |
 | 2.102 | 2026-12-21 | Classe enxuta no Novo jogo e modal do avatar mais largo (REQ-288, D-159, T-306). |

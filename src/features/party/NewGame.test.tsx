@@ -414,7 +414,7 @@ describe('REQ-212: novo jogo em etapas', () => {
 })
 
 describe('REQ-213: classe', () => {
-  it('REQ-29: uma opção por classe na ordem recebida, nenhuma escolhida', async () => {
+  it('REQ-29: uma opção por classe (em ordem alfabética, REQ-291), nenhuma escolhida', async () => {
     await goToClass()
     const rogue = await within(classGroup()).findByRole('radio', {
       name: /^Ladino/,
@@ -422,7 +422,7 @@ describe('REQ-213: classe', () => {
     const warrior = within(classGroup()).getByRole('radio', {
       name: /^Guerreiro/,
     })
-    expect(within(classGroup()).getAllByRole('radio')).toEqual([rogue, warrior])
+    expect(within(classGroup()).getAllByRole('radio')).toEqual([warrior, rogue])
     expect(rogue).not.toBeChecked()
     expect(warrior).not.toBeChecked()
   })
@@ -580,6 +580,47 @@ describe('REQ-213: classe', () => {
     expect(tip).toHaveTextContent(
       'Uma especialização aprofunda a sua classe e muda o jeito de jogar com ela. Você não escolhe agora: nesta etapa, só a classe. Mais tarde na partida, você ganha uma especialização ao concluir a missão de provação e escolhe qual das especializações da classe quer seguir. Cada classe tem uma só especialização, e não dá para trocar depois. Os ícones mostram os atributos que ela pede no deck: os benefícios só valem quando a build tiver cartas suficientes desses atributos.',
     )
+  })
+
+  it('REQ-291: as classes aparecem em ordem alfabética do nome, sem diferença de acento nem de maiúsculas, qualquer que seja a ordem recebida', async () => {
+    const make = (
+      playerClass: 'rogue' | 'warrior' | 'mage' | 'bard',
+      name: string,
+    ) => ({
+      ...structuredClone(classesFixture[0]),
+      playerClass,
+      name,
+    })
+    server.use(
+      http.get('*/catalog/classes', () =>
+        HttpResponse.json([
+          make('warrior', 'Guerreiro'),
+          make('mage', 'mago'),
+          make('rogue', 'Ladino'),
+          make('bard', 'Árbitro'),
+        ]),
+      ),
+    )
+    await goToClass()
+    await within(classGroup()).findByRole('radio', { name: /^Guerreiro/ })
+    expect(
+      within(classGroup())
+        .getAllByRole('radio')
+        .map((r) => r.parentElement?.textContent),
+    ).toEqual(['Árbitro', 'Guerreiro', 'Ladino', 'mago'])
+  })
+
+  it('REQ-291: entre especializações há um divisor decorativo; nenhum antes da primeira nem depois da última', async () => {
+    await goToClass()
+    await pickClass(/^Guerreiro/)
+    const list = screen.getByRole('list', { name: 'Especializações' })
+    const items = within(list).getAllByRole('listitem')
+    expect(items.length).toBeGreaterThan(1)
+    const dividers = list.querySelectorAll('hr')
+    expect(dividers).toHaveLength(items.length - 1)
+    dividers.forEach((hr) => expect(hr).toHaveAttribute('aria-hidden', 'true'))
+    expect(items[0].querySelector('hr')).toBeNull()
+    expect(items[items.length - 1].querySelector('hr')).not.toBeNull()
   })
 
   it('REQ-213: sem classe escolhida pede uma e não mostra detalhes', async () => {

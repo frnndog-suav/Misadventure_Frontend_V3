@@ -426,3 +426,13 @@
     grid-area: auto;
   }
 }
+
+/* REQ-291 — divisor fino entre especializações, com mais respiro. */
+.new-game__specializations {
+  gap: 0;
+}
+.new-game__divider {
+  margin: var(--space-4) 0;
+  border: 0;
+  border-block-start: 1px solid var(--color-border);
+}

@@ -31,8 +31,10 @@ const specializationsHelp =
 /** Especialização como parágrafo breve com uma linha só de ícones (REQ-290). */
 function SpecializationEntry({
   specialization,
+  divider,
 }: {
   specialization: ClassDefinition['specializations'][number]
+  divider: boolean
 }) {
   const attributes = [
     ...new Set([
@@ -42,6 +44,7 @@ function SpecializationEntry({
   ]
   return (
     <li className="new-game__specialization">
+      {divider && <hr aria-hidden="true" className="new-game__divider" />}
       <h4>{specialization.name}</h4>
       {specialization.description !== null && (
         <p>{specialization.description}</p>
@@ -126,8 +129,12 @@ function ClassDetails({ definition }: { definition: ClassDefinition }) {
             aria-label="Especializações"
             className="new-game__specializations"
           >
-            {definition.specializations.map((s) => (
-              <SpecializationEntry key={s.id} specialization={s} />
+            {definition.specializations.map((s, index) => (
+              <SpecializationEntry
+                key={s.id}
+                specialization={s}
+                divider={index > 0}
+              />
             ))}
           </ul>
         </>
@@ -149,6 +156,10 @@ export function NewGameClass({
   error: string | undefined
 }) {
   const chosen = classes?.find((c) => c.playerClass === playerClass)
+  // REQ-291: ordem alfabética do nome exibido, qualquer que seja a recebida.
+  const sorted = classes?.toSorted((a, b) =>
+    a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' }),
+  )
   return (
     <div className="new-game__class">
       <section
@@ -170,7 +181,7 @@ export function NewGameClass({
         >
           <p id="player-class-label">Classe</p>
           {classes?.length === 0 && <p>Nenhuma classe publicada.</p>}
-          {classes?.map((c) => (
+          {sorted?.map((c) => (
             <label key={c.playerClass}>
               <input
                 type="radio"

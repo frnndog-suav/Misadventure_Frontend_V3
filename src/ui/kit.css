@@ -558,3 +558,11 @@ button.help-badge {
 .any-symbol-field > .any-symbol-icon {
   margin-bottom: 0.35rem;
 }
+
+/* REQ-291 — ícone de atributo mantém a proporção original (Sabedoria é
+   279×180): cabe na caixa de 32px sem esticar nem achatar. */
+.attribute-icon img {
+  inline-size: 2rem;
+  block-size: 2rem;
+  object-fit: contain;
+}

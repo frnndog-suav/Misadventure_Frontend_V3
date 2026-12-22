@@ -489,3 +489,38 @@ for (const viewport of [
     })
   })
 }
+
+test.describe('REQ-291: ordem das classes, divisores e proporção dos ícones (MSW)', () => {
+  test('REQ-291: classes em ordem alfabética, divisor entre especializações e ícone sem esticar', async ({
+    page,
+  }) => {
+    await page.goto('/novo')
+    await identity(page)
+    await next(page).click()
+    const radios = page
+      .getByRole('radiogroup', { name: 'Classe' })
+      .getByRole('radio')
+    await expect(radios).toHaveCount(2)
+    await expect(radios.first()).toHaveAccessibleName(/^Guerreiro/)
+    await radios.first().check()
+    const list = page.getByRole('list', { name: 'Especializações' })
+    const items = list.getByRole('listitem')
+    const count = await items.count()
+    expect(count).toBeGreaterThan(1)
+    await expect(list.locator('hr')).toHaveCount(count - 1)
+    await expect(items.first().locator('hr')).toHaveCount(0)
+    await expect(list.locator('hr').first()).toBeVisible()
+    const proportion = await page
+      .locator('.attribute-icon img')
+      .evaluateAll((images) =>
+        images.map((img) => {
+          const el = img as HTMLImageElement
+          const box = el.getBoundingClientRect()
+          const fit = getComputedStyle(el).objectFit
+          return { fit, box: box.width / box.height }
+        }),
+      )
+    expect(proportion.length).toBeGreaterThan(0)
+    for (const p of proportion) expect(p.fit).toBe('contain')
+  })
+})
