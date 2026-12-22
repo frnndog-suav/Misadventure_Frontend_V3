@@ -10,6 +10,7 @@ const sourceLabels: Record<Activation['source'], string> = {
   inventory: 'Inventário',
   equipment: 'Equipamento',
   mount: 'Montaria',
+  hand: 'Mão',
 }
 export type ActivateEffect = (
   action: Extract<PrepareAction, { operation: 'activate' }>,

@@ -102,6 +102,8 @@ import {
 } from './randomEventFixtures'
 import {
   partyEffectsReadyFixture,
+  partyHandEffectReadyFixture,
+  partyHandEffectActivatedFixture,
   partyPotionActivatedFixture,
   partyTonicActivatedFixture,
 } from './effectFixtures'
@@ -116,6 +118,7 @@ import {
   fixtureCardsFixture,
   respawnTownFixture,
   runeAxeFixture,
+  strengthEnhancedFixture,
 } from './catalogFixtures'
 import { classesFixture } from './classFixtures'
 import type {
@@ -891,6 +894,8 @@ function prepareScenario(body: unknown): Response {
           return HttpResponse.json(partyPotionActivatedFixture)
         case 'fixture.strength-tonic':
           return HttpResponse.json(partyTonicActivatedFixture)
+        case 'fixture.strength-enhanced':
+          return HttpResponse.json(partyHandEffectActivatedFixture)
         default:
           return HttpResponse.json(
             {
@@ -1263,6 +1268,7 @@ function catalogCardScenario(cardId: string): Response {
             : [
                 ...fixtureCardsFixture,
                 ...attributeBuildCards,
+                strengthEnhancedFixture,
                 bossDimensionFixture,
                 escapableBossDimensionFixture,
                 nextDimensionFixture,
@@ -1294,6 +1300,7 @@ function knownParty(
     partyId === partyArtificerFixture.id ||
     partyId === partyFishingRodInSessionFixture.id ||
     partyId === partyEffectsReadyFixture.id ||
+    partyId === partyHandEffectReadyFixture.id ||
     partyId === partyRandomEventReadyFixture.id ||
     partyId === partyScavengeWithoutSpaceFixture.id ||
     partyId === partyEventConsumableFixture.id ||
@@ -2293,6 +2300,7 @@ export const handlers: RequestHandler[] = [
             partyArtificerFixture,
             partyFishingRodInSessionFixture,
             partyEffectsReadyFixture,
+            partyHandEffectReadyFixture,
             partyRandomEventReadyFixture,
             partyScavengeWithoutSpaceFixture,
             partyEventConsumableFixture,
@@ -2342,6 +2350,7 @@ export const handlers: RequestHandler[] = [
             partyArtificerFixture,
             partyFishingRodInSessionFixture,
             partyEffectsReadyFixture,
+            partyHandEffectReadyFixture,
             partyRandomEventReadyFixture,
             partyScavengeWithoutSpaceFixture,
             partyEventConsumableFixture,

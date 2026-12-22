@@ -38,6 +38,49 @@ export const partyEffectsReadyFixture: Party = {
   ],
 }
 
+/**
+ * Aditivo FEAT-11 (CONTRATO v1.130): Força Aprimorada na mão, ativável. A
+ * lista vem pronta do backend; inventário e equipamento sem efeitos ativáveis.
+ */
+export const partyHandEffectReadyFixture: Party = {
+  ...partyInSessionFixture,
+  id: 'party-mao-ativavel',
+  members: [
+    {
+      ...member,
+      player: {
+        ...member.player,
+        hand: ['fixture.strength-basic', 'fixture.strength-enhanced'],
+        availableActions: ['prepare', 'endTurn'],
+        activatableEffects: [
+          {
+            cardId: 'fixture.strength-enhanced',
+            effectIndex: 0,
+            source: 'hand',
+            handPayment: null,
+          },
+        ],
+      },
+    },
+  ],
+}
+
+/** 200 de `activate` da Força Aprimorada: a cópia sai da mão e vai ao descarte. */
+export const partyHandEffectActivatedFixture: Party = {
+  ...partyHandEffectReadyFixture,
+  members: [
+    {
+      ...member,
+      player: {
+        ...partyHandEffectReadyFixture.members[0]!.player,
+        hand: ['fixture.strength-basic'],
+        attributeDiscardPileCount: member.player.attributeDiscardPileCount + 1,
+        activatableEffects: [],
+      },
+    },
+  ],
+}
+
 export const partyPotionActivatedFixture: Party = {
   ...partyEffectsReadyFixture,
   members: [

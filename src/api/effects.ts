@@ -901,8 +901,11 @@ export type PlayerStatus = z.infer<typeof playerStatusSchema>
 export const activatableEffectSchema = z.object({
   cardId: z.string(),
   effectIndex: z.number().int().min(0),
-  /** FEAT-18: `mount` = efeito da carta de montaria. */
-  source: z.enum(['inventory', 'equipment', 'mount']),
+  /**
+   * FEAT-18: `mount` = efeito da carta de montaria. Aditivo FEAT-11
+   * (v1.130): `hand` = efeito de carta de atributo Aprimorada na mão.
+   */
+  source: z.enum(['inventory', 'equipment', 'mount', 'hand']),
   handPayment: z
     .object({
       count: z.number().int().min(1),

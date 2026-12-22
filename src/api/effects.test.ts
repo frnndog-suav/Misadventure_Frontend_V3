@@ -206,6 +206,16 @@ describe('REQ-54: estado autoritativo e motivos da ativação', () => {
     },
   )
 
+  it('REQ-297: aceita a origem "hand" (aditivo FEAT-11, CONTRATO v1.130)', () => {
+    const input = {
+      cardId: 'fixture.strength-enhanced',
+      effectIndex: 0,
+      source: 'hand',
+      handPayment: null,
+    }
+    expect(activatableEffectSchema.parse(input)).toEqual(input)
+  })
+
   it('REQ-54: rejeita pagamento ausente, quantidade inválida e origem desconhecida', () => {
     const input = {
       cardId: 'fixture.focus-amulet',

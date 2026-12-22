@@ -489,3 +489,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 446 | T-312 | [Grafo da Build, química, trava e "Como montar"](446-t-312-grafo-build.md) | aguardando revisão |
 | 447 | T-313 | [Peças maiores e "onde estou"](447-t-313-pecas-onde-estou.md) | aguardando revisão |
 | 448 | T-314 | [Destaque de interação e mini menu](448-t-314-destaque-interacao.md) | aguardando revisão |
+| 449 | T-315 | [Destaque nas cartas da mão](449-t-315-destaque-mao.md) | aguardando revisão |

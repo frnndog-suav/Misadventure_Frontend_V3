@@ -464,7 +464,13 @@ function MemberState({
       {!panels && (
         <MemberFolder member={member} cards={cards} prepare={prepare} />
       )}
-      {hand && <MemberHand member={member} cards={cards} />}
+      {hand && (
+        <MemberHand
+          member={member}
+          cards={cards}
+          interactions={interactionsOf(member, cards, prepare)}
+        />
+      )}
     </section>
   )
 }
@@ -769,7 +775,15 @@ function keepInScreen(event: SyntheticEvent<HTMLElement>): void {
 }
 
 /** Mão em leque na borda inferior; a carta sob o ponteiro ou o foco aumenta (REQ-128). */
-function MemberHand({ member, cards }: { member: PartyMember; cards: Cards }) {
+function MemberHand({
+  member,
+  cards,
+  interactions,
+}: {
+  member: PartyMember
+  cards: Cards
+  interactions: InteractionControls | null
+}) {
   const { player } = member
   return (
     <section
@@ -792,12 +806,56 @@ function MemberHand({ member, cards }: { member: PartyMember; cards: Cards }) {
               onPointerEnter={keepInScreen}
               onFocus={keepInScreen}
             >
-              <DetailCard card={card} framed />
+              <HandCard
+                card={card}
+                cardId={cardId}
+                interactions={interactions}
+              />
             </div>
           )
         })}
       </div>
     </section>
+  )
+}
+
+/** Carta da mão; com efeito `source: 'hand'`, ganha destaque e mini menu (REQ-297). */
+function HandCard({
+  card,
+  cardId,
+  interactions,
+}: {
+  card: Card
+  cardId: string
+  interactions: InteractionControls | null
+}) {
+  const anchor = useRef<HTMLElement>(null)
+  const name = nameOf(interactions?.cards ?? new Map<string, Card>(), cardId)
+  const { active, open, onKeyDown, menu } = useInteractionMenu(
+    anchor,
+    interactions,
+    name,
+    (a) => a.source === 'hand' && a.cardId === cardId,
+    () => false,
+  )
+  return (
+    <>
+      <DetailCard
+        card={card}
+        framed
+        {...(active && {
+          interaction: {
+            anchorRef: (node: HTMLElement | null) => {
+              anchor.current = node
+            },
+            label: name + interactionSuffix,
+            open,
+            onKeyDown,
+          },
+        })}
+      />
+      {menu}
+    </>
   )
 }
 
@@ -2717,7 +2775,13 @@ function PreparedMatch({
           </div>
         )}
       </div>
-      {host && <MemberHand member={host} cards={cards} />}
+      {host && (
+        <MemberHand
+          member={host}
+          cards={cards}
+          interactions={interactionsOf(host, cards, hostPrepare)}
+        />
+      )}
       {sheet}
       {panelModal}
       {vaultModal}

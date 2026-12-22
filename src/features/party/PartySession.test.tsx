@@ -24,7 +24,10 @@ import { partySchema } from '../../api/parties'
 import { getJson, requestJson } from '../../api/http'
 import App from '../../App'
 import { actionCatalog, termCatalog } from '../../ui/terms'
-import { partyEffectsReadyFixture } from '../../mocks/effectFixtures'
+import {
+  partyEffectsReadyFixture,
+  partyHandEffectReadyFixture,
+} from '../../mocks/effectFixtures'
 import { partyBlacksmithBatchFixture } from '../../mocks/blacksmithFixtures'
 import { internalErrorFixture } from '../../mocks/fixtures'
 import { shortSwordFixture } from '../../mocks/catalogFixtures'
@@ -6577,5 +6580,69 @@ describe('REQ-296: destaque de interação e mini menu', () => {
     ).toBeInTheDocument()
     fireEvent.keyDown(menu, { key: 'Escape' })
     expect(weapon).toHaveFocus()
+  })
+})
+
+describe('REQ-297: destaque nas cartas da mão', () => {
+  it('REQ-297: só a carta da mão com efeito source "hand" tem o contorno; "Ativar efeito 1" envia activate, fecha e devolve o foco', async () => {
+    let body: unknown
+    server.use(
+      http.post('*/parties/:partyId/actions', async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json(partyHandEffectReadyFixture)
+      }),
+    )
+    renderParty(partyHandEffectReadyFixture.id)
+    const hand = await screen.findByRole('region', { name: /^Mão/ })
+    const card = await within(hand).findByRole('group', {
+      name: 'Força Aprimorada, tem ação',
+    })
+    expect(card).toHaveAttribute('data-interaction')
+    const marked = within(hand)
+      .getAllByRole('group')
+      .filter((g) => g.hasAttribute('data-interaction'))
+    expect(marked).toEqual([card])
+    fireEvent.click(card)
+    const menu = await screen.findByRole('dialog', { name: 'Força Aprimorada' })
+    fireEvent.click(
+      within(menu).getByRole('button', { name: 'Ativar efeito 1' }),
+    )
+    await waitFor(() =>
+      expect(body).toEqual({
+        type: 'prepare',
+        operation: 'activate',
+        cardId: 'fixture.strength-enhanced',
+        effectIndex: 0,
+      }),
+    )
+    expect(
+      screen.queryByRole('dialog', { name: 'Força Aprimorada' }),
+    ).not.toBeInTheDocument()
+    expect(card).toHaveFocus()
+  })
+
+  it('REQ-297: Enter na carta da mão abre o mini menu e Esc fecha devolvendo o foco', async () => {
+    renderParty(partyHandEffectReadyFixture.id)
+    const hand = await screen.findByRole('region', { name: /^Mão/ })
+    const card = await within(hand).findByRole('group', {
+      name: 'Força Aprimorada, tem ação',
+    })
+    card.focus()
+    fireEvent.keyDown(card, { key: 'Enter' })
+    const menu = await screen.findByRole('dialog', { name: 'Força Aprimorada' })
+    fireEvent.keyDown(menu, { key: 'Escape' })
+    expect(
+      screen.queryByRole('dialog', { name: 'Força Aprimorada' }),
+    ).not.toBeInTheDocument()
+    expect(card).toHaveFocus()
+  })
+
+  it('REQ-297: efeitos só do inventário não destacam nenhuma carta da mão', async () => {
+    renderParty(partyEffectsReadyFixture.id)
+    const hand = await screen.findByRole('region', { name: /^Mão/ })
+    await waitFor(() =>
+      expect(within(hand).getAllByRole('group').length).toBeGreaterThan(0),
+    )
+    expect(hand.querySelector('[data-interaction]')).toBeNull()
   })
 })

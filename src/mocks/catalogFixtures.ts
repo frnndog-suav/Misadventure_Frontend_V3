@@ -744,6 +744,27 @@ export const strengthTonicFixture: Card = {
   ],
 }
 
+/** Aditivo FEAT-11 (CONTRATO v1.130): carta Aprimorada com efeito ativável da mão. */
+export const strengthEnhancedFixture: Card = {
+  ...strengthBasicFixture,
+  id: 'fixture.strength-enhanced',
+  name: 'Força Aprimorada',
+  rarity: 'rare',
+  attributeKind: 'enhanced',
+  effects: [
+    {
+      text: 'Gaste 1 de Vigor: +2 de Ataque durante 1 vez sua.',
+      trigger: null,
+      cost: [{ kind: 'spendVigor', amount: 1 }],
+      activation: [
+        { kind: 'modifierFlat', changes: [{ modifier: 'attack', amount: 2 }] },
+      ],
+      duration: { kind: 'forOwnTurns', turns: 1 },
+      mark: 'buff',
+    },
+  ],
+}
+
 export const guardianArmorFixture: Card = {
   ...oakShieldFixture,
   id: 'fixture.guardian-armor',
