@@ -490,3 +490,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 447 | T-313 | [Peças maiores e "onde estou"](447-t-313-pecas-onde-estou.md) | aguardando revisão |
 | 448 | T-314 | [Destaque de interação e mini menu](448-t-314-destaque-interacao.md) | aguardando revisão |
 | 449 | T-315 | [Destaque nas cartas da mão](449-t-315-destaque-mao.md) | aguardando revisão |
+| 450 | T-315 | [Aditivo da mão validado no backend real](450-t-315-validacao-backend.md) | validado |
