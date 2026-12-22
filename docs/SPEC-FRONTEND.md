@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.106 · **Data:** 2026-12-21
+> **Versão da spec:** 2.107 · **Data:** 2026-12-21
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2768,7 +2768,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 ### Novo jogo — conteúdo padrão das classes (D-160, REQ-289)
 
 - [x] **T-307 — Nome embaixo dos ícones da especialização** (REQ-289, 1º critério). Altera `SpecializationAttributes` em `NewGameClass.tsx` e o CSS. Testes do REQ-289 em `NewGame.test.tsx` e e2e em `tests/e2e/party/new-game.spec.ts`. Só com MSW; não depende do backend.
-- [ ] **T-308 — Validar o conteúdo padrão contra o backend real** (`/retorno-backend`, REQ-289, 2º e 3º critérios). Depende de o backend entregar o Aditivo FEAT-39 "Conteúdo padrão das classes". Rodar os cenários do contrato com o MSW desligado e conferir as 12 classes no navegador.
+- [x] **T-308 — Validar o conteúdo padrão contra o backend real** (`/retorno-backend`, REQ-289, 2º e 3º critérios). Depende de o backend entregar o Aditivo FEAT-39 "Conteúdo padrão das classes". Rodar os cenários do contrato com o MSW desligado e conferir as 12 classes no navegador.
 
 ## 8. Histórico
 
@@ -3054,6 +3054,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.99 | 2026-12-21 | T-300 concluída (devlog 435). Pontos fortes e fracos no Editor de classes (REQ-285). |
 | 2.105 | 2026-12-21 | Nome embaixo dos ícones da especialização e conteúdo padrão das 12 classes e 48 especializações vindo do backend (REQ-289, D-160, T-307, T-308; CONTRATO v1.125, CONTEUDO-CLASSES v1.0). |
 | 2.106 | 2026-12-21 | T-307 concluída: nome do atributo embaixo dos ícones "Reforça" e "Adiciona" (REQ-289, 1º critério). |
+| 2.107 | 2026-12-21 | T-308 concluída: conteúdo padrão das 12 classes validado contra o backend real (REQ-289, 2º e 3º critérios; CONTRATO v1.128). |
 | 2.104 | 2026-12-21 | T-306 validada com backend real (devlog 439): modal e classe sem textos conferidos; corrigido o "?" de "Atributos principais", que `.campaign button` escondia. |
 | 2.103 | 2026-12-21 | T-306 concluída (devlog 439). Classe enxuta no Novo jogo e modal do avatar com 4 colunas (REQ-288). |
 | 2.102 | 2026-12-21 | Classe enxuta no Novo jogo e modal do avatar mais largo (REQ-288, D-159, T-306). |

@@ -1,6 +1,6 @@
 # Misadventures — Roadmap de desenvolvimento
 
-> **Versão:** 1.90 · **Data:** 2026-12-21
+> **Versão:** 1.91 · **Data:** 2026-12-21
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend; o autor copia o arquivo inteiro quando ele muda. Base: README Parte III (III.2 e III.4). As regras estão em [`README.md`](README.md); o que trafega entre os lados, em [`CONTRATO.md`](CONTRATO.md).
 
@@ -332,3 +332,4 @@ O Momento 1 fecha com uma campanha solo jogável no navegador. Após o acabament
 | 1.88 | 2026-12-21 | Aditivo FEAT-39 "Conteúdo padrão das classes" proposto pelo FE (CONTRATO v1.125, SPEC-FRONTEND v2.105, D-160, T-307 e T-308): a coleção `base` traz os textos das 12 classes e as 48 especializações do arquivo compartilhado novo `CONTEUDO-CLASSES.md` v1.0. BE `a fazer`; a FEAT-39 continua `validado` no restante. |
 | 1.89 | 2026-12-21 | Aditivo FEAT-39 "Conteúdo padrão das classes" `acordado` (CONTRATO v1.126). FE: T-307 liberada com MSW. BE `a fazer` (planejar na SPEC-BACKEND). |
 | 1.90 | 2026-12-21 | Aditivo FEAT-39 "Conteúdo padrão das classes": BE `pronto` (`implementado (BE)`, CONTRATO v1.127, T-216); falta o frontend validar contra o backend real (T-308). |
+| 1.91 | 2026-12-21 | Aditivo FEAT-39 "Conteúdo padrão das classes" `validado` nos dois lados (T-308 contra a API real, MSW desligado; CONTRATO v1.128). |
