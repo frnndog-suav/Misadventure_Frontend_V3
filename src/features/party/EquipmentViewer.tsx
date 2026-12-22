@@ -9,6 +9,11 @@ import { RemoteImage } from '../../ui/RemoteImage'
 import { termCatalog } from '../../ui/terms'
 import { Tooltip } from '../../ui/overlays/Tooltip'
 import { nameOf } from './cardNames'
+import {
+  interactionSuffix,
+  useInteractionMenu,
+  type InteractionControls,
+} from './interaction'
 
 type Cards = ReadonlyMap<string, Card>
 
@@ -19,9 +24,12 @@ type Cards = ReadonlyMap<string, Card>
 export function EquipmentViewer({
   player,
   cards,
+  interactions = null,
 }: {
   player: PlayerState
   cards: Cards
+  /** Mini menu das cartas com efeito ou habilidade (REQ-296). */
+  interactions?: InteractionControls | null
 }) {
   return (
     <aside className="equipment-viewer" aria-label="Equipamentos em uso">
@@ -34,6 +42,8 @@ export function EquipmentViewer({
                 slot={slot}
                 card={cardId === null ? undefined : cards.get(cardId)}
                 title={cardId === null ? null : nameOf(cards, cardId)}
+                cardId={cardId}
+                interactions={interactions}
               />
             </li>
           )
@@ -47,12 +57,23 @@ function EquipmentSlotView({
   slot,
   card,
   title,
+  cardId,
+  interactions,
 }: {
   slot: EquipmentSlot
   card: Card | undefined
   title: string | null
+  cardId: string | null
+  interactions: InteractionControls | null
 }) {
   const { ref, handlers, modal } = useCardDetail<HTMLButtonElement>(card, true)
+  const { active, open, menu } = useInteractionMenu(
+    ref,
+    cardId === null ? null : interactions,
+    title ?? '',
+    (a) => a.source === 'equipment' && a.cardId === cardId,
+    (a) => a.equipmentSlot === slot,
+  )
   const label = `${categoryCatalog[slot].label}: ${title ?? 'vazio'}`
   const face = (
     <RemoteImage
@@ -87,8 +108,10 @@ function EquipmentSlotView({
               trigger.ref(node)
             }}
             type="button"
-            aria-label={label}
+            aria-label={active ? label + interactionSuffix : label}
             className="equipment-viewer__item"
+            data-interaction={active ? '' : undefined}
+            onClick={active ? open : undefined}
             onKeyDown={(event) => {
               trigger.onKeyDown(event)
               handlers.onKeyDown(event)
@@ -99,6 +122,7 @@ function EquipmentSlotView({
         )}
       </Tooltip>
       {modal}
+      {menu}
     </>
   )
 }

@@ -16,13 +16,16 @@ export type ActivateEffect = (
   onSuccess: () => void,
 ) => void
 
-function EffectActivation({
+export function EffectActivation({
   activation,
   hand,
   cards,
   pending,
   onActivate,
+  button,
 }: {
+  /** Texto do botão; no mini menu, "Ativar efeito {n}" (REQ-296). */
+  button?: string
   activation: Activation
   hand: PlayerState['hand']
   cards: Cards
@@ -117,7 +120,7 @@ function EffectActivation({
           )
         }
       >
-        Ativar {name} — efeito {effectIndex + 1}
+        {button ?? `Ativar ${name} — efeito ${effectIndex + 1}`}
       </button>
     </li>
   )

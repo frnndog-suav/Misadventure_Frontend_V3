@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.114 · **Data:** 2026-12-21
+> **Versão da spec:** 2.116 · **Data:** 2026-12-22
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2105,6 +2105,7 @@ D-163. Complementa o REQ-139; os controles existentes (seção "Ativar efeitos",
   - carta do inventário, do equipamento ou a montaria: tem item em `activatableEffects` (com `prepare` em `availableActions`) ou em `usableAbilities`.
 - **Quando** o jogador clica numa carta com destaque (ou usa Enter ou Espaço nela), **então** abre um mini menu ancorado na carta com um botão por interação, na ordem recebida: "Movimentar para {título}" e as variantes "passando por" (REQ-86), as ações da zona (REQ-139), "Ativar efeito {n}" (n = `effectIndex` + 1) e "Usar {nome da habilidade}". Cada botão envia a mesma intenção que o controle existente correspondente, com os mesmos passos de pagamento (`handPayment`) e amplificação (`amplify`). Na zona, o mini menu é o popover do REQ-139, que continua mostrando a carta e as travessias.
 - **Dado** o mini menu aberto, **quando** o jogador aperta Esc, clica fora ou envia uma ação, **então** ele fecha e o foco volta à carta.
+- **Dado** o destaque, **então** a carta é: na zona, o botão da peça; no equipamento, o espaço do visualizador "Equipamentos em uso"; no inventário, a linha do modal "Inventário"; na montaria, o título "Montaria: {nome}" do mesmo modal, que ganha foco (Tab) e abre o mini menu. Na linha do inventário, os controles da linha (Equipar, Levar…) continuam valendo e o clique neles não abre o mini menu. "Há ações na zona" é haver ao menos um botão do popover do REQ-139 (o controle de troca não conta).
 - **Dada** uma carta sem destaque, **quando** clicada, **então** o comportamento atual se mantém (zona: popover do REQ-139; demais cartas: nenhum mini menu). O detalhe pelo botão direito (REQ-129) não muda.
 
 ### REQ-297 — Destaque nas cartas da mão (depende de contrato)
@@ -2853,7 +2854,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 ### Mapa legível e destaque de interação (D-163, REQ-294 a REQ-297)
 
 - [x] **T-313 — Peças maiores e "onde estou"** (REQ-294, REQ-295). Altera `PartyMap.tsx`, `MapCamera.tsx` (centrar ao abrir e quando a vez chega ao host) e o CSS da peça (tamanho fixo, arte inteira, faixa do título, moldura pulsante, selo). Testes e e2e na área `party`. Só com MSW; não depende do backend.
-- [ ] **T-314 — Destaque de interação e mini menu no mapa, inventário, equipamento e montaria** (REQ-296). Contorno e mini menu a partir das listas prontas do backend; os botões reaproveitam as intenções existentes (`move`, `prepare`/`activate`, `useAbility`). Testes e e2e na área `party`. Só com MSW; os campos já estão validados contra o backend.
+- [x] **T-314 — Destaque de interação e mini menu no mapa, inventário, equipamento e montaria** (REQ-296). Contorno e mini menu a partir das listas prontas do backend; os botões reaproveitam as intenções existentes (`move`, `prepare`/`activate`, `useAbility`). Testes e e2e na área `party`. Só com MSW; os campos já estão validados contra o backend.
 - [ ] **T-315 — Contrato e destaque das cartas da mão** (REQ-297). Começa por `/contrato` (campo com as cartas da mão utilizáveis agora e a intenção de cada uma) e pelo Aviso de backend; a implementação só entra depois do acordo. Depende do backend.
 
 ## 8. Histórico
@@ -3149,6 +3150,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.113 | 2026-12-21 | T-312 concluída (devlog 446): grafo maior com builds salvas à esquerda, química, anel da trava, "Como montar" e Esquiva centrada (REQ-293). |
 | 2.114 | 2026-12-21 | Mapa legível e destaque de interação (D-163): peças fixas maiores com a arte inteira e o título sem corte (REQ-294), "onde estou" com moldura, selo e câmera centrada (REQ-295), destaque e mini menu nas cartas com ação (REQ-296) e, a acordar no contrato, nas cartas da mão (REQ-297). T-313 a T-315. |
 | 2.115 | 2026-12-21 | T-313 concluída (devlog 447): peças fixas de 9rem com a arte inteira e título em faixa (REQ-294); moldura pulsante, selo "Você está aqui", ficha maior e câmera centrada ao abrir e quando a vez chega ao host (REQ-295). |
+| 2.116 | 2026-12-22 | T-314 concluída (devlog 448): contorno ", tem ação" e mini menu nas zonas, no equipamento em uso, no inventário e no título da montaria (REQ-296, critério de onde fica a carta). |
 | 2.104 | 2026-12-21 | T-306 validada com backend real (devlog 439): modal e classe sem textos conferidos; corrigido o "?" de "Atributos principais", que `.campaign button` escondia. |
 | 2.103 | 2026-12-21 | T-306 concluída (devlog 439). Classe enxuta no Novo jogo e modal do avatar com 4 colunas (REQ-288). |
 | 2.102 | 2026-12-21 | Classe enxuta no Novo jogo e modal do avatar mais largo (REQ-288, D-159, T-306). |

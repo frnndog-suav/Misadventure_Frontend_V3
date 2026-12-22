@@ -7,6 +7,7 @@ import {
   useState,
   type ComponentProps,
   type CSSProperties,
+  type MouseEvent,
   type ReactNode,
   type SyntheticEvent,
 } from 'react'
@@ -87,6 +88,11 @@ import { formatComponent } from './modifierBreakdown'
 import { MemberAvatar } from './MemberAvatar'
 import { homeReturnTo } from '../home/homeReturn'
 import { EquipmentViewer } from './EquipmentViewer'
+import {
+  interactionSuffix,
+  useInteractionMenu,
+  type InteractionControls,
+} from './interaction'
 
 type Cards = ReadonlyMap<string, Card>
 
@@ -258,7 +264,26 @@ type PrepareControls = {
   onUnequip?: (slot: EquipmentSlot, cardId: string) => void
   onOpenBooster?: (cardId: string) => void
   onActivate: ActivateEffect
+  /** "Usar {nome}" do mini menu (REQ-296). */
+  onUseAbility: (action: PartyAction) => void
   pending: boolean
+}
+
+/** Intenções do mini menu (REQ-296) a partir dos controles de `prepare` do host. */
+function interactionsOf(
+  member: PartyMember,
+  cards: Cards,
+  prepare: PrepareControls | null,
+): InteractionControls | null {
+  return prepare && member.isHost
+    ? {
+        host: member,
+        cards,
+        pending: prepare.pending,
+        onActivate: prepare.onActivate,
+        onUseAbility: prepare.onUseAbility,
+      }
+    : null
 }
 
 /**
@@ -459,6 +484,7 @@ function MemberInventory({
   const inventoryId = `inventory-${member.id}`
   const mountId = `mount-${member.id}`
   const mountInventoryId = `mount-inventory-${member.id}`
+  const interactions = interactionsOf(member, cards, prepare)
   return (
     <>
       <h3 id={equipmentId}>Equipamentos</h3>
@@ -497,7 +523,13 @@ function MemberInventory({
       ) : (
         <ul aria-labelledby={inventoryId}>
           {player.inventory.map(({ cardId, quantity, equipmentState }, i) => (
-            <InventoryRow key={i} card={cards.get(cardId)}>
+            <InventoryRow
+              key={i}
+              card={cards.get(cardId)}
+              cardId={cardId}
+              label={`${quantity}× ${nameOf(cards, cardId)}${equipmentStateSuffix(equipmentState, cards.get(cardId))}`}
+              interactions={interactions}
+            >
               {quantity}× {nameOf(cards, cardId)}
               {equipmentStateSuffix(equipmentState, cards.get(cardId))}
               {/* Tipo da carta do catálogo: dado de exibição, não regra (D-58). */}
@@ -546,7 +578,12 @@ function MemberInventory({
         <p>Sem montaria.</p>
       ) : (
         <>
-          <h3 id={mountId}>Montaria: {nameOf(cards, player.mount.cardId)}</h3>
+          <MountHeading
+            id={mountId}
+            cardId={player.mount.cardId}
+            cards={cards}
+            interactions={interactions}
+          />
           <h4 id={mountInventoryId}>
             Inventário extra ({player.mount.inventory.length} de{' '}
             {player.mount.inventoryCapacity} slots)
@@ -766,17 +803,95 @@ function MemberHand({ member, cards }: { member: PartyMember; cards: Cards }) {
 
 function InventoryRow({
   card,
+  cardId,
+  label,
+  interactions,
   children,
 }: {
   card: Card | undefined
+  cardId: string
+  /** Texto da linha, base do nome acessível com destaque (REQ-296). */
+  label: string
+  interactions: InteractionControls | null
   children: ReactNode
 }) {
   const { ref, handlers, modal } = useCardDetail<HTMLLIElement>(card)
+  const { active, open, onKeyDown, menu } = useInteractionMenu(
+    ref,
+    interactions,
+    nameOf(interactions?.cards ?? new Map<string, Card>(), cardId),
+    (a) => a.source === 'inventory' && a.cardId === cardId,
+    () => false,
+  )
   return (
-    <li ref={ref} {...handlers} tabIndex={card === undefined ? undefined : 0}>
+    <li
+      ref={ref}
+      {...handlers}
+      tabIndex={card === undefined && !active ? undefined : 0}
+      {...(active && {
+        'aria-label': label + interactionSuffix,
+        'data-interaction': '',
+        // Os controles da linha (Equipar, Levar…) continuam valendo.
+        onClick: (event: MouseEvent<HTMLLIElement>) => {
+          if (
+            event.target instanceof Element &&
+            event.target.closest('button, input, label, select, a')
+          )
+            return
+          open()
+        },
+      })}
+      onKeyDown={(event) => {
+        handlers.onKeyDown(event)
+        onKeyDown(event)
+      }}
+    >
       {children}
       {modal}
+      {menu}
     </li>
+  )
+}
+
+/** Título da montaria; com efeito ou habilidade, vira a carta com destaque e mini menu (REQ-296). */
+function MountHeading({
+  id,
+  cardId,
+  cards,
+  interactions,
+}: {
+  id: string
+  cardId: string
+  cards: Cards
+  interactions: InteractionControls | null
+}) {
+  const ref = useRef<HTMLHeadingElement>(null)
+  const name = nameOf(cards, cardId)
+  const { active, open, onKeyDown, menu } = useInteractionMenu(
+    ref,
+    interactions,
+    name,
+    (a) => a.source === 'mount' && a.cardId === cardId,
+    (a) => a.mountAbility === true,
+  )
+  const text = `Montaria: ${name}`
+  return (
+    <>
+      <h3
+        id={id}
+        ref={ref}
+        {...(active && {
+          tabIndex: 0,
+          'aria-label': text + interactionSuffix,
+          'data-interaction': '',
+          onClick: open,
+          onKeyDown,
+        })}
+      >
+        {text}
+      </h3>
+      {menu}
+    </>
   )
 }
 
@@ -1981,6 +2096,28 @@ function TurnClock({
  * (REQ-80), "Ir ao Mercado", "Salvar ponto de respawn", "Concluir dimensão" e
  * "Negociar", com os mesmos textos, pedidos e estados de antes.
  */
+/** Há botão de ação no popover da zona do host (REQ-139)? Espelha as condições de `HereActions` (REQ-296). */
+function hasHereActions(party: Party, host: PartyMember): boolean {
+  const actions = host.player.availableActions
+  const turn = host.id === party.turn.memberId
+  return (
+    (!party.randomEventEncounter && turn && actions.includes('startEvent')) ||
+    (turn && actions.includes('saveRespawnPoint')) ||
+    (
+      [
+        'recover',
+        'adjustDeck',
+        'scavenge',
+        'useVault',
+        'visitBlacksmith',
+        'artificerWorkshop',
+        'visitMarket',
+        'completeDimension',
+      ] as const
+    ).some((type) => actions.includes(type))
+  )
+}
+
 function HereActions({
   party,
   cards,
@@ -2267,6 +2404,7 @@ function PreparedMatch({
   onOpenBooster,
   onTransfer,
   onActivate,
+  onUseAbility,
   onEvent,
   eventError,
   eventStatus,
@@ -2334,6 +2472,7 @@ function PreparedMatch({
   onOpenBooster: NonNullable<PrepareControls['onOpenBooster']>
   onTransfer: PrepareControls['onTransfer']
   onActivate: ActivateEffect
+  onUseAbility: PrepareControls['onUseAbility']
   onEvent: (action: RandomEventAction) => void
   eventError: Error | null
   eventStatus?: ReactNode
@@ -2359,6 +2498,7 @@ function PreparedMatch({
           }),
           onTransfer,
           onActivate,
+          onUseAbility,
           pending: moving,
         }
       : null
@@ -2419,7 +2559,11 @@ function PreparedMatch({
       </Modal>
     )
   const equipment = host && (
-    <EquipmentViewer player={host.player} cards={cards} />
+    <EquipmentViewer
+      player={host.player}
+      cards={cards}
+      interactions={interactionsOf(host, cards, hostPrepare)}
+    />
   )
   /* REQ-210: o evento sai do mapa e abre numa sobreposição no palco. */
   const event = party.randomEventEncounter && (
@@ -2471,6 +2615,7 @@ function PreparedMatch({
               titleOf={(cardId) => nameOf(cards, cardId)}
               onMove={onMove}
               moving={moving}
+              hereHasActions={host !== undefined && hasHereActions(party, host)}
               hereActions={(close) => (
                 <HereActions
                   party={party}
@@ -3714,6 +3859,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
           onActivate={(activation, onSuccess) =>
             sendAction(activation, { onSuccess })
           }
+          onUseAbility={(intent) => sendAction(intent)}
           onEvent={(event) => sendAction(event)}
           eventError={eventAction ? action.error : null}
           eventStatus={eventStatus ? feedback : undefined}

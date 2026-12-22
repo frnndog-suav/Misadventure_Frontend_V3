@@ -488,3 +488,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 445 | T-311 | [Tipografia por classe e cabeçalho na Build](445-t-311-tipografia-classes.md) | aguardando revisão |
 | 446 | T-312 | [Grafo da Build, química, trava e "Como montar"](446-t-312-grafo-build.md) | aguardando revisão |
 | 447 | T-313 | [Peças maiores e "onde estou"](447-t-313-pecas-onde-estou.md) | aguardando revisão |
+| 448 | T-314 | [Destaque de interação e mini menu](448-t-314-destaque-interacao.md) | aguardando revisão |

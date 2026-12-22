@@ -6414,3 +6414,168 @@ describe('REQ-226: Regras pelo Menu da partida', () => {
     ).toHaveAttribute('href', '/regras')
   })
 })
+
+describe('REQ-296: destaque de interação e mini menu', () => {
+  const hasAction = /, tem ação$/
+
+  it('REQ-296: só as zonas com Movimentar ou com ações do host têm o contorno e ", tem ação"', async () => {
+    renderParty()
+    const map = await screen.findByRole('region', { name: 'Mapa' })
+    await waitFor(() => expect(status()).toHaveTextContent(''))
+    const zones = within(map).getAllByRole('button')
+    const marked = zones.filter((z) => z.hasAttribute('data-interaction'))
+    expect(marked.map((z) => z.textContent?.split(' ')[0])).toHaveLength(3)
+    for (const zone of zones)
+      if (zone.hasAttribute('data-interaction'))
+        expect(zone).toHaveAccessibleName(hasAction)
+      else expect(zone).not.toHaveAccessibleName(hasAction)
+    expect(
+      within(map).getByRole('button', { name: /^Curva de Pedra/ }),
+    ).toHaveAccessibleName(hasAction)
+    expect(
+      within(map).getByRole('button', { current: 'location' }),
+    ).toHaveAccessibleName(hasAction)
+  })
+
+  it('REQ-296: a carta do inventário com efeito abre o mini menu; "Ativar efeito 1" envia a mesma intenção, fecha e devolve o foco', async () => {
+    let body: unknown
+    server.use(
+      http.post('*/parties/:partyId/actions', async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json(partyEffectsReadyFixture)
+      }),
+    )
+    renderParty(partyEffectsReadyFixture.id)
+    const panel = await openPanel('Inventário')
+    const row = await within(panel).findByRole('listitem', {
+      name: /^2× Poção de Cura/,
+    })
+    expect(row).toHaveAccessibleName(hasAction)
+    expect(row).toHaveAttribute('data-interaction')
+    fireEvent.click(row)
+    const menu = await screen.findByRole('dialog', { name: 'Poção de Cura' })
+    fireEvent.click(
+      within(menu).getByRole('button', { name: 'Ativar efeito 1' }),
+    )
+    await waitFor(() =>
+      expect(body).toEqual({
+        type: 'prepare',
+        operation: 'activate',
+        cardId: 'fixture.healing-potion',
+        effectIndex: 0,
+      }),
+    )
+    expect(
+      screen.queryByRole('dialog', { name: 'Poção de Cura' }),
+    ).not.toBeInTheDocument()
+    expect(row).toHaveFocus()
+  })
+
+  it('REQ-296: Enter na carta abre o mini menu e Esc fecha devolvendo o foco', async () => {
+    renderParty(partyEffectsReadyFixture.id)
+    const panel = await openPanel('Inventário')
+    const row = await within(panel).findByRole('listitem', {
+      name: /^1× Tônico de Força/,
+    })
+    row.focus()
+    fireEvent.keyDown(row, { key: 'Enter' })
+    const menu = await screen.findByRole('dialog', {
+      name: 'Tônico de Força',
+    })
+    fireEvent.keyDown(menu, { key: 'Escape' })
+    expect(
+      screen.queryByRole('dialog', { name: 'Tônico de Força' }),
+    ).not.toBeInTheDocument()
+    expect(row).toHaveFocus()
+  })
+
+  it('REQ-296: a montaria tem o mini menu com o efeito e a habilidade, na ordem; "Usar Trote" envia useAbility', async () => {
+    let body: unknown
+    server.use(
+      http.post('*/parties/:partyId/actions', async ({ request }) => {
+        body = await request.json()
+        return HttpResponse.json({})
+      }),
+    )
+    renderParty('party-montaria')
+    const panel = await openPanel('Inventário')
+    const mount = await within(panel).findByRole('heading', {
+      name: 'Montaria: Pônei de Guerra, tem ação',
+    })
+    // O item equipável sem efeito não tem destaque nem mini menu.
+    const plain = within(panel)
+      .getAllByRole('listitem')
+      .find((item) => item.hasAttribute('tabindex'))
+    expect(plain).not.toHaveAttribute('data-interaction')
+    fireEvent.click(plain!)
+    expect(
+      screen.queryByRole('dialog', { name: /Pônei de Guerra/ }),
+    ).not.toBeInTheDocument()
+    fireEvent.click(mount)
+    const menu = await screen.findByRole('dialog', { name: 'Pônei de Guerra' })
+    const names = within(menu)
+      .getAllByRole('button')
+      .map((b) => b.textContent)
+    expect(names.indexOf('Ativar efeito 1')).toBeLessThan(
+      names.indexOf('Usar Trote'),
+    )
+    fireEvent.click(within(menu).getByRole('button', { name: 'Usar Trote' }))
+    await waitFor(() =>
+      expect(body).toEqual({
+        type: 'prepare',
+        operation: 'useAbility',
+        mountAbility: true,
+        abilityId: 'pony-trot',
+      }),
+    )
+  })
+
+  it('REQ-296: a arma em uso com habilidade tem o contorno e "Usar {nome}"; os outros espaços não', async () => {
+    const player = partyBladeEquippedFixture.members[0]!.player
+    const party: Party = {
+      ...partyBladeEquippedFixture,
+      members: [
+        {
+          ...partyBladeEquippedFixture.members[0]!,
+          player: {
+            ...player,
+            equipment: { ...player.equipment, weapon: 'fixture.rune-axe' },
+            availableActions: ['prepare', 'endTurn'],
+            usableAbilities: [
+              {
+                equipmentSlot: 'weapon',
+                abilityId: 'cleave',
+                targetIds: [],
+                vigorCost: 2,
+                paymentCosts: [],
+                amplify: null,
+              },
+            ],
+          },
+        },
+      ],
+    }
+    server.use(
+      http.post('*/parties/:partyId/session', () => HttpResponse.json(party)),
+    )
+    renderParty(party.id)
+    const viewer = await screen.findByRole('complementary', {
+      name: 'Equipamentos em uso',
+    })
+    const weapon = await within(viewer).findByRole('button', {
+      name: /^Arma: Machado Rúnico, tem ação$/,
+    })
+    expect(
+      within(viewer)
+        .getAllByRole('button')
+        .filter((b) => b.hasAttribute('data-interaction')),
+    ).toEqual([weapon])
+    fireEvent.click(weapon)
+    const menu = await screen.findByRole('dialog', { name: 'Machado Rúnico' })
+    expect(
+      within(menu).getByRole('button', { name: 'Usar Golpe Rúnico' }),
+    ).toBeInTheDocument()
+    fireEvent.keyDown(menu, { key: 'Escape' })
+    expect(weapon).toHaveFocus()
+  })
+})

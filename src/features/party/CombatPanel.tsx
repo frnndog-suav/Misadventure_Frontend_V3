@@ -403,11 +403,37 @@ export function TriggeredEffectPanel({
 export function PrepareAbilities({ host, cards, pending, onAction }: Controls) {
   if (!host.player.availableActions.includes('prepare')) return null
   return host.player.usableAbilities?.map((option) => (
-    <ProjectedAction
+    <AbilityControl
       key={JSON.stringify(option)}
       option={option}
-      label={`Preparar habilidade · ${equippedAbility(option, host, cards)?.name ?? option.abilityId}`}
       button="Usar habilidade"
+      host={host}
+      cards={cards}
+      pending={pending}
+      onAction={onAction}
+    />
+  ))
+}
+
+/** Uma habilidade fora de combate: o mesmo controle do painel e do mini menu (REQ-296). */
+export function AbilityControl({
+  option,
+  button,
+  host,
+  cards,
+  pending,
+  onAction,
+}: Controls & {
+  option: NonNullable<PartyMember['player']['usableAbilities']>[number]
+  /** Texto do botão; sem ele, "Usar {nome}" do mini menu (REQ-296). */
+  button?: string
+}) {
+  const name = equippedAbility(option, host, cards)?.name ?? option.abilityId
+  return (
+    <ProjectedAction
+      option={option}
+      label={`Preparar habilidade · ${name}`}
+      button={button ?? `Usar ${name}`}
       host={host}
       cards={cards}
       pending={pending}
@@ -423,7 +449,7 @@ export function PrepareAbilities({ host, cards, pending, onAction }: Controls) {
         })
       }
     />
-  ))
+  )
 }
 
 const conditionLabel = {

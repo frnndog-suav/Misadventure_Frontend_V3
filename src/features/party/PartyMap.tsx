@@ -8,6 +8,7 @@ import { RemoteImage } from '../../ui/RemoteImage'
 import { MapCamera } from './MapCamera'
 import { MapStage } from './MapStage'
 import { MemberAvatar } from './MemberAvatar'
+import { interactionSuffix } from './interaction'
 
 const arrowSymbol: Record<Direction, string> = {
   north: '↑',
@@ -46,6 +47,7 @@ export function PartyMap({
   moving,
   movement,
   hereActions,
+  hereHasActions = false,
   children,
 }: {
   party: Party
@@ -56,6 +58,8 @@ export function PartyMap({
   movement?: { memberId: string; path: string[] }
   /** Ações do host na zona onde ele está (REQ-139); `close` fecha o popover. */
   hereActions?: (close: () => void) => ReactNode
+  /** O popover da zona do host tem ações (REQ-139): a zona ganha o destaque (REQ-296). */
+  hereHasActions?: boolean
   children?: ReactNode
 }) {
   const host = party.members.find((m) => m.isHost)
@@ -138,6 +142,10 @@ export function PartyMap({
                   onMove !== undefined &&
                   host?.player.availableActions.includes('move') &&
                   host.player.moveTargets.includes(zone.zoneId)
+                // REQ-296: Movimentar ou as ações da zona do host, prontas do backend.
+                const interactive =
+                  isDestination ||
+                  (onMove !== undefined && isCurrent && hereHasActions)
                 return (
                   <ZoneButton
                     key={zone.zoneId}
@@ -146,6 +154,7 @@ export function PartyMap({
                     aria-pressed={chosenId === zone.zoneId}
                     aria-current={isCurrent ? 'location' : undefined}
                     data-destination={isDestination || undefined}
+                    data-interaction={interactive ? '' : undefined}
                     onClick={(event) => {
                       anchor.current = event.currentTarget
                       setChosenId(zone.zoneId)
@@ -212,6 +221,11 @@ export function PartyMap({
                     {isDestination && (
                       <span className="zone-piece__note">
                         Destino disponível
+                      </span>
+                    )}
+                    {interactive && (
+                      <span className="card-interaction__label">
+                        {interactionSuffix}
                       </span>
                     )}
                   </ZoneButton>
