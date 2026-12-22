@@ -805,6 +805,11 @@ test.describe('REQ-42: Ajustar deck (MSW)', () => {
     await expect(adjust).toBeDisabled()
     await expect(section.getByRole('listitem')).toHaveCount(2)
     await expect(strength).toHaveValue('30')
+    // O popover da zona cobre o fim da seção: fecha antes de salvar (T-320).
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Fechar' })
+      .click()
 
     // Abaixo do mínimo (cenário do contrato).
     await strength.fill('29')

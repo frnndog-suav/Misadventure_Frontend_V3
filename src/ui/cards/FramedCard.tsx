@@ -16,16 +16,24 @@ export function FramedCard({
   eventView = 'edit',
   resolution,
   combatResolution,
+  inHand = false,
 }: {
   card: Card
   ref?: Ref<HTMLElement>
   eventView?: 'edit' | 'inGame'
   resolution?: EventResolution
   combatResolution?: CombatResolution
+  /** No leque, o atributo básico sem imagem não repete o ícone (REQ-300). */
+  inHand?: boolean
 }) {
   // Carrossel de inimigos (REQ-254, D-135): posição só de exibição.
   const [carousel, setCarousel] = useState({ index: 0, direction: 1 })
   const { enemyIcons, ...face } = cardFace(card)
+  const plainAttribute =
+    inHand &&
+    card.type === 'attribute' &&
+    card.attributeKind === 'basic' &&
+    card.imageUrl === null
   const enemyCount = card.type === 'combatEvent' ? card.enemies.length : 0
   const enemyIndex = enemyCount > 0 ? carousel.index % enemyCount : 0
   const step = (direction: 1 | -1) =>
@@ -46,6 +54,7 @@ export function FramedCard({
     <CardFrame
       {...face}
       {...carouselProps}
+      {...(plainAttribute && { attributeIcons: undefined })}
       cardType={card.type}
       ref={ref}
       body={

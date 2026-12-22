@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.122 · **Data:** 2026-12-22
+> **Versão da spec:** 2.123 · **Data:** 2026-12-22
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2143,6 +2143,7 @@ Critérios aprovados pelo autor em 2026-12-22. A execução segue a ordem T-316 
 ## Decisões
 
 - **D-164 — Revisão da partida na Costa Velha (2026-12-22, aprovada pelo autor).** Investigar o saldo e a arte com os critérios existentes (REQ-36 e REQ-294). O resultado fica no encontro até o retorno explícito, alterando o fechamento da D-103. O mapa usa o espaço dos painéis fechados. A mão prioriza a arte e a continuidade do movimento. O popover substitui o modal de objetivo da D-77 e oculta as etapas futuras (REQ-298 a REQ-301). A aprovação cobre a interface. As regras de progressão e o saldo continuam sob responsabilidade do backend.
+- **D-165 — Composição da mão (2026-12-22, T-320, devlog 456).** A carta da mão é sempre montada na largura ampliada (16rem) e só a `transform` muda: no repouso, metade do tamanho, girada no leque. A vaga é a área de ponteiro e não se move. A transição é de CSS, como a do hover do mapa, e não de `@react-spring/web` (D-85), porque o navegador a interrompe e reverte do ponto em que está; com movimento reduzido não há transição. A vaga tem 8rem (antes 6rem), reservados mesmo antes de as cartas chegarem: o autor aceitou o mapa 21px mais baixo em 1280×720, e o popover da zona pode cobrir o fim da seção ao lado até ser fechado.
 
 - **D-163 — Mapa legível, "onde estou" e destaque de interação (2026-12-21, pedido do autor).** REQ-294 a REQ-297. O print do autor mostrava peças pequenas com o título cortado, a arte apagada (opacidade 0,55, coberta pelo texto) e a zona atual marcada só por uma borda fina. Respostas do autor em 2026-12-21: arte de pé e legível, sem rotação (rejeitado: girar pela rotação real, que exigiria campo novo no contrato, D-102); peças fixas de cerca de 9rem com a câmera navegando (rejeitado: encolher para caber no quadro); "onde estou" com os três recursos (moldura pulsante, centralizar ao abrir e na vez, selo "Você está aqui"); destaque nas zonas, no inventário, no equipamento, na montaria e na mão. Diagnóstico do agente: zonas, efeitos e habilidades já chegam prontos do backend (`moveTargets`, `moveRoutes`, `activatableEffects`, `usableAbilities`, `availableActions`), mas o contrato não diz quais cartas da mão podem ser usadas agora. Por isso a mão fica no REQ-297, que depende de contrato (Constituição 1: o frontend não deduz isso). Propostos pelo agente, sem pergunta própria: os rótulos ", tem ação", "Você está aqui", "Ativar efeito {n}" e "Usar {nome}"; o mini menu da zona é o popover existente; os controles antigos continuam valendo.
 
@@ -2891,7 +2892,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-317 — Diagnosticar as artes das zonas** (REQ-294). Comparar na coleção 123-123-123 uma zona com arte visível, uma com arte cadastrada ausente na mesa e uma sem arte, se disponível. Corrigir a causa comprovada.
 - [x] **T-318 — Manter o desfecho no encontro** (REQ-299). Retirar o resultado persistente do mapa antes de reorganizar o palco.
 - [x] **T-319 — Expandir o mapa e corrigir o arrasto** (REQ-298). Conferir todos os painéis auxiliares.
-- [ ] **T-320 — Ajustar composição e transições da mão** (REQ-300). Validar em conjunto com o espaço do mapa.
+- [x] **T-320 — Ajustar composição e transições da mão** (REQ-300). Validar em conjunto com o espaço do mapa.
 - [ ] **T-321 — Guiar a progressão da coleção** (REQ-301). Auditar dados e lacunas antes de definir eventual proposta de contrato.
 
 ## 8. Histórico
@@ -3190,6 +3191,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.116 | 2026-12-22 | T-314 concluída (devlog 448): contorno ", tem ação" e mini menu nas zonas, no equipamento em uso, no inventário e no título da montaria (REQ-296, critério de onde fica a carta). |
 | 2.121 | 2026-12-22 | T-318 concluída (devlog 454): o desfecho do evento fica no palco até “Voltar ao mapa” e sai da lateral do mapa. REQ-299 ganha os critérios do registro antigo, que não reabre ao recarregar, e do botão sempre à vista. |
 | 2.122 | 2026-12-22 | T-319 concluída (devlog 455): o mapa ocupa o palco sem painel aberto e o arrasto não seleciona texto nem imagens (REQ-298). Na exploração o HUD ocupa a largura da janela, para o palco não mudar de largura ao abrir um painel; a grade de zonas tem a largura do próprio conteúdo, para a perspectiva não variar com a do mapa. |
+| 2.123 | 2026-12-22 | T-320 concluída (devlog 456): mão com título e arte visíveis em repouso e ampliação contínua (REQ-300, D-165). O painel do encontro e o do desfecho passam a descontar a própria margem, que ficava cortada atrás da mão. |
 | 2.120 | 2026-12-22 | T-317 concluída sem mudança de código (devlog 453): o jogo usa a coleção `base`, que só tinha arte em 1 de 22 zonas. As outras 21 receberam arte pelo editor, por decisão do autor (REQ-294). |
 | 2.119 | 2026-12-22 | T-316 concluída sem mudança de código (devlog 452): o saldo de 1 PA veio da configuração do laboratório, gravada por um preparador de testes do backend. O HUD mostra o valor recebido (REQ-36). |
 | 2.118 | 2026-12-22 | Revisão da partida aprovada pelo autor (D-164, devlog 451). T-316 a T-321, REQ-298 a REQ-301 e alinhamento dos REQ-141, REQ-143 e REQ-210. |

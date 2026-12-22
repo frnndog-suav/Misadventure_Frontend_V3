@@ -496,3 +496,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 453 | T-317 | [Artes das zonas](453-t-317-artes-das-zonas.md) | concluída |
 | 454 | T-318 | [Desfecho no encontro](454-t-318-desfecho-no-encontro.md) | concluída |
 | 455 | T-319 | [Mapa no palco e arrasto](455-t-319-mapa-no-palco.md) | concluída |
+| 456 | T-320 | [Composição e transições da mão](456-t-320-mao.md) | concluída |

@@ -760,21 +760,20 @@ const handScreenMargin = 8
 
 /**
  * A carta ampliada da mão (REQ-198) é centrada na vaga; perto de uma borda da
- * tela, desliza o que for preciso para aparecer inteira. Só mede e posiciona.
+ * tela, desliza o que for preciso para aparecer inteira. A vaga não se move e
+ * a largura é a do layout, então a transição em curso não afeta a conta.
  */
 function keepInScreen(event: SyntheticEvent<HTMLElement>): void {
   const slot = event.currentTarget
   const card = slot.firstElementChild
-  if (card === null) return
-  slot.style.setProperty('--hand-shift', '0px')
-  const { left, right } = card.getBoundingClientRect()
-  const width = document.documentElement.clientWidth
+  if (!(card instanceof HTMLElement)) return
+  const { left, width } = slot.getBoundingClientRect()
+  const center = left + width / 2
+  const half = card.offsetWidth / 2
+  const screen = document.documentElement.clientWidth
   const shift =
-    left < handScreenMargin
-      ? handScreenMargin - left
-      : right > width - handScreenMargin
-        ? width - handScreenMargin - right
-        : 0
+    Math.max(0, handScreenMargin + half - center) -
+    Math.max(0, center + half - (screen - handScreenMargin))
   slot.style.setProperty('--hand-shift', `${shift}px`)
 }
 
@@ -847,6 +846,7 @@ function HandCard({
       <DetailCard
         card={card}
         framed
+        inHand
         {...(active && {
           interaction: {
             anchorRef: (node: HTMLElement | null) => {

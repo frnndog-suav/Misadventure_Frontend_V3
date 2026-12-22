@@ -69,9 +69,12 @@ for (const viewport of [
         const card = cards.nth(index)
         const before = (await card.boundingBox())!
         await card.hover()
+        // Espera o fim da transição (REQ-300): a carta na largura do layout.
+        const full = await card.evaluate((n) => (n as HTMLElement).offsetWidth)
+        expect(full).toBeGreaterThan(before.width * 1.5)
         await expect
           .poll(async () => (await card.boundingBox())?.width ?? 0)
-          .toBeGreaterThan(before.width * 1.5)
+          .toBeCloseTo(full, 0)
         // A carta cabe na tela e nenhum contêiner esconde um canto dela.
         const clipped = await card.evaluate((node) => {
           const box = node.getBoundingClientRect()
@@ -130,6 +133,82 @@ for (const viewport of [
       await dialog.getByRole('button', { name: 'Fechar' }).click()
       await expect(dialog).toHaveCount(0)
       await expect(card).toBeFocused()
+    })
+
+    test('REQ-300: em repouso o leque mostra título e arte, sem cobrir a mesa nem rolar a página', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-os-teimosos')
+      const hand = page.getByRole('region', { name: 'Mão (7)' })
+      const cards = hand.getByRole('group')
+      await expect(cards).toHaveCount(7)
+      const height = page.viewportSize()!.height
+      for (let index = 0; index < 7; index++) {
+        const card = cards.nth(index)
+        const title = (await card.getByRole('heading').boundingBox())!
+        expect(title.y + title.height).toBeLessThanOrEqual(height)
+        // Ao menos 2,5rem do ícone padrão (a arte) aparecem na tela.
+        const art = (await card
+          .locator('.ma-standard-art__icon')
+          .boundingBox())!
+        expect(height - art.y).toBeGreaterThanOrEqual(40)
+        await expect(card.locator('.ma-attribute-icon')).toHaveCount(0)
+      }
+      const map = (await page
+        .getByRole('region', { name: 'Mapa' })
+        .boundingBox())!
+      const top = (await hand.boundingBox())!.y
+      expect(map.y + map.height).toBeLessThanOrEqual(top + 1)
+      const end = (await page
+        .getByRole('button', { name: 'Encerrar a vez' })
+        .boundingBox())!
+      expect(end.y + end.height).toBeLessThanOrEqual(height)
+      await cards.nth(3).focus()
+      expect(
+        await page.evaluate(() => [
+          document.scrollingElement!.scrollTop,
+          document.querySelector('.hud')!.scrollTop,
+          document.scrollingElement!.scrollHeight <= innerHeight,
+        ]),
+      ).toEqual([0, 0, true])
+    })
+
+    test('REQ-300: ampliar e reduzir a carta transita sem mover as vizinhas nem oscilar na borda', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-os-teimosos')
+      const cards = page
+        .getByRole('region', { name: 'Mão (7)' })
+        .getByRole('group')
+      await expect(cards).toHaveCount(7)
+      const card = cards.nth(2)
+      const rest = (await card.boundingBox())!
+      const neighbors = [
+        (await cards.nth(1).boundingBox())!,
+        (await cards.nth(3).boundingBox())!,
+      ]
+      const transition = () =>
+        card.evaluate((node) => getComputedStyle(node).transitionProperty)
+      expect(await transition()).toContain('transform')
+      // Ponteiro no último pixel da tela: a carta abre e continua aberta.
+      await page.mouse.move(
+        rest.x + rest.width / 2,
+        page.viewportSize()!.height - 1,
+      )
+      const width = async () => (await card.boundingBox())!.width
+      const full = await card.evaluate((n) => (n as HTMLElement).offsetWidth)
+      await expect.poll(width).toBeCloseTo(full, 0)
+      await page.waitForTimeout(300)
+      expect(await width()).toBeCloseTo(full, 0)
+      expect(await cards.nth(1).boundingBox()).toEqual(neighbors[0])
+      expect(await cards.nth(3).boundingBox()).toEqual(neighbors[1])
+      await page.mouse.move(0, 0)
+      await expect.poll(width).toBeCloseTo(rest.width, 0)
+
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      expect(await transition()).not.toContain('transform')
+      await card.hover()
+      expect(await width()).toBeCloseTo(full, 0)
     })
 
     test('REQ-228: atributo sem arte usa o fundo e o ícone padrão na mão e no detalhe', async ({

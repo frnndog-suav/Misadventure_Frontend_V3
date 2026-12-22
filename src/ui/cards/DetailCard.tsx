@@ -17,10 +17,13 @@ export type CardInteraction = {
 export function DetailCard({
   card,
   framed = false,
+  inHand = false,
   interaction,
 }: {
   card: Card
   framed?: boolean
+  /** Carta do leque (REQ-300). */
+  inHand?: boolean
   interaction?: CardInteraction
 }) {
   const { ref, handlers, modal, hasInfo, openInfo, info } =
@@ -54,7 +57,7 @@ export function DetailCard({
         aria-label={interaction?.label ?? cardTitle(card)}
         tabIndex={0}
       >
-        <FullCard card={card} framed={framed} />
+        <FullCard card={card} framed={framed} inHand={inHand} />
       </div>
       {modal}
       {hasInfo && info}

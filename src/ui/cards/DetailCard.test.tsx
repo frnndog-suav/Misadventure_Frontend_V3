@@ -5,6 +5,7 @@ import {
   howlingWolvesFixture,
   warPonyFixture,
   shortSwordFixture,
+  strengthBasicFixture,
   whisperingGroveFixture,
 } from '../../mocks/catalogFixtures'
 import { DetailCard } from './DetailCard'
@@ -14,6 +15,29 @@ function target() {
 }
 
 describe('DetailCard', () => {
+  it('REQ-300: na mão, o atributo básico sem imagem própria mantém a arte padrão e dispensa o ícone lateral; o detalhe o mantém', () => {
+    render(<DetailCard framed inHand card={strengthBasicFixture} />)
+    const card = screen.getByRole('group', { name: 'Força' })
+    expect(card.querySelector('.ma-standard-art__icon')).not.toBeNull()
+    expect(card.querySelector('.ma-attribute-icon')).toBeNull()
+    fireEvent.contextMenu(card)
+    const dialog = screen.getByRole('dialog', { name: 'Detalhe: Força' })
+    expect(dialog.querySelector('.ma-attribute-icon')).not.toBeNull()
+  })
+
+  it('REQ-300: na mão, o atributo com imagem própria e o que não é básico mantêm o ícone lateral', () => {
+    for (const card of [
+      { ...strengthBasicFixture, imageUrl: '/assets/forca.png' },
+      { ...strengthBasicFixture, attributeKind: 'synergy' as const },
+    ]) {
+      const { unmount } = render(<DetailCard framed inHand card={card} />)
+      expect(
+        screen.getByRole('group').querySelector('.ma-attribute-icon'),
+      ).not.toBeNull()
+      unmount()
+    }
+  })
+
   it('REQ-03 e REQ-244: explica os valores de mercado no popover da carta', () => {
     render(<DetailCard framed card={arrowsFixture} />)
     fireEvent.click(screen.getByRole('group', { name: 'Flechas' }))
