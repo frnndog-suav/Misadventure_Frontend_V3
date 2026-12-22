@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.113 · **Data:** 2026-12-21
+> **Versão da spec:** 2.114 · **Data:** 2026-12-21
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2082,7 +2082,40 @@ D-162. Altera o REQ-214 quanto ao layout e ao texto de ajuda.
 - **Dada** a etapa Build, **então** acima do grafo aparece o título "Como montar" (`h3`) e, abaixo dele, o parágrafo: "A build é o deck de cartas de atributo que você leva para a partida. Cada círculo do grafo é um atributo: clique com o botão esquerdo para somar uma carta dele e com o botão direito para tirar uma. No teclado, Enter soma e Delete tira. O número no centro mostra quantas cartas o deck tem e o mínimo para criar o grupo. Os atributos com anel formam a trava da classe: a quantidade mínima de cartas deles que ativa a classe. Você pode criar o grupo sem cumprir a trava, mas, enquanto ela não for cumprida, você não tem os efeitos, os modificadores base nem as habilidades restritas da classe. Os atributos em destaque têm química com a sua classe e as especializações dela. As outras cartas são livres. Comece pelo deck padrão da classe e salve as suas builds neste navegador." O texto antigo "Como montar: clique com o botão esquerdo…" sai.
 - **Dada** a lista "Modificadores base", **então** o ícone de Esquiva fica alinhado aos outros: o desenho centrado na moldura e o número na mesma posição dos demais.
 
+### REQ-294 — Mapa: peças maiores com a arte inteira
+
+D-163. Altera o REQ-208 quanto ao tamanho e à composição da peça; o resto do REQ-208 e o D-102 (arte de pé) não mudam.
+
+- **Dada** a área do mapa, **então** cada peça de zona tem tamanho fixo de cerca de 9rem, que acompanha a escala do monitor (README II.1) e não encolhe com a quantidade de zonas. O mapa pode passar do quadro e é percorrido pela câmera (REQ-140).
+- **Dada** uma zona com `imageUrl`, **então** a arte ocupa a peça inteira, opaca e de pé (orientação de leitura, D-102). O título aparece inteiro numa faixa na base da peça, com até 2 linhas e sem cortar palavras. Setas e fichas ficam sobre a arte sem cobrir o título. Sem arte, a peça mostra a textura de madeira e o título.
+
+### REQ-295 — Mapa: onde estou
+
+D-163.
+
+- **Dada** a zona atual do host (`aria-current="location"`), **então** a peça tem moldura dourada que pulsa (fixa com movimento reduzido), a ficha do host é maior que as outras e aparece o selo visível "Você está aqui".
+- **Dada** a tela da partida recém-aberta, **então** a câmera já abre centrada na zona atual do host. **Quando** `turn.memberId` passa a ser o host, **então** a câmera volta a centrar nessa zona. Fora desses dois momentos, a câmera não se move sozinha.
+
+### REQ-296 — Destaque de interação e mini menu
+
+D-163. Complementa o REQ-139; os controles existentes (seção "Ativar efeitos", habilidades, popover da zona) continuam valendo.
+
+- **Dada** uma carta da mesa com interação disponível agora para o host, **então** ela tem um contorno luminoso de interação, diferente do destaque da zona atual (REQ-295), e o nome acessível termina com ", tem ação". Só essas cartas têm o contorno. As interações vêm prontas do backend, sem regra no frontend:
+  - zona: está em `moveTargets` com `move` em `availableActions`, ou é a zona atual do host e há ações nela (REQ-139);
+  - carta do inventário, do equipamento ou a montaria: tem item em `activatableEffects` (com `prepare` em `availableActions`) ou em `usableAbilities`.
+- **Quando** o jogador clica numa carta com destaque (ou usa Enter ou Espaço nela), **então** abre um mini menu ancorado na carta com um botão por interação, na ordem recebida: "Movimentar para {título}" e as variantes "passando por" (REQ-86), as ações da zona (REQ-139), "Ativar efeito {n}" (n = `effectIndex` + 1) e "Usar {nome da habilidade}". Cada botão envia a mesma intenção que o controle existente correspondente, com os mesmos passos de pagamento (`handPayment`) e amplificação (`amplify`). Na zona, o mini menu é o popover do REQ-139, que continua mostrando a carta e as travessias.
+- **Dado** o mini menu aberto, **quando** o jogador aperta Esc, clica fora ou envia uma ação, **então** ele fecha e o foco volta à carta.
+- **Dada** uma carta sem destaque, **quando** clicada, **então** o comportamento atual se mantém (zona: popover do REQ-139; demais cartas: nenhum mini menu). O detalhe pelo botão direito (REQ-129) não muda.
+
+### REQ-297 — Destaque nas cartas da mão (depende de contrato)
+
+D-163.
+
+- **Dada** uma carta da mão que o backend informa como utilizável agora (campo a acordar no contrato, T-315), **então** ela recebe o destaque e o mini menu do REQ-296. Até esse acordo, as cartas da mão não têm destaque.
+
 ## Decisões
+
+- **D-163 — Mapa legível, "onde estou" e destaque de interação (2026-12-21, pedido do autor).** REQ-294 a REQ-297. O print do autor mostrava peças pequenas com o título cortado, a arte apagada (opacidade 0,55, coberta pelo texto) e a zona atual marcada só por uma borda fina. Respostas do autor em 2026-12-21: arte de pé e legível, sem rotação (rejeitado: girar pela rotação real, que exigiria campo novo no contrato, D-102); peças fixas de cerca de 9rem com a câmera navegando (rejeitado: encolher para caber no quadro); "onde estou" com os três recursos (moldura pulsante, centralizar ao abrir e na vez, selo "Você está aqui"); destaque nas zonas, no inventário, no equipamento, na montaria e na mão. Diagnóstico do agente: zonas, efeitos e habilidades já chegam prontos do backend (`moveTargets`, `moveRoutes`, `activatableEffects`, `usableAbilities`, `availableActions`), mas o contrato não diz quais cartas da mão podem ser usadas agora. Por isso a mão fica no REQ-297, que depende de contrato (Constituição 1: o frontend não deduz isso). Propostos pelo agente, sem pergunta própria: os rótulos ", tem ação", "Você está aqui", "Ativar efeito {n}" e "Usar {nome}"; o mini menu da zona é o popover existente; os controles antigos continuam valendo.
 
 - **D-162 — Classe em ordem alfabética, tipografia por classe e grafo da Build em destaque (2026-12-21, pedido do autor).** REQ-291 a REQ-293. Respostas do autor em 2026-12-21: principais = afinidade `essential`/`high` e secundários = os demais atributos das especializações (rejeitados: principais = atributos da trava; incluir a afinidade `medium`); 12 fontes OFL do Google Fonts baixadas e servidas de `src/assets/fonts/` (woff2, só latin, com a licença), lista aprovada pelo autor (rejeitados: só as fontes atuais; fontes entregues pelo autor); fonte por classe e variação por especialização (rejeitado: 60 fontes); o estilo da especialização vale na tela Classe (rejeitados: só registrar tokens; listar especializações na Build); trava como anel + tooltip (rejeitados: só tooltip; "x/N" no nó); ordem alfabética pelo nome pt-BR (rejeitado: pelo `id`). Diagnóstico do agente: a imagem de Sabedoria (279×180) é larga e era espremida num quadrado; o glifo de Esquiva (124×320) é alto e fino e ficava fora do eixo. Ressalva do agente: o preenchimento do anel compara as cópias com o `lockMinimums` recebido só para exibir; cumprir ou não a trava continua sendo decisão do backend (`deckLockMet`). O contrato não tem a trava das especializações, então só a da classe aparece. Propostos pelo agente, sem pergunta própria: o parágrafo de "Como montar" (a partir do README 8.2, sem números de regra), o texto "Tem química com …" e a variação de cada especialização. Sem mudança de contrato nem do MSW.
 
@@ -2817,6 +2850,12 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-311 — Paleta tipográfica por classe e cabeçalho da classe na Build** (REQ-292). Baixa as 12 fontes (woff2 latin + OFL) para `src/assets/fonts/`, cria `src/ui/classTypography.ts` (estilo por `playerClass` e por `id` de especialização, `satisfies Record<PlayerClass, …>`) e o CSS; aplica no nome das especializações e no cabeçalho novo de `NewGameBuild.tsx`. Testes e e2e na área `party`. Só com MSW; não depende do backend.
 - [x] **T-312 — Layout da Build, química, anel da trava, "Como montar" e Esquiva** (REQ-293). Altera `NewGameBuild.tsx` e o CSS (card à esquerda, grafo maior, destaque e tooltip de química, anel com `lockMinimums`, título e parágrafo novos, escala do glifo de Esquiva em `kit.css`); ajusta os testes do REQ-214. Testes e e2e na área `party`. Só com MSW; não depende do backend.
 
+### Mapa legível e destaque de interação (D-163, REQ-294 a REQ-297)
+
+- [ ] **T-313 — Peças maiores e "onde estou"** (REQ-294, REQ-295). Altera `PartyMap.tsx`, `MapCamera.tsx` (centrar ao abrir e quando a vez chega ao host) e o CSS da peça (tamanho fixo, arte inteira, faixa do título, moldura pulsante, selo). Testes e e2e na área `party`. Só com MSW; não depende do backend.
+- [ ] **T-314 — Destaque de interação e mini menu no mapa, inventário, equipamento e montaria** (REQ-296). Contorno e mini menu a partir das listas prontas do backend; os botões reaproveitam as intenções existentes (`move`, `prepare`/`activate`, `useAbility`). Testes e e2e na área `party`. Só com MSW; os campos já estão validados contra o backend.
+- [ ] **T-315 — Contrato e destaque das cartas da mão** (REQ-297). Começa por `/contrato` (campo com as cartas da mão utilizáveis agora e a intenção de cada uma) e pelo Aviso de backend; a implementação só entra depois do acordo. Depende do backend.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3108,6 +3147,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.111 | 2026-12-21 | T-310 concluída (devlog 444): classes em ordem alfabética, divisor entre especializações e ícones de atributo sem esticar (REQ-291). |
 | 2.112 | 2026-12-21 | T-311 concluída (devlog 445): fonte por classe e variação por especialização, cabeçalho da classe na Build (REQ-292). |
 | 2.113 | 2026-12-21 | T-312 concluída (devlog 446): grafo maior com builds salvas à esquerda, química, anel da trava, "Como montar" e Esquiva centrada (REQ-293). |
+| 2.114 | 2026-12-21 | Mapa legível e destaque de interação (D-163): peças fixas maiores com a arte inteira e o título sem corte (REQ-294), "onde estou" com moldura, selo e câmera centrada (REQ-295), destaque e mini menu nas cartas com ação (REQ-296) e, a acordar no contrato, nas cartas da mão (REQ-297). T-313 a T-315. |
 | 2.104 | 2026-12-21 | T-306 validada com backend real (devlog 439): modal e classe sem textos conferidos; corrigido o "?" de "Atributos principais", que `.campaign button` escondia. |
 | 2.103 | 2026-12-21 | T-306 concluída (devlog 439). Classe enxuta no Novo jogo e modal do avatar com 4 colunas (REQ-288). |
 | 2.102 | 2026-12-21 | Classe enxuta no Novo jogo e modal do avatar mais largo (REQ-288, D-159, T-306). |
