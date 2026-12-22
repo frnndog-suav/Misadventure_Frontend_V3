@@ -4,13 +4,14 @@ Cliente web do Misadventures (executável Tauri adiado por decisão do autor: n�
 
 ## Fontes da verdade
 
-| Documento                                        | O que guarda                                                                                       | Onde vive                                 |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| [`docs/README.md`](docs/README.md)               | **Regras do jogo** e requisitos técnicos. Decisões do autor no Apêndice B.                         | Compartilhado (cópia idêntica no backend) |
-| [`docs/SPEC-FRONTEND.md`](docs/SPEC-FRONTEND.md) | **Comportamento do frontend**: REQ, decisões D, tarefas T, telas. Spec-anchored.                   | Só no frontend                            |
-| [`docs/CONTRATO.md`](docs/CONTRATO.md)           | **Contrato com o backend**: glossário termo → identificador, convenções, endpoints, eventos, DTOs. | Compartilhado                             |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md)             | **Fases e features** (FEAT-nn) dos dois lados e o protocolo entre os repositórios.                 | Compartilhado                             |
-| [`docs/devlog/`](docs/devlog/README.md)          | Registro de cada etapa.                                                                            | Só no frontend                            |
+| Documento                                              | O que guarda                                                                                       | Onde vive                                 |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| [`docs/README.md`](docs/README.md)                     | **Regras do jogo** e requisitos técnicos. Decisões do autor no Apêndice B.                         | Compartilhado (cópia idêntica no backend) |
+| [`docs/SPEC-FRONTEND.md`](docs/SPEC-FRONTEND.md)       | **Comportamento do frontend**: REQ, decisões D, tarefas T, telas. Spec-anchored.                   | Só no frontend                            |
+| [`docs/CONTRATO.md`](docs/CONTRATO.md)                 | **Contrato com o backend**: glossário termo → identificador, convenções, endpoints, eventos, DTOs. | Compartilhado                             |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md)                   | **Fases e features** (FEAT-nn) dos dois lados e o protocolo entre os repositórios.                 | Compartilhado                             |
+| [`docs/CONTEUDO-CLASSES.md`](docs/CONTEUDO-CLASSES.md) | **Textos de fábrica** das classes e especializações da coleção `base` (D-160).                     | Compartilhado                             |
+| [`docs/devlog/`](docs/devlog/README.md)                | Registro de cada etapa.                                                                            | Só no frontend                            |
 
 Toda mudança de comportamento começa na spec. Mudança de **regra do jogo** começa no README (Apêndice B). Mudança no que se troca com o backend começa no contrato.
 

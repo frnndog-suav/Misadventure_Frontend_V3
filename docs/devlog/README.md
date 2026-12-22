@@ -480,3 +480,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 437 | T-302 | [Validação real dos pontos da classe](437-t-302-pontos-classe.md) | concluída |
 | 439 | T-306 | [Classe enxuta e modal do avatar](439-t-306-classe-enxuta.md) | concluída |
 | 438 | T-303 a T-305 | [Galeria padrão e upload no Novo jogo](438-galeria-avatar.md) | T-303 a T-305 concluídas. Catálogo, vínculos e uploads conferidos. PNG ausente restaurado pelo backend e revalidado com API real |
+| 440 | D-160 | [Conteúdo padrão das classes](440-d-160-conteudo-classes.md) | planejada, aguardando o backend |

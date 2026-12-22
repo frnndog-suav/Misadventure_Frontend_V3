@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.104 · **Data:** 2026-12-21
+> **Versão da spec:** 2.105 · **Data:** 2026-12-21
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2041,8 +2041,17 @@ D-159. Substitui o primeiro critério do REQ-285 e altera o terceiro critério d
 - **Dada** a lista "Especializações", **então** cada especialização aparece como um parágrafo breve, sem cartão: o nome em destaque, a `description` e, abaixo, "Reforça:" com os ícones dos `reinforcedAttributes` e "Adiciona:" com os ícones dos `additionalAttributes`. Um rótulo sem atributos não aparece; sem `description`, só o nome e os ícones. O texto de ambientação da especialização não aparece nesta tela.
 - **Quando** o modal "Avatar" abre, **então** ele tem até 56rem de largura (limitado pela tela) e a grade "Escolher um avatar" usa 4 colunas; em telas estreitas, as colunas diminuem sem rolagem horizontal.
 
+### REQ-289 — Novo jogo: especializações com nome nos ícones e conteúdo padrão das classes
+
+D-160. Altera o terceiro critério do REQ-288 quanto aos ícones. CONTRATO, Aditivo FEAT-39 "Conteúdo padrão das classes".
+
+- **Dada** a lista "Especializações", **então** nas linhas "Reforça:" e "Adiciona:" cada ícone tem o nome do atributo embaixo, como em "Atributos principais". O nome fica `aria-hidden`, porque o ícone já tem nome acessível. O resto do REQ-288 continua igual.
+- **Dada** uma instalação nova do backend, **quando** o jogador abre a etapa Classe e escolhe qualquer uma das 12 classes, **então** vê o parágrafo da classe logo abaixo do nome e as 4 especializações do README 8.6. Cada especialização tem o parágrafo (mecânica, comportamento e um exemplo) e os ícones de reforço e de adicionais. Os textos são os de `docs/CONTEUDO-CLASSES.md` e vêm do backend; o frontend não guarda nenhum.
+- **Dado** um texto gravado pelo autor no Editor, **então** ele continua aparecendo no lugar do texto de fábrica.
+
 ## Decisões
 
+- **D-160 — Conteúdo padrão das classes e nome nos ícones da especialização (2026-12-21, pedido do autor).** REQ-289. O print do autor mostrava o Guerreiro sem parágrafo e sem especializações. Diagnóstico: o frontend já desenha tudo (REQ-288), mas no backend real a coleção `base` tem `description: null` e `specializations: []` nas 12 classes. Respostas do autor em 2026-12-21: os parágrafos cobrem as 12 classes e as 48 especializações; o conteúdo vem de fábrica no backend, como os avatares (D-158), e continua editável no Editor (rejeitado: o autor cadastrar tudo à mão no Editor); o agente escreve os textos a partir do README 8.6 a 8.8, com exemplos e sem números de regra, no arquivo compartilhado `docs/CONTEUDO-CLASSES.md`; o nome entra embaixo dos ícones da especialização, mantendo "Reforça:" e "Adiciona:" (rejeitados: só os ícones; um bloco "Atributos principais" por especialização, que apagaria a diferença entre reforço e adicional do README 8.5). Propostos pelo agente, sem pergunta própria: ids das especializações em inglês, em minúsculas e com hífen (ex.: `martial-master`), e, no banco existente, preencher só o que está vazio. `flavorText`, `strengths` e `weaknesses` ficam de fora, porque não foram pedidos.
 - **D-159 — Classe enxuta no Novo jogo (2026-12-21, pedido do autor).** REQ-288. Respostas do autor em 2026-12-21: o parágrafo de mecânicas é a `description` existente, movida para logo abaixo do nome (rejeitado: campo novo no contrato, que geraria um segundo texto e um Aviso de backend); a "afinidade principal" da especialização mostra os reforçados e os adicionais com rótulo (README 8.5); especialização como parágrafo, sem cartão e sem ambientação; modal do avatar com 4 colunas e até 56rem (rejeitados: 3 colunas e 44rem, 6 colunas e 76rem). "Outras afinidades" sai a pedido do autor. O texto do tooltip foi proposto pelo agente a partir do README 8.5, sem números de regra. Sem mudança de contrato nem do MSW. A tela só fica completa quando o conteúdo da classe tem a `description` e as descrições das especializações preenchidas no Editor (no print, o Alquimista está sem elas).
 
 - **D-158 — Galeria padrão (2026-12-21, autor).** Atualiza a D-89 quanto ao cadastro inicial. O backend fornece os 12 WebP como conteúdo padrão desde a primeira execução. O Editor continua gerenciando a galeria. Mantêm-se D-79 e D-157, com IDs e URLs do catálogo e escolha livre de classe. Os dois itens “Imagem enviada” do print têm origem incerta. Nome, cor ou falha de carregamento não comprovam que sejam testes.
@@ -2756,6 +2765,11 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-305 — Validar a galeria e o envio.** Após a entrega do conteúdo, validar REQ-287 no navegador com API real e MSW desligado. Conferir os 12 retratos, uploads preservados, criação do grupo e retrato no cabeçalho e na ficha. Registrar evidências e pendências.
 - [x] **T-306 — Alinhar a apresentação da classe e a largura do modal do avatar** (REQ-288, D-159). Altera `NewGameClass.tsx` e `NewGame.css`; remove o que fica sem uso (`otherLevels`, `affinityText` se ninguém mais usar, estilos de `.new-game__affinities` e dos cartões de especialização). Ajusta os testes do REQ-285 em `NewGame.test.tsx`. e2e em `tests/e2e/party/new-game.spec.ts`.
 
+### Novo jogo — conteúdo padrão das classes (D-160, REQ-289)
+
+- [ ] **T-307 — Nome embaixo dos ícones da especialização** (REQ-289, 1º critério). Altera `SpecializationAttributes` em `NewGameClass.tsx` e o CSS. Testes do REQ-289 em `NewGame.test.tsx` e e2e em `tests/e2e/party/new-game.spec.ts`. Só com MSW; não depende do backend.
+- [ ] **T-308 — Validar o conteúdo padrão contra o backend real** (`/retorno-backend`, REQ-289, 2º e 3º critérios). Depende de o backend entregar o Aditivo FEAT-39 "Conteúdo padrão das classes". Rodar os cenários do contrato com o MSW desligado e conferir as 12 classes no navegador.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3038,6 +3052,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.97 | 2026-12-21 | T-297 concluída (devlog 433): zoom do fundo em CSS (30 s, parado com movimento reduzido), entrada da etapa com `useSpring` (220 ms, sentido da navegação) e modal do avatar em duas seções (REQ-284). Prints movidos para `docs/visual-references/correcoes-2026-12-21/`. |
 | 2.98 | 2026-12-21 | T-299 concluída (devlog 434). Apresentação da classe e arte dos atributos (REQ-285). |
 | 2.99 | 2026-12-21 | T-300 concluída (devlog 435). Pontos fortes e fracos no Editor de classes (REQ-285). |
+| 2.105 | 2026-12-21 | Nome embaixo dos ícones da especialização e conteúdo padrão das 12 classes e 48 especializações vindo do backend (REQ-289, D-160, T-307, T-308; CONTRATO v1.125, CONTEUDO-CLASSES v1.0). |
 | 2.104 | 2026-12-21 | T-306 validada com backend real (devlog 439): modal e classe sem textos conferidos; corrigido o "?" de "Atributos principais", que `.campaign button` escondia. |
 | 2.103 | 2026-12-21 | T-306 concluída (devlog 439). Classe enxuta no Novo jogo e modal do avatar com 4 colunas (REQ-288). |
 | 2.102 | 2026-12-21 | Classe enxuta no Novo jogo e modal do avatar mais largo (REQ-288, D-159, T-306). |
