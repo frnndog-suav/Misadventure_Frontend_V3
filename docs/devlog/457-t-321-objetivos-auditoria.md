@@ -1,6 +1,6 @@
 # 457 — T-321: auditoria dos objetivos da coleção
 
-2026-12-22 · FEAT-19 · T-321 · proposta aprovada pelo autor, aguardando o backend · REQ-301 · D-166 · SPEC 2.124 · CONTRATO 1.133 · horas: null
+2026-12-22 · FEAT-19 · T-321 · contrato acordado · REQ-301 · D-166 · SPEC 2.125 · CONTRATO 1.134 · horas: null
 
 ## Objetivo
 
@@ -26,7 +26,7 @@ Só documentos; nenhum teste rodado.
 
 ## Backend
 
-Depende de `Party.objectives` e do histórico de conclusões. A confirmar: recuperação de conclusões anteriores à última em saves antigos.
+Depende de `Party.objectives` e do histórico de conclusões. Acordado no CONTRATO v1.134 (ROADMAP v1.97): em saves antigos, conclusões anteriores à última só voltam pelos recibos preservados, e o histórico pode ter lacunas. T-321 liberada com MSW; implementação do backend e validação integrada pendentes.
 
 ## Commit sugerido
 

@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.124 · **Data:** 2026-12-22
+> **Versão da spec:** 2.125 · **Data:** 2026-12-22
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2137,7 +2137,7 @@ Critérios aprovados pelo autor em 2026-12-22. A execução segue a ordem T-316 
 
 #### REQ-301 — Objetivos da coleção (FEAT-19)
 
-D-166. Depende do aditivo FEAT-19 "Objetivos da coleção" (CONTRATO v1.133, proposto): as etapas são as dimensões concluídas e os passos da atual (reunir os itens; concluir na zona, com chefe se houver), com a contagem de cada membro, como chegam em `Party.objectives`. No popover, zona e chefe só aparecem quando o passo de concluir chega.
+D-166. Depende do aditivo FEAT-19 "Objetivos da coleção" (CONTRATO v1.134, acordado): as etapas são as dimensões concluídas e os passos da atual (reunir os itens; concluir na zona, com chefe se houver), com a contagem de cada membro, como chegam em `Party.objectives`. No popover, zona e chefe só aparecem quando o passo de concluir chega. O histórico de saves antigos pode ter lacunas: a tela lista só o que chega, sem numerar nem deduzir dimensões.
 
 - **Dada** a partida, **quando** aciono o ícone “Objetivos” no lugar do atual “Objetivo”, **então** abre um popover navegável por teclado com etapas obrigatórias em ordem de progressão. Identificar “Concluído” e “Atual” por texto, detalhar a condição atual e o que falta conforme dados confirmados. Ocultar etapas futuras. Escape fecha e devolve o foco.
 - **Dado** um avanço confirmado, **quando** reabro o popover ou retomo o save, **então** vejo o progresso persistido. Não deduzir cumprimento pela ordem de publicação, por visita ou pela posse de itens já consumidos. Se a dimensão não tiver conclusão cadastrada, informar isso. Confirmar a fonte da sequência e do histórico antes da implementação.
@@ -3226,3 +3226,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 1.88 | 2026-12-07 | T-199 concluída: habilidade e efeito no `StepperModal` (REQ-201), "?" nos campos, descrição de 12rem sem alça. D-95. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |
 | 2.124 | 2026-12-22 | T-321: auditoria dos dados e decisões das etapas (D-166, REQ-301). Aditivo FEAT-19 proposto no CONTRATO v1.133; tarefa aguarda o backend. |
+| 2.125 | 2026-12-22 | Aditivo FEAT-19 "Objetivos da coleção" `acordado` pelo backend (CONTRATO v1.134, ROADMAP v1.97). T-321 liberada com MSW. O histórico de saves antigos pode ter lacunas (REQ-301). |
