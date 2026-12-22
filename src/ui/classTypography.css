@@ -1,0 +1,105 @@
+/* Fontes das classes (REQ-292, D-162): Google Fonts, SIL OFL 1.1 (licenças ao lado dos .woff2), só latin. */
+
+@font-face {
+  font-family: 'Cinzel';
+  src: url('../assets/fonts/Cinzel.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Almendra Display';
+  src: url('../assets/fonts/AlmendraDisplay.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IM Fell English SC';
+  src: url('../assets/fonts/IMFellEnglishSC.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Uncial Antiqua';
+  src: url('../assets/fonts/UncialAntiqua.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'MedievalSharp';
+  src: url('../assets/fonts/MedievalSharp.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Macondo';
+  src: url('../assets/fonts/Macondo.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Marcellus SC';
+  src: url('../assets/fonts/MarcellusSC.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Berkshire Swash';
+  src: url('../assets/fonts/BerkshireSwash.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fondamento';
+  src: url('../assets/fonts/Fondamento.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fondamento';
+  src: url('../assets/fonts/Fondamento-Italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Germania One';
+  src: url('../assets/fonts/GermaniaOne.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pirata One';
+  src: url('../assets/fonts/PirataOne.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Eagle Lake';
+  src: url('../assets/fonts/EagleLake.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

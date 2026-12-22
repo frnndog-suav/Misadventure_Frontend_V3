@@ -270,11 +270,43 @@
   display: grid;
   grid-template-columns: minmax(14rem, 1fr) minmax(0, 2fr);
   grid-template-areas:
+    'header header'
     'saved circle'
     'saved issues'
     'saved modifiers';
   gap: var(--space-4);
   align-items: start;
+}
+
+/* REQ-292: nome da classe e ícones dos atributos, no topo à esquerda. */
+.new-game__header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.new-game__header h2 {
+  margin: 0;
+  font-size: calc(var(--text-title) * 1.4);
+  color: var(--color-accent);
+}
+.new-game__header-icons,
+.new-game__header-main,
+.new-game__header-secondary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.new-game__header-main img {
+  width: 2.75rem;
+  height: 2.75rem;
+  filter: drop-shadow(0 0 6px var(--color-accent));
+}
+.new-game__header-secondary img {
+  width: 1.75rem;
+  height: 1.75rem;
+  opacity: 0.55;
 }
 
 .new-game__saved {

@@ -485,3 +485,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 442 | T-308 | [Validação do conteúdo padrão das classes](442-t-308-validacao-conteudo-classes.md) | concluída |
 | 443 | T-309 | [Especializações só com ícones e ajuda no título](443-t-309-especializacoes-so-icones.md) | aguardando revisão |
 | 444 | T-310 | [Ordem alfabética, divisores e proporção dos ícones](444-t-310-ordem-divisores-icones.md) | aguardando revisão |
+| 445 | T-311 | [Tipografia por classe e cabeçalho na Build](445-t-311-tipografia-classes.md) | aguardando revisão |

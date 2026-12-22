@@ -623,6 +623,19 @@ describe('REQ-213: classe', () => {
     expect(items[items.length - 1].querySelector('hr')).not.toBeNull()
   })
 
+  it('REQ-292: o nome de cada especialização aparece no estilo dela (id desconhecido usa o da classe)', async () => {
+    await goToClass()
+    await pickClass(/^Guerreiro/)
+    const list = screen.getByRole('list', { name: 'Especializações' })
+    const knight = within(list).getByRole('heading', { name: 'Cavaleiro' })
+    const champion = within(list).getByRole('heading', { name: 'Campeão' })
+    expect(knight.style.fontFamily).toContain('Cinzel')
+    expect(champion.style.fontFamily).toContain('Cinzel')
+    expect(knight.getAttribute('style')).not.toBe(
+      champion.getAttribute('style'),
+    )
+  })
+
   it('REQ-213: sem classe escolhida pede uma e não mostra detalhes', async () => {
     await goToClass()
     expect(
@@ -708,6 +721,27 @@ describe('REQ-213: classe', () => {
 describe('REQ-214: build', () => {
   const counter = () => screen.getByText(/Cartas no deck:/)
   const icon = (name: RegExp | string) => screen.getByRole('button', { name })
+
+  it('REQ-292: no topo, o nome da classe no estilo dela e os ícones principais e secundários, sem texto', async () => {
+    await goToBuild()
+    const title = screen.getByRole('heading', { level: 2, name: 'Guerreiro' })
+    expect(title.style.fontFamily).toContain('Cinzel')
+    const group = screen.getByRole('group', { name: 'Atributos de Guerreiro' })
+    const names = within(group)
+      .getAllByRole('img')
+      .map((i) => i.getAttribute('aria-label'))
+    // Principais (essential/high) na ordem canônica; depois Sabedoria (só nas especializações).
+    expect(names).toEqual(['Força', 'Destreza', 'Resistência', 'Sabedoria'])
+    expect(
+      group.querySelectorAll('.new-game__header-main [role="img"]'),
+    ).toHaveLength(3)
+    expect(
+      group.querySelectorAll('.new-game__header-secondary [role="img"]'),
+    ).toHaveLength(1)
+    expect(group.textContent?.trim()).toBe('')
+    fireEvent.focus(within(group).getByRole('img', { name: 'Sabedoria' }))
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Sabedoria')
+  })
 
   it('REQ-286: restaura as cópias iniciais sem confirmação', async () => {
     await goToBuild()

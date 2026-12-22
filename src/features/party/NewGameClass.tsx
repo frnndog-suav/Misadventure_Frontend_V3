@@ -9,6 +9,7 @@ import {
 import { AttributeIcon } from '../../ui/AttributeIcon'
 import { HelpBadge } from '../../ui/HelpBadge'
 import { RemoteImage } from '../../ui/RemoteImage'
+import { specializationStyle } from '../../ui/classTypography'
 
 /** Tooltip do "?" de "Atributos principais" (REQ-288, README 8.5). */
 const mainAttributesHelp =
@@ -30,9 +31,11 @@ const specializationsHelp =
 
 /** Especialização como parágrafo breve com uma linha só de ícones (REQ-290). */
 function SpecializationEntry({
+  playerClass,
   specialization,
   divider,
 }: {
+  playerClass: PlayerClass
   specialization: ClassDefinition['specializations'][number]
   divider: boolean
 }) {
@@ -45,7 +48,9 @@ function SpecializationEntry({
   return (
     <li className="new-game__specialization">
       {divider && <hr aria-hidden="true" className="new-game__divider" />}
-      <h4>{specialization.name}</h4>
+      <h4 style={specializationStyle(playerClass, specialization.id)}>
+        {specialization.name}
+      </h4>
       {specialization.description !== null && (
         <p>{specialization.description}</p>
       )}
@@ -132,6 +137,7 @@ function ClassDetails({ definition }: { definition: ClassDefinition }) {
             {definition.specializations.map((s, index) => (
               <SpecializationEntry
                 key={s.id}
+                playerClass={definition.playerClass}
                 specialization={s}
                 divider={index > 0}
               />

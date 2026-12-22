@@ -524,3 +524,37 @@ test.describe('REQ-291: ordem das classes, divisores e proporção dos ícones (
     for (const p of proportion) expect(p.fit).toBe('contain')
   })
 })
+
+test.describe('REQ-292: tipografia da classe e cabeçalho da Build (MSW)', () => {
+  test('REQ-292: especialização na fonte da classe e cabeçalho da Build com ícones', async ({
+    page,
+  }) => {
+    await page.goto('/novo')
+    await identity(page)
+    await next(page).click()
+    await page
+      .getByRole('radiogroup', { name: 'Classe' })
+      .getByRole('radio', { name: /^Guerreiro/ })
+      .check()
+    const knight = page
+      .getByRole('list', { name: 'Especializações' })
+      .getByRole('heading', { name: 'Cavaleiro' })
+    await expect(knight).toHaveCSS('font-family', /Cinzel/)
+    await expect
+      .poll(() =>
+        page.evaluate(async () => {
+          await document.fonts.ready
+          return document.fonts.check("16px 'Cinzel'")
+        }),
+      )
+      .toBe(true)
+    await next(page).click()
+    const title = page.getByRole('heading', { level: 2, name: 'Guerreiro' })
+    await expect(title).toBeVisible()
+    await expect(title).toHaveCSS('font-family', /Cinzel/)
+    const group = page.getByRole('group', { name: 'Atributos de Guerreiro' })
+    await expect(group.getByRole('img')).toHaveCount(4)
+    await group.getByRole('img', { name: 'Sabedoria' }).hover()
+    await expect(page.getByRole('tooltip')).toHaveText('Sabedoria')
+  })
+})

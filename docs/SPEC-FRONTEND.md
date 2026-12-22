@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.111 · **Data:** 2026-12-21
+> **Versão da spec:** 2.112 · **Data:** 2026-12-21
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2814,7 +2814,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 ### Novo jogo — ordem, tipografia e grafo da Build (D-162, REQ-291 a REQ-293)
 
 - [x] **T-310 — Ordem alfabética, divisores das especializações e proporção dos ícones** (REQ-291). Altera `NewGameClass.tsx` (ordena com `localeCompare('pt-BR', { sensitivity: 'base' })`, `<hr>` entre especializações) e o CSS de `AttributeIcon` e `.new-game__art` (`object-fit: contain`). Testes em `NewGame.test.tsx` e e2e em `tests/e2e/party/new-game.spec.ts`. Só com MSW; não depende do backend.
-- [ ] **T-311 — Paleta tipográfica por classe e cabeçalho da classe na Build** (REQ-292). Baixa as 12 fontes (woff2 latin + OFL) para `src/assets/fonts/`, cria `src/ui/classTypography.ts` (estilo por `playerClass` e por `id` de especialização, `satisfies Record<PlayerClass, …>`) e o CSS; aplica no nome das especializações e no cabeçalho novo de `NewGameBuild.tsx`. Testes e e2e na área `party`. Só com MSW; não depende do backend.
+- [x] **T-311 — Paleta tipográfica por classe e cabeçalho da classe na Build** (REQ-292). Baixa as 12 fontes (woff2 latin + OFL) para `src/assets/fonts/`, cria `src/ui/classTypography.ts` (estilo por `playerClass` e por `id` de especialização, `satisfies Record<PlayerClass, …>`) e o CSS; aplica no nome das especializações e no cabeçalho novo de `NewGameBuild.tsx`. Testes e e2e na área `party`. Só com MSW; não depende do backend.
 - [ ] **T-312 — Layout da Build, química, anel da trava, "Como montar" e Esquiva** (REQ-293). Altera `NewGameBuild.tsx` e o CSS (card à esquerda, grafo maior, destaque e tooltip de química, anel com `lockMinimums`, título e parágrafo novos, escala do glifo de Esquiva em `kit.css`); ajusta os testes do REQ-214. Testes e e2e na área `party`. Só com MSW; não depende do backend.
 
 ## 8. Histórico
@@ -3106,6 +3106,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.109 | 2026-12-21 | T-309 concluída: uma linha só de ícones por especialização e "?" em "Especializações" (REQ-290). |
 | 2.110 | 2026-12-21 | Classes em ordem alfabética, divisores e proporção dos ícones (REQ-291); tipografia por classe e cabeçalho na Build (REQ-292); grafo maior, química, anel da trava, "Como montar" e Esquiva (REQ-293). D-162, T-310 a T-312. |
 | 2.111 | 2026-12-21 | T-310 concluída (devlog 444): classes em ordem alfabética, divisor entre especializações e ícones de atributo sem esticar (REQ-291). |
+| 2.112 | 2026-12-21 | T-311 concluída (devlog 445): fonte por classe e variação por especialização, cabeçalho da classe na Build (REQ-292). |
 | 2.104 | 2026-12-21 | T-306 validada com backend real (devlog 439): modal e classe sem textos conferidos; corrigido o "?" de "Atributos principais", que `.campaign button` escondia. |
 | 2.103 | 2026-12-21 | T-306 concluída (devlog 439). Classe enxuta no Novo jogo e modal do avatar com 4 colunas (REQ-288). |
 | 2.102 | 2026-12-21 | Classe enxuta no Novo jogo e modal do avatar mais largo (REQ-288, D-159, T-306). |

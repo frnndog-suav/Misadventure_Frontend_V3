@@ -11,6 +11,8 @@ import { Modal } from '../../ui/overlays/Modal'
 import { Tooltip } from '../../ui/overlays/Tooltip'
 import { attributeIcons } from '../../ui/attributeIcons'
 import { ModifierIcon } from '../../ui/ModifierIcon'
+import { AttributeIcon } from '../../ui/AttributeIcon'
+import { classStyle } from '../../ui/classTypography'
 import { termCatalog } from '../../ui/terms'
 import { affinityText } from './affinity'
 import {
@@ -105,6 +107,50 @@ function AttributeButton({
         </button>
       )}
     </Tooltip>
+  )
+}
+
+/**
+ * Cabeçalho da Build (REQ-292): nome da classe no estilo dela e os ícones dos
+ * atributos principais (afinidade `essential`/`high`) e secundários (os demais
+ * que aparecem nas especializações), cada grupo na ordem canônica.
+ */
+function ClassHeader({ definition }: { definition: ClassDefinition }) {
+  const main = attributeSchema.options.filter((a) => {
+    const level = definition.attributeAffinity[a]
+    return level === 'essential' || level === 'high'
+  })
+  const inSpecializations = new Set(
+    definition.specializations.flatMap((s) => [
+      ...s.reinforcedAttributes,
+      ...s.additionalAttributes,
+    ]),
+  )
+  const secondary = attributeSchema.options.filter(
+    (a) => inSpecializations.has(a) && !main.includes(a),
+  )
+  return (
+    <header className="new-game__header">
+      <h2 style={classStyle(definition.playerClass)}>{definition.name}</h2>
+      <span
+        role="group"
+        aria-label={`Atributos de ${definition.name}`}
+        className="new-game__header-icons"
+      >
+        <span className="new-game__header-main">
+          {main.map((a) => (
+            <AttributeIcon key={a} attribute={a} />
+          ))}
+        </span>
+        {secondary.length > 0 && (
+          <span className="new-game__header-secondary">
+            {secondary.map((a) => (
+              <AttributeIcon key={a} attribute={a} />
+            ))}
+          </span>
+        )}
+      </span>
+    </header>
   )
 }
 
@@ -302,6 +348,7 @@ export function NewGameBuild({
 
   return (
     <div className="new-game__build">
+      <ClassHeader definition={definition} />
       <SavedBuilds definition={definition} build={build} onLoad={onBuild} />
       <div className="new-game__assembly">
         <p>
