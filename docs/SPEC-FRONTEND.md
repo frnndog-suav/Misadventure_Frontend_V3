@@ -2852,7 +2852,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 
 ### Mapa legível e destaque de interação (D-163, REQ-294 a REQ-297)
 
-- [ ] **T-313 — Peças maiores e "onde estou"** (REQ-294, REQ-295). Altera `PartyMap.tsx`, `MapCamera.tsx` (centrar ao abrir e quando a vez chega ao host) e o CSS da peça (tamanho fixo, arte inteira, faixa do título, moldura pulsante, selo). Testes e e2e na área `party`. Só com MSW; não depende do backend.
+- [x] **T-313 — Peças maiores e "onde estou"** (REQ-294, REQ-295). Altera `PartyMap.tsx`, `MapCamera.tsx` (centrar ao abrir e quando a vez chega ao host) e o CSS da peça (tamanho fixo, arte inteira, faixa do título, moldura pulsante, selo). Testes e e2e na área `party`. Só com MSW; não depende do backend.
 - [ ] **T-314 — Destaque de interação e mini menu no mapa, inventário, equipamento e montaria** (REQ-296). Contorno e mini menu a partir das listas prontas do backend; os botões reaproveitam as intenções existentes (`move`, `prepare`/`activate`, `useAbility`). Testes e e2e na área `party`. Só com MSW; os campos já estão validados contra o backend.
 - [ ] **T-315 — Contrato e destaque das cartas da mão** (REQ-297). Começa por `/contrato` (campo com as cartas da mão utilizáveis agora e a intenção de cada uma) e pelo Aviso de backend; a implementação só entra depois do acordo. Depende do backend.
 
@@ -3148,6 +3148,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.112 | 2026-12-21 | T-311 concluída (devlog 445): fonte por classe e variação por especialização, cabeçalho da classe na Build (REQ-292). |
 | 2.113 | 2026-12-21 | T-312 concluída (devlog 446): grafo maior com builds salvas à esquerda, química, anel da trava, "Como montar" e Esquiva centrada (REQ-293). |
 | 2.114 | 2026-12-21 | Mapa legível e destaque de interação (D-163): peças fixas maiores com a arte inteira e o título sem corte (REQ-294), "onde estou" com moldura, selo e câmera centrada (REQ-295), destaque e mini menu nas cartas com ação (REQ-296) e, a acordar no contrato, nas cartas da mão (REQ-297). T-313 a T-315. |
+| 2.115 | 2026-12-21 | T-313 concluída (devlog 447): peças fixas de 9rem com a arte inteira e título em faixa (REQ-294); moldura pulsante, selo "Você está aqui", ficha maior e câmera centrada ao abrir e quando a vez chega ao host (REQ-295). |
 | 2.104 | 2026-12-21 | T-306 validada com backend real (devlog 439): modal e classe sem textos conferidos; corrigido o "?" de "Atributos principais", que `.campaign button` escondia. |
 | 2.103 | 2026-12-21 | T-306 concluída (devlog 439). Classe enxuta no Novo jogo e modal do avatar com 4 colunas (REQ-288). |
 | 2.102 | 2026-12-21 | Classe enxuta no Novo jogo e modal do avatar mais largo (REQ-288, D-159, T-306). |

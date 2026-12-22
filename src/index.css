@@ -234,18 +234,25 @@ h1 {
 }
 
 .campaign-map-grid {
+  --zone-size: 9rem;
+  --zone-link: 1.5rem;
   display: grid;
   gap: var(--space-4);
   align-items: stretch;
+  justify-content: start;
 }
 
-/* Peça de zona (REQ-208, D-88): quadrada, elevada, acolchoada, em madeira. */
+/* Peça de zona (REQ-208, REQ-294): quadrada de tamanho fixo, arte inteira, faixa do título na base. */
 .campaign-map-grid button[data-piece] {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
   min-inline-size: 0;
   aspect-ratio: 1;
   overflow: hidden;
-  padding: var(--space-2);
+  padding: 0;
   text-align: start;
   border: 2px solid #3b2613;
   border-radius: 6px;
@@ -266,31 +273,74 @@ h1 {
 
 .campaign-map-grid button[data-piece] > .zone-piece__art {
   position: absolute;
-  inset: var(--space-2);
-  opacity: 0.55;
+  inset: 0;
 }
 
 .campaign-map-grid .zone-piece__art img {
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  border-radius: 4px;
 }
 
 .campaign-map-grid button[data-piece] > * {
   position: relative;
 }
 
+/* Faixa do título: inteiro, até 2 linhas, sem cortar palavras. */
+.campaign-map-grid button[data-piece] > [data-zone-title] {
+  order: 3;
+  align-self: stretch;
+  margin-block-start: auto;
+  padding: var(--space-1) var(--space-2);
+  background: rgb(26 16 8 / 0.82);
+  font-weight: 650;
+  line-height: 1.2;
+  overflow-wrap: normal;
+  word-break: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+/* Setas no canto, sobre a arte. */
+.campaign-map-grid button[data-piece] > [role='img'] {
+  position: absolute;
+  inset-block-start: var(--space-1);
+  inset-inline-end: var(--space-1);
+  padding-inline: var(--space-1);
+  border-radius: 3px;
+  background: rgb(26 16 8 / 0.7);
+}
+
 .campaign-map-grid .zone-piece__tokens {
+  order: 2;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
-  margin-block-start: var(--space-1);
+  margin-inline: var(--space-1);
+}
+
+.campaign-map-grid .zone-piece__here,
+.campaign-map-grid .zone-piece__note {
+  order: 1;
+  margin: var(--space-1) 0 0 var(--space-1);
+  padding-inline: var(--space-1);
+  border-radius: 3px;
+  background: rgb(26 16 8 / 0.82);
+  font-size: var(--text-sm);
+}
+
+.campaign-map-grid .zone-piece__here {
+  color: #f3d98a;
+  font-weight: 700;
 }
 
 /* Ficha do jogador: moeda acolchoada com avatar ou inicial. */
 .campaign-map-grid .zone-token {
   position: relative;
+  flex: none;
   display: inline-grid;
   place-items: center;
   inline-size: 2rem;
@@ -322,16 +372,45 @@ h1 {
   white-space: nowrap;
 }
 
+.campaign-map-grid .zone-token[data-host] {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+}
+
 .campaign-map-grid button span {
   display: block;
 }
 
-.campaign-map-grid button .zone-piece__art + span {
-  font-weight: 650;
+/* REQ-295: moldura dourada que pulsa na zona do host (fixa com movimento reduzido). */
+.campaign-map-grid [aria-current='location'] {
+  border-color: #f3d98a;
+  animation: zone-here-pulse 1.8s ease-in-out infinite;
 }
 
-.campaign-map-grid [aria-current='location'] {
-  border-inline-start: var(--space-1) solid var(--color-accent);
+@keyframes zone-here-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px rgb(243 217 138 / 0.9),
+      0 0 6px 2px rgb(243 217 138 / 0.4),
+      0 6px 0 #2a1a0c;
+  }
+  50% {
+    box-shadow:
+      0 0 0 3px #f3d98a,
+      0 0 16px 6px rgb(243 217 138 / 0.8),
+      0 6px 0 #2a1a0c;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campaign-map-grid [aria-current='location'] {
+    animation: none;
+    box-shadow:
+      0 0 0 3px #f3d98a,
+      0 0 12px 4px rgb(243 217 138 / 0.6),
+      0 6px 0 #2a1a0c;
+  }
 }
 
 .campaign-map-grid [aria-pressed='true'] {
@@ -339,9 +418,8 @@ h1 {
   background: var(--color-surface);
 }
 
-.campaign-map-grid [data-destination] span:last-child {
+.campaign-map-grid [data-destination] .zone-piece__note {
   color: var(--color-accent);
-  font-size: var(--text-sm);
 }
 
 /* Câmera do mapa (REQ-140): o conteúdo se move por transform, sem rolar. */

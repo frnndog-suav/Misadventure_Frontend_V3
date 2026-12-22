@@ -2,10 +2,10 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { MapCamera } from './MapCamera'
 
-function setup() {
+function setup(centerOnTrigger?: boolean) {
   const onZone = vi.fn()
   render(
-    <MapCamera>
+    <MapCamera centerOnTrigger={centerOnTrigger}>
       <button type="button" onClick={onZone}>
         Zona A
       </button>
@@ -104,5 +104,53 @@ describe('MapCamera', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Centralizar em mim' }))
     expect(content.style.transform).toBe('translate(-150px, -20px) scale(1)')
+  })
+
+  it('REQ-295: ao abrir com o gatilho ligado, a câmera já centra na zona do host', () => {
+    vi.restoreAllMocks()
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      function (this: HTMLElement) {
+        return this.getAttribute('aria-current') === 'location'
+          ? new DOMRect(300, 100, 100, 40)
+          : new DOMRect(0, 0, 0, 0)
+      },
+    )
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(200)
+    const { content } = setup(true)
+    expect(content.style.transform).toBe('translate(-150px, -20px) scale(1)')
+    vi.restoreAllMocks()
+  })
+
+  it('REQ-295: com o gatilho desligado a câmera não se move sozinha; ao ligar, centra', () => {
+    vi.restoreAllMocks()
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+      function (this: HTMLElement) {
+        return this.getAttribute('aria-current') === 'location'
+          ? new DOMRect(300, 100, 100, 40)
+          : new DOMRect(0, 0, 0, 0)
+      },
+    )
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(200)
+    const onZone = vi.fn()
+    const view = (on: boolean) => (
+      <MapCamera centerOnTrigger={on}>
+        <button type="button" onClick={onZone}>
+          Zona A
+        </button>
+        <button type="button" aria-current="location">
+          Zona B
+        </button>
+      </MapCamera>
+    )
+    const { rerender, container } = render(view(false))
+    const content = container.querySelector<HTMLElement>(
+      '[data-camera-content]',
+    )
+    expect(content?.style.transform).toBe('translate(0px, 0px) scale(1)')
+    rerender(view(true))
+    expect(content?.style.transform).toBe('translate(-150px, -20px) scale(1)')
+    vi.restoreAllMocks()
   })
 })

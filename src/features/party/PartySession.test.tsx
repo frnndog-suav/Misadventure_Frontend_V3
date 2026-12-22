@@ -1624,6 +1624,27 @@ describe('REQ-34: mapa da partida', () => {
     expect(harbor.style.transform).toBe('')
   })
 
+  it('REQ-294: o título fica inteiro numa faixa da peça, sem cortar palavras', async () => {
+    await renderMap()
+    const harbor = zoneButton('Porto Cinzento')
+    const band = harbor.querySelector<HTMLElement>('[data-zone-title]')
+    expect(band).not.toBeNull()
+    expect(band).toHaveTextContent('Porto Cinzento')
+    expect(harbor.querySelector('[data-zone-art]')).not.toBeNull()
+  })
+
+  it('REQ-295: só a zona do host tem o selo "Você está aqui" e a ficha maior', async () => {
+    await renderMap()
+    const harbor = zoneButton('Porto Cinzento')
+    expect(harbor).toHaveAttribute('aria-current', 'location')
+    expect(harbor).toHaveTextContent('Você está aqui')
+    expect(
+      harbor.querySelector('[data-token]')?.getAttribute('data-host'),
+    ).toBe('true')
+    const bend = zoneButton('Curva de Pedra')
+    expect(bend).not.toHaveTextContent('Você está aqui')
+  })
+
   it('REQ-208: sem avatar, a ficha do jogador mostra a inicial e o texto "{nome} está aqui"', async () => {
     await renderMap()
     const token =

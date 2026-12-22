@@ -1295,6 +1295,45 @@ test.describe('REQ-80, REQ-81: Ir ao Ferreiro e Oficina (MSW)', () => {
   })
 })
 
+test.describe('REQ-294 e REQ-295: peças legíveis e onde estou (MSW)', () => {
+  test('peça de tamanho fixo, título inteiro, selo e câmera centrada ao abrir', async ({
+    page,
+  }) => {
+    await page.goto('/grupo/party-os-teimosos')
+    const map = page.getByRole('region', { name: 'Mapa' })
+    const camera = map.getByRole('group', { name: 'Câmera do mapa' })
+    const here = map.locator('[aria-current="location"]')
+    await expect(here).toContainText('Você está aqui')
+    await expect(map.getByText('Você está aqui')).toHaveCount(1)
+
+    // REQ-294: peças quadradas de tamanho igual, com o título visível na base.
+    const pieces = map.locator('[data-piece]')
+    const sizes = await pieces.evaluateAll((els) =>
+      els.map((el) => [
+        (el as HTMLElement).offsetWidth,
+        (el as HTMLElement).offsetHeight,
+      ]),
+    )
+    expect(sizes.length).toBeGreaterThan(1)
+    for (const [w, h] of sizes) {
+      expect(w).toBe(sizes[0][0])
+      expect(h).toBe(w)
+    }
+    const rem = await page.evaluate(() =>
+      parseFloat(getComputedStyle(document.documentElement).fontSize),
+    )
+    expect(sizes[0][0]).toBeCloseTo(9 * rem, 0)
+    await expect(here.locator('[data-zone-title]')).toBeVisible()
+
+    // REQ-295: a câmera abre com a zona do host no centro, sem clicar em nada.
+    const view = await camera.boundingBox()
+    const box = await here.boundingBox()
+    if (view === null || box === null) throw new Error('sem caixa')
+    expect(box.x + box.width / 2).toBeCloseTo(view.x + view.width / 2, -1)
+    expect(box.y + box.height / 2).toBeCloseTo(view.y + view.height / 2, -1)
+  })
+})
+
 test.describe('REQ-140: câmera do mapa (MSW)', () => {
   test('REQ-140: roda, arrasto sem clique, botões e teclado', async ({
     page,

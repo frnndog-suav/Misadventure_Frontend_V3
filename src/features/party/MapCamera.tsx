@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -30,7 +31,14 @@ function zoomAt(view: View, delta: number, px: number, py: number): View {
 }
 
 /** Câmera do mapa (REQ-140): zoom, arrasto, botões e teclado, só no cliente. */
-export function MapCamera({ children }: { children: ReactNode }) {
+export function MapCamera({
+  children,
+  centerOnTrigger = false,
+}: {
+  children: ReactNode
+  /** Quando passa a ser verdadeiro (inclusive ao abrir), centra na zona do host (REQ-295). */
+  centerOnTrigger?: boolean
+}) {
   const [view, setView] = useState<View>({ zoom: 100, x: 0, y: 0 })
   const viewport = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
@@ -86,12 +94,25 @@ export function MapCamera({ children }: { children: ReactNode }) {
       element.clientTop +
       element.clientHeight / 2 -
       (zone.top + zone.height / 2)
-    setView({
-      zoom: view.zoom,
-      x: Math.round(view.x + dx),
-      y: Math.round(view.y + dy),
-    })
+    setView((v) => ({
+      zoom: v.zoom,
+      x: Math.round(v.x + dx),
+      y: Math.round(v.y + dy),
+    }))
   }
+
+  // REQ-295: centra ao abrir e quando a vez chega ao host; fora disso a câmera não se move sozinha.
+  // A marca evita centrar duas vezes quando o StrictMode repete o efeito antes de renderizar.
+  const centered = useRef(false)
+  useLayoutEffect(() => {
+    if (!centerOnTrigger) {
+      centered.current = false
+      return
+    }
+    if (centered.current) return
+    centered.current = true
+    centerOnHost()
+  }, [centerOnTrigger])
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     swallowClick.current = false

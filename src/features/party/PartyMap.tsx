@@ -112,14 +112,18 @@ export function PartyMap({
       <section className="campaign-panel" aria-label="Mapa">
         <h2>Mapa</h2>
         <MapStage>
-          <MapCamera>
+          <MapCamera
+            centerOnTrigger={
+              host !== undefined && party.turn.memberId === host.id
+            }
+          >
             <div
               className="campaign-map-grid"
               style={{
                 gridTemplateColumns:
                   columnGaps > 0
-                    ? `repeat(${columnGaps}, minmax(0, 1fr) minmax(0, 0.12fr)) minmax(0, 1fr)`
-                    : 'minmax(0, 1fr)',
+                    ? `repeat(${columnGaps}, var(--zone-size) var(--zone-link)) var(--zone-size)`
+                    : 'var(--zone-size)',
               }}
             >
               {zones.map((zone) => {
@@ -164,20 +168,30 @@ export function PartyMap({
                         fallback={null}
                       />
                     </span>
-                    <span>{titleOf(zone.zoneId)}</span>{' '}
+                    <span data-zone-title="">{titleOf(zone.zoneId)}</span>{' '}
                     <span
                       role="img"
                       aria-label={`Setas: ${zone.arrows.map((d) => arrowName[d]).join(', ')}`}
                     >
                       {zone.arrows.map((d) => arrowSymbol[d]).join('')}
                     </span>
+                    {isCurrent && (
+                      <span className="zone-piece__here" data-here="">
+                        Você está aqui
+                      </span>
+                    )}
                     {movement?.path.includes(zone.zoneId) && (
-                      <span> · Percurso</span>
+                      <span className="zone-piece__note"> · Percurso</span>
                     )}
                     {here.length > 0 && (
                       <span className="zone-piece__tokens">
                         {here.map((m) => (
-                          <span key={m.id} className="zone-token" data-token="">
+                          <span
+                            key={m.id}
+                            className="zone-token"
+                            data-token=""
+                            data-host={m.isHost || undefined}
+                          >
                             <MemberAvatar
                               member={m}
                               className="zone-token__avatar"
@@ -195,7 +209,11 @@ export function PartyMap({
                         ))}
                       </span>
                     )}
-                    {isDestination && <span>Destino disponível</span>}
+                    {isDestination && (
+                      <span className="zone-piece__note">
+                        Destino disponível
+                      </span>
+                    )}
                   </ZoneButton>
                 )
               })}

@@ -487,3 +487,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 444 | T-310 | [Ordem alfabética, divisores e proporção dos ícones](444-t-310-ordem-divisores-icones.md) | aguardando revisão |
 | 445 | T-311 | [Tipografia por classe e cabeçalho na Build](445-t-311-tipografia-classes.md) | aguardando revisão |
 | 446 | T-312 | [Grafo da Build, química, trava e "Como montar"](446-t-312-grafo-build.md) | aguardando revisão |
+| 447 | T-313 | [Peças maiores e "onde estou"](447-t-313-pecas-onde-estou.md) | aguardando revisão |
