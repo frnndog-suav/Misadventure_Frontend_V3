@@ -495,3 +495,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 452 | T-316 | [Saldo inicial de 1 PA](452-t-316-saldo-inicial.md) | concluída |
 | 453 | T-317 | [Artes das zonas](453-t-317-artes-das-zonas.md) | concluída |
 | 454 | T-318 | [Desfecho no encontro](454-t-318-desfecho-no-encontro.md) | concluída |
+| 455 | T-319 | [Mapa no palco e arrasto](455-t-319-mapa-no-palco.md) | concluída |

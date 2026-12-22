@@ -1399,3 +1399,91 @@ test.describe('REQ-140: câmera do mapa (MSW)', () => {
     ).toBeVisible()
   })
 })
+
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 2560, height: 1440 },
+]) {
+  test.describe(`REQ-298: navegação e espaço do mapa (MSW) ${viewport.width}×${viewport.height}`, () => {
+    test.use({ viewport })
+
+    test('arrastar sobre títulos e vãos move o mapa sem selecionar nada', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-os-teimosos')
+      const map = page.getByRole('region', { name: 'Mapa' })
+      const camera = map.getByRole('group', { name: 'Câmera do mapa' })
+      const here = map.locator('[aria-current="location"]')
+      const title = here.locator('[data-zone-title]')
+      const selected = () =>
+        page.evaluate(() => window.getSelection()?.toString() ?? '')
+      const view = (await camera.boundingBox())!
+
+      // Do título de uma peça e de um canto vazio até fora do mapa.
+      for (const from of [
+        (await title.boundingBox())!,
+        { x: view.x + 5, y: view.y + 5, width: 2, height: 2 },
+      ]) {
+        const before = (await here.boundingBox())!
+        await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+        await page.mouse.down()
+        // Deslocamento fixo: o canto do mapa pode estar junto da borda da tela.
+        await page.mouse.move(
+          from.x + from.width / 2 + 160,
+          from.y + from.height / 2 + 90,
+          { steps: 8 },
+        )
+        await page.mouse.up()
+        expect(await selected()).toBe('')
+        expect((await here.boundingBox())!.x).not.toBeCloseTo(before.x, 0)
+        await expect(page.getByRole('dialog')).toHaveCount(0)
+        await map.getByRole('button', { name: 'Centralizar em mim' }).click()
+      }
+
+      // Fora do mapa a seleção de texto continua valendo.
+      await map
+        .getByRole('heading', { name: 'Mapa' })
+        .dblclick({ position: { x: 10, y: 10 } })
+      expect(await selected()).toContain('Mapa')
+    })
+
+    test('o mapa ocupa o palco sem painel e recupera o espaço ao fechar', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-os-teimosos')
+      const stage = page.getByRole('region', { name: 'Palco' })
+      const map = page.getByRole('region', { name: 'Mapa' })
+      const here = map.locator('[aria-current="location"]')
+      const width = async () => (await map.boundingBox())!.width
+      await expect(here).toBeVisible()
+      const full = (await stage.boundingBox())!.width
+      await expect.poll(width).toBeCloseTo(full, 0)
+
+      await map.getByRole('button', { name: 'Aproximar' }).click()
+      const before = (await here.boundingBox())!
+
+      for (const [open, panel] of [
+        ['Ajustar deck', 'Ajustar deck'],
+        ['Ir ao Mercado', 'Mercado'],
+        ['Ir ao Ferreiro', 'Ferreiro'],
+      ]) {
+        await here.click()
+        await page
+          .getByRole('dialog')
+          .getByRole('button', { name: open })
+          .click()
+        const region = stage.getByRole('region', { name: panel })
+        await expect(region).toBeVisible()
+        expect(await width()).toBeLessThan(full * 0.75)
+        // O palco não muda de largura com o painel aberto.
+        expect((await stage.boundingBox())!.width).toBeCloseTo(full, 0)
+        await region.getByRole('button', { name: 'Cancelar' }).click()
+        await expect.poll(width).toBeCloseTo(full, 0)
+        await expect(map.getByText('110%', { exact: true })).toBeVisible()
+        const after = (await here.boundingBox())!
+        expect(after.x).toBeCloseTo(before.x, 0)
+        expect(after.y).toBeCloseTo(before.y, 0)
+      }
+    })
+  })
+}

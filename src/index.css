@@ -224,11 +224,22 @@ h1 {
   min-inline-size: 0;
 }
 
+/* REQ-298: sem painel auxiliar, o mapa ocupa a largura toda. */
+.campaign-map-layout:has(> .campaign-zone:empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.campaign-zone:empty {
+  display: none;
+}
+
 .campaign-outcome .campaign-reveal .ma-card-root {
   inline-size: min(100%, 22rem);
 }
 
 .campaign-map-grid {
+  /* REQ-298: o ponto de fuga da mesa fica nas peças, não na largura do mapa. */
+  inline-size: max-content;
   --zone-size: 9rem;
   --zone-link: 1.5rem;
   display: grid;
@@ -429,6 +440,8 @@ h1 {
   overflow: hidden;
   touch-action: none;
   cursor: grab;
+  /* REQ-298: arrastar o mapa não seleciona texto nem imagens. */
+  user-select: none;
 }
 
 .map-camera-content {
@@ -767,6 +780,11 @@ h1 {
   grid-template-rows: auto minmax(0, 1fr) auto;
   min-block-size: 0;
   padding: 0;
+}
+
+/* REQ-298: na exploração o HUD ocupa a janela, sem encolher até o conteúdo. */
+.hud-main:has(.campaign-map-layout) {
+  inline-size: 100%;
 }
 
 .hud-bar {

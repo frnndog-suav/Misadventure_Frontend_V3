@@ -172,6 +172,8 @@ export function MapCamera({
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={() => (drag.current = null)}
+        // REQ-298: o arrasto nativo de imagem ou texto cancelaria o da câmera.
+        onDragStart={(event) => event.preventDefault()}
         onClickCapture={(event) => {
           if (!swallowClick.current) return
           swallowClick.current = false

@@ -82,6 +82,13 @@ describe('MapCamera', () => {
     expect(onZone).toHaveBeenCalledTimes(1)
   })
 
+  it('REQ-298: o arrasto nativo de texto ou imagem não começa no mapa', () => {
+    setup()
+    const zone = screen.getByRole('button', { name: 'Zona A' })
+    // `false` = a ação padrão do navegador foi cancelada.
+    expect(fireEvent.dragStart(zone)).toBe(false)
+  })
+
   it('REQ-140: com o foco no mapa, "+", "−" e as setas mudam a câmera', () => {
     const { camera, content } = setup()
     fireEvent.keyDown(camera, { key: '+' })
