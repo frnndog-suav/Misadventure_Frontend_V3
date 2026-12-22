@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.123 · **Data:** 2026-12-22
+> **Versão da spec:** 2.124 · **Data:** 2026-12-22
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2137,10 +2137,14 @@ Critérios aprovados pelo autor em 2026-12-22. A execução segue a ordem T-316 
 
 #### REQ-301 — Objetivos da coleção (FEAT-19)
 
+D-166. Depende do aditivo FEAT-19 "Objetivos da coleção" (CONTRATO v1.133, proposto): as etapas são as dimensões concluídas e os passos da atual (reunir os itens; concluir na zona, com chefe se houver), com a contagem de cada membro, como chegam em `Party.objectives`. No popover, zona e chefe só aparecem quando o passo de concluir chega.
+
 - **Dada** a partida, **quando** aciono o ícone “Objetivos” no lugar do atual “Objetivo”, **então** abre um popover navegável por teclado com etapas obrigatórias em ordem de progressão. Identificar “Concluído” e “Atual” por texto, detalhar a condição atual e o que falta conforme dados confirmados. Ocultar etapas futuras. Escape fecha e devolve o foco.
 - **Dado** um avanço confirmado, **quando** reabro o popover ou retomo o save, **então** vejo o progresso persistido. Não deduzir cumprimento pela ordem de publicação, por visita ou pela posse de itens já consumidos. Se a dimensão não tiver conclusão cadastrada, informar isso. Confirmar a fonte da sequência e do histórico antes da implementação.
 
 ## Decisões
+
+- **D-166 — Etapas dos objetivos (2026-12-22, T-321, devlog 457).** Respostas do autor: etapas = dimensões já concluídas mais os passos da dimensão atual, com passos e dimensões futuros ocultos (rejeitados: só as dimensões; só a atual; popover sem mudança de contrato); o que falta aparece para cada membro (rejeitado: só o personagem do jogador). Auditoria: a partida só informa a condição da dimensão atual, os `completionItems` e a última conclusão; não há histórico nem situação de passo, e deduzi-los seria regra no frontend (README 3.2). A tarefa espera o contrato. Revê, para o popover, o "preservando a zona de conclusão e os requisitos" do REQ-141.
 
 - **D-164 — Revisão da partida na Costa Velha (2026-12-22, aprovada pelo autor).** Investigar o saldo e a arte com os critérios existentes (REQ-36 e REQ-294). O resultado fica no encontro até o retorno explícito, alterando o fechamento da D-103. O mapa usa o espaço dos painéis fechados. A mão prioriza a arte e a continuidade do movimento. O popover substitui o modal de objetivo da D-77 e oculta as etapas futuras (REQ-298 a REQ-301). A aprovação cobre a interface. As regras de progressão e o saldo continuam sob responsabilidade do backend.
 - **D-165 — Composição da mão (2026-12-22, T-320, devlog 456).** A carta da mão é sempre montada na largura ampliada (16rem) e só a `transform` muda: no repouso, metade do tamanho, girada no leque. A vaga é a área de ponteiro e não se move. A transição é de CSS, como a do hover do mapa, e não de `@react-spring/web` (D-85), porque o navegador a interrompe e reverte do ponto em que está; com movimento reduzido não há transição. A vaga tem 8rem (antes 6rem), reservados mesmo antes de as cartas chegarem: o autor aceitou o mapa 21px mais baixo em 1280×720, e o popover da zona pode cobrir o fim da seção ao lado até ser fechado.
@@ -3221,3 +3225,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 1.97 | 2026-12-08 | T-208 concluída: arte remota (`RemoteImage`) com `loading="lazy"` e `decoding="async"`; moldura da carta com `content-visibility: auto` e proporção fixa, então carta fora da tela não é renderizada (REQ-217, parte sem contrato). D-104. |
 | 1.88 | 2026-12-07 | T-199 concluída: habilidade e efeito no `StepperModal` (REQ-201), "?" nos campos, descrição de 12rem sem alça. D-95. |
 | 1.62 | 2026-12-02 | T-159 concluída: mesa de cartas (REQ-166, D-81) com as cartas do catálogo em miniatura, grade inicial, arrasto, pan, zoom (Ctrl + roda e botões), teclado e arranjo por coleção em `localStorage`; detalhes fixados no próprio REQ. Abrir a carta passa a ser duplo clique ou Enter (testes do REQ-20 a REQ-32 alinhados). Contrato sem mudança. |
+| 2.124 | 2026-12-22 | T-321: auditoria dos dados e decisões das etapas (D-166, REQ-301). Aditivo FEAT-19 proposto no CONTRATO v1.133; tarefa aguarda o backend. |
