@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.117 · **Data:** 2026-12-22
+> **Versão da spec:** 2.118 · **Data:** 2026-12-22
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1094,15 +1094,15 @@ Alinha o REQ-34. **Dado** o mapa, **então** ele fica numa região que ocupa o p
 
 #### REQ-141 — Estrutura do HUD
 
-Alinha o REQ-16, o REQ-30, o REQ-36, o REQ-128 e o REQ-130. **Dado** a tela do grupo, **então**: o cabeçalho fica colado no topo e nas laterais da janela, sem margem, com, da esquerda para a direita, o avatar do jogador da vez (REQ-145), o nome do grupo, o relógio da vez (REQ-144), o nome da dimensão e os botões "Objetivo" e "Menu" (REQ-143); logo abaixo, a faixa de status (REQ-142) e os botões de painel (REQ-146); o palco (mapa ou evento/combate) ocupa o resto da janela; os modificadores ficam fixos à esquerda (REQ-147) e os equipamentos fixos à direita (REQ-148); a mão do host fica fixa na borda inferior e o deck com os contadores (REQ-128) fica fixo no canto inferior esquerdo. Saem da tela: o cartão com o título e a lista "Membros", "Cidade inicial" e a conclusão da dimensão (vão para os modais do REQ-143), a lista "Ordem dos jogadores" (vai para o relógio) e as seções de cada membro (vão para a ficha do REQ-145). Os textos e controles dos REQ anteriores continuam disponíveis no novo lugar. A página não rola: só o palco (pela câmera) e os modais.
+Alinha o REQ-16, o REQ-30, o REQ-36, o REQ-128 e o REQ-130. **Dado** a tela do grupo, **então**: o cabeçalho fica colado no topo e nas laterais da janela, sem margem, com, da esquerda para a direita, o avatar do jogador da vez (REQ-145), o nome do grupo, o relógio da vez (REQ-144), o nome da dimensão e os controles "Objetivos" e "Menu" (REQ-143 e REQ-301); logo abaixo, a faixa de status (REQ-142) e os botões de painel (REQ-146); o palco (mapa ou evento/combate) ocupa o resto da janela; os modificadores ficam fixos à esquerda (REQ-147) e os equipamentos fixos à direita (REQ-148); a mão do host fica fixa na borda inferior e o deck com os contadores (REQ-128) fica fixo no canto inferior esquerdo. Saem da tela: o cartão com o título e a lista "Membros", "Cidade inicial" e a conclusão da dimensão (redistribuídos entre Menu e Objetivos, REQ-143 e REQ-301), a lista "Ordem dos jogadores" (vai para o relógio) e as seções de cada membro (vão para a ficha do REQ-145). Os textos e controles dos REQ anteriores continuam disponíveis no novo lugar. A página não rola: só o palco (pela câmera) e os modais.
 
 #### REQ-142 — Faixa de status
 
 **Dado** o HUD, **então** a faixa mostra, do host, ouro, vida, pico e vigor, nesta ordem, cada um com ícone e o valor recebido (vida como "{health}/{maxHealth}"). **Quando** o ponteiro ou o foco chega a um item, **então** um tooltip (REQ-137) mostra o nome ("Ouro", "Vida", "Pico", "Vigor", como termo do jogo). O nome acessível é "{nome}: {valor}".
 
-#### REQ-143 — Menu e Objetivo
+#### REQ-143 — Menu e Objetivos
 
-**Quando** o jogador clica "Menu", **então** abre o modal "Menu" com "Dimensão: {name}", "Cidade inicial: {title}", a situação, "Salvo em {data e hora}" e "Encerrar sessão" (REQ-16, mesmos pedidos e textos). **Quando** clica "Objetivo", **então** abre o modal "Objetivo" com a conclusão da dimensão (zona de conclusão e requisitos, como no painel de conclusão do REQ-92 a REQ-95).
+**Quando** o jogador clica "Menu", **então** abre o modal "Menu" com "Dimensão: {name}", "Cidade inicial: {title}", a situação, "Salvo em {data e hora}" e "Encerrar sessão" (REQ-16, mesmos pedidos e textos). **Quando** aciona "Objetivos", **então** abre o popover do REQ-301, preservando a zona de conclusão e os requisitos da dimensão atual (REQ-92 a REQ-95).
 
 #### REQ-144 — Relógio da vez
 
@@ -1517,7 +1517,7 @@ Pedido do autor em 2026-12-07, com protótipos que valem só pelo arranjo dos el
 #### REQ-210 — Evento em sobreposição
 
 - **Dado** um evento na partida, **então** a região de eventos sai da tela do mapa e o evento abre numa sobreposição com: carta do evento no centro (oculta até ser revelada, com estampa reflexiva que convida a clicar), equipamentos em uso à esquerda com os modificadores, inventário à direita, mão embaixo e, no canto inferior esquerdo, a linha do tempo das fases do evento (README 15) com aparência de painel metálico de nave, com a luz da fase atual acesa.
-- **Então** a fase acesa, a revelação e o desfecho vêm do estado do backend; a sobreposição fecha quando o evento termina. Nada do jogo fica bloqueado por animação.
+- **Então** a fase acesa, a revelação e o desfecho vêm do estado do backend; se houver desfecho a apresentar, a sobreposição permanece até “Voltar ao mapa” (REQ-299). Sem desfecho a apresentar, fecha ao fim do evento. Nada do jogo fica bloqueado por animação.
 
 #### REQ-211 — Laboratório volta ao início
 
@@ -2114,7 +2114,33 @@ D-163.
 
 - **Dada** uma carta da mão com item em `activatableEffects` de `source: 'hand'` (aditivo FEAT-11, CONTRATO v1.130) e `prepare` em `availableActions`, **então** ela recebe o destaque e o mini menu do REQ-296, com "Ativar efeito {n}". A "carta" é a carta da mão em leque (grupo com o nome da carta); clicar nela abre o mini menu no lugar do detalhe. Efeitos de outra origem não destacam carta da mão; as cópias da mesma carta recebem todas o destaque.
 
+### Revisão da partida de 22/12 — Momento 2 (D-164, devlog 451)
+
+Critérios aprovados pelo autor em 2026-12-22. A execução segue a ordem T-316 a T-321.
+
+#### REQ-298 — Navegação e espaço do mapa (REQ-140, REQ-294 e REQ-295)
+
+- **Dado** o mapa, **quando** arrasto sobre peças, títulos e espaços entre elas, **então** a câmera se move sem selecionar texto ou imagens nem acionar a zona ao soltar. Clique simples, teclado e zoom continuam funcionando. A seleção de texto fora do mapa é preservada.
+- **Dada** a exploração sem painel ativo, **quando** abro o mapa ou volto a ele, **então** a câmera ocupa toda a largura do palco, sem coluna vazia. Mercado, ferreiro, ajuste de deck e demais painéis continuam acessíveis sob demanda. Ao fechar, o mapa recupera o espaço sem perder zoom e posição na mesma zona.
+
+#### REQ-299 — Desfecho no encontro (REQ-245 e REQ-260)
+
+- **Dado** um evento aleatório, **quando** a resolução ou fuga produz um desfecho, **então** a carta e o resultado permanecem no palco do encontro, com escolhas obrigatórias acessíveis. Se o encontro continua, o fluxo ativo prevalece.
+- **Dado** o desfecho sem pendências, **quando** clico em “Voltar ao mapa”, **então** volto à exploração sem repetir a ação, gastar PA ou exibir o resultado na lateral. Atualizar a partida depois disso não reabre o resultado antigo. Testar eventos consecutivos da mesma carta.
+
+#### REQ-300 — Mão legível e movimento contínuo (REQ-198 e REQ-297)
+
+- **Dada** a mão em repouso, **quando** vejo o leque, **então** título, moldura e símbolos deixam a arte identificável. Reservar mais altura se necessário sem encobrir os controles da mesa. Na mão, atributo básico sem imagem própria mantém a arte padrão e dispensa o ícone lateral abaixo do título. Preservar os demais tipos e o detalhe fora da mão.
+- **Dada** uma carta, **quando** entro, troco rapidamente de carta ou saio com ponteiro ou foco, **então** posição, escala e rotação transitam sem saltos, oscilação ou deslocamento das vizinhas. A carta ampliada cabe na tela inclusive nas pontas. Respeitar movimento reduzido e manter o mini menu utilizável.
+
+#### REQ-301 — Objetivos da coleção (FEAT-19)
+
+- **Dada** a partida, **quando** aciono o ícone “Objetivos” no lugar do atual “Objetivo”, **então** abre um popover navegável por teclado com etapas obrigatórias em ordem de progressão. Identificar “Concluído” e “Atual” por texto, detalhar a condição atual e o que falta conforme dados confirmados. Ocultar etapas futuras. Escape fecha e devolve o foco.
+- **Dado** um avanço confirmado, **quando** reabro o popover ou retomo o save, **então** vejo o progresso persistido. Não deduzir cumprimento pela ordem de publicação, por visita ou pela posse de itens já consumidos. Se a dimensão não tiver conclusão cadastrada, informar isso. Confirmar a fonte da sequência e do histórico antes da implementação.
+
 ## Decisões
+
+- **D-164 — Revisão da partida na Costa Velha (2026-12-22, aprovada pelo autor).** Investigar o saldo e a arte com os critérios existentes (REQ-36 e REQ-294). O resultado fica no encontro até o retorno explícito, alterando o fechamento da D-103. O mapa usa o espaço dos painéis fechados. A mão prioriza a arte e a continuidade do movimento. O popover substitui o modal de objetivo da D-77 e oculta as etapas futuras (REQ-298 a REQ-301). A aprovação cobre a interface. As regras de progressão e o saldo continuam sob responsabilidade do backend.
 
 - **D-163 — Mapa legível, "onde estou" e destaque de interação (2026-12-21, pedido do autor).** REQ-294 a REQ-297. O print do autor mostrava peças pequenas com o título cortado, a arte apagada (opacidade 0,55, coberta pelo texto) e a zona atual marcada só por uma borda fina. Respostas do autor em 2026-12-21: arte de pé e legível, sem rotação (rejeitado: girar pela rotação real, que exigiria campo novo no contrato, D-102); peças fixas de cerca de 9rem com a câmera navegando (rejeitado: encolher para caber no quadro); "onde estou" com os três recursos (moldura pulsante, centralizar ao abrir e na vez, selo "Você está aqui"); destaque nas zonas, no inventário, no equipamento, na montaria e na mão. Diagnóstico do agente: zonas, efeitos e habilidades já chegam prontos do backend (`moveTargets`, `moveRoutes`, `activatableEffects`, `usableAbilities`, `availableActions`), mas o contrato não diz quais cartas da mão podem ser usadas agora. Por isso a mão fica no REQ-297, que depende de contrato (Constituição 1: o frontend não deduz isso). Propostos pelo agente, sem pergunta própria: os rótulos ", tem ação", "Você está aqui", "Ativar efeito {n}" e "Usar {nome}"; o mini menu da zona é o popover existente; os controles antigos continuam valendo.
 
@@ -2857,6 +2883,15 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-314 — Destaque de interação e mini menu no mapa, inventário, equipamento e montaria** (REQ-296). Contorno e mini menu a partir das listas prontas do backend; os botões reaproveitam as intenções existentes (`move`, `prepare`/`activate`, `useAbility`). Testes e e2e na área `party`. Só com MSW; os campos já estão validados contra o backend.
 - [x] **T-315 — Contrato e destaque das cartas da mão** (REQ-297). Começa por `/contrato` (campo com as cartas da mão utilizáveis agora e a intenção de cada uma) e pelo Aviso de backend; a implementação só entra depois do acordo. Depende do backend.
 
+### Revisão da partida — fila aprovada (D-164)
+
+- [ ] **T-316 — Conferir o saldo inicial** (REQ-36, FEAT-08). Comparar configuração na criação, primeiro turno humano e HUD antes de agir. Verificar também o saldo após uma ação e a renovação da vez.
+- [ ] **T-317 — Diagnosticar as artes das zonas** (REQ-294). Comparar na coleção 123-123-123 uma zona com arte visível, uma com arte cadastrada ausente na mesa e uma sem arte, se disponível. Corrigir a causa comprovada.
+- [ ] **T-318 — Manter o desfecho no encontro** (REQ-299). Retirar o resultado persistente do mapa antes de reorganizar o palco.
+- [ ] **T-319 — Expandir o mapa e corrigir o arrasto** (REQ-298). Conferir todos os painéis auxiliares.
+- [ ] **T-320 — Ajustar composição e transições da mão** (REQ-300). Validar em conjunto com o espaço do mapa.
+- [ ] **T-321 — Guiar a progressão da coleção** (REQ-301). Auditar dados e lacunas antes de definir eventual proposta de contrato.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3151,6 +3186,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.114 | 2026-12-21 | Mapa legível e destaque de interação (D-163): peças fixas maiores com a arte inteira e o título sem corte (REQ-294), "onde estou" com moldura, selo e câmera centrada (REQ-295), destaque e mini menu nas cartas com ação (REQ-296) e, a acordar no contrato, nas cartas da mão (REQ-297). T-313 a T-315. |
 | 2.115 | 2026-12-21 | T-313 concluída (devlog 447): peças fixas de 9rem com a arte inteira e título em faixa (REQ-294); moldura pulsante, selo "Você está aqui", ficha maior e câmera centrada ao abrir e quando a vez chega ao host (REQ-295). |
 | 2.116 | 2026-12-22 | T-314 concluída (devlog 448): contorno ", tem ação" e mini menu nas zonas, no equipamento em uso, no inventário e no título da montaria (REQ-296, critério de onde fica a carta). |
+| 2.118 | 2026-12-22 | Revisão da partida aprovada pelo autor (D-164, devlog 451). T-316 a T-321, REQ-298 a REQ-301 e alinhamento dos REQ-141, REQ-143 e REQ-210. |
 | 2.117 | 2026-12-22 | T-315 concluída (devlog 449): `ActivatableEffect.source` aceita `hand` (CONTRATO v1.130); a carta da mão com efeito ativável tem o contorno ", tem ação" e o mini menu "Ativar efeito {n}" (REQ-297, critério de onde fica a carta). |
 | 2.104 | 2026-12-21 | T-306 validada com backend real (devlog 439): modal e classe sem textos conferidos; corrigido o "?" de "Atributos principais", que `.campaign button` escondia. |
 | 2.103 | 2026-12-21 | T-306 concluída (devlog 439). Classe enxuta no Novo jogo e modal do avatar com 4 colunas (REQ-288). |
