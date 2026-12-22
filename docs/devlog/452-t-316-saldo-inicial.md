@@ -4,7 +4,7 @@
 
 ## Objetivo
 
-Descobrir por que um jogo novo da coleção 123-123-123 começou com 1 PA antes de qualquer ação (relato 6 do devlog 451), se o padrão é 3.
+Descobrir por que um jogo novo começou com 1 PA antes de qualquer ação (relato 6 do devlog 451), se o padrão é 3. O relato citava a coleção 123-123-123, mas o jogo usa a `base` (devlog 453). A causa abaixo não depende da coleção.
 
 ## Causa
 
