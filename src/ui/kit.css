@@ -55,6 +55,10 @@ button.help-badge {
   position: relative;
   display: inline-grid;
   place-items: center;
+  /* REQ-293: célula do tamanho do ícone, para que a altura em % dos glifos
+     (o de Esquiva é alto e fino) se resolva contra ela e o desenho fique
+     centrado, em vez de esticar a linha da grade. */
+  grid-template: 100% / 100%;
   inline-size: 2.5rem;
   block-size: 2.5rem;
 }

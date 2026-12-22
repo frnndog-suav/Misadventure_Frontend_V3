@@ -743,6 +743,51 @@ describe('REQ-214: build', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Sabedoria')
   })
 
+  it('REQ-293: título "Como montar" e o parágrafo novo; o texto antigo sai', async () => {
+    await goToBuild()
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Como montar' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/^A build é o deck de cartas de atributo/),
+    ).toHaveTextContent(
+      'Os atributos com anel formam a trava da classe: a quantidade mínima de cartas deles que ativa a classe.',
+    )
+    expect(screen.queryByText(/^Como montar:/)).not.toBeInTheDocument()
+  })
+
+  it('REQ-293: atributo com química tem destaque e o tooltip lista classe e especializações', async () => {
+    await goToBuild()
+    await waitFor(() => expect(icon(/^Resistência/)).toBeEnabled())
+    expect(icon(/^Resistência/)).toHaveClass('new-game__attribute--chemistry')
+    fireEvent.focus(icon(/^Resistência/))
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Tem química com Guerreiro, Cavaleiro e Guardião.',
+    )
+    fireEvent.blur(icon(/^Resistência/))
+    fireEvent.focus(icon(/^Força/))
+    await waitFor(() =>
+      expect(screen.getByRole('tooltip')).toHaveTextContent(
+        'Tem química com Guerreiro e Campeão.',
+      ),
+    )
+  })
+
+  it('REQ-293: anel da trava se preenche até o mínimo e o tooltip mostra o mínimo', async () => {
+    await goToBuild()
+    await waitFor(() => expect(icon(/^Força/)).toBeEnabled())
+    const ring = () => icon(/^Força/).querySelector('.new-game__lock')
+    await waitFor(() => expect(ring()).not.toBeNull())
+    expect((ring() as HTMLElement).style.getPropertyValue('--lock')).toBe('1')
+    expect(icon(/^Destreza/).querySelector('.new-game__lock')).toBeNull()
+    fireEvent.focus(icon(/^Força/))
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Trava: mínimo 10',
+    )
+    for (let i = 0; i < 25; i++) fireEvent.contextMenu(icon(/^Força/))
+    expect((ring() as HTMLElement).style.getPropertyValue('--lock')).toBe('0.5')
+  })
+
   it('REQ-286: restaura as cópias iniciais sem confirmação', async () => {
     await goToBuild()
     await waitFor(() => expect(icon(/^Força/)).toBeEnabled())

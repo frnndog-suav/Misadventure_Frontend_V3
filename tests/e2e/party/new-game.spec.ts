@@ -340,7 +340,9 @@ test.describe('REQ-214: build (MSW)', () => {
     await page.goto('/novo')
     await identity(page)
     await toBuild(page)
-    await expect(page.getByText(/^Como montar:/)).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 3, name: 'Como montar' }),
+    ).toBeVisible()
     await expect(page.getByText(/^Modificadores base da classe/)).toBeVisible()
     const strength = page.getByRole('button', { name: /^Força/ })
     await expect(strength.locator('img')).toHaveCSS('filter', /drop-shadow/)
@@ -556,5 +558,43 @@ test.describe('REQ-292: tipografia da classe e cabeçalho da Build (MSW)', () =>
     await expect(group.getByRole('img')).toHaveCount(4)
     await group.getByRole('img', { name: 'Sabedoria' }).hover()
     await expect(page.getByRole('tooltip')).toHaveText('Sabedoria')
+  })
+})
+
+test.describe('REQ-293: grafo da Build em destaque (MSW)', () => {
+  test('REQ-293: builds salvas à esquerda, grafo maior, química, trava e Esquiva centrada', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/novo')
+    await identity(page)
+    await toBuild(page)
+    const saved = page.getByRole('region', { name: 'Builds salvas' })
+    const circle = page.locator('.new-game__circle')
+    const s = await saved.boundingBox()
+    const c = await circle.boundingBox()
+    if (s === null || c === null) throw new Error('sem caixa')
+    expect(s.x + s.width).toBeLessThanOrEqual(c.x)
+    expect(c.width).toBeGreaterThan(c.x - s.x)
+    expect(c.width).toBeGreaterThan(26 * 16)
+    const strength = page.getByRole('button', { name: /^Força/ })
+    const box = await strength.boundingBox()
+    expect(box?.width ?? 0).toBeGreaterThan(4 * 16)
+    await expect(strength).toHaveCSS('box-shadow', /rgb/)
+    await expect(strength.locator('.new-game__lock')).toBeVisible()
+    await strength.hover()
+    const tip = page.getByRole('tooltip')
+    await expect(tip).toContainText('Tem química com Guerreiro e Campeão.')
+    await expect(tip).toContainText('Trava: mínimo 10')
+    const modifiers = page.getByRole('list', { name: 'Modificadores base' })
+    const evasion = modifiers.locator('.modifier-icon__glyph--evasion')
+    const holder = evasion.locator('xpath=..')
+    const g = await evasion.boundingBox()
+    const h = await holder.boundingBox()
+    if (g === null || h === null) throw new Error('sem caixa')
+    expect(Math.abs(g.x + g.width / 2 - (h.x + h.width / 2))).toBeLessThan(1.5)
+    expect(Math.abs(g.y + g.height / 2 - (h.y + h.height / 2))).toBeLessThan(
+      1.5,
+    )
   })
 })

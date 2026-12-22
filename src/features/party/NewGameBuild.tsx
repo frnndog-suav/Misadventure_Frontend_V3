@@ -44,11 +44,49 @@ function changeCopies(
   )
 }
 
+/** Atributos principais da classe: afinidade `essential` ou `high` (REQ-292). */
+function mainAttributes(definition: ClassDefinition): Attribute[] {
+  return attributeSchema.options.filter((a) => {
+    const level = definition.attributeAffinity[a]
+    return level === 'essential' || level === 'high'
+  })
+}
+
+/** "A", "A e B", "A, B e C". */
+function joinNames(names: readonly string[]): string {
+  if (names.length <= 1) return names.join('')
+  return `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`
+}
+
+/**
+ * Com quem o atributo tem química (REQ-293): a classe, se for principal dela,
+ * e as especializações em que aparece, na ordem recebida.
+ */
+function chemistryOf(
+  definition: ClassDefinition,
+  attribute: Attribute,
+): string[] {
+  return [
+    ...(mainAttributes(definition).includes(attribute)
+      ? [definition.name]
+      : []),
+    ...definition.specializations
+      .filter(
+        (s) =>
+          s.reinforcedAttributes.includes(attribute) ||
+          s.additionalAttributes.includes(attribute),
+      )
+      .map((s) => s.name),
+  ]
+}
+
 /** Ícone redondo de um atributo: esquerdo soma, direito tira (REQ-214). */
 function AttributeButton({
   attribute,
   copies,
   affinity,
+  chemistry,
+  lockMinimum,
   slot,
   slots,
   onAdd,
@@ -57,6 +95,8 @@ function AttributeButton({
   attribute: Attribute
   copies: number
   affinity: string | undefined
+  chemistry: readonly string[]
+  lockMinimum: number | undefined
   slot: number
   slots: number
   onAdd: () => void
@@ -69,6 +109,12 @@ function AttributeButton({
         <>
           <strong>{name}</strong>
           {affinity !== undefined && <p>Afinidade: {affinity}</p>}
+          {lockMinimum !== undefined && <p>Trava: mínimo {lockMinimum}</p>}
+          {chemistry.length > 0 && (
+            <p>
+              <strong>Tem química com {joinNames(chemistry)}.</strong>
+            </p>
+          )}
           <p>
             Clique com o botão esquerdo para somar uma carta e com o botão
             direito para tirar uma. No teclado: Enter soma e Delete tira.
@@ -79,7 +125,11 @@ function AttributeButton({
       {({ onKeyDown: tooltipKey, ...trigger }) => (
         <button
           type="button"
-          className="new-game__attribute"
+          className={
+            chemistry.length > 0
+              ? 'new-game__attribute new-game__attribute--chemistry'
+              : 'new-game__attribute'
+          }
           style={{ '--slot': slot, '--slots': slots } as CSSProperties}
           aria-label={`${name}: ${copies}`}
           onClick={onAdd}
@@ -96,6 +146,19 @@ function AttributeButton({
           }}
           {...trigger}
         >
+          {lockMinimum !== undefined && (
+            <span
+              className="new-game__lock"
+              aria-hidden="true"
+              // Só exibição: cumprir a trava é decisão do backend (deckLockMet).
+              style={
+                {
+                  '--lock':
+                    lockMinimum > 0 ? Math.min(1, copies / lockMinimum) : 1,
+                } as CSSProperties
+              }
+            />
+          )}
           <img
             className="new-game__art"
             src={attributeIcons[attribute]}
@@ -116,10 +179,7 @@ function AttributeButton({
  * que aparecem nas especializações), cada grupo na ordem canônica.
  */
 function ClassHeader({ definition }: { definition: ClassDefinition }) {
-  const main = attributeSchema.options.filter((a) => {
-    const level = definition.attributeAffinity[a]
-    return level === 'essential' || level === 'high'
-  })
+  const main = mainAttributes(definition)
   const inSpecializations = new Set(
     definition.specializations.flatMap((s) => [
       ...s.reinforcedAttributes,
@@ -351,11 +411,20 @@ export function NewGameBuild({
       <ClassHeader definition={definition} />
       <SavedBuilds definition={definition} build={build} onLoad={onBuild} />
       <div className="new-game__assembly">
+        <h3>Como montar</h3>
         <p>
-          Como montar: clique com o botão esquerdo num atributo para somar uma
-          carta e com o botão direito para tirar. No teclado, Enter soma e
-          Delete tira. O deck precisa de pelo menos o mínimo de cartas para
-          criar o grupo.
+          A build é o deck de cartas de atributo que você leva para a partida.
+          Cada círculo do grafo é um atributo: clique com o botão esquerdo para
+          somar uma carta dele e com o botão direito para tirar uma. No teclado,
+          Enter soma e Delete tira. O número no centro mostra quantas cartas o
+          deck tem e o mínimo para criar o grupo. Os atributos com anel formam a
+          trava da classe: a quantidade mínima de cartas deles que ativa a
+          classe. Você pode criar o grupo sem cumprir a trava, mas, enquanto ela
+          não for cumprida, você não tem os efeitos, os modificadores base nem
+          as habilidades restritas da classe. Os atributos em destaque têm
+          química com a sua classe e as especializações dela. As outras cartas
+          são livres. Comece pelo deck padrão da classe e salve as suas builds
+          neste navegador.
         </p>
         <div className="new-game__circle">
           <div className="new-game__counter">
@@ -374,6 +443,8 @@ export function NewGameBuild({
                   ? undefined
                   : affinityText[definition.attributeAffinity[attribute]]
               }
+              chemistry={chemistryOf(definition, attribute)}
+              lockMinimum={check.data?.lockMinimums[attribute]}
               slot={index}
               slots={basics.length}
               onAdd={() => onBuild(changeCopies(build, cardId, 1))}
