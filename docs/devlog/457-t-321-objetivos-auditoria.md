@@ -1,6 +1,6 @@
 # 457 — T-321: auditoria dos objetivos da coleção
 
-2026-12-22 · FEAT-19 · T-321 · contrato proposto, aguardando aprovação · REQ-301 · D-166 · SPEC 2.124 · CONTRATO 1.133 · horas: null
+2026-12-22 · FEAT-19 · T-321 · proposta aprovada pelo autor, aguardando o backend · REQ-301 · D-166 · SPEC 2.124 · CONTRATO 1.133 · horas: null
 
 ## Objetivo
 
@@ -18,7 +18,7 @@ D-166 (etapas e contagem por membro).
 
 ## Arquivos
 
-`docs/CONTRATO.md` (aditivo FEAT-19, §2.18, §5), `docs/SPEC-FRONTEND.md` (REQ-301, D-166). Nenhum código.
+`docs/CONTRATO.md` (aditivo FEAT-19, §2.18, §5), `docs/SPEC-FRONTEND.md` (REQ-301, D-166), `docs/ROADMAP.md` (v1.96). Nenhum código.
 
 ## Verificação e checks
 
