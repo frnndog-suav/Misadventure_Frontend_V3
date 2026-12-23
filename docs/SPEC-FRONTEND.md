@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.130 · **Data:** 2026-12-22
+> **Versão da spec:** 2.131 · **Data:** 2026-12-23
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2902,6 +2902,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-320 — Ajustar composição e transições da mão** (REQ-300). Validar em conjunto com o espaço do mapa.
 - [x] **T-321 — Guiar a progressão da coleção** (REQ-301). Auditar dados e lacunas antes de definir eventual proposta de contrato.
 - [x] **T-322 — Alinhar o popover da zona na passagem de dimensão** (REQ-139, REQ-95). Defeito visto na validação da T-321 (devlog 459): o popover da zona antiga continua aberto, com o título "…" e "Travessias com: nenhuma", até recarregar. Altera `PartyMap.tsx`; testes e e2e na área `party`. Só com MSW; não depende do backend.
+- [ ] **T-323 — Alinhar o e2e do teclado à ordem alfabética das classes** (REQ-115, REQ-116, REQ-291). Desde a T-310, "Guerreiro" vem antes de "Ladino", e num grupo de rádios sem escolha o Tab entra pelo primeiro. O teste "campanha solo com teclado" ainda espera chegar a "Ladino" pelo Tab. Novo percurso: Tab até "Guerreiro" (foco visível), Espaço marca, seta para a direita marca "Ladino" (foco visível), seta para a esquerda volta a "Guerreiro"; o resto do teste não muda. Altera só `tests/e2e/party/solo-layout.spec.ts`; a tela não muda e não depende do backend.
 
 ## 8. Histórico
 
@@ -3236,3 +3237,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.128 | 2026-12-22 | T-321 (REQ-301): "Com chefe" validado contra o backend real; 9 de 9 cenários. Aditivo FEAT-19 `validado` (CONTRATO v1.136, ROADMAP v1.101). Nenhum REQ mudou. |
 | 2.129 | 2026-12-22 | REQ-139: o popover da zona fecha e a marcação some quando a partida muda de dimensão. T-322 criada para o alinhamento. Contrato sem mudança (v1.136). |
 | 2.130 | 2026-12-22 | T-322 implementada (REQ-139), só no frontend, com MSW. Nenhum REQ mudou. |
+| 2.131 | 2026-12-23 | T-323 criada: alinhar o e2e do teclado (REQ-115, REQ-116) à ordem alfabética das classes (REQ-291). Nenhum REQ mudou. |
