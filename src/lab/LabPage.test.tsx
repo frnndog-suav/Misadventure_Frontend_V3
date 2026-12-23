@@ -1342,12 +1342,13 @@ describe('REQ-162: grupos, busca e ajuda dos valores', () => {
       expect(screen.getByRole('button', { name })).toBeVisible()
   })
 
-  it('REQ-162: "Comportamento" tem "Sobre" nos 3 quadros e em cada prioridade de inimigo', async () => {
+  it('REQ-162: "Comportamento" tem "Sobre" nos 4 quadros e em cada prioridade de inimigo', async () => {
     renderLab('/lab/configuracoes?aba=comportamento')
     await loaded()
     for (const name of [
       'Sobre Deck de reserva',
       'Sobre Prioridades de habilidades dos inimigos',
+      'Sobre Prioridades de alvo dos inimigos',
       'Sobre Prioridades dos ajudantes',
       'Sobre Agressivo',
       'Sobre Defensivo',
@@ -1359,5 +1360,98 @@ describe('REQ-162: grupos, busca e ajuda dos valores', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent(
       behaviorHelp.aggressive,
     )
+  })
+})
+
+describe('REQ-60: prioridades de alvo dos inimigos (CONTRATO FEAT-46)', () => {
+  const group = () =>
+    screen.getByRole('group', { name: 'Prioridades de alvo dos inimigos' })
+
+  it('REQ-60: mostra os valores e padrões, envia os quatro perfis em ordem e restaura', async () => {
+    const sent = vi.fn()
+    server.events.on('request:start', ({ request }) => {
+      if (request.method === 'PATCH')
+        void request
+          .clone()
+          .json()
+          .then((body: unknown) => sent(body))
+    })
+    renderLab('/lab/configuracoes?aba=comportamento')
+    await loaded()
+    for (const [name, value] of [
+      ['Alvo: Agressivo', 'lowestDefense'],
+      ['Alvo: Defensivo', 'lastAttacker, lowestDefense'],
+      ['Alvo: Suporte', 'lowestDefense'],
+      ['Alvo: Caçador', 'lowestHealth'],
+    ]) {
+      const input = within(group()).getByRole('textbox', { name })
+      expect(input).toHaveValue(value)
+      expect(input).toHaveAccessibleDescription(
+        new RegExp(`curandeiro.*Padrão: ${value}$`),
+      )
+      expect(
+        within(group()).getByRole('button', { name: `Sobre ${name}` }),
+      ).toBeVisible()
+    }
+    const aggressive = within(group()).getByRole('textbox', {
+      name: 'Alvo: Agressivo',
+    })
+    fireEvent.change(aggressive, {
+      target: { value: 'knockoutChance, healer, lowestDefense' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+    await screen.findByText('Configuração salva.', {
+      selector: '[role=status]',
+    })
+    server.events.removeAllListeners()
+    expect(sent).toHaveBeenCalledWith({
+      enemyTargetPriorities: {
+        ...labConfigDefaultsFixture.values.enemyTargetPriorities,
+        aggressive: ['knockoutChance', 'healer', 'lowestDefense'],
+      },
+    })
+    expect(aggressive).toHaveValue('knockoutChance, healer, lowestDefense')
+    fireEvent.click(screen.getByRole('button', { name: 'Restaurar padrões' }))
+    await waitFor(() => expect(aggressive).toHaveValue('lowestDefense'))
+  })
+
+  it('REQ-60: a recusa fica no campo de alvo, guarda o texto e marca a aba', async () => {
+    renderLab('/lab/configuracoes?aba=comportamento')
+    await loaded()
+    const input = screen.getByRole('textbox', { name: 'Alvo: Agressivo' })
+    fireEvent.change(input, { target: { value: 'healer, healer' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+    expect(
+      await screen.findByRole('tab', { name: 'Comportamento, com erros' }),
+    ).toBeVisible()
+    expect(input).toBeInvalid()
+    expect(input).toHaveValue('healer, healer')
+    expect(input).toHaveAccessibleDescription(
+      /Configuração do laboratório inválida/,
+    )
+    expect(screen.getByRole('textbox', { name: 'Agressivo' })).toBeValid()
+    fireEvent.click(screen.getByRole('button', { name: 'Restaurar padrões' }))
+    await waitFor(() => expect(input).toHaveValue('lowestDefense'))
+  })
+
+  it('REQ-60: sem a chave na API, o quadro não aparece', async () => {
+    const values = {
+      ...labConfigDefaultsFixture.values,
+      enemyTargetPriorities: undefined,
+    }
+    server.use(
+      http.get('*/lab/config', () =>
+        HttpResponse.json({
+          ...labConfigDefaultsFixture,
+          values,
+          defaults: values,
+        }),
+      ),
+    )
+    renderLab('/lab/configuracoes?aba=comportamento')
+    await loaded()
+    expect(
+      screen.queryByRole('group', { name: 'Prioridades de alvo dos inimigos' }),
+    ).not.toBeInTheDocument()
   })
 })

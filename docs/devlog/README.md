@@ -506,4 +506,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 463 | T-324 | [Tolerância das prioridades no laboratório](463-t-324-tolerancia-prioridades-ia.md) | concluída |
 | 464 | T-325 | [Tolerância validada contra o backend real](464-t-325-validacao-backend.md) | concluída |
 | 465 | ROADMAP | [Situações da FEAT-44 e da FEAT-11](465-roadmap-1-106-situacoes.md) | concluída |
-| 466 | CONTRATO | [Critérios extras dos inimigos (FEAT-46)](466-contrato-feat-46-criterios-inimigos.md) | aguardando revisão |
+| 466 | CONTRATO | [Critérios extras dos inimigos (FEAT-46)](466-contrato-feat-46-criterios-inimigos.md) | concluída |
+| 467 | T-326 | [Critérios extras dos inimigos no cliente](467-t-326-criterios-inimigos.md) | aguardando revisão |

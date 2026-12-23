@@ -7463,3 +7463,60 @@ describe('REQ-224: formulário em coluna, com prévia ao vivo', () => {
       tip(name)
   })
 })
+
+it('REQ-60: a recusa de targetPriority aparece em "Regras de combate" e o texto fica (CONTRATO FEAT-46)', async () => {
+  const combatRules = {
+    targetPriority: ['healer', 'lowestHealth'],
+    abilityPriority: ['finisher', 'highestPower'],
+  }
+  const card = {
+    ...executableCombatCardFixture,
+    id: 'fixture.howling-wolves',
+    enemies: executableCombatCardFixture.enemies.map((enemy) => ({
+      ...enemy,
+      combatRules,
+    })),
+  }
+  const sent = vi.fn()
+  server.use(
+    http.get(cardUrl, () => HttpResponse.json({ card, status: 'draft' })),
+    http.put(cardUrl, async ({ request }) => {
+      sent(await request.json())
+      return HttpResponse.json(
+        {
+          error: {
+            code: 'CONTENT_INVALID',
+            message: 'Conteúdo inválido.',
+            details: {
+              fields: [
+                {
+                  path: 'enemies.0.combatRules.targetPriority.1',
+                  message: 'Valor repetido.',
+                },
+              ],
+            },
+          },
+        },
+        { status: 400 },
+      )
+    }),
+  )
+  renderEditor()
+  await openCard('Lobos Uivantes · Evento de combate · Publicada')
+  const input = screen.getByRole<HTMLTextAreaElement>('textbox', {
+    name: /^Regras de combate.*\(JSON\)$/,
+  })
+  expect(JSON.parse(input.value)).toEqual(combatRules)
+  const repeated = { ...combatRules, targetPriority: ['healer', 'healer'] }
+  fireEvent.change(input, { target: { value: JSON.stringify(repeated) } })
+  fireEvent.click(saveButton())
+  await waitFor(() =>
+    expect(input).toHaveAccessibleDescription(/Valor repetido\./),
+  )
+  expect(input).toHaveValue(JSON.stringify(repeated))
+  expect(sent).toHaveBeenCalledWith(
+    expect.objectContaining({
+      enemies: [expect.objectContaining({ combatRules: repeated })],
+    }),
+  )
+})

@@ -33,11 +33,13 @@ import {
 import { mountAction, mountGrant, mountParty } from './mountFixtures'
 import {
   aiPlayerPrioritiesSchema,
+  gameConfigValuesSchema,
   knockoutConfigLimits,
   questConfigLimits,
 } from '../api/labConfig'
 import type { GameConfigValues } from '../api/labConfig'
 import type { BuildCheck } from '../api/newGame'
+import type { z } from 'zod'
 import { delay, http, HttpResponse, type RequestHandler } from 'msw'
 import {
   attributeBuildAction,
@@ -1359,6 +1361,26 @@ function progressionLabConfig() {
   }
 }
 
+/** FEAT-46: só o formato do contrato; as recusas têm o campo e o motivo de lá. */
+function enemyPriorityRefusals(
+  key: 'enemyAbilityPriorities' | 'enemyTargetPriorities',
+  issues: readonly z.core.$ZodIssue[],
+) {
+  return issues.flatMap((issue) =>
+    issue.code === 'unrecognized_keys'
+      ? issue.keys.map((profile) => ({
+          field: `${key}.${profile}`,
+          reason: 'unknownKey',
+        }))
+      : [
+          {
+            field: [key, ...issue.path.slice(0, 1)].join('.'),
+            reason: 'outOfRange',
+          },
+        ],
+  )
+}
+
 function patchProgressionLabConfig(body: unknown) {
   const patch: Partial<GameConfigValues> = {}
   const fields = []
@@ -1368,6 +1390,16 @@ function patchProgressionLabConfig(body: unknown) {
     if (parsed.success) patch.aiPlayerPriorities = parsed.data
     else
       fields.push({ field: 'aiPlayerPriorities', reason: 'invalidPriorities' })
+  }
+  for (const key of [
+    'enemyAbilityPriorities',
+    'enemyTargetPriorities',
+  ] as const) {
+    const lists = field(body, key)
+    if (lists === undefined) continue
+    const parsed = gameConfigValuesSchema.shape[key].safeParse(lists)
+    if (parsed.success) Object.assign(patch, { [key]: parsed.data })
+    else fields.push(...enemyPriorityRefusals(key, parsed.error.issues))
   }
   for (const key of Object.keys(
     progressionConfigLimits,

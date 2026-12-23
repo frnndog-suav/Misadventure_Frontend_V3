@@ -20,6 +20,7 @@ import {
   useLabConfig,
   useResetLabConfig,
   useUpdateLabConfig,
+  type LabConfigPatch,
 } from './labConfig'
 import {
   labConfigDefaultsFixture,
@@ -489,5 +490,100 @@ it('REQ-56: MSW returns the reserve limits and zero-based weight error', async (
         fields: [{ field: 'reserveDeck.0.weight', reason: 'outOfRange' }],
       },
     })
+  })
+})
+
+describe('REQ-60: critérios extras dos inimigos (CONTRATO FEAT-46)', () => {
+  const targets = {
+    aggressive: ['lowestDefense'],
+    defensive: ['lastAttacker', 'lowestDefense'],
+    support: ['lowestDefense'],
+    hunter: ['lowestHealth'],
+  }
+  const changed: LabConfigPatch['enemyTargetPriorities'] = {
+    aggressive: ['knockoutChance', 'healer', 'lowestDefense'],
+    defensive: ['lastAttacker', 'lowestDefense'],
+    support: ['highestThreat'],
+    hunter: ['lowestHealth'],
+  }
+  const abilities: LabConfigPatch['enemyAbilityPriorities'] = {
+    aggressive: ['finisher', 'area', 'highestPower'],
+    defensive: ['selfBuffOrContinuous', 'highestPower'],
+    support: ['supportWoundedAlly', 'highestPower'],
+    hunter: ['highestPower'],
+  }
+
+  it('REQ-60: cenários 1 a 6: padrões, listas novas, recusas e reset', async () => {
+    const { result } = renderHook(
+      () => ({
+        query: useLabConfig(),
+        patch: useUpdateLabConfig(),
+        reset: useResetLabConfig(),
+      }),
+      { wrapper },
+    )
+    await waitFor(() => expect(result.current.query.isSuccess).toBe(true))
+    const initial = result.current.query.data!
+    expect(initial.values.enemyTargetPriorities).toEqual(targets)
+    expect(initial.defaults.enemyTargetPriorities).toEqual(targets)
+    expect(initial.limits.enemyTargetPriorities).toEqual({ minEntries: 1 })
+    const saved = async () => (await result.current.query.refetch()).data!
+    await act(async () => {
+      try {
+        const expected = {
+          ...initial,
+          values: { ...initial.values, enemyTargetPriorities: changed },
+        }
+        expect(
+          await result.current.patch.mutateAsync({
+            enemyTargetPriorities: changed,
+          }),
+        ).toEqual(expected)
+        expect(await saved()).toEqual(expected)
+        for (const [extra, profile, reason] of [
+          [{ aggressive: [] }, 'aggressive', 'outOfRange'],
+          [{ aggressive: ['healer', 'healer'] }, 'aggressive', 'outOfRange'],
+          [{ aggressive: ['nope'] }, 'aggressive', 'outOfRange'],
+          [{ boss: ['healer'] }, 'boss', 'unknownKey'],
+        ] as const) {
+          await expect(
+            result.current.patch.mutateAsync({
+              enemyTargetPriorities: { ...changed, ...extra },
+            } as unknown as LabConfigPatch),
+          ).rejects.toMatchObject({
+            code: 'LAB_CONFIG_INVALID',
+            fields: [{ field: `enemyTargetPriorities.${profile}`, reason }],
+          })
+          expect(await saved()).toEqual(expected)
+        }
+        expect(
+          (
+            await result.current.patch.mutateAsync({
+              enemyAbilityPriorities: abilities,
+            })
+          ).values.enemyAbilityPriorities,
+        ).toEqual(abilities)
+      } finally {
+        expect(await result.current.reset.mutateAsync()).toEqual(initial)
+      }
+      expect(await saved()).toEqual(initial)
+    })
+  })
+
+  it('REQ-60: API anterior à FEAT-46 é lida sem inventar a chave', () => {
+    const values = {
+      ...labConfigDefaultsFixture.values,
+      enemyTargetPriorities: undefined,
+    }
+    const parsed = labConfigSchema.parse({
+      values,
+      defaults: values,
+      limits: {
+        ...labConfigDefaultsFixture.limits,
+        enemyTargetPriorities: undefined,
+      },
+    })
+    expect(parsed.values.enemyTargetPriorities).toBeUndefined()
+    expect(parsed.limits.enemyTargetPriorities).toBeUndefined()
   })
 })

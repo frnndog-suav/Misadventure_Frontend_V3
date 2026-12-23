@@ -124,9 +124,26 @@ export const enemyAbilityPrioritySchema = z.enum([
   'selfBuffOrContinuous',
   'supportWoundedAlly',
   'highestPower',
+  // FEAT-46
+  'area',
+  'finisher',
 ])
 export const enemyAbilityPrioritiesSchema = z
   .array(enemyAbilityPrioritySchema)
+  .min(1)
+  .refine((priorities) => new Set(priorities).size === priorities.length)
+
+/** FEAT-46 (README B.30 b): critérios de alvo; quem escolhe é o backend. */
+export const enemyTargetPrioritySchema = z.enum([
+  'lowestDefense',
+  'lowestHealth',
+  'lastAttacker',
+  'highestThreat',
+  'knockoutChance',
+  'healer',
+])
+export const enemyTargetPrioritiesSchema = z
+  .array(enemyTargetPrioritySchema)
   .min(1)
   .refine((priorities) => new Set(priorities).size === priorities.length)
 
@@ -377,6 +394,7 @@ export const enemySchema = z.object({
   combatRules: z
     .object({
       abilityUsesPerTurn: positive.optional(),
+      targetPriority: enemyTargetPrioritiesSchema.optional(),
       abilityPriority: enemyAbilityPrioritiesSchema.optional(),
       preferredAbilityIds: z.array(z.string()).optional(),
     })

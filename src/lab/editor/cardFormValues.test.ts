@@ -209,3 +209,25 @@ it('REQ-277: ao carregar e salvar equipamento, mantém classes e especializaçõ
   expect(form).toMatchObject(restrictions)
   expect(toInput(form)).toMatchObject(restrictions)
 })
+
+it('REQ-60: preserva os critérios da FEAT-46 da leitura ao envio', () => {
+  const combatRules = {
+    targetPriority: ['healer', 'lowestHealth'],
+    abilityPriority: ['finisher', 'area', 'highestPower'],
+  }
+  const read = (rules: object) =>
+    cardSchema.parse({
+      ...executableCombatCardFixture,
+      enemies: executableCombatCardFixture.enemies.map((enemy) => ({
+        ...enemy,
+        combatRules: rules,
+      })),
+    })
+  const sent = toInput(formFromCard(read(combatRules)))
+  expect(sent).toHaveProperty('enemies.0.combatRules', combatRules)
+  const { abilityPriority } = combatRules
+  expect(toInput(formFromCard(read({ abilityPriority })))).toHaveProperty(
+    'enemies.0.combatRules',
+    { abilityPriority },
+  )
+})

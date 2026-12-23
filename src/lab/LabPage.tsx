@@ -12,7 +12,7 @@ import {
   type LabConfigPatch,
 } from '../api/labConfig'
 import { Tooltip } from '../ui/overlays/Tooltip'
-import { enemyBehaviorSchema } from '../api/catalog'
+import { enemyBehaviorSchema, type EnemyBehavior } from '../api/vocabulary'
 import { behaviorLabels } from '../ui/labels'
 import { AiSimulationSection } from './AiSimulationSection'
 import {
@@ -22,8 +22,31 @@ import {
   fieldHelp,
   valueGroups,
   type NumericKey,
+  targetHelp,
 } from './configHelp'
 import './LabPage.css'
+
+/** Quadros de listas por Comportamento de inimigo (REQ-60; D-169). */
+const enemyPriorityGroups = [
+  {
+    key: 'enemyAbilityPriorities',
+    legend: 'Prioridades de habilidades dos inimigos',
+    label: '',
+    options:
+      'selfBuff, continuous, selfBuffOrContinuous, supportWoundedAlly, highestPower, area (Área), finisher (finalizar)',
+    help: behaviorHelp,
+  },
+  {
+    key: 'enemyTargetPriorities',
+    legend: 'Prioridades de alvo dos inimigos',
+    label: 'Alvo: ',
+    options:
+      'lowestDefense (menor Defesa), lowestHealth (menor vida), lastAttacker (último atacante), highestThreat (maior ameaça), knockoutChance (pode ser nocauteado), healer (curandeiro)',
+    help: targetHelp,
+  },
+] as const
+type EnemyPriorityPath =
+  `${(typeof enemyPriorityGroups)[number]['key']}.${EnemyBehavior}`
 
 /** Rótulos dos campos (REQ-06, glossário §2.6). A ordem na tela é a dos grupos (D-80). */
 const fieldLabels: Record<NumericKey, string> = {
@@ -398,10 +421,8 @@ function ConfigForm({
   const savedAiPriorities = config.values.aiPlayerPriorities
   const aiPriorities = aiPriorityEdits ?? savedAiPriorities
   const [priorityEdits, setPriorityEdits] = useState<
-    Partial<Record<keyof typeof behaviorLabels, string>>
+    Partial<Record<EnemyPriorityPath, string>>
   >({})
-  const priorities = config.values.enemyAbilityPriorities
-  const priorityDefaults = config.defaults.enemyAbilityPriorities
   const [lastAction, setLastAction] = useState<'save' | 'reset' | null>(null)
   const [query, setQuery] = useState('')
 
@@ -429,18 +450,21 @@ function ConfigForm({
     if (JSON.stringify(reserve) !== JSON.stringify(config.values.reserveDeck))
       patch.reserveDeck = reserve
   }
-  if (priorities && Object.keys(priorityEdits).length) {
-    const next = { ...priorities }
+  for (const { key } of enemyPriorityGroups) {
+    const saved = config.values[key]
+    if (!saved) continue
+    const next: Record<EnemyBehavior, string[]> = { ...saved }
     for (const behavior of enemyBehaviorSchema.options) {
-      const draft = priorityEdits[behavior]
+      const draft = priorityEdits[`${key}.${behavior}`]
       if (draft === undefined) continue
       next[behavior] = draft
         .split(',')
         .map((value) => value.trim())
-        .filter(Boolean) as (typeof next)[typeof behavior]
+        .filter(Boolean)
     }
-    if (JSON.stringify(next) !== JSON.stringify(priorities))
-      patch.enemyAbilityPriorities = next
+    // O backend valida os critérios digitados.
+    if (JSON.stringify(next) !== JSON.stringify(saved))
+      Object.assign(patch, { [key]: next })
   }
   if (
     aiPriorities.some(
@@ -547,7 +571,7 @@ function ConfigForm({
     edits[key] !== undefined && edits[key] !== String(config.values[key])
   const behaviorPaths = [
     'reserveDeck',
-    'enemyAbilityPriorities',
+    ...enemyPriorityGroups.map(({ key }) => key),
     'aiPlayerPriorities',
   ]
   const mark = (dirty: boolean, error: boolean): TabMark | undefined =>
@@ -638,64 +662,62 @@ function ConfigForm({
               onChange={setReserveEdits}
             />
           )}
-          {priorities && priorityDefaults && (
-            <fieldset>
-              <legend>Prioridades de habilidades dos inimigos</legend>
-              <HelpButton
-                label="Prioridades de habilidades dos inimigos"
-                text={behaviorHelp.enemyAbilityPriorities}
-              />
-              <p id="lab-priority-options">
-                Separe por vírgula, em ordem: selfBuff, continuous,
-                selfBuffOrContinuous, supportWoundedAlly, highestPower.
-              </p>
-              {enemyBehaviorSchema.options.map((behavior) => {
-                const id = `lab-priority-${behavior}`
-                const path = `enemyAbilityPriorities.${behavior}`
-                const invalid = backendErrors.some(
-                  ({ field }) =>
-                    field === 'enemyAbilityPriorities' ||
-                    field === path ||
-                    field?.startsWith(path + '.'),
-                )
-                return (
-                  <div className="lab-field" key={behavior}>
-                    <div className="lab-label-row">
-                      <label htmlFor={id}>{behaviorLabels[behavior]}</label>
-                      <HelpButton
-                        label={behaviorLabels[behavior]}
-                        text={behaviorHelp[behavior]}
+          {enemyPriorityGroups.map((group) => {
+            const { key, legend, options, help } = group
+            const saved = config.values[key]
+            const defaults = config.defaults[key]
+            if (!saved || !defaults) return null
+            const optionsId = `lab-${key}-options`
+            return (
+              <fieldset key={key}>
+                <legend>{legend}</legend>
+                <HelpButton label={legend} text={behaviorHelp[key]} />
+                <p id={optionsId}>Separe por vírgula, em ordem: {options}.</p>
+                {enemyBehaviorSchema.options.map((behavior) => {
+                  const path = `${key}.${behavior}` as const
+                  const id = `lab-${key}-${behavior}`
+                  const label = group.label + behaviorLabels[behavior]
+                  const invalid = backendErrors.some(
+                    ({ field }) =>
+                      field === key ||
+                      field === path ||
+                      field?.startsWith(path + '.'),
+                  )
+                  return (
+                    <div className="lab-field" key={behavior}>
+                      <div className="lab-label-row">
+                        <label htmlFor={id}>{label}</label>
+                        <HelpButton label={label} text={help[behavior]} />
+                      </div>
+                      <input
+                        id={id}
+                        form={configFormId}
+                        value={
+                          priorityEdits[path] ?? saved[behavior].join(', ')
+                        }
+                        onChange={(e) =>
+                          setPriorityEdits({
+                            ...priorityEdits,
+                            [path]: e.target.value,
+                          })
+                        }
+                        aria-invalid={invalid || undefined}
+                        aria-describedby={`${optionsId} ${id}-hint${invalid ? ' ' + id + '-error' : ''}`}
                       />
-                    </div>
-                    <input
-                      id={id}
-                      form={configFormId}
-                      value={
-                        priorityEdits[behavior] ??
-                        priorities[behavior].join(', ')
-                      }
-                      onChange={(e) =>
-                        setPriorityEdits({
-                          ...priorityEdits,
-                          [behavior]: e.target.value,
-                        })
-                      }
-                      aria-invalid={invalid || undefined}
-                      aria-describedby={`lab-priority-options ${id}-hint${invalid ? ' ' + id + '-error' : ''}`}
-                    />
-                    <span id={id + '-hint'} className="lab-hint">
-                      Padrão: {priorityDefaults[behavior].join(', ')}
-                    </span>
-                    {invalid && update.error && (
-                      <span id={id + '-error'} className="lab-error">
-                        {errorText(update.error)}
+                      <span id={id + '-hint'} className="lab-hint">
+                        Padrão: {defaults[behavior].join(', ')}
                       </span>
-                    )}
-                  </div>
-                )
-              })}
-            </fieldset>
-          )}
+                      {invalid && update.error && (
+                        <span id={id + '-error'} className="lab-error">
+                          {errorText(update.error)}
+                        </span>
+                      )}
+                    </div>
+                  )
+                })}
+              </fieldset>
+            )
+          })}
           <fieldset
             disabled={pending}
             aria-describedby={

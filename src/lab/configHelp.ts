@@ -3,7 +3,10 @@ import type { LabConfig } from '../api/labConfig'
 /** Chaves numéricas da configuração (REQ-06); o resto são listas (Comportamento). */
 export type NumericKey = Exclude<
   keyof LabConfig['values'],
-  'reserveDeck' | 'enemyAbilityPriorities' | 'aiPlayerPriorities'
+  | 'reserveDeck'
+  | 'enemyAbilityPriorities'
+  | 'enemyTargetPriorities'
+  | 'aiPlayerPriorities'
 >
 
 /**
@@ -449,14 +452,25 @@ export const behaviorHelp = {
     'Cartas que o deck de reserva sorteia quando o deck de recompensas de uma zona acaba. Ele nunca esvazia; peso maior sai mais.',
   enemyAbilityPriorities:
     'Ordem em que cada Comportamento de inimigo escolhe a habilidade a usar. Vale para todos os inimigos daquele perfil.',
+  enemyTargetPriorities:
+    'Ordem dos critérios com que cada Comportamento de inimigo escolhe quem atacar. Uma carta com lista própria usa a dela; vale para campanhas novas.',
   aiPlayerPriorities:
     'Ordem de prioridades dos ajudantes de IA ao agir. A primeira vence as demais; vale para campanhas novas.',
-  aggressive:
-    'Ordem de escolha de habilidade dos inimigos Agressivos. Eles miram a menor Defesa.',
-  defensive:
-    'Ordem de escolha de habilidade dos inimigos Defensivos. Eles miram quem os atacou por último.',
+  aggressive: 'Ordem de escolha de habilidade dos inimigos Agressivos.',
+  defensive: 'Ordem de escolha de habilidade dos inimigos Defensivos.',
   support:
     'Ordem de escolha de habilidade dos inimigos de Suporte. Priorizam ajudar um aliado ferido.',
+  hunter: 'Ordem de escolha de habilidade dos inimigos Caçadores.',
+} as const
+
+/** Ajuda dos campos de alvo (REQ-60, FEAT-46). README 19.6, B.30 (b). */
+export const targetHelp = {
+  aggressive:
+    'Ordem de escolha do alvo dos inimigos Agressivos. Por padrão, miram a menor Defesa.',
+  defensive:
+    'Ordem de escolha do alvo dos inimigos Defensivos. Por padrão, miram quem os atacou por último e, sem ele, a menor Defesa.',
+  support:
+    'Ordem de escolha do alvo dos inimigos de Suporte quando atacam. Por padrão, miram a menor Defesa.',
   hunter:
-    'Ordem de escolha de habilidade dos inimigos Caçadores. Eles miram a menor vida atual.',
+    'Ordem de escolha do alvo dos inimigos Caçadores. Por padrão, miram a menor vida atual.',
 } as const

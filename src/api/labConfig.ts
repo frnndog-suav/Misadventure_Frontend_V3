@@ -6,7 +6,10 @@ import {
   type UseQueryResult,
 } from '@tanstack/react-query'
 import { z } from 'zod'
-import { enemyAbilityPrioritiesSchema } from './catalog'
+import {
+  enemyAbilityPrioritiesSchema,
+  enemyTargetPrioritiesSchema,
+} from './catalog'
 import { enemyBehaviorSchema } from './vocabulary'
 import { ApiError, requestJson } from './http'
 
@@ -552,6 +555,10 @@ export const gameConfigValuesSchema = numericGameConfigValuesSchema.extend({
   enemyAbilityPriorities: z
     .record(enemyBehaviorSchema, enemyAbilityPrioritiesSchema)
     .optional(),
+  // Uma API anterior à FEAT-46 (CONTRATO v1.143) omite a chave (D-169).
+  enemyTargetPriorities: z
+    .record(enemyBehaviorSchema, enemyTargetPrioritiesSchema)
+    .optional(),
   escapeVigorPercent: gameConfigInt,
   reserveDeck: z
     .array(
@@ -848,6 +855,7 @@ export const labConfigSchema = z.object({
     reserveDeck: z
       .object({ minEntries: positiveInt, minWeight: positiveInt })
       .optional(),
+    enemyTargetPriorities: z.object({ minEntries: positiveInt }).optional(),
   }) satisfies z.ZodType<Record<GameConfigKey, { min: number; max: number }>>,
 })
 

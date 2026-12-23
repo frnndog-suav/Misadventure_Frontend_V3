@@ -559,3 +559,42 @@ test('REQ-90 e REQ-91: valores e doação da conclusão', async ({ page }) => {
     grant.getByRole('list', { name: 'Itens de conclusão' }),
   ).toHaveText('3× Fragmento')
 })
+
+test('REQ-60: prioridades de alvo dos inimigos: salvar, recusar e restaurar (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/configuracoes?aba=comportamento')
+  const input = page
+    .getByRole('group', { name: 'Prioridades de alvo dos inimigos' })
+    .getByRole('textbox', { name: 'Alvo: Agressivo' })
+  const save = page.getByRole('button', { name: 'Salvar', exact: true })
+  const patched = () =>
+    page.waitForResponse(
+      (response) =>
+        response.request().method() === 'PATCH' &&
+        new URL(response.url()).pathname.endsWith('/lab/config'),
+    )
+  await expect(input).toHaveValue('lowestDefense')
+  await input.fill('knockoutChance, healer, lowestDefense')
+  const accepted = patched()
+  await save.click()
+  expect((await accepted).request().postDataJSON()).toEqual({
+    enemyTargetPriorities: {
+      aggressive: ['knockoutChance', 'healer', 'lowestDefense'],
+      defensive: ['lastAttacker', 'lowestDefense'],
+      support: ['lowestDefense'],
+      hunter: ['lowestHealth'],
+    },
+  })
+  await expect(input).toHaveValue('knockoutChance, healer, lowestDefense')
+  for (const value of ['', 'healer, healer', 'nope']) {
+    await input.fill(value)
+    const refused = patched()
+    await save.click()
+    expect((await refused).status()).toBe(400)
+    await expect(input).toHaveAttribute('aria-invalid', 'true')
+    await expect(input).toHaveValue(value)
+  }
+  await page.getByRole('button', { name: 'Restaurar padrões' }).click()
+  await expect(input).toHaveValue('lowestDefense')
+})

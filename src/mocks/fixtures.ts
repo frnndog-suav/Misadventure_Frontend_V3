@@ -105,6 +105,12 @@ const defaultValues: LabConfig['values'] = {
     defensive: ['selfBuffOrContinuous', 'highestPower'],
     support: ['supportWoundedAlly', 'highestPower'],
   },
+  enemyTargetPriorities: {
+    aggressive: ['lowestDefense'],
+    defensive: ['lastAttacker', 'lowestDefense'],
+    support: ['lowestDefense'],
+    hunter: ['lowestHealth'],
+  },
   escapeVigorPercent: 20,
   reserveDeck: [{ type: 'gold', amount: 1, weight: 1 }],
 }
@@ -165,6 +171,7 @@ export const labConfigDefaultsFixture: LabConfig = {
     elementDisadvantagePenaltyPercent: { min: 0, max: 100 },
     escapeVigorPercent: { min: 0, max: 100 },
     reserveDeck: { minEntries: 1, minWeight: 1 },
+    enemyTargetPriorities: { minEntries: 1 },
   },
 }
 
