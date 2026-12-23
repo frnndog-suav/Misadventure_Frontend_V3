@@ -1,4 +1,4 @@
-# 459 — T-321: objetivos validados contra o backend real (falta o chefe)
+# 459 — T-321: objetivos validados contra o backend real
 
 2026-12-22 · FEAT-19 · T-321 · REQ-301 · SPEC 2.127 · CONTRATO 1.135 · ROADMAP 1.100
 
@@ -56,3 +56,18 @@ Aviso de backend dado: um grupo de teste com `finalBoss`, para fechar o aditivo.
 ## Commit sugerido
 
 `docs/t-321 objectives validated against real backend except boss`
+
+## Revisão 2026-12-22 — cenário "Com chefe"
+
+SPEC 2.128 · CONTRATO 1.136 · ROADMAP 1.101. Mesmo roteiro, com `VITE_API_URL=http://localhost:3001` (perfil com chefe final). API e popover conferidos antes e depois de recarregar.
+
+| Grupo | Resultado |
+|---|---|
+| T-237 Chefe 2 de 3 (`9463c671-e4b9-4764-8c5a-45494e41788d`) | passou: "tem 2, falta 1"; o chefe não aparece |
+| T-237 Chefe 3 de 3 (`5de5b4d7-db4e-4690-9e78-1d986bc102e6`) | passou: "Concluir a dimensão em Mina Velha" e "Chefe final: Guardião da Mina Velha · Sem fuga" |
+
+Com isso são 9 de 9 cenários, sem divergência: o aditivo passa a `validado`. O combate com o chefe não foi iniciado. O defeito do painel de zona órfão continua aberto. Nenhum código mudou.
+
+Backend: levar `CONTRATO.md` v1.136 e `ROADMAP.md` v1.101.
+
+Commit sugerido: `docs/t-321 collection objectives validated`
