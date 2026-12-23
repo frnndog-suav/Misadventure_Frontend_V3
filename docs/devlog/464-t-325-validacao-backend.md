@@ -1,6 +1,6 @@
 # 464 — T-325: tolerância das prioridades validada contra o backend real
 
-2026-12-23 · FEAT-45 · T-325 · REQ-106 · SPEC 2.135 · CONTRATO 1.140 · ROADMAP 1.105 · status: aguardando revisão
+2026-12-23 · FEAT-45 · T-325 · REQ-106 · SPEC 2.135 · CONTRATO 1.140 · ROADMAP 1.105 · status: concluída
 
 ## Objetivo
 

@@ -504,4 +504,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 461 | T-323 | [E2E do teclado e ordem das classes](461-t-323-e2e-teclado-classes.md) | concluída |
 | 462 | CONTRATO | [Tolerância nas prioridades da IA (FEAT-45)](462-contrato-feat-45-tolerancia-ia.md) | concluída |
 | 463 | T-324 | [Tolerância das prioridades no laboratório](463-t-324-tolerancia-prioridades-ia.md) | concluída |
-| 464 | T-325 | [Tolerância validada contra o backend real](464-t-325-validacao-backend.md) | aguardando revisão |
+| 464 | T-325 | [Tolerância validada contra o backend real](464-t-325-validacao-backend.md) | concluída |
+| 465 | ROADMAP | [Situações da FEAT-44 e da FEAT-11](465-roadmap-1-106-situacoes.md) | aguardando revisão |
