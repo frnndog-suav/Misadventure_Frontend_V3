@@ -508,4 +508,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 465 | ROADMAP | [Situações da FEAT-44 e da FEAT-11](465-roadmap-1-106-situacoes.md) | concluída |
 | 466 | CONTRATO | [Critérios extras dos inimigos (FEAT-46)](466-contrato-feat-46-criterios-inimigos.md) | concluída |
 | 467 | T-326 | [Critérios extras dos inimigos no cliente](467-t-326-criterios-inimigos.md) | concluída |
-| 468 | T-327 | [Critérios dos inimigos validados contra o backend real](468-t-327-validacao-backend.md) | aguardando revisão |
+| 468 | T-327 | [Critérios dos inimigos validados contra o backend real](468-t-327-validacao-backend.md) | concluída |
+| 469 | CONTRATO | [Fases e ataque anunciado dos inimigos (FEAT-47)](469-contrato-feat-47-fases-e-anuncio.md) | aguardando revisão |
