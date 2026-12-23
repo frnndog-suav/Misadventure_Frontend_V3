@@ -498,4 +498,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 455 | T-319 | [Mapa no palco e arrasto](455-t-319-mapa-no-palco.md) | concluída |
 | 456 | T-320 | [Composição e transições da mão](456-t-320-mao.md) | concluída |
 | 457 | T-321 | [Auditoria dos objetivos da coleção](457-t-321-objetivos-auditoria.md) | concluída |
-| 458 | T-321 | [Popover de objetivos da coleção](458-t-321-objetivos-popover.md) | aguardando revisão |
+| 458 | T-321 | [Popover de objetivos da coleção](458-t-321-objetivos-popover.md) | concluída |
+| 459 | T-321 | [Objetivos validados contra o backend real](459-t-321-validacao-backend.md) | aguardando revisão |

@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.126 · **Data:** 2026-12-22
+> **Versão da spec:** 2.127 · **Data:** 2026-12-22
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3229,3 +3229,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.124 | 2026-12-22 | T-321: auditoria dos dados e decisões das etapas (D-166, REQ-301). Aditivo FEAT-19 proposto no CONTRATO v1.133; tarefa aguarda o backend. |
 | 2.125 | 2026-12-22 | Aditivo FEAT-19 "Objetivos da coleção" `acordado` pelo backend (CONTRATO v1.134, ROADMAP v1.97). T-321 liberada com MSW. O histórico de saves antigos pode ter lacunas (REQ-301). |
 | 2.126 | 2026-12-22 | T-321 implementada com MSW (D-167): popover "Objetivos" no lugar do modal "Objetivo" e da seção "Conclusão da dimensão" (REQ-92, REQ-143 e REQ-301 alinhados). Falta validar contra o backend real. |
+| 2.127 | 2026-12-22 | T-321 (REQ-301) validada contra o backend real, com persistência: 8 dos 9 cenários do contrato v1.135. Falta "Com chefe", que exige dimensão com `finalBoss`. Nenhum REQ mudou. |
