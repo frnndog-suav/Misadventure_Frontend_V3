@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.128 · **Data:** 2026-12-22
+> **Versão da spec:** 2.129 · **Data:** 2026-12-22
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1087,6 +1087,8 @@ Alinha o REQ-129. **Quando** o detalhe da carta abre, **então** é um modal do 
 #### REQ-139 — Popover da zona
 
 Alinha o REQ-34, o REQ-35 e o REQ-37. **Quando** o jogador clica com o botão esquerdo (ou Enter/Espaço) numa zona do mapa, **então** ela fica marcada e abre um popover do REQ-137 ancorado nela, com o título "{title}", a carta completa da zona (REQ-12) e "Travessias com: {títulos}" (como no REQ-34). A seção "Zona escolhida" sai da tela. **Dado** a zona onde o host está, **então** o popover mostra como botões todas as ações de `availableActions` do host (universais, locais e contextuais, README 12.1), com o mesmo texto, pedido e estados de hoje; "Recuperar" é um só botão que pede a opção ("Comprar cartas", "Mão no deck", "Descarte no deck", README 12.5) antes de enviar. **Dado** outra zona, **então** o único botão possível é "Movimentar para {title}" (com a zona em `moveTargets` e `move` liberado), e as ações de `zoneActions` aparecem como lista sem botões. "Encerrar a vez" não é ação de zona: fica no relógio (REQ-144). "Sem pontos de ação para Movimentar." (REQ-37) passa para o popover. Depois de uma ação, o popover mostra o `Party` devolvido; a zona continua marcada.
+
+**Dado** o popover aberto ou uma zona marcada, **quando** o `Party` recebido traz outra dimensão (`dimension.dimensionCardId` diferente, por qualquer resposta), **então** o popover fecha e nenhuma zona do mapa novo começa marcada: atrás do painel "Dimensão concluída" (REQ-95) e depois de "Continuar" só aparece o mapa novo. Na mesma dimensão, a marcação e o popover continuam como acima.
 
 #### REQ-140 — Câmera do mapa
 
@@ -2899,6 +2901,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-319 — Expandir o mapa e corrigir o arrasto** (REQ-298). Conferir todos os painéis auxiliares.
 - [x] **T-320 — Ajustar composição e transições da mão** (REQ-300). Validar em conjunto com o espaço do mapa.
 - [x] **T-321 — Guiar a progressão da coleção** (REQ-301). Auditar dados e lacunas antes de definir eventual proposta de contrato.
+- [ ] **T-322 — Alinhar o popover da zona na passagem de dimensão** (REQ-139, REQ-95). Defeito visto na validação da T-321 (devlog 459): o popover da zona antiga continua aberto, com o título "…" e "Travessias com: nenhuma", até recarregar. Altera `PartyMap.tsx`; testes e e2e na área `party`. Só com MSW; não depende do backend.
 
 ## 8. Histórico
 
@@ -3231,3 +3234,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.126 | 2026-12-22 | T-321 implementada com MSW (D-167): popover "Objetivos" no lugar do modal "Objetivo" e da seção "Conclusão da dimensão" (REQ-92, REQ-143 e REQ-301 alinhados). Falta validar contra o backend real. |
 | 2.127 | 2026-12-22 | T-321 (REQ-301) validada contra o backend real, com persistência: 8 dos 9 cenários do contrato v1.135. Falta "Com chefe", que exige dimensão com `finalBoss`. Nenhum REQ mudou. |
 | 2.128 | 2026-12-22 | T-321 (REQ-301): "Com chefe" validado contra o backend real; 9 de 9 cenários. Aditivo FEAT-19 `validado` (CONTRATO v1.136, ROADMAP v1.101). Nenhum REQ mudou. |
+| 2.129 | 2026-12-22 | REQ-139: o popover da zona fecha e a marcação some quando a partida muda de dimensão. T-322 criada para o alinhamento. Contrato sem mudança (v1.136). |
