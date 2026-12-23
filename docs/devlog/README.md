@@ -505,4 +505,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 462 | CONTRATO | [Tolerância nas prioridades da IA (FEAT-45)](462-contrato-feat-45-tolerancia-ia.md) | concluída |
 | 463 | T-324 | [Tolerância das prioridades no laboratório](463-t-324-tolerancia-prioridades-ia.md) | concluída |
 | 464 | T-325 | [Tolerância validada contra o backend real](464-t-325-validacao-backend.md) | concluída |
-| 465 | ROADMAP | [Situações da FEAT-44 e da FEAT-11](465-roadmap-1-106-situacoes.md) | aguardando revisão |
+| 465 | ROADMAP | [Situações da FEAT-44 e da FEAT-11](465-roadmap-1-106-situacoes.md) | concluída |
+| 466 | CONTRATO | [Critérios extras dos inimigos (FEAT-46)](466-contrato-feat-46-criterios-inimigos.md) | aguardando revisão |
