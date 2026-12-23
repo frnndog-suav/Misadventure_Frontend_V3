@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.137 · **Data:** 2026-12-23
+> **Versão da spec:** 2.138 · **Data:** 2026-12-23
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2918,7 +2918,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 ### Critérios extras dos inimigos (FEAT-46, CONTRATO v1.143)
 
 - [x] **T-326 — Alinhar o cliente aos critérios de alvo e de habilidade** (REQ-60, REQ-161, REQ-162; D-169). `targetPriority`, `area` e `finisher` nos schemas, `enemyTargetPriorities` em `labConfig.ts`, MSW, quadro de alvo no laboratório e preservação no Editor. Unitários e e2e da área `lab`.
-- [ ] **T-327 — Validar a FEAT-46 com a API real** (REQ-60). MSW desligado e API na v1.143: os oito cenários do contrato, o 4 por HTTP (a tela não envia outros perfis). Anotar a configuração antes; usar uma coleção de teste com a carta em rascunho e apagá-la no fim; terminar com o reset. Depende da T-326 e da API atualizada.
+- [x] **T-327 — Validar a FEAT-46 com a API real** (REQ-60). MSW desligado e API na v1.143: os oito cenários do contrato, o 4 por HTTP (a tela não envia outros perfis). Anotar a configuração antes; usar uma coleção de teste com a carta em rascunho e apagá-la no fim; terminar com o reset. Depende da T-326 e da API atualizada.
 
 ## 8. Histórico
 
@@ -3260,3 +3260,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.135 | 2026-12-23 | T-325 (REQ-106): quatro cenários da FEAT-45 validados contra o backend real, sem divergência (CONTRATO v1.140, ROADMAP v1.105). Nenhum REQ mudou. |
 | 2.136 | 2026-12-23 | FEAT-46: REQ-60 ganha as listas de alvo e os critérios `area` e `finisher`; REQ-161 e REQ-162 citam o quadro novo; D-169, T-326 e T-327 criadas (CONTRATO v1.143). |
 | 2.137 | 2026-12-23 | T-326 implementada com MSW (REQ-60, D-169). Falta a T-327, contra a API real. |
+| 2.138 | 2026-12-23 | T-327 (REQ-60): oito cenários da FEAT-46 validados contra o backend real, sem divergência (CONTRATO v1.144, ROADMAP v1.110). Nenhum REQ mudou. |

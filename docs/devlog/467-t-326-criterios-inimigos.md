@@ -1,6 +1,6 @@
 # 467 — T-326: critérios extras dos inimigos no cliente (FEAT-46)
 
-2026-12-23 · T-326 · REQ-60, REQ-161, REQ-162 · D-169 · SPEC 2.137 · CONTRATO 1.143 · ROADMAP 1.109 · status: aguardando revisão
+2026-12-23 · T-326 · REQ-60, REQ-161, REQ-162 · D-169 · SPEC 2.137 · CONTRATO 1.143 · ROADMAP 1.109 · status: concluída
 
 ## Objetivo
 
