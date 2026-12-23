@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useState, type ComponentProps, type ReactNode } from 'react'
 import type {
   AbilityAmplifyOption,
   AbilityAmplifyRequest,
@@ -683,14 +683,12 @@ export function CombatReport({
   updates,
   names,
   cards,
-  onViewCompletion,
 }: {
   result: Result | null | undefined
   members?: Party['members']
   updates: Update[] | undefined
   names: ReadonlyMap<string, string>
   cards: Cards
-  onViewCompletion?: () => void
 }) {
   const resultCard = result ? cards.get(result.cardId) : undefined
   const started = updates?.find((update) => update.type === 'combatStarted')
@@ -700,7 +698,7 @@ export function CombatReport({
   const name = (id: string) => names.get(id) ?? displayNames.get(id) ?? id
   return (
     <div aria-live="polite">
-      {(result || onViewCompletion || (updates && updates.length > 0)) && (
+      {(result || (updates && updates.length > 0)) && (
         <section
           className="campaign-panel campaign-outcome"
           aria-label="Relatório de combate"
@@ -785,13 +783,41 @@ export function CombatReport({
           {result?.finalBoss && result.resolution !== 'victory' && (
             <p>A dimensão não foi concluída. Você pode tentar de novo.</p>
           )}
-          {onViewCompletion && (
-            <button type="button" onClick={onViewCompletion}>
-              Ver conclusão da dimensão
-            </button>
-          )}
         </section>
       )}
     </div>
+  )
+}
+
+/** REQ-305: resultado do combate do host, no palco até "Voltar ao mapa". */
+export function CombatOutcome({
+  onViewCompletion,
+  onLeave,
+  children,
+  ...report
+}: Omit<ComponentProps<typeof CombatReport>, 'result'> & {
+  result: Result
+  /** Chefe final vencido: leva ao resumo da dimensão (REQ-94). */
+  onViewCompletion?: () => void
+  onLeave: () => void
+  children?: ReactNode
+}) {
+  return (
+    <section className="combat-outcome" aria-label="Resultado do combate">
+      <div className="combat-outcome__body">
+        <CombatReport {...report} />
+        {children}
+      </div>
+      <div className="combat-outcome__actions">
+        {onViewCompletion && (
+          <button type="button" onClick={onViewCompletion}>
+            Ver conclusão da dimensão
+          </button>
+        )}
+        <button type="button" className="campaign-primary" onClick={onLeave}>
+          Voltar ao mapa
+        </button>
+      </div>
+    </section>
   )
 }

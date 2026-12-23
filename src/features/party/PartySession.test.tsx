@@ -4145,13 +4145,15 @@ describe('REQ-61: combate solo', () => {
     expect(await screen.findByText(/Vitória.*caído/)).toBeInTheDocument()
     first.unmount()
     renderParty(id)
-    expect(await screen.findByText(/Vitória.*caído/)).toBeInTheDocument()
-    expect(
-      screen.queryByRole('list', { name: 'Transições de combate' }),
-    ).not.toBeInTheDocument()
     const reward = await screen.findByRole('region', {
       name: 'Recompensa pendente',
     })
+    // REQ-305: ao recarregar, o resultado não reabre; a escolha continua.
+    expect(screen.getByRole('region', { name: 'Mapa' })).toBeInTheDocument()
+    expect(screen.queryByText(/Vitória.*caído/)).toBeNull()
+    expect(
+      screen.queryByRole('list', { name: 'Transições de combate' }),
+    ).not.toBeInTheDocument()
     fireEvent.click(within(reward).getByRole('button', { name: 'Deixar' }))
     await waitFor(() => expect(reward).not.toBeInTheDocument())
   })
@@ -6402,12 +6404,16 @@ it('REQ-210: o evento abre em sobreposição no lugar do mapa, com a fase acesa 
   expect(timeline.querySelector('[aria-current="step"]')).toHaveTextContent(
     'Antecipação',
   )
+  // REQ-304: equipamentos só na lateral, sem segunda cópia; inventário no botão.
+  const viewers = screen.getAllByRole('complementary', {
+    name: 'Equipamentos em uso',
+  })
+  expect(viewers).toHaveLength(1)
   expect(
-    within(overlay).getByRole('complementary', { name: 'Equipamentos em uso' }),
-  ).toBeInTheDocument()
-  expect(
-    within(overlay).getByRole('region', { name: 'Inventário' }),
-  ).toBeInTheDocument()
+    screen.getByRole('region', { name: 'Painéis provisórios' }),
+  ).toContainElement(viewers[0]!)
+  expect(screen.queryByRole('region', { name: 'Inventário' })).toBeNull()
+  expect(screen.getByRole('button', { name: 'Inventário' })).toBeEnabled()
   const reveal = within(overlay).getByRole('button', { name: 'Revelar carta' })
   expect(reveal).toHaveClass('event-card-back')
   fireEvent.click(reveal)
@@ -6548,6 +6554,151 @@ describe('REQ-299: desfecho no encontro', () => {
     ).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Êxito' })).toBeNull()
     expect(backToMap()).toBeInTheDocument()
+  })
+})
+
+describe('REQ-304 e REQ-305: resultado do combate no palco', () => {
+  const stage = () => screen.getByRole('region', { name: 'Palco' })
+  const side = () => screen.getByRole('region', { name: 'Painéis provisórios' })
+  const report = () =>
+    screen.queryByRole('region', { name: 'Relatório de combate' })
+
+  async function winSolo(): Promise<void> {
+    renderParty('party-combat-solo')
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Revelar carta' }),
+    )
+    fireEvent.click(await screen.findByRole('button', { name: /^Atacar / }))
+    await screen.findByRole('region', { name: 'Relatório de combate' })
+  }
+
+  it('REQ-304: durante o combate, as transições ficam no palco e a lateral só tem os equipamentos', async () => {
+    renderParty('party-combat-solo')
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Revelar carta' }),
+    )
+    const log = await screen.findByRole('list', {
+      name: 'Transições de combate',
+    })
+    expect(stage()).toContainElement(log)
+    expect(
+      within(side()).getByRole('complementary', {
+        name: 'Equipamentos em uso',
+      }),
+    ).toBeInTheDocument()
+    expect(within(side()).queryByRole('article')).toBeNull()
+  })
+
+  it('REQ-305: o resultado ocupa o palco com transições, carta e escolha obrigatória no alto', async () => {
+    await winSolo()
+    expect(stage()).toContainElement(report())
+    expect(screen.queryByRole('region', { name: 'Mapa' })).toBeNull()
+    expect(within(report()!).getByText(/Vitória.*caído/)).toBeInTheDocument()
+    expect(await within(report()!).findByRole('article')).toBeInTheDocument()
+    expect(
+      within(report()!).getByRole('list', { name: 'Transições de combate' }),
+    ).toHaveTextContent('Combate encerrado')
+
+    const reward = within(stage()).getByRole('region', {
+      name: 'Recompensa pendente',
+    })
+    expect(
+      reward.compareDocumentPosition(report()!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+
+    // A escolha seguinte não apaga as transições do resultado.
+    fireEvent.click(within(reward).getByRole('button', { name: 'Deixar' }))
+    await waitFor(() => expect(reward).not.toBeInTheDocument())
+    expect(
+      within(report()!).getByRole('list', { name: 'Transições de combate' }),
+    ).toHaveTextContent('Combate encerrado')
+  })
+
+  it('REQ-305: "Voltar ao mapa" não envia ação e a atualização não reabre o resultado', async () => {
+    await winSolo()
+    let posts = 0
+    server.events.on('request:start', ({ request }) => {
+      if (request.method === 'POST') posts += 1
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar ao mapa' }))
+    expect(
+      await screen.findByRole('region', { name: 'Mapa' }),
+    ).toBeInTheDocument()
+    expect(report()).toBeNull()
+    expect(posts).toBe(0)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Deixar' }))
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Deixar' })).toBeNull(),
+    )
+    await queryClient.refetchQueries()
+    expect(report()).toBeNull()
+    expect(screen.getByRole('region', { name: 'Mapa' })).toBeInTheDocument()
+  })
+
+  it('REQ-305: o combate de um ajudante sem o host só aparece na apresentação', async () => {
+    renderParty('fixture.party-helper-presentation')
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Pular apresentação' }),
+    )
+    expect(
+      await screen.findByRole('region', { name: 'Mapa' }),
+    ).toBeInTheDocument()
+    expect(report()).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Encerrar a vez' }))
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Pular apresentação' }),
+    )
+    expect(
+      await screen.findByRole('region', { name: 'Mapa' }),
+    ).toBeInTheDocument()
+    expect(report()).toBeNull()
+  })
+
+  it('REQ-305: o combate de um ajudante no mesmo lote não apaga o resultado do host', async () => {
+    renderParty('party-combat-solo')
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Revelar carta' }),
+    )
+    const attack = await screen.findByRole('button', { name: /^Atacar / })
+    const final =
+      combatScenario('party-combat-solo')!.actions['combatAttack:wolf-1']!
+    server.use(
+      http.post('*/parties/:partyId/actions', () =>
+        HttpResponse.json({
+          ...final,
+          lastCombatResult: {
+            ...final.lastCombatResult!,
+            combatId: 'combate-do-ajudante',
+            memberId: 'ajudante',
+            resolution: 'defeat',
+          },
+        }),
+      ),
+    )
+    fireEvent.click(attack)
+    expect(await screen.findByText(/Vitória.*caído/)).toBeInTheDocument()
+    expect(screen.queryByText(/Derrota/)).toBeNull()
+  })
+
+  it('REQ-305: chefe final vencido oferece "Ver conclusão da dimensão" e "Voltar ao mapa" também leva ao resumo', async () => {
+    // jsdom não implementa showModal.
+    HTMLDialogElement.prototype.showModal ??= function () {
+      this.open = true
+    }
+    renderParty('party-chefe-final')
+    await openHere()
+    fireEvent.click(screen.getByRole('button', { name: /^Concluir dimensão/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Atacar / }))
+    expect(
+      await screen.findByRole('button', { name: 'Ver conclusão da dimensão' }),
+    ).toBeEnabled()
+    const summary = { name: /^Dimensão concluída:/, hidden: true }
+    expect(screen.queryByRole('dialog', summary)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar ao mapa' }))
+    expect(await screen.findByRole('dialog', summary)).toBeInTheDocument()
+    expect(report()).toBeNull()
   })
 })
 

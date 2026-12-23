@@ -84,6 +84,7 @@ import {
 import { byCardId, invalidQuantity, isIntFrom } from './fieldRules'
 import { NumberField } from './fields'
 import {
+  CombatOutcome,
   CombatPanel,
   CombatReport,
   PrepareAbilities,
@@ -2467,14 +2468,15 @@ function PreparedMatch({
   onOpenPanel,
   onClosePanel,
   combatStage,
-  drawerStart,
-  drawerEnd,
+  decisions,
+  drawer,
 }: {
-  /** Painel do combate, que ocupa o palco no lugar do mapa (REQ-141). */
+  /** Combate em andamento ou o seu resultado, no lugar do mapa (REQ-141, REQ-305). */
   combatStage: ReactNode
-  /** Conteúdo da gaveta provisória antes e depois do da mesa (D-77 item 14). */
-  drawerStart: ReactNode
-  drawerEnd: ReactNode
+  /** Decisões obrigatórias do host, no alto do palco (REQ-304). */
+  decisions: ReactNode
+  /** Conteúdo da lateral abaixo dos equipamentos (REQ-304). */
+  drawer: ReactNode
   /** Membro com a ficha aberta (REQ-145); fica na tela da sessão para não fechar quando a mesa remonta. */
   sheetMemberId: string | null
   onCloseSheet: () => void
@@ -2601,17 +2603,9 @@ function PreparedMatch({
         />
       </Modal>
     )
-  const equipment = host && (
-    <EquipmentViewer
-      player={host.player}
-      cards={cards}
-      interactions={interactionsOf(host, cards, hostPrepare)}
-    />
-  )
   /* REQ-210 e REQ-299: o evento e o seu desfecho ocupam o palco no lugar do mapa. */
   const event = (party.randomEventEncounter || outcome) && (
     <section className="event-overlay" aria-label="Evento em andamento">
-      <div className="event-overlay__left">{equipment}</div>
       <div className="event-overlay__center">
         {outcome ? (
           <RandomEventResult
@@ -2631,35 +2625,27 @@ function PreparedMatch({
           />
         )}
       </div>
-      {host && (
-        <section className="event-overlay__right" aria-label="Inventário">
-          <MemberInventory member={host} cards={cards} prepare={hostPrepare} />
-        </section>
-      )}
     </section>
-  )
-  const drawerContent = (
-    <>
-      {/* REQ-207: no lugar do antigo card de membros. */}
-      {!event && equipment}
-      {drawerStart}
-      {drawerEnd}
-    </>
   )
   return (
     <>
       <div className="hud-body">
         {host && <ModifiersRail player={host.player} />}
         <section className="hud-drawer" aria-label="Painéis provisórios">
-          {drawerContent}
+          {/* REQ-207 e REQ-304: os equipamentos ocupam a lateral em toda fase. */}
+          {host && (
+            <EquipmentViewer
+              player={host.player}
+              cards={cards}
+              interactions={interactionsOf(host, cards, hostPrepare)}
+            />
+          )}
+          {drawer}
         </section>
         <section className="hud-stage" aria-label="Palco">
+          <div className="hud-decisions">{decisions}</div>
           {tradeEditor}
-          {party.combat ? (
-            combatStage
-          ) : event ? (
-            event
-          ) : (
+          {combatStage || event || (
             <PartyMap
               party={party}
               cards={cards}
@@ -2851,6 +2837,33 @@ function errorText(error: Error): string {
 
 function isNotFound(error: Error | null): boolean {
   return error instanceof ApiError && error.code === 'PARTY_NOT_FOUND'
+}
+
+type CombatResult = NonNullable<Party['lastCombatResult']>
+
+/** O membro lutou neste combate (REQ-305)? */
+function foughtIn(result: CombatResult, memberId: string | undefined) {
+  return (
+    result.participants?.some((entry) => entry.memberId === memberId) ??
+    result.memberId === memberId
+  )
+}
+
+/** Fim de combate recebido nesta sessão, com os nomes de quando ele acabou (REQ-305). */
+type EndedCombat = {
+  result: CombatResult
+  updates: ReturnType<typeof ownCombatUpdates>
+  names: ReadonlyMap<string, string>
+}
+
+/** Transições da resposta que a apresentação das vezes ainda não mostrou (REQ-107). */
+function ownCombatUpdates(response: PartyActionResponse | undefined) {
+  const presented = new Set(
+    response?.domainEvents?.flatMap((event) =>
+      event.type === 'combatUpdated' ? [event.payload.combatUpdateIndex] : [],
+    ),
+  )
+  return response?.combatUpdates?.filter((_, index) => !presented.has(index))
 }
 
 type ActionCallbacks = {
@@ -3050,6 +3063,33 @@ function PartySessionView({ partyId }: { partyId: string }) {
     !encounterId && lastEvent && lastEvent.encounterId === seenEncounterId
       ? lastEvent
       : null
+  /* REQ-305: idem para o combate; as transições do fim ficam guardadas porque
+     uma ação seguinte (ex.: escolher a recompensa) troca a resposta. */
+  const [seenCombatId, setSeenCombatId] = useState<string>()
+  const [leftCombatId, setLeftCombatId] = useState<string>()
+  const [endedCombat, setEndedCombat] = useState<EndedCombat>()
+  const activeCombatId = party?.combat?.id
+  if (activeCombatId && activeCombatId !== seenCombatId) {
+    setSeenCombatId(activeCombatId)
+    setEndedCombat(undefined)
+  }
+  const combatResult = party?.lastCombatResult
+  const endedCombatId = endedCombat?.result.combatId
+  /* O registro da partida segue atualizado (ex.: cartas recebidas), mas o
+     combate de um ajudante no mesmo lote pode tê-lo substituído. */
+  const lastSeenResult =
+    combatResult &&
+    foughtIn(combatResult, host?.id) &&
+    [seenCombatId, endedCombatId].includes(combatResult.combatId)
+      ? combatResult
+      : endedCombat?.result
+  const combatOutcome =
+    lastSeenResult &&
+    !activeCombatId &&
+    !encounterId &&
+    lastSeenResult.combatId !== leftCombatId
+      ? lastSeenResult
+      : null
   const pendingTrade = party?.pendingTrade
   const ownedTrade =
     pendingTrade?.inviteeMemberId === host?.id &&
@@ -3093,11 +3133,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
       ),
     [events],
   )
-  const automatedCombatIndexes = new Set(
-    confirmed?.response?.domainEvents?.flatMap((event) =>
-      event.type === 'combatUpdated' ? [event.payload.combatUpdateIndex] : [],
-    ),
-  )
+  const combatUpdates = ownCombatUpdates(confirmed?.response)
   const [tradeOpen, setTradeOpen] = useState(false)
   const [tradeRefresh, setTradeRefresh] = useState<
     'loading' | 'failed' | 'updated'
@@ -3242,26 +3278,40 @@ function PartySessionView({ partyId }: { partyId: string }) {
   const completion = completionParty?.lastDimensionCompletion
   const [dismissedCompletion, setDismissedCompletion] = useState<string>()
   const [viewedBossCompletion, setViewedBossCompletion] = useState<string>()
-  const combatResult = party?.lastCombatResult
   const completionPending =
     completion && completion.completedAt !== dismissedCompletion
       ? completion
       : undefined
   const bossReportPending =
     completionPending?.finalBossDefeated &&
-    combatResult?.finalBoss &&
-    combatResult.resolution === 'victory' &&
-    combatResult.cardId === completionPending.completedDimensionCardId &&
+    combatOutcome?.finalBoss &&
+    combatOutcome.resolution === 'victory' &&
+    combatOutcome.cardId === completionPending.completedDimensionCardId &&
     completionPending.completedAt !== viewedBossCompletion
       ? completionPending
       : undefined
   const combatNames = combatantNames(party?.combat, party?.members ?? [])
   if (action.data !== undefined && action.data !== confirmed?.response) {
     setConfirmed({ party: action.data, response: action.data, combatNames })
+    const ended = action.data.combatUpdates?.find(
+      (update) =>
+        update.type === 'combatEnded' && foughtIn(update.result, host?.id),
+    )
+    if (ended?.type === 'combatEnded')
+      setEndedCombat({
+        result: ended.result,
+        updates: ownCombatUpdates(action.data),
+        names: combatNames,
+      })
   }
   const classes = useClasses()
   const cards = useCatalogCards(
-    completionParty === undefined ? [] : cardIdsOf(completionParty),
+    completionParty === undefined
+      ? []
+      : [
+          ...cardIdsOf(completionParty),
+          ...(endedCombat ? [endedCombat.result.cardId] : []),
+        ],
   )
   const reward =
     ownedDecision?.type === 'reward'
@@ -3758,22 +3808,65 @@ function PartySessionView({ partyId }: { partyId: string }) {
         </div>
         <PreparedMatch
           combatStage={
-            party.combat && (
+            party.combat ? (
               <CombatPanel
                 combat={party.combat}
                 host={host}
                 cards={cards.cards}
                 names={combatNames}
                 catalogPending={cards.isPending}
-                status={combatStatus ? feedback : undefined}
+                status={
+                  <>
+                    {combatStatus && feedback}
+                    <CombatReport
+                      members={party.members}
+                      cards={cards.cards}
+                      result={null}
+                      updates={combatUpdates}
+                      names={combatNames}
+                    />
+                  </>
+                }
                 pending={canPlayCombatTurn ? sessionBlocked : actionsBlocked}
                 onAction={(intent) =>
                   sendAction(intent, undefined, canPlayCombatTurn)
                 }
               />
+            ) : (
+              combatOutcome && (
+                <CombatOutcome
+                  key={combatOutcome.combatId}
+                  members={party.members}
+                  cards={cards.cards}
+                  result={combatOutcome}
+                  {...(endedCombatId === combatOutcome.combatId
+                    ? {
+                        updates: endedCombat?.updates,
+                        names: endedCombat?.names ?? combatNames,
+                      }
+                    : { updates: undefined, names: combatNames })}
+                  onViewCompletion={
+                    bossReportPending
+                      ? () =>
+                          setViewedBossCompletion(bossReportPending.completedAt)
+                      : undefined
+                  }
+                  onLeave={() => setLeftCombatId(combatOutcome.combatId)}
+                >
+                  {combatOutcome.participants && (
+                    <CombatQuestProgress
+                      members={party.members.filter(({ id }) =>
+                        combatOutcome.participants?.some(
+                          ({ memberId }) => memberId === id,
+                        ),
+                      )}
+                    />
+                  )}
+                </CombatOutcome>
+              )
             )
           }
-          drawerStart={
+          decisions={
             <>
               {ownedTrade && (
                 <TradeDecision
@@ -3798,47 +3891,29 @@ function PartySessionView({ partyId }: { partyId: string }) {
               {ownedDecision &&
                 ownedDecision.type !== 'turn' &&
                 ownedDecision.type !== 'reward' && (
-                  <CombatRecruitment
-                    key={JSON.stringify([
-                      ownedDecision.combatId,
-                      ownedDecision.id,
-                    ])}
-                    decision={ownedDecision}
-                    names={combatNames}
-                    pending={sessionBlocked}
-                    onAction={(intent) => sendAction(intent, undefined, true)}
-                  />
+                  <>
+                    <CombatRecruitment
+                      key={JSON.stringify([
+                        ownedDecision.combatId,
+                        ownedDecision.id,
+                      ])}
+                      decision={ownedDecision}
+                      names={combatNames}
+                      pending={sessionBlocked}
+                      onAction={(intent) => sendAction(intent, undefined, true)}
+                    />
+                    {/* Convites e elenco antes do primeiro turno (REQ-110). */}
+                    {!party.combat && (
+                      <CombatReport
+                        members={party.members}
+                        cards={cards.cards}
+                        result={null}
+                        updates={combatUpdates}
+                        names={combatNames}
+                      />
+                    )}
+                  </>
                 )}
-              <CombatReport
-                members={party.members}
-                cards={cards.cards}
-                result={
-                  party.combat && combatResult?.finalBoss ? null : combatResult
-                }
-                onViewCompletion={
-                  bossReportPending
-                    ? () =>
-                        setViewedBossCompletion(bossReportPending.completedAt)
-                    : undefined
-                }
-                updates={confirmed?.response?.combatUpdates?.filter(
-                  (_, index) => !automatedCombatIndexes.has(index),
-                )}
-                names={
-                  party.combat
-                    ? combatNames
-                    : (confirmed?.combatNames ?? combatNames)
-                }
-              />
-              {!party.combat && combatResult?.participants && (
-                <CombatQuestProgress
-                  members={party.members.filter(({ id }) =>
-                    combatResult.participants?.some(
-                      ({ memberId }) => memberId === id,
-                    ),
-                  )}
-                />
-              )}
               {party.triggeredEffectChoice && host && (
                 <TriggeredEffectPanel
                   choice={party.triggeredEffectChoice}
@@ -3848,13 +3923,51 @@ function PartySessionView({ partyId }: { partyId: string }) {
                   onAction={(intent) => sendAction(intent)}
                 />
               )}
-              {!party.combat && host && (
-                <PrepareAbilities
-                  host={host}
+              {reward && (
+                <RewardChoice
+                  key={reward.id}
+                  reward={{ ...reward, decisionDeadlineAt: deadline ?? null }}
+                  recipient={
+                    canResolveCombatReward
+                      ? (combatNames.get(reward.memberId) ?? reward.memberId)
+                      : undefined
+                  }
+                  rotationPosition={
+                    canResolveCombatReward
+                      ? ownedDecision.rotationPosition
+                      : undefined
+                  }
                   cards={cards.cards}
-                  pending={actionsBlocked}
-                  onAction={(intent) => sendAction(intent)}
+                  status={rewardStatus ? feedback : undefined}
+                  disabled={
+                    reward.memberId !== host?.id ||
+                    !host.player.availableActions.includes('resolveReward') ||
+                    (canResolveCombatReward
+                      ? sessionBlocked
+                      : actionsBlocked) ||
+                    awaitingReward
+                  }
+                  onResolve={(choice) => {
+                    setResolvingScavenge(reward.source.type === 'scavenge')
+                    sendAction(choice, undefined, canResolveCombatReward)
+                  }}
                 />
+              )}
+              {awaitingReward && !restoredParty.isFetching && (
+                <p>
+                  {rewardRefreshError
+                    ? errorText(rewardRefreshError)
+                    : 'Aguardando o resultado da escolha.'}{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRewardRefreshError(null)
+                      setExpiredDeadline(undefined)
+                    }}
+                  >
+                    Consultar recompensa novamente
+                  </button>
+                </p>
               )}
             </>
           }
@@ -4015,8 +4128,16 @@ function PartySessionView({ partyId }: { partyId: string }) {
             )
           }
           moving={actionsBlocked}
-          drawerEnd={
+          drawer={
             <>
+              {!party.combat && host && (
+                <PrepareAbilities
+                  host={host}
+                  cards={cards.cards}
+                  pending={actionsBlocked}
+                  onAction={(intent) => sendAction(intent)}
+                />
+              )}
               {delivery && (
                 <p
                   className="campaign-panel campaign-outcome"
@@ -4031,52 +4152,6 @@ function PartySessionView({ partyId }: { partyId: string }) {
                         removed: 'saiu da reserva.',
                         sentToLimbo: 'foi enviado ao limbo.',
                       }[delivery.disposition]}
-                </p>
-              )}
-              {reward && (
-                <RewardChoice
-                  key={reward.id}
-                  reward={{ ...reward, decisionDeadlineAt: deadline ?? null }}
-                  recipient={
-                    canResolveCombatReward
-                      ? (combatNames.get(reward.memberId) ?? reward.memberId)
-                      : undefined
-                  }
-                  rotationPosition={
-                    canResolveCombatReward
-                      ? ownedDecision.rotationPosition
-                      : undefined
-                  }
-                  cards={cards.cards}
-                  status={rewardStatus ? feedback : undefined}
-                  disabled={
-                    reward.memberId !== host?.id ||
-                    !host.player.availableActions.includes('resolveReward') ||
-                    (canResolveCombatReward
-                      ? sessionBlocked
-                      : actionsBlocked) ||
-                    awaitingReward
-                  }
-                  onResolve={(choice) => {
-                    setResolvingScavenge(reward.source.type === 'scavenge')
-                    sendAction(choice, undefined, canResolveCombatReward)
-                  }}
-                />
-              )}
-              {awaitingReward && !restoredParty.isFetching && (
-                <p>
-                  {rewardRefreshError
-                    ? errorText(rewardRefreshError)
-                    : 'Aguardando o resultado da escolha.'}{' '}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRewardRefreshError(null)
-                      setExpiredDeadline(undefined)
-                    }}
-                  >
-                    Consultar recompensa novamente
-                  </button>
                 </p>
               )}
               {tail}

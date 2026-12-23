@@ -512,4 +512,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 469 | CONTRATO | [Fases e ataque anunciado dos inimigos (FEAT-47)](469-contrato-feat-47-fases-e-anuncio.md) | concluída |
 | 470 | T-328 | [Fases e ataque anunciado no cliente](470-t-328-fases-e-anuncio.md) | concluída |
 | 471 | T-329 | [Fases e ataque anunciado na API real](471-t-329-validacao-feat-47.md) | concluída |
-| 472 | SPEC | [Planejamento da revisão da partida (pasta FIXES)](472-spec-revisao-fixes.md) | aguardando revisão |
+| 472 | SPEC | [Planejamento da revisão da partida (pasta FIXES)](472-spec-revisao-fixes.md) | concluída |
+| 473 | T-330 | [Resultado do combate no palco, equipamentos e cabeçalho maiores](473-t-330-palco-e-lateral.md) | aguardando revisão |

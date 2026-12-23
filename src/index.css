@@ -797,16 +797,18 @@ h1 {
   color: var(--color-text-muted);
 }
 
+/* REQ-304: com o avatar maior, a dimensão quebra antes do nome do grupo. */
+.hud-header__start p {
+  flex-shrink: 100;
+}
+
 .hud-main {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  /* REQ-298 e REQ-304: o HUD ocupa a janela em toda fase, sem encolher. */
+  inline-size: 100%;
   min-block-size: 0;
   padding: 0;
-}
-
-/* REQ-298: na exploração o HUD ocupa a janela, sem encolher até o conteúdo. */
-.hud-main:has(.campaign-map-layout) {
-  inline-size: 100%;
 }
 
 .hud-bar {
@@ -839,12 +841,18 @@ h1 {
   display: flex;
   gap: var(--space-4);
   margin: 0;
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-1) var(--space-4);
   list-style: none;
 }
 
 .hud-status__item {
   white-space: nowrap;
+}
+
+/* REQ-304: recursos e pontos de ação maiores que os ícones do texto corrido. */
+:is(.hud-status, .hud-clock__points) .resource-icon__glyph {
+  inline-size: 2rem;
+  block-size: 2rem;
 }
 
 .hud-body {
@@ -887,9 +895,18 @@ h1 {
 
 /* REQ-207: silhueta dos equipamentos em uso (cabeça e capa no alto, armas
    nas laterais do tronco, inferior e calçado embaixo). */
+.equipment-viewer {
+  /* REQ-304: ocupa a altura livre da lateral; os espaços dividem a sobra. */
+  flex: 1 0 20rem;
+  container-type: size;
+}
+
 .equipment-viewer__body {
+  --slot-column: calc((100cqi - 2 * var(--space-2)) / 3);
+  --slot-row: calc((100cqb - 3 * var(--space-2)) / 4);
+  --slot-width: min(var(--slot-column), var(--slot-row));
   display: grid;
-  grid-template-columns: repeat(3, 3.5rem);
+  grid-template-columns: repeat(3, var(--slot-width));
   grid-template-areas:
     'accessory head cape'
     'weapon torso shield'
@@ -898,7 +915,7 @@ h1 {
   gap: var(--space-2);
   justify-content: center;
   margin: 0;
-  padding: var(--space-2);
+  padding: 0;
   list-style: none;
 }
 
@@ -927,18 +944,18 @@ h1 {
   grid-area: accessory;
 }
 
-.equipment-viewer__item {
+.equipment-viewer .equipment-viewer__item {
   display: grid;
   place-items: center;
-  inline-size: 3.5rem;
-  block-size: 3.5rem;
+  inline-size: var(--slot-width);
+  block-size: min(var(--slot-row), 1.4 * var(--slot-column));
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--color-border);
   background: var(--color-surface);
 }
 
-.equipment-viewer__item.is-empty {
+.equipment-viewer .equipment-viewer__item.is-empty {
   border-style: dashed;
   color: var(--color-text-muted);
 }
@@ -951,7 +968,8 @@ h1 {
 }
 
 .equipment-viewer__label {
-  font-size: var(--text-sm);
+  font-size: clamp(var(--text-sm), 6cqi, var(--text-lg));
+  white-space: nowrap;
 }
 
 .hud-rail__text {
@@ -972,7 +990,42 @@ h1 {
 }
 
 .hud-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
   overflow: auto;
+}
+
+.hud-drawer > * {
+  flex-shrink: 0;
+  margin-block: 0;
+}
+
+/* REQ-304: decisões obrigatórias no alto do palco; o resto divide a sobra. */
+.hud-stage > .hud-decisions {
+  max-block-size: 60%;
+}
+
+.hud-decisions:empty {
+  display: none;
+}
+
+/* Painel compacto: título e texto na mesma linha, para sobrar palco. */
+.hud-decisions > .campaign-encounter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-block: 0;
+  padding: var(--space-3) var(--space-4);
+}
+
+.hud-decisions > .campaign-encounter > * {
+  margin-block: 0;
+}
+
+.hud-decisions > .campaign-encounter > :is(fieldset, [role='status']) {
+  flex-basis: 100%;
 }
 
 .hud-stage > .campaign-map-layout {
@@ -1001,10 +1054,52 @@ h1 {
   overflow: auto;
 }
 
-/* A margem do encontro e do desfecho entra na conta: sem isso o fim do painel
-   fica cortado atrás da mão (REQ-300). */
-.hud-stage > :is(.campaign-encounter, .campaign-outcome) {
+/* A margem do encontro entra na conta: sem isso o fim do painel fica
+   cortado atrás da mão (REQ-300). */
+.hud-stage > .campaign-encounter {
+  flex: 0 1 auto;
+  min-block-size: 0;
   max-block-size: calc(100% - 2 * var(--space-4));
+}
+
+/* REQ-305: resultado do combate; só o relatório rola, os botões ficam à vista. */
+.hud-stage > .combat-outcome {
+  flex: 1;
+  min-block-size: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  overflow: hidden;
+}
+
+.combat-outcome__body {
+  overflow: auto;
+}
+
+.combat-outcome__body .campaign-outcome {
+  margin-block: 0;
+}
+
+.combat-outcome__body .campaign-outcome:has(> .campaign-reveal) {
+  display: grid;
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  grid-template-rows: repeat(4, auto) 1fr;
+  column-gap: var(--space-6);
+}
+
+.combat-outcome__body .campaign-outcome > * {
+  grid-column: 2;
+}
+
+.combat-outcome__body .campaign-outcome > .campaign-reveal {
+  grid-column: 1;
+  grid-row: 1 / span 5;
+}
+
+.combat-outcome__actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
 }
 
 .hud .table-hand {
@@ -1100,13 +1195,21 @@ h1 {
 .hud-avatar {
   display: grid;
   place-items: center;
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
+  flex: none;
+  inline-size: 4rem;
+  block-size: 4rem;
   padding: 0;
   border: 1px solid var(--color-border);
   background: var(--color-surface-raised, var(--color-surface));
   color: var(--color-accent);
+  font-size: var(--text-title);
   font-weight: bold;
+}
+
+/* REQ-304: com imagem, só o avatar; a moldura fica para o glifo da classe. */
+.hud-avatar:has(img) {
+  border: 0;
+  background: none;
 }
 
 /* Imagem do avatar escolhido (REQ-152). */
@@ -1239,38 +1342,30 @@ h1 {
   gap: var(--space-3);
 }
 
-/* REQ-210: evento em sobreposição no palco (equipamentos | carta | inventário). */
+/* REQ-210 e REQ-304: evento em sobreposição no palco, só com a carta. */
 .event-overlay {
   position: relative;
   flex: 1;
   min-block-size: 0;
   display: grid;
-  grid-template-columns: minmax(12rem, 1fr) minmax(18rem, 2fr) minmax(
-      12rem,
-      1fr
-    );
-  gap: var(--space-4);
   padding: var(--space-4);
   padding-block-end: calc(var(--space-8) * 2);
   background: color-mix(in srgb, var(--color-bg) 88%, transparent);
   border: 2px solid var(--color-border);
 }
 
-.event-overlay__left,
-.event-overlay__center,
-.event-overlay__right {
+.event-overlay__center {
+  inline-size: min(100%, 34rem);
+  margin-inline: auto;
   min-block-size: 0;
   overflow: auto;
-}
-
-.event-overlay__center {
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
 /* REQ-299: a carta do desfecho fica legível e o retorno ao mapa, sempre à vista. */
-.event-overlay__center > .campaign-outcome {
+.event-overlay__center > :is(.campaign-encounter, .campaign-outcome) {
   inline-size: min(100%, 26rem);
 }
 

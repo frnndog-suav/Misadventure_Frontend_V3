@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.142 · **Data:** 2026-12-23
+> **Versão da spec:** 2.143 · **Data:** 2026-12-23
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2176,13 +2176,15 @@ Base: README 18.1, 19.6 e B.30 (c); CONTRATO FEAT-47. O backend valida; o fronte
 - **Dada** uma decisão obrigatória do host (responder a uma troca, efeito disparado, escolha de recompensa), **então** ela aparece no alto do palco. As habilidades de Preparar continuam acessíveis pela carta do equipamento (REQ-296) e, quando houver, abaixo dos equipamentos.
 - **Dado** o cabeçalho, **então** o avatar do jogador da vez aparece maior e sem o quadrado de moldura atrás da imagem; os ícones de ouro, vida, pico e vigor e o de pontos de ação aparecem maiores. Nomes acessíveis e tooltips não mudam.
 - **Dado** 1280×720 ou 2560×1440, **então** nada disso cria rolagem da página nem cobre a mão ou "Encerrar a vez".
+- **Dado** um combate em andamento, **então** as transições recebidas aparecem no fim do painel do combate, no palco. A decisão obrigatória usa um painel compacto, e o mapa ou o combate ocupa o resto do palco (T-330).
 
 #### REQ-305 — Resultado do combate no palco (REQ-61, REQ-112 e REQ-299)
 
 - **Dado** um combate do host visto nesta sessão, **quando** ele termina, **então** o palco mostra o resultado (resolução, causa, Pico, desfecho por participante, transições e a carta com o desfecho decidido) até "Voltar ao mapa", com o botão à vista sem rolar.
 - **Quando** clico "Voltar ao mapa", **então** volto à exploração sem enviar ação; o resultado não reabre em atualizações seguintes. Ao recarregar a partida sem combate em andamento, vejo o mapa.
 - **Dado** o combate de um ajudante sem participação do host, **então** ele só aparece na apresentação das vezes dos ajudantes (REQ-107).
-- **Dado** o chefe final vencido, **então** "Ver conclusão da dimensão" continua disponível no resultado.
+- **Dado** o chefe final vencido, **então** "Ver conclusão da dimensão" continua disponível no resultado, e "Voltar ao mapa" também leva ao resumo da dimensão. Ao recarregar, o resumo abre direto sobre o mapa, sem o resultado (T-330, alinha o REQ-94).
+- **Dado** o fim do combate do host e o combate de um ajudante na mesma resposta, **então** o palco mostra o resultado do host, lido de `combatEnded`. Escolher a recompensa não apaga as transições do resultado (T-330).
 
 #### REQ-306 — Detalhe da carta (REQ-129, REQ-138, REQ-196 e REQ-300)
 
@@ -3009,7 +3011,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 
 ### Revisão da partida pela pasta FIXES (D-171)
 
-- [ ] **T-330 — Tirar o registro lateral e ampliar equipamentos e cabeçalho** (REQ-304, REQ-305). Pontos 2, 6, 8 e 9. Vem primeiro porque define o espaço das demais.
+- [x] **T-330 — Tirar o registro lateral e ampliar equipamentos e cabeçalho** (REQ-304, REQ-305). Pontos 2, 6, 8 e 9. Vem primeiro porque define o espaço das demais.
 - [ ] **T-331 — Detalhe da carta em tamanho grande** (REQ-306). Pontos 3 e 10.
 - [ ] **T-332 — Popover horizontal da zona e setas do autor** (REQ-307). Ponto 1. Move as 8 setas de `FIXES/`. Corrige os acentos quebrados ("?") de `zoneActionHelp.ts`, textos que o tooltip mostra.
 - [ ] **T-333 — Fluidez da mão** (REQ-308). Ponto 4.
@@ -3365,3 +3367,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.140 | 2026-12-23 | T-328 implementada com MSW (REQ-302 e REQ-303). Validação real pendente na T-329. |
 | 2.141 | 2026-12-23 | T-329 concluída. FEAT-47 validada sem MSW nos oito cenários (devlog 471). |
 | 2.142 | 2026-12-23 | Revisão da partida pela pasta FIXES: REQ-304 a REQ-312, D-171 e T-330 a T-339 criadas (devlog 472). Conclusão da Costa Velha e arte da dimensão no fundo ficam fora, por decisão do autor. Contrato sem mudança até a T-337. |
+| 2.143 | 2026-12-23 | T-330 concluída (REQ-304 e REQ-305): lateral só com equipamentos e apoio, decisões obrigatórias e resultado do combate no palco, cabeçalho maior. Critérios acrescentados sobre transições, recarga com chefe vencido e combate de ajudante na mesma resposta (devlog 473). |

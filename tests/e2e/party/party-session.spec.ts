@@ -301,17 +301,15 @@ test('REQ-94 e REQ-119: lê a vitória antes do resumo da dimensão', async ({
   await expect(page.getByText('Dimensão: Segunda Dimensão')).toBeVisible()
 })
 
-test('REQ-94: reabertura preserva a sequência dos resumos', async ({
+test('REQ-94 e REQ-305: reabertura mostra o mapa com o resumo da dimensão, sem o resultado', async ({
   page,
 }) => {
   await page.goto('/grupo/party-chefe-final-concluida')
-  const result = page.getByText('Vitória · inimigos derrotados · Pico +15', {
-    exact: true,
-  })
   const dialog = page.getByRole('dialog', { name: /^Dimensão concluída:/ })
-  await expect(result).toBeVisible()
-  await expect(dialog).toHaveCount(0)
-  await page.getByRole('button', { name: 'Ver conclusão da dimensão' }).click()
+  await expect(dialog).toBeVisible()
+  await expect(
+    page.getByRole('region', { name: 'Relatório de combate' }),
+  ).toHaveCount(0)
   await expect(dialog.getByRole('button', { name: 'Continuar' })).toBeFocused()
 })
 
@@ -343,6 +341,7 @@ for (const [scenario, action, result] of [
       }),
     ).toHaveText('3× Fragmento')
     await page.keyboard.press('Escape')
+    await page.getByRole('button', { name: 'Voltar ao mapa' }).click()
     await openHere(page)
     await conclude.click()
     await expect(

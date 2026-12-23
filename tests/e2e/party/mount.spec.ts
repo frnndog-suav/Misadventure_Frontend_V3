@@ -101,7 +101,9 @@ test('REQ-86: "passando por" envia viaZoneId e move o grupo para a zona a 2 trav
 }) => {
   await page.goto('/grupo/party-montaria')
   const map = page.getByRole('region', { name: 'Mapa' })
-  await map.getByRole('button', { name: /^Porto Cinzento/ }).click()
+  // A recompensa pendente ocupa o alto do palco (REQ-304): a zona pode estar
+  // fora da câmera, então a escolha é pelo teclado.
+  await map.getByRole('button', { name: /^Porto Cinzento/ }).press('Enter')
   await expect(
     page.getByRole('button', {
       name: 'Movimentar para Porto Cinzento',
