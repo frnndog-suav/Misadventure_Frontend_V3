@@ -39,11 +39,14 @@ export function HelperPresentation({
   party,
   events,
   cards,
+  combatNames,
   onFinish,
 }: {
   party: Party
   events: readonly DomainEvent[]
   cards: ReadonlyMap<string, Card>
+  /** Inimigos do combate e as habilidades deles (REQ-303). */
+  combatNames: ReadonlyMap<string, string>
   onFinish: () => void
 }) {
   const [index, setIndex] = useState(0)
@@ -56,9 +59,12 @@ export function HelperPresentation({
   }, [events, index, onFinish])
 
   const event = events[index]
-  const names = new Map(
-    party.members.map(({ id, characterName }) => [id, characterName]),
-  )
+  const names = new Map([
+    ...combatNames,
+    ...party.members.map(
+      ({ id, characterName }) => [id, characterName] as const,
+    ),
+  ])
   for (const entry of events.slice(0, index + 1)) {
     if (
       entry.type === 'combatUpdated' &&

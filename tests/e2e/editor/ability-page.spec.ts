@@ -122,3 +122,16 @@ test('REQ-279 preserva a carta importada ao salvar', async ({ page }) => {
     'fixture.blade-of-dusk',
   )
 })
+
+test('REQ-302 habilidade de inimigo pode ser anunciada', async ({ page }) => {
+  await page.goto('/lab/editor/habilidades/fixture.shatter')
+  await page.getByLabel('Anunciar antes de usar', { exact: true }).check()
+  const response = page.waitForResponse((r) => r.request().method() === 'PUT')
+  await page.getByText('Salvar alterações').click()
+  const saved = await response
+  expect(saved.ok()).toBeTruthy()
+  expect(saved.request().postDataJSON().telegraphed).toBe(true)
+  await expect(
+    page.getByLabel('Anunciar antes de usar', { exact: true }),
+  ).toBeChecked()
+})

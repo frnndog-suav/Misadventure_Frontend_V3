@@ -231,3 +231,45 @@ it('REQ-60: preserva os critérios da FEAT-46 da leitura ao envio', () => {
     { abilityPriority },
   )
 })
+
+it('REQ-302: preserva phases da leitura ao envio, no combate e no chefe final', () => {
+  const phases = [
+    { healthBelowPercent: 70, modifiers: { attack: 2, defense: -1 } },
+    { healthBelowPercent: 30, abilityIds: ['bite'] },
+  ]
+  const enemies = executableCombatCardFixture.enemies.map((enemy) => ({
+    ...enemy,
+    phases,
+  }))
+  const combat = cardSchema.parse({ ...executableCombatCardFixture, enemies })
+  expect(toInput(formFromCard(combat))).toHaveProperty(
+    'enemies.0.phases',
+    phases,
+  )
+  if (testDimensionFixture.type !== 'dimension') throw new Error('fixture')
+  const dimension = cardSchema.parse({
+    ...testDimensionFixture,
+    completion: {
+      ...testDimensionFixture.completion!,
+      finalBoss: { title: 'Lich', flavorText: null, noEscape: true, enemies },
+    },
+  })
+  expect(toInput(formFromCard(dimension))).toHaveProperty(
+    'completion.finalBoss.enemies.0.phases',
+    phases,
+  )
+  expect(
+    toInput(formFromCard(cardSchema.parse(executableCombatCardFixture))),
+  ).not.toHaveProperty('enemies.0.phases')
+})
+
+it('REQ-302: phases que não é lista JSON não forma CardInput; lista vazia vai à API', () => {
+  const form = formFromCard(executableCombatCardFixture)
+  if (form.type !== 'combatEvent') throw new Error('fixture')
+  const withPhases = (phases: string) =>
+    toInput({ ...form, enemies: form.enemies.map((e) => ({ ...e, phases })) })
+  expect(withPhases('{}')).toBeNull()
+  expect(withPhases('[')).toBeNull()
+  expect(withPhases('[]')).toHaveProperty('enemies.0.phases', [])
+  expect(withPhases('')).not.toHaveProperty('enemies.0.phases')
+})

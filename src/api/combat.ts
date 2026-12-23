@@ -166,6 +166,12 @@ export const combatStateSchema = z.object({
       element: elementSchema.nullable(),
       effectiveModifiers: modifierValuesSchema,
       statuses: z.array(playerStatusSchema),
+      /** FEAT-47: fases já iniciadas; ausente (save anterior) = 0. */
+      phase: count.default(0),
+      announcement: z
+        .object({ abilityId: id, targetIds: z.array(id) })
+        .nullable()
+        .default(null),
     }),
   ),
   attackTargetIds: z.array(id),
@@ -281,6 +287,23 @@ export const combatUpdateSchema = z.discriminatedUnion('type', [
     mountAbility: z.boolean().default(false),
     /** FEAT-42: unidades de Amplificar pagas (0 sem Amplificar). */
     amplifiedUnits: count.default(0),
+  }),
+  update.extend({
+    type: z.literal('combatPhaseEntered'),
+    actorId: id,
+    phase: positive,
+  }),
+  update.extend({
+    type: z.literal('combatAbilityAnnounced'),
+    actorId: id,
+    abilityId: id,
+    targetIds: z.array(id),
+  }),
+  update.extend({
+    type: z.literal('combatAnnouncementCanceled'),
+    actorId: id,
+    abilityId: id,
+    reason: z.enum(['silenced', 'turnSkipped', 'noTarget', 'unavailable']),
   }),
   update.extend({
     type: z.literal('combatEffectActivated'),

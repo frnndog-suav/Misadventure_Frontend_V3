@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.138 · **Data:** 2026-12-23
+> **Versão da spec:** 2.141 · **Data:** 2026-12-23
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2148,12 +2148,31 @@ D-166. Depende do aditivo FEAT-19 "Objetivos da coleção" (CONTRATO v1.134, aco
 - **Dada** a partida, **quando** aciono o ícone “Objetivos” no lugar do atual “Objetivo”, **então** abre um popover navegável por teclado com etapas obrigatórias em ordem de progressão. Identificar “Concluído” e “Atual” por texto, detalhar a condição atual e o que falta conforme dados confirmados. Ocultar etapas futuras. Escape fecha e devolve o foco.
 - **Dado** um avanço confirmado, **quando** reabro o popover ou retomo o save, **então** vejo o progresso persistido. Não deduzir cumprimento pela ordem de publicação, por visita ou pela posse de itens já consumidos. Se a dimensão não tiver conclusão cadastrada, informar isso. Confirmar a fonte da sequência e do histórico antes da implementação.
 
+### REQ-302 — Fases e habilidade anunciada na carta e no Editor (FEAT-47)
+
+Base: README 18.1, 19.6 e B.30 (c); CONTRATO FEAT-47. O backend valida; o frontend não confere limites, ordem nem repetição.
+
+- **Dado** um inimigo com `phases`, em evento de combate, etapa de missão ou chefe final, **quando** o Editor abre, salva ou exporta a carta, **então** as fases continuam iguais e na mesma ordem. Sem `phases`, a chave continua ausente.
+- **Dado** o bloco de inimigo no Editor, **então** há o campo "Fases do inimigo {n} (JSON)" (com "do chefe final" quando for o caso), logo abaixo de "Regras de combate … (JSON)". Vazio, a chave não é enviada. Texto que não é uma lista JSON desabilita o envio. A recusa da API em `phases`, ou num item dela, aparece no campo, e o texto digitado fica.
+- **Dado** um inimigo com `phases`, **quando** a carta mostra o bloco dele, **então** há a lista "Fases" com um item por fase: "Fase {n} · abaixo de {x}% da vida", seguido só do que a fase definir: "Comportamento: …", "Modificadores: +2 Ataque, −1 Defesa", "Libera: {habilidades}", "Prioridade de alvo: …" e "Prioridade de habilidade: …", com os critérios em pt-BR.
+- **Dada** a página da habilidade com "Quem pode ter" = "Inimigo", **então** a seção "Uso" tem a caixa "Anunciar antes de usar" (`telegraphed`). Ao trocar para "Jogador" ou "Ambos", a caixa some e o valor marcado volta a falso. A recusa em `telegraphed` aparece junto da caixa.
+- **Dada** uma habilidade com `telegraphed: true`, **então** a ficha dela na carta tem a linha "Anunciada: Sim", e "Ver habilidade" no Editor mostra "Anunciada antes de usar" ("Sim" ou "Não") nas habilidades de inimigo.
+
+### REQ-303 — Fases e anúncio no combate (FEAT-47)
+
+- **Dado** um inimigo com `phase` maior que 0, **então** a linha dele em "Participantes" mostra "Fase {phase}". Com `phase: 0`, nada aparece.
+- **Dado** um inimigo com `announcement`, **então** a linha dele mostra "Anunciou {habilidade} em {alvos}", com os nomes da carta e dos participantes, inclusive depois de recarregar. Com `null`, nada aparece.
+- **Dadas** as transições, **então** o relatório e a apresentação dos ajudantes mostram, na ordem recebida: "{inimigo} entrou na fase {n}"; "{inimigo} anunciou {habilidade} em {alvos}"; "{inimigo} · anúncio de {habilidade} cancelado · {motivo}", com "silenciado", "perdeu o turno", "nenhum alvo de pé" ou "habilidade indisponível".
+- **Dada** uma habilidade de inimigo usada, **então** a transição "{inimigo} usou {habilidade}" mostra o nome dela, e não o id.
+- **Dado** um save ou recibo sem `phase` e `announcement`, **então** o cliente lê `0` e `null`.
+
 ## Decisões
 
 - **D-166 — Etapas dos objetivos (2026-12-22, T-321, devlog 457).** Respostas do autor: etapas = dimensões já concluídas mais os passos da dimensão atual, com passos e dimensões futuros ocultos (rejeitados: só as dimensões; só a atual; popover sem mudança de contrato); o que falta aparece para cada membro (rejeitado: só o personagem do jogador). Auditoria: a partida só informa a condição da dimensão atual, os `completionItems` e a última conclusão; não há histórico nem situação de passo, e deduzi-los seria regra no frontend (README 3.2). A tarefa espera o contrato. Revê, para o popover, o "preservando a zona de conclusão e os requisitos" do REQ-141.
 - **D-167 — Textos e forma do popover "Objetivos" (2026-12-22, T-321, devlog 458).** Escolhas do agente, sujeitas à revisão do autor. Passos: "Reunir os itens" e "Concluir a dimensão em {zona}", cada um com "Concluído" ou "Atual". Só o passo atual é detalhado: "{required}× {item}" e, por membro, "{personagem}: {item} — tem {quantity}, falta {missing}", com os valores do contrato; ou "Chefe final: {nome}" (e "· Sem fuga"). Mensagens: "Esta dimensão não tem conclusão cadastrada." (`steps` vazio), "Nenhuma dimensão em andamento." (`current` nulo) e "Objetivos indisponíveis neste save." (`objectives` ausente, campo opcional porque recibos antigos o omitem). O ícone depende da arte do autor: até lá, moldura neutra com o rótulo visível (rejeitado: glifo provisório, que contraria a convenção de arte pendente). O conteúdo entra com transição curta (`@react-spring/web`), sem movimento quando ele é reduzido.
 - **D-168 — Lugar da tolerância das prioridades (2026-12-23, T-324, FEAT-45).** Escolha do agente, sujeita à revisão do autor: o campo fica no quadro "Prioridades dos ajudantes" da aba "Comportamento", junto da ordem a que se aplica. Alternativa: a aba "IA"; vantagem, reuniria os números da IA; desvantagem, ela guarda só limites e metas da simulação e separaria a tolerância da ordem. Como as demais chaves (D-69), o schema usa `.default()` com o padrão e os limites do contrato: tolera um backend anterior à v1.139, mas nele a tela mostraria 5 sem a chave existir; por isso a validação confere também o corpo HTTP.
 - **D-169 — Listas de alvo no laboratório (2026-12-23, T-326, FEAT-46).** Escolhas do agente, sujeitas à revisão do autor. (1) Quadro próprio na aba "Comportamento", no mesmo formato de texto por vírgula das prioridades de habilidade: vantagem, uma só forma de editar as duas listas; desvantagem, o autor digita os identificadores (o quadro traz a tradução do glossário §2.7 ao lado de cada um). Alternativa: botões de ordenar, como nas prioridades dos ajudantes; descartada porque aqui a lista pode ter só parte dos critérios. (2) O rótulo leva o prefixo "Alvo:" para não repetir o nome dos campos de habilidade. (3) O contrato diz que a chave é obrigatória na leitura, mas o schema a deixa opcional, como `enemyAbilityPriorities`, e sem padrão inventado (diferente da D-168): numa API anterior à v1.143 o quadro some, em vez de mostrar valores que não existem. (4) A ajuda de cada campo de habilidade deixa de citar o alvo, que agora é configurável; o alvo padrão passa para a ajuda do campo de alvo.
+- **D-170 — Fases e anúncio no cliente (2026-12-23, T-328, FEAT-47).** Escolhas do agente, sujeitas à revisão do autor. (1) As fases são editadas num campo JSON, como "Regras de combate": vantagem, uma só forma de editar as regras do inimigo e nenhum campo do contrato fora do alcance; desvantagem, o autor digita os identificadores. Alternativa: lista guiada com um formulário por fase, mais fácil de preencher e bem maior; pode vir numa tarefa própria. (2) A carta continua com os valores impressos: `effectiveModifiers` e o comportamento vigente não são deduzidos (devlog 469). (3) Os nomes das habilidades de inimigo vêm da carta do combate e entram no mesmo mapa de nomes dos participantes; por isso "usou {habilidade}" passa a mostrar o nome também para eles.
 
 - **D-164 — Revisão da partida na Costa Velha (2026-12-22, aprovada pelo autor).** Investigar o saldo e a arte com os critérios existentes (REQ-36 e REQ-294). O resultado fica no encontro até o retorno explícito, alterando o fechamento da D-103. O mapa usa o espaço dos painéis fechados. A mão prioriza a arte e a continuidade do movimento. O popover substitui o modal de objetivo da D-77 e oculta as etapas futuras (REQ-298 a REQ-301). A aprovação cobre a interface. As regras de progressão e o saldo continuam sob responsabilidade do backend.
 - **D-165 — Composição da mão (2026-12-22, T-320, devlog 456).** A carta da mão é sempre montada na largura ampliada (16rem) e só a `transform` muda: no repouso, metade do tamanho, girada no leque. A vaga é a área de ponteiro e não se move. A transição é de CSS, como a do hover do mapa, e não de `@react-spring/web` (D-85), porque o navegador a interrompe e reverte do ponto em que está; com movimento reduzido não há transição. A vaga tem 8rem (antes 6rem), reservados mesmo antes de as cartas chegarem: o autor aceitou o mapa 21px mais baixo em 1280×720, e o popover da zona pode cobrir o fim da seção ao lado até ser fechado.
@@ -2920,6 +2939,11 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-326 — Alinhar o cliente aos critérios de alvo e de habilidade** (REQ-60, REQ-161, REQ-162; D-169). `targetPriority`, `area` e `finisher` nos schemas, `enemyTargetPriorities` em `labConfig.ts`, MSW, quadro de alvo no laboratório e preservação no Editor. Unitários e e2e da área `lab`.
 - [x] **T-327 — Validar a FEAT-46 com a API real** (REQ-60). MSW desligado e API na v1.143: os oito cenários do contrato, o 4 por HTTP (a tela não envia outros perfis). Anotar a configuração antes; usar uma coleção de teste com a carta em rascunho e apagá-la no fim; terminar com o reset. Depende da T-326 e da API atualizada.
 
+### Fases e ataque anunciado (FEAT-47, CONTRATO v1.147)
+
+- [x] **T-328 — Fases e ataque anunciado no cliente** (REQ-302, REQ-303; D-170). `phases`, `telegraphed`, `phase`, `announcement` e as três transições nos schemas; campo de fases e caixa de anúncio no Editor; fases na carta; painel, relatório e apresentação; MSW. Unitários e e2e das áreas `party` e `editor`.
+- [x] **T-329 — Validar a FEAT-47 com a API real** (REQ-302, REQ-303). MSW desligado e API na v1.147: os oito cenários do contrato, com as campanhas do preparador. Usar uma coleção de teste e apagá-la no fim. Depende da T-328 e dos ids das campanhas.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3261,3 +3285,6 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.136 | 2026-12-23 | FEAT-46: REQ-60 ganha as listas de alvo e os critérios `area` e `finisher`; REQ-161 e REQ-162 citam o quadro novo; D-169, T-326 e T-327 criadas (CONTRATO v1.143). |
 | 2.137 | 2026-12-23 | T-326 implementada com MSW (REQ-60, D-169). Falta a T-327, contra a API real. |
 | 2.138 | 2026-12-23 | T-327 (REQ-60): oito cenários da FEAT-46 validados contra o backend real, sem divergência (CONTRATO v1.144, ROADMAP v1.110). Nenhum REQ mudou. |
+| 2.139 | 2026-12-23 | FEAT-47: REQ-302 e REQ-303, D-170, T-328 e T-329 criadas (CONTRATO v1.147). |
+| 2.140 | 2026-12-23 | T-328 implementada com MSW (REQ-302 e REQ-303). Validação real pendente na T-329. |
+| 2.141 | 2026-12-23 | T-329 concluída. FEAT-47 validada sem MSW nos oito cenários (devlog 471). |

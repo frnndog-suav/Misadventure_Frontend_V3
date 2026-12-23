@@ -12,7 +12,7 @@ import { ApiError } from '../../api/http'
 import { AbilityBlockView } from '../../ui/CardFrame'
 import { abilityBlock } from '../../ui/cards/cardFace'
 import { InStepper } from '../../ui/stepperContext'
-import { TextField } from './CardForm'
+import { CheckboxField, TextField } from './CardForm'
 import { defaultAbilityConfig } from './cardFormValues'
 import { AbilityControls, RelativeBuffPreview } from './ruleControls'
 import { AbilityRestrictions } from './AbilityRestrictions'
@@ -176,7 +176,10 @@ function Form({ initial }: { initial?: EditorAbility }) {
                           specializationRestriction: [],
                           equipmentRestriction: empty.equipmentRestriction,
                         }
-                      : { holder },
+                      : {
+                          holder,
+                          ...(a.telegraphed && { telegraphed: false }),
+                        },
                   )
                 }}
               >
@@ -206,6 +209,18 @@ function Form({ initial }: { initial?: EditorAbility }) {
                       })
                   }}
                 />
+                {enemy && title === 'Uso' && (
+                  <>
+                    <CheckboxField
+                      label="Anunciar antes de usar"
+                      help="Marcada: o inimigo anuncia a habilidade e os alvos num turno, visíveis aos jogadores, e a usa no próximo turno dele. Exemplo: um golpe forte que dá tempo de reagir."
+                      checked={a.telegraphed ?? false}
+                      describedBy={errors.describedBy('telegraphed')}
+                      onChange={(telegraphed) => change({ telegraphed })}
+                    />
+                    {errors.errorText('telegraphed')}
+                  </>
+                )}
               </section>
             ))}
             {!enemy && (

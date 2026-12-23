@@ -72,6 +72,9 @@ export function AbilityDetails({ id, holder }: { id: string; holder: string }) {
               'turns' in d ? d.turns : 'count' in d ? d.count : '',
             ].join(' ')
           : null,
+        ...(a.holder === 'enemy' && {
+          'Anunciada antes de usar': a.telegraphed ? 'Sim' : 'Não',
+        }),
         ...(a.channel && {
           'Cargas necessárias': a.channel.chargesRequired,
           'Forma de liberação': abilityFormLabels[a.channel.releaseForm],

@@ -92,6 +92,8 @@ export const executableAbilitySchema = z
       .nullable(),
     /** Ausente (conteúdo anterior à FEAT-42) = `null`; o schema não normaliza, para o editor devolver o que recebeu. */
     amplify: abilityAmplifySchema.nullable().optional(),
+    /** FEAT-47: ausente (conteúdo anterior) = `false`; não normalizado, como `amplify`. */
+    telegraphed: z.boolean().optional(),
   })
   .refine(
     (ability) => (ability.form === 'channeled') === (ability.channel !== null),
@@ -128,6 +130,7 @@ export const enemyAbilityPrioritySchema = z.enum([
   'area',
   'finisher',
 ])
+export type EnemyAbilityPriority = z.infer<typeof enemyAbilityPrioritySchema>
 export const enemyAbilityPrioritiesSchema = z
   .array(enemyAbilityPrioritySchema)
   .min(1)
@@ -142,6 +145,7 @@ export const enemyTargetPrioritySchema = z.enum([
   'knockoutChance',
   'healer',
 ])
+export type EnemyTargetPriority = z.infer<typeof enemyTargetPrioritySchema>
 export const enemyTargetPrioritiesSchema = z
   .array(enemyTargetPrioritySchema)
   .min(1)
@@ -376,6 +380,17 @@ export const randomEventCardSchema = z.union([
   legacyRandomEventCardSchema.extend({ escapeThreshold: z.never().optional() }),
 ])
 
+/** FEAT-47 (README B.30 c): quando cada fase começa e o que vale é o backend que decide. */
+export const enemyPhaseSchema = z.object({
+  healthBelowPercent: z.number().int().min(1).max(99),
+  behavior: enemyBehaviorSchema.optional(),
+  abilityPriority: enemyAbilityPrioritiesSchema.optional(),
+  targetPriority: enemyTargetPrioritiesSchema.optional(),
+  abilityIds: z.array(z.string()).optional(),
+  modifiers: z.partialRecord(modifierSchema, z.number().int()).optional(),
+})
+export type EnemyPhase = z.infer<typeof enemyPhaseSchema>
+
 /** README 18.1 — impresso dentro da carta de combate. */
 export const enemySchema = z.object({
   name: z.string(),
@@ -399,6 +414,7 @@ export const enemySchema = z.object({
       preferredAbilityIds: z.array(z.string()).optional(),
     })
     .optional(),
+  phases: z.array(enemyPhaseSchema).min(1).optional(),
 })
 export type Enemy = z.infer<typeof enemySchema>
 

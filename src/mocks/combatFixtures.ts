@@ -75,6 +75,8 @@ const combat: NonNullable<Party['combat']> = {
       element: null,
       effectiveModifiers: executableCombatCardFixture.enemies[0]!.modifiers,
       statuses: [],
+      phase: 0,
+      announcement: null,
     },
   ],
   attackTargetIds: [],
@@ -761,6 +763,92 @@ function amplifyAfter(units: number): PartyActionResponse {
   }
 }
 
+/** FEAT-47 (CONTRATO v1.147): três respostas prontas, na ordem do cenário. */
+const phasesCard: CombatEventCard = {
+  ...executableCombatCardFixture,
+  enemies: executableCombatCardFixture.enemies.map((enemy) => ({
+    ...enemy,
+    abilities: enemy.abilities.map((ability) => ({
+      ...ability,
+      telegraphed: true,
+    })),
+    phases: [
+      {
+        healthBelowPercent: 70,
+        behavior: 'hunter',
+        modifiers: { attack: 2, defense: -1 },
+      },
+      {
+        healthBelowPercent: 30,
+        targetPriority: ['knockoutChance', 'lowestHealth'],
+      },
+    ],
+  })),
+}
+type PhasesEnemy = Partial<NonNullable<Party['combat']>['enemies'][number]>
+function phasesParty(enemy: PhasesEnemy): Party {
+  return {
+    ...soloSnapshot,
+    id: 'party-combat-phases',
+    combat: {
+      ...soloCombat,
+      card: phasesCard,
+      enemies: soloCombat.enemies.map((current) => ({ ...current, ...enemy })),
+    },
+  }
+}
+function phasesStep(
+  enemy: PhasesEnemy,
+  combatUpdates: NonNullable<PartyActionResponse['combatUpdates']>,
+): PartyActionResponse {
+  return { ...phasesParty(enemy), combatUpdates }
+}
+const announcedEnemy = {
+  health: 5,
+  phase: 1,
+  announcement: { abilityId: 'bite', targetIds: [member.id] },
+}
+const phasesActions = {
+  'combatAttack:wolf-1': phasesStep({ health: 5, phase: 1 }, [
+    {
+      type: 'combatDamageResolved',
+      combatId,
+      actorId: member.id,
+      targetId: enemyId,
+      source: 'attack',
+      hit: true,
+      damage: 3,
+      reflectedDamage: 0,
+      targetHealth: 5,
+      actorHealth: player.maxHealth - 2,
+    },
+    { type: 'combatPhaseEntered', combatId, actorId: enemyId, phase: 1 },
+  ]),
+  endCombatTurn: phasesStep(announcedEnemy, [
+    {
+      type: 'combatAbilityAnnounced',
+      combatId,
+      actorId: enemyId,
+      abilityId: 'bite',
+      targetIds: [member.id],
+    },
+  ]),
+  useAbility: phasesStep({ health: 5, phase: 1 }, [
+    {
+      type: 'combatAnnouncementCanceled',
+      combatId,
+      actorId: enemyId,
+      abilityId: 'bite',
+      reason: 'silenced',
+    },
+  ]),
+}
+const phasesSnapshot = phasesParty({})
+const announcedSnapshot = {
+  ...phasesParty(announcedEnemy),
+  id: 'party-combat-announced',
+}
+
 const scenarios: ReadonlyMap<unknown, Scenario> = new Map<unknown, Scenario>([
   [
     amplifySnapshot.id,
@@ -772,6 +860,8 @@ const scenarios: ReadonlyMap<unknown, Scenario> = new Map<unknown, Scenario>([
       },
     },
   ],
+  [phasesSnapshot.id, { party: phasesSnapshot, actions: phasesActions }],
+  [announcedSnapshot.id, { party: announcedSnapshot, actions: phasesActions }],
   [
     'party-combat-solo',
     {

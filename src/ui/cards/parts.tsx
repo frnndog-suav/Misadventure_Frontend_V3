@@ -254,6 +254,14 @@ function AbilityInfo({ ability }: { ability: Ability }) {
             <AbilityRow term="abilityTarget">
               {abilityTargetLabels[ability.target]}
             </AbilityRow>
+            {ability.telegraphed && (
+              <AbilityRow
+                label="Anunciada"
+                help="O inimigo anuncia a habilidade e os alvos num turno e a usa no próximo turno dele."
+              >
+                Sim
+              </AbilityRow>
+            )}
             {ability.element && (
               <AbilityRow term="element">
                 {elementLabels[ability.element]}

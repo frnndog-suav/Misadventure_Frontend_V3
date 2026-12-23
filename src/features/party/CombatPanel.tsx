@@ -566,6 +566,9 @@ export function CombatPanel({
               </>
             )}
             {enemy.element && ` · ${enemy.element}`}
+            {enemy.phase > 0 && ` · Fase ${enemy.phase}`}
+            {enemy.announcement &&
+              ` · Anunciou ${name(enemy.announcement.abilityId)} em ${enemy.announcement.targetIds.map(name).join(', ')}`}
           </li>
         ))}
       </ul>

@@ -7520,3 +7520,75 @@ it('REQ-60: a recusa de targetPriority aparece em "Regras de combate" e o texto 
     }),
   )
 })
+
+it('REQ-302: a recusa em phases aparece no campo de fases e o texto fica (CONTRATO FEAT-47)', async () => {
+  const phases = [{ healthBelowPercent: 70 }, { healthBelowPercent: 30 }]
+  const card = {
+    ...executableCombatCardFixture,
+    id: 'fixture.howling-wolves',
+    enemies: executableCombatCardFixture.enemies.map((enemy) => ({
+      ...enemy,
+      phases,
+    })),
+  }
+  const message = 'O limite precisa ser menor que o da fase anterior.'
+  const sent = vi.fn()
+  server.use(
+    http.get(cardUrl, () => HttpResponse.json({ card, status: 'draft' })),
+    http.put(cardUrl, async ({ request }) => {
+      sent(await request.json())
+      return HttpResponse.json(
+        {
+          error: {
+            code: 'CONTENT_INVALID',
+            message: 'Conteúdo inválido.',
+            details: {
+              fields: [
+                { path: 'enemies.0.phases.1.healthBelowPercent', message },
+              ],
+            },
+          },
+        },
+        { status: 400 },
+      )
+    }),
+  )
+  renderEditor()
+  await openCard('Lobos Uivantes · Evento de combate · Publicada')
+  const input = screen.getByRole<HTMLTextAreaElement>('textbox', {
+    name: 'Fases do inimigo 1 (JSON)',
+  })
+  expect(JSON.parse(input.value)).toEqual(phases)
+  const wrong = [{ healthBelowPercent: 30 }, { healthBelowPercent: 70 }]
+  fireEvent.change(input, { target: { value: JSON.stringify(wrong) } })
+  fireEvent.click(saveButton())
+  await waitFor(() =>
+    expect(input).toHaveAccessibleDescription(new RegExp(message)),
+  )
+  expect(input).toHaveValue(JSON.stringify(wrong))
+  expect(sent).toHaveBeenCalledWith(
+    expect.objectContaining({
+      enemies: [expect.objectContaining({ phases: wrong })],
+    }),
+  )
+})
+
+it('REQ-302: "Anunciar antes de usar" só existe para inimigo e volta a falso na troca', async () => {
+  const router = renderEditor()
+  await act(() => router.navigate('/lab/editor/habilidades/nova'))
+  await screen.findByRole('button', { name: 'Salvar rascunho' })
+  const box = () =>
+    screen.queryByRole('checkbox', { name: 'Anunciar antes de usar' })
+  const holder = (value: string) =>
+    fireEvent.change(screen.getByLabelText('Quem pode ter'), {
+      target: { value },
+    })
+  expect(box()).toBeNull()
+  holder('enemy')
+  fireEvent.click(box()!)
+  expect(box()).toBeChecked()
+  holder('both')
+  expect(box()).toBeNull()
+  holder('enemy')
+  expect(box()).not.toBeChecked()
+})

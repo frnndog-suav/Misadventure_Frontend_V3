@@ -6,8 +6,10 @@ import type {
   AttributeCard,
   CardType,
   Element,
+  EnemyAbilityPriority,
   EnemyBehavior,
   EnemyCategory,
+  EnemyTargetPriority,
   EnemyType,
   PlayerClass,
   Rarity,
@@ -142,6 +144,25 @@ export const behaviorLabels = {
   support: 'Suporte',
   hunter: 'Caçador',
 } satisfies Record<EnemyBehavior, string>
+
+/** Critérios dos inimigos (CONTRATO §2.7, README 19.6 e B.30 b). */
+export const enemyTargetPriorityLabels = {
+  lowestDefense: 'menor Defesa',
+  lowestHealth: 'menor vida',
+  lastAttacker: 'último atacante',
+  highestThreat: 'maior ameaça',
+  knockoutChance: 'pode ser nocauteado',
+  healer: 'curandeiro',
+} satisfies Record<EnemyTargetPriority, string>
+export const enemyAbilityPriorityLabels = {
+  selfBuff: 'buff próprio',
+  continuous: 'Contínua',
+  selfBuffOrContinuous: 'buff próprio ou Contínua',
+  supportWoundedAlly: 'apoiar aliado ferido',
+  highestPower: 'maior Poder',
+  area: 'Área',
+  finisher: 'finalizar',
+} satisfies Record<EnemyAbilityPriority, string>
 
 /** Ações de zona (CONTRATO §2.5). "Pegar / Continuar / Finalizar missão" vira três rótulos. */
 export const zoneActionLabels = {

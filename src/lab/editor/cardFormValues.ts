@@ -370,6 +370,7 @@ export interface EnemyForm {
   vigor: string
   abilities: AbilityForm[]
   combatRules?: string
+  phases?: string
   behavior: EnemyBehavior | ''
 }
 
@@ -1160,12 +1161,14 @@ function enemyFromCard(enemy: Enemy): EnemyForm {
     abilities: enemy.abilities.map(abilityFromCard),
     behavior: enemy.behavior,
     combatRules: JSON.stringify(enemy.combatRules, null, 2),
+    phases: JSON.stringify(enemy.phases, null, 2),
   }
 }
 
 function toEnemy(form: EnemyForm): Enemy | null {
   const abilities = toAbilities(form.abilities)
   const combatRules = parseOptionalJson(form.combatRules, jsonObject)
+  const phases = parseOptionalJson(form.phases, z.array(z.unknown()))
   const count = parseNumber(form.count)
   const health = parseNumber(form.health)
   const vigor = parseNumber(form.vigor)
@@ -1184,6 +1187,7 @@ function toEnemy(form: EnemyForm): Enemy | null {
     (filled(form.vigor) && vigor === null) ||
     abilities === null ||
     combatRules === null ||
+    phases === null ||
     form.behavior === ''
   )
     return null
@@ -1201,6 +1205,7 @@ function toEnemy(form: EnemyForm): Enemy | null {
     abilityIds: form.abilityIds ?? [],
     abilities,
     ...(combatRules && { combatRules: combatRules as Enemy['combatRules'] }),
+    ...(phases && { phases: phases as Enemy['phases'] }),
     behavior: form.behavior,
   }
 }

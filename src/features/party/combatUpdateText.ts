@@ -8,6 +8,13 @@ export const combatResolutionLabel = {
   escaped: 'Fuga',
 }
 
+const cancelReasonLabel = {
+  silenced: 'silenciado',
+  turnSkipped: 'perdeu o turno',
+  noTarget: 'nenhum alvo de pé',
+  unavailable: 'habilidade indisponível',
+}
+
 export function combatUpdateText(
   update: Update,
   name: (id: string) => string,
@@ -33,7 +40,13 @@ export function combatUpdateText(
     case 'combatAbilityUsed':
       if (update.amplifiedUnits > 0)
         return `${name(update.actorId)} usou ${abilityName ?? update.abilityId} amplificada ${update.amplifiedUnits}×`
-      return `${name(update.actorId)} usou ${update.abilityId}`
+      return `${name(update.actorId)} usou ${name(update.abilityId)}`
+    case 'combatPhaseEntered':
+      return `${name(update.actorId)} entrou na fase ${update.phase}`
+    case 'combatAbilityAnnounced':
+      return `${name(update.actorId)} anunciou ${name(update.abilityId)} em ${update.targetIds.map(name).join(', ')}`
+    case 'combatAnnouncementCanceled':
+      return `${name(update.actorId)} · anúncio de ${name(update.abilityId)} cancelado · ${cancelReasonLabel[update.reason]}`
     case 'combatEffectActivated':
       return `${name(update.actorId)} ativou ${update.effectId}`
     case 'combatDamageResolved':

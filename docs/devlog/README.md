@@ -509,4 +509,6 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 466 | CONTRATO | [Critérios extras dos inimigos (FEAT-46)](466-contrato-feat-46-criterios-inimigos.md) | concluída |
 | 467 | T-326 | [Critérios extras dos inimigos no cliente](467-t-326-criterios-inimigos.md) | concluída |
 | 468 | T-327 | [Critérios dos inimigos validados contra o backend real](468-t-327-validacao-backend.md) | concluída |
-| 469 | CONTRATO | [Fases e ataque anunciado dos inimigos (FEAT-47)](469-contrato-feat-47-fases-e-anuncio.md) | aguardando revisão |
+| 469 | CONTRATO | [Fases e ataque anunciado dos inimigos (FEAT-47)](469-contrato-feat-47-fases-e-anuncio.md) | concluída |
+| 470 | T-328 | [Fases e ataque anunciado no cliente](470-t-328-fases-e-anuncio.md) | concluída |
+| 471 | T-329 | [Fases e ataque anunciado na API real](471-t-329-validacao-feat-47.md) | concluída |

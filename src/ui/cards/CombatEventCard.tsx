@@ -2,19 +2,22 @@ import { useContext, useId } from 'react'
 import type {
   CombatEventCard as CombatEventCardData,
   Enemy,
+  EnemyPhase,
   Modifier,
 } from '../../api/catalog'
 import {
   behaviorLabels,
   elementLabels,
+  enemyAbilityPriorityLabels,
   enemyCategoryLabels,
+  enemyTargetPriorityLabels,
   enemyTypeLabels,
 } from '../labels'
 import { Tooltip } from '../overlays/Tooltip'
 import { Term } from '../Term'
-import { behaviorDescriptions } from '../terms'
+import { behaviorDescriptions, termCatalog } from '../terms'
 import { CardInfoContext } from './cardInfoContext'
-import { formatNumber } from './format'
+import { formatNumber, formatSigned } from './format'
 import { isEmptyOutcome } from './outcome'
 import {
   Abilities,
@@ -91,6 +94,35 @@ export function CombatEventCard({ card }: { card: CombatEventCardData }) {
   )
 }
 
+/** O que a fase define, como impresso (REQ-302): nada é somado ou deduzido. */
+function phaseChanges(phase: EnemyPhase, enemy: Enemy): string[] {
+  const names = new Map(
+    enemy.abilities.flatMap((a) => ('id' in a ? [[a.id, a.name]] : [])),
+  )
+  const modifiers = modifierOrder.flatMap((m) => {
+    const value = phase.modifiers?.[m]
+    return value === undefined
+      ? []
+      : [`${formatSigned(value)} ${termCatalog[m].name}`]
+  })
+  const lines: [string, string[]][] = [
+    ['Comportamento', phase.behavior ? [behaviorLabels[phase.behavior]] : []],
+    ['Modificadores', modifiers],
+    ['Libera', (phase.abilityIds ?? []).map((id) => names.get(id) ?? id)],
+    [
+      'Prioridade de alvo',
+      (phase.targetPriority ?? []).map((p) => enemyTargetPriorityLabels[p]),
+    ],
+    [
+      'Prioridade de habilidade',
+      (phase.abilityPriority ?? []).map((p) => enemyAbilityPriorityLabels[p]),
+    ],
+  ]
+  return lines.flatMap(([label, values]) =>
+    values.length > 0 ? [`${label}: ${values.join(', ')}`] : [],
+  )
+}
+
 /** Bloco de um inimigo impresso na carta; valores como vieram do backend. */
 export function EnemyBlock({ enemy }: { enemy: Enemy }) {
   const titleId = useId()
@@ -149,6 +181,20 @@ export function EnemyBlock({ enemy }: { enemy: Enemy }) {
         )}
       />
       <Abilities abilities={enemy.abilities} />
+      <LabeledList
+        label="Fases"
+        items={enemy.phases ?? []}
+        render={(phase, i) => (
+          <>
+            <strong>
+              Fase {i + 1} · abaixo de {phase.healthBelowPercent}% da vida
+            </strong>
+            {phaseChanges(phase, enemy).map((text) => (
+              <p key={text}>{text}</p>
+            ))}
+          </>
+        )}
+      />
       {enemy.combatRules && (
         <details>
           <summary>Regras de combate</summary>

@@ -118,6 +118,9 @@ function combatantNames(combat: Party['combat'], members: Party['members']) {
         enemy.id,
         block.count > 1 ? `${block.name} ${enemy.copyIndex + 1}` : block.name,
       )
+    // As transições citam a habilidade do inimigo pelo id (REQ-303).
+    for (const ability of block?.abilities ?? [])
+      if ('id' in ability) names.set(ability.id, ability.name)
   }
   return names
 }
@@ -3558,6 +3561,9 @@ function PartySessionView({ partyId }: { partyId: string }) {
           party={party}
           events={events}
           cards={cards.cards}
+          combatNames={
+            party.combat ? combatNames : (confirmed?.combatNames ?? combatNames)
+          }
           onFinish={finishPresentation}
         />
       </main>

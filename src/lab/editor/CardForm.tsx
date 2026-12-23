@@ -1524,7 +1524,7 @@ const publishHelp =
 const scavengeToolHelp =
   'Ferramenta que o jogador precisa ter no inventário para Vasculhar e encontrar esta carta no deck de recompensas (README 12.6); a carta mostra o ícone e o texto dessa ferramenta. Deixe vazio se ela não é coletável. Exemplo: picareta.'
 
-function CheckboxField({
+export function CheckboxField({
   label,
   checked,
   onChange,
@@ -2303,6 +2303,15 @@ function EnemyFields({
         path={path('combatRules')}
         value={enemy.combatRules ?? ''}
         onChange={(combatRules) => set({ ...enemy, combatRules })}
+        errors={errors}
+        multiline
+        includeChildErrors
+      />
+      <TextField
+        label={`Fases${suffix} (JSON)`}
+        path={path('phases')}
+        value={enemy.phases ?? ''}
+        onChange={(phases) => set({ ...enemy, phases })}
         errors={errors}
         multiline
         includeChildErrors
