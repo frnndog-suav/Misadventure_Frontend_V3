@@ -266,6 +266,15 @@ export const aiSimulationConfigLimits = {
   aiTargetMaxRoundsToComplete: { min: 1, max: 1000 },
 }
 
+/** FEAT-45 (CONTRATO v1.139): percentual inteiro; a comparação é do backend. */
+export const aiPriorityConfigDefaults = {
+  aiPriorityTolerancePercent: 5,
+}
+
+export const aiPriorityConfigLimits = {
+  aiPriorityTolerancePercent: { min: 0, max: 50 },
+}
+
 export type KnockoutConfigKey = keyof typeof knockoutConfigDefaults
 
 const positiveInt = gameConfigInt.min(1)
@@ -525,6 +534,9 @@ export const gameConfigValuesSchema = numericGameConfigValuesSchema.extend({
   ),
   aiTargetMaxRoundsToComplete: gameConfigInt.default(
     aiSimulationConfigDefaults.aiTargetMaxRoundsToComplete,
+  ),
+  aiPriorityTolerancePercent: gameConfigInt.default(
+    aiPriorityConfigDefaults.aiPriorityTolerancePercent,
   ),
   // A configuração das versões anteriores à FEAT-13 omite os campos de combate.
   maxCombatCycles: gameConfigInt.optional(),
@@ -818,6 +830,9 @@ export const labConfigSchema = z.object({
     ),
     aiTargetMaxRoundsToComplete: limitSchema.default(
       aiSimulationConfigLimits.aiTargetMaxRoundsToComplete,
+    ),
+    aiPriorityTolerancePercent: limitSchema.default(
+      aiPriorityConfigLimits.aiPriorityTolerancePercent,
     ),
     maxCombatCycles: limitSchema.optional(),
     combatEscapeThreshold: limitSchema.optional(),

@@ -1122,6 +1122,52 @@ describe('REQ-161: laboratório em abas', () => {
   })
 })
 
+describe('REQ-106: tolerância das prioridades dos ajudantes', () => {
+  const name = 'Tolerância entre prioridades (%)'
+
+  it('REQ-106: o campo fica no quadro das prioridades, com padrão, limites e ajuda, e não nas outras abas', async () => {
+    renderLab('/lab/configuracoes?aba=comportamento')
+    await loaded()
+    const group = screen.getByRole('group', {
+      name: 'Prioridades dos ajudantes',
+    })
+    const input = within(group).getByRole('spinbutton', { name })
+    expect(input).toHaveValue(5)
+    expect(input).toHaveAccessibleDescription('Padrão: 5 · Mín. 0 · Máx. 50')
+    expect(
+      within(group).getByRole('button', { name: `Sobre ${name}` }),
+    ).toBeVisible()
+    expect(screen.getAllByLabelText(name)).toHaveLength(1)
+  })
+
+  it.each([
+    ['2.5', 'notInteger', /inteiro/i],
+    ['-1', 'outOfRange', /0.*50/],
+    ['51', 'outOfRange', /0.*50/],
+  ])(
+    'REQ-106: %s é recusado pelo backend (%s) e o erro aparece no campo e na aba',
+    async (value, _reason, message) => {
+      renderLab('/lab/configuracoes?aba=comportamento')
+      await loaded()
+      setField(name, value)
+      expect(
+        screen.getByRole('tab', { name: 'Comportamento, com alterações' }),
+      ).toBeVisible()
+      fireEvent.click(saveButton())
+      expect(
+        await screen.findByRole('tab', { name: 'Comportamento, com erros' }),
+      ).toBeVisible()
+      expect(field(name)).toBeInvalid()
+      expect(
+        document.getElementById('lab-aiPriorityTolerancePercent-error'),
+      ).toHaveTextContent(message)
+      expect(
+        screen.getByRole('tab', { name: 'Valores do jogo' }),
+      ).toBeInTheDocument()
+    },
+  )
+})
+
 describe('REQ-163: barra fixa de Salvar e Restaurar', () => {
   it('REQ-163: nas abas de configuração a barra traz Salvar, Restaurar e o status', async () => {
     renderLab()

@@ -16,6 +16,7 @@ import { enemyBehaviorSchema } from '../api/catalog'
 import { behaviorLabels } from '../ui/labels'
 import { AiSimulationSection } from './AiSimulationSection'
 import {
+  aiPriorityKeys,
   aiSimulationKeys,
   behaviorHelp,
   fieldHelp,
@@ -164,6 +165,8 @@ const fieldLabels: Record<NumericKey, string> = {
   aiSimulationMaxRounds: 'Simulação da IA: rodadas por execução',
   aiTargetMaxKnockoutsPer100Rounds: 'Meta da IA: nocautes por 100 rodadas',
   aiTargetMaxRoundsToComplete: 'Meta da IA: rodadas até concluir',
+  // FEAT-45 (REQ-106): no quadro "Prioridades dos ajudantes".
+  aiPriorityTolerancePercent: 'Tolerância entre prioridades (%)',
 }
 
 const fieldKeys = Object.keys(fieldLabels) as NumericKey[]
@@ -526,7 +529,8 @@ function ConfigForm({
   }
 
   const valueKeys = fieldKeys.filter(
-    (key) => !(aiSimulationKeys as readonly NumericKey[]).includes(key),
+    (key) =>
+      !([...aiSimulationKeys, ...aiPriorityKeys] as NumericKey[]).includes(key),
   )
   const needle = normalize(query.trim())
   const shownKeys = (keys: readonly NumericKey[]) =>
@@ -554,10 +558,11 @@ function ConfigForm({
       valueKeys.some((key) => fieldErrors[key]),
     ),
     comportamento: mark(
-      behaviorPaths.some((key) => key in patch),
+      behaviorPaths.some((key) => key in patch) ||
+        aiPriorityKeys.some(isEdited),
       backendErrors.some(({ field }) =>
         behaviorPaths.some((key) => field?.startsWith(key)),
-      ),
+      ) || aiPriorityKeys.some((key) => fieldErrors[key]),
     ),
     ia: mark(
       aiSimulationKeys.some(isEdited),
@@ -705,8 +710,8 @@ function ConfigForm({
               text={behaviorHelp.aiPlayerPriorities}
             />
             <p id="lab-ai-priorities-hint" className="lab-hint">
-              A primeira prioridade tem precedência. A ordem salva vale para
-              campanhas novas.
+              A primeira prioridade tem precedência. A ordem e a tolerância
+              salvas valem para campanhas novas.
             </p>
             <ol>
               {aiPriorities.map((priority, index) => (
@@ -738,6 +743,7 @@ function ConfigForm({
                 A ordem deve incluir cada uma das cinco prioridades uma vez.
               </p>
             )}
+            {aiPriorityKeys.map(renderField)}
           </fieldset>
         </div>
       }

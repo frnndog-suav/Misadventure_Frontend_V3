@@ -503,3 +503,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 460 | T-322 | [Popover da zona na passagem de dimensão](460-t-322-popover-na-passagem.md) | concluída |
 | 461 | T-323 | [E2E do teclado e ordem das classes](461-t-323-e2e-teclado-classes.md) | aguardando revisão |
 | 462 | CONTRATO | [Tolerância nas prioridades da IA (FEAT-45)](462-contrato-feat-45-tolerancia-ia.md) | aguardando revisão |
+| 463 | T-324 | [Tolerância das prioridades no laboratório](463-t-324-tolerancia-prioridades-ia.md) | aguardando revisão |

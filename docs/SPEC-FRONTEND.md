@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.132 · **Data:** 2026-12-23
+> **Versão da spec:** 2.134 · **Data:** 2026-12-23
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -922,6 +922,7 @@ Base: README §§24.3, 24.4 e 27; ROADMAP v0.88; CONTRATO v1.01 (proposto). Apro
 
 #### REQ-106 — Configurar prioridades no laboratório
 - **Dada** a configuração da IA no laboratório, **quando** o autor consulta, altera ou restaura as prioridades, **então** a tela usa os valores e as validações do contrato. A ordem inicial é evitar nocaute, avançar a conclusão da dimensão, fazer missões, ganhar Pico e ganhar ouro.
+- **Dada** a tolerância das prioridades (README B.30 a, CONTRATO FEAT-45), **quando** o autor abre o quadro "Prioridades dos ajudantes", **então** abaixo da ordem há o campo numérico "Tolerância entre prioridades (%)" (`aiPriorityTolerancePercent`), com valor, padrão e limites vindos do backend, o botão "Sobre" (REQ-162) e a nota de que vale para campanhas novas. Salvar, erros por campo (`notInteger`, `outOfRange`) e "Restaurar padrões" seguem o REQ-06; a alteração e o erro marcam a aba "Comportamento" (REQ-161). O frontend não compara notas nem aplica a tolerância.
 
 ### Acompanhar as vezes dos ajudantes (FEAT-21)
 
@@ -1188,7 +1189,7 @@ Alinha o REQ-05. **Dado** o app no build de dev, **então** a navegação "Campa
 Alinha o REQ-05 a REQ-08, a doação e as métricas da IA. **Dado** `/lab`, **então** abaixo do título e do link "Editor de conteúdo" há uma lista de abas (`tablist`, nome "Seções do laboratório") com, nesta ordem: "Valores do jogo", "Comportamento", "IA", "Catálogo", "Doação" e "Componentes"; só o painel (`tabpanel`) da aba escolhida aparece.
 - **Dado** a URL `/lab?aba={id}`, com `id` em `valores`, `comportamento`, `ia`, `catalogo`, `doacao`, `componentes`, **então** abre a aba correspondente; sem `aba` ou com valor desconhecido, abre "Valores do jogo". **Quando** o autor troca de aba, **então** a URL passa a ter o `aba` da nova (sem criar entrada nova no histórico).
 - Teclado (padrão de abas): setas esquerda/direita movem entre as abas, Home/End vão à primeira/última; só a aba ativa entra na ordem de Tab.
-- Conteúdo: "Valores do jogo" tem os campos numéricos do REQ-06 e seguintes (REQ-162); "Comportamento" tem "Deck de reserva", "Prioridades de habilidades dos inimigos" e "Prioridades dos ajudantes"; "IA" tem os 4 valores da simulação (REQ-125) e a seção "Métricas da IA"; "Catálogo", "Doação" e "Componentes" têm as seções de mesmo nome, com o comportamento dos seus REQs.
+- Conteúdo: "Valores do jogo" tem os campos numéricos do REQ-06 e seguintes (REQ-162); "Comportamento" tem "Deck de reserva", "Prioridades de habilidades dos inimigos" e "Prioridades dos ajudantes" (com a tolerância, REQ-106); "IA" tem os 4 valores da simulação (REQ-125) e a seção "Métricas da IA"; "Catálogo", "Doação" e "Componentes" têm as seções de mesmo nome, com o comportamento dos seus REQs.
 - **Dado** uma aba de configuração ("Valores do jogo", "Comportamento", "IA") com algum valor alterado e não salvo, **então** a aba mostra o marcador "•" e o nome acessível ganha ", com alterações"; com erro de campo recebido (REQ-06) em algum campo dela, mostra "!" e ", com erros" (o erro vence o marcador de alteração).
 
 #### REQ-162 — Valores do jogo em grupos, com busca e ajuda
@@ -2148,6 +2149,7 @@ D-166. Depende do aditivo FEAT-19 "Objetivos da coleção" (CONTRATO v1.134, aco
 
 - **D-166 — Etapas dos objetivos (2026-12-22, T-321, devlog 457).** Respostas do autor: etapas = dimensões já concluídas mais os passos da dimensão atual, com passos e dimensões futuros ocultos (rejeitados: só as dimensões; só a atual; popover sem mudança de contrato); o que falta aparece para cada membro (rejeitado: só o personagem do jogador). Auditoria: a partida só informa a condição da dimensão atual, os `completionItems` e a última conclusão; não há histórico nem situação de passo, e deduzi-los seria regra no frontend (README 3.2). A tarefa espera o contrato. Revê, para o popover, o "preservando a zona de conclusão e os requisitos" do REQ-141.
 - **D-167 — Textos e forma do popover "Objetivos" (2026-12-22, T-321, devlog 458).** Escolhas do agente, sujeitas à revisão do autor. Passos: "Reunir os itens" e "Concluir a dimensão em {zona}", cada um com "Concluído" ou "Atual". Só o passo atual é detalhado: "{required}× {item}" e, por membro, "{personagem}: {item} — tem {quantity}, falta {missing}", com os valores do contrato; ou "Chefe final: {nome}" (e "· Sem fuga"). Mensagens: "Esta dimensão não tem conclusão cadastrada." (`steps` vazio), "Nenhuma dimensão em andamento." (`current` nulo) e "Objetivos indisponíveis neste save." (`objectives` ausente, campo opcional porque recibos antigos o omitem). O ícone depende da arte do autor: até lá, moldura neutra com o rótulo visível (rejeitado: glifo provisório, que contraria a convenção de arte pendente). O conteúdo entra com transição curta (`@react-spring/web`), sem movimento quando ele é reduzido.
+- **D-168 — Lugar da tolerância das prioridades (2026-12-23, T-324, FEAT-45).** Escolha do agente, sujeita à revisão do autor: o campo fica no quadro "Prioridades dos ajudantes" da aba "Comportamento", junto da ordem a que se aplica. Alternativa: a aba "IA"; vantagem, reuniria os números da IA; desvantagem, ela guarda só limites e metas da simulação e separaria a tolerância da ordem. Como as demais chaves (D-69), o schema usa `.default()` com o padrão e os limites do contrato: tolera um backend anterior à v1.139, mas nele a tela mostraria 5 sem a chave existir; por isso a validação confere também o corpo HTTP.
 
 - **D-164 — Revisão da partida na Costa Velha (2026-12-22, aprovada pelo autor).** Investigar o saldo e a arte com os critérios existentes (REQ-36 e REQ-294). O resultado fica no encontro até o retorno explícito, alterando o fechamento da D-103. O mapa usa o espaço dos painéis fechados. A mão prioriza a arte e a continuidade do movimento. O popover substitui o modal de objetivo da D-77 e oculta as etapas futuras (REQ-298 a REQ-301). A aprovação cobre a interface. As regras de progressão e o saldo continuam sob responsabilidade do backend.
 - **D-165 — Composição da mão (2026-12-22, T-320, devlog 456).** A carta da mão é sempre montada na largura ampliada (16rem) e só a `transform` muda: no repouso, metade do tamanho, girada no leque. A vaga é a área de ponteiro e não se move. A transição é de CSS, como a do hover do mapa, e não de `@react-spring/web` (D-85), porque o navegador a interrompe e reverte do ponto em que está; com movimento reduzido não há transição. A vaga tem 8rem (antes 6rem), reservados mesmo antes de as cartas chegarem: o autor aceitou o mapa 21px mais baixo em 1280×720, e o popover da zona pode cobrir o fim da seção ao lado até ser fechado.
@@ -2904,6 +2906,11 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-322 — Alinhar o popover da zona na passagem de dimensão** (REQ-139, REQ-95). Defeito visto na validação da T-321 (devlog 459): o popover da zona antiga continua aberto, com o título "…" e "Travessias com: nenhuma", até recarregar. Altera `PartyMap.tsx`; testes e e2e na área `party`. Só com MSW; não depende do backend.
 - [x] **T-323 — Alinhar o e2e do teclado à ordem alfabética das classes** (REQ-115, REQ-116, REQ-291). Desde a T-310, "Guerreiro" vem antes de "Ladino", e num grupo de rádios sem escolha o Tab entra pelo primeiro. O teste "campanha solo com teclado" ainda espera chegar a "Ladino" pelo Tab. Novo percurso: Tab até "Guerreiro" (foco visível), Espaço marca, seta para a direita marca "Ladino" (foco visível), seta para a esquerda volta a "Guerreiro"; o resto do teste não muda. Altera só `tests/e2e/party/solo-layout.spec.ts`; a tela não muda e não depende do backend.
 
+### Tolerância nas prioridades da IA (FEAT-45, CONTRATO v1.139)
+
+- [x] **T-324 — Tolerância das prioridades no laboratório** (REQ-106, REQ-161, REQ-162; D-168). Chave em `labConfig.ts` (schema, padrão, limites), MSW, rótulo, ajuda e campo no quadro "Prioridades dos ajudantes". Unitários e e2e da área `lab`.
+- [ ] **T-325 — Validar a FEAT-45 com a API real** (REQ-106). MSW desligado e API na v1.139: os quatro cenários do contrato pela tela, conferindo os corpos HTTP. Anotar a configuração antes e restaurá-la depois. Depende da T-324 e da API atualizada.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3239,3 +3246,5 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.130 | 2026-12-22 | T-322 implementada (REQ-139), só no frontend, com MSW. Nenhum REQ mudou. |
 | 2.131 | 2026-12-23 | T-323 criada: alinhar o e2e do teclado (REQ-115, REQ-116) à ordem alfabética das classes (REQ-291). Nenhum REQ mudou. |
 | 2.132 | 2026-12-23 | T-323 implementada: só o e2e do teclado mudou. Nenhum REQ mudou. |
+| 2.133 | 2026-12-23 | FEAT-45: REQ-106 ganha o campo da tolerância, REQ-161 cita o campo, D-168, T-324 e T-325 criadas (CONTRATO v1.139). |
+| 2.134 | 2026-12-23 | T-324 implementada com MSW (REQ-106, D-168). Falta a T-325, contra a API real. |

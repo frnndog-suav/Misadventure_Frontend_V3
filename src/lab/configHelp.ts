@@ -195,9 +195,15 @@ export const aiSimulationKeys = [
   'aiTargetMaxRoundsToComplete',
 ] as const satisfies readonly NumericKey[]
 
+/** O valor do quadro "Prioridades dos ajudantes" (REQ-106, D-168). */
+export const aiPriorityKeys = [
+  'aiPriorityTolerancePercent',
+] as const satisfies readonly NumericKey[]
+
 type Grouped =
   | (typeof valueGroups)[number]['keys'][number]
   | (typeof aiSimulationKeys)[number]
+  | (typeof aiPriorityKeys)[number]
 /** Falha a compilação se uma chave nova ficar sem grupo. */
 export const everyKeyHasGroup: NumericKey extends Grouped ? true : never = true
 
@@ -432,6 +438,9 @@ export const fieldHelp: Record<NumericKey, string> = {
     'Meta de nocautes por 100 rodadas. A simulação compara a IA com ela nas métricas.',
   aiTargetMaxRoundsToComplete:
     'Meta de rodadas até concluir a dimensão. A simulação compara a IA com ela nas métricas.',
+  // README II.7, B.30 (a)
+  aiPriorityTolerancePercent:
+    'Diferença entre duas opções que o ajudante trata como empate numa prioridade, passando à seguinte. Vale para campanhas novas.',
 }
 
 /** Ajuda dos quadros da aba "Comportamento" (REQ-162). README 3.4, 19.6, II.7. */

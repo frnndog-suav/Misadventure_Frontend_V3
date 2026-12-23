@@ -397,6 +397,54 @@ for (const viewport of [
   })
 }
 
+test('REQ-106: tolerância das prioridades: 0 e 50, recusas e restauração (MSW)', async ({
+  page,
+}) => {
+  await page.goto('/lab/configuracoes?aba=comportamento')
+  const group = page.getByRole('group', { name: 'Prioridades dos ajudantes' })
+  const input = group.getByRole('spinbutton', {
+    name: 'Tolerância entre prioridades (%)',
+  })
+  const status = page
+    .getByRole('region', { name: 'Configuração' })
+    .getByRole('status')
+  const save = page.getByRole('button', { name: 'Salvar', exact: true })
+  const patched = () =>
+    page.waitForResponse(
+      (response) =>
+        response.request().method() === 'PATCH' &&
+        new URL(response.url()).pathname.endsWith('/lab/config'),
+    )
+
+  await expect(input).toHaveValue('5')
+  await expect(input).toHaveAccessibleDescription(
+    'Padrão: 5 · Mín. 0 · Máx. 50',
+  )
+  for (const value of ['0', '50']) {
+    await input.fill(value)
+    const response = patched()
+    await save.click()
+    expect((await response).request().postDataJSON()).toEqual({
+      aiPriorityTolerancePercent: Number(value),
+    })
+    await expect(status).toHaveText('Configuração salva.')
+    await expect(input).toHaveValue(value)
+  }
+  for (const value of ['2.5', '-1', '51']) {
+    await input.fill(value)
+    const response = patched()
+    await save.click()
+    expect((await response).status()).toBe(400)
+    await expect(
+      page.getByRole('tab', { name: 'Comportamento, com erros' }),
+    ).toBeVisible()
+    await expect(input).toHaveAttribute('aria-invalid', 'true')
+  }
+  await page.getByRole('button', { name: 'Restaurar padrões' }).click()
+  await expect(status).toHaveText('Padrões restaurados.')
+  await expect(input).toHaveValue('5')
+})
+
 test('REQ-161: abas pela URL, por clique e pelo teclado', async ({ page }) => {
   await page.goto('/lab/configuracoes?aba=ia')
   await expect(page.getByRole('tab', { name: 'IA' })).toHaveAttribute(

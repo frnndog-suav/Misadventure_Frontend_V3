@@ -57,6 +57,54 @@ function wrapper({ children }: { children: ReactNode }) {
   )
 }
 
+it('REQ-106: tolerância das prioridades: padrão, 0 e 50, recusas e reset (CONTRATO FEAT-45)', async () => {
+  const key = 'aiPriorityTolerancePercent'
+  const { result } = renderHook(
+    () => ({
+      query: useLabConfig(),
+      patch: useUpdateLabConfig(),
+      reset: useResetLabConfig(),
+    }),
+    { wrapper },
+  )
+  await waitFor(() => expect(result.current.query.isSuccess).toBe(true))
+  const initial = result.current.query.data!
+  expect(initial.values[key]).toBe(5)
+  expect(initial.defaults[key]).toBe(5)
+  expect(initial.limits[key]).toEqual({ min: 0, max: 50 })
+  const saved = async () => (await result.current.query.refetch()).data!
+  await act(async () => {
+    try {
+      for (const value of [0, 50]) {
+        const expected = {
+          ...initial,
+          values: { ...initial.values, [key]: value },
+        }
+        expect(
+          await result.current.patch.mutateAsync({ [key]: value }),
+        ).toEqual(expected)
+        expect(await saved()).toEqual(expected)
+      }
+      for (const [value, reason] of [
+        [2.5, 'notInteger'],
+        [-1, 'outOfRange'],
+        [51, 'outOfRange'],
+      ] as const) {
+        await expect(
+          result.current.patch.mutateAsync({ [key]: value }),
+        ).rejects.toMatchObject({
+          code: 'LAB_CONFIG_INVALID',
+          details: { fields: [{ field: key, reason }] },
+        })
+        expect((await saved()).values[key]).toBe(50)
+      }
+    } finally {
+      expect((await result.current.reset.mutateAsync()).values[key]).toBe(5)
+    }
+    expect((await saved()).values[key]).toBe(5)
+  })
+})
+
 it('REQ-106: reads, replaces, validates and resets the AI priority order', async () => {
   const { result } = renderHook(
     () => ({

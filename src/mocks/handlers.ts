@@ -1339,6 +1339,8 @@ const progressionConfigLimits = {
   maxPlayers: labConfigDefaultsFixture.limits.maxPlayers,
   ...knockoutConfigLimits,
   ...questConfigLimits,
+  aiPriorityTolerancePercent:
+    labConfigDefaultsFixture.limits.aiPriorityTolerancePercent,
   bossPeakGain: labConfigDefaultsFixture.limits.bossPeakGain,
   dimensionCompletionPeakGain:
     labConfigDefaultsFixture.limits.dimensionCompletionPeakGain,
