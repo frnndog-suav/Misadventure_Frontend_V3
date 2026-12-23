@@ -1855,6 +1855,50 @@ describe('REQ-139: popover da zona', () => {
     ).toBeNull()
     expect(zoneButton('Curva de Pedra')).toHaveAttribute('aria-pressed', 'true')
   })
+
+  it.each([
+    ['aberto', false],
+    ['fechado com Esc', true],
+  ])(
+    'REQ-139: quando o Party recebido traz outra dimensão, o popover (%s) fecha e nenhuma zona fica marcada',
+    async (_, closed) => {
+      const base = partyWithHelpersFixture(3)
+      const party = {
+        ...base,
+        status: 'inSession' as const,
+        turn: { ...base.turn, memberId: base.members[0].id },
+      }
+      server.use(
+        http.post('*/parties/:id/session', () => HttpResponse.json(party)),
+        http.post('*/parties/:id/actions', () =>
+          HttpResponse.json({
+            ...party,
+            dimension: {
+              ...party.dimension,
+              dimensionCardId: nextDimensionFixture.id,
+            },
+            combatUpdates: [],
+          }),
+        ),
+      )
+      renderParty(party.id)
+      await screen.findByRole('region', { name: 'Mapa' })
+      await waitFor(() => expect(status()).toHaveTextContent(''))
+      fireEvent.click(zoneButton('Porto Cinzento'))
+      const popover = await screen.findByRole('dialog', {
+        name: 'Porto Cinzento',
+      })
+      if (closed) fireEvent.keyDown(popover, { key: 'Escape' })
+      fireEvent.click(screen.getByRole('button', { name: 'Encerrar a vez' }))
+      expect(
+        await screen.findByText('Dimensão: Segunda Dimensão'),
+      ).toBeVisible()
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(
+        within(mapRegion()).queryByRole('button', { pressed: true }),
+      ).toBeNull()
+    },
+  )
 })
 
 describe('REQ-35: Movimentar', () => {

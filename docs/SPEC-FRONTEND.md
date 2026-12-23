@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.129 · **Data:** 2026-12-22
+> **Versão da spec:** 2.130 · **Data:** 2026-12-22
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2901,7 +2901,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-319 — Expandir o mapa e corrigir o arrasto** (REQ-298). Conferir todos os painéis auxiliares.
 - [x] **T-320 — Ajustar composição e transições da mão** (REQ-300). Validar em conjunto com o espaço do mapa.
 - [x] **T-321 — Guiar a progressão da coleção** (REQ-301). Auditar dados e lacunas antes de definir eventual proposta de contrato.
-- [ ] **T-322 — Alinhar o popover da zona na passagem de dimensão** (REQ-139, REQ-95). Defeito visto na validação da T-321 (devlog 459): o popover da zona antiga continua aberto, com o título "…" e "Travessias com: nenhuma", até recarregar. Altera `PartyMap.tsx`; testes e e2e na área `party`. Só com MSW; não depende do backend.
+- [x] **T-322 — Alinhar o popover da zona na passagem de dimensão** (REQ-139, REQ-95). Defeito visto na validação da T-321 (devlog 459): o popover da zona antiga continua aberto, com o título "…" e "Travessias com: nenhuma", até recarregar. Altera `PartyMap.tsx`; testes e e2e na área `party`. Só com MSW; não depende do backend.
 
 ## 8. Histórico
 
@@ -3235,3 +3235,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.127 | 2026-12-22 | T-321 (REQ-301) validada contra o backend real, com persistência: 8 dos 9 cenários do contrato v1.135. Falta "Com chefe", que exige dimensão com `finalBoss`. Nenhum REQ mudou. |
 | 2.128 | 2026-12-22 | T-321 (REQ-301): "Com chefe" validado contra o backend real; 9 de 9 cenários. Aditivo FEAT-19 `validado` (CONTRATO v1.136, ROADMAP v1.101). Nenhum REQ mudou. |
 | 2.129 | 2026-12-22 | REQ-139: o popover da zona fecha e a marcação some quando a partida muda de dimensão. T-322 criada para o alinhamento. Contrato sem mudança (v1.136). |
+| 2.130 | 2026-12-22 | T-322 implementada (REQ-139), só no frontend, com MSW. Nenhum REQ mudou. |

@@ -186,6 +186,11 @@ test('REQ-93, REQ-95 e REQ-301: concluir dimensão e continuar na próxima', asy
   await expect(dialog).toHaveCount(0)
   await expect(page.getByText('Dimensão: Segunda Dimensão')).toBeVisible()
   await expect(conclude).toHaveCount(0)
+  // REQ-139: o popover da zona antiga não sobrevive à passagem.
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(
+    page.getByRole('region', { name: 'Mapa' }).locator('[aria-pressed="true"]'),
+  ).toHaveCount(0)
   // REQ-301: o avanço confirmado aparece ao abrir os objetivos.
   const list = (await openObjectives(page)).getByRole('list', {
     name: 'Progressão',

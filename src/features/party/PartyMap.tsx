@@ -63,7 +63,14 @@ export function PartyMap({
   children?: ReactNode
 }) {
   const host = party.members.find((m) => m.isHost)
-  const [chosenId, setChosenId] = useState<string | null>(null)
+  // REQ-139: a zona escolhida vale só no mapa da dimensão em que foi clicada.
+  const { dimensionCardId } = party.dimension
+  const [choice, setChoice] = useState<{
+    dimensionCardId: string
+    zoneId: string
+  } | null>(null)
+  const chosenId =
+    choice?.dimensionCardId === dimensionCardId ? choice.zoneId : null
   const [popoverOpen, setPopoverOpen] = useState(false)
   const anchor = useRef<HTMLElement | null>(null)
   const { zones, crossings } = party.dimension.map
@@ -157,7 +164,7 @@ export function PartyMap({
                     data-interaction={interactive ? '' : undefined}
                     onClick={(event) => {
                       anchor.current = event.currentTarget
-                      setChosenId(zone.zoneId)
+                      setChoice({ dimensionCardId, zoneId: zone.zoneId })
                       setPopoverOpen(true)
                     }}
                     disabled={!onMove}
