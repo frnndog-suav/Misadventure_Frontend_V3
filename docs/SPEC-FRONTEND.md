@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.141 · **Data:** 2026-12-23
+> **Versão da spec:** 2.142 · **Data:** 2026-12-23
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2166,7 +2166,70 @@ Base: README 18.1, 19.6 e B.30 (c); CONTRATO FEAT-47. O backend valida; o fronte
 - **Dada** uma habilidade de inimigo usada, **então** a transição "{inimigo} usou {habilidade}" mostra o nome dela, e não o id.
 - **Dado** um save ou recibo sem `phase` e `announcement`, **então** o cliente lê `0` e `null`.
 
+### Revisão da partida pela pasta FIXES (D-171)
+
+#### REQ-304 — Espaço da partida e cabeçalho (REQ-141, REQ-142, REQ-145, REQ-207 e REQ-210)
+
+- **Dada** a exploração, um evento ou um combate, **então** a lateral esquerda não mostra o registro do último combate, nem do host nem dos ajudantes: sem carta, sem "Transições de combate" e sem linha de resultado.
+- **Dado** o espaço liberado, **então** os equipamentos em uso ocupam a altura da lateral, com espaços maiores, e o nome de cada espaço vazio ("Acessório", "Inferior", "Calçado"...) aparece inteiro, sem quebrar no meio da palavra. O mapa continua com a maior parte da largura: a lateral não fica mais larga do que é hoje.
+- **Dado** um evento, **então** os equipamentos ficam na mesma lateral da exploração, sem segunda cópia, e a coluna de inventário sai do palco. O inventário continua no botão "Inventário", com os mesmos controles permitidos pelo backend.
+- **Dada** uma decisão obrigatória do host (responder a uma troca, efeito disparado, escolha de recompensa), **então** ela aparece no alto do palco. As habilidades de Preparar continuam acessíveis pela carta do equipamento (REQ-296) e, quando houver, abaixo dos equipamentos.
+- **Dado** o cabeçalho, **então** o avatar do jogador da vez aparece maior e sem o quadrado de moldura atrás da imagem; os ícones de ouro, vida, pico e vigor e o de pontos de ação aparecem maiores. Nomes acessíveis e tooltips não mudam.
+- **Dado** 1280×720 ou 2560×1440, **então** nada disso cria rolagem da página nem cobre a mão ou "Encerrar a vez".
+
+#### REQ-305 — Resultado do combate no palco (REQ-61, REQ-112 e REQ-299)
+
+- **Dado** um combate do host visto nesta sessão, **quando** ele termina, **então** o palco mostra o resultado (resolução, causa, Pico, desfecho por participante, transições e a carta com o desfecho decidido) até "Voltar ao mapa", com o botão à vista sem rolar.
+- **Quando** clico "Voltar ao mapa", **então** volto à exploração sem enviar ação; o resultado não reabre em atualizações seguintes. Ao recarregar a partida sem combate em andamento, vejo o mapa.
+- **Dado** o combate de um ajudante sem participação do host, **então** ele só aparece na apresentação das vezes dos ajudantes (REQ-107).
+- **Dado** o chefe final vencido, **então** "Ver conclusão da dimensão" continua disponível no resultado.
+
+#### REQ-306 — Detalhe da carta (REQ-129, REQ-138, REQ-196 e REQ-300)
+
+- **Quando** abro o detalhe de qualquer carta da partida (botão direito, tecla de menu ou Shift+F10), **então** vejo só a carta, na moldura usada no Editor, na maior escala que cabe na janela com margem, sem caixa, título nem barra. Os textos crescem junto com a carta.
+- **Então** fora da carta há só "Fechar" (X) e, nas cartas com explicação, "Ver informações da carta" (ícone de interrogação), os dois com nome acessível. Esc, "Fechar" e clique fora fecham e devolvem o foco.
+- **Dada** uma carta de evento na partida, **então** o detalhe mostra a visão da partida: os desfechos só aparecem depois de decididos pelo backend (REQ-245 e REQ-253).
+- **Dado** um atributo básico sem imagem própria, **então**, em qualquer lugar da partida, a carta mostra a arte padrão com o ícone do atributo no centro, uma vez só. Os demais atributos não mudam.
+
+#### REQ-307 — Popover da zona e setas (REQ-34, REQ-139 e REQ-294)
+
+- **Quando** clico numa zona, **então** o popover é horizontal: à esquerda a arte da zona; à direita o nome, o tipo e o local, e os botões das ações no espaço restante. Os botões e as intenções são os do REQ-139 e do REQ-296. A lista de ações só de leitura e "Setas de conexão: {n}" saem do popover; continuam no detalhe da carta.
+- **Dado** um botão de ação, **então** ele tem dentro da sua área um ícone de interrogação que, com ponteiro ou foco, explica a ação; acionar o ícone não executa a ação. Em HTML o ícone é um controle irmão do botão, nunca um botão dentro de outro.
+- **Dada** uma peça do mapa, **então** cada seta recebida aparece com a imagem do autor na borda correspondente (norte, sul, leste, oeste), no lugar dos caracteres e dos traços entre as peças. Seta com travessia em `crossings` usa a imagem normal; seta sem travessia usa a desabilitada; direção sem seta não mostra nada. O nome acessível "Setas: ..." não muda.
+- **Dado** o popover, **então** "Travessias com" mostra cada zona vizinha com a imagem da direção.
+
+#### REQ-308 — Fluidez da mão (REQ-300)
+
+- **Dada** a mão em repouso, **então** o espaço entre as cartas é um pouco maior que o atual e o leque inteiro cabe na janela, encolhendo o espaço em mãos grandes.
+- **Quando** o ponteiro entra, passa de uma carta a outra ou sai, **então** a ampliação e o retorno são graduais, com desaceleração, e revertem do ponto em que estão. A carta que volta não passa na frente da que cresce. Com movimento reduzido, a troca é imediata.
+
+#### REQ-309 — Inventário em grade e largura dos modais (REQ-44, REQ-85, REQ-137 e REQ-146)
+
+- **Quando** abro "Inventário", **então** vejo só o inventário, sem a lista de equipamentos, num modal largo com uma grade de blocos: um por slot ocupado, com arte, nome, quantidade, estado do equipamento e os controles permitidos (Equipar, Abrir, Levar...), e blocos vazios até a capacidade. A montaria e o inventário extra ficam em seção própria, no mesmo formato.
+- **Quando** quero guardar um equipamento em uso, **então** "Guardar {nome}" fica no menu da carta, nos equipamentos em uso, quando o backend permite.
+- **Dados** os modais, **então** cada um usa uma largura conforme o conteúdo: estreita (confirmações e Menu), média (formulários) ou larga (Inventário, Cofre, Pasta TCG, ficha do jogador), sempre com margem na janela e sem rolagem horizontal.
+
+#### REQ-310 — Pasta TCG como pasta de cartas (REQ-40, REQ-84, REQ-85 e REQ-146)
+
+- **Quando** abro "Pasta TCG", **então** vejo uma pasta aberta com duas páginas de 3×3 bolsos e as divisórias "Build ({n} cartas)", "Pasta ({n} de {capacidade})" e, com montaria, "Pasta extra ({n} de {capacidade})".
+- **Dadas** as cartas, **então** cada cópia ocupa um bolso, na ordem recebida; os bolsos livres aparecem vazios. O detalhe do REQ-306 abre pela carta.
+- **Quando** passo o ponteiro ou o foco no canto externo da página e há outra página, **então** o canto dobra; **quando** aciono, a página vira. Há "Página anterior" e "Próxima página", setas do teclado e o texto "Páginas {a}–{b} de {n}". Com movimento reduzido, a página troca sem animação.
+- **Dada** a transferência para a montaria permitida, **então** o controle fica junto da carta escolhida, com a mesma intenção e quantidade do REQ-85.
+
+#### REQ-311 — Palco do combate e convite (REQ-61, REQ-110, REQ-111 e REQ-133)
+
+- **Dada** uma carta de combate revelada com convite, resposta ou desempate pendente, **então** o palco mostra a carta e, ao lado, a decisão, sem voltar ao mapa. As intenções são as da FEAT-22. A carta vem de `pendingCombatDecision` ou do estado recebido; se faltar no contrato, a tarefa para e avisa o backend.
+- **Dado** o combate, **então** a carta fica à esquerda do palco e, à direita, de cima para baixo: ciclo e turno, ordem de combate, participantes separados em aliados e inimigos (com vida em barra e número) e as ações. As ações do turno ficam à vista sem rolar em 1280×720 com até 3 inimigos.
+
+#### REQ-312 — Um inimigo por bloco (REQ-254, REQ-262, REQ-60; depende de contrato)
+
+- **Dada** uma carta com dois inimigos iguais, **então** a carta tem dois blocos e o carrossel mostra dois itens, "#1 Goblin Salteador" e "#2 Goblin Salteador". O texto "2×" deixa de existir. Vale para evento de combate, missão com combate e chefe final.
+- **Dado** o Editor, **então** o inimigo não tem quantidade; "Duplicar inimigo" cria uma cópia editável logo depois do original.
+- **Dado** um arquivo de coleção antigo com `count` maior que 1, **então** a importação segue o que o contrato definir.
+
 ## Decisões
+
+- **D-171 — Revisão da partida pela pasta FIXES (2026-12-23, respostas do autor).** REQ-304 a REQ-312, T-330 a T-339. (1) Conclusão da Costa Velha (ponto 5): **fora por enquanto**, por decisão do autor; com ela fica fora a arte da dimensão no fundo do mapa (ponto 9). Verificado na API: a dimensão jogada é `base.old-coast`, sem conclusão nem arte; a da 123-123-123 ("O Reino em Obras") tem arte e conclusão, mas a coleção está toda em rascunho. (2) Inimigos: remover `count` do contrato e do Editor (rejeitado: só expandir na tela, que manteria o cadastro de vários num bloco). (3) Convite no palco, depois de revelar (rejeitado: às cegas antes do evento, que mudaria o README 19.5). (4) Resultado do combate no palco até "Voltar ao mapa" (rejeitados: remover por completo; aviso temporário). (5) Pasta TCG com um bolso por cópia (rejeitado: um bolso por carta com selo de quantidade). (6) No detalhe, as explicações viram um ícone fora da carta. (7) Uma tarefa por vez, com autorização. (8) As setas vão para `src/assets/directions/{north,east,south,west}{,-disabled}.webp` e os prints são apagados com a pasta `FIXES/`. Escolhas do agente, sujeitas à revisão do autor: o inventário sai do palco do evento; "Guardar" passa para o menu do equipamento; seta sem travessia usa a imagem desabilitada; os traços entre as peças saem.
 
 - **D-166 — Etapas dos objetivos (2026-12-22, T-321, devlog 457).** Respostas do autor: etapas = dimensões já concluídas mais os passos da dimensão atual, com passos e dimensões futuros ocultos (rejeitados: só as dimensões; só a atual; popover sem mudança de contrato); o que falta aparece para cada membro (rejeitado: só o personagem do jogador). Auditoria: a partida só informa a condição da dimensão atual, os `completionItems` e a última conclusão; não há histórico nem situação de passo, e deduzi-los seria regra no frontend (README 3.2). A tarefa espera o contrato. Revê, para o popover, o "preservando a zona de conclusão e os requisitos" do REQ-141.
 - **D-167 — Textos e forma do popover "Objetivos" (2026-12-22, T-321, devlog 458).** Escolhas do agente, sujeitas à revisão do autor. Passos: "Reunir os itens" e "Concluir a dimensão em {zona}", cada um com "Concluído" ou "Atual". Só o passo atual é detalhado: "{required}× {item}" e, por membro, "{personagem}: {item} — tem {quantity}, falta {missing}", com os valores do contrato; ou "Chefe final: {nome}" (e "· Sem fuga"). Mensagens: "Esta dimensão não tem conclusão cadastrada." (`steps` vazio), "Nenhuma dimensão em andamento." (`current` nulo) e "Objetivos indisponíveis neste save." (`objectives` ausente, campo opcional porque recibos antigos o omitem). O ícone depende da arte do autor: até lá, moldura neutra com o rótulo visível (rejeitado: glifo provisório, que contraria a convenção de arte pendente). O conteúdo entra com transição curta (`@react-spring/web`), sem movimento quando ele é reduzido.
@@ -2944,6 +3007,19 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-328 — Fases e ataque anunciado no cliente** (REQ-302, REQ-303; D-170). `phases`, `telegraphed`, `phase`, `announcement` e as três transições nos schemas; campo de fases e caixa de anúncio no Editor; fases na carta; painel, relatório e apresentação; MSW. Unitários e e2e das áreas `party` e `editor`.
 - [x] **T-329 — Validar a FEAT-47 com a API real** (REQ-302, REQ-303). MSW desligado e API na v1.147: os oito cenários do contrato, com as campanhas do preparador. Usar uma coleção de teste e apagá-la no fim. Depende da T-328 e dos ids das campanhas.
 
+### Revisão da partida pela pasta FIXES (D-171)
+
+- [ ] **T-330 — Tirar o registro lateral e ampliar equipamentos e cabeçalho** (REQ-304, REQ-305). Pontos 2, 6, 8 e 9. Vem primeiro porque define o espaço das demais.
+- [ ] **T-331 — Detalhe da carta em tamanho grande** (REQ-306). Pontos 3 e 10.
+- [ ] **T-332 — Popover horizontal da zona e setas do autor** (REQ-307). Ponto 1. Move as 8 setas de `FIXES/`. Corrige os acentos quebrados ("?") de `zoneActionHelp.ts`, textos que o tooltip mostra.
+- [ ] **T-333 — Fluidez da mão** (REQ-308). Ponto 4.
+- [ ] **T-334 — Inventário em grade e largura dos modais** (REQ-309). Pontos 11 e 12. Depende da T-331.
+- [ ] **T-335 — Pasta TCG como pasta de cartas** (REQ-310). Ponto 13. Depende da T-331 e da T-334.
+- [ ] **T-336 — Palco do combate e convite** (REQ-311). Ponto 7. Depende da T-330.
+- [ ] **T-337 — Contrato de um inimigo por bloco** (REQ-312). Ponto 7. README 15 e 18.1 (nova revisão do Apêndice B), CONTRATO e Aviso de backend, com a migração das cartas com `count` maior que 1 (3 na `base` e 16 na 123-123-123).
+- [ ] **T-338 — Um inimigo por bloco no cliente e no Editor** (REQ-312). Só depois do acordo da T-337; termina com a validação na API real.
+- [ ] **T-339 — Conferir os pontos e apagar `FIXES/`** (REQ-304 a REQ-312). Conferir cada ponto contra o print em 1280×720 e 2560×1440 e só então apagar a pasta.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3288,3 +3364,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.139 | 2026-12-23 | FEAT-47: REQ-302 e REQ-303, D-170, T-328 e T-329 criadas (CONTRATO v1.147). |
 | 2.140 | 2026-12-23 | T-328 implementada com MSW (REQ-302 e REQ-303). Validação real pendente na T-329. |
 | 2.141 | 2026-12-23 | T-329 concluída. FEAT-47 validada sem MSW nos oito cenários (devlog 471). |
+| 2.142 | 2026-12-23 | Revisão da partida pela pasta FIXES: REQ-304 a REQ-312, D-171 e T-330 a T-339 criadas (devlog 472). Conclusão da Costa Velha e arte da dimensão no fundo ficam fora, por decisão do autor. Contrato sem mudança até a T-337. |
