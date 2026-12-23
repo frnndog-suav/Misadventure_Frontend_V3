@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.134 · **Data:** 2026-12-23
+> **Versão da spec:** 2.135 · **Data:** 2026-12-23
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2909,7 +2909,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 ### Tolerância nas prioridades da IA (FEAT-45, CONTRATO v1.139)
 
 - [x] **T-324 — Tolerância das prioridades no laboratório** (REQ-106, REQ-161, REQ-162; D-168). Chave em `labConfig.ts` (schema, padrão, limites), MSW, rótulo, ajuda e campo no quadro "Prioridades dos ajudantes". Unitários e e2e da área `lab`.
-- [ ] **T-325 — Validar a FEAT-45 com a API real** (REQ-106). MSW desligado e API na v1.139: os quatro cenários do contrato pela tela, conferindo os corpos HTTP. Anotar a configuração antes e restaurá-la depois. Depende da T-324 e da API atualizada.
+- [x] **T-325 — Validar a FEAT-45 com a API real** (REQ-106). MSW desligado e API na v1.139: os quatro cenários do contrato pela tela, conferindo os corpos HTTP. Anotar a configuração antes e restaurá-la depois. Depende da T-324 e da API atualizada.
 
 ## 8. Histórico
 
@@ -3248,3 +3248,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.132 | 2026-12-23 | T-323 implementada: só o e2e do teclado mudou. Nenhum REQ mudou. |
 | 2.133 | 2026-12-23 | FEAT-45: REQ-106 ganha o campo da tolerância, REQ-161 cita o campo, D-168, T-324 e T-325 criadas (CONTRATO v1.139). |
 | 2.134 | 2026-12-23 | T-324 implementada com MSW (REQ-106, D-168). Falta a T-325, contra a API real. |
+| 2.135 | 2026-12-23 | T-325 (REQ-106): quatro cenários da FEAT-45 validados contra o backend real, sem divergência (CONTRATO v1.140, ROADMAP v1.105). Nenhum REQ mudou. |

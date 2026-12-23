@@ -501,6 +501,7 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 458 | T-321 | [Popover de objetivos da coleção](458-t-321-objetivos-popover.md) | concluída |
 | 459 | T-321 | [Objetivos validados contra o backend real](459-t-321-validacao-backend.md) | concluída |
 | 460 | T-322 | [Popover da zona na passagem de dimensão](460-t-322-popover-na-passagem.md) | concluída |
-| 461 | T-323 | [E2E do teclado e ordem das classes](461-t-323-e2e-teclado-classes.md) | aguardando revisão |
-| 462 | CONTRATO | [Tolerância nas prioridades da IA (FEAT-45)](462-contrato-feat-45-tolerancia-ia.md) | aguardando revisão |
-| 463 | T-324 | [Tolerância das prioridades no laboratório](463-t-324-tolerancia-prioridades-ia.md) | aguardando revisão |
+| 461 | T-323 | [E2E do teclado e ordem das classes](461-t-323-e2e-teclado-classes.md) | concluída |
+| 462 | CONTRATO | [Tolerância nas prioridades da IA (FEAT-45)](462-contrato-feat-45-tolerancia-ia.md) | concluída |
+| 463 | T-324 | [Tolerância das prioridades no laboratório](463-t-324-tolerancia-prioridades-ia.md) | concluída |
+| 464 | T-325 | [Tolerância validada contra o backend real](464-t-325-validacao-backend.md) | aguardando revisão |
