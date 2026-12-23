@@ -499,5 +499,7 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 456 | T-320 | [Composição e transições da mão](456-t-320-mao.md) | concluída |
 | 457 | T-321 | [Auditoria dos objetivos da coleção](457-t-321-objetivos-auditoria.md) | concluída |
 | 458 | T-321 | [Popover de objetivos da coleção](458-t-321-objetivos-popover.md) | concluída |
-| 459 | T-321 | [Objetivos validados contra o backend real](459-t-321-validacao-backend.md) | aguardando revisão |
-| 460 | T-322 | [Popover da zona na passagem de dimensão](460-t-322-popover-na-passagem.md) | aguardando revisão |
+| 459 | T-321 | [Objetivos validados contra o backend real](459-t-321-validacao-backend.md) | concluída |
+| 460 | T-322 | [Popover da zona na passagem de dimensão](460-t-322-popover-na-passagem.md) | concluída |
+| 461 | T-323 | [E2E do teclado e ordem das classes](461-t-323-e2e-teclado-classes.md) | aguardando revisão |
+| 462 | CONTRATO | [Tolerância nas prioridades da IA (FEAT-45)](462-contrato-feat-45-tolerancia-ia.md) | aguardando revisão |

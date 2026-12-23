@@ -51,14 +51,19 @@ for (const viewport of [
       await page.keyboard.type('Lia')
       await tabTo(page, page.getByRole('button', { name: 'Próximo' }))
       await page.keyboard.press('Enter')
+      // REQ-291: classes em ordem alfabética; o Tab entra pela primeira.
+      const warrior = page.getByRole('radio', { name: /^Guerreiro/ })
       const rogue = page.getByRole('radio', { name: /^Ladino/ })
-      await tabTo(page, rogue)
+      await tabTo(page, warrior)
       await page.keyboard.press('Space')
-      await expect(rogue).toBeChecked()
+      await expect(warrior).toBeChecked()
       await page.keyboard.press('ArrowRight')
-      await expect(
-        page.getByRole('radio', { name: /^Guerreiro/ }),
-      ).toBeChecked()
+      await expect(rogue).toBeChecked()
+      await expect(rogue).toBeFocused()
+      await expect(rogue).toHaveCSS('outline-color', 'rgb(127, 184, 255)')
+      await expect(rogue).toHaveCSS('outline-style', 'solid')
+      await page.keyboard.press('ArrowLeft')
+      await expect(warrior).toBeChecked()
       await expect(
         page.getByRole('heading', { level: 2, name: /^Guerreiro/ }),
       ).toBeVisible()
