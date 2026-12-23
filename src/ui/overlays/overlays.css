@@ -21,6 +21,18 @@
   color: var(--color-text);
 }
 
+/* Sem caixa (REQ-306): o conteúdo ocupa a janela inteira. */
+.overlay-modal--bare {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  border: 0;
+  background: none;
+}
+
 .overlay-modal__header,
 .overlay-popover__header {
   display: flex;

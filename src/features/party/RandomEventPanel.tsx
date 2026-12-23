@@ -6,7 +6,7 @@ import {
   type PartyMember,
 } from '../../api/parties'
 import type { RandomEventAction } from '../../api/randomEvents'
-import { FramedCard } from '../../ui/cards/FramedCard'
+import { DetailEventCard } from '../../ui/cards/DetailEventCard'
 import { categoryCatalog } from '../../ui/categories'
 import { Term } from '../../ui/Term'
 import { ResourceIcon } from '../../ui/ResourceIcon'
@@ -325,7 +325,7 @@ function EncounterControls({
         <>
           <div className="campaign-reveal">
             {/* REQ-245: in-game, sem desfechos até o backend decidir. */}
-            <FramedCard card={card} eventView="inGame" />
+            <DetailEventCard card={card} />
           </div>
           <ul aria-label="Progresso dos requisitos">
             {encounter.requirements.map((progress) => {
@@ -566,11 +566,7 @@ export function RandomEventResult({
         {/* REQ-245: só o desfecho decidido (nenhum na fuga). */}
         {resultCard?.type === 'randomEvent' && (
           <div className="campaign-reveal">
-            <FramedCard
-              card={resultCard}
-              eventView="inGame"
-              resolution={result.resolution}
-            />
+            <DetailEventCard card={resultCard} resolution={result.resolution} />
           </div>
         )}
         <p>

@@ -1,21 +1,24 @@
 import type { RefObject } from 'react'
 import type { Card } from '../../api/catalog'
 import { Popover } from '../overlays/Popover'
-import { CardInfoContext } from './cardInfoContext'
+import { CardInfoContext, HideOutcomesContext } from './cardInfoContext'
 import { FullCard } from './FullCard'
 
 export function CardInfoPopover({
   card,
   anchor,
   returnFocusRef,
+  hideOutcomes = false,
   onClose,
 }: {
   card: Card | null
   anchor: RefObject<HTMLElement | null>
   returnFocusRef?: RefObject<HTMLElement | null>
+  /** Visão da partida: sem os desfechos do evento (REQ-306). */
+  hideOutcomes?: boolean
   onClose: () => void
 }) {
-  if (card === null || card.type === 'attribute') return null
+  if (card === null) return null
   const title = 'name' in card ? card.name : card.title
   return (
     <Popover
@@ -28,7 +31,9 @@ export function CardInfoPopover({
     >
       <div className="card-info">
         <CardInfoContext value={true}>
-          <FullCard card={card} />
+          <HideOutcomesContext value={hideOutcomes}>
+            <FullCard card={card} expanded />
+          </HideOutcomesContext>
         </CardInfoContext>
       </div>
     </Popover>

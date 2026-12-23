@@ -16,7 +16,7 @@ import {
 import { Tooltip } from '../overlays/Tooltip'
 import { Term } from '../Term'
 import { behaviorDescriptions, termCatalog } from '../terms'
-import { CardInfoContext } from './cardInfoContext'
+import { CardInfoContext, HideOutcomesContext } from './cardInfoContext'
 import { formatNumber, formatSigned } from './format'
 import { isEmptyOutcome } from './outcome'
 import {
@@ -41,6 +41,7 @@ const modifierOrder = [
 /** Carta de evento de combate (REQ-13, README 14.1, 18.1). */
 export function CombatEventCard({ card }: { card: CombatEventCardData }) {
   const showInfo = useContext(CardInfoContext)
+  const hideOutcomes = useContext(HideOutcomesContext)
   // No popover o sabor vai para o fim da coluna do evento (REQ-259).
   const flavor = card.flavorText
   return (
@@ -74,7 +75,8 @@ export function CombatEventCard({ card }: { card: CombatEventCardData }) {
             ['Derrota', card.badOutcome],
           ] as const
         ).map(([label, outcome]) => {
-          if (!('steps' in outcome) || isEmptyOutcome(outcome)) return null
+          if (hideOutcomes || !('steps' in outcome) || isEmptyOutcome(outcome))
+            return null
           if (outcome.steps.length === 0)
             return <p key={label}>Desfecho executável sem passos</p>
           return (

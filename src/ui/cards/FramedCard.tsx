@@ -8,7 +8,8 @@ import { RandomEventFace, type EventResolution } from './RandomEventFace'
 /**
  * Carta no frame PSX (REQ-196, D-84): o adaptador monta a face, o frame desenha.
  * Eventos têm corpo próprio (REQ-245, REQ-252): `inGame` esconde os desfechos
- * até a `resolution` do backend; o padrão é a visão de edição.
+ * até a `resolution` do backend; o padrão é a visão de edição. Também `inGame`,
+ * o atributo básico sem imagem não repete o ícone da arte (REQ-300, REQ-306).
  */
 export function FramedCard({
   card,
@@ -16,21 +17,18 @@ export function FramedCard({
   eventView = 'edit',
   resolution,
   combatResolution,
-  inHand = false,
 }: {
   card: Card
   ref?: Ref<HTMLElement>
   eventView?: 'edit' | 'inGame'
   resolution?: EventResolution
   combatResolution?: CombatResolution
-  /** No leque, o atributo básico sem imagem não repete o ícone (REQ-300). */
-  inHand?: boolean
 }) {
   // Carrossel de inimigos (REQ-254, D-135): posição só de exibição.
   const [carousel, setCarousel] = useState({ index: 0, direction: 1 })
   const { enemyIcons, ...face } = cardFace(card)
   const plainAttribute =
-    inHand &&
+    eventView === 'inGame' &&
     card.type === 'attribute' &&
     card.attributeKind === 'basic' &&
     card.imageUrl === null

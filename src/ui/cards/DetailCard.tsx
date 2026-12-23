@@ -1,6 +1,8 @@
-import type { KeyboardEvent, RefCallback } from 'react'
+import { useState, type KeyboardEvent, type RefCallback } from 'react'
 import type { Card } from '../../api/catalog'
 import { cardTitle, useCardDetail } from './cardDetail'
+import { CardInfoPopover } from './CardInfoPopover'
+import { FramedCard } from './FramedCard'
 import { FullCard } from './FullCard'
 
 /** Carta com destaque e mini menu (REQ-296, REQ-297): clique e Enter abrem o menu. */
@@ -17,17 +19,16 @@ export type CardInteraction = {
 export function DetailCard({
   card,
   framed = false,
-  inHand = false,
   interaction,
 }: {
   card: Card
   framed?: boolean
-  /** Carta do leque (REQ-300). */
-  inHand?: boolean
   interaction?: CardInteraction
 }) {
-  const { ref, handlers, modal, hasInfo, openInfo, info } =
-    useCardDetail<HTMLDivElement>(card, framed)
+  const { ref, handlers, modal } = useCardDetail<HTMLDivElement>(card)
+  const [infoOpen, setInfoOpen] = useState(false)
+  const hasInfo = framed && card.type !== 'attribute'
+  const openInfo = () => setInfoOpen(true)
   return (
     <>
       <div
@@ -57,10 +58,21 @@ export function DetailCard({
         aria-label={interaction?.label ?? cardTitle(card)}
         tabIndex={0}
       >
-        <FullCard card={card} framed={framed} inHand={inHand} />
+        {framed ? (
+          <FramedCard card={card} eventView="inGame" />
+        ) : (
+          <FullCard card={card} />
+        )}
       </div>
       {modal}
-      {hasInfo && info}
+      {hasInfo && (
+        <CardInfoPopover
+          card={infoOpen ? card : null}
+          anchor={ref}
+          hideOutcomes
+          onClose={() => setInfoOpen(false)}
+        />
+      )}
     </>
   )
 }

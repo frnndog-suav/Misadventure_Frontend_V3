@@ -20,7 +20,7 @@ import {
   playerClassLabels,
   rarityLabels,
 } from '../labels'
-import { CardInfoContext } from './cardInfoContext'
+import { CardInfoContext, HideOutcomesContext } from './cardInfoContext'
 import { Term } from '../Term'
 import { TermText } from '../TermText'
 import { termCatalog, type TermId } from '../terms'
@@ -388,12 +388,13 @@ export function EventOutcomes({
   badOutcome: RuleText
   noEscape: boolean
 }) {
+  const hidden = useContext(HideOutcomesContext)
   return (
     <>
-      {!isEmptyOutcome(goodOutcome) && (
+      {!hidden && !isEmptyOutcome(goodOutcome) && (
         <RuleBlock title="Coisa boa" rule={goodOutcome} terms />
       )}
-      {!isEmptyOutcome(badOutcome) && (
+      {!hidden && !isEmptyOutcome(badOutcome) && (
         <RuleBlock title="Coisa ruim" rule={badOutcome} terms />
       )}
       {noEscape && <p>Sem fuga</p>}

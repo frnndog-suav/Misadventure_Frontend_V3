@@ -132,6 +132,10 @@ function PopoverContent({
         opener?.contains(node)
       )
         return
+      // Um modal aberto por cima (ex.: detalhe da carta) não é "fora" (REQ-306).
+      const above =
+        node instanceof Element ? node.closest('.overlay-backdrop') : null
+      if (above !== null && !above.contains(self)) return
       // A ação padrão do ponteiro pode tirar o foco devolvido à âncora.
       if (restoreFocusOnOutsidePress) event.preventDefault()
       closeRef.current()

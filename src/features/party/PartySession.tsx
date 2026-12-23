@@ -855,7 +855,6 @@ function HandCard({
       <DetailCard
         card={card}
         framed
-        inHand
         {...(active && {
           interaction: {
             anchorRef: (node: HTMLElement | null) => {

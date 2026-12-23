@@ -73,7 +73,7 @@ describe('REQ-182: carta de atributo', () => {
     )
   })
 
-  it('mostra atributos e efeitos somente ao abrir o detalhe', () => {
+  it('REQ-306: mostra atributos e efeitos somente nas informações do detalhe', () => {
     render(
       <DetailCard
         card={{
@@ -96,7 +96,10 @@ describe('REQ-182: carta de atributo', () => {
     expect(screen.queryByRole('list', { name: 'Atributos' })).toBeNull()
     expect(screen.queryByText('+1 de Ataque neste combate.')).toBeNull()
     fireEvent.contextMenu(screen.getByRole('group'))
-    const detail = within(screen.getByRole('dialog'))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Ver informações da carta' }),
+    )
+    const detail = within(screen.getByRole('dialog', { name: /^Informações:/ }))
     expect(detail.getByRole('list', { name: 'Atributos' })).toHaveTextContent(
       '1 Carisma1 Sabedoria',
     )

@@ -14,6 +14,8 @@ import './overlays.css'
  * Modal sobre a tela inteira (REQ-137): no `body`, `aria-modal`, foco preso,
  * "Fechar" e Esc fecham e devolvem o foco a quem abriu. Aberto de dentro de um
  * `<dialog>` modal, entra nele, para não ficar por baixo da camada do topo (REQ-233).
+ * Com `bare`, sem caixa nem barra: o conteúdo ocupa a janela e traz o próprio
+ * "Fechar"; o título fica só no nome acessível (REQ-306).
  */
 export function Modal({
   open,
@@ -23,6 +25,7 @@ export function Modal({
   returnFocusRef,
   inert,
   initialFocus,
+  bare = false,
   children,
 }: {
   open: boolean
@@ -33,6 +36,7 @@ export function Modal({
   inert?: boolean
   /** Seletor do que recebe o foco ao abrir; sem ele (ou sem achar), o primeiro foco possível. */
   initialFocus?: string
+  bare?: boolean
   children: ReactNode
 }) {
   if (!open) return null
@@ -44,6 +48,7 @@ export function Modal({
       returnFocusRef={returnFocusRef}
       inert={inert}
       initialFocus={initialFocus}
+      bare={bare}
     >
       {children}
     </ModalContent>
@@ -57,6 +62,7 @@ function ModalContent({
   returnFocusRef,
   inert,
   initialFocus,
+  bare = false,
   children,
 }: {
   title: string
@@ -65,6 +71,7 @@ function ModalContent({
   returnFocusRef?: RefObject<HTMLElement | null>
   inert?: boolean
   initialFocus?: string
+  bare?: boolean
   children: ReactNode
 }) {
   const titleId = useId()
@@ -97,25 +104,36 @@ function ModalContent({
         ref={ref}
         inert={inert}
         aria-hidden={inert || undefined}
-        className="overlay-modal"
+        className={bare ? 'overlay-modal overlay-modal--bare' : 'overlay-modal'}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={titleId}
+        aria-label={bare ? title : undefined}
+        aria-labelledby={bare ? undefined : titleId}
         tabIndex={-1}
         onKeyDown={(event) => {
           if (event.key === 'Escape') {
             event.stopPropagation()
             onClose()
-          } else if (ref.current !== null) trapTab(ref.current, event)
+          } else if (event.key === 'Tab' && ref.current !== null) {
+            // Aberto de dentro de outro modal, o Tab não volta para o de baixo.
+            event.stopPropagation()
+            trapTab(ref.current, event)
+          }
         }}
       >
-        <div className="overlay-modal__header">
-          <h2 id={titleId}>{title}</h2>
-          <button type="button" onClick={onClose}>
-            Fechar
-          </button>
-        </div>
-        <div className="overlay-modal__body">{children}</div>
+        {bare ? (
+          children
+        ) : (
+          <>
+            <div className="overlay-modal__header">
+              <h2 id={titleId}>{title}</h2>
+              <button type="button" onClick={onClose}>
+                Fechar
+              </button>
+            </div>
+            <div className="overlay-modal__body">{children}</div>
+          </>
+        )}
       </div>
     </div>,
     container,

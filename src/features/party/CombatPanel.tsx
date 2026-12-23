@@ -16,7 +16,7 @@ import type { EventPayment } from '../../api/randomEvents'
 import { nameOf } from './cardNames'
 import { combatResolutionLabel, combatUpdateText } from './combatUpdateText'
 import { ResourceIcon } from '../../ui/ResourceIcon'
-import { FramedCard } from '../../ui/cards/FramedCard'
+import { DetailEventCard } from '../../ui/cards/DetailEventCard'
 
 type Combat = NonNullable<Party['combat']>
 type Option = Combat['abilities'][number] | Combat['effects'][number]
@@ -503,7 +503,7 @@ export function CombatPanel({
       </header>
       <div className="campaign-reveal">
         {/* REQ-253: in-game, sem desfechos até o backend decidir. */}
-        <FramedCard card={combat.card} eventView="inGame" />
+        <DetailEventCard card={combat.card} />
       </div>
       <ol className="campaign-combat-order" aria-label="Ordem de combate">
         {combat.order.map((id) => (
@@ -742,9 +742,8 @@ export function CombatReport({
           {/* REQ-253: só o desfecho decidido (nenhum na fuga). */}
           {result && resultCard?.type === 'combatEvent' && (
             <div className="campaign-reveal">
-              <FramedCard
+              <DetailEventCard
                 card={resultCard}
-                eventView="inGame"
                 combatResolution={result.resolution}
               />
             </div>

@@ -235,6 +235,71 @@ for (const viewport of [
       )
     })
 
+    test('REQ-306: a carta ocupa a altura da janela, os textos crescem junto e o clique fora fecha', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-os-teimosos')
+      const zone = page
+        .getByRole('region', { name: 'Mapa' })
+        .locator('[aria-current="location"]')
+      await zone.click({ button: 'right' })
+      const dialog = page.getByRole('dialog', { name: /^Detalhe: / })
+      const card = dialog.getByRole('article')
+      await expect(card).toBeVisible()
+      const box = (await card.boundingBox())!
+      expect(box.height).toBeCloseTo(viewport.height - 48, 0)
+      expect(box.width / box.height).toBeCloseTo(848 / 1264, 2)
+      expect(box.x + box.width / 2).toBeCloseTo(viewport.width / 2, 0)
+      for (const name of ['Fechar', 'Ver informações da carta']) {
+        const button = (await dialog
+          .getByRole('button', { name })
+          .boundingBox())!
+        expect(button.x).toBeGreaterThan(box.x + box.width)
+        expect(button.x + button.width).toBeLessThanOrEqual(viewport.width)
+      }
+      // O texto acompanha a escala da carta (altura do título / da carta).
+      const title = (await card.getByRole('heading').boundingBox())!
+      expect(title.height / box.height).toBeGreaterThan(0.02)
+      await expectNoOverflow(page)
+
+      await dialog
+        .getByRole('button', { name: 'Ver informações da carta' })
+        .click()
+      const info = page.getByRole('dialog', { name: /^Informações: / })
+      await expect(info).toBeInViewport({ ratio: 1 })
+      await page.keyboard.press('Escape')
+      await expect(info).toHaveCount(0)
+      await expect(card).toBeVisible()
+
+      await page.mouse.click(20, viewport.height / 2)
+      await expect(dialog).toHaveCount(0)
+      await expect(zone).toBeFocused()
+    })
+
+    test('REQ-306: aberto de dentro do popover da zona, o detalhe continua aberto ao ver as informações', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-os-teimosos')
+      await page
+        .getByRole('region', { name: 'Mapa' })
+        .locator('[aria-current="location"]')
+        .click()
+      const popover = page.getByRole('dialog').first()
+      const card = popover.getByRole('group').first()
+      await card.click({ button: 'right' })
+      const dialog = page.getByRole('dialog', { name: /^Detalhe: / })
+      await dialog
+        .getByRole('button', { name: 'Ver informações da carta' })
+        .click()
+      await expect(
+        page.getByRole('dialog', { name: /^Informações: / }),
+      ).toBeVisible()
+      await page.keyboard.press('Escape')
+      await dialog.getByRole('button', { name: 'Fechar' }).click()
+      await expect(dialog).toHaveCount(0)
+      await expect(card).toBeFocused()
+    })
+
     test('REQ-138: o detalhe da carta cobre a tela inteira', async ({
       page,
     }) => {

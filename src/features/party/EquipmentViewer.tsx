@@ -66,7 +66,7 @@ function EquipmentSlotView({
   cardId: string | null
   interactions: InteractionControls | null
 }) {
-  const { ref, handlers, modal } = useCardDetail<HTMLButtonElement>(card, true)
+  const { ref, handlers, modal } = useCardDetail<HTMLButtonElement>(card)
   const { active, open, menu } = useInteractionMenu(
     ref,
     cardId === null ? null : interactions,

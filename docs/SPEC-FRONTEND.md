@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.143 · **Data:** 2026-12-23
+> **Versão da spec:** 2.144 · **Data:** 2026-12-23
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2190,7 +2190,9 @@ Base: README 18.1, 19.6 e B.30 (c); CONTRATO FEAT-47. O backend valida; o fronte
 
 - **Quando** abro o detalhe de qualquer carta da partida (botão direito, tecla de menu ou Shift+F10), **então** vejo só a carta, na moldura usada no Editor, na maior escala que cabe na janela com margem, sem caixa, título nem barra. Os textos crescem junto com a carta.
 - **Então** fora da carta há só "Fechar" (X) e, nas cartas com explicação, "Ver informações da carta" (ícone de interrogação), os dois com nome acessível. Esc, "Fechar" e clique fora fecham e devolvem o foco.
-- **Dada** uma carta de evento na partida, **então** o detalhe mostra a visão da partida: os desfechos só aparecem depois de decididos pelo backend (REQ-245 e REQ-253).
+- **Dada** uma carta de evento na partida, **então** o detalhe mostra a visão da partida: os desfechos só aparecem depois de decididos pelo backend (REQ-245 e REQ-253). O detalhe abre também pela carta do encontro e do resultado, no evento e no combate, e "Ver informações da carta" não revela os desfechos (T-331).
+- **Dadas** as informações abertas sobre o detalhe, **então** Esc e o clique fora fecham primeiro só as informações (T-331).
+- **Dada** uma carta de atributo com efeitos, **então** os atributos e os efeitos do REQ-182 ficam em "Ver informações da carta"; sem efeitos, o ícone não aparece (T-331).
 - **Dado** um atributo básico sem imagem própria, **então**, em qualquer lugar da partida, a carta mostra a arte padrão com o ícone do atributo no centro, uma vez só. Os demais atributos não mudam.
 
 #### REQ-307 — Popover da zona e setas (REQ-34, REQ-139 e REQ-294)
@@ -3012,7 +3014,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 ### Revisão da partida pela pasta FIXES (D-171)
 
 - [x] **T-330 — Tirar o registro lateral e ampliar equipamentos e cabeçalho** (REQ-304, REQ-305). Pontos 2, 6, 8 e 9. Vem primeiro porque define o espaço das demais.
-- [ ] **T-331 — Detalhe da carta em tamanho grande** (REQ-306). Pontos 3 e 10.
+- [x] **T-331 — Detalhe da carta em tamanho grande** (REQ-306). Pontos 3 e 10.
 - [ ] **T-332 — Popover horizontal da zona e setas do autor** (REQ-307). Ponto 1. Move as 8 setas de `FIXES/`. Corrige os acentos quebrados ("?") de `zoneActionHelp.ts`, textos que o tooltip mostra.
 - [ ] **T-333 — Fluidez da mão** (REQ-308). Ponto 4.
 - [ ] **T-334 — Inventário em grade e largura dos modais** (REQ-309). Pontos 11 e 12. Depende da T-331.
@@ -3368,3 +3370,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.141 | 2026-12-23 | T-329 concluída. FEAT-47 validada sem MSW nos oito cenários (devlog 471). |
 | 2.142 | 2026-12-23 | Revisão da partida pela pasta FIXES: REQ-304 a REQ-312, D-171 e T-330 a T-339 criadas (devlog 472). Conclusão da Costa Velha e arte da dimensão no fundo ficam fora, por decisão do autor. Contrato sem mudança até a T-337. |
 | 2.143 | 2026-12-23 | T-330 concluída (REQ-304 e REQ-305): lateral só com equipamentos e apoio, decisões obrigatórias e resultado do combate no palco, cabeçalho maior. Critérios acrescentados sobre transições, recarga com chefe vencido e combate de ajudante na mesma resposta (devlog 473). |
+| 2.144 | 2026-12-23 | T-331 concluída (REQ-306): detalhe só com a carta na moldura, na maior escala da janela, com "Fechar" e informações fora dela; ícone do atributo básico uma vez só na partida. Critérios acrescentados sobre a carta do encontro, a ordem de fechamento e os efeitos de atributo (devlog 474). |

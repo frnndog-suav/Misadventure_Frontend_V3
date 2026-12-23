@@ -755,9 +755,38 @@ h1 {
   }
 }
 
-/* Carta ampliada no modal de detalhe (REQ-138). */
-.detail-card-zoom {
-  font-size: 1.15rem;
+/* Detalhe da carta (REQ-306): só a carta, ampliada pelo `zoom` para os textos
+   crescerem junto, com os botões no canto da janela. */
+.card-detail {
+  display: grid;
+  place-items: center;
+  block-size: 100%;
+}
+
+.card-detail__card > .ma-card-root {
+  inline-size: 100%;
+}
+
+.card-detail__controls {
+  position: absolute;
+  inset-block-start: var(--space-4);
+  inset-inline-end: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.card-detail__controls button {
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  min-inline-size: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  line-height: 1;
 }
 
 /* HUD da partida (REQ-141): cabeçalho colado, faixa de status, palco que

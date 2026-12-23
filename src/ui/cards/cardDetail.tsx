@@ -7,33 +7,27 @@ import {
 } from 'react'
 import type { Card } from '../../api/catalog'
 import { Modal } from '../overlays/Modal'
-import { CardInfoPopover } from './CardInfoPopover'
-import { FramedCard } from './FramedCard'
-import { FullCard } from './FullCard'
+import { CardStage, type DecidedOutcome } from './CardStage'
 
 export function cardTitle(card: Card): string {
   return 'name' in card ? card.name : card.title
 }
 
 /**
- * Detalhe da carta (REQ-129, REQ-138): botão direito, tecla de menu de contexto ou
- * Shift+F10 abrem o modal de tela inteira (REQ-137); Esc ou "Fechar" devolvem o foco ao elemento.
+ * Detalhe da carta na partida (REQ-129, REQ-138, REQ-306): botão direito, tecla
+ * de menu de contexto ou Shift+F10 abrem só a carta, na maior escala que cabe
+ * na janela; Esc, "Fechar" ou clique fora devolvem o foco ao elemento.
  * `ref` e `handlers` vão no elemento da carta e `modal` ao lado dele.
  */
 export function useCardDetail<T extends HTMLElement>(
   card: Card | undefined,
-  framed = false,
+  outcome?: DecidedOutcome,
 ) {
   const [open, setOpen] = useState(false)
-  const [infoOpen, setInfoOpen] = useState(false)
-  const infoAnchor = useRef<HTMLButtonElement>(null)
-  const enlargedCard = useRef<HTMLElement>(null)
   const ref = useRef<T>(null)
-  const hasInfo = framed && card !== undefined && card.type !== 'attribute'
 
   function close() {
     setOpen(false)
-    setInfoOpen(false)
     ref.current?.focus()
   }
 
@@ -57,48 +51,15 @@ export function useCardDetail<T extends HTMLElement>(
 
   const modal: ReactNode =
     card !== undefined ? (
-      <Modal open={open} title={`Detalhe: ${cardTitle(card)}`} onClose={close}>
-        {hasInfo && (
-          <>
-            <button
-              ref={infoAnchor}
-              type="button"
-              onClick={() => setInfoOpen(true)}
-            >
-              Ver informações da carta
-            </button>
-            <CardInfoPopover
-              card={infoOpen ? card : null}
-              anchor={enlargedCard}
-              returnFocusRef={infoAnchor}
-              onClose={() => setInfoOpen(false)}
-            />
-          </>
-        )}
-        <div className="detail-card-zoom">
-          {framed ? (
-            <FramedCard card={card} ref={enlargedCard} />
-          ) : (
-            <FullCard card={card} expanded />
-          )}
-        </div>
+      <Modal
+        bare
+        open={open}
+        title={`Detalhe: ${cardTitle(card)}`}
+        onClose={close}
+      >
+        <CardStage card={card} outcome={outcome} onClose={close} />
       </Modal>
     ) : null
 
-  return {
-    ref,
-    handlers,
-    modal,
-    hasInfo,
-    openInfo: () => {
-      if (hasInfo) setInfoOpen(true)
-    },
-    info: (
-      <CardInfoPopover
-        card={!open && infoOpen ? (card ?? null) : null}
-        anchor={ref}
-        onClose={() => setInfoOpen(false)}
-      />
-    ),
-  }
+  return { ref, handlers, modal }
 }

@@ -17,14 +17,12 @@ export function FullCard({
   card,
   expanded = false,
   framed = false,
-  inHand = false,
 }: {
   card: Card
   expanded?: boolean
   framed?: boolean
-  inHand?: boolean
 }) {
-  if (framed) return <FramedCard card={card} inHand={inHand} />
+  if (framed) return <FramedCard card={card} />
   switch (card.type) {
     case 'zone':
       return <ZoneCard card={card} />

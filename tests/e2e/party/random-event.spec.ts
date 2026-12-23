@@ -155,3 +155,26 @@ for (const viewport of [
       overlay.getByRole('button', { name: 'Voltar ao mapa' }),
     ).toBeInViewport({ ratio: 1 })
   })
+
+test('REQ-306: o detalhe da carta do evento não mostra os desfechos antes da decisão', async ({
+  page,
+}) => {
+  await page.goto('/grupo/party-evento-minimo-ok')
+  const card = page
+    .getByRole('region', { name: 'Evento aleatório' })
+    .getByRole('group', { name: 'Carroça na estrada' })
+  await card.click({ button: 'right' })
+  const dialog = page.getByRole('dialog', {
+    name: 'Detalhe: Carroça na estrada',
+  })
+  await expect(dialog.getByRole('article')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Ver informações da carta' }).click()
+  await expect(
+    page.getByRole('dialog', { name: /^Informações: / }),
+  ).toBeVisible()
+  await expect(dialog.getByText(/Coisa (boa|ruim)/)).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(card).toBeFocused()
+})
