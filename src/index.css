@@ -740,7 +740,8 @@ h1 {
   display: flex;
   flex: 1;
   justify-content: center;
-  padding-inline: 3rem;
+  min-inline-size: 0;
+  padding-inline: 7rem;
   /* Altura da vaga já antes das cartas: o mapa não encolhe depois de
      centralizar (REQ-295). */
   min-block-size: 8rem;
@@ -750,10 +751,15 @@ h1 {
    empurrão nas vizinhas). A carta é sempre montada na largura ampliada e só a
    `transform` muda: no repouso, metade do tamanho, girada no leque. */
 .table-hand__card {
-  --hand-angle: calc((var(--hand-index) - (var(--hand-size) - 1) / 2) * 4deg);
+  /* O leque abre no máximo 24° no total: numa mão grande, as pontas não saem
+     da janela (REQ-308). */
+  --hand-angle: calc(
+    (var(--hand-index) - (var(--hand-size) - 1) / 2) *
+      min(4deg, 24deg / max(var(--hand-size) - 1, 1))
+  );
   position: relative;
-  flex: none;
-  inline-size: 5rem;
+  flex: 0 1 6rem;
+  min-inline-size: 0;
   block-size: 8rem;
   z-index: 0;
 }
@@ -775,29 +781,39 @@ h1 {
 }
 
 /* REQ-198: a carta sob o ponteiro ou o foco abre numa largura em que o frame
-   cabe inteiro; `--hand-shift` a mantém dentro da tela. */
+   cabe inteiro; `--hand-shift` a mantém dentro da tela. Ela sobe até deixar a
+   parte de baixo das vizinhas livre para o ponteiro (REQ-308). */
 .table-hand__card:hover > .detail-card,
 .table-hand__card:focus-within > .detail-card {
   z-index: 6;
-  transform: translate(calc(-50% + var(--hand-shift, 0px)), calc(7.5rem - 100%))
+  transform: translate(calc(-50% + var(--hand-shift, 0px)), calc(3.5rem - 100%))
     translateY(10rem) rotate(0deg) translateY(-10rem) scale(1);
 }
 
-/* A vaga aberta fica acima das vizinhas. */
-.table-hand__card:hover,
+/* A vaga aberta fica acima das vizinhas; a do ponteiro, acima da que só mantém
+   o foco. */
 .table-hand__card:focus-within {
-  z-index: 5;
+  z-index: 6;
+}
+
+.table-hand__card:hover {
+  z-index: 7;
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* A vaga sobe na hora; ao voltar, desce um nível já no início
+     (`jump-start`) e não cobre a carta que está crescendo (REQ-308). */
   .table-hand__card {
-    transition: z-index var(--duration-screen) linear;
+    transition: z-index var(--duration-screen) steps(7, jump-start);
+  }
+
+  .table-hand__card:hover,
+  .table-hand__card:focus-within {
+    transition: none;
   }
 
   .table-hand__card > .detail-card {
-    transition:
-      transform var(--duration-screen) var(--easing-standard),
-      z-index var(--duration-screen) linear;
+    transition: transform calc(var(--duration-screen) * 1.5) ease-out;
   }
 }
 

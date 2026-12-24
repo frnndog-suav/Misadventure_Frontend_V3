@@ -211,6 +211,111 @@ for (const viewport of [
       expect(await width()).toBeCloseTo(full, 0)
     })
 
+    test('REQ-308: passar de uma carta à vizinha troca a ampliada, e a que volta fica atrás', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-os-teimosos')
+      const hand = page.getByRole('region', { name: 'Mão (7)' })
+      const cards = hand.getByRole('group')
+      await expect(cards).toHaveCount(7)
+      const slots = hand.locator('.table-hand__card')
+      const width = async (index: number) =>
+        (await cards.nth(index).boundingBox())!.width
+      // A largura em repouso muda com o giro de cada carta no leque.
+      const rest: number[] = []
+      for (let index = 0; index < 7; index++) rest.push(await width(index))
+      const full = await cards
+        .nth(2)
+        .evaluate((n) => (n as HTMLElement).offsetWidth)
+      const centers: number[] = []
+      for (const index of [2, 3, 4]) {
+        const box = (await slots.nth(index).boundingBox())!
+        centers.push(box.x + box.width / 2)
+      }
+      const y = viewport.height - 20
+      await page.mouse.move(centers[0]!, y)
+      await expect.poll(() => width(2)).toBeCloseTo(full, 0)
+
+      // Ida e volta na linha de baixo do leque, uma vaga por vez.
+      for (const [from, to] of [
+        [2, 3],
+        [3, 4],
+        [4, 3],
+      ] as const) {
+        await page.mouse.move(centers[to - 2]!, y)
+        const [leaving, entering] = await slots.evaluateAll(
+          (nodes, pair) =>
+            pair.map((i) => Number(getComputedStyle(nodes[i]!).zIndex)),
+          [from, to] as const,
+        )
+        expect(leaving).toBeLessThan(entering!)
+        await expect.poll(() => width(to)).toBeCloseTo(full, 0)
+        await expect.poll(() => width(from)).toBeCloseTo(rest[from]!, 0)
+      }
+
+      // Uma carta com foco segue aberta, mas a do ponteiro fica na frente.
+      await cards.nth(4).focus()
+      await page.mouse.move(centers[1]!, y)
+      await expect.poll(() => width(3)).toBeCloseTo(full, 0)
+      const order = await slots.evaluateAll((nodes) =>
+        [3, 4].map((i) => Number(getComputedStyle(nodes[i]!).zIndex)),
+      )
+      expect(order[0]).toBeGreaterThan(order[1]!)
+    })
+
+    test('REQ-308: cartas mais espaçadas, ampliação gradual e leque inteiro na janela', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-os-teimosos')
+      const hand = page.getByRole('region', { name: 'Mão (7)' })
+      await expect(hand.getByRole('group')).toHaveCount(7)
+      const slots = hand.locator('.table-hand__card')
+      const step = () =>
+        slots.first().evaluate((n) => {
+          const rem = parseFloat(
+            getComputedStyle(document.documentElement).fontSize,
+          )
+          return (n as HTMLElement).offsetWidth / rem
+        })
+      expect(await step()).toBeGreaterThan(5)
+
+      const motion = await hand
+        .getByRole('group')
+        .first()
+        .evaluate((n) => {
+          const style = getComputedStyle(n)
+          return [style.transitionDuration, style.transitionTimingFunction]
+        })
+      expect(parseFloat(motion[0]!)).toBeGreaterThan(0.3)
+      expect(motion[1]).toBe('ease-out')
+
+      // Mão grande: as cartas repetidas servem só para medir o leque.
+      await hand.locator('.table-hand__fan').evaluate((fan) => {
+        const source = fan.firstElementChild!
+        while (fan.childElementCount < 30) {
+          fan.append(source.cloneNode(true))
+        }
+        fan
+          .closest<HTMLElement>('.table-hand')!
+          .style.setProperty('--hand-size', '30')
+        Array.from(fan.children).forEach((slot, i) =>
+          (slot as HTMLElement).style.setProperty('--hand-index', String(i)),
+        )
+      })
+      expect(await step()).toBeGreaterThan(0)
+      await expect
+        .poll(() =>
+          slots.evaluateAll((nodes) =>
+            nodes.every((n) => {
+              const box = n.firstElementChild!.getBoundingClientRect()
+              return box.left >= 0 && box.right <= innerWidth
+            }),
+          ),
+        )
+        .toBe(true)
+      await expectNoOverflow(page)
+    })
+
     test('REQ-228: atributo sem arte usa o fundo e o ícone padrão na mão e no detalhe', async ({
       page,
     }) => {

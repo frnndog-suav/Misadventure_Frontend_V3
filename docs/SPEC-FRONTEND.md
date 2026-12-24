@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.145 · **Data:** 2026-12-24
+> **Versão da spec:** 2.146 · **Data:** 2026-12-24
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2208,6 +2208,7 @@ Base: README 18.1, 19.6 e B.30 (c); CONTRATO FEAT-47. O backend valida; o fronte
 
 - **Dada** a mão em repouso, **então** o espaço entre as cartas é um pouco maior que o atual e o leque inteiro cabe na janela, encolhendo o espaço em mãos grandes.
 - **Quando** o ponteiro entra, passa de uma carta a outra ou sai, **então** a ampliação e o retorno são graduais, com desaceleração, e revertem do ponto em que estão. A carta que volta não passa na frente da que cresce. Com movimento reduzido, a troca é imediata.
+- **Dada** uma carta ampliada, **então** ela fica acima da faixa de baixo do leque, e levar o ponteiro de lado por essa faixa passa de uma carta à vizinha. Uma carta que só mantém o foco continua aberta, mas fica atrás da que está sob o ponteiro (T-333).
 
 #### REQ-309 — Inventário em grade e largura dos modais (REQ-44, REQ-85, REQ-137 e REQ-146)
 
@@ -3020,7 +3021,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-330 — Tirar o registro lateral e ampliar equipamentos e cabeçalho** (REQ-304, REQ-305). Pontos 2, 6, 8 e 9. Vem primeiro porque define o espaço das demais.
 - [x] **T-331 — Detalhe da carta em tamanho grande** (REQ-306). Pontos 3 e 10.
 - [x] **T-332 — Popover horizontal da zona e setas do autor** (REQ-307). Ponto 1. Move as 8 setas de `FIXES/`. Corrige os acentos quebrados ("?") de `zoneActionHelp.ts`, textos que o tooltip mostra.
-- [ ] **T-333 — Fluidez da mão** (REQ-308). Ponto 4.
+- [x] **T-333 — Fluidez da mão** (REQ-308). Ponto 4.
 - [ ] **T-334 — Inventário em grade e largura dos modais** (REQ-309). Pontos 11 e 12. Depende da T-331.
 - [ ] **T-335 — Pasta TCG como pasta de cartas** (REQ-310). Ponto 13. Depende da T-331 e da T-334.
 - [ ] **T-336 — Palco do combate e convite** (REQ-311). Ponto 7. Depende da T-330.
@@ -3376,3 +3377,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.143 | 2026-12-23 | T-330 concluída (REQ-304 e REQ-305): lateral só com equipamentos e apoio, decisões obrigatórias e resultado do combate no palco, cabeçalho maior. Critérios acrescentados sobre transições, recarga com chefe vencido e combate de ajudante na mesma resposta (devlog 473). |
 | 2.144 | 2026-12-23 | T-331 concluída (REQ-306): detalhe só com a carta na moldura, na maior escala da janela, com "Fechar" e informações fora dela; ícone do atributo básico uma vez só na partida. Critérios acrescentados sobre a carta do encontro, a ordem de fechamento e os efeitos de atributo (devlog 474). |
 | 2.145 | 2026-12-24 | T-332 concluída (REQ-307, D-172): popover horizontal com a arte da zona, "?" em cada ação e setas do autor nas bordas das peças. Alinha REQ-34, REQ-139 e REQ-150. Critérios acrescentados sobre a ajuda, a arte que abre o detalhe e o selo que não esconde setas (devlog 475). |
+| 2.146 | 2026-12-24 | T-333 concluída (REQ-308): cartas da mão mais espaçadas, ampliação e retorno graduais, leque inteiro na janela em mãos grandes. Critério acrescentado sobre passar de uma carta à vizinha e sobre a carta com foco (devlog 476). |
