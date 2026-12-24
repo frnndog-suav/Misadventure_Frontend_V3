@@ -520,3 +520,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 477 | T-334 | [Inventário em grade e largura dos modais](477-t-334-inventario-em-grade.md) | concluída |
 | 478 | T-335 | [Pasta TCG como pasta de cartas](478-t-335-pasta-em-bolsos.md) | concluída |
 | 479 | CONTRATO | [Carta no convite de combate (aditivo FEAT-22)](479-contrato-feat-22-carta-no-convite.md) | concluída |
+| 480 | T-336 | [Palco do combate e convite](480-t-336-palco-do-combate.md) | concluída |

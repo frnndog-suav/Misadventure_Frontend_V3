@@ -34,6 +34,7 @@ import { shortSwordFixture } from '../../mocks/catalogFixtures'
 import {
   combatScenario,
   resetCombatScenarios,
+  combatFixture,
 } from '../../mocks/combatFixtures'
 import { helperPresentation } from '../../mocks/helperPresentationFixtures'
 import { resetGroupCombatScenarios } from '../../mocks/groupCombatFixtures'
@@ -5778,6 +5779,83 @@ describe('T-110 — recrutamento em grupo', () => {
   })
 })
 
+describe('T-336 — palco do combate e convite', () => {
+  beforeEach(resetGroupCombatScenarios)
+
+  const stage = () => screen.findByRole('region', { name: 'Palco' })
+  const title = combatFixture.card.title
+  const card = (region: HTMLElement) => region.querySelector('.detail-card')
+
+  it.each([
+    ['fixture.group-combat-roster', 'Confirmar elenco'],
+    ['fixture.group-combat-invite', 'Recusar convite'],
+  ])(
+    'REQ-311: %s mostra a carta revelada e a decisão no palco, sem o mapa',
+    async (id, name) => {
+      renderParty(id)
+      expect(await screen.findByRole('button', { name })).toBeEnabled()
+      const region = within(await stage()).getByRole('region', { name: title })
+      await waitFor(() => expect(card(region)).toHaveAccessibleName(title))
+      expect(within(region).getByRole('button', { name })).toBeInTheDocument()
+      expect(
+        screen.queryByRole('region', { name: 'Mapa' }),
+      ).not.toBeInTheDocument()
+    },
+  )
+
+  it('REQ-311: o desempate mantém a carta ao lado da decisão', async () => {
+    renderParty('fixture.group-combat-roster')
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Ajudante 1' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar elenco' }))
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Pular apresentação' }),
+    )
+    const region = within(await stage()).getByRole('region', { name: title })
+    expect(within(region).getByRole('button', { name: /padrão/ })).toBeEnabled()
+    expect(card(region)).toHaveAccessibleName(title)
+  })
+
+  it('REQ-311: aliados e inimigos separados, vida em número e barra, na ordem da coluna', async () => {
+    renderParty('fixture.group-combat-invite')
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Aceitar convite' }),
+    )
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Pular apresentação' }),
+    )
+    const participants = await screen.findByRole('group', {
+      name: 'Participantes',
+    })
+    const allies = within(participants).getByRole('list', { name: 'Aliados' })
+    const enemies = within(participants).getByRole('list', { name: 'Inimigos' })
+    for (const item of within(allies).getAllByRole('listitem'))
+      expect(item.dataset.side).toBe('ally')
+    for (const item of within(enemies).getAllByRole('listitem'))
+      expect(item.dataset.side).toBe('enemy')
+    const enemy = within(enemies).getAllByRole('listitem')[0]!
+    expect(enemy).toHaveTextContent('PV 8/8')
+    expect(
+      enemy.querySelector<HTMLElement>('.combat-health > span')?.style
+        .inlineSize,
+    ).toBe('100%')
+
+    const ally = within(allies).getAllByRole('listitem')[0]!
+    expect(ally).toHaveTextContent(/PV \d+\/\d+/)
+    expect(ally.querySelector('.combat-health > span')).toBeInTheDocument()
+
+    const follows = (before: Element, after: Element) =>
+      !!(
+        before.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING
+      )
+    const turn = screen.getByText(/^Turno de /)
+    const order = screen.getByRole('list', { name: 'Ordem de combate' })
+    const attack = screen.getByRole('button', { name: /^Atacar / })
+    expect(follows(turn, order)).toBe(true)
+    expect(follows(order, participants)).toBe(true)
+    expect(follows(participants, attack)).toBe(true)
+  })
+})
+
 describe('T-111 — combate e recompensas em grupo', () => {
   beforeEach(resetGroupCombatScenarios)
 
@@ -5802,7 +5880,7 @@ describe('T-111 — combate e recompensas em grupo', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Pular apresentação' }),
     )
-    const participants = await screen.findByRole('list', {
+    const participants = await screen.findByRole('group', {
       name: 'Participantes',
     })
     const items = within(participants).getAllByRole('listitem')
@@ -5828,7 +5906,7 @@ describe('T-111 — combate e recompensas em grupo', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Pular apresentação' }),
     )
-    const participants = await screen.findByRole('list', {
+    const participants = await screen.findByRole('group', {
       name: 'Participantes',
     })
     expect(within(participants).getByText(/Lia · PV.*De pé/)).toBeVisible()

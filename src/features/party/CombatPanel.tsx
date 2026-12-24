@@ -458,6 +458,25 @@ const conditionLabel = {
   escaped: 'Fugiu',
 }
 
+/** Desenho da vida recebida; o número ao lado é o texto lido. */
+function HealthBar({
+  health,
+  maxHealth,
+}: {
+  health: number
+  maxHealth: number
+}) {
+  return (
+    <span className="combat-health" aria-hidden="true">
+      <span
+        style={{
+          inlineSize: `${maxHealth && (100 * health) / maxHealth}%`,
+        }}
+      />
+    </span>
+  )
+}
+
 export function CombatPanel({
   combat,
   host,
@@ -482,190 +501,203 @@ export function CombatPanel({
   const offer = (type: CombatAction['type']) => actions.includes(type)
   const { escape } = combat
 
+  const allies = combat.participants
   return (
     <section
-      className="campaign-panel campaign-encounter"
+      className="campaign-panel campaign-encounter combat-stage"
       aria-labelledby={title}
     >
-      <header className="campaign-encounter-header">
-        <h2 id={title}>
-          {combat.finalBoss && 'Chefe final · '}
-          {combat.card.title}
-        </h2>
-        <p>
-          Ciclo {combat.cycle}/{combat.maxCycles}
-        </p>
-        <p>
-          Turno de {name(combat.turn.actorId)} ·{' '}
-          {combat.turn.phase === 'prepare' ? 'Preparar' : 'Atacar'} · Ataques
-          restantes: {combat.turn.attacksRemaining}
-        </p>
-      </header>
       <div className="campaign-reveal">
         {/* REQ-253: in-game, sem desfechos até o backend decidir. */}
         <DetailEventCard card={combat.card} />
       </div>
-      <ol className="campaign-combat-order" aria-label="Ordem de combate">
-        {combat.order.map((id) => (
-          <li
-            key={id}
-            aria-current={id === combat.turn.actorId ? 'step' : undefined}
-          >
-            {name(id)}
-          </li>
-        ))}
-      </ol>
-      <ul className="campaign-participants" aria-label="Participantes">
-        {combat.participants ? (
-          combat.participants.map(
-            ({ memberId, health, maxHealth, condition }) => (
+      <div className="combat-stage__column">
+        <header className="campaign-encounter-header">
+          <h2 id={title}>
+            {combat.finalBoss && 'Chefe final · '}
+            {combat.card.title}
+          </h2>
+          <p>
+            Ciclo {combat.cycle}/{combat.maxCycles}
+          </p>
+          <p>
+            Turno de {name(combat.turn.actorId)} ·{' '}
+            {combat.turn.phase === 'prepare' ? 'Preparar' : 'Atacar'} · Ataques
+            restantes: {combat.turn.attacksRemaining}
+          </p>
+        </header>
+        <ol className="campaign-combat-order" aria-label="Ordem de combate">
+          {combat.order.map((id) => (
+            <li
+              key={id}
+              aria-current={id === combat.turn.actorId ? 'step' : undefined}
+            >
+              {name(id)}
+            </li>
+          ))}
+        </ol>
+        <div className="combat-sides" role="group" aria-label="Participantes">
+          <ul className="campaign-participants" aria-label="Aliados">
+            {allies ? (
+              allies.map(({ memberId, health, maxHealth, condition }) => (
+                <li
+                  key={memberId}
+                  data-side="ally"
+                  aria-current={
+                    memberId === combat.turn.actorId ? 'true' : undefined
+                  }
+                >
+                  {name(memberId)} · <ResourceIcon resource="health" inline />{' '}
+                  PV {health}/{maxHealth} · {conditionLabel[condition]}
+                  <HealthBar health={health} maxHealth={maxHealth} />
+                </li>
+              ))
+            ) : (
               <li
-                key={memberId}
                 data-side="ally"
                 aria-current={
-                  memberId === combat.turn.actorId ? 'true' : undefined
+                  combat.memberId === combat.turn.actorId ? 'true' : undefined
                 }
               >
-                {name(memberId)} · <ResourceIcon resource="health" inline /> PV{' '}
-                {health}/{maxHealth} · {conditionLabel[condition]}
+                {name(combat.memberId)}
+                {host?.id === combat.memberId && (
+                  <>
+                    {' · '}
+                    <ResourceIcon resource="health" inline /> PV{' '}
+                    {host.player.health}/{host.player.maxHealth}
+                    {' · '}
+                    <ResourceIcon resource="vigor" inline /> Vigor{' '}
+                    {host.player.vigor}
+                    <HealthBar
+                      health={host.player.health}
+                      maxHealth={host.player.maxHealth}
+                    />
+                  </>
+                )}
               </li>
-            ),
-          )
-        ) : (
-          <li
-            data-side="ally"
-            aria-current={
-              combat.memberId === combat.turn.actorId ? 'true' : undefined
-            }
-          >
-            {name(combat.memberId)}
-            {host?.id === combat.memberId && (
-              <>
-                {' · '}
-                <ResourceIcon resource="health" inline /> PV{' '}
-                {host.player.health}/{host.player.maxHealth}
-                {' · '}
-                <ResourceIcon resource="vigor" inline /> Vigor{' '}
-                {host.player.vigor}
-              </>
             )}
-          </li>
-        )}
-        {combat.enemies.map((enemy) => (
-          <li
-            key={enemy.id}
-            data-side="enemy"
-            aria-current={enemy.id === combat.turn.actorId ? 'true' : undefined}
-          >
-            {name(enemy.id)} · <ResourceIcon resource="health" inline /> PV{' '}
-            {enemy.health}/{enemy.maxHealth}
-            {enemy.vigor !== null && (
-              <>
-                {' · '}
-                <ResourceIcon resource="vigor" inline /> Vigor {enemy.vigor}
-              </>
-            )}
-            {enemy.element && ` · ${enemy.element}`}
-            {enemy.phase > 0 && ` · Fase ${enemy.phase}`}
-            {enemy.announcement &&
-              ` · Anunciou ${name(enemy.announcement.abilityId)} em ${enemy.announcement.targetIds.map(name).join(', ')}`}
-          </li>
-        ))}
-      </ul>
-      <div className="campaign-controls">
-        {host &&
-          offer('activateCombatEffect') &&
-          combat.effects.map((option) => (
-            <ProjectedAction
-              key={JSON.stringify([ids, option])}
-              option={option}
-              label={option.text}
-              button="Ativar efeito"
-              host={host}
-              cards={cards}
-              pending={pending}
-              name={name}
-              onSubmit={(selection) =>
-                onAction({
-                  type: 'activateCombatEffect',
-                  ...ids,
-                  effectId: option.effectId,
-                  ...selection,
-                })
-              }
-            />
-          ))}
-        {host &&
-          offer('useAbility') &&
-          combat.abilities.map((option) => {
-            const ability = equippedAbility(option, host, cards)
-            const cardId = abilityCardId(option, host)
-            const loadingAbility =
-              catalogPending && !!cardId && !cards.has(cardId)
-            const allOpponents =
-              ability &&
-              'target' in ability &&
-              ability.target === 'allOpponents'
-            return (
+          </ul>
+          <ul className="campaign-participants" aria-label="Inimigos">
+            {combat.enemies.map((enemy) => (
+              <li
+                key={enemy.id}
+                data-side="enemy"
+                aria-current={
+                  enemy.id === combat.turn.actorId ? 'true' : undefined
+                }
+              >
+                {name(enemy.id)} · <ResourceIcon resource="health" inline /> PV{' '}
+                {enemy.health}/{enemy.maxHealth}
+                {enemy.vigor !== null && (
+                  <>
+                    {' · '}
+                    <ResourceIcon resource="vigor" inline /> Vigor {enemy.vigor}
+                  </>
+                )}
+                {enemy.element && ` · ${enemy.element}`}
+                {enemy.phase > 0 && ` · Fase ${enemy.phase}`}
+                {enemy.announcement &&
+                  ` · Anunciou ${name(enemy.announcement.abilityId)} em ${enemy.announcement.targetIds.map(name).join(', ')}`}
+                <HealthBar health={enemy.health} maxHealth={enemy.maxHealth} />
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="campaign-controls">
+          {host &&
+            offer('activateCombatEffect') &&
+            combat.effects.map((option) => (
               <ProjectedAction
                 key={JSON.stringify([ids, option])}
-                option={allOpponents ? { ...option, targetIds: [] } : option}
-                label={ability?.name ?? option.abilityId}
-                button="Usar habilidade"
+                option={option}
+                label={option.text}
+                button="Ativar efeito"
                 host={host}
                 cards={cards}
-                pending={pending || loadingAbility}
+                pending={pending}
                 name={name}
                 onSubmit={(selection) =>
                   onAction({
-                    type: 'useAbility',
+                    type: 'activateCombatEffect',
                     ...ids,
-                    abilityId: option.abilityId,
-                    ...abilitySource(option),
+                    effectId: option.effectId,
                     ...selection,
                   })
                 }
               />
-            )
-          })}
-        {escape.unavailableReason && (
-          <p>Fuga indisponível: {escape.unavailableReason}</p>
-        )}
-        {offer('escapeCombat') && (
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => onAction({ type: 'escapeCombat', ...ids })}
-          >
-            Fugir · <ResourceIcon resource="vigor" inline /> {escape.vigorCost}{' '}
-            Vigor ·{' '}
-            {escape.automatic ? 'automática' : `limiar ${escape.threshold}`}
-          </button>
-        )}
-        {offer('combatAttack') &&
-          combat.attackTargetIds.map((targetId) => (
+            ))}
+          {host &&
+            offer('useAbility') &&
+            combat.abilities.map((option) => {
+              const ability = equippedAbility(option, host, cards)
+              const cardId = abilityCardId(option, host)
+              const loadingAbility =
+                catalogPending && !!cardId && !cards.has(cardId)
+              const allOpponents =
+                ability &&
+                'target' in ability &&
+                ability.target === 'allOpponents'
+              return (
+                <ProjectedAction
+                  key={JSON.stringify([ids, option])}
+                  option={allOpponents ? { ...option, targetIds: [] } : option}
+                  label={ability?.name ?? option.abilityId}
+                  button="Usar habilidade"
+                  host={host}
+                  cards={cards}
+                  pending={pending || loadingAbility}
+                  name={name}
+                  onSubmit={(selection) =>
+                    onAction({
+                      type: 'useAbility',
+                      ...ids,
+                      abilityId: option.abilityId,
+                      ...abilitySource(option),
+                      ...selection,
+                    })
+                  }
+                />
+              )
+            })}
+          {escape.unavailableReason && (
+            <p>Fuga indisponível: {escape.unavailableReason}</p>
+          )}
+          {offer('escapeCombat') && (
             <button
-              key={targetId}
               type="button"
               disabled={pending}
-              onClick={() =>
-                onAction({ type: 'combatAttack', ...ids, targetId })
-              }
+              onClick={() => onAction({ type: 'escapeCombat', ...ids })}
             >
-              Atacar {name(targetId)}
+              Fugir · <ResourceIcon resource="vigor" inline />{' '}
+              {escape.vigorCost} Vigor ·{' '}
+              {escape.automatic ? 'automática' : `limiar ${escape.threshold}`}
             </button>
-          ))}
-        {offer('endCombatTurn') && (
-          <button
-            type="button"
-            disabled={pending}
-            onClick={() => onAction({ type: 'endCombatTurn', ...ids })}
-          >
-            Encerrar turno de combate
-          </button>
-        )}
+          )}
+          {offer('combatAttack') &&
+            combat.attackTargetIds.map((targetId) => (
+              <button
+                key={targetId}
+                type="button"
+                disabled={pending}
+                onClick={() =>
+                  onAction({ type: 'combatAttack', ...ids, targetId })
+                }
+              >
+                Atacar {name(targetId)}
+              </button>
+            ))}
+          {offer('endCombatTurn') && (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => onAction({ type: 'endCombatTurn', ...ids })}
+            >
+              Encerrar turno de combate
+            </button>
+          )}
+        </div>
+        {status}
       </div>
-      {status}
     </section>
   )
 }

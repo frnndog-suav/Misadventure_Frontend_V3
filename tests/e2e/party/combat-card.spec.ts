@@ -17,7 +17,7 @@ for (const size of [
   { width: 1366, height: 768 },
   { width: 1920, height: 1080 },
 ]) {
-  test(`REQ-253: o painel mostra a carta do encontro sem desfechos, antes da ordem de combate (${size.width}×${size.height})`, async ({
+  test(`REQ-253: o painel mostra a carta do encontro sem desfechos, à esquerda da ordem de combate (REQ-311) (${size.width}×${size.height})`, async ({
     page,
   }) => {
     await page.setViewportSize(size)
@@ -30,7 +30,7 @@ for (const size of [
     const orderBox = await combat
       .getByRole('list', { name: 'Ordem de combate' })
       .boundingBox()
-    expect(orderBox!.y).toBeGreaterThan(cardBox!.y)
+    expect(orderBox!.x).toBeGreaterThanOrEqual(cardBox!.x + cardBox!.width)
   })
 }
 

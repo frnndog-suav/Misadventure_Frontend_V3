@@ -110,17 +110,19 @@ export const triggeredEffectChoiceSchema = z.object({
 })
 
 const decision = z.object({ id, combatId: id, memberId: id })
+/** Antes do primeiro ciclo (T-336); ausente só em recibos anteriores. */
+const recruitment = decision.extend({ card: combatEventCardSchema.optional() })
 export const pendingCombatDecisionSchema = z.discriminatedUnion('type', [
-  decision.extend({
+  recruitment.extend({
     type: z.literal('roster'),
     candidateMemberIds: z.array(id),
   }),
-  decision.extend({
+  recruitment.extend({
     type: z.literal('invite'),
     initiatorMemberId: id,
     cardTitle: z.string(),
   }),
-  decision.extend({
+  recruitment.extend({
     type: z.literal('order'),
     defaultMemberIds: z.array(id),
     alternativeMemberOrders: z.array(z.array(id)),

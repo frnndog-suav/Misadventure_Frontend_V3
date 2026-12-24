@@ -2,6 +2,7 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { resetGroupCombatScenarios } from '../mocks/groupCombatFixtures'
 import { handlers } from '../mocks/handlers'
+import { pendingCombatDecisionSchema } from './combat'
 import { requestJson } from './http'
 import {
   getParty,
@@ -213,4 +214,28 @@ it('REQ-114 session recovery completes the same action receipt', async () => {
   )
   expect(reloaded.domainEvents).toEqual([])
   expect(reloaded.pendingCombatDecision).toEqual(opened.pendingCombatDecision)
+})
+
+it('REQ-311: roster, invite and order carry the card of the combat about to start', async () => {
+  const roster = await getParty('fixture.group-combat-roster')
+  const invite = await getParty('fixture.group-combat-invite')
+  const pending = invite.pendingCombatDecision!
+  if (pending.type !== 'invite') throw new Error('Expected invite')
+  expect(pending.card?.title).toBe(pending.cardTitle)
+  const first = roster.pendingCombatDecision!
+  if (first.type !== 'roster') throw new Error('Expected roster')
+  const confirmed = await act(roster.id, {
+    type: 'confirmCombatRoster',
+    combatId: first.combatId,
+    decisionId: first.id,
+    inviteeMemberIds: first.candidateMemberIds,
+  })
+  expect(confirmed.pendingCombatDecision).toMatchObject({
+    type: 'order',
+    card: first.card,
+  })
+  // Recibos anteriores ao aditivo não trazem a carta.
+  expect(
+    pendingCombatDecisionSchema.parse({ ...pending, card: undefined }),
+  ).toMatchObject({ type: 'invite' })
 })

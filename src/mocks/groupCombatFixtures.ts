@@ -59,15 +59,18 @@ function decision<T extends Decision['type']>(type: T) {
 
 const roster: Decision = {
   ...decision('roster'),
+  card,
   candidateMemberIds: [helper.id, decliningHelper.id],
 }
 const invite: Decision = {
   ...decision('invite'),
+  card,
   initiatorMemberId: helper.id,
   cardTitle: card.title,
 }
 const order: Decision = {
   ...decision('order'),
+  card,
   defaultMemberIds: [helper.id, human.id],
   alternativeMemberOrders: [[human.id, helper.id]],
 }

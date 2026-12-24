@@ -92,7 +92,7 @@ import {
   PrepareAbilities,
   TriggeredEffectPanel,
 } from './CombatPanel'
-import { CombatRecruitment } from './CombatRecruitment'
+import { CombatRecruitment, CombatRecruitmentStage } from './CombatRecruitment'
 import { formatComponent } from './modifierBreakdown'
 import { MemberAvatar } from './MemberAvatar'
 import { homeReturnTo } from '../home/homeReturn'
@@ -3769,6 +3769,34 @@ function PartySessionView({ partyId }: { partyId: string }) {
 
   if (!party) return <main className="campaign campaign--session">{tail}</main>
   const current = party.members.find(({ id }) => id === party.turn.memberId)
+  const recruitment =
+    ownedDecision &&
+    ownedDecision.type !== 'turn' &&
+    ownedDecision.type !== 'reward'
+      ? ownedDecision
+      : undefined
+  const stagedCard = party.combat ? undefined : recruitment?.card
+  const recruitmentPanel = recruitment && (
+    <>
+      <CombatRecruitment
+        key={JSON.stringify([recruitment.combatId, recruitment.id])}
+        decision={recruitment}
+        names={combatNames}
+        pending={sessionBlocked}
+        onAction={(intent) => sendAction(intent, undefined, true)}
+      />
+      {/* Convites e elenco antes do primeiro turno (REQ-110). */}
+      {!party.combat && (
+        <CombatReport
+          members={party.members}
+          cards={cards.cards}
+          result={null}
+          updates={combatUpdates}
+          names={combatNames}
+        />
+      )}
+    </>
+  )
 
   return (
     <div className="hud">
@@ -3909,6 +3937,10 @@ function PartySessionView({ partyId }: { partyId: string }) {
                   sendAction(intent, undefined, canPlayCombatTurn)
                 }
               />
+            ) : stagedCard ? (
+              <CombatRecruitmentStage card={stagedCard}>
+                {recruitmentPanel}
+              </CombatRecruitmentStage>
             ) : (
               combatOutcome && (
                 <CombatOutcome
@@ -3965,32 +3997,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
                   }
                 />
               )}
-              {ownedDecision &&
-                ownedDecision.type !== 'turn' &&
-                ownedDecision.type !== 'reward' && (
-                  <>
-                    <CombatRecruitment
-                      key={JSON.stringify([
-                        ownedDecision.combatId,
-                        ownedDecision.id,
-                      ])}
-                      decision={ownedDecision}
-                      names={combatNames}
-                      pending={sessionBlocked}
-                      onAction={(intent) => sendAction(intent, undefined, true)}
-                    />
-                    {/* Convites e elenco antes do primeiro turno (REQ-110). */}
-                    {!party.combat && (
-                      <CombatReport
-                        members={party.members}
-                        cards={cards.cards}
-                        result={null}
-                        updates={combatUpdates}
-                        names={combatNames}
-                      />
-                    )}
-                  </>
-                )}
+              {!stagedCard && recruitmentPanel}
               {party.triggeredEffectChoice && host && (
                 <TriggeredEffectPanel
                   choice={party.triggeredEffectChoice}

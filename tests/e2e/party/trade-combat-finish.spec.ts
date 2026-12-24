@@ -102,7 +102,7 @@ for (const size of sizes) {
     await expect(invite).toBeVisible()
     await invite.getByRole('button', { name: 'Aceitar convite' }).click()
     await page.getByRole('button', { name: 'Pular apresentação' }).click()
-    const participants = page.getByRole('list', { name: 'Participantes' })
+    const participants = page.getByRole('group', { name: 'Participantes' })
     await expect(participants).toBeVisible()
     const enemy = participants.locator('li[data-side="enemy"]').first()
     await expect(enemy).toBeVisible()

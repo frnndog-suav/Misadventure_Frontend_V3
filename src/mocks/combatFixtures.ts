@@ -849,6 +849,37 @@ const announcedSnapshot = {
   id: 'party-combat-announced',
 }
 
+/** REQ-311: três aliados, três inimigos e todas as ações do turno, para o palco. */
+const crowdEnemies = ['wolf-1', 'wolf-2', 'wolf-3']
+const crowdSnapshot: Party = {
+  ...soloSnapshot,
+  id: 'party-combat-crowd',
+  combat: {
+    ...soloCombat,
+    participants: [member.id, 'Bruna', 'Caio'].map((memberId) => ({
+      memberId,
+      health: 20,
+      maxHealth: 22,
+      condition: 'standing' as const,
+    })),
+    order: [member.id, 'Bruna', 'Caio', ...crowdEnemies],
+    enemies: crowdEnemies.map((id, copyIndex) => ({
+      ...soloCombat.enemies[0]!,
+      id,
+      copyIndex,
+    })),
+    attackTargetIds: crowdEnemies,
+    abilities: [{ ...combatAbility, targetIds: crowdEnemies }],
+  },
+  members: soloSnapshot.members.map((current) => ({
+    ...current,
+    player: {
+      ...current.player,
+      availableActions: [...soloActions],
+    },
+  })),
+}
+
 const scenarios: ReadonlyMap<unknown, Scenario> = new Map<unknown, Scenario>([
   [
     amplifySnapshot.id,
@@ -860,6 +891,7 @@ const scenarios: ReadonlyMap<unknown, Scenario> = new Map<unknown, Scenario>([
       },
     },
   ],
+  [crowdSnapshot.id, { party: crowdSnapshot, actions: {} }],
   [phasesSnapshot.id, { party: phasesSnapshot, actions: phasesActions }],
   [announcedSnapshot.id, { party: announcedSnapshot, actions: phasesActions }],
   [

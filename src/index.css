@@ -1362,6 +1362,109 @@ h1 {
   max-block-size: calc(100% - 2 * var(--space-4));
 }
 
+/* REQ-311: a carta à esquerda e, à direita, o combate ou a decisão. */
+.hud-stage > .combat-stage {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-block: 0;
+  max-block-size: 100%;
+  padding: var(--space-3);
+  overflow: hidden;
+}
+
+.combat-stage > * {
+  min-block-size: 0;
+  overflow: auto;
+}
+
+/* A face é desenhada para 22rem: abaixo disso os nomes quebram letra a letra.
+   O `zoom` reduz a carta inteira para caber na altura do palco. */
+.combat-stage .ma-card-root {
+  inline-size: 22rem;
+  zoom: 0.8;
+}
+
+@media (min-height: 56rem) {
+  .combat-stage .ma-card-root {
+    zoom: 1;
+  }
+}
+
+/* Cada ação com seus campos em linha, para todas ficarem à vista. */
+.combat-stage .campaign-controls {
+  gap: var(--space-2);
+}
+
+.combat-stage .campaign-controls > fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+}
+
+.combat-stage .campaign-controls > fieldset > p {
+  margin: 0;
+}
+
+.combat-stage__column > * {
+  margin-block: 0 var(--space-2);
+}
+
+.combat-stage__column button,
+.combat-stage__column select {
+  padding: var(--space-1) var(--space-2);
+}
+
+.combat-stage__column .campaign-encounter-header {
+  row-gap: 0;
+}
+
+.combat-stage__column .campaign-encounter-header > * {
+  margin-block-end: var(--space-1);
+}
+
+.combat-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.combat-sides > ul {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  margin-block: 0;
+}
+
+.combat-sides > ul > li {
+  position: relative;
+  padding: var(--space-1) var(--space-2) var(--space-2);
+}
+
+/* Barra no rodapé da linha, sem gastar altura própria. */
+.combat-health {
+  position: absolute;
+  inset-inline: var(--space-2);
+  inset-block-end: 2px;
+  block-size: 0.25rem;
+  background: var(--color-surface);
+}
+
+.combat-health > span {
+  display: block;
+  block-size: 100%;
+  background: var(--color-accent);
+}
+
+[data-side='enemy'] .combat-health > span {
+  background: var(--color-danger);
+}
+
 /* REQ-305: resultado do combate; só o relatório rola, os botões ficam à vista. */
 .hud-stage > .combat-outcome {
   flex: 1;

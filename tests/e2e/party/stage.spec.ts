@@ -132,3 +132,63 @@ for (const viewport of [
     })
   })
 }
+
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 2560, height: 1440 },
+]) {
+  test.describe(`${viewport.width}×${viewport.height}`, () => {
+    test.use({ viewport })
+
+    for (const [suffix, button] of [
+      ['roster', 'Confirmar elenco'],
+      ['invite', 'Aceitar convite'],
+    ] as const) {
+      test(`REQ-311: ${suffix} com a carta à esquerda e a decisão ao lado, sem o mapa`, async ({
+        page,
+      }) => {
+        await page.goto(`/grupo/fixture.group-combat-${suffix}`)
+        const stage = page.getByRole('region', { name: 'Palco' })
+        const card = stage.locator('.detail-card')
+        const decide = stage.getByRole('button', { name: button })
+        await expect(card).toBeVisible()
+        await expect(decide).toBeInViewport({ ratio: 1 })
+        await expect(page.getByRole('region', { name: 'Mapa' })).toHaveCount(0)
+        const left = (await card.boundingBox())!
+        const right = (await decide.boundingBox())!
+        expect(right.x).toBeGreaterThanOrEqual(left.x + left.width)
+        expect((await inside(page)).x).toBe(0)
+      })
+    }
+
+    test('REQ-311: com 3 aliados e 3 inimigos, as ações do turno ficam à vista sem rolar', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-combat-crowd')
+      const combat = page.getByRole('region', { name: 'Lobo Cinzento' }).first()
+      const enemies = combat.getByRole('list', { name: 'Inimigos' })
+      await expect(enemies.getByRole('listitem')).toHaveCount(3)
+
+      const hand = (await page
+        .getByRole('region', { name: /^Mão \(/ })
+        .boundingBox())!
+      const actions = combat.getByRole('button', {
+        name: /^(Atacar |Fugir|Encerrar turno|Usar habilidade|Ativar efeito)/,
+      })
+      await expect(actions).toHaveCount(7)
+      for (const action of await actions.all()) {
+        // `toBeInViewport` considera o recorte dos contêineres que rolam.
+        await expect(action).toBeInViewport({ ratio: 1 })
+        const box = (await action.boundingBox())!
+        expect(box.y + box.height).toBeLessThanOrEqual(hand.y + 1)
+      }
+
+      const card = (await combat.locator('.detail-card').boundingBox())!
+      const order = (await combat
+        .getByRole('list', { name: 'Ordem de combate' })
+        .boundingBox())!
+      expect(order.x).toBeGreaterThanOrEqual(card.x + card.width)
+      expect(await inside(page)).toEqual({ x: 0, y: 0 })
+    })
+  })
+}

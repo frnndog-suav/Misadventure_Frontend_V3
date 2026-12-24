@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.148 · **Data:** 2026-12-24
+> **Versão da spec:** 2.149 · **Data:** 2026-12-24
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1778,7 +1778,7 @@ Altera o REQ-225.
   - **Dado** o ponteiro ou o foco sobre um ícone do canto, **então** o tooltip mostra o nome dele: o tipo ("Humanoide"), "Vida 58", o comportamento ("Caçador") ou o elemento ("Fogo"). Com mais de um inimigo, o texto começa pelo nome do inimigo, como "Bruxa do Mangue: Caçador". Cada ícone tem nome acessível igual ao tooltip.
   - **Dado** que o autor ainda não entregou as artes, **então** os ícones de tipo, comportamento, elemento e vida usam os emojis provisórios de `docs/ICONES-DE-COMBATE.md` (§1, §2, §4 e ❤️ da §5). Depois, cada emoji será trocado pela arte correspondente, sem mudança de comportamento.
 - **REQ-253 — Carta de combate no painel e no relatório de combate.** Complementa o REQ-252 (D-134).
-  - **Dado** um combate em andamento, **então** o painel de combate mostra a carta do encontro (`combat.card`) na moldura PSX, na visão in-game, logo abaixo do cabeçalho do painel e antes da ordem de combate, sem "Coisa boa" nem "Coisa ruim".
+  - **Dado** um combate em andamento, **então** o painel de combate mostra a carta do encontro (`combat.card`) na moldura PSX, na visão in-game, à esquerda do palco, com o cabeçalho e a ordem de combate à direita (REQ-311), sem "Coisa boa" nem "Coisa ruim".
   - **Dado** o relatório de combate com resultado, **quando** a carta `result.cardId` estiver no catálogo, **então** ele mostra a carta na visão in-game com o desfecho decidido pelo backend: `victory` mostra só "Coisa boa", `defeat` só "Coisa ruim" e `escaped` nenhum. A linha "{Resultado} · {causa}" continua acima da carta. **Quando** a carta não estiver no catálogo, **então** o relatório aparece como hoje, sem carta.
   - **Dado** o chefe final com o relatório oculto (comportamento atual), **então** nada muda.
 - **REQ-254 — Carrossel de inimigos na carta de combate.** Atualiza o REQ-252 (blocos e fileiras de ícones por inimigo) (D-135).
@@ -2241,6 +2241,8 @@ Base: README 18.1, 19.6 e B.30 (c); CONTRATO FEAT-47. O backend valida; o fronte
 - **Dado** um arquivo de coleção antigo com `count` maior que 1, **então** a importação segue o que o contrato definir.
 
 ## Decisões
+
+- **D-174 — Palco do combate (2026-12-24, T-336).** Escolhas do agente, sujeitas à revisão do autor. (1) A carta é montada nos 22rem do desenho e reduzida com `zoom` (0,8; 1 a partir de 56rem de altura): vantagem, o mesmo desenho sem quebrar nomes; desvantagem, texto menor em monitor baixo (o detalhe do REQ-306 amplia). Rejeitada: coluna estreita, em que o nome do inimigo quebrava letra a letra. (2) Aliados e inimigos são duas listas lado a lado, no grupo "Participantes"; a barra de vida é decorativa e o número é o texto lido. (3) O título da carta fica no alto da coluna da direita, e os campos de cada habilidade ou efeito ficam em linha. (4) Decisão de recibo sem `card` (anterior ao aditivo) continua no alto do palco, sobre o mapa. (5) A entrada usa a transição que o encontro já tinha (REQ-227). (6) Convite, elenco ou desempate ocupa o palco mesmo com um resultado anterior ainda aberto (REQ-305), porque a decisão é obrigatória; o resultado volta depois se nenhum outro combate o substituir. (7) O título não traz "Chefe final" antes do primeiro ciclo: a decisão recebida não informa isso. (8) "À vista sem rolar" foi medido em 1280×720 com 3 aliados, 3 inimigos, um efeito e uma habilidade; com mais ações, custos a escolher ou nomes longos, a coluna rola.
 
 - **D-171 — Revisão da partida pela pasta FIXES (2026-12-23, respostas do autor).** REQ-304 a REQ-312, T-330 a T-339. (1) Conclusão da Costa Velha (ponto 5): **fora por enquanto**, por decisão do autor; com ela fica fora a arte da dimensão no fundo do mapa (ponto 9). Verificado na API: a dimensão jogada é `base.old-coast`, sem conclusão nem arte; a da 123-123-123 ("O Reino em Obras") tem arte e conclusão, mas a coleção está toda em rascunho. (2) Inimigos: remover `count` do contrato e do Editor (rejeitado: só expandir na tela, que manteria o cadastro de vários num bloco). (3) Convite no palco, depois de revelar (rejeitado: às cegas antes do evento, que mudaria o README 19.5). (4) Resultado do combate no palco até "Voltar ao mapa" (rejeitados: remover por completo; aviso temporário). (5) Pasta TCG com um bolso por cópia (rejeitado: um bolso por carta com selo de quantidade). (6) No detalhe, as explicações viram um ícone fora da carta. (7) Uma tarefa por vez, com autorização. (8) As setas vão para `src/assets/directions/{north,east,south,west}{,-disabled}.webp` e os prints são apagados com a pasta `FIXES/`. Escolhas do agente, sujeitas à revisão do autor: o inventário sai do palco do evento; "Guardar" passa para o menu do equipamento; seta sem travessia usa a imagem desabilitada; os traços entre as peças saem.
 
@@ -3032,7 +3034,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-333 — Fluidez da mão** (REQ-308). Ponto 4.
 - [x] **T-334 — Inventário em grade e largura dos modais** (REQ-309). Pontos 11 e 12. Depende da T-331.
 - [x] **T-335 — Pasta TCG como pasta de cartas** (REQ-310). Ponto 13. Depende da T-331 e da T-334.
-- [ ] **T-336 — Palco do combate e convite** (REQ-311). Ponto 7. Depende da T-330.
+- [x] **T-336 — Palco do combate e convite** (REQ-311). Ponto 7. Depende da T-330.
 - [ ] **T-337 — Contrato de um inimigo por bloco** (REQ-312). Ponto 7. README 15 e 18.1 (nova revisão do Apêndice B), CONTRATO e Aviso de backend, com a migração das cartas com `count` maior que 1 (3 na `base` e 16 na 123-123-123).
 - [ ] **T-338 — Um inimigo por bloco no cliente e no Editor** (REQ-312). Só depois do acordo da T-337; termina com a validação na API real.
 - [ ] **T-339 — Conferir os pontos e apagar `FIXES/`** (REQ-304 a REQ-312). Conferir cada ponto contra o print em 1280×720 e 2560×1440 e só então apagar a pasta.
@@ -3388,3 +3390,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.146 | 2026-12-24 | T-333 concluída (REQ-308): cartas da mão mais espaçadas, ampliação e retorno graduais, leque inteiro na janela em mãos grandes. Critério acrescentado sobre passar de uma carta à vizinha e sobre a carta com foco (devlog 476). |
 | 2.147 | 2026-12-24 | T-334 concluída (REQ-309): inventário do host em grade, sem a lista de equipamentos; "Guardar {nome}" no menu do equipamento em uso; modais em três larguras. Alinha REQ-45. Critérios acrescentados sobre o menu sem destaque e o estado no tooltip (devlog 477). |
 | 2.148 | 2026-12-24 | T-335 concluída (REQ-310, D-173): "Pasta TCG" do host como pasta aberta, um bolso por cópia, divisórias com paginação, canto que dobra e Levar/Trazer na carta escolhida. Alinha REQ-40 e REQ-84. Contrato sem mudança (devlog 478). |
+| 2.149 | 2026-12-24 | T-336 concluída (REQ-311, D-174): carta revelada no palco com convite, elenco ou desempate ao lado; no combate, carta à esquerda e, à direita, turno, ordem, aliados e inimigos com barra de vida e ações. Alinha REQ-253. Usa o `card` do aditivo T-336 da FEAT-22 (devlog 480). |

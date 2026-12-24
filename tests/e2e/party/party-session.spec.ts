@@ -258,7 +258,7 @@ test('REQ-117: recusa preserva o combate confirmado e libera nova tentativa', as
     .getByRole('button', { name: 'Concluir dimensão (1 PA)', exact: true })
     .click()
   const combat = page.getByRole('region', { name: /^Chefe final ·/ })
-  const participants = combat.getByRole('list', { name: 'Participantes' })
+  const participants = combat.getByRole('group', { name: 'Participantes' })
   await expect(participants).toBeVisible()
   const confirmed = await participants.getByRole('listitem').allTextContents()
   const attack = combat.getByRole('button', { name: /^Atacar / })

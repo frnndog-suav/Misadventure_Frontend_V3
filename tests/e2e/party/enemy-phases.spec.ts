@@ -5,7 +5,7 @@ test('REQ-303 mostra fase, anúncio e cancelamento no combate', async ({
 }) => {
   await page.goto('/grupo/party-combat-phases')
   const boss = page
-    .getByRole('list', { name: 'Participantes' })
+    .getByRole('group', { name: 'Participantes' })
     .getByRole('listitem')
     .filter({ hasText: 'Lobo Cinzento' })
   await expect(boss).toBeVisible()

@@ -1,5 +1,7 @@
-﻿import { useState } from 'react'
+﻿import { useId, useState, type ReactNode } from 'react'
+import type { CombatEventCard } from '../../api/catalog'
 import type { Party, PartyAction } from '../../api/parties'
+import { DetailEventCard } from '../../ui/cards/DetailEventCard'
 
 type Decision = NonNullable<Party['pendingCombatDecision']>
 type Recruitment = Extract<Decision, { type: 'roster' | 'invite' | 'order' }>
@@ -114,5 +116,32 @@ export function CombatRecruitment({
         Confirmar elenco
       </button>
     </fieldset>
+  )
+}
+
+/** REQ-311: a carta revelada no palco, com a decisão pendente ao lado. */
+export function CombatRecruitmentStage({
+  card,
+  children,
+}: {
+  card: CombatEventCard
+  children: ReactNode
+}) {
+  const title = useId()
+  return (
+    <section
+      className="campaign-panel campaign-encounter combat-stage"
+      aria-labelledby={title}
+    >
+      <div className="campaign-reveal">
+        <DetailEventCard card={card} />
+      </div>
+      <div className="combat-stage__column">
+        <header className="campaign-encounter-header">
+          <h2 id={title}>{card.title}</h2>
+        </header>
+        {children}
+      </div>
+    </section>
   )
 }
