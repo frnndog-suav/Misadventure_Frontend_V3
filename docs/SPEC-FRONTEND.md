@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.149 · **Data:** 2026-12-24
+> **Versão da spec:** 2.150 · **Data:** 2026-12-24
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2238,9 +2238,11 @@ Base: README 18.1, 19.6 e B.30 (c); CONTRATO FEAT-47. O backend valida; o fronte
 
 - **Dada** uma carta com dois inimigos iguais, **então** a carta tem dois blocos e o carrossel mostra dois itens, "#1 Goblin Salteador" e "#2 Goblin Salteador". O texto "2×" deixa de existir. Vale para evento de combate, missão com combate e chefe final.
 - **Dado** o Editor, **então** o inimigo não tem quantidade; "Duplicar inimigo" cria uma cópia editável logo depois do original.
-- **Dado** um arquivo de coleção antigo com `count` maior que 1, **então** a importação segue o que o contrato definir.
+- **Dado** um arquivo de coleção antigo com `count` maior que 1, **então** o backend o importa como blocos iguais, um por inimigo (D-175, aditivo do CONTRATO).
 
 ## Decisões
+
+- **D-175 — Quantidade antiga vira blocos (2026-12-24, T-337, resposta do autor).** O backend converte `count` N em N blocos iguais na importação, no conteúdo gravado e nos saves (rejeitado: recusar o arquivo com `CONTENT_INVALID`, que pediria edição à mão). Desvantagem aceita: o backend mantém a conversão. Escolhas do agente, sujeitas à revisão do autor: a mesma conversão vale ao criar e substituir carta, para o Editor atual seguir salvando até a T-338; `copyIndex` sai do combate, porque valeria sempre 0; o "#n" dos iguais é montado na tela, como no REQ-262.
 
 - **D-174 — Palco do combate (2026-12-24, T-336).** Escolhas do agente, sujeitas à revisão do autor. (1) A carta é montada nos 22rem do desenho e reduzida com `zoom` (0,8; 1 a partir de 56rem de altura): vantagem, o mesmo desenho sem quebrar nomes; desvantagem, texto menor em monitor baixo (o detalhe do REQ-306 amplia). Rejeitada: coluna estreita, em que o nome do inimigo quebrava letra a letra. (2) Aliados e inimigos são duas listas lado a lado, no grupo "Participantes"; a barra de vida é decorativa e o número é o texto lido. (3) O título da carta fica no alto da coluna da direita, e os campos de cada habilidade ou efeito ficam em linha. (4) Decisão de recibo sem `card` (anterior ao aditivo) continua no alto do palco, sobre o mapa. (5) A entrada usa a transição que o encontro já tinha (REQ-227). (6) Convite, elenco ou desempate ocupa o palco mesmo com um resultado anterior ainda aberto (REQ-305), porque a decisão é obrigatória; o resultado volta depois se nenhum outro combate o substituir. (7) O título não traz "Chefe final" antes do primeiro ciclo: a decisão recebida não informa isso. (8) "À vista sem rolar" foi medido em 1280×720 com 3 aliados, 3 inimigos, um efeito e uma habilidade; com mais ações, custos a escolher ou nomes longos, a coluna rola.
 
@@ -3035,7 +3037,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-334 — Inventário em grade e largura dos modais** (REQ-309). Pontos 11 e 12. Depende da T-331.
 - [x] **T-335 — Pasta TCG como pasta de cartas** (REQ-310). Ponto 13. Depende da T-331 e da T-334.
 - [x] **T-336 — Palco do combate e convite** (REQ-311). Ponto 7. Depende da T-330.
-- [ ] **T-337 — Contrato de um inimigo por bloco** (REQ-312). Ponto 7. README 15 e 18.1 (nova revisão do Apêndice B), CONTRATO e Aviso de backend, com a migração das cartas com `count` maior que 1 (3 na `base` e 16 na 123-123-123).
+- [x] **T-337 — Contrato de um inimigo por bloco** (REQ-312). Ponto 7. README 14 e 18.1 (nova revisão do Apêndice B), CONTRATO e Aviso de backend, com a migração das cartas com `count` maior que 1 (3 na `base` e 16 na 123-123-123).
 - [ ] **T-338 — Um inimigo por bloco no cliente e no Editor** (REQ-312). Só depois do acordo da T-337; termina com a validação na API real.
 - [ ] **T-339 — Conferir os pontos e apagar `FIXES/`** (REQ-304 a REQ-312). Conferir cada ponto contra o print em 1280×720 e 2560×1440 e só então apagar a pasta.
 
@@ -3391,3 +3393,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.147 | 2026-12-24 | T-334 concluída (REQ-309): inventário do host em grade, sem a lista de equipamentos; "Guardar {nome}" no menu do equipamento em uso; modais em três larguras. Alinha REQ-45. Critérios acrescentados sobre o menu sem destaque e o estado no tooltip (devlog 477). |
 | 2.148 | 2026-12-24 | T-335 concluída (REQ-310, D-173): "Pasta TCG" do host como pasta aberta, um bolso por cópia, divisórias com paginação, canto que dobra e Levar/Trazer na carta escolhida. Alinha REQ-40 e REQ-84. Contrato sem mudança (devlog 478). |
 | 2.149 | 2026-12-24 | T-336 concluída (REQ-311, D-174): carta revelada no palco com convite, elenco ou desempate ao lado; no combate, carta à esquerda e, à direita, turno, ordem, aliados e inimigos com barra de vida e ações. Alinha REQ-253. Usa o `card` do aditivo T-336 da FEAT-22 (devlog 480). |
+| 2.150 | 2026-12-24 | T-337 concluída (REQ-312, D-175): README B.31 e aditivo "Um inimigo por bloco" no contrato (v1.153, `proposto (FE)`). A T-338 espera o aceite do backend (devlog 481). |

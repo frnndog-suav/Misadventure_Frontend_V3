@@ -521,3 +521,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 478 | T-335 | [Pasta TCG como pasta de cartas](478-t-335-pasta-em-bolsos.md) | concluída |
 | 479 | CONTRATO | [Carta no convite de combate (aditivo FEAT-22)](479-contrato-feat-22-carta-no-convite.md) | concluída |
 | 480 | T-336 | [Palco do combate e convite](480-t-336-palco-do-combate.md) | aguardando revisão |
+| 481 | T-337 | [Contrato de um inimigo por bloco](481-t-337-um-inimigo-por-bloco.md) | concluída |
