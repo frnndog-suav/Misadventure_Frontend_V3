@@ -1050,6 +1050,8 @@ describe('REQ-214: builds salvas neste navegador', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Apagar' }))
     const dialog = await screen.findByRole('dialog')
     expect(dialog).toHaveTextContent('Apagar a build “Tanque”?')
+    // REQ-309: confirmação em modal estreito.
+    expect(dialog).toHaveClass('overlay-modal--narrow')
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(savedNames()).toEqual(['Tanque'])

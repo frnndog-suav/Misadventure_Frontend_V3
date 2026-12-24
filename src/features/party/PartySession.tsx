@@ -96,6 +96,8 @@ import { formatComponent } from './modifierBreakdown'
 import { MemberAvatar } from './MemberAvatar'
 import { homeReturnTo } from '../home/homeReturn'
 import { EquipmentViewer } from './EquipmentViewer'
+import { cardTypeIcons } from '../../ui/cardTypeIcons'
+import { RemoteImage } from '../../ui/RemoteImage'
 import {
   interactionSuffix,
   useInteractionMenu,
@@ -296,6 +298,7 @@ function interactionsOf(
         pending: prepare.pending,
         onActivate: prepare.onActivate,
         onUseAbility: prepare.onUseAbility,
+        onUnequip: prepare.onUnequip,
       }
     : null
 }
@@ -489,7 +492,41 @@ function MemberState({
   )
 }
 
-/** Equipamentos, inventário e montaria (REQ-44, REQ-45, REQ-84, REQ-85); os do host ficam no modal "Inventário" (REQ-146). */
+/** Arte do bloco do inventário; sem imagem, o ícone do tipo da carta (REQ-309). */
+function TileArt({ card }: { card: Card | undefined }) {
+  if (card === undefined) return <span className="inventory-grid__art" />
+  return (
+    <RemoteImage
+      src={card.imageUrl}
+      className="inventory-grid__art"
+      fallback={
+        <img
+          className="inventory-grid__art inventory-grid__art--icon"
+          src={cardTypeIcons[card.type]}
+          alt=""
+          draggable={false}
+        />
+      }
+    />
+  )
+}
+
+/** Blocos vazios até a capacidade recebida (REQ-309). */
+function emptyTiles(count: number): ReactNode {
+  return Array.from({ length: Math.max(0, count) }, (_, i) => (
+    <li
+      key={`empty-${i}`}
+      className="inventory-grid__empty"
+      aria-hidden="true"
+    />
+  ))
+}
+
+/**
+ * Inventário e montaria (REQ-44, REQ-45, REQ-84, REQ-85). O do host é o modal
+ * "Inventário", em grade (REQ-309); o de um ajudante fica na ficha, em lista,
+ * com os equipamentos, que o host já vê na lateral.
+ */
 function MemberInventory({
   member,
   cards,
@@ -505,43 +542,40 @@ function MemberInventory({
   const mountId = `mount-${member.id}`
   const mountInventoryId = `mount-inventory-${member.id}`
   const interactions = interactionsOf(member, cards, prepare)
+  const grid = member.isHost
+  const listClass = grid ? 'inventory-grid' : undefined
+  const art = (cardId: string) => grid && <TileArt card={cards.get(cardId)} />
   return (
     <>
-      <h3 id={equipmentId}>Equipamentos</h3>
-      <ul aria-labelledby={equipmentId}>
-        {equipmentSlotSchema.options.map((slot) => {
-          const cardId = player.equipment[slot]
-          return (
-            <li key={slot}>
-              {categoryCatalog[slot].label}:{' '}
-              {cardId === null
-                ? 'vazio'
-                : nameOf(cards, cardId) +
-                  equipmentStateSuffix(
-                    player.equipmentStates[slot],
-                    cards.get(cardId),
-                  )}
-              {cardId !== null && prepare?.onUnequip && (
-                <button
-                  type="button"
-                  onClick={() => prepare.onUnequip?.(slot, cardId)}
-                  disabled={prepare.pending}
-                >
-                  Guardar {nameOf(cards, cardId)}
-                </button>
-              )}
-            </li>
-          )
-        })}
-      </ul>
+      {!grid && (
+        <>
+          <h3 id={equipmentId}>Equipamentos</h3>
+          <ul aria-labelledby={equipmentId}>
+            {equipmentSlotSchema.options.map((slot) => {
+              const cardId = player.equipment[slot]
+              return (
+                <li key={slot}>
+                  {categoryCatalog[slot].label}:{' '}
+                  {cardId === null
+                    ? 'vazio'
+                    : nameOf(cards, cardId) +
+                      equipmentStateSuffix(
+                        player.equipmentStates[slot],
+                        cards.get(cardId),
+                      )}
+                </li>
+              )
+            })}
+          </ul>
+        </>
+      )}
       <h3 id={inventoryId} tabIndex={-1}>
         Inventário ({player.inventory.length} de {player.inventoryCapacity}{' '}
         slots)
       </h3>
-      {player.inventory.length === 0 ? (
-        <p>Inventário vazio.</p>
-      ) : (
-        <ul aria-labelledby={inventoryId}>
+      {player.inventory.length === 0 && <p>Inventário vazio.</p>}
+      {(grid || player.inventory.length > 0) && (
+        <ul aria-labelledby={inventoryId} className={listClass}>
           {player.inventory.map(({ cardId, quantity, equipmentState }, i) => (
             <InventoryRow
               key={i}
@@ -550,8 +584,11 @@ function MemberInventory({
               label={`${quantity}× ${nameOf(cards, cardId)}${equipmentStateSuffix(equipmentState, cards.get(cardId))}`}
               interactions={interactions}
             >
-              {quantity}× {nameOf(cards, cardId)}
-              {equipmentStateSuffix(equipmentState, cards.get(cardId))}
+              {art(cardId)}
+              <span className="inventory-grid__name">
+                {quantity}× {nameOf(cards, cardId)}
+                {equipmentStateSuffix(equipmentState, cards.get(cardId))}
+              </span>
               {/* Tipo da carta do catálogo: dado de exibição, não regra (D-58). */}
               {prepare?.onEquip && cards.get(cardId)?.type === 'equipment' && (
                 <button
@@ -592,12 +629,14 @@ function MemberInventory({
               )}
             </InventoryRow>
           ))}
+          {grid &&
+            emptyTiles(player.inventoryCapacity - player.inventory.length)}
         </ul>
       )}
       {player.mount === null ? (
         <p>Sem montaria.</p>
       ) : (
-        <>
+        <div className="inventory-mount">
           <MountHeading
             id={mountId}
             cardId={player.mount.cardId}
@@ -608,14 +647,22 @@ function MemberInventory({
             Inventário extra ({player.mount.inventory.length} de{' '}
             {player.mount.inventoryCapacity} slots)
           </h4>
-          {player.mount.inventory.length === 0 ? (
+          {player.mount.inventory.length === 0 && (
             <p>Inventário extra vazio.</p>
-          ) : (
-            <ul aria-labelledby={mountInventoryId}>
+          )}
+          {(grid || player.mount.inventory.length > 0) && (
+            <ul aria-labelledby={mountInventoryId} className={listClass}>
               {player.mount.inventory.map(
                 ({ cardId, quantity, equipmentState }, i) => (
-                  <li key={i}>
-                    <span>
+                  <InventoryRow
+                    key={i}
+                    card={cards.get(cardId)}
+                    cardId={cardId}
+                    label={`${quantity}× ${nameOf(cards, cardId)}`}
+                    interactions={null}
+                  >
+                    {art(cardId)}
+                    <span className="inventory-grid__name">
                       {quantity}× {nameOf(cards, cardId)}
                       {equipmentStateSuffix(equipmentState, cards.get(cardId))}
                     </span>
@@ -637,12 +684,17 @@ function MemberInventory({
                         pending={prepare.pending}
                       />
                     )}
-                  </li>
+                  </InventoryRow>
                 ),
               )}
+              {grid &&
+                emptyTiles(
+                  player.mount.inventoryCapacity -
+                    player.mount.inventory.length,
+                )}
             </ul>
           )}
-        </>
+        </div>
       )}
     </>
   )
@@ -2541,7 +2593,12 @@ function PreparedMatch({
       : null
   const sheetMember = party.members.find(({ id }) => id === sheetMemberId)
   const sheet = sheetMember && (
-    <Modal open title={sheetMember.characterName} onClose={onCloseSheet}>
+    <Modal
+      open
+      title={sheetMember.characterName}
+      onClose={onCloseSheet}
+      size="wide"
+    >
       <MemberAvatar
         member={sheetMember}
         className="hud-sheet__avatar"
@@ -2567,6 +2624,7 @@ function PreparedMatch({
       open
       title={hudPanel === 'inventory' ? 'Inventário' : 'Pasta TCG'}
       onClose={onClosePanel}
+      size="wide"
     >
       {hudPanel === 'inventory' ? (
         <MemberInventory member={host} cards={cards} prepare={hostPrepare} />
@@ -2581,6 +2639,7 @@ function PreparedMatch({
       <Modal
         open
         title="Cofre"
+        size="wide"
         onClose={() => {
           if (!moving) setVaulting(false)
         }}
@@ -3772,6 +3831,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
         open={hudModal === 'menu'}
         title="Menu"
         onClose={() => setHudModal(null)}
+        size="narrow"
       >
         <div className="hud-menu">
           <p>

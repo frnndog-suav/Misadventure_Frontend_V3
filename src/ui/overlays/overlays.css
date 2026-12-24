@@ -14,11 +14,23 @@
   display: flex;
   flex-direction: column;
   max-block-size: 90vh;
-  max-inline-size: min(64rem, 92vw);
-  min-inline-size: min(24rem, 92vw);
+  max-inline-size: 92vw;
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
+}
+
+/* REQ-309: largura conforme o conteúdo, sempre com margem na janela. */
+.overlay-modal--narrow {
+  inline-size: min(28rem, 92vw);
+}
+
+.overlay-modal--medium {
+  inline-size: min(44rem, 92vw);
+}
+
+.overlay-modal--wide {
+  inline-size: min(72rem, 92vw);
 }
 
 /* Sem caixa (REQ-306): o conteúdo ocupa a janela inteira. */
@@ -56,6 +68,7 @@
 .overlay-modal__body {
   padding: var(--space-4);
   overflow: auto;
+  overflow-wrap: break-word;
 }
 
 .overlay-popover {

@@ -28,7 +28,14 @@ async function openPanel(page: Page, name: 'Inventário' | 'Pasta TCG') {
   return dialog
 }
 
-/** Equipamentos, inventário e montaria do host (REQ-146). */
+/** Equipamento em uso, na lateral (REQ-309). */
+function weapon(page: Page, name: string | RegExp) {
+  return page
+    .getByRole('complementary', { name: 'Equipamentos em uso' })
+    .getByRole('button', { name })
+}
+
+/** Inventário e montaria do host (REQ-146). */
 async function openInventory(page: Page) {
   return openPanel(page, 'Inventário')
 }
@@ -591,20 +598,10 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
     await page.keyboard.press('Escape')
     // REQ-146: equipamentos e inventário do host ficam no modal "Inventário".
     const inventory = await openInventory(page)
+    // REQ-309: os equipamentos ficam só na lateral.
     await expect(
-      inventory
-        .getByRole('list', { name: 'Equipamentos' })
-        .getByRole('listitem'),
-    ).toHaveText([
-      'Cabeça: vazio',
-      'Tronco: vazio',
-      'Inferior: vazio',
-      'Calçado: vazio',
-      'Capa: vazio',
-      'Arma: vazio',
-      'Escudo: vazio',
-      'Acessório: vazio',
-    ])
+      inventory.getByRole('list', { name: 'Equipamentos' }),
+    ).toHaveCount(0)
     await expect(
       inventory
         .getByRole('list', { name: 'Inventário (5 de 10 slots)' })
@@ -1044,13 +1041,13 @@ test.describe('REQ-45: Preparar (MSW)', () => {
     await expect(status).toHaveText(
       'Esta ação não é permitida agora. Nenhuma das suas classes pode usar Varinha Arcana.',
     )
-    await expect(lia.getByText('Arma: vazio')).toBeVisible()
+    await expect(weapon(page, 'Arma: vazio')).toBeVisible()
 
     await lia
       .getByRole('button', { name: 'Equipar Lâmina do Crepúsculo' })
       .click()
     await expect(status).toHaveText('Equipou Lâmina do Crepúsculo.')
-    await expect(lia.getByText('Arma: Lâmina do Crepúsculo')).toBeVisible()
+    await expect(weapon(page, /^Arma: Lâmina do Crepúsculo/)).toBeVisible()
 
     await lia
       .getByRole('button', { name: 'Equipar Escudo de Carvalho' })
@@ -1059,11 +1056,17 @@ test.describe('REQ-45: Preparar (MSW)', () => {
       'Esta ação não é permitida agora. A arma em uso não deixa usar escudo.',
     )
 
-    await lia
+    // REQ-309: "Guardar" no menu da carta em uso, com o modal fechado.
+    await page
+      .getByRole('dialog', { name: 'Inventário' })
+      .getByRole('button', { name: 'Fechar' })
+      .click()
+    await weapon(page, /^Arma: Lâmina do Crepúsculo/).click()
+    await page
       .getByRole('button', { name: 'Guardar Lâmina do Crepúsculo' })
       .click()
     await expect(status).toHaveText('Guardou Lâmina do Crepúsculo.')
-    await expect(lia.getByText('Arma: vazio')).toBeVisible()
+    await expect(weapon(page, 'Arma: vazio')).toBeVisible()
   })
 })
 
@@ -1275,7 +1278,14 @@ test.describe('REQ-79: estado do equipamento e venda por cópia (MSW)', () => {
   }) => {
     await page.goto('/grupo/party-ferreiro')
     await openInventory(page)
+    // REQ-309: "Guardar" no menu da carta em uso, com o modal fechado.
+    await page
+      .getByRole('dialog', { name: 'Inventário' })
+      .getByRole('button', { name: 'Fechar' })
+      .click()
+    await weapon(page, /^Arma: Espada Curta/).click()
     await page.getByRole('button', { name: 'Guardar Espada Curta' }).click()
+    await openInventory(page)
     await expect(
       page.getByRole('list', { name: /^Inventário/ }).getByRole('listitem'),
     ).toContainText([

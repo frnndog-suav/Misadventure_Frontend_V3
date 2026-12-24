@@ -277,3 +277,20 @@ describe('REQ-137: tooltip', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 })
+
+describe('REQ-309: largura do modal', () => {
+  it('REQ-309: sem tamanho, o modal é médio; com tamanho, usa o pedido', () => {
+    const { rerender } = render(
+      <Modal open title="Exemplo" onClose={() => {}}>
+        x
+      </Modal>,
+    )
+    expect(screen.getByRole('dialog')).toHaveClass('overlay-modal--medium')
+    rerender(
+      <Modal open title="Exemplo" size="wide" onClose={() => {}}>
+        x
+      </Modal>,
+    )
+    expect(screen.getByRole('dialog')).toHaveClass('overlay-modal--wide')
+  })
+})

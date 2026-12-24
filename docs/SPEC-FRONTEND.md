@@ -464,11 +464,11 @@ Alinha o REQ-30 e o REQ-40.
 
 - **Dado** a seção de cada membro (REQ-30), **então** "Ouro {gold}" passa a ser "Ouro {gold} (bolsa para {purseCapacity})".
 - **Dado** a seção de cada membro, **então** a lista "Modificadores" mostra os 7 de `effectiveModifiers` (na ordem do glossário, como termo do jogo) e, logo depois, a lista "Modificadores da classe" mostra os 7 de `modifiers`, no mesmo formato. Todos os números são os recebidos.
-- **Dado** a seção de cada membro, **então**, antes de "Build" (REQ-40), há a lista "Equipamentos" com as 8 categorias, na ordem do glossário (§2.7, rótulos de `categories.ts`): "{rótulo}: {nome da carta}" ou "{rótulo}: vazio"; e a lista "Inventário ({inventory.length} de {inventoryCapacity} slots)", um item "{quantity}× {nome da carta}" por slot, na ordem recebida; com `inventory` vazio, "Inventário vazio.". Os nomes vêm de `GET /catalog/cards/:cardId` e valem as regras de carregamento e erro do REQ-30.
+- **Dado** a seção de cada membro, **então**, antes de "Build" (REQ-40), há a lista "Equipamentos" com as 8 categorias, na ordem do glossário (§2.7, rótulos de `categories.ts`): "{rótulo}: {nome da carta}" ou "{rótulo}: vazio"; e a lista "Inventário ({inventory.length} de {inventoryCapacity} slots)", um item "{quantity}× {nome da carta}" por slot, na ordem recebida; com `inventory` vazio, "Inventário vazio.". Para o host, os equipamentos ficam só na lateral e o inventário em grade (REQ-309). Os nomes vêm de `GET /catalog/cards/:cardId` e valem as regras de carregamento e erro do REQ-30.
 
 ### REQ-45 — Preparar (equipar e guardar)
 
-- **Dado** `availableActions` do host contém `prepare`, **então** cada slot do inventário do host cuja carta é do tipo `equipment` (tipo da carta do catálogo, dado de exibição) tem o botão "Equipar {nome}", e cada categoria ocupada em "Equipamentos" do host tem o botão "Guardar {nome}"; sem `prepare`, não há esses botões. Outros membros nunca têm os botões.
+- **Dado** `availableActions` do host contém `prepare`, **então** cada slot do inventário do host cuja carta é do tipo `equipment` (tipo da carta do catálogo, dado de exibição) tem o botão "Equipar {nome}", e cada equipamento em uso do host tem "Guardar {nome}" no menu da sua carta (REQ-309); sem `prepare`, não há esses botões. Outros membros nunca têm os botões.
 - **Quando** o jogador clica "Equipar {nome}", **então** o app envia `{ "type": "prepare", "operation": "equip", "cardId" }`; **quando** clica "Guardar {nome}", envia `{ "type": "prepare", "operation": "unequip", "slot" }`; sem confirmação (D-58). Enquanto o pedido está em curso, todos os botões de ação (os deste REQ e os dos REQ-35, REQ-38, REQ-41, REQ-42) ficam desabilitados. Os pontos de ação não desabilitam nada aqui: a ação é gratuita e a presença de `prepare` vem do backend.
 - **Dado** o `200`, **então** a tela passa a mostrar o `Party` devolvido (REQ-35, item 3) e a área de status mostra "Equipou {nome}." ou "Guardou {nome}.".
 - **Dado** `409` `ACTION_NOT_ALLOWED`, **então** nada muda e a área de status mostra a `message` seguida do texto do motivo: `peakRequirementNotMet` → "Seu Pico não alcança o requisito de {nome}."; `classRestricted` → "Nenhuma das suas classes pode usar {nome}."; `shieldBlocked` → "A arma em uso não deixa usar escudo."; `inventoryFull` → "Não há espaço no inventário para o que sairia do equipamento."; outro motivo → só a `message`. ({nome} = a carta do pedido.)
@@ -1120,7 +1120,7 @@ Alinha o REQ-36 e a D-74. **Dado** `turnOrder` e `turn`, **então** o relógio m
 
 #### REQ-146 — Botões de painel
 
-Alinha o REQ-40 e o REQ-130. **Dado** o HUD, **então** abaixo do cabeçalho há, nesta ordem fixa, os botões "Inventário" e "Pasta TCG". **Quando** clicados, **então** abrem modais do REQ-137: "Inventário" com os controles do REQ-44 e do REQ-45 (substitui o painel lateral do REQ-130); "Pasta TCG" com a build e a pasta de TCG (REQ-40 a REQ-42). A opção de lado do inventário sai de "Configurações" (D-71, D-77); sem outra opção, o botão "Configurações" sai do menu inicial e do "Menu" (D-77 item 18).
+Alinha o REQ-40 e o REQ-130. **Dado** o HUD, **então** abaixo do cabeçalho há, nesta ordem fixa, os botões "Inventário" e "Pasta TCG". **Quando** clicados, **então** abrem modais do REQ-137: "Inventário" com o conteúdo do REQ-309 (substitui o painel lateral do REQ-130); "Pasta TCG" com a build e a pasta de TCG (REQ-40 a REQ-42). A opção de lado do inventário sai de "Configurações" (D-71, D-77); sem outra opção, o botão "Configurações" sai do menu inicial e do "Menu" (D-77 item 18).
 
 #### REQ-147 — Modificadores
 
@@ -2112,7 +2112,7 @@ D-163. Complementa o REQ-139; os controles existentes (seção "Ativar efeitos",
 - **Quando** o jogador clica numa carta com destaque (ou usa Enter ou Espaço nela), **então** abre um mini menu ancorado na carta com um botão por interação, na ordem recebida: "Movimentar para {título}" e as variantes "passando por" (REQ-86), as ações da zona (REQ-139), "Ativar efeito {n}" (n = `effectIndex` + 1) e "Usar {nome da habilidade}". Cada botão envia a mesma intenção que o controle existente correspondente, com os mesmos passos de pagamento (`handPayment`) e amplificação (`amplify`). Na zona, o mini menu é o popover do REQ-139, que continua mostrando a arte da zona e as travessias (REQ-307).
 - **Dado** o mini menu aberto, **quando** o jogador aperta Esc, clica fora ou envia uma ação, **então** ele fecha e o foco volta à carta.
 - **Dado** o destaque, **então** a carta é: na zona, o botão da peça; no equipamento, o espaço do visualizador "Equipamentos em uso"; no inventário, a linha do modal "Inventário"; na montaria, o título "Montaria: {nome}" do mesmo modal, que ganha foco (Tab) e abre o mini menu. Na linha do inventário, os controles da linha (Equipar, Levar…) continuam valendo e o clique neles não abre o mini menu. "Há ações na zona" é haver ao menos um botão do popover do REQ-139 (o controle de troca não conta).
-- **Dada** uma carta sem destaque, **quando** clicada, **então** o comportamento atual se mantém (zona: popover do REQ-139; demais cartas: nenhum mini menu). O detalhe pelo botão direito (REQ-129) não muda.
+- **Dada** uma carta sem destaque, **quando** clicada, **então** o comportamento atual se mantém (zona: popover do REQ-139; equipamento em uso que se pode guardar: menu só com "Guardar {nome}", REQ-309; demais cartas: nenhum mini menu). O detalhe pelo botão direito (REQ-129) não muda.
 
 ### REQ-297 — Destaque nas cartas da mão (depende de contrato)
 
@@ -2214,7 +2214,9 @@ Base: README 18.1, 19.6 e B.30 (c); CONTRATO FEAT-47. O backend valida; o fronte
 
 - **Quando** abro "Inventário", **então** vejo só o inventário, sem a lista de equipamentos, num modal largo com uma grade de blocos: um por slot ocupado, com arte, nome, quantidade, estado do equipamento e os controles permitidos (Equipar, Abrir, Levar...), e blocos vazios até a capacidade. A montaria e o inventário extra ficam em seção própria, no mesmo formato.
 - **Quando** quero guardar um equipamento em uso, **então** "Guardar {nome}" fica no menu da carta, nos equipamentos em uso, quando o backend permite.
-- **Dados** os modais, **então** cada um usa uma largura conforme o conteúdo: estreita (confirmações e Menu), média (formulários) ou larga (Inventário, Cofre, Pasta TCG, ficha do jogador), sempre com margem na janela e sem rolagem horizontal.
+- **Dado** um equipamento em uso sem efeito nem habilidade, **então** o menu dele abre só com "Guardar {nome}", sem o destaque do REQ-296 (T-334).
+- **Dado** o estado recebido de um equipamento em uso (REQ-264), **então** ele aparece no tooltip do equipamento na lateral; o nome acessível "{categoria}: {nome}" não muda. A lista "Equipamentos" continua só na ficha de um ajudante (T-334).
+- **Dados** os modais, **então** cada um usa uma largura conforme o conteúdo: estreita (confirmações e Menu), média (formulários) ou larga (Inventário, Cofre, Pasta TCG, ficha do jogador), sempre com margem na janela e sem rolagem horizontal. Mantêm largura própria os fluxos em etapas (REQ-201), a galeria de avatares e o menu do laboratório (T-334).
 
 #### REQ-310 — Pasta TCG como pasta de cartas (REQ-40, REQ-84, REQ-85 e REQ-146)
 
@@ -3022,7 +3024,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-331 — Detalhe da carta em tamanho grande** (REQ-306). Pontos 3 e 10.
 - [x] **T-332 — Popover horizontal da zona e setas do autor** (REQ-307). Ponto 1. Move as 8 setas de `FIXES/`. Corrige os acentos quebrados ("?") de `zoneActionHelp.ts`, textos que o tooltip mostra.
 - [x] **T-333 — Fluidez da mão** (REQ-308). Ponto 4.
-- [ ] **T-334 — Inventário em grade e largura dos modais** (REQ-309). Pontos 11 e 12. Depende da T-331.
+- [x] **T-334 — Inventário em grade e largura dos modais** (REQ-309). Pontos 11 e 12. Depende da T-331.
 - [ ] **T-335 — Pasta TCG como pasta de cartas** (REQ-310). Ponto 13. Depende da T-331 e da T-334.
 - [ ] **T-336 — Palco do combate e convite** (REQ-311). Ponto 7. Depende da T-330.
 - [ ] **T-337 — Contrato de um inimigo por bloco** (REQ-312). Ponto 7. README 15 e 18.1 (nova revisão do Apêndice B), CONTRATO e Aviso de backend, com a migração das cartas com `count` maior que 1 (3 na `base` e 16 na 123-123-123).
@@ -3378,3 +3380,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.144 | 2026-12-23 | T-331 concluída (REQ-306): detalhe só com a carta na moldura, na maior escala da janela, com "Fechar" e informações fora dela; ícone do atributo básico uma vez só na partida. Critérios acrescentados sobre a carta do encontro, a ordem de fechamento e os efeitos de atributo (devlog 474). |
 | 2.145 | 2026-12-24 | T-332 concluída (REQ-307, D-172): popover horizontal com a arte da zona, "?" em cada ação e setas do autor nas bordas das peças. Alinha REQ-34, REQ-139 e REQ-150. Critérios acrescentados sobre a ajuda, a arte que abre o detalhe e o selo que não esconde setas (devlog 475). |
 | 2.146 | 2026-12-24 | T-333 concluída (REQ-308): cartas da mão mais espaçadas, ampliação e retorno graduais, leque inteiro na janela em mãos grandes. Critério acrescentado sobre passar de uma carta à vizinha e sobre a carta com foco (devlog 476). |
+| 2.147 | 2026-12-24 | T-334 concluída (REQ-309): inventário do host em grade, sem a lista de equipamentos; "Guardar {nome}" no menu do equipamento em uso; modais em três larguras. Alinha REQ-45. Critérios acrescentados sobre o menu sem destaque e o estado no tooltip (devlog 477). |

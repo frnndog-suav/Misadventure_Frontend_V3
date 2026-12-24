@@ -91,12 +91,27 @@ for (const viewport of [
       await inventory.focus()
       await page.keyboard.press('Enter')
       const inventoryModal = page.getByRole('dialog', { name: 'Inventário' })
+      // REQ-309: só o inventário, em modal largo e sem rolagem horizontal.
       await expect(
         inventoryModal.getByRole('list', { name: 'Equipamentos' }),
-      ).toBeVisible()
+      ).toHaveCount(0)
       await expect(
         inventoryModal.getByRole('heading', { name: /^Inventário \(/ }),
       ).toBeVisible()
+      const viewport = page.viewportSize()!
+      const rem = await page.evaluate(() =>
+        parseFloat(getComputedStyle(document.documentElement).fontSize),
+      )
+      const modalBox = (await inventoryModal.boundingBox())!
+      expect(modalBox.width).toBeCloseTo(
+        Math.min(72 * rem, viewport.width * 0.92),
+        0,
+      )
+      expect(
+        await inventoryModal
+          .locator('.overlay-modal__body')
+          .evaluate((body) => body.scrollWidth - body.clientWidth),
+      ).toBeLessThanOrEqual(0)
       await page.keyboard.press('Escape')
       await expect(inventoryModal).toHaveCount(0)
       await expect(inventory).toBeFocused()
@@ -109,6 +124,11 @@ for (const viewport of [
       await expect(
         folderModal.getByRole('heading', { name: /^Pasta de TCG/ }),
       ).toBeVisible()
+      expect(
+        await folderModal
+          .locator('.overlay-modal__body')
+          .evaluate((body) => body.scrollWidth - body.clientWidth),
+      ).toBeLessThanOrEqual(0)
       await folderModal.getByRole('button', { name: 'Fechar' }).click()
       await expect(folderModal).toHaveCount(0)
 
@@ -119,6 +139,11 @@ for (const viewport of [
       await expect(
         sheet.getByRole('heading', { name: /^Build \(/ }),
       ).toHaveCount(0)
+      expect(
+        await sheet
+          .locator('.overlay-modal__body')
+          .evaluate((body) => body.scrollWidth - body.clientWidth),
+      ).toBeLessThanOrEqual(0)
     })
 
     test('REQ-143 e REQ-301: "Menu" abre modal e "Objetivos" abre popover no cabeçalho', async ({

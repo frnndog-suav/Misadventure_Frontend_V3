@@ -136,7 +136,22 @@ async function openPanel(
   return screen.getByRole('dialog', { name })
 }
 
-/** Equipamentos, inventário e montaria do host (REQ-146). */
+/** Os equipamentos em uso do host ficam só na lateral (REQ-304, REQ-309). */
+function inUse(name: string | RegExp): HTMLElement {
+  const viewer = screen.getByRole('complementary', {
+    name: 'Equipamentos em uso',
+  })
+  return within(viewer).getByRole('button', { name })
+}
+
+/** "Guardar {nome}" no menu da carta em uso (REQ-309). */
+async function unequipButton(slot: string, name: string): Promise<HTMLElement> {
+  await waitFor(() => inUse(new RegExp(`^${slot}: ${name}`)))
+  fireEvent.click(inUse(new RegExp(`^${slot}: ${name}`)))
+  return screen.getByRole('button', { name: `Guardar ${name}` })
+}
+
+/** Inventário e montaria do host (REQ-146). */
 async function openInventory(): Promise<void> {
   await openPanel('Inventário')
 }
@@ -1219,35 +1234,21 @@ describe('REQ-44: inventário, equipamentos e bolsa na tela do grupo', () => {
     expect(effective.nextElementSibling).toBe(own)
   })
 
-  it('REQ-44: "Equipamentos" com as 8 categorias vem antes de "Inventário (0 de 10 slots)" com "Inventário vazio." (do host, no modal "Inventário", REQ-146)', async () => {
+  it('REQ-309: "Inventário" não repete os equipamentos; vazio, mostra "Inventário vazio." e um bloco vazio por slot da capacidade', async () => {
     renderParty()
     const section = await openPanel('Inventário')
-    const equipment = within(section).getByRole('list', {
-      name: 'Equipamentos',
-    })
-    expect(items(equipment)).toEqual([
-      'Cabeça: vazio',
-      'Tronco: vazio',
-      'Inferior: vazio',
-      'Calçado: vazio',
-      'Capa: vazio',
-      'Arma: vazio',
-      'Escudo: vazio',
-      'Acessório: vazio',
-    ])
-    const inventoryTitle = within(section).getByRole('heading', {
-      name: 'Inventário (0 de 10 slots)',
-    })
-    expect(within(section).getByText('Inventário vazio.')).toBeInTheDocument()
     expect(
-      within(section).queryByRole('list', {
-        name: 'Inventário (0 de 10 slots)',
-      }),
+      within(section).queryByRole('heading', { name: 'Equipamentos' }),
     ).not.toBeInTheDocument()
     expect(
-      equipment.compareDocumentPosition(inventoryTitle) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
+      within(section).queryByRole('list', { name: 'Equipamentos' }),
+    ).not.toBeInTheDocument()
+    expect(within(section).getByText('Inventário vazio.')).toBeInTheDocument()
+    const grid = within(section).getByRole('list', {
+      name: 'Inventário (0 de 10 slots)',
+    })
+    expect(within(grid).queryAllByRole('listitem')).toHaveLength(0)
+    expect(grid.querySelectorAll('.inventory-grid__empty')).toHaveLength(10)
   })
 
   it('REQ-44: o inventário lista "{quantity}× {nome}" por slot na ordem recebida; slot ocupado mostra o nome da carta', async () => {
@@ -1292,9 +1293,11 @@ describe('REQ-44: inventário, equipamentos e bolsa na tela do grupo', () => {
       ]),
     )
     expect(screen.queryByText('Inventário vazio.')).not.toBeInTheDocument()
-    expect(items(screen.getByRole('list', { name: 'Equipamentos' }))).toContain(
-      'Escudo: Escudo de Carvalho, Principal: Defesa',
-    )
+    expect(inUse('Escudo: Escudo de Carvalho')).toBeInTheDocument()
+    // REQ-309: um bloco com arte por slot ocupado e vazios até a capacidade.
+    for (const tile of within(inventory).getAllByRole('listitem'))
+      expect(tile.querySelector('img')).not.toBeNull()
+    expect(inventory.querySelectorAll('.inventory-grid__empty')).toHaveLength(5)
   })
 })
 
@@ -2955,23 +2958,32 @@ describe('REQ-45: Preparar (equipar e guardar)', () => {
         'Equipar Varinha Arcana',
       ]),
     )
+    fireEvent.click(inUse('Arma: vazio'))
     expect(
-      within(section).queryByRole('button', { name: /^Guardar / }),
+      screen.queryByRole('button', { name: /^Guardar / }),
     ).not.toBeInTheDocument()
   })
 
-  it('REQ-45: cada categoria ocupada tem "Guardar {nome}"', async () => {
+  it('REQ-309: "Guardar {nome}" fica no menu da carta em uso, fora do "Inventário", sem destaque de ação', async () => {
     sessionWith(partyBladeEquippedFixture)
     renderParty(partyGearInSessionFixture.id)
     await openInventory()
-    const button = await screen.findByRole('button', {
-      name: `Guardar ${bladeName}`,
-    })
+    await screen.findByRole('list', { name: /^Inventário \(/ })
     expect(
-      within(screen.getByRole('list', { name: 'Equipamentos' })).getAllByRole(
+      screen.queryByRole('button', { name: /^Guardar / }),
+    ).not.toBeInTheDocument()
+    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Inventário' }), {
+      key: 'Escape',
+    })
+    const button = await unequipButton('Arma', bladeName)
+    expect(
+      within(screen.getByRole('dialog', { name: bladeName })).getByRole(
         'button',
+        { name: `Guardar ${bladeName}` },
       ),
-    ).toEqual([button])
+    ).toBe(button)
+    // REQ-296: o destaque continua só para efeito ou habilidade.
+    expect(inUse(`Arma: ${bladeName}`)).not.toHaveAttribute('data-interaction')
   })
 
   it('REQ-45: sem prepare em availableActions não há "Equipar" nem "Guardar"', async () => {
@@ -2987,8 +2999,8 @@ describe('REQ-45: Preparar (equipar e guardar)', () => {
     })
     renderParty(partyGearInSessionFixture.id)
     await openInventory()
-    await screen.findByText(`Arma: ${bladeName}, Principal: Ataque`)
     await screen.findByText('1× Escudo de Carvalho, Principal: Defesa')
+    fireEvent.click(inUse(`Arma: ${bladeName}`))
     expect(
       screen.queryByRole('button', { name: /^(Equipar|Guardar) / }),
     ).not.toBeInTheDocument()
@@ -3056,12 +3068,7 @@ describe('REQ-45: Preparar (equipar e guardar)', () => {
     await waitFor(() =>
       expect(status()).toHaveTextContent(`Equipou ${bladeName}.`),
     )
-    expect(
-      screen.getByText(`Arma: ${bladeName}, Principal: Ataque`),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: `Guardar ${bladeName}` }),
-    ).toBeEnabled()
+    expect(await unequipButton('Arma', bladeName)).toBeEnabled()
     expect(
       screen.queryByRole('button', { name: `Equipar ${bladeName}` }),
     ).not.toBeInTheDocument()
@@ -3077,10 +3084,7 @@ describe('REQ-45: Preparar (equipar e guardar)', () => {
       }),
     )
     renderParty(partyGearInSessionFixture.id)
-    await openInventory()
-    fireEvent.click(
-      await screen.findByRole('button', { name: `Guardar ${bladeName}` }),
-    )
+    fireEvent.click(await unequipButton('Arma', bladeName))
     await waitFor(() =>
       expect(status()).toHaveTextContent(`Guardou ${bladeName}.`),
     )
@@ -3089,7 +3093,7 @@ describe('REQ-45: Preparar (equipar e guardar)', () => {
       operation: 'unequip',
       slot: 'weapon',
     })
-    expect(screen.getByText('Arma: vazio')).toBeInTheDocument()
+    expect(inUse('Arma: vazio')).toBeInTheDocument()
   })
 
   for (const [cardName, reason, text] of [
@@ -3130,26 +3134,21 @@ describe('REQ-45: Preparar (equipar e guardar)', () => {
         ),
       )
       expect(equipButton(cardName)).toBeEnabled()
-      expect(screen.getByText('Arma: vazio')).toBeInTheDocument()
+      expect(inUse('Arma: vazio')).toBeInTheDocument()
     })
   }
 
   it('REQ-45: recusa depois de um equipar com sucesso mantém o Party devolvido pelo sucesso', async () => {
     await openGear()
     fireEvent.click(equipButton(bladeName))
-    const guard = await screen.findByRole('button', {
-      name: `Guardar ${bladeName}`,
-    })
+    await waitFor(() => inUse(`Arma: ${bladeName}`))
     fireEvent.click(equipButton('Escudo de Carvalho'))
     await waitFor(() =>
       expect(status()).toHaveTextContent(
         'A arma em uso não deixa usar escudo.',
       ),
     )
-    expect(
-      screen.getByText(`Arma: ${bladeName}, Principal: Ataque`),
-    ).toBeInTheDocument()
-    expect(guard).toBeInTheDocument()
+    expect(inUse(`Arma: ${bladeName}`)).toBeInTheDocument()
   })
 
   it('REQ-45: 409 com outro motivo mostra só a message', async () => {
@@ -3187,7 +3186,7 @@ describe('REQ-45: Preparar (equipar e guardar)', () => {
         'Servidor indisponível. Tente novamente.',
       ),
     )
-    expect(screen.getByText('Arma: vazio')).toBeInTheDocument()
+    expect(inUse('Arma: vazio')).toBeInTheDocument()
   })
 })
 
@@ -4904,12 +4903,12 @@ describe('REQ-79: estado do equipamento na tela do grupo', () => {
   it('REQ-264: só a Lâmina equipada foi realinhada para Precisão', async () => {
     renderParty('party-realinhar-falha')
     await openInventory()
-    const equipment = await screen.findByRole('list', { name: 'Equipamentos' })
-    await waitFor(() =>
-      expect(equipment).toHaveTextContent(
-        'Arma: Lâmina do Crepúsculo +1, Principal: Precisão, Realinhado',
-      ),
+    await waitFor(() => inUse(/^Arma: Lâmina do Crepúsculo/))
+    fireEvent.focus(inUse(/^Arma: Lâmina do Crepúsculo/))
+    expect(screen.getByRole('tooltip')).toHaveTextContent(
+      'Lâmina do Crepúsculo +1, Principal: Precisão, Realinhado',
     )
+    fireEvent.blur(inUse(/^Arma: Lâmina do Crepúsculo/))
     const inventory = screen.getByRole('list', { name: /^Inventário/ })
     expect(inventory).toHaveTextContent(
       '1× Lâmina do Crepúsculo, Principal: Ataque',
@@ -4975,16 +4974,16 @@ describe('REQ-79: estado do equipamento na tela do grupo', () => {
     )
     renderParty(partyBlacksmithBatchFixture.id)
     await openInventory()
-    const equipment = await screen.findByRole('list', { name: 'Equipamentos' })
     const texts = (list: HTMLElement) =>
       within(list)
         .getAllByRole('listitem')
         .map((li) => li.textContent)
-    await waitFor(() =>
-      expect(texts(equipment)).toContain(
-        'Arma: Espada Curta +3, quebrado, encantamentos: Fio de Brasa (desligado), Principal: Ataque',
-      ),
+    await waitFor(() => inUse(/^Arma: Espada Curta/))
+    fireEvent.focus(inUse(/^Arma: Espada Curta/))
+    expect(screen.getByRole('tooltip')).toHaveTextContent(
+      'Espada Curta +3, quebrado, encantamentos: Fio de Brasa (desligado), Principal: Ataque',
     )
+    fireEvent.blur(inUse(/^Arma: Espada Curta/))
     expect(texts(screen.getByRole('list', { name: /^Inventário/ }))).toEqual([
       '1× Espada Curta +3, Reparado ×1, encantamentos: Fio de Brasa, Principal: Ataque',
       '1× Espada Curta, Principal: Ataque',
@@ -5073,8 +5072,14 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
     expect(
       within(extraInventory())
         .getAllByRole('listitem')
-        .map((li) => li.firstChild?.textContent),
+        .map((li) => li.querySelector('.inventory-grid__name')?.textContent),
     ).toEqual(['2× Poção de Cura'])
+    expect(
+      within(extraInventory()).getByRole('listitem').querySelector('img'),
+    ).not.toBeNull()
+    expect(
+      extraInventory().querySelectorAll('.inventory-grid__empty'),
+    ).toHaveLength(3)
     noButton('Equipar Poção de Cura')
     noButton('Abrir Poção de Cura')
     const folders = titles('Pasta TCG')
@@ -5101,6 +5106,12 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
     )
     await openMounted()
     expect(screen.getByText('Inventário extra vazio.')).toBeInTheDocument()
+    // REQ-309: mesmo formato do inventário, com blocos vazios.
+    expect(
+      screen
+        .getByRole('list', { name: 'Inventário extra (0 de 4 slots)' })
+        .querySelectorAll('.inventory-grid__empty'),
+    ).toHaveLength(4)
     expect(
       panel('Pasta TCG').getByText('Pasta extra vazia.'),
     ).toBeInTheDocument()
@@ -5954,15 +5965,12 @@ describe('T-137 — botões de painel', () => {
     ).toBeTruthy()
   })
 
-  it('REQ-146: "Inventário" abre o modal com equipamentos, inventário (com Preparar) e montaria; Esc fecha e devolve o foco', async () => {
+  it('REQ-146: "Inventário" abre o modal com inventário (com Preparar) e montaria; Esc fecha e devolve o foco', async () => {
     renderParty(partyGearInSessionFixture.id)
     const opener = await screen.findByRole('button', { name: 'Inventário' })
     opener.focus()
     fireEvent.click(opener)
     const dialog = screen.getByRole('dialog', { name: 'Inventário' })
-    expect(
-      within(dialog).getByRole('list', { name: 'Equipamentos' }),
-    ).toBeVisible()
     expect(
       within(dialog).getByRole('heading', { name: /^Inventário \(/ }),
     ).toBeVisible()
@@ -6026,17 +6034,85 @@ describe('T-137 — botões de painel', () => {
     expect(within(helper).getByText('Sem montaria.')).toBeVisible()
   })
 
+  it('REQ-44/REQ-79: a ficha de um ajudante lista as 8 categorias em ordem, "vazio" e o estado recebido', async () => {
+    const [armed] = partyBladeEquippedFixture.members
+    server.use(
+      http.post('*/parties/:partyId/session', () =>
+        HttpResponse.json({
+          ...partyGearInSessionFixture,
+          members: [
+            lia,
+            {
+              ...bo,
+              player: {
+                ...bo.player,
+                equipment: armed.player.equipment,
+                equipmentStates: armed.player.equipmentStates,
+              },
+            },
+          ],
+          turnOrder: ['member-lia', 'member-bo'],
+        } satisfies Party),
+      ),
+    )
+    renderParty(partyGearInSessionFixture.id)
+    const helper = await openSheet('Bo')
+    const list = within(helper).getByRole('list', { name: 'Equipamentos' })
+    await waitFor(() =>
+      expect(
+        within(list)
+          .getAllByRole('listitem')
+          .map((li) => li.textContent),
+      ).toEqual([
+        'Cabeça: vazio',
+        'Tronco: vazio',
+        'Inferior: vazio',
+        'Calçado: vazio',
+        'Capa: vazio',
+        'Arma: Lâmina do Crepúsculo, Principal: Ataque',
+        'Escudo: vazio',
+        'Acessório: vazio',
+      ]),
+    )
+  })
+
   it('REQ-146: em combate os botões continuam e o inventário fica sem os controles do Preparar', async () => {
     renderParty('fixture.group-combat-rotation')
     await screen.findByRole('button', { name: /^Atacar / })
     fireEvent.click(screen.getByRole('button', { name: 'Inventário' }))
     const dialog = screen.getByRole('dialog', { name: 'Inventário' })
     expect(
-      within(dialog).getByRole('list', { name: 'Equipamentos' }),
-    ).toBeVisible()
-    expect(
       within(dialog).queryByRole('button', { name: /^(Equipar|Guardar) / }),
     ).toBeNull()
+  })
+})
+
+describe('REQ-309: largura dos modais', () => {
+  it('REQ-309: "Inventário", "Pasta TCG" e a ficha são largos; "Menu" é estreito', async () => {
+    renderParty()
+    for (const name of ['Inventário', 'Pasta TCG']) {
+      fireEvent.click(await screen.findByRole('button', { name }))
+      const dialog = screen.getByRole('dialog', { name })
+      expect(dialog).toHaveClass('overlay-modal--wide')
+      fireEvent.keyDown(dialog, { key: 'Escape' })
+    }
+    fireEvent.click(await screen.findByRole('button', { name: /^Ficha de / }))
+    const sheet = screen.getByRole('dialog')
+    expect(sheet).toHaveClass('overlay-modal--wide')
+    fireEvent.keyDown(sheet, { key: 'Escape' })
+    fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    expect(screen.getByRole('dialog', { name: 'Menu' })).toHaveClass(
+      'overlay-modal--narrow',
+    )
+  })
+
+  it('REQ-309: o "Cofre" é largo', async () => {
+    renderParty(partyBlacksmithBatchFixture.id)
+    await openHere()
+    fireEvent.click(await screen.findByRole('button', { name: 'Usar cofre' }))
+    expect(screen.getByRole('dialog', { name: 'Cofre' })).toHaveClass(
+      'overlay-modal--wide',
+    )
   })
 })
 

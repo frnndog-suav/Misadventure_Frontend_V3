@@ -1063,6 +1063,52 @@ h1 {
   white-space: nowrap;
 }
 
+/* REQ-309: o inventário do host em blocos, um por slot até a capacidade. */
+.campaign ul.inventory-grid,
+.inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inventory-grid > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  min-block-size: 13rem;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+}
+
+.inventory-grid > li.inventory-grid__empty {
+  border-style: dashed;
+}
+
+/* A arte só aparece nos blocos; na lista da ficha ela não é criada. */
+.inventory-grid__art {
+  inline-size: 100%;
+  block-size: 7rem;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.inventory-grid__art--icon {
+  object-fit: contain;
+}
+
+.inventory-grid input {
+  inline-size: 100%;
+}
+
+.inventory-mount {
+  margin-block-start: var(--space-4);
+  border-block-start: 1px solid var(--color-border);
+}
+
 .hud-rail__text {
   display: block;
   margin-block-start: var(--space-1);

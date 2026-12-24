@@ -1,5 +1,6 @@
 import { equipmentSlotSchema, type EquipmentSlot } from '../../api/catalog'
 import type { Card } from '../../api/catalog'
+import type { EquipmentState } from '../../api/blacksmith'
 import type { PlayerState } from '../../api/parties'
 import { abilityLine, effectLine } from '../../ui/cards/cardFace'
 import { useCardDetail } from '../../ui/cards/cardDetail'
@@ -9,6 +10,7 @@ import { RemoteImage } from '../../ui/RemoteImage'
 import { termCatalog } from '../../ui/terms'
 import { Tooltip } from '../../ui/overlays/Tooltip'
 import { nameOf } from './cardNames'
+import { equipmentStateSuffix } from './equipmentState'
 import {
   interactionSuffix,
   useInteractionMenu,
@@ -43,6 +45,7 @@ export function EquipmentViewer({
                 card={cardId === null ? undefined : cards.get(cardId)}
                 title={cardId === null ? null : nameOf(cards, cardId)}
                 cardId={cardId}
+                state={player.equipmentStates[slot]}
                 interactions={interactions}
               />
             </li>
@@ -58,21 +61,28 @@ function EquipmentSlotView({
   card,
   title,
   cardId,
+  state,
   interactions,
 }: {
   slot: EquipmentSlot
   card: Card | undefined
   title: string | null
   cardId: string | null
+  /** Estado recebido da cópia em uso, mostrado no resumo (REQ-264). */
+  state: EquipmentState | null | undefined
   interactions: InteractionControls | null
 }) {
   const { ref, handlers, modal } = useCardDetail<HTMLButtonElement>(card)
-  const { active, open, menu } = useInteractionMenu(
+  const unequip = interactions?.onUnequip
+  const { active, hasMenu, open, menu } = useInteractionMenu(
     ref,
     cardId === null ? null : interactions,
     title ?? '',
     (a) => a.source === 'equipment' && a.cardId === cardId,
     (a) => a.equipmentSlot === slot,
+    unequip && cardId !== null
+      ? { label: `Guardar ${title}`, run: () => unequip(slot, cardId) }
+      : undefined,
   )
   const label = `${categoryCatalog[slot].label}: ${title ?? 'vazio'}`
   const face = (
@@ -98,7 +108,15 @@ function EquipmentSlotView({
     )
   return (
     <>
-      <Tooltip text={card ? <EquipmentSummary card={card} /> : title}>
+      <Tooltip
+        text={
+          card ? (
+            <EquipmentSummary card={card} state={state} />
+          ) : (
+            title + equipmentStateSuffix(state)
+          )
+        }
+      >
         {(trigger) => (
           <button
             {...trigger}
@@ -111,7 +129,7 @@ function EquipmentSlotView({
             aria-label={active ? label + interactionSuffix : label}
             className="equipment-viewer__item"
             data-interaction={active ? '' : undefined}
-            onClick={active ? open : undefined}
+            onClick={hasMenu ? open : undefined}
             onKeyDown={(event) => {
               trigger.onKeyDown(event)
               handlers.onKeyDown(event)
@@ -128,8 +146,16 @@ function EquipmentSlotView({
 }
 
 /** Resumo do popover (REQ-207): nome, modificadores, habilidades e efeitos. */
-function EquipmentSummary({ card }: { card: Card }) {
-  const name = 'name' in card ? card.name : card.title
+function EquipmentSummary({
+  card,
+  state,
+}: {
+  card: Card
+  state: EquipmentState | null | undefined
+}) {
+  const name =
+    ('name' in card ? card.name : card.title) +
+    equipmentStateSuffix(state, card)
   if (card.type !== 'equipment') return <strong>{name}</strong>
   const lines = [
     ...card.modifiers.map(

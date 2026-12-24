@@ -361,6 +361,7 @@ function SavedBuilds({
           open={confirming}
           title={`Apagar a build “${current.name}”?`}
           onClose={() => setConfirming(false)}
+          size="narrow"
         >
           <p>A build será apagada deste navegador.</p>
           <button

@@ -10,12 +10,16 @@ import { createPortal } from 'react-dom'
 import { focusables, trapTab } from './focus'
 import './overlays.css'
 
+export type ModalSize = 'narrow' | 'medium' | 'wide'
+
 /**
  * Modal sobre a tela inteira (REQ-137): no `body`, `aria-modal`, foco preso,
  * "Fechar" e Esc fecham e devolvem o foco a quem abriu. Aberto de dentro de um
  * `<dialog>` modal, entra nele, para não ficar por baixo da camada do topo (REQ-233).
  * Com `bare`, sem caixa nem barra: o conteúdo ocupa a janela e traz o próprio
  * "Fechar"; o título fica só no nome acessível (REQ-306).
+ * `size`: estreito (confirmações e menu), médio (formulários, o padrão) ou
+ * largo (coleções de cartas e ficha), conforme o conteúdo (REQ-309).
  */
 export function Modal({
   open,
@@ -26,6 +30,7 @@ export function Modal({
   inert,
   initialFocus,
   bare = false,
+  size = 'medium',
   children,
 }: {
   open: boolean
@@ -37,6 +42,7 @@ export function Modal({
   /** Seletor do que recebe o foco ao abrir; sem ele (ou sem achar), o primeiro foco possível. */
   initialFocus?: string
   bare?: boolean
+  size?: ModalSize
   children: ReactNode
 }) {
   if (!open) return null
@@ -49,6 +55,7 @@ export function Modal({
       inert={inert}
       initialFocus={initialFocus}
       bare={bare}
+      size={size}
     >
       {children}
     </ModalContent>
@@ -63,6 +70,7 @@ function ModalContent({
   inert,
   initialFocus,
   bare = false,
+  size,
   children,
 }: {
   title: string
@@ -72,6 +80,7 @@ function ModalContent({
   inert?: boolean
   initialFocus?: string
   bare?: boolean
+  size: ModalSize
   children: ReactNode
 }) {
   const titleId = useId()
@@ -104,7 +113,7 @@ function ModalContent({
         ref={ref}
         inert={inert}
         aria-hidden={inert || undefined}
-        className={bare ? 'overlay-modal overlay-modal--bare' : 'overlay-modal'}
+        className={`overlay-modal overlay-modal--${bare ? 'bare' : size}`}
         role="dialog"
         aria-modal="true"
         aria-label={bare ? title : undefined}

@@ -517,3 +517,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 474 | T-331 | [Detalhe da carta em tamanho grande](474-t-331-detalhe-grande.md) | concluída |
 | 475 | T-332 | [Popover horizontal da zona e setas do autor](475-t-332-popover-e-setas.md) | aguardando revisão |
 | 476 | T-333 | [Fluidez da mão](476-t-333-fluidez-da-mao.md) | aguardando revisão |
+| 477 | T-334 | [Inventário em grade e largura dos modais](477-t-334-inventario-em-grade.md) | aguardando revisão |
