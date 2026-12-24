@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.149 · **Data:** 2026-12-24
+> **Versão do contrato:** 1.151 · **Data:** 2026-12-24
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -4188,7 +4188,7 @@ Em cartas de combate, a restrição vale para vitória e derrota, em solo e em g
 
 O inventário informado pelo backend abrangeu quatro cartas de combate publicadas, um rascunho e 657 saves, sem ocorrências afetadas. Esse ambiente dispensa migração. O frontend confirmou na API real v1.66, com MSW desligado, a recusa de publicação e a preservação dos quatro rascunhos descartáveis. Confirmou também os dois status durante a escolha de recompensa e a expiração ao fechar o encontro, no êxito e no revés. Evidências nos devlogs 171 do backend e 248 do frontend.
 
-#### Aditivo T-336 — Carta nas decisões anteriores ao primeiro ciclo — `proposto (FE)`
+#### Aditivo T-336 — Carta nas decisões anteriores ao primeiro ciclo — `implementado (BE)`
 
 Base: README §19.5, SPEC-FRONTEND REQ-311 (D-171). Com convite, elenco ou desempate pendente, o palco mostra a carta revelada ao lado da decisão. Hoje `combat` ainda é `null` nesse momento e a decisão traz no máximo `cardTitle`.
 
@@ -6129,3 +6129,5 @@ interface ActivatableEffect {
 | 1.147 | 2026-12-23 | BE | FEAT-47 `implementado (BE)` (T-233 a T-236). Formato e oito cenários sem mudança; entram as campanhas e as ações do preparador (cenários 4 a 8). `phases` e `telegraphed: true` continuam fora do conteúdo real até o FE estar alinhado. |
 | 1.148 | 2026-12-23 | FE | FEAT-47 `validado` (T-329). Os oito cenários passaram pela API real v1.147 sem MSW. Formato e cenários preservados. |
 | 1.149 | 2026-12-24 | FE | Aditivo da FEAT-22 `proposto (FE)` (T-336, REQ-311): `card` nas decisões `roster`, `invite` e `order` de `pendingCombatDecision`, para o palco mostrar a carta antes do primeiro ciclo. |
+| 1.150 | 2026-12-24 | BE | Aditivo T-336 da FEAT-22 `acordado`, sem mudanças: `card` em `roster`, `invite` e `order`, a partir da carta já gravada no recrutamento. Sem mudança no formato do save. |
+| 1.151 | 2026-12-24 | BE | Aditivo T-336 da FEAT-22 `implementado (BE)` (T-238, REQ-295). Os cinco cenários passam nos testes unitários e e2e. Formato e cenários inalterados. |

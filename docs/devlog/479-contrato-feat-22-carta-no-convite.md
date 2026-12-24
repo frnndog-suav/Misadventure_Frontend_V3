@@ -1,6 +1,6 @@
 # 479 — CONTRATO: carta no convite de combate (aditivo FEAT-22)
 
-2026-12-24 · FEAT-22 · CONTRATO · SPEC 2.148 (sem mudança) · CONTRATO 1.149 · ROADMAP 1.115 · status: aguardando revisão
+2026-12-24 · FEAT-22 · CONTRATO · SPEC 2.148 (sem mudança) · CONTRATO 1.149 → 1.151 · ROADMAP 1.115 → 1.117 · status: concluída
 
 ## Objetivo
 
@@ -24,7 +24,7 @@ Destravar a T-336 (REQ-311). O palco precisa mostrar a carta de combate ao lado 
 
 ## Como verificar
 
-Em `docs/CONTRATO.md`, a seção FEAT-22 termina com "Aditivo T-336", `proposto (FE)`. Nada muda no produto.
+Em `docs/CONTRATO.md`, a seção FEAT-22 termina com "Aditivo T-336", `implementado (BE)`. Nada muda no produto.
 
 ## Problemas
 
@@ -36,7 +36,9 @@ A primeira redação pedia `card` também na apresentação das vezes. A decisã
 
 ## Backend
 
-Aviso de backend dado: levar CONTRATO v1.149 e ROADMAP v1.115. A T-336 volta depois do `/retorno-backend` com o aceite.
+Aviso de backend dado com CONTRATO v1.149 e ROADMAP v1.115.
+
+**Retorno (2026-12-24):** aceito sem mudanças e implementado no backend (T-238). As cópias v1.151 e v1.117 só mudam a situação do aditivo e os históricos. A T-336 pode seguir com MSW. Na API real, a carta de evento será "Lobos Uivantes" e o chefe, "Guardião"; faltam a URL e os IDs das campanhas.
 
 ## Commit sugerido
 
