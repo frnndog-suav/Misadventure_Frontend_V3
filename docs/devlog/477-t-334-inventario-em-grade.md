@@ -1,6 +1,6 @@
 # 477 — T-334 — Inventário em grade e largura dos modais
 
-**Data:** 2026-12-24 · **Etapa:** T-334 (REQ-309; D-171) · SPEC 2.147 · **Status:** aguardando revisão
+**Data:** 2026-12-24 · **Etapa:** T-334 (REQ-309; D-171) · SPEC 2.147 · **Status:** concluída
 
 ## Objetivo
 

@@ -1109,6 +1109,169 @@ h1 {
   border-block-start: 1px solid var(--color-border);
 }
 
+/* REQ-310: a Pasta TCG é uma pasta aberta, com duas páginas de 3×3 bolsos. */
+.card-binder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.card-binder__dividers,
+.card-binder__pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.card-binder__dividers button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.card-binder__pager p {
+  margin: 0;
+}
+
+.card-binder__pager button[aria-disabled='true'] {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.card-binder__spread {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.card-binder__page {
+  position: relative;
+  padding: var(--space-3) var(--space-3) var(--space-6);
+  border: 1px solid var(--color-border);
+}
+
+.card-binder__pockets {
+  display: grid;
+  grid-template-columns: repeat(3, var(--pocket-inline));
+  grid-template-rows: repeat(3, calc(var(--pocket-inline) * 1264 / 848));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-binder__pocket {
+  position: relative;
+}
+
+.card-binder__empty {
+  border: 1px dashed var(--color-border);
+}
+
+/* As camadas da moldura ficam dentro do bolso, sem cobrir o canto. */
+.card-binder__card {
+  block-size: 100%;
+  isolation: isolate;
+}
+
+.card-binder__card[aria-pressed='true'] {
+  outline: 2px solid var(--color-accent);
+}
+
+/* A moldura é desenhada no tamanho do detalhe e reduzida até o bolso. */
+.card-binder__face {
+  inline-size: 352px;
+  zoom: var(--pocket-zoom);
+}
+
+.card-binder__face > .ma-card-root {
+  inline-size: 100%;
+}
+
+/* O título precisa continuar legível com a carta reduzida; em px, porque é
+   medida da moldura, que não muda com a fonte raiz. */
+.card-binder .ma-card-title {
+  font-size: 36px;
+}
+
+/* REQ-85: o controle fica sobre o pé da carta escolhida, sem sair da página. */
+.card-binder__control {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: 0;
+  inset-inline-start: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  inline-size: max(100%, 11rem);
+  padding: var(--space-2);
+  border: 1px solid var(--color-accent);
+  background: var(--color-surface);
+  translate: -50% 0;
+}
+
+.card-binder__pocket:nth-child(3n + 1) > .card-binder__control {
+  inset-inline-start: 0;
+  translate: none;
+}
+
+.card-binder__pocket:nth-child(3n) > .card-binder__control {
+  inset-inline: auto 0;
+  translate: none;
+}
+
+.card-binder__control input {
+  inline-size: 100%;
+}
+
+/* O canto externo dobra com o ponteiro nele, ou com o ponteiro ou o foco no
+   botão do mesmo lado. */
+.card-binder .card-binder__corner {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: 0;
+  min-inline-size: 0;
+  min-block-size: 0;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-border);
+  cursor: pointer;
+}
+
+.card-binder__page--left > .card-binder__corner {
+  inset-inline-start: 0;
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+.card-binder__page--right > .card-binder__corner {
+  inset-inline-end: 0;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.card-binder__page > .card-binder__corner:hover,
+.card-binder:has(.card-binder__previous:is(:hover, :focus-visible))
+  .card-binder__page--left
+  > .card-binder__corner,
+.card-binder:has(.card-binder__next:is(:hover, :focus-visible))
+  .card-binder__page--right
+  > .card-binder__corner {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  background: var(--color-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-binder .card-binder__corner {
+    transition:
+      inline-size var(--duration-screen) ease-out,
+      block-size var(--duration-screen) ease-out;
+  }
+}
+
 .hud-rail__text {
   display: block;
   margin-block-start: var(--space-1);

@@ -119,10 +119,10 @@ for (const viewport of [
       await folder.click()
       const folderModal = page.getByRole('dialog', { name: 'Pasta TCG' })
       await expect(
-        folderModal.getByRole('heading', { name: /^Build \(/ }),
+        folderModal.getByRole('button', { name: /^Build \(/ }),
       ).toBeVisible()
       await expect(
-        folderModal.getByRole('heading', { name: /^Pasta de TCG/ }),
+        folderModal.getByRole('button', { name: /^Pasta \(/ }),
       ).toBeVisible()
       expect(
         await folderModal

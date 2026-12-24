@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.146 · **Data:** 2026-12-24
+> **Versão da spec:** 2.148 · **Data:** 2026-12-24
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -429,7 +429,7 @@ Alinha o REQ-06 aos 5 valores novos (CONTRATO §3 FEAT-03, chaves "FEAT-09"). O 
 
 Alinha o REQ-30.
 
-- **Dado** a seção de cada membro (REQ-30), **então**, antes de "Mão ({quantidade})", há a lista "Build ({buildSize} cartas)", um item "{copies}× {nome da carta}" por entrada de `build`, na ordem recebida, e a lista "Pasta de TCG (capacidade {tcgFolderCapacity})", um item "{copies}× {nome da carta}" por entrada de `tcgFolder`, na ordem recebida; com `tcgFolder` vazio, "Pasta vazia.". Os nomes vêm de `GET /catalog/cards/:cardId` e valem as regras de carregamento e erro do REQ-30.
+- **Dado** a seção de cada membro (REQ-30), **então**, antes de "Mão ({quantidade})", há a lista "Build ({buildSize} cartas)", um item "{copies}× {nome da carta}" por entrada de `build`, na ordem recebida, e a lista "Pasta de TCG (capacidade {tcgFolderCapacity})", um item "{copies}× {nome da carta}" por entrada de `tcgFolder`, na ordem recebida; com `tcgFolder` vazio, "Pasta vazia.". Para o host, build e pastas ficam na pasta de cartas do REQ-310. Os nomes vêm de `GET /catalog/cards/:cardId` e valem as regras de carregamento e erro do REQ-30.
 
 ### REQ-41 — Recuperar
 
@@ -781,7 +781,7 @@ Alinha os REQ-04, REQ-08, REQ-12, REQ-21, REQ-22 e REQ-72. Regras comuns do edit
 
 Alinha os REQ-42, REQ-44 e REQ-79.
 
-- **Dado** a seção de cada membro (do host: os modais do REQ-146), **então**, depois de "Inventário" (REQ-44), há o título "Montaria: {nome}" (com `mount` `null`: "Sem montaria.", sem as listas); com montaria, a lista "Inventário extra ({mount.inventory.length} de {mount.inventoryCapacity} slots)", um item "{quantity}× {nome}{sufixo do REQ-79}" por slot, na ordem recebida, ou "Inventário extra vazio."; e a lista "Pasta extra (capacidade {mount.tcgFolderCapacity})", "{copies}× {nome}" por entrada, ou "Pasta extra vazia.". Os slots da montaria não têm "Equipar" nem "Abrir" (o contrato manda transferir antes).
+- **Dado** a seção de cada membro (do host: os modais do REQ-146, com as pastas em bolsos do REQ-310), **então**, depois de "Inventário" (REQ-44), há o título "Montaria: {nome}" (com `mount` `null`: "Sem montaria.", sem as listas); com montaria, a lista "Inventário extra ({mount.inventory.length} de {mount.inventoryCapacity} slots)", um item "{quantity}× {nome}{sufixo do REQ-79}" por slot, na ordem recebida, ou "Inventário extra vazio."; e a lista "Pasta extra (capacidade {mount.tcgFolderCapacity})", "{copies}× {nome}" por entrada, ou "Pasta extra vazia.". Os slots da montaria não têm "Equipar" nem "Abrir" (o contrato manda transferir antes).
 - **Dado** a seção "Ajustar deck" (REQ-42) com montaria, **então** as linhas incluem as cartas de `mount.tcgFolder` (mesma ordem, sem repetir) e cada linha ganha "Na pasta extra: {copies}" depois de "Na pasta". Sem montaria, a seção não muda.
 
 ### REQ-85 — Transferir entre o inventário e a montaria (Preparar)
@@ -2224,6 +2224,10 @@ Base: README 18.1, 19.6 e B.30 (c); CONTRATO FEAT-47. O backend valida; o fronte
 - **Dadas** as cartas, **então** cada cópia ocupa um bolso, na ordem recebida; os bolsos livres aparecem vazios. O detalhe do REQ-306 abre pela carta.
 - **Quando** passo o ponteiro ou o foco no canto externo da página e há outra página, **então** o canto dobra; **quando** aciono, a página vira. Há "Página anterior" e "Próxima página", setas do teclado e o texto "Páginas {a}–{b} de {n}". Com movimento reduzido, a página troca sem animação.
 - **Dada** a transferência para a montaria permitida, **então** o controle fica junto da carta escolhida, com a mesma intenção e quantidade do REQ-85.
+- **Dadas** as divisórias, **então** cada uma tem paginação própria e volta às primeiras páginas quando é escolhida; a pasta abre em "Build", com o foco nela (T-335, D-173).
+- **Dados** os bolsos, **então** a Pasta e a Pasta extra têm bolsos até a capacidade recebida; a Build completa o par de páginas com bolsos vazios. {n} da Pasta é o total de cópias (T-335).
+- **Dados** "Página anterior" e "Próxima página", **então** são botões com texto abaixo da pasta, indisponíveis nos extremos; o canto dobrado é um atalho de ponteiro, fora do teclado e do leitor de tela (T-335, D-173).
+- **Dada** a carta escolhida, **quando** a escolho de novo, viro a página ou troco de divisória, **então** o controle some. A Build não tem controle (T-335).
 
 #### REQ-311 — Palco do combate e convite (REQ-61, REQ-110, REQ-111 e REQ-133)
 
@@ -2239,6 +2243,8 @@ Base: README 18.1, 19.6 e B.30 (c); CONTRATO FEAT-47. O backend valida; o fronte
 ## Decisões
 
 - **D-171 — Revisão da partida pela pasta FIXES (2026-12-23, respostas do autor).** REQ-304 a REQ-312, T-330 a T-339. (1) Conclusão da Costa Velha (ponto 5): **fora por enquanto**, por decisão do autor; com ela fica fora a arte da dimensão no fundo do mapa (ponto 9). Verificado na API: a dimensão jogada é `base.old-coast`, sem conclusão nem arte; a da 123-123-123 ("O Reino em Obras") tem arte e conclusão, mas a coleção está toda em rascunho. (2) Inimigos: remover `count` do contrato e do Editor (rejeitado: só expandir na tela, que manteria o cadastro de vários num bloco). (3) Convite no palco, depois de revelar (rejeitado: às cegas antes do evento, que mudaria o README 19.5). (4) Resultado do combate no palco até "Voltar ao mapa" (rejeitados: remover por completo; aviso temporário). (5) Pasta TCG com um bolso por cópia (rejeitado: um bolso por carta com selo de quantidade). (6) No detalhe, as explicações viram um ícone fora da carta. (7) Uma tarefa por vez, com autorização. (8) As setas vão para `src/assets/directions/{north,east,south,west}{,-disabled}.webp` e os prints são apagados com a pasta `FIXES/`. Escolhas do agente, sujeitas à revisão do autor: o inventário sai do palco do evento; "Guardar" passa para o menu do equipamento; seta sem travessia usa a imagem desabilitada; os traços entre as peças saem.
+
+- **D-173 — Divisórias e virada da Pasta TCG (2026-12-24, T-335).** Respostas do autor: (1) cada divisória é uma aba com paginação própria (rejeitada: pasta contínua, em que a Build de 60 cartas ocuparia 7 páginas antes da Pasta); (2) botões visíveis "Página anterior" e "Próxima página", mais o canto (rejeitado: só os cantos). Escolhas do agente, sujeitas à revisão do autor: as divisórias são botões de alternância, para as setas do teclado ficarem com as páginas; bolsos da Pasta até a capacidade; a lista do ajudante, na ficha, não muda.
 
 - **D-172 — Ajuda e setas no popover da zona (2026-12-24, T-332).** Resposta do autor: só o "?" explica a ação, com a frase do catálogo de hoje (rejeitados: botão e "?" com textos diferentes; os dois com a mesma frase). Vantagem: sem balões repetidos; desvantagem: passar o ponteiro no botão não explica mais. Vale só no popover; "Encerrar a vez" e os painéis seguem o REQ-150. Escolhas do agente, sujeitas à revisão do autor: "Movimentar", que não tinha descrição, ganhou "Leva o personagem até outra zona do mapa."; o selo e as fichas passaram para o centro da peça, e as setas leste e oeste ficam um pouco abaixo do meio, para não cruzar com o selo; o conteúdo do popover entra em 160 ms, sem movimento quando ele é reduzido (REQ-227).
 
@@ -3025,7 +3031,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-332 — Popover horizontal da zona e setas do autor** (REQ-307). Ponto 1. Move as 8 setas de `FIXES/`. Corrige os acentos quebrados ("?") de `zoneActionHelp.ts`, textos que o tooltip mostra.
 - [x] **T-333 — Fluidez da mão** (REQ-308). Ponto 4.
 - [x] **T-334 — Inventário em grade e largura dos modais** (REQ-309). Pontos 11 e 12. Depende da T-331.
-- [ ] **T-335 — Pasta TCG como pasta de cartas** (REQ-310). Ponto 13. Depende da T-331 e da T-334.
+- [x] **T-335 — Pasta TCG como pasta de cartas** (REQ-310). Ponto 13. Depende da T-331 e da T-334.
 - [ ] **T-336 — Palco do combate e convite** (REQ-311). Ponto 7. Depende da T-330.
 - [ ] **T-337 — Contrato de um inimigo por bloco** (REQ-312). Ponto 7. README 15 e 18.1 (nova revisão do Apêndice B), CONTRATO e Aviso de backend, com a migração das cartas com `count` maior que 1 (3 na `base` e 16 na 123-123-123).
 - [ ] **T-338 — Um inimigo por bloco no cliente e no Editor** (REQ-312). Só depois do acordo da T-337; termina com a validação na API real.
@@ -3381,3 +3387,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.145 | 2026-12-24 | T-332 concluída (REQ-307, D-172): popover horizontal com a arte da zona, "?" em cada ação e setas do autor nas bordas das peças. Alinha REQ-34, REQ-139 e REQ-150. Critérios acrescentados sobre a ajuda, a arte que abre o detalhe e o selo que não esconde setas (devlog 475). |
 | 2.146 | 2026-12-24 | T-333 concluída (REQ-308): cartas da mão mais espaçadas, ampliação e retorno graduais, leque inteiro na janela em mãos grandes. Critério acrescentado sobre passar de uma carta à vizinha e sobre a carta com foco (devlog 476). |
 | 2.147 | 2026-12-24 | T-334 concluída (REQ-309): inventário do host em grade, sem a lista de equipamentos; "Guardar {nome}" no menu do equipamento em uso; modais em três larguras. Alinha REQ-45. Critérios acrescentados sobre o menu sem destaque e o estado no tooltip (devlog 477). |
+| 2.148 | 2026-12-24 | T-335 concluída (REQ-310, D-173): "Pasta TCG" do host como pasta aberta, um bolso por cópia, divisórias com paginação, canto que dobra e Levar/Trazer na carta escolhida. Alinha REQ-40 e REQ-84. Contrato sem mudança (devlog 478). |

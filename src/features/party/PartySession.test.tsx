@@ -1427,35 +1427,31 @@ describe('REQ-30: partida preparada na tela do grupo', () => {
     expect(asked).toEqual([...new Set(asked)])
   })
 
-  it('REQ-40: "Build (60 cartas)" e "Pasta de TCG (capacidade 30)" vêm antes da mão, na ordem recebida; pasta vazia mostra "Pasta vazia."', async () => {
+  it('REQ-310: "Pasta TCG" abre na build, um bolso por cópia, e a pasta vazia só tem bolsos vazios', async () => {
     renderParty()
     await openFolder()
-    const build = await screen.findByRole('list', { name: 'Build (60 cartas)' })
+    const dialog = screen.getByRole('dialog', { name: 'Pasta TCG' })
+    expect(
+      within(dialog).getByRole('button', { name: 'Build (60 cartas)' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    const first = within(dialog).getByRole('list', { name: 'Página 1' })
     await waitFor(() =>
       expect(
-        within(build)
-          .getAllByRole('listitem')
-          .map((li) => li.firstElementChild?.textContent),
-      ).toEqual(['30× Resistência', '30× Força']),
+        within(first).getAllByRole('group', { name: 'Resistência' }),
+      ).toHaveLength(9),
     )
+    expect(within(dialog).getByText('Páginas 1–2 de 8')).toBeInTheDocument()
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Pasta (0 de 30)' }),
+    )
+    expect(within(dialog).queryByRole('group', { name: 'Força' })).toBeNull()
+    expect(within(dialog).getByText('Páginas 1–2 de 4')).toBeInTheDocument()
     expect(
-      within(build).getAllByRole('article', { name: 'Atributo Básico' }),
-    ).toHaveLength(2)
-    const folderTitle = screen.getByRole('heading', {
-      name: 'Pasta de TCG (capacidade 30)',
-    })
-    expect(folderTitle).toBeInTheDocument()
-    expect(
-      screen.queryByRole('list', { name: 'Pasta de TCG (capacidade 30)' }),
-    ).not.toBeInTheDocument()
-    expect(screen.getByText('Pasta vazia.')).toBeInTheDocument()
-    expect(
-      build.compareDocumentPosition(folderTitle) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
+      within(dialog).queryByRole('button', { name: /^Pasta extra/ }),
+    ).toBeNull()
   })
 
-  it('REQ-40: a pasta com entradas lista "{copies}× {nome}" na ordem recebida e o nome mostra "…" até a carta chegar', async () => {
+  it('REQ-40: a pasta com entradas ocupa um bolso por cópia, na ordem recebida (REQ-310)', async () => {
     const [lia] = partyInSessionFixture.members
     server.use(
       http.post('*/parties/:partyId/session', () =>
@@ -1478,17 +1474,15 @@ describe('REQ-30: partida preparada na tela do grupo', () => {
     )
     renderParty()
     await openFolder()
-    const folder = await screen.findByRole('list', {
-      name: 'Pasta de TCG (capacidade 30)',
-    })
+    fireEvent.click(screen.getByRole('button', { name: 'Pasta (3 de 30)' }))
+    const first = screen.getByRole('list', { name: 'Página 1' })
     await waitFor(() =>
       expect(
-        within(folder)
-          .getAllByRole('listitem')
-          .map((li) => li.firstElementChild?.textContent),
-      ).toEqual(['2× Força', '1× Resistência']),
+        [...first.children]
+          .map((li) => li.firstElementChild?.getAttribute('aria-label'))
+          .filter(Boolean),
+      ).toEqual(['Força', 'Força', 'Resistência']),
     )
-    expect(screen.queryByText('Pasta vazia.')).not.toBeInTheDocument()
   })
 
   it('REQ-30: com os nomes ainda não recebidos, mostra "Carregando a partida…"', async () => {
@@ -5011,14 +5005,20 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
       fireEvent.click(screen.getByRole('button', { name }))
     return within(screen.getByRole('dialog', { name }))
   }
-  const folder = () =>
-    panel('Pasta TCG').getByRole('list', {
-      name: 'Pasta de TCG (capacidade 30)',
-    })
-  const extraFolder = () =>
-    panel('Pasta TCG').getByRole('list', {
-      name: 'Pasta extra (capacidade 10)',
-    })
+  /** Escolhe uma divisória da pasta (REQ-310). */
+  const divider = (name: 'Build' | 'Pasta' | 'Pasta extra') => {
+    const dialog = panel('Pasta TCG')
+    fireEvent.click(
+      dialog.getByRole('button', { name: new RegExp(`^${name} \\(`) }),
+    )
+    return dialog
+  }
+  /** Escolhe a carta na divisória; o controle aparece junto dela. */
+  const choose = (section: 'Pasta' | 'Pasta extra', card: string) => {
+    const dialog = divider(section)
+    fireEvent.click(dialog.getAllByRole('button', { name: card })[0]!)
+    return dialog
+  }
   const extraInventory = () =>
     panel('Inventário').getByRole('list', {
       name: 'Inventário extra (1 de 4 slots)',
@@ -5057,9 +5057,9 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
     return bodies
   }
 
-  it('REQ-84: depois do "Inventário", mostra "Montaria: {nome}" com o inventário extra; a pasta extra fica depois da pasta de TCG (REQ-146)', async () => {
+  it('REQ-84: depois do "Inventário", mostra "Montaria: {nome}" com o inventário extra; a "Pasta extra" vem depois da "Pasta" (REQ-310)', async () => {
     await openMounted()
-    const titles = (name: 'Inventário' | 'Pasta TCG') =>
+    const titles = (name: 'Inventário') =>
       panel(name)
         .getAllByRole('heading')
         .map((h) => h.textContent ?? '')
@@ -5082,18 +5082,22 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
     ).toHaveLength(3)
     noButton('Equipar Poção de Cura')
     noButton('Abrir Poção de Cura')
-    const folders = titles('Pasta TCG')
-    expect(at(folders, 'Pasta extra')).toBeGreaterThan(
-      at(folders, 'Pasta de TCG'),
+    const dividers = within(
+      panel('Pasta TCG').getByRole('group', { name: 'Divisórias' }),
     )
+      .getAllByRole('button')
+      .map((b) => b.textContent)
+    expect(dividers).toEqual([
+      'Build (60 cartas)',
+      'Pasta (3 de 30)',
+      'Pasta extra (1 de 10)',
+    ])
     expect(
-      within(extraFolder())
-        .getAllByRole('listitem')
-        .map((li) => li.firstChild?.textContent),
-    ).toEqual(['1× Força'])
+      divider('Pasta extra').getAllByRole('button', { name: 'Força' }),
+    ).toHaveLength(1)
   })
 
-  it('REQ-84: com a montaria vazia, mostra "Inventário extra vazio." e "Pasta extra vazia."', async () => {
+  it('REQ-84: com a montaria vazia, mostra "Inventário extra vazio." e a "Pasta extra" só com bolsos vazios', async () => {
     const party = await mountedParty()
     party.members[0]!.player.mount = {
       ...party.members[0]!.player.mount!,
@@ -5112,9 +5116,11 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
         .getByRole('list', { name: 'Inventário extra (0 de 4 slots)' })
         .querySelectorAll('.inventory-grid__empty'),
     ).toHaveLength(4)
+    const extra = divider('Pasta extra')
     expect(
-      panel('Pasta TCG').getByText('Pasta extra vazia.'),
-    ).toBeInTheDocument()
+      extra.getByRole('button', { name: 'Pasta extra (0 de 10)' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(extra.queryByRole('button', { name: 'Força' })).toBeNull()
   })
 
   it('REQ-84: sem montaria, mostra "Sem montaria." e nenhuma das listas', async () => {
@@ -5123,9 +5129,6 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
     expect(await screen.findByText('Sem montaria.')).toBeInTheDocument()
     expect(
       screen.queryByRole('heading', { name: /^Inventário extra/ }),
-    ).not.toBeInTheDocument()
-    expect(
-      screen.queryByRole('heading', { name: /^Pasta extra/ }),
     ).not.toBeInTheDocument()
     expect(screen.queryByText(/^Montaria:/)).not.toBeInTheDocument()
   })
@@ -5161,21 +5164,21 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
     panel('Inventário').getByRole('button', {
       name: 'Trazer Poção de Cura da montaria',
     })
-    for (const name of [
-      'Levar Força para a montaria',
-      'Levar Destreza para a montaria',
-      'Trazer Força da montaria',
-    ])
-      panel('Pasta TCG').getByRole('button', { name })
+    for (const [section, card, name] of [
+      ['Pasta', 'Força', 'Levar Força para a montaria'],
+      ['Pasta', 'Destreza', 'Levar Destreza para a montaria'],
+      ['Pasta extra', 'Força', 'Trazer Força da montaria'],
+    ] as const)
+      choose(section, card).getByRole('button', { name })
   })
 
   it('REQ-85: "Quantidade de {nome}" só aparece com quantidade ou cópias acima de 1 e começa no total', async () => {
     await openMounted()
-    expect(within(folder()).getByLabelText('Quantidade de Força')).toHaveValue(
-      2,
-    )
     expect(
-      within(folder()).queryByLabelText('Quantidade de Destreza'),
+      choose('Pasta', 'Força').getByLabelText('Quantidade de Força'),
+    ).toHaveValue(2)
+    expect(
+      choose('Pasta', 'Destreza').queryByLabelText('Quantidade de Destreza'),
     ).not.toBeInTheDocument()
     expect(
       within(extraInventory()).getByLabelText('Quantidade de Poção de Cura'),
@@ -5184,7 +5187,7 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
       screen.queryByLabelText('Quantidade de Espada Curta'),
     ).not.toBeInTheDocument()
     expect(
-      within(extraFolder()).queryByLabelText('Quantidade de Força'),
+      choose('Pasta extra', 'Força').queryByLabelText('Quantidade de Força'),
     ).not.toBeInTheDocument()
   })
 
@@ -5217,9 +5220,10 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
       HttpResponse.json(partyMountTransferredFixture),
     )
     await openMounted()
-    fireEvent.change(within(folder()).getByLabelText('Quantidade de Força'), {
-      target: { value: '2' },
-    })
+    fireEvent.change(
+      choose('Pasta', 'Força').getByLabelText('Quantidade de Força'),
+      { target: { value: '2' } },
+    )
     fireEvent.click(button('Levar Força para a montaria'))
     await waitFor(() =>
       expect(status()).toHaveTextContent('Levou 2× Força para a montaria.'),
@@ -5234,7 +5238,9 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
         quantity: 2,
       },
     ])
-    expect(within(extraFolder()).getByText('2× Força')).toBeInTheDocument()
+    expect(
+      divider('Pasta extra').getAllByRole('button', { name: 'Força' }),
+    ).toHaveLength(2)
   })
 
   it('REQ-85: "Trazer" do inventário extra envia direction fromMount e space inventory', async () => {
@@ -5291,7 +5297,9 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
     async (value) => {
       const bodies = capture(() => HttpResponse.json({}))
       await openMounted()
-      const field = within(folder()).getByLabelText('Quantidade de Força')
+      const field = choose('Pasta', 'Força').getByLabelText(
+        'Quantidade de Força',
+      )
       fireEvent.change(field, { target: { value } })
       fireEvent.click(button('Levar Força para a montaria'))
       expect(
@@ -5314,11 +5322,12 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
       }),
     )
     await openMounted()
-    panel('Pasta TCG')
+    choose('Pasta', 'Força')
     fireEvent.click(button('Levar Força para a montaria'))
     await waitFor(() =>
       expect(button('Levar Força para a montaria')).toBeDisabled(),
     )
+    choose('Pasta extra', 'Força')
     expect(button('Trazer Força da montaria')).toBeDisabled()
     panel('Inventário')
     expect(button('Levar Espada Curta para a montaria')).toBeDisabled()
@@ -5341,12 +5350,14 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
     async (reason, text) => {
       server.use(http.post('*/parties/:partyId/actions', () => refusal(reason)))
       await openMounted()
-      panel('Pasta TCG')
+      choose('Pasta', 'Força')
       fireEvent.click(button('Levar Força para a montaria'))
       await waitFor(() =>
         expect(status()).toHaveTextContent(`Ação não permitida. ${text}`),
       )
-      expect(within(extraFolder()).getByText('1× Força')).toBeInTheDocument()
+      expect(
+        divider('Pasta extra').getAllByRole('button', { name: 'Força' }),
+      ).toHaveLength(1)
     },
   )
 
@@ -5361,7 +5372,7 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
       ),
     )
     reason = 'tcgFolderFull'
-    panel('Pasta TCG')
+    choose('Pasta extra', 'Força')
     fireEvent.click(button('Trazer Força da montaria'))
     await waitFor(() =>
       expect(status()).toHaveTextContent(
@@ -5375,7 +5386,7 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
       http.post('*/parties/:partyId/actions', () => refusal('noActionPoints')),
     )
     await openMounted()
-    panel('Pasta TCG')
+    choose('Pasta', 'Força')
     fireEvent.click(button('Levar Força para a montaria'))
     await waitFor(() =>
       expect(status()).toHaveTextContent(/^Ação não permitida\.$/),
@@ -5387,7 +5398,7 @@ describe('REQ-84 e REQ-85: Montaria na tela do grupo e Transferir', () => {
       http.post('*/parties/:partyId/actions', () => HttpResponse.error()),
     )
     await openMounted()
-    panel('Pasta TCG')
+    choose('Pasta', 'Força')
     fireEvent.click(button('Levar Força para a montaria'))
     await waitFor(() =>
       expect(status()).toHaveTextContent(
@@ -5991,12 +6002,10 @@ describe('T-137 — botões de painel', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Pasta TCG' }))
     const dialog = screen.getByRole('dialog', { name: 'Pasta TCG' })
     expect(
-      await within(dialog).findByRole('list', { name: 'Build (60 cartas)' }),
+      await within(dialog).findByRole('button', { name: 'Build (60 cartas)' }),
     ).toBeVisible()
     expect(
-      within(dialog).getByRole('heading', {
-        name: 'Pasta de TCG (capacidade 30)',
-      }),
+      within(dialog).getByRole('button', { name: 'Pasta (0 de 30)' }),
     ).toBeVisible()
     expect(
       within(dialog).queryByRole('list', { name: 'Equipamentos' }),

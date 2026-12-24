@@ -549,17 +549,16 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
     await page.keyboard.press('Escape')
     // REQ-146: build e pasta do host ficam no modal "Pasta TCG".
     const folder = await openPanel(page, 'Pasta TCG')
+    // REQ-310: um bolso por cópia, na ordem recebida.
     await expect(
       folder
-        .getByRole('list', { name: 'Build (60 cartas)' })
-        .getByRole('listitem')
-        // REQ-182: a face da carta de atributo segue a linha de texto.
-        .locator(':scope > :first-child'),
-    ).toHaveText(['30× Resistência', '30× Força'])
+        .getByRole('list', { name: 'Página 1' })
+        .getByRole('group', { name: 'Resistência' }),
+    ).toHaveCount(9)
+    await expect(folder.getByText('Páginas 1–2 de 8')).toBeVisible()
     await expect(
-      folder.getByRole('heading', { name: 'Pasta de TCG (capacidade 30)' }),
+      folder.getByRole('button', { name: 'Pasta (0 de 30)' }),
     ).toBeVisible()
-    await expect(folder.getByText('Pasta vazia.')).toBeVisible()
     await expect(page.getByRole('status')).toHaveText('')
   })
 

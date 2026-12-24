@@ -49,6 +49,7 @@ import {
 import { DetailCard } from '../../ui/cards/DetailCard'
 import { AttributeCardPreview } from '../../ui/cards/AttributeCardPreview'
 import { useCardDetail } from '../../ui/cards/cardDetail'
+import { CardBinder, type BinderSection } from './CardBinder'
 import { categoryCatalog } from '../../ui/categories'
 import { actionCatalog } from '../../ui/terms'
 import { formatSavedAt } from '../../ui/formatSavedAt'
@@ -478,9 +479,7 @@ function MemberState({
       {Object.values(player.expansions).some((count) => count > 0) && (
         <p>{`Expansões: cofre ${player.expansions.vaultSlots}, slots de deck ${player.expansions.deckSlots}, pasta de TCG ${player.expansions.tcgFolder}, bolsa ${player.expansions.purse}, ouro do cofre ${player.expansions.vaultGold}`}</p>
       )}
-      {!panels && (
-        <MemberFolder member={member} cards={cards} prepare={prepare} />
-      )}
+      {!panels && <MemberFolder member={member} cards={cards} />}
       {hand && (
         <MemberHand
           member={member}
@@ -700,8 +699,11 @@ function MemberInventory({
   )
 }
 
-/** Build, pasta de TCG e pasta extra (REQ-40, REQ-84, REQ-85); as do host ficam no modal "Pasta TCG" (REQ-146). */
-function MemberFolder({
+/**
+ * A "Pasta TCG" do host (REQ-146, REQ-310): build, pasta e pasta extra nas
+ * divisórias, com Levar/Trazer na carta escolhida (REQ-85).
+ */
+function HostBinder({
   member,
   cards,
   prepare,
@@ -709,6 +711,57 @@ function MemberFolder({
   member: PartyMember
   cards: Cards
   prepare: PrepareControls | null
+}) {
+  const { player } = member
+  const { mount } = player
+  const total = (list: CardCopies[]) =>
+    list.reduce((sum, { copies }) => sum + copies, 0)
+  const transfer =
+    (direction: MountTransfer['direction'], controls: PrepareControls) =>
+    (cardId: string, copies: number) => (
+      <TransferControl
+        key={`${cardId}-${copies}`}
+        name={nameOf(cards, cardId)}
+        total={copies}
+        equipment={false}
+        request={{ direction, space: 'tcgFolder', cardId }}
+        onTransfer={controls.onTransfer}
+        pending={controls.pending}
+      />
+    )
+  const sections: BinderSection[] = [
+    {
+      id: 'build',
+      label: `Build (${player.buildSize} cartas)`,
+      copies: player.build,
+      capacity: null,
+    },
+    {
+      id: 'folder',
+      label: `Pasta (${total(player.tcgFolder)} de ${player.tcgFolderCapacity})`,
+      copies: player.tcgFolder,
+      capacity: player.tcgFolderCapacity,
+      control: prepare && mount ? transfer('toMount', prepare) : undefined,
+    },
+  ]
+  if (mount !== null)
+    sections.push({
+      id: 'mount',
+      label: `Pasta extra (${total(mount.tcgFolder)} de ${mount.tcgFolderCapacity})`,
+      copies: mount.tcgFolder,
+      capacity: mount.tcgFolderCapacity,
+      control: prepare ? transfer('fromMount', prepare) : undefined,
+    })
+  return <CardBinder sections={sections} cards={cards} />
+}
+
+/** Build, pasta de TCG e pasta extra na ficha de um ajudante, em lista (REQ-40, REQ-84). */
+function MemberFolder({
+  member,
+  cards,
+}: {
+  member: PartyMember
+  cards: Cards
 }) {
   const { player } = member
   const buildId = `build-${member.id}`
@@ -741,21 +794,6 @@ function MemberFolder({
                 {copies}× {nameOf(cards, cardId)}
               </span>
               <AttributeCardPreview card={cards.get(cardId)} />
-              {prepare && player.mount !== null && (
-                <TransferControl
-                  key={`${cardId}-${copies}`}
-                  name={nameOf(cards, cardId)}
-                  total={copies}
-                  equipment={false}
-                  request={{
-                    direction: 'toMount',
-                    space: 'tcgFolder',
-                    cardId,
-                  }}
-                  onTransfer={prepare.onTransfer}
-                  pending={prepare.pending}
-                />
-              )}
             </li>
           ))}
         </ul>
@@ -775,21 +813,6 @@ function MemberFolder({
                     {copies}× {nameOf(cards, cardId)}
                   </span>
                   <AttributeCardPreview card={cards.get(cardId)} />
-                  {prepare && (
-                    <TransferControl
-                      key={`${cardId}-${copies}`}
-                      name={nameOf(cards, cardId)}
-                      total={copies}
-                      equipment={false}
-                      request={{
-                        direction: 'fromMount',
-                        space: 'tcgFolder',
-                        cardId,
-                      }}
-                      onTransfer={prepare.onTransfer}
-                      pending={prepare.pending}
-                    />
-                  )}
                 </li>
               ))}
             </ul>
@@ -2625,11 +2648,13 @@ function PreparedMatch({
       title={hudPanel === 'inventory' ? 'Inventário' : 'Pasta TCG'}
       onClose={onClosePanel}
       size="wide"
+      // Com o foco na divisória, as setas já viram a pasta (REQ-310).
+      initialFocus=".card-binder__dividers [aria-pressed='true']"
     >
       {hudPanel === 'inventory' ? (
         <MemberInventory member={host} cards={cards} prepare={hostPrepare} />
       ) : (
-        <MemberFolder member={host} cards={cards} prepare={hostPrepare} />
+        <HostBinder member={host} cards={cards} prepare={hostPrepare} />
       )}
     </Modal>
   )

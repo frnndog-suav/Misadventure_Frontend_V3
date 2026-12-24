@@ -11,6 +11,17 @@ async function openHere(page: Page) {
   return here
 }
 
+/** Abre a "Pasta TCG" numa divisória e escolhe a carta (REQ-310). */
+async function chooseCard(page: Page, divider: string, card: string) {
+  await page.getByRole('button', { name: 'Pasta TCG' }).click()
+  const binder = page.getByRole('dialog', { name: 'Pasta TCG' })
+  await binder
+    .getByRole('button', { name: new RegExp(`^${divider} \\(`) })
+    .click()
+  await binder.getByRole('button', { name: card, exact: true }).first().click()
+  return binder
+}
+
 test('REQ-84: a seção do membro mostra a montaria com o inventário extra e a pasta extra', async ({
   page,
 }) => {
@@ -25,9 +36,13 @@ test('REQ-84: a seção do membro mostra a montaria com o inventário extra e a 
   ).toContainText('2× Poção de Cura')
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Pasta TCG' }).click()
+  const binder = page.getByRole('dialog', { name: 'Pasta TCG' })
+  await binder.getByRole('button', { name: 'Pasta extra (1 de 10)' }).click()
   await expect(
-    page.getByRole('list', { name: 'Pasta extra (capacidade 10)' }),
-  ).toContainText('1× Força')
+    binder
+      .getByRole('group', { name: 'Força' })
+      .or(binder.getByRole('button', { name: 'Força', exact: true })),
+  ).toHaveCount(1)
 })
 
 test('REQ-85: "Levar" da pasta envia transferMount e mostra o status devolvido', async ({
@@ -35,10 +50,7 @@ test('REQ-85: "Levar" da pasta envia transferMount e mostra o status devolvido',
 }) => {
   await page.goto('/grupo/party-montaria')
   // REQ-146: a pasta do host fica no modal "Pasta TCG".
-  await page.getByRole('button', { name: 'Pasta TCG' }).click()
-  const folder = page.getByRole('list', {
-    name: 'Pasta de TCG (capacidade 30)',
-  })
+  const folder = await chooseCard(page, 'Pasta', 'Força')
   await folder.getByLabel('Quantidade de Força').fill('2')
   const request = page.waitForRequest((request) =>
     request.url().endsWith('/actions'),
@@ -57,9 +69,10 @@ test('REQ-85: "Levar" da pasta envia transferMount e mostra o status devolvido',
   await expect(page.getByRole('status').first()).toHaveText(
     'Levou 2× Força para a montaria.',
   )
+  await folder.getByRole('button', { name: 'Pasta extra (2 de 10)' }).click()
   await expect(
-    page.getByRole('list', { name: 'Pasta extra (capacidade 10)' }),
-  ).toContainText('2× Força')
+    folder.getByRole('button', { name: 'Força', exact: true }),
+  ).toHaveCount(2)
 })
 
 test('REQ-85: quantidade inválida não envia nada; recusa do backend mostra a message e o motivo', async ({
@@ -67,10 +80,7 @@ test('REQ-85: quantidade inválida não envia nada; recusa do backend mostra a m
 }) => {
   await page.goto('/grupo/party-montaria')
   // REQ-146: a pasta do host fica no modal "Pasta TCG".
-  await page.getByRole('button', { name: 'Pasta TCG' }).click()
-  const folder = page.getByRole('list', {
-    name: 'Pasta de TCG (capacidade 30)',
-  })
+  const folder = await chooseCard(page, 'Pasta', 'Força')
   const field = folder.getByLabel('Quantidade de Força')
   let sent = 0
   page.on('request', (request) => {

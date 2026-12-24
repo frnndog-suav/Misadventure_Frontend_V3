@@ -1,6 +1,6 @@
 # 475 — T-332 — Popover horizontal da zona e setas do autor
 
-**Data:** 2026-12-24 · **Etapa:** T-332 (REQ-307; D-171, D-172) · SPEC 2.145 · **Status:** aguardando revisão
+**Data:** 2026-12-24 · **Etapa:** T-332 (REQ-307; D-171, D-172) · SPEC 2.145 · **Status:** concluída
 
 ## Objetivo
 

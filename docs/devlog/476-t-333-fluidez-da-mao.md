@@ -1,6 +1,6 @@
 # 476 — T-333 — Fluidez da mão
 
-**Data:** 2026-12-24 · **Etapa:** T-333 (REQ-308; D-171) · SPEC 2.146 · **Status:** aguardando revisão
+**Data:** 2026-12-24 · **Etapa:** T-333 (REQ-308; D-171) · SPEC 2.146 · **Status:** concluída
 
 ## Objetivo
 
