@@ -395,7 +395,6 @@ export type EnemyPhase = z.infer<typeof enemyPhaseSchema>
 export const enemySchema = z.object({
   name: z.string(),
   flavorText,
-  count: z.number().int().min(1),
   enemyTypes: z.array(enemyTypeSchema).min(1),
   creature: z.string(),
   enemyCategory: enemyCategorySchema,

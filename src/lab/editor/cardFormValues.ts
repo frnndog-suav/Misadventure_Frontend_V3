@@ -358,7 +358,6 @@ export interface EnemyForm {
   abilityIds?: string[]
   name: string
   flavorText: string
-  count: string
   enemyTypes: EnemyType[]
   creature: string
   enemyCategory: EnemyCategory | ''
@@ -672,12 +671,11 @@ export const modifierOrder = modifierSchema.options
 /** Tipos de inimigo na ordem do glossário. */
 export const enemyTypeOrder = Object.keys(enemyTypeLabels) as EnemyType[]
 
-/** Inimigo novo: quantidade 1 e modificadores 0; o resto vazio (D-45). */
+/** Inimigo novo: modificadores 0; o resto vazio (D-45). */
 export function emptyEnemy(): EnemyForm {
   return {
     name: '',
     flavorText: '',
-    count: '1',
     enemyTypes: [],
     creature: '',
     enemyCategory: '',
@@ -1147,7 +1145,6 @@ function enemyFromCard(enemy: Enemy): EnemyForm {
   return {
     name: enemy.name,
     flavorText: enemy.flavorText ?? '',
-    count: String(enemy.count),
     enemyTypes: enemyTypeOrder.filter((t) => enemy.enemyTypes.includes(t)),
     creature: enemy.creature,
     enemyCategory: enemy.enemyCategory,
@@ -1169,7 +1166,6 @@ function toEnemy(form: EnemyForm): Enemy | null {
   const abilities = toAbilities(form.abilities)
   const combatRules = parseOptionalJson(form.combatRules, jsonObject)
   const phases = parseOptionalJson(form.phases, z.array(z.unknown()))
-  const count = parseNumber(form.count)
   const health = parseNumber(form.health)
   const vigor = parseNumber(form.vigor)
   const modifiers: Partial<Record<Modifier, number>> = {}
@@ -1180,7 +1176,6 @@ function toEnemy(form: EnemyForm): Enemy | null {
   }
   if (
     !filled(form.name) ||
-    count === null ||
     !filled(form.creature) ||
     form.enemyCategory === '' ||
     health === null ||
@@ -1194,7 +1189,6 @@ function toEnemy(form: EnemyForm): Enemy | null {
   return {
     name: form.name,
     flavorText: filled(form.flavorText) ? form.flavorText : null,
-    count,
     enemyTypes: form.enemyTypes,
     creature: form.creature,
     enemyCategory: form.enemyCategory,
@@ -1618,7 +1612,6 @@ function placeholderEnemy(enemy: EnemyForm): EnemyForm {
   return {
     ...enemy,
     name: orPlaceholder(enemy.name, PLACEHOLDER_TITLE),
-    count: filled(enemy.count) ? enemy.count : '1',
     enemyTypes:
       enemy.enemyTypes.length > 0 ? enemy.enemyTypes : [enemyTypeOrder[0]],
     creature: orPlaceholder(enemy.creature, '…'),

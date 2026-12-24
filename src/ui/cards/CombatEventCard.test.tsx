@@ -18,7 +18,6 @@ const line = (text: string) => (_: string, el: Element | null) =>
 const boss: Enemy = {
   name: 'Lich Ancestral',
   flavorText: 'Seus olhos ardem.',
-  count: 3,
   enemyTypes: ['undead', 'spirit'],
   creature: 'Lich',
   enemyCategory: 'boss',
@@ -39,7 +38,7 @@ const boss: Enemy = {
 }
 
 describe('CombatEventCard', () => {
-  it('REQ-13: mostra título, coisa boa, coisa ruim e o inimigo (fixture)', () => {
+  it('REQ-13 e REQ-312: mostra título, coisa boa, coisa ruim e um bloco por inimigo (fixture)', () => {
     render(<CombatEventCard card={wolves} />)
     const card = screen.getByRole('article', { name: 'Lobos Uivantes' })
     expect(within(card).getByText('Coisa boa')).toBeVisible()
@@ -55,9 +54,11 @@ describe('CombatEventCard', () => {
     ).toBeVisible()
     expect(within(card).queryByText('Sem fuga')).toBeNull()
 
-    const enemy = within(card).getByRole('region', {
-      name: '2× Lobo Cinzento',
+    const blocks = within(card).getAllByRole('region', {
+      name: 'Lobo Cinzento',
     })
+    expect(blocks).toHaveLength(2)
+    const enemy = blocks[0]!
     expect(within(enemy).getByText(line('Tipo: Fera'))).toBeVisible()
     expect(within(enemy).getByText(line('Criatura: Lobo'))).toBeVisible()
     expect(within(enemy).getByText(line('Categoria: Comum'))).toBeVisible()
@@ -85,7 +86,7 @@ describe('CombatEventCard', () => {
       />,
     )
     expect(screen.getByText('Sem fuga')).toBeVisible()
-    const enemy = screen.getByRole('region', { name: '3× Lich Ancestral' })
+    const enemy = screen.getByRole('region', { name: 'Lich Ancestral' })
     expect(within(enemy).getByText('Seus olhos ardem.')).toBeVisible()
     expect(
       within(enemy).getByText(line('Tipos: Morto-vivo, Espírito')),
@@ -103,7 +104,7 @@ describe('CombatEventCard', () => {
 
   it('REQ-262: Comportamento logo depois de Elemento, antes de Vida', () => {
     render(<CombatEventCard card={{ ...wolves, enemies: [boss] }} />)
-    const enemy = screen.getByRole('region', { name: '3× Lich Ancestral' })
+    const enemy = screen.getByRole('region', { name: 'Lich Ancestral' })
     const text = enemy.textContent ?? ''
     const element = text.indexOf('Elemento')
     const behavior = text.indexOf('Comportamento')
@@ -114,7 +115,7 @@ describe('CombatEventCard', () => {
 
   it('REQ-280: o tipo tem rótulo e o Vigor vem logo depois da Vida', () => {
     render(<CombatEventCard card={{ ...wolves, enemies: [boss] }} />)
-    const enemy = screen.getByRole('region', { name: '3× Lich Ancestral' })
+    const enemy = screen.getByRole('region', { name: 'Lich Ancestral' })
     expect(within(enemy).queryByRole('list', { name: 'Tipos' })).toBeNull()
     const life = within(enemy).getByText('Vida 40')
     expect(life.nextElementSibling).toHaveTextContent(/^Vigor 12$/)

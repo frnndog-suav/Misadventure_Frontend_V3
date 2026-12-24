@@ -64,8 +64,8 @@ describe('CombatEventCard no popover (REQ-259)', () => {
     ).toBeVisible()
     expect(within(left).queryByRole('region')).toBeNull()
     expect(
-      within(right).getByRole('region', { name: '2× Lobo Cinzento' }),
-    ).toBeVisible()
+      within(right).getAllByRole('region', { name: 'Lobo Cinzento' }),
+    ).toHaveLength(2)
   })
 
   it('REQ-259: fora do popover a carta de combate não tem colunas', () => {

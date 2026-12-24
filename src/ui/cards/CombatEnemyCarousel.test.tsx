@@ -15,8 +15,8 @@ const trio: CombatEventCardData = {
   noEscape: true,
   enemies: [
     wolf,
-    { ...wolf, name: 'Bruxa do Mangue', count: 1, vigor: 4 },
-    { ...wolf, name: 'Corvo Velho', count: 1 },
+    { ...wolf, name: 'Bruxa do Mangue', vigor: 4 },
+    { ...wolf, name: 'Corvo Velho' },
   ],
 }
 const duo: CombatEventCardData = {
@@ -98,13 +98,28 @@ describe('carrossel de inimigos na carta de combate', () => {
   })
 
   it('REQ-254: com 1 inimigo, não há setas e o bloco segue o REQ-252', () => {
-    renderWithClient(<FramedCard card={howlingWolvesFixture} />)
+    renderWithClient(
+      <FramedCard card={{ ...howlingWolvesFixture, enemies: [wolf] }} />,
+    )
     expect(screen.queryByRole('button', { name: 'Próximo inimigo' })).toBeNull()
     expect(
       screen.queryByRole('button', { name: 'Inimigo anterior' }),
     ).toBeNull()
     expect(
-      within(body()).getByRole('group', { name: '2× Lobo Cinzento' }),
+      within(body()).getByRole('group', { name: 'Lobo Cinzento' }),
     ).toBeInTheDocument()
+  })
+
+  it('REQ-312: dois inimigos iguais são dois itens do carrossel, "#1" e "#2", sem "2×"', () => {
+    renderWithClient(<FramedCard card={howlingWolvesFixture} />)
+    expect(visibleEnemy()).toHaveAccessibleName('Inimigo 1 de 2: Lobo Cinzento')
+    expect(
+      within(body()).getByRole('heading', { name: '#1 Lobo Cinzento' }),
+    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Próximo inimigo' }))
+    expect(
+      within(body()).getByRole('heading', { name: '#2 Lobo Cinzento' }),
+    ).toBeInTheDocument()
+    expect(body()).not.toHaveTextContent('2×')
   })
 })

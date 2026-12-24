@@ -398,7 +398,7 @@ Cada ficha diz o que **ilustrar**, os **campos** (na ordem da tabela da §7) e a
 
 - **Ilustrar:** os inimigos em pose ameaçadora no ambiente.
 - **Campos da carta:** Título · Tipo(s) de zona do deck · Flavor text · Coisa boa (recompensa da vitória, opcional) · Coisa ruim (penalidade de quem for nocauteado, opcional) · Sem fuga · Limiar de fuga
-- **Campos por inimigo:** Nome · Flavor text (opcional) · Quantidade · Criatura (texto livre; misturas valem: "Rato-leão-pombo") · Tipo(s) · Categoria · Elemento (0 ou 1) · Vida · Ataque · Defesa · Precisão · Esquiva · Celeridade · Perfuração · Reflexão · Vigor (opcional) · Habilidades · Comportamento · Regras de combate (opcional: usos de habilidade por turno, prioridade, habilidades preferidas)
+- **Campos por inimigo:** Nome · Flavor text (opcional) · Criatura (texto livre; misturas valem: "Rato-leão-pombo") · Tipo(s) · Categoria · Elemento (0 ou 1) · Vida · Ataque · Defesa · Precisão · Esquiva · Celeridade · Perfuração · Reflexão · Vigor (opcional) · Habilidades · Comportamento · Regras de combate (opcional: usos de habilidade por turno, prioridade, habilidades preferidas). **Um bloco é um inimigo:** para dois iguais, repita o bloco.
 - **Regras:** valores **finais** (o Pico não se aplica); sem equipamento, classe ou fuga. Elite é raro e paga melhor. **Chefe de evento** sai do jogo após a primeira derrota por qualquer jogador; pode haver vários na dimensão. Desfechos de combate não usam as durações "até o fim deste evento" nem "até o fim da fase".
 - **Nocaute já pune:** todo nocaute leva ao respawn, encerra os **buffs temporários** do jogador e tira Pico (README 20.2). A coisa ruim **nunca** remove buffs (sem `removeBuffs`, sem "Remova seus buffs"): use-a para dar identidade ao inimigo (perder ouro ou vida, um debuff de modificador ligado ao inimigo até sair da zona). Debuffs da coisa ruim continuam valendo depois do nocaute.
 - **Desfechos opcionais:** coisa boa e coisa ruim podem faltar. Desfecho ausente = `{ "text": "", "steps": [] }`. Texto vazio com passos é recusado. No evento aleatório, os dois continuam obrigatórios.
@@ -446,7 +446,7 @@ Cada ficha diz o que **ilustrar**, os **campos** (na ordem da tabela da §7) e a
 Para **cada carta**, este bloco, nesta ordem:
 
 1. **Imagem** (§3). Sem imagem nesta resposta: escreva `Imagem pendente` no mesmo lugar.
-2. **Tabela Markdown** `Campo | Valor`, em pt-BR. Primeira linha: `Tipo de carta`. Segunda linha: `Âncora` = zona(s) · povo/criatura · fio da história (§2.2); é só para revisão, não vai para o JSON. Depois os campos da ficha (§6) na ordem listada. Vazio = `—`. Valor seu = valor + `(sugerido)`. Inimigos: uma tabela por inimigo logo abaixo, com a quantidade.
+2. **Tabela Markdown** `Campo | Valor`, em pt-BR. Primeira linha: `Tipo de carta`. Segunda linha: `Âncora` = zona(s) · povo/criatura · fio da história (§2.2); é só para revisão, não vai para o JSON. Depois os campos da ficha (§6) na ordem listada. Vazio = `—`. Valor seu = valor + `(sugerido)`. Inimigos: uma tabela por inimigo logo abaixo (iguais: uma tabela para cada um).
 3. `Prompt usado:` + o prompt de imagem num bloco de código `text`, em inglês, terminando com o **bloco de estilo integral** (§3.2), repetido em cada carta.
 
 **Lotes:** abra com um resumo (quantidade por tipo, tema e o dossiê usado, ou as linhas novas propostas para ele). Separe fichas com linha horizontal. Na contagem entram só cartas (inimigos impressos e habilidades não contam). Limite de resposta: divida entre fichas e diga no resumo a faixa entregue e quantas faltam. Limite de imagens: entregue todas as fichas e prompts, na ordem.
@@ -666,7 +666,6 @@ Exemplo de autoria parcial: a coleção `vale-exemplo` precisa existir e os slug
         {
           "name": "Lobo",
           "flavorText": null,
-          "count": 1,
           "enemyTypes": ["beast"],
           "creature": "Lobo",
           "enemyCategory": "common",
@@ -750,7 +749,6 @@ Exemplo de autoria parcial: a coleção `vale-exemplo` precisa existir e os slug
               {
                 "name": "Lobo",
                 "flavorText": null,
-                "count": 1,
                 "enemyTypes": ["beast"],
                 "creature": "Lobo",
                 "enemyCategory": "common",
@@ -1541,7 +1539,6 @@ type RandomEventCard =
 type Enemy = {
   name: string
   flavorText: string | null
-  count: Int /* mín 1 */
   enemyTypes: Array<EnemyType> /* mín 1 */
   creature: string
   enemyCategory: EnemyCategory

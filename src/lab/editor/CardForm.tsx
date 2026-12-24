@@ -301,12 +301,15 @@ export function ListField<T>({
   maxItems,
   help,
   summary,
+  duplicateLabel,
 }: {
   label: string
   path: string
   items: readonly T[]
   onChange: (items: T[]) => void
   newItem: () => T
+  /** Com rótulo, cada item ganha o botão que o copia logo depois (REQ-312). */
+  duplicateLabel?: string
   renderItem: (item: T, index: number, set: (item: T) => void) => ReactNode
   errors: Errors
   maxItems?: number
@@ -377,6 +380,16 @@ export function ListField<T>({
                 >
                   Descer
                 </button>
+                {duplicateLabel && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChange(items.toSpliced(index + 1, 0, item))
+                    }
+                  >
+                    {duplicateLabel}
+                  </button>
+                )}
               </>
             )
             return (
@@ -2209,13 +2222,6 @@ function EnemyFields({
         errors={errors}
         multiline
       />
-      <TextField
-        label={`Quantidade${suffix}`}
-        path={path('count')}
-        value={enemy.count}
-        onChange={(count) => set({ ...enemy, count })}
-        errors={errors}
-      />
       <fieldset aria-describedby={errors.describedBy(path('enemyTypes'))}>
         <legend>{`Tipos${suffix}`}</legend>
         {errors.errorText(path('enemyTypes'))}
@@ -2361,6 +2367,7 @@ function CombatEventFields({
         items={values.enemies}
         onChange={(enemies) => set({ ...values, enemies })}
         newItem={emptyEnemy}
+        duplicateLabel="Duplicar inimigo"
         errors={errors}
         renderItem={(enemy, index, setEnemy) => (
           <EnemyFields
@@ -2582,6 +2589,7 @@ function FinalBossFields({
             items={boss.enemies}
             onChange={(enemies) => set({ ...boss, enemies })}
             newItem={emptyEnemy}
+            duplicateLabel="Duplicar inimigo"
             errors={errors}
             renderItem={(enemy, index, update) => (
               <EnemyFields

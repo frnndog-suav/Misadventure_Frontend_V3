@@ -14,7 +14,11 @@ import type {
 } from '../../api/parties'
 import type { EventPayment } from '../../api/randomEvents'
 import { nameOf } from './cardNames'
-import { combatResolutionLabel, combatUpdateText } from './combatUpdateText'
+import {
+  combatResolutionLabel,
+  combatUpdateText,
+  participantNames,
+} from './combatUpdateText'
 import { ResourceIcon } from '../../ui/ResourceIcon'
 import { DetailEventCard } from '../../ui/cards/DetailEventCard'
 
@@ -725,7 +729,7 @@ export function CombatReport({
   const resultCard = result ? cards.get(result.cardId) : undefined
   const started = updates?.find((update) => update.type === 'combatStarted')
   const displayNames = new Map(
-    started?.participants.map(({ id, name }) => [id, name]),
+    started && participantNames(started.participants),
   )
   const name = (id: string) => names.get(id) ?? displayNames.get(id) ?? id
   return (

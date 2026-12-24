@@ -128,11 +128,10 @@ function phaseChanges(phase: EnemyPhase, enemy: Enemy): string[] {
 /** Bloco de um inimigo impresso na carta; valores como vieram do backend. */
 export function EnemyBlock({ enemy }: { enemy: Enemy }) {
   const titleId = useId()
-  const title = enemy.count === 1 ? enemy.name : `${enemy.count}× ${enemy.name}`
   return (
     <section className="game-card-block" aria-labelledby={titleId}>
       <h4 id={titleId} className="game-card-block-title">
-        {title}
+        {enemy.name}
       </h4>
       {enemy.flavorText !== null && (
         <p className="game-card-flavor">{enemy.flavorText}</p>

@@ -2111,7 +2111,8 @@ describe('REQ-21: evento de combate', () => {
     expect(field('Título')).toHaveValue('Lobos Uivantes')
     expect(field('Nome do inimigo 1')).toHaveValue('Lobo Cinzento')
     expect(field('Texto de ambientação do inimigo 1')).toHaveValue('')
-    expect(field('Quantidade do inimigo 1')).toHaveValue('2')
+    expect(within(form()).queryByLabelText(/^Quantidade do inimigo/)).toBeNull()
+    expect(field('Nome do inimigo 2')).toHaveValue('Lobo Cinzento')
     const types = within(form()).getByRole('group', {
       name: 'Tipos do inimigo 1',
     })
@@ -2135,6 +2136,46 @@ describe('REQ-21: evento de combate', () => {
       'Os lobos fogem e deixam peles para trás.',
     )
     expect(field('Sem fuga')).not.toBeChecked()
+  })
+
+  it('REQ-312: "Duplicar inimigo" cria uma cópia editável logo depois do original', async () => {
+    const bodies = recordBodies()
+    await newCombat()
+    for (const [n, name] of [
+      [1, 'Bandido'],
+      [2, 'Chefe'],
+    ] as const) {
+      addEnemy()
+      type(`Nome do inimigo ${n}`, name)
+      type(`Criatura do inimigo ${n}`, 'Humano')
+      fireEvent.change(field(`Categoria do inimigo ${n}`), {
+        target: { value: 'common' },
+      })
+      fireEvent.change(field(`Comportamento do inimigo ${n}`), {
+        target: { value: 'hunter' },
+      })
+      type(`Vida do inimigo ${n}`, '5')
+    }
+    fireEvent.click(
+      within(form()).getAllByRole('button', { name: 'Duplicar inimigo' })[0]!,
+    )
+    expect(field('Nome do inimigo 2')).toHaveValue('Bandido')
+    expect(field('Vida do inimigo 2')).toHaveValue('5')
+    expect(field('Nome do inimigo 3')).toHaveValue('Chefe')
+    type('Nome do inimigo 2', 'Bandido Ferido')
+    type('Vida do inimigo 2', '3')
+    expect(field('Nome do inimigo 1')).toHaveValue('Bandido')
+    expect(field('Vida do inimigo 1')).toHaveValue('5')
+    fireEvent.click(saveButton())
+    await waitFor(() => expect(bodies).toHaveLength(1))
+    expect(bodies[0]!.body).toMatchObject({
+      enemies: [
+        { name: 'Bandido', health: 5 },
+        { name: 'Bandido Ferido', health: 3 },
+        { name: 'Chefe', health: 5 },
+      ],
+    })
+    expect(bodies[0]!.body).not.toHaveProperty('enemies.0.count')
   })
 
   it('REQ-21: inimigo novo exige nome, criatura, categoria, comportamento e números em formato', async () => {
@@ -2173,7 +2214,6 @@ describe('REQ-21: evento de combate', () => {
     await newCombat()
     addEnemy()
     type('Nome do inimigo 1', 'Bandido')
-    type('Quantidade do inimigo 1', '3')
     const types = within(form()).getByRole('group', {
       name: 'Tipos do inimigo 1',
     })
@@ -2208,7 +2248,6 @@ describe('REQ-21: evento de combate', () => {
         {
           name: 'Bandido',
           flavorText: null,
-          count: 3,
           enemyTypes: ['humanoid', 'undead'],
           creature: 'Humano',
           enemyCategory: 'elite',
@@ -2288,8 +2327,6 @@ describe('REQ-21: evento de combate', () => {
   it('REQ-21: lista de inimigos tem "Subir" e "Remover"', async () => {
     renderEditor()
     await openCard('Lobos Uivantes · Evento de combate · Publicada')
-    addEnemy()
-    type('Nome do inimigo 2', 'Alfa')
     const enemyItems = () =>
       within(
         within(form()).getByRole('group', { name: 'Inimigos' }),
@@ -2298,6 +2335,10 @@ describe('REQ-21: evento de combate', () => {
       const buttons = within(item).getAllByRole('button', { name })
       return buttons[buttons.length - 1]
     }
+    // a fixture traz dois lobos iguais (REQ-312): fica um
+    fireEvent.click(ownButton(enemyItems()[1], 'Remover'))
+    addEnemy()
+    type('Nome do inimigo 2', 'Alfa')
     fireEvent.click(ownButton(enemyItems()[1], 'Subir'))
     expect(field('Nome do inimigo 1')).toHaveValue('Alfa')
     expect(field('Nome do inimigo 2')).toHaveValue('Lobo Cinzento')

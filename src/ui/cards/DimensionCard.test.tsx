@@ -91,6 +91,25 @@ describe('DimensionCard', () => {
     expect(await screen.findByText('1× Lâmina do Crepúsculo')).toBeVisible()
   })
 
+  it('REQ-312: dois inimigos iguais no chefe final são dois blocos, sem "2×"', () => {
+    const completion = bossDimensionFixture.completion!
+    const finalBoss = completion.finalBoss!
+    const enemy = { ...finalBoss.enemies[0], name: 'Lich' }
+    renderWithClient(
+      <DimensionCard
+        card={{
+          ...bossDimensionFixture,
+          completion: {
+            ...completion,
+            finalBoss: { ...finalBoss, enemies: [enemy, enemy] },
+          },
+        }}
+      />,
+    )
+    const boss = within(screen.getByRole('region', { name: 'Chefe final' }))
+    expect(boss.getAllByRole('heading', { name: 'Lich' })).toHaveLength(2)
+  })
+
   it('REQ-91: omite a conclusão legada e o chefe ausente', () => {
     const view = render(
       <QueryClientProvider client={queryClient}>

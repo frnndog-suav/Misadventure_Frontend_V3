@@ -99,6 +99,7 @@ import { homeReturnTo } from '../home/homeReturn'
 import { EquipmentViewer } from './EquipmentViewer'
 import { cardTypeIcons } from '../../ui/cardTypeIcons'
 import { RemoteImage } from '../../ui/RemoteImage'
+import { enemyName } from './combatUpdateText'
 import {
   interactionSuffix,
   useInteractionMenu,
@@ -121,7 +122,7 @@ function combatantNames(combat: Party['combat'], members: Party['members']) {
     if (block)
       names.set(
         enemy.id,
-        block.count > 1 ? `${block.name} ${enemy.copyIndex + 1}` : block.name,
+        enemyName(block.name, enemy.blockIndex, combat!.card.enemies.length),
       )
     // As transições citam a habilidade do inimigo pelo id (REQ-303).
     for (const ability of block?.abilities ?? [])

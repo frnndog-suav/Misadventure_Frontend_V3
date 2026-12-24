@@ -43,8 +43,8 @@ function EnemyBody({
   position?: number
 }) {
   const titleId = useId()
-  const name = enemy.count === 1 ? enemy.name : `${enemy.count}× ${enemy.name}`
-  const title = position === undefined ? name : `#${position} ${name}`
+  const title =
+    position === undefined ? enemy.name : `#${position} ${enemy.name}`
   return (
     <section
       className="combat-enemy"

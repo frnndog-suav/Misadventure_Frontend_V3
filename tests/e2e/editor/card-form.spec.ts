@@ -663,6 +663,13 @@ test('REQ-91: edita a conclusão e o chefe final', async ({ page }) => {
   await expect(
     form.getByLabel('Vida do inimigo 1 do chefe final'),
   ).toBeVisible()
+  // REQ-312: o chefe final também duplica o inimigo, sem quantidade.
+  await form.getByLabel('Nome do inimigo 1 do chefe final').fill('Lich')
+  await expect(enemies.getByLabel(/^Quantidade/)).toHaveCount(0)
+  await enemies.getByRole('button', { name: 'Duplicar inimigo' }).click()
+  await expect(form.getByLabel('Nome do inimigo 2 do chefe final')).toHaveValue(
+    'Lich',
+  )
   await form.getByLabel('Tem chefe final').uncheck()
   const zone = form.getByLabel('Zona de conclusão')
   await zone.fill('Nenhuma')

@@ -165,3 +165,32 @@ describe('carta de combate no painel e no relatório', () => {
     expect(within(report).queryByRole('article')).toBeNull()
   })
 })
+
+it('REQ-312 e REQ-262: no relatório, os inimigos iguais levam "#n"', () => {
+  renderWithClient(
+    <CombatReport
+      result={undefined}
+      updates={[
+        {
+          type: 'combatStarted' as const,
+          combatId: 'c1',
+          cardId: 'fixture.howling-wolves',
+          cardTitle: 'Lobos Uivantes',
+          participants: [0, 1].map((blockIndex) => ({
+            type: 'enemy' as const,
+            id: `wolf-${blockIndex + 1}`,
+            name: 'Lobo Cinzento',
+            blockIndex,
+          })),
+        },
+      ]}
+      names={new Map()}
+      cards={new Map()}
+    />,
+  )
+  expect(
+    screen.getByText(
+      'Combate iniciado · Lobos Uivantes · #1 Lobo Cinzento, #2 Lobo Cinzento',
+    ),
+  ).toBeVisible()
+})

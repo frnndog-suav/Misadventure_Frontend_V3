@@ -4361,11 +4361,15 @@ describe('REQ-61: combate solo', () => {
       const enemies =
         count === 1
           ? [enemy]
-          : [enemy, { ...enemy, id: 'wolf-2', copyIndex: 1 }]
+          : [enemy, { ...enemy, id: 'wolf-2', blockIndex: 1 }]
       const snapshot = {
         ...party,
         combat: {
           ...combat,
+          card: {
+            ...combat.card,
+            enemies: enemies.flatMap(() => combat.card.enemies),
+          },
           enemies,
           abilities: [
             { ...combat.abilities[0], targetIds: enemies.map(({ id }) => id) },
@@ -4426,6 +4430,16 @@ describe('REQ-61: combate solo', () => {
       )
     },
   )
+
+  it('REQ-312 e REQ-262: inimigos iguais aparecem como "#1", "#2" e "#3" nos participantes', async () => {
+    renderParty('party-combat-crowd')
+    const enemies = await screen.findByRole('list', { name: 'Inimigos' })
+    expect(
+      within(enemies)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent?.split(' · ')[0]),
+    ).toEqual(['#1 Lobo Cinzento', '#2 Lobo Cinzento', '#3 Lobo Cinzento'])
+  })
 
   it.each([
     ['Fugir', 'Fuga'],

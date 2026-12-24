@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.151 · **Data:** 2026-12-24
+> **Versão da spec:** 2.152 · **Data:** 2026-12-24
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2239,8 +2239,12 @@ Base: README 18.1, 19.6 e B.30 (c); CONTRATO FEAT-47. O backend valida; o fronte
 - **Dada** uma carta com dois inimigos iguais, **então** a carta tem dois blocos e o carrossel mostra dois itens, "#1 Goblin Salteador" e "#2 Goblin Salteador". O texto "2×" deixa de existir. Vale para evento de combate, missão com combate e chefe final.
 - **Dado** o Editor, **então** o inimigo não tem quantidade; "Duplicar inimigo" cria uma cópia editável logo depois do original.
 - **Dado** um arquivo de coleção antigo com `count` maior que 1, **então** o backend o importa como blocos iguais, um por inimigo (D-175, aditivo do CONTRATO).
+- **Dado** um combate com mais de um inimigo, **então** a ordem, os participantes, os alvos, os botões "Atacar", o relatório e a apresentação dos ajudantes usam o mesmo "#n" da carta (posição do bloco, a partir de 1); com um só inimigo, o nome vem sem índice (T-338).
+- **Dada** uma resposta gravada antes da mudança, **então** o cliente ignora `count` e `copyIndex` (T-338).
 
 ## Decisões
+
+- **D-176 — "#n" no combate e etapa de missão (2026-12-24, T-338).** Escolhas do agente, sujeitas à revisão do autor. (1) Com mais de um inimigo, todos levam "#n" no combate, iguais ou não, como na carta (rejeitado: só os de nome repetido, que faria "#2" da carta aparecer sem número na lista). (2) O popover de informações e a lista do chefe final na Carta de Dimensão mostram um bloco por inimigo, sem índice, como no REQ-262. (3) O combate de uma etapa de missão continua editado em JSON: ali se repete o bloco à mão, sem o botão "Duplicar inimigo" (vantagem: sem formulário novo; desvantagem: menos cômodo). (4) Complementa a D-174: abaixo de 56rem de altura, os espaços verticais da coluna do palco encolhem, porque o "#n" somou uma linha de botões e tirava "Encerrar turno de combate" da vista em 1280×720. (5) Limite aceito: a repetição idempotente de uma ação antiga pode mostrar os iguais sem distinção, até a próxima leitura do estado.
 
 - **D-175 — Quantidade antiga vira blocos (2026-12-24, T-337, resposta do autor).** O backend converte `count` N em N blocos iguais na importação, no conteúdo gravado e nos saves (rejeitado: recusar o arquivo com `CONTENT_INVALID`, que pediria edição à mão). Desvantagem aceita: o backend mantém a conversão. Escolhas do agente, sujeitas à revisão do autor: a mesma conversão vale ao criar e substituir carta, para o Editor atual seguir salvando até a T-338; `copyIndex` sai do combate, porque valeria sempre 0; o "#n" dos iguais é montado na tela, como no REQ-262.
 
@@ -3395,3 +3399,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.149 | 2026-12-24 | T-336 concluída (REQ-311, D-174): carta revelada no palco com convite, elenco ou desempate ao lado; no combate, carta à esquerda e, à direita, turno, ordem, aliados e inimigos com barra de vida e ações. Alinha REQ-253. Usa o `card` do aditivo T-336 da FEAT-22 (devlog 480). |
 | 2.150 | 2026-12-24 | T-337 concluída (REQ-312, D-175): README B.31 e aditivo "Um inimigo por bloco" no contrato (v1.153, `proposto (FE)`). A T-338 espera o aceite do backend (devlog 481). |
 | 2.151 | 2026-12-24 | Aditivo "Um inimigo por bloco" acordado com o backend (CONTRATO v1.155, README B.31 AE2). T-338 liberada, com o cuidado sobre respostas antigas e o save do cenário 6 (devlog 482). |
+| 2.152 | 2026-12-24 | T-338, lado do cliente (REQ-312, D-176): saem `count` e `copyIndex`, "#n" no combate, "Duplicar inimigo" no Editor e palco compacto em monitor baixo. A tarefa segue aberta até os oito cenários passarem na API real (devlog 483). |

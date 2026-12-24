@@ -161,7 +161,6 @@ export const combatStateSchema = z.object({
     z.object({
       id,
       blockIndex: count,
-      copyIndex: count,
       health: count,
       maxHealth: count,
       vigor: count.nullable(),
@@ -270,7 +269,6 @@ export const combatUpdateSchema = z.discriminatedUnion('type', [
           id,
           name: z.string(),
           blockIndex: count,
-          copyIndex: count,
         }),
       ]),
     ),

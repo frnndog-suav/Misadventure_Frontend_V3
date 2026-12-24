@@ -32,7 +32,6 @@ const finalBoss = {
   enemies: executableCombatCardFixture.enemies.map((enemy) => ({
     ...enemy,
     enemyCategory: 'boss' as const,
-    count: 1,
   })),
   noEscape: true,
 }
@@ -302,7 +301,6 @@ function startBossCombat(party: Party): PartyActionResponse {
             id: combatFixture.enemies[0].id,
             name: finalBoss.enemies[0].name,
             blockIndex: 0,
-            copyIndex: 0,
           },
         ],
       },

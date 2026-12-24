@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Card } from '../../api/catalog'
 import type { DomainEvent, Party } from '../../api/parties'
-import { combatUpdateText } from './combatUpdateText'
+import { combatUpdateText, participantNames } from './combatUpdateText'
 import { PartyMap } from './PartyMap'
 import { nameOf } from './cardNames'
 
@@ -70,7 +70,9 @@ export function HelperPresentation({
       entry.type === 'combatUpdated' &&
       entry.payload.update.type === 'combatStarted'
     ) {
-      for (const { id, name } of entry.payload.update.participants)
+      for (const [id, name] of participantNames(
+        entry.payload.update.participants,
+      ))
         names.set(id, name)
     }
   }

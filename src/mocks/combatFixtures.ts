@@ -14,9 +14,8 @@ export const executableCombatCardFixture: CombatEventCard = {
   id: 'fixture.executable-wolves',
   title: 'Lobo Cinzento',
   escapeThreshold: 0,
-  enemies: howlingWolvesFixture.enemies.map((enemy) => ({
+  enemies: howlingWolvesFixture.enemies.slice(0, 1).map((enemy) => ({
     ...enemy,
-    count: 1,
     health: 8,
     modifiers: { ...enemy.modifiers, reflection: 100 },
     abilities: [
@@ -68,7 +67,6 @@ const combat: NonNullable<Party['combat']> = {
     {
       id: enemyId,
       blockIndex: 0,
-      copyIndex: 0,
       health: 8,
       maxHealth: 8,
       vigor: null,
@@ -257,7 +255,6 @@ const pausedAfterReveal: PartyActionResponse = {
           id: enemyId,
           name: 'Lobo Cinzento',
           blockIndex: 0,
-          copyIndex: 0,
         },
       ],
     },
@@ -856,6 +853,11 @@ const crowdSnapshot: Party = {
   id: 'party-combat-crowd',
   combat: {
     ...soloCombat,
+    // REQ-312: três lobos iguais, um bloco por inimigo.
+    card: {
+      ...soloCombat.card,
+      enemies: crowdEnemies.flatMap(() => soloCombat.card.enemies),
+    },
     participants: [member.id, 'Bruna', 'Caio'].map((memberId) => ({
       memberId,
       health: 20,
@@ -863,10 +865,10 @@ const crowdSnapshot: Party = {
       condition: 'standing' as const,
     })),
     order: [member.id, 'Bruna', 'Caio', ...crowdEnemies],
-    enemies: crowdEnemies.map((id, copyIndex) => ({
+    enemies: crowdEnemies.map((id, blockIndex) => ({
       ...soloCombat.enemies[0]!,
       id,
-      copyIndex,
+      blockIndex,
     })),
     attackTargetIds: crowdEnemies,
     abilities: [{ ...combatAbility, targetIds: crowdEnemies }],

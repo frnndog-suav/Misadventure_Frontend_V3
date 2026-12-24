@@ -21,7 +21,6 @@ const witch: CombatEventCardData = {
     {
       ...wolf,
       name: 'Bruxa do Mangue',
-      count: 1,
       vigor: 4,
       abilities: [{ name: 'Caldo Amargo', text: 'Envenena um alvo.' }],
     },
@@ -55,7 +54,7 @@ describe('CombatEventFace', () => {
     const body = screen.getByRole('region', { name: 'Texto da carta' })
     expectInOrder([
       within(body).getByText('O alpendre dobra os joelhos.'),
-      within(body).getByRole('heading', { name: '#1 2× Lobo Cinzento' }),
+      within(body).getByRole('heading', { name: '#1 Lobo Cinzento' }),
       within(body).getByText('Limiar de fuga'),
       within(body).getByRole('group', { name: 'Coisa boa' }),
       within(body).getByRole('group', { name: 'Coisa ruim' }),
@@ -157,7 +156,7 @@ describe('REQ-262: índice dos inimigos na face', () => {
       </QueryClientProvider>,
     )
     expect(
-      screen.getByRole('heading', { name: '2× Lobo Cinzento' }),
+      screen.getByRole('heading', { name: '#1 Lobo Cinzento' }),
     ).toBeInTheDocument()
   })
 })

@@ -18,7 +18,6 @@ const witch: CombatEventCardData = {
     {
       ...wolf,
       name: 'Bruxa do Mangue',
-      count: 1,
       health: 58,
       enemyTypes: ['humanoid', 'undead'],
       behavior: 'hunter',

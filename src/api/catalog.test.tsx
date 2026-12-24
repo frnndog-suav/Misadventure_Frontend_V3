@@ -20,6 +20,8 @@ import {
   useCollections,
   type CardType,
 } from './catalog'
+import { combatStateSchema, combatUpdateSchema } from './combat'
+import { combatScenario } from '../mocks/combatFixtures'
 import { ApiError } from './http'
 import {
   catalogQueryInvalidFixture,
@@ -153,17 +155,21 @@ describe('REQ-08: schema de Card (CONTRATO §3 FEAT-04)', () => {
     ).toBe(false)
   })
 
-  it('REQ-08: rejeita inimigo com count menor que 1 e combate sem inimigos', () => {
+  it('REQ-312: um bloco é um inimigo, sem count (o de resposta antiga é descartado)', () => {
     const [wolf] =
       howlingWolvesFixture.type === 'combatEvent'
         ? howlingWolvesFixture.enemies
         : []
-    expect(
-      cardSchema.safeParse({
-        ...howlingWolvesFixture,
-        enemies: [{ ...wolf, count: 0 }],
-      }).success,
-    ).toBe(false)
+    const old = cardSchema.parse({
+      ...howlingWolvesFixture,
+      enemies: [{ ...wolf, count: 2 }],
+    })
+    expect(old).not.toHaveProperty('enemies.0.count')
+    // Cenário 1 do aditivo: dois blocos iguais.
+    const fixture = cardSchema.parse(howlingWolvesFixture)
+    if (fixture.type !== 'combatEvent') throw new Error('fixture')
+    expect(fixture.enemies).toHaveLength(2)
+    expect(fixture.enemies[1]).toEqual(fixture.enemies[0])
     expect(
       cardSchema.safeParse({ ...howlingWolvesFixture, enemies: [] }).success,
     ).toBe(false)
@@ -387,4 +393,37 @@ it('REQ-56: preserves legacy text, executable rules and mixed decks by zone', ()
   expect(
     cardSchema.parse({ ...testDimensionFixture, eventDecks }),
   ).toMatchObject({ eventDecks })
+})
+
+describe('REQ-312: combate sem copyIndex', () => {
+  const combatFixture = combatScenario('party-combat-active')!.party.combat!
+
+  it('estado e participantes: aceita a resposta nova e descarta copyIndex de resposta antiga', () => {
+    const [enemy] = combatFixture.enemies
+    const old = { ...enemy, id: 'wolf-2', blockIndex: 1, copyIndex: 1 }
+    const state = combatStateSchema.parse({
+      ...combatFixture,
+      enemies: [enemy, old],
+    })
+    expect(state.enemies.map((e) => e.blockIndex)).toEqual([0, 1])
+    expect(state.enemies[1]).not.toHaveProperty('copyIndex')
+
+    const participant = {
+      type: 'enemy',
+      id: 'wolf-1',
+      name: 'Lobo Cinzento',
+      blockIndex: 0,
+    }
+    const update = combatUpdateSchema.parse({
+      type: 'combatStarted',
+      combatId: combatFixture.id,
+      cardId: 'fixture.howling-wolves',
+      cardTitle: 'Lobos Uivantes',
+      participants: [
+        participant,
+        { ...participant, id: 'wolf-2', copyIndex: 1 },
+      ],
+    })
+    expect(update).not.toHaveProperty('participants.1.copyIndex')
+  })
 })

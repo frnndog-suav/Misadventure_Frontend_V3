@@ -1446,6 +1446,23 @@ h1 {
   padding: var(--space-1) var(--space-2) var(--space-2);
 }
 
+/* REQ-311 e REQ-312: em monitor baixo, o "#n" alarga os nomes e soma uma linha
+   de ações; o espaço entre linhas encolhe para todas continuarem à vista. */
+@media (max-height: 55.99rem) {
+  .combat-stage__column > * {
+    margin-block-end: var(--space-1);
+  }
+
+  .combat-stage__column > .campaign-combat-order {
+    row-gap: 0;
+  }
+
+  .combat-stage__column .combat-sides > ul,
+  .combat-stage__column > .campaign-controls {
+    row-gap: var(--space-1);
+  }
+}
+
 /* Barra no rodapé da linha, sem gastar altura própria. */
 .combat-health {
   position: absolute;

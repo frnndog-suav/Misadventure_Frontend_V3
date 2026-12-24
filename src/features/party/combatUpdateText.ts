@@ -15,6 +15,22 @@ const cancelReasonLabel = {
   unavailable: 'habilidade indisponível',
 }
 
+/** REQ-262 e REQ-312: com mais de um inimigo, "#n" pela ordem dos blocos. */
+export function enemyName(name: string, blockIndex: number, total: number) {
+  return total > 1 ? `#${blockIndex + 1} ${name}` : name
+}
+
+/** Nomes de `combatStarted`, que chegam do backend sem o "#n". */
+export function participantNames(
+  participants: Extract<Update, { type: 'combatStarted' }>['participants'],
+): [string, string][] {
+  const enemies = participants.filter((p) => p.type === 'enemy').length
+  return participants.map((p) => [
+    p.id,
+    p.type === 'enemy' ? enemyName(p.name, p.blockIndex, enemies) : p.name,
+  ])
+}
+
 export function combatUpdateText(
   update: Update,
   name: (id: string) => string,

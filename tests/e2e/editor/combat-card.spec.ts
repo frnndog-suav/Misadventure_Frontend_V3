@@ -17,7 +17,9 @@ for (const size of [
     await expect(card.locator('.ma-lower-third')).toHaveCount(0)
     await expect(card.locator('.ma-modifiers-bar')).toHaveCount(0)
     const body = card.getByRole('region', { name: 'Texto da carta' })
-    const enemy = body.getByRole('group', { name: '2× Lobo Cinzento' })
+    const enemy = body.getByRole('group', {
+      name: 'Inimigo 1 de 2: Lobo Cinzento',
+    })
     await expect(enemy).toBeVisible()
     const grid = enemy.getByRole('list', {
       name: 'Modificadores: Lobo Cinzento',
@@ -58,7 +60,9 @@ test('REQ-257: ícones do inimigo na linha do nome, à direita, com a vida prime
     .getByLabel('Prévia da carta')
     .locator('article.ma-card-root')
   const body = card.getByRole('region', { name: 'Texto da carta' })
-  const enemy = body.getByRole('group', { name: '2× Lobo Cinzento' })
+  const enemy = body.getByRole('group', {
+    name: 'Inimigo 1 de 2: Lobo Cinzento',
+  })
   const row = enemy.getByRole('list', { name: 'Inimigo: Lobo Cinzento' })
   await expect(row.getByRole('img')).toHaveCount(3)
   await expect(row.getByRole('img').first()).toHaveAccessibleName('Vida: 6')
@@ -121,11 +125,18 @@ test('REQ-254: carrossel de inimigos na prévia — setas, volta infinita, tecla
   await chooseCollection(page, /Coleção de Teste/)
   await openCard(page, 'Lobos Uivantes · Evento de combate · Publicada')
   const form = page.getByRole('region', { name: 'Carta', exact: true })
-  await form
-    .getByRole('group', { name: 'Inimigos' })
-    .getByRole('button', { name: 'Adicionar' })
-    .last()
-    .click()
+  // A carta traz dois lobos iguais (REQ-312): sai um, entra a bruxa.
+  await form.getByRole('button', { name: 'Duplicar inimigo' }).first().click()
+  await expect(form.getByLabel('Nome do inimigo 3')).toHaveValue(
+    'Lobo Cinzento',
+  )
+  const wolves = form.getByRole('group', { name: 'Inimigos' })
+  for (let i = 0; i < 2; i++)
+    await wolves
+      .getByRole('button', { name: 'Remover', exact: true })
+      .last()
+      .click()
+  await wolves.getByRole('button', { name: 'Adicionar' }).last().click()
   await form.getByLabel('Nome do inimigo 2').fill('Bruxa do Mangue')
   await form.getByLabel('Vida do inimigo 2').fill('9')
   await form.getByLabel('Vigor do inimigo 2').fill('4')
@@ -236,6 +247,12 @@ test('REQ-256: ícones compostos com selo e fileira alinhada na prévia, com 1, 
   await chooseCollection(page, /Coleção de Teste/)
   await openCard(page, 'Lobos Uivantes · Evento de combate · Publicada')
   const form = page.getByRole('region', { name: 'Carta', exact: true })
+  // A carta traz dois lobos iguais (REQ-312): fica um.
+  await form
+    .getByRole('group', { name: 'Inimigos' })
+    .getByRole('button', { name: 'Remover', exact: true })
+    .last()
+    .click()
   await form.getByLabel('Comportamento').selectOption({ label: 'Caçador' })
   const card = page
     .getByLabel('Prévia da carta')
@@ -394,7 +411,7 @@ test('REQ-280: no popover, tipo com rótulo, Vigor depois da Vida e comportament
 }) => {
   await page.setViewportSize({ width: 1920, height: 1080 })
   const info = await openInfo(page)
-  const enemy = info.getByRole('region', { name: '2× Lobo Cinzento' })
+  const enemy = info.getByRole('region', { name: 'Lobo Cinzento' }).first()
   await expect(enemy.getByText('Tipo: Fera', { exact: true })).toBeVisible()
   const value = enemy.locator('.term', { hasText: 'Agressivo' })
   await value.hover()

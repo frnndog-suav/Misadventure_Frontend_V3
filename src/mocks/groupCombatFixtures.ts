@@ -275,7 +275,6 @@ function started(
             id: enemy.id,
             name: card.title,
             blockIndex: enemy.blockIndex,
-            copyIndex: enemy.copyIndex,
           },
         ],
       },
