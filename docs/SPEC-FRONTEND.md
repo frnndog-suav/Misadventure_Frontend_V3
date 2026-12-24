@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.152 · **Data:** 2026-12-24
+> **Versão da spec:** 2.153 · **Data:** 2026-12-24
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3042,7 +3042,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-335 — Pasta TCG como pasta de cartas** (REQ-310). Ponto 13. Depende da T-331 e da T-334.
 - [x] **T-336 — Palco do combate e convite** (REQ-311). Ponto 7. Depende da T-330.
 - [x] **T-337 — Contrato de um inimigo por bloco** (REQ-312). Ponto 7. README 14 e 18.1 (nova revisão do Apêndice B), CONTRATO e Aviso de backend, com a migração das cartas com `count` maior que 1 (3 na `base` e 16 na 123-123-123).
-- [ ] **T-338 — Um inimigo por bloco no cliente e no Editor** (REQ-312). Acordo fechado no CONTRATO v1.155. O cliente ignora `count` e `copyIndex` em respostas gravadas antes da mudança. Termina com a validação dos oito cenários na API real; o cenário 6 usa um save criado antes de atualizar o backend.
+- [x] **T-338 — Um inimigo por bloco no cliente e no Editor** (REQ-312). Acordo fechado no CONTRATO v1.155. O cliente ignora `count` e `copyIndex` em respostas gravadas antes da mudança. Termina com a validação dos oito cenários na API real; o cenário 6 usa um save criado antes de atualizar o backend.
 - [ ] **T-339 — Conferir os pontos e apagar `FIXES/`** (REQ-304 a REQ-312). Conferir cada ponto contra o print em 1280×720 e 2560×1440 e só então apagar a pasta.
 
 ## 8. Histórico
@@ -3400,3 +3400,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.150 | 2026-12-24 | T-337 concluída (REQ-312, D-175): README B.31 e aditivo "Um inimigo por bloco" no contrato (v1.153, `proposto (FE)`). A T-338 espera o aceite do backend (devlog 481). |
 | 2.151 | 2026-12-24 | Aditivo "Um inimigo por bloco" acordado com o backend (CONTRATO v1.155, README B.31 AE2). T-338 liberada, com o cuidado sobre respostas antigas e o save do cenário 6 (devlog 482). |
 | 2.152 | 2026-12-24 | T-338, lado do cliente (REQ-312, D-176): saem `count` e `copyIndex`, "#n" no combate, "Duplicar inimigo" no Editor e palco compacto em monitor baixo. A tarefa segue aberta até os oito cenários passarem na API real (devlog 483). |
+| 2.153 | 2026-12-24 | T-338 concluída (REQ-312): os oito cenários do aditivo "Um inimigo por bloco" passaram na API real, sem MSW (CONTRATO v1.157, devlog 483). |
