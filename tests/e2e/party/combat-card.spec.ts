@@ -7,7 +7,9 @@ async function startBossCombat(page: Page) {
     .locator('[aria-current="location"]')
     .click()
   await expect(page.getByRole('dialog').last()).toBeVisible()
-  await page.getByRole('button', { name: 'Concluir dimensão (1 PA)' }).click()
+  await page
+    .getByRole('button', { name: 'Concluir dimensão (1 PA)', exact: true })
+    .click()
   return page.getByRole('region', { name: /^Chefe final ·/ })
 }
 

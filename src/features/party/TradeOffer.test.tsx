@@ -95,7 +95,7 @@ function confirm() {
 it('REQ-150: o foco em "Negociar" mostra a descrição do catálogo', async () => {
   open('accept')
   await openHere()
-  const button = await screen.findByRole('button', { name: 'Negociar' })
+  const button = await screen.findByRole('button', { name: 'Ajuda: Negociar' })
   fireEvent.focus(button)
   expect(screen.getByRole('tooltip')).toHaveTextContent(actionCatalog.negotiate)
 })

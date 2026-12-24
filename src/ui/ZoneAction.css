@@ -1,0 +1,17 @@
+/* REQ-307: o "?" fica sobre a ponta direita do botão, sem ser filho dele. */
+.zone-action {
+  position: relative;
+  display: inline-grid;
+}
+
+.zone-action > button:not(.help-badge) {
+  min-block-size: 2rem;
+  padding-inline-end: 2.25rem;
+}
+
+.zone-action > .help-badge {
+  position: absolute;
+  inset-inline-end: var(--space-1);
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}

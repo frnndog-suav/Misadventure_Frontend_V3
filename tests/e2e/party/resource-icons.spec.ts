@@ -76,7 +76,7 @@ for (const viewport of [
       await page.goto('/grupo/party-chefe-final')
       await openHere(page)
       await page
-        .getByRole('button', { name: 'Concluir dimensão (1 PA)' })
+        .getByRole('button', { name: 'Concluir dimensão (1 PA)', exact: true })
         .click()
       const combat = page.getByRole('region', {
         name: 'Chefe final · Guardião da Mina',
@@ -94,7 +94,9 @@ for (const viewport of [
     }) => {
       await page.goto('/grupo/party-estabulo')
       await openHere(page)
-      await page.getByRole('button', { name: 'Ir ao Mercado' }).click()
+      await page
+        .getByRole('button', { name: 'Ir ao Mercado', exact: true })
+        .click()
       const market = page.getByRole('region', { name: 'Mercado' })
       await expect(
         market.getByRole('img', { name: 'Ouro' }).first(),
@@ -103,7 +105,9 @@ for (const viewport of [
 
       await page.goto('/grupo/party-os-teimosos')
       await openHere(page)
-      await page.getByRole('button', { name: 'Usar cofre' }).click()
+      await page
+        .getByRole('button', { name: 'Usar cofre', exact: true })
+        .click()
       const vault = page.getByRole('region', { name: 'Usar cofre' })
       await expect(
         vault.getByRole('img', { name: 'Ouro' }).first(),

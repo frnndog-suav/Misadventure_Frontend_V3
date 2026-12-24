@@ -151,6 +151,8 @@ describe('REQ-80: Ir ao Ferreiro e Oficina, o que é oferecido', () => {
     const names = within(here())
       .getAllByRole('button')
       .map((b) => b.textContent)
+      // O "?" (REQ-307) é um botão só com ícone.
+      .filter(Boolean)
     expect(
       names.indexOf('Ir ao Mercado') - names.indexOf('Ir ao Ferreiro'),
     ).toBe(1)

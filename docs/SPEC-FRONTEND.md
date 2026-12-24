@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.144 · **Data:** 2026-12-23
+> **Versão da spec:** 2.145 · **Data:** 2026-12-24
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -374,12 +374,12 @@ O mapa chega pronto em `Party.dimension.map` (zonas com posição e setas, trave
 
 ### REQ-34 — Mapa da partida
 
-Alinha o REQ-30 (fim do item (1) da D-48).
+Alinha o REQ-30 (fim do item (1) da D-48). Alterado pelo REQ-307.
 
 - **Dado** a partida preparada (REQ-30), **então**, depois de "Cidade inicial", há a região "Mapa" com uma grade em que cada zona de `dimension.map.zones` ocupa a posição (`x`, `y`) recebida: `x` cresce para a direita (leste) e `y` para baixo (sul); a menor `x` fica na primeira coluna e a menor `y` na primeira linha; posições sem zona ficam vazias.
-- **Dado** cada zona do mapa, **então** ela é um botão com `aria-pressed`, que mostra "{title}", as setas de `arrows` como "↑" (`north`), "→" (`east`), "↓" (`south`) e "←" (`west`), com o texto alternativo "Setas: {direções}" ("norte", "leste", "sul", "oeste", na ordem recebida), e, para cada membro cuja `zoneId` é essa zona, "{characterName} está aqui".
-- **Dado** um `crossing` entre duas zonas, **então** o espaço entre elas na grade mostra uma ligação ("—" na horizontal, "|" na vertical), decorativa (`aria-hidden`); zonas vizinhas sem `crossing` não têm ligação.
-- **Dado** a tela recém-aberta, **então** nenhuma zona vem escolhida. **Quando** o jogador clica numa zona, **então** ela fica marcada e, abaixo do mapa, a seção "Zona escolhida" mostra a carta completa da zona (REQ-12; todas viradas para cima, README 3.6) e "Travessias com: {títulos}", com as outras zonas dos `crossings` dessa zona, na ordem recebida ("Travessias com: nenhuma" se não houver). Clicar na zona marcada não desmarca; clicar em outra troca a escolha.
+- **Dado** cada zona do mapa, **então** ela é um botão com `aria-pressed`, que mostra "{title}", as setas de `arrows` como imagens nas bordas da peça (REQ-307), com o texto alternativo "Setas: {direções}" ("norte", "leste", "sul", "oeste", na ordem recebida), e, para cada membro cuja `zoneId` é essa zona, "{characterName} está aqui".
+- **Dado** um `crossing` entre duas zonas, **então** as setas dos dois lados usam a imagem normal; sem `crossing`, a desabilitada. Não há traço entre as peças (REQ-307).
+- **Dado** a tela recém-aberta, **então** nenhuma zona vem escolhida. **Quando** o jogador clica numa zona, **então** ela fica marcada e, abaixo do mapa, a seção "Zona escolhida" (hoje o popover do REQ-139) mostra a zona e "Travessias com: {títulos}", com as outras zonas dos `crossings` dessa zona, na ordem recebida ("Travessias com: nenhuma" se não houver). Clicar na zona marcada não desmarca; clicar em outra troca a escolha.
 - **Dado** os títulos das zonas ainda não recebidos (`GET /catalog/cards/:cardId`), **então** vale o REQ-30: "Carregando a partida…" na área de status e "…" no lugar do título.
 
 ### REQ-35 — Movimentar
@@ -1090,7 +1090,7 @@ Alinha o REQ-129. **Quando** o detalhe da carta abre, **então** é um modal do 
 
 #### REQ-139 — Popover da zona
 
-Alinha o REQ-34, o REQ-35 e o REQ-37. **Quando** o jogador clica com o botão esquerdo (ou Enter/Espaço) numa zona do mapa, **então** ela fica marcada e abre um popover do REQ-137 ancorado nela, com o título "{title}", a carta completa da zona (REQ-12) e "Travessias com: {títulos}" (como no REQ-34). A seção "Zona escolhida" sai da tela. **Dado** a zona onde o host está, **então** o popover mostra como botões todas as ações de `availableActions` do host (universais, locais e contextuais, README 12.1), com o mesmo texto, pedido e estados de hoje; "Recuperar" é um só botão que pede a opção ("Comprar cartas", "Mão no deck", "Descarte no deck", README 12.5) antes de enviar. **Dado** outra zona, **então** o único botão possível é "Movimentar para {title}" (com a zona em `moveTargets` e `move` liberado), e as ações de `zoneActions` aparecem como lista sem botões. "Encerrar a vez" não é ação de zona: fica no relógio (REQ-144). "Sem pontos de ação para Movimentar." (REQ-37) passa para o popover. Depois de uma ação, o popover mostra o `Party` devolvido; a zona continua marcada.
+Alinha o REQ-34, o REQ-35 e o REQ-37. Alterado pelo REQ-307. **Quando** o jogador clica com o botão esquerdo (ou Enter/Espaço) numa zona do mapa, **então** ela fica marcada e abre um popover do REQ-137 ancorado nela, com o título "{title}", a arte, o tipo e o local da zona (REQ-307) e "Travessias com: {títulos}" (como no REQ-34). A seção "Zona escolhida" sai da tela. **Dado** a zona onde o host está, **então** o popover mostra como botões todas as ações de `availableActions` do host (universais, locais e contextuais, README 12.1), com o mesmo texto, pedido e estados de hoje; "Recuperar" é um só botão que pede a opção ("Comprar cartas", "Mão no deck", "Descarte no deck", README 12.5) antes de enviar. **Dado** outra zona, **então** o único botão possível é "Movimentar para {title}" (com a zona em `moveTargets` e `move` liberado); as ações de `zoneActions` ficam no detalhe da carta (REQ-307). "Encerrar a vez" não é ação de zona: fica no relógio (REQ-144). "Sem pontos de ação para Movimentar." (REQ-37) passa para o popover. Depois de uma ação, o popover mostra o `Party` devolvido; a zona continua marcada.
 
 **Dado** o popover aberto ou uma zona marcada, **quando** o `Party` recebido traz outra dimensão (`dimension.dimensionCardId` diferente, por qualquer resposta), **então** o popover fecha e nenhuma zona do mapa novo começa marcada: atrás do painel "Dimensão concluída" (REQ-95) e depois de "Continuar" só aparece o mapa novo. Na mesma dimensão, a marcação e o popover continuam como acima.
 
@@ -1136,7 +1136,7 @@ Alinha o REQ-40 e o REQ-130. **Dado** o HUD, **então** abaixo do cabeçalho há
 
 #### REQ-150 — Tooltip das ações
 
-**Dado** qualquer botão de ação da partida (no popover da zona, na barra da vez ou num painel), **quando** o ponteiro ou o foco chega a ele, **então** um tooltip (REQ-137) descreve a ação em uma frase, com o texto do catálogo de termos (D-20, D-77).
+**Dado** qualquer botão de ação da partida (no popover da zona, na barra da vez ou num painel), **quando** o ponteiro ou o foco chega a ele, **então** um tooltip (REQ-137) descreve a ação em uma frase, com o texto do catálogo de termos (D-20, D-77). No popover da zona, quem mostra o tooltip é o "?" do botão, não o botão (REQ-307, D-172).
 
 #### REQ-151 — Composição dos modificadores *(depende do contrato)*
 
@@ -2109,7 +2109,7 @@ D-163. Complementa o REQ-139; os controles existentes (seção "Ativar efeitos",
 - **Dada** uma carta da mesa com interação disponível agora para o host, **então** ela tem um contorno luminoso de interação, diferente do destaque da zona atual (REQ-295), e o nome acessível termina com ", tem ação". Só essas cartas têm o contorno. As interações vêm prontas do backend, sem regra no frontend:
   - zona: está em `moveTargets` com `move` em `availableActions`, ou é a zona atual do host e há ações nela (REQ-139);
   - carta do inventário, do equipamento ou a montaria: tem item em `activatableEffects` (com `prepare` em `availableActions`) ou em `usableAbilities`.
-- **Quando** o jogador clica numa carta com destaque (ou usa Enter ou Espaço nela), **então** abre um mini menu ancorado na carta com um botão por interação, na ordem recebida: "Movimentar para {título}" e as variantes "passando por" (REQ-86), as ações da zona (REQ-139), "Ativar efeito {n}" (n = `effectIndex` + 1) e "Usar {nome da habilidade}". Cada botão envia a mesma intenção que o controle existente correspondente, com os mesmos passos de pagamento (`handPayment`) e amplificação (`amplify`). Na zona, o mini menu é o popover do REQ-139, que continua mostrando a carta e as travessias.
+- **Quando** o jogador clica numa carta com destaque (ou usa Enter ou Espaço nela), **então** abre um mini menu ancorado na carta com um botão por interação, na ordem recebida: "Movimentar para {título}" e as variantes "passando por" (REQ-86), as ações da zona (REQ-139), "Ativar efeito {n}" (n = `effectIndex` + 1) e "Usar {nome da habilidade}". Cada botão envia a mesma intenção que o controle existente correspondente, com os mesmos passos de pagamento (`handPayment`) e amplificação (`amplify`). Na zona, o mini menu é o popover do REQ-139, que continua mostrando a arte da zona e as travessias (REQ-307).
 - **Dado** o mini menu aberto, **quando** o jogador aperta Esc, clica fora ou envia uma ação, **então** ele fecha e o foco volta à carta.
 - **Dado** o destaque, **então** a carta é: na zona, o botão da peça; no equipamento, o espaço do visualizador "Equipamentos em uso"; no inventário, a linha do modal "Inventário"; na montaria, o título "Montaria: {nome}" do mesmo modal, que ganha foco (Tab) e abre o mini menu. Na linha do inventário, os controles da linha (Equipar, Levar…) continuam valendo e o clique neles não abre o mini menu. "Há ações na zona" é haver ao menos um botão do popover do REQ-139 (o controle de troca não conta).
 - **Dada** uma carta sem destaque, **quando** clicada, **então** o comportamento atual se mantém (zona: popover do REQ-139; demais cartas: nenhum mini menu). O detalhe pelo botão direito (REQ-129) não muda.
@@ -2198,9 +2198,11 @@ Base: README 18.1, 19.6 e B.30 (c); CONTRATO FEAT-47. O backend valida; o fronte
 #### REQ-307 — Popover da zona e setas (REQ-34, REQ-139 e REQ-294)
 
 - **Quando** clico numa zona, **então** o popover é horizontal: à esquerda a arte da zona; à direita o nome, o tipo e o local, e os botões das ações no espaço restante. Os botões e as intenções são os do REQ-139 e do REQ-296. A lista de ações só de leitura e "Setas de conexão: {n}" saem do popover; continuam no detalhe da carta.
-- **Dado** um botão de ação, **então** ele tem dentro da sua área um ícone de interrogação que, com ponteiro ou foco, explica a ação; acionar o ícone não executa a ação. Em HTML o ícone é um controle irmão do botão, nunca um botão dentro de outro.
+- **Dado** um botão de ação, **então** ele tem dentro da sua área um ícone de interrogação que, com ponteiro ou foco, explica a ação; acionar o ícone não executa a ação. Em HTML o ícone é um controle irmão do botão, nunca um botão dentro de outro. O texto é o do catálogo de ações (REQ-150) e só o ícone o mostra: o botão do popover não tem tooltip próprio. O nome acessível do ícone é "Ajuda: {texto do botão}". "Movimentar" também tem o ícone (T-332).
 - **Dada** uma peça do mapa, **então** cada seta recebida aparece com a imagem do autor na borda correspondente (norte, sul, leste, oeste), no lugar dos caracteres e dos traços entre as peças. Seta com travessia em `crossings` usa a imagem normal; seta sem travessia usa a desabilitada; direção sem seta não mostra nada. O nome acessível "Setas: ..." não muda.
 - **Dado** o popover, **então** "Travessias com" mostra cada zona vizinha com a imagem da direção.
+- **Dada** a arte do popover, **então** ela recebe foco e abre o detalhe da carta (REQ-129), onde continuam o mercado, o ferreiro e os efeitos da zona (T-332).
+- **Dado** o selo da zona ("Você está aqui", "Destino disponível") e as fichas, **então** eles não escondem nenhuma seta, e nenhuma seta cobre o título (T-332).
 
 #### REQ-308 — Fluidez da mão (REQ-300)
 
@@ -2234,6 +2236,8 @@ Base: README 18.1, 19.6 e B.30 (c); CONTRATO FEAT-47. O backend valida; o fronte
 ## Decisões
 
 - **D-171 — Revisão da partida pela pasta FIXES (2026-12-23, respostas do autor).** REQ-304 a REQ-312, T-330 a T-339. (1) Conclusão da Costa Velha (ponto 5): **fora por enquanto**, por decisão do autor; com ela fica fora a arte da dimensão no fundo do mapa (ponto 9). Verificado na API: a dimensão jogada é `base.old-coast`, sem conclusão nem arte; a da 123-123-123 ("O Reino em Obras") tem arte e conclusão, mas a coleção está toda em rascunho. (2) Inimigos: remover `count` do contrato e do Editor (rejeitado: só expandir na tela, que manteria o cadastro de vários num bloco). (3) Convite no palco, depois de revelar (rejeitado: às cegas antes do evento, que mudaria o README 19.5). (4) Resultado do combate no palco até "Voltar ao mapa" (rejeitados: remover por completo; aviso temporário). (5) Pasta TCG com um bolso por cópia (rejeitado: um bolso por carta com selo de quantidade). (6) No detalhe, as explicações viram um ícone fora da carta. (7) Uma tarefa por vez, com autorização. (8) As setas vão para `src/assets/directions/{north,east,south,west}{,-disabled}.webp` e os prints são apagados com a pasta `FIXES/`. Escolhas do agente, sujeitas à revisão do autor: o inventário sai do palco do evento; "Guardar" passa para o menu do equipamento; seta sem travessia usa a imagem desabilitada; os traços entre as peças saem.
+
+- **D-172 — Ajuda e setas no popover da zona (2026-12-24, T-332).** Resposta do autor: só o "?" explica a ação, com a frase do catálogo de hoje (rejeitados: botão e "?" com textos diferentes; os dois com a mesma frase). Vantagem: sem balões repetidos; desvantagem: passar o ponteiro no botão não explica mais. Vale só no popover; "Encerrar a vez" e os painéis seguem o REQ-150. Escolhas do agente, sujeitas à revisão do autor: "Movimentar", que não tinha descrição, ganhou "Leva o personagem até outra zona do mapa."; o selo e as fichas passaram para o centro da peça, e as setas leste e oeste ficam um pouco abaixo do meio, para não cruzar com o selo; o conteúdo do popover entra em 160 ms, sem movimento quando ele é reduzido (REQ-227).
 
 - **D-166 — Etapas dos objetivos (2026-12-22, T-321, devlog 457).** Respostas do autor: etapas = dimensões já concluídas mais os passos da dimensão atual, com passos e dimensões futuros ocultos (rejeitados: só as dimensões; só a atual; popover sem mudança de contrato); o que falta aparece para cada membro (rejeitado: só o personagem do jogador). Auditoria: a partida só informa a condição da dimensão atual, os `completionItems` e a última conclusão; não há histórico nem situação de passo, e deduzi-los seria regra no frontend (README 3.2). A tarefa espera o contrato. Revê, para o popover, o "preservando a zona de conclusão e os requisitos" do REQ-141.
 - **D-167 — Textos e forma do popover "Objetivos" (2026-12-22, T-321, devlog 458).** Escolhas do agente, sujeitas à revisão do autor. Passos: "Reunir os itens" e "Concluir a dimensão em {zona}", cada um com "Concluído" ou "Atual". Só o passo atual é detalhado: "{required}× {item}" e, por membro, "{personagem}: {item} — tem {quantity}, falta {missing}", com os valores do contrato; ou "Chefe final: {nome}" (e "· Sem fuga"). Mensagens: "Esta dimensão não tem conclusão cadastrada." (`steps` vazio), "Nenhuma dimensão em andamento." (`current` nulo) e "Objetivos indisponíveis neste save." (`objectives` ausente, campo opcional porque recibos antigos o omitem). O ícone depende da arte do autor: até lá, moldura neutra com o rótulo visível (rejeitado: glifo provisório, que contraria a convenção de arte pendente). O conteúdo entra com transição curta (`@react-spring/web`), sem movimento quando ele é reduzido.
@@ -3015,7 +3019,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 
 - [x] **T-330 — Tirar o registro lateral e ampliar equipamentos e cabeçalho** (REQ-304, REQ-305). Pontos 2, 6, 8 e 9. Vem primeiro porque define o espaço das demais.
 - [x] **T-331 — Detalhe da carta em tamanho grande** (REQ-306). Pontos 3 e 10.
-- [ ] **T-332 — Popover horizontal da zona e setas do autor** (REQ-307). Ponto 1. Move as 8 setas de `FIXES/`. Corrige os acentos quebrados ("?") de `zoneActionHelp.ts`, textos que o tooltip mostra.
+- [x] **T-332 — Popover horizontal da zona e setas do autor** (REQ-307). Ponto 1. Move as 8 setas de `FIXES/`. Corrige os acentos quebrados ("?") de `zoneActionHelp.ts`, textos que o tooltip mostra.
 - [ ] **T-333 — Fluidez da mão** (REQ-308). Ponto 4.
 - [ ] **T-334 — Inventário em grade e largura dos modais** (REQ-309). Pontos 11 e 12. Depende da T-331.
 - [ ] **T-335 — Pasta TCG como pasta de cartas** (REQ-310). Ponto 13. Depende da T-331 e da T-334.
@@ -3371,3 +3375,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.142 | 2026-12-23 | Revisão da partida pela pasta FIXES: REQ-304 a REQ-312, D-171 e T-330 a T-339 criadas (devlog 472). Conclusão da Costa Velha e arte da dimensão no fundo ficam fora, por decisão do autor. Contrato sem mudança até a T-337. |
 | 2.143 | 2026-12-23 | T-330 concluída (REQ-304 e REQ-305): lateral só com equipamentos e apoio, decisões obrigatórias e resultado do combate no palco, cabeçalho maior. Critérios acrescentados sobre transições, recarga com chefe vencido e combate de ajudante na mesma resposta (devlog 473). |
 | 2.144 | 2026-12-23 | T-331 concluída (REQ-306): detalhe só com a carta na moldura, na maior escala da janela, com "Fechar" e informações fora dela; ícone do atributo básico uma vez só na partida. Critérios acrescentados sobre a carta do encontro, a ordem de fechamento e os efeitos de atributo (devlog 474). |
+| 2.145 | 2026-12-24 | T-332 concluída (REQ-307, D-172): popover horizontal com a arte da zona, "?" em cada ação e setas do autor nas bordas das peças. Alinha REQ-34, REQ-139 e REQ-150. Critérios acrescentados sobre a ajuda, a arte que abre o detalhe e o selo que não esconde setas (devlog 475). |

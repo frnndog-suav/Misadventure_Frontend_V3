@@ -24,6 +24,7 @@ export function Popover({
   onClose,
   restoreFocusOnOutsidePress = false,
   preferSide = false,
+  className,
   children,
 }: {
   open: boolean
@@ -33,6 +34,8 @@ export function Popover({
   onClose: () => void
   restoreFocusOnOutsidePress?: boolean
   preferSide?: boolean
+  /** Variante de layout, somada à classe do popover. */
+  className?: string
   children: ReactNode
 }) {
   if (!open) return null
@@ -44,6 +47,7 @@ export function Popover({
       onClose={onClose}
       restoreFocusOnOutsidePress={restoreFocusOnOutsidePress}
       preferSide={preferSide}
+      className={className}
     >
       {children}
     </PopoverContent>
@@ -57,6 +61,7 @@ function PopoverContent({
   onClose,
   restoreFocusOnOutsidePress = false,
   preferSide,
+  className,
   children,
 }: {
   anchor: RefObject<HTMLElement | null>
@@ -65,6 +70,7 @@ function PopoverContent({
   onClose: () => void
   restoreFocusOnOutsidePress?: boolean
   preferSide: boolean
+  className?: string
   children: ReactNode
 }) {
   const titleId = useId()
@@ -150,9 +156,13 @@ function PopoverContent({
   return createPortal(
     <div
       ref={ref}
-      className={
-        preferSide ? 'overlay-popover overlay-popover--card' : 'overlay-popover'
-      }
+      className={[
+        'overlay-popover',
+        preferSide && 'overlay-popover--card',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
       role="dialog"
       aria-labelledby={titleId}
       tabIndex={-1}

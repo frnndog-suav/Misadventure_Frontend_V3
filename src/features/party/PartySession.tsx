@@ -58,6 +58,7 @@ import { Popover } from '../../ui/overlays/Popover'
 import { ModifierIcon } from '../../ui/ModifierIcon'
 import { Tooltip } from '../../ui/overlays/Tooltip'
 import { ResourceIcon } from '../../ui/ResourceIcon'
+import { ZoneAction } from '../../ui/ZoneAction'
 import type { ResourceId } from '../../ui/resourceIcons'
 import { PartyMap } from './PartyMap'
 import { TradeDecision, TradeOffer, type NegotiateAction } from './TradeOffer'
@@ -2234,77 +2235,71 @@ function HereActions({
       {!party.randomEventEncounter &&
         host.id === party.turn.memberId &&
         actions.includes('startEvent') && (
-          <ActionButton
+          <ZoneAction
             action="startEvent"
             disabled={pending}
             onClick={onStartEvent}
-          >
-            Iniciar evento
-          </ActionButton>
+            label="Iniciar evento"
+          />
         )}
       {actions.includes('recover') && (
         <>
-          <ActionButton
+          <ZoneAction
             action="recover"
             aria-expanded={recovering}
             onClick={() => setRecovering(!recovering)}
             disabled={pending}
-          >
-            Recuperar
-          </ActionButton>
+            label="Recuperar"
+          />
           {recovering && (
             <div role="group" aria-label="Recuperar">
               {recoverOptions.map(({ option, label }) => (
-                <ActionButton
+                <ZoneAction
                   key={option}
                   action={option}
                   onClick={() => onRecover(option)}
                   disabled={pending}
-                >
-                  {label}
-                </ActionButton>
+                  label={label}
+                />
               ))}
             </div>
           )}
         </>
       )}
       {actions.includes('adjustDeck') && (
-        <ActionButton
+        <ZoneAction
           action="adjustDeck"
           onClick={onAdjust}
           disabled={pending || adjusting}
-        >
-          Ajustar deck
-        </ActionButton>
+          label="Ajustar deck"
+        />
       )}
       {actions.includes('scavenge') && (
         <div role="group" aria-label="Vasculhar">
           {host.player.scavengeTargets.map((cardId) => (
-            <ActionButton
+            <ZoneAction
               key={cardId}
               action="scavenge"
               onClick={() => onScavenge(cardId)}
               disabled={pending}
-            >
-              Vasculhar {nameOf(cards, cardId)}
-            </ActionButton>
+              label={`Vasculhar ${nameOf(cards, cardId)}`}
+            />
           ))}
         </div>
       )}
       {actions.includes('useVault') && (
-        <ActionButton
+        <ZoneAction
           action="useVault"
           onClick={onVault}
           disabled={pending || vaulting}
-        >
-          Usar cofre
-        </ActionButton>
+          label="Usar cofre"
+        />
       )}
       {/* REQ-80: logo antes de "Ir ao Mercado", na ordem de availableActions. */}
       {actions.flatMap((type) =>
         type === 'visitBlacksmith' || type === 'artificerWorkshop'
           ? [
-              <ActionButton
+              <ZoneAction
                 key={type}
                 action={type}
                 onClick={() =>
@@ -2313,41 +2308,39 @@ function HereActions({
                   )
                 }
                 disabled={pending || smithing !== null}
-              >
-                {type === 'visitBlacksmith'
-                  ? 'Ir ao Ferreiro'
-                  : 'Oficina do Artífice'}
-              </ActionButton>,
+                label={
+                  type === 'visitBlacksmith'
+                    ? 'Ir ao Ferreiro'
+                    : 'Oficina do Artífice'
+                }
+              />,
             ]
           : [],
       )}
       {actions.includes('visitMarket') && (
-        <ActionButton
+        <ZoneAction
           action="visitMarket"
           onClick={onMarket}
           disabled={pending || marketing}
-        >
-          Ir ao Mercado
-        </ActionButton>
+          label="Ir ao Mercado"
+        />
       )}
       {host.id === party.turn.memberId &&
         actions.includes('saveRespawnPoint') && (
-          <ActionButton
+          <ZoneAction
             action="saveRespawnPoint"
             onClick={onSaveRespawnPoint}
             disabled={pending}
-          >
-            Salvar ponto de respawn
-          </ActionButton>
+            label="Salvar ponto de respawn"
+          />
         )}
       {actions.includes('completeDimension') && (
-        <ActionButton
+        <ZoneAction
           action="completeDimension"
           onClick={onCompleteDimension}
           disabled={pending}
-        >
-          Concluir dimensão (1 PA)
-        </ActionButton>
+          label="Concluir dimensão (1 PA)"
+        />
       )}
       {tradeControl}
     </div>
@@ -4085,16 +4078,15 @@ function PartySessionView({ partyId }: { partyId: string }) {
           setSmithing={setSmithing}
           tradeControl={
             tradeOptions && (
-              <ActionButton
+              <ZoneAction
                 action="negotiate"
+                label="Negociar"
                 disabled={actionsBlocked || tradeOpen}
                 onClick={() => {
                   setTradeRefresh(undefined)
                   setTradeOpen(true)
                 }}
-              >
-                Negociar
-              </ActionButton>
+              />
             )
           }
           tradeEditor={

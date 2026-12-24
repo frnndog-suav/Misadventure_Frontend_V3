@@ -60,7 +60,9 @@ test('REQ-57 e REQ-58: revela, paga por cópia e encerra o evento', async ({
 }) => {
   await page.goto('/grupo/party-evento-aleatorio')
   await openHere(page)
-  await page.getByRole('button', { name: 'Iniciar evento' }).click()
+  await page
+    .getByRole('button', { name: 'Iniciar evento', exact: true })
+    .click()
   const event = page.getByRole('region', { name: 'Evento aleatório' })
   await expect(
     event.getByRole('heading', { name: 'Antecipação' }),
@@ -104,7 +106,9 @@ test('REQ-210 e REQ-299: o evento abre em sobreposição e fecha em "Voltar ao m
 }) => {
   await page.goto('/grupo/party-evento-aleatorio')
   await openHere(page)
-  await page.getByRole('button', { name: 'Iniciar evento' }).click()
+  await page
+    .getByRole('button', { name: 'Iniciar evento', exact: true })
+    .click()
   const overlay = page.getByRole('region', { name: 'Evento em andamento' })
   await expect(overlay).toBeVisible()
   await expect(page.getByRole('region', { name: 'Mapa' })).toHaveCount(0)

@@ -514,4 +514,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 471 | T-329 | [Fases e ataque anunciado na API real](471-t-329-validacao-feat-47.md) | concluída |
 | 472 | SPEC | [Planejamento da revisão da partida (pasta FIXES)](472-spec-revisao-fixes.md) | concluída |
 | 473 | T-330 | [Resultado do combate no palco, equipamentos e cabeçalho maiores](473-t-330-palco-e-lateral.md) | concluída |
-| 474 | T-331 | [Detalhe da carta em tamanho grande](474-t-331-detalhe-grande.md) | aguardando revisão |
+| 474 | T-331 | [Detalhe da carta em tamanho grande](474-t-331-detalhe-grande.md) | concluída |
+| 475 | T-332 | [Popover horizontal da zona e setas do autor](475-t-332-popover-e-setas.md) | aguardando revisão |

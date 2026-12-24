@@ -1,21 +1,23 @@
-import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { animated, useReducedMotion, useSpring } from '@react-spring/web'
+import {
+  Fragment,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react'
 import type { Card } from '../../api/catalog'
 import type { Direction, Party } from '../../api/parties'
-import { DetailCard } from '../../ui/cards/DetailCard'
-import { useCardDetail } from '../../ui/cards/cardDetail'
+import { cardTitle, useCardDetail } from '../../ui/cards/cardDetail'
+import { directionArrows } from '../../ui/directionArrows'
+import { zoneTypeLabels } from '../../ui/labels'
 import { Popover } from '../../ui/overlays/Popover'
 import { RemoteImage } from '../../ui/RemoteImage'
+import { ZoneAction } from '../../ui/ZoneAction'
 import { MapCamera } from './MapCamera'
 import { MapStage } from './MapStage'
 import { MemberAvatar } from './MemberAvatar'
 import { interactionSuffix } from './interaction'
-
-const arrowSymbol: Record<Direction, string> = {
-  north: '↑',
-  east: '→',
-  south: '↓',
-  west: '←',
-}
 
 const arrowName: Record<Direction, string> = {
   north: 'norte',
@@ -35,6 +37,57 @@ function ZoneButton({
       <button {...props} ref={ref} {...handlers} />
       {modal}
     </>
+  )
+}
+
+/** Lado em que `to` fica em relação a `from`; `null` se não forem vizinhas. */
+function sideOf(
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+): Direction | null {
+  const dx = to.x - from.x
+  const dy = to.y - from.y
+  if (Math.abs(dx) + Math.abs(dy) !== 1) return null
+  if (dx !== 0) return dx > 0 ? 'east' : 'west'
+  return dy > 0 ? 'south' : 'north'
+}
+
+/** Arte da zona no popover, que abre o detalhe da carta (REQ-129, REQ-307). */
+function ZoneArt({ card }: { card: Card }) {
+  const { ref, handlers, modal } = useCardDetail<HTMLDivElement>(card)
+  return (
+    <>
+      <div
+        ref={ref}
+        {...handlers}
+        className="zone-popover__art"
+        role="group"
+        aria-label={cardTitle(card)}
+        tabIndex={0}
+      >
+        <RemoteImage
+          src={card.imageUrl}
+          fallback={<span className="zone-popover__wood" />}
+        />
+      </div>
+      {modal}
+    </>
+  )
+}
+
+/** Lado direito do popover: entrada curta, imediata com movimento reduzido (REQ-227). */
+function ZonePopoverBody({ children }: { children: ReactNode }) {
+  const still = useReducedMotion() ?? false
+  const style = useSpring({
+    from: { opacity: still ? 1 : 0, y: still ? 0 : -6 },
+    to: { opacity: 1, y: 0 },
+    config: { duration: 160 },
+    immediate: still,
+  })
+  return (
+    <animated.div className="zone-popover__body" style={style}>
+      {children}
+    </animated.div>
   )
 }
 
@@ -81,42 +134,21 @@ export function PartyMap({
   const row = (y: number): number => 2 * (y - minY) + 1
 
   const byId = new Map(zones.map((z) => [z.zoneId, z]))
-  const links = crossings.flatMap(({ zoneIds: [a, b] }) => {
-    const za = byId.get(a)
-    const zb = byId.get(b)
-    if (za === undefined || zb === undefined) return []
-    if (za.y === zb.y && Math.abs(za.x - zb.x) === 1) {
-      return [
-        {
-          key: `${a}|${b}`,
-          c: col(Math.min(za.x, zb.x)) + 1,
-          r: row(za.y),
-          t: '—',
-        },
-      ]
-    }
-    if (za.x === zb.x && Math.abs(za.y - zb.y) === 1) {
-      return [
-        {
-          key: `${a}|${b}`,
-          c: col(za.x),
-          r: row(Math.min(za.y, zb.y)) + 1,
-          t: '|',
-        },
-      ]
-    }
-    return []
-  })
+  /** Vizinhas ligadas por travessia, na ordem de `crossings`, com o lado. */
+  const linksOf = (zoneId: string) =>
+    crossings.flatMap(({ zoneIds: [a, b] }) => {
+      if (a !== zoneId && b !== zoneId) return []
+      const otherId = a === zoneId ? b : a
+      const from = byId.get(zoneId)
+      const to = byId.get(otherId)
+      const side = from && to ? sideOf(from, to) : null
+      return [{ zoneId: otherId, side }]
+    })
 
   const chosen = chosenId === null ? undefined : cards.get(chosenId)
   // REQ-86: rotas prontas do backend; sem entrada, só o botão simples.
   const route = host?.player.moveRoutes.find((r) => r.zoneId === chosenId)
-  const crossingTitles =
-    chosenId === null
-      ? []
-      : crossings.flatMap(({ zoneIds: [a, b] }) =>
-          a === chosenId ? [titleOf(b)] : b === chosenId ? [titleOf(a)] : [],
-        )
+  const chosenLinks = chosenId === null ? [] : linksOf(chosenId)
 
   return (
     <div className={onMove ? 'campaign-map-layout' : undefined}>
@@ -185,51 +217,69 @@ export function PartyMap({
                       />
                     </span>
                     <span data-zone-title="">{titleOf(zone.zoneId)}</span>{' '}
-                    <span
-                      role="img"
-                      aria-label={`Setas: ${zone.arrows.map((d) => arrowName[d]).join(', ')}`}
-                    >
-                      {zone.arrows.map((d) => arrowSymbol[d]).join('')}
-                    </span>
-                    {isCurrent && (
-                      <span className="zone-piece__here" data-here="">
-                        Você está aqui
-                      </span>
-                    )}
-                    {movement?.path.includes(zone.zoneId) && (
-                      <span className="zone-piece__note"> · Percurso</span>
-                    )}
-                    {here.length > 0 && (
-                      <span className="zone-piece__tokens">
-                        {here.map((m) => (
-                          <span
-                            key={m.id}
-                            className="zone-token"
-                            data-token=""
-                            data-host={m.isHost || undefined}
-                          >
-                            <MemberAvatar
-                              member={m}
-                              className="zone-token__avatar"
-                              fallback={
-                                <span aria-hidden="true">
-                                  {m.characterName.charAt(0).toUpperCase()}
-                                </span>
-                              }
-                            />
-                            <span className="zone-token__name">
-                              {' '}
-                              {m.characterName} está aqui
-                            </span>
-                          </span>
+                    <span className="zone-piece__field">
+                      <span
+                        className="zone-piece__arrows"
+                        role="img"
+                        aria-label={`Setas: ${zone.arrows.map((d) => arrowName[d]).join(', ')}`}
+                      >
+                        {zone.arrows.map((d) => (
+                          <img
+                            key={d}
+                            className="zone-arrow"
+                            data-direction={d}
+                            src={
+                              directionArrows[d][
+                                linksOf(zone.zoneId).some((l) => l.side === d)
+                                  ? 'enabled'
+                                  : 'disabled'
+                              ]
+                            }
+                            alt=""
+                            draggable={false}
+                          />
                         ))}
                       </span>
-                    )}
-                    {isDestination && (
-                      <span className="zone-piece__note">
-                        Destino disponível
-                      </span>
-                    )}
+                      {isCurrent && (
+                        <span className="zone-piece__here" data-here="">
+                          Você está aqui
+                        </span>
+                      )}
+                      {movement?.path.includes(zone.zoneId) && (
+                        <span className="zone-piece__note"> · Percurso</span>
+                      )}
+                      {here.length > 0 && (
+                        <span className="zone-piece__tokens">
+                          {here.map((m) => (
+                            <span
+                              key={m.id}
+                              className="zone-token"
+                              data-token=""
+                              data-host={m.isHost || undefined}
+                            >
+                              <MemberAvatar
+                                member={m}
+                                className="zone-token__avatar"
+                                fallback={
+                                  <span aria-hidden="true">
+                                    {m.characterName.charAt(0).toUpperCase()}
+                                  </span>
+                                }
+                              />
+                              <span className="zone-token__name">
+                                {' '}
+                                {m.characterName} está aqui
+                              </span>
+                            </span>
+                          ))}
+                        </span>
+                      )}
+                      {isDestination && (
+                        <span className="zone-piece__note">
+                          Destino disponível
+                        </span>
+                      )}
+                    </span>
                     {interactive && (
                       <span className="card-interaction__label">
                         {interactionSuffix}
@@ -238,55 +288,47 @@ export function PartyMap({
                   </ZoneButton>
                 )
               })}
-              {links.map((link) => (
-                <span
-                  key={link.key}
-                  data-link=""
-                  aria-hidden="true"
-                  data-col={link.c}
-                  data-row={link.r}
-                  style={{ gridColumn: link.c, gridRow: link.r }}
-                >
-                  {link.t}
-                </span>
-              ))}
             </div>
           </MapCamera>
         </MapStage>
       </section>
       {onMove && chosenId !== null && (
         <Popover
+          className="zone-popover"
           open={popoverOpen}
           anchor={anchor}
           title={titleOf(chosenId)}
           onClose={() => setPopoverOpen(false)}
         >
-          <div>
-            {chosen !== undefined && <DetailCard card={chosen} />}
+          {chosen !== undefined && <ZoneArt key={chosen.id} card={chosen} />}
+          <ZonePopoverBody key={chosenId}>
+            {chosen?.type === 'zone' && (
+              <p className="zone-popover__place">
+                <span>{zoneTypeLabels[chosen.zoneType]}</span>
+                <span>{chosen.location}</span>
+              </p>
+            )}
             {chosenId === host?.player.zoneId &&
               hereActions?.(() => setPopoverOpen(false))}
             {host?.player.moveTargets.includes(chosenId) &&
               (host.player.availableActions.includes('move') ? (
                 <div className="campaign-controls">
                   {(route === undefined || route.direct) && (
-                    <button
-                      type="button"
+                    <ZoneAction
+                      action="move"
+                      label={`Movimentar para ${titleOf(chosenId)}`}
                       onClick={() => onMove(chosenId)}
                       disabled={moving}
-                    >
-                      Movimentar para {titleOf(chosenId)}
-                    </button>
+                    />
                   )}
                   {route?.via.map((viaZoneId) => (
-                    <button
+                    <ZoneAction
                       key={viaZoneId}
-                      type="button"
+                      action="move"
+                      label={`Movimentar para ${titleOf(chosenId)} passando por ${titleOf(viaZoneId)}`}
                       onClick={() => onMove(chosenId, viaZoneId)}
                       disabled={moving}
-                    >
-                      Movimentar para {titleOf(chosenId)} passando por{' '}
-                      {titleOf(viaZoneId)}
-                    </button>
+                    />
                   ))}
                 </div>
               ) : (
@@ -296,11 +338,24 @@ export function PartyMap({
               ))}
             <p>
               Travessias com:{' '}
-              {crossingTitles.length === 0
+              {chosenLinks.length === 0
                 ? 'nenhuma'
-                : crossingTitles.join(', ')}
+                : chosenLinks.map(({ zoneId, side }, index) => (
+                    <Fragment key={zoneId}>
+                      {index > 0 && ', '}
+                      <span className="zone-popover__crossing">
+                        {side !== null && (
+                          <img
+                            src={directionArrows[side].enabled}
+                            alt={arrowName[side]}
+                          />
+                        )}
+                        {titleOf(zoneId)}
+                      </span>
+                    </Fragment>
+                  ))}
             </p>
-          </div>
+          </ZonePopoverBody>
         </Popover>
       )}
       {onMove && <div className="campaign-panel campaign-zone">{children}</div>}

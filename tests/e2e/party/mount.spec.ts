@@ -116,6 +116,7 @@ test('REQ-86: "passando por" envia viaZoneId e move o grupo para a zona a 2 trav
   await page
     .getByRole('button', {
       name: 'Movimentar para Porto Cinzento passando por Curva de Pedra',
+      exact: true,
     })
     .click()
   expect((await request).postDataJSON()).toEqual({
@@ -133,7 +134,7 @@ test('REQ-87: "Comprar" no Estábulo envia buyMount e mostra o resultado', async
 }) => {
   await page.goto('/grupo/party-estabulo')
   await openHere(page)
-  await page.getByRole('button', { name: 'Ir ao Mercado' }).click()
+  await page.getByRole('button', { name: 'Ir ao Mercado', exact: true }).click()
   const market = page.getByRole('region', { name: 'Mercado' })
   await expect(market.getByRole('list', { name: 'Estábulo' })).toContainText(
     'Cavalo de Arado — 322 de ouro',

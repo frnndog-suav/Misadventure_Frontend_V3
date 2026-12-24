@@ -32,26 +32,26 @@ export const zoneActionHelp: Record<keyof typeof zoneActionLabels, string> = {
 
 export const zoneActionExamples: Record<keyof typeof zoneActionLabels, string> =
   {
-    move: 'Segue por uma travessia aberta at? uma zona vizinha.',
+    move: 'Segue por uma travessia aberta até uma zona vizinha.',
     recover: 'Recupera Vida e Vigor e escolhe comprar cartas.',
-    prepare: 'Equipa uma arma que estava no invent?rio.',
+    prepare: 'Equipa uma arma que estava no inventário.',
     adjustDeck: 'Troca uma carta da build por uma da pasta de TCG.',
-    negotiate: 'Prop?e trocar um item com outro integrante na mesma zona.',
-    abandonQuest: 'Encerra uma miss?o em aberto que decidiu deixar.',
+    negotiate: 'Propõe trocar um item com outro integrante na mesma zona.',
+    abandonQuest: 'Encerra uma missão em aberto que decidiu deixar.',
     artificerWorkshop: 'Usa a Oficina para consertar um equipamento.',
     startEvent: 'Revela um encontro do deck desta zona.',
     scavenge: 'Usa uma picareta para procurar recursos.',
     useVault: 'Deposita ouro no cofre.',
-    takeQuest: 'Aceita uma miss?o oferecida nesta zona.',
-    continueQuest: 'Avan?a a miss?o ao chegar ? zona da pr?xima etapa.',
-    finishQuest: 'Entrega a miss?o na zona indicada ap?s cumprir seu objetivo.',
+    takeQuest: 'Aceita uma missão oferecida nesta zona.',
+    continueQuest: 'Avança a missão ao chegar à zona da próxima etapa.',
+    finishQuest: 'Entrega a missão na zona indicada após cumprir seu objetivo.',
     takeTrialQuest:
-      'Aceita a prova??o em uma zona Habitada ao cumprir os requisitos.',
+      'Aceita a provação em uma zona Habitada ao cumprir os requisitos.',
     completeDimension:
-      'Aciona a conclus?o ap?s cumprir o objetivo da dimens?o.',
+      'Aciona a conclusão após cumprir o objetivo da dimensão.',
     visitBlacksmith: 'Leva um equipamento ao Ferreiro para conserto.',
     visitMarket: 'Compra um item do estoque do Mercado.',
-    trainWithMentor: 'Acessa a miss?o oferecida pelo mentor.',
+    trainWithMentor: 'Acessa a missão oferecida pelo mentor.',
     saveRespawnPoint:
-      'Define esta zona Urbana como local de retorno ap?s cair.',
+      'Define esta zona Urbana como local de retorno após cair.',
   }

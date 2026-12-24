@@ -408,8 +408,10 @@ export const behaviorDescriptions = {
 
 // Descrição das ações da partida (REQ-150, D-77 item 8), por tipo de ação do
 // contrato e opção do Recuperar. Textos aprovados pelo autor em 2026-12-01;
-// sem números, porque custos e valores são do backend.
+// sem números, porque custos e valores são do backend. `move` é proposta do
+// agente, sujeita à revisão do autor (D-172).
 export const actionCatalog = {
+  move: 'Leva o personagem até outra zona do mapa.',
   startEvent:
     'Revela um evento na zona; resolvê-lo dá recompensas, falhar traz penalidades.',
   recover:

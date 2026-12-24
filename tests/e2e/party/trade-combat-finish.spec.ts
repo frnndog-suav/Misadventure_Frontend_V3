@@ -31,7 +31,7 @@ for (const size of sizes) {
     await page.setViewportSize(size)
     await page.goto('/grupo/fixture.trade-capacity')
     const here = await openHere(page)
-    await page.getByRole('button', { name: 'Negociar' }).click()
+    await page.getByRole('button', { name: 'Negociar', exact: true }).click()
     // O popover da zona continua aberto e pode cobrir o editor (REQ-139).
     await here.getByRole('button', { name: 'Fechar' }).click()
     await page.getByLabel('Destinatário').selectOption({ index: 1 })
@@ -73,7 +73,7 @@ test('REQ-134: aceite e recusa têm marcadores distintos', async ({ page }) => {
   ] as const) {
     await page.goto('/grupo/fixture.trade-' + scenario)
     const here = await openHere(page)
-    await page.getByRole('button', { name: 'Negociar' }).click()
+    await page.getByRole('button', { name: 'Negociar', exact: true }).click()
     await here.getByRole('button', { name: 'Fechar' }).click()
     await page.getByLabel('Destinatário').selectOption({ index: 1 })
     await page

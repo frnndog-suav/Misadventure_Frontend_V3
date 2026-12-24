@@ -132,7 +132,10 @@ for (const viewport of [
       // REQ-139: as ações ficam no popover da zona onde o host está.
       await tabTo(page, map.locator('[aria-current="location"]'))
       await page.keyboard.press('Enter')
-      await tabTo(page, page.getByRole('button', { name: 'Ir ao Mercado' }))
+      await tabTo(
+        page,
+        page.getByRole('button', { name: 'Ir ao Mercado', exact: true }),
+      )
       await page.keyboard.press('Enter')
       const market = page.getByRole('region', { name: 'Mercado' })
       await tabTo(

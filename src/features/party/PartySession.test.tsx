@@ -1603,7 +1603,6 @@ describe('REQ-34: mapa da partida', () => {
     await renderMap()
     const harbor = zoneButton('Porto Cinzento')
     expect(harbor).toHaveAttribute('aria-pressed', 'false')
-    expect(harbor).toHaveTextContent('↑→↓←')
     expect(
       within(harbor).getByRole('img', {
         name: 'Setas: norte, leste, sul, oeste',
@@ -1687,19 +1686,33 @@ describe('REQ-34: mapa da partida', () => {
     )
   })
 
-  it('REQ-34: ligações só entre zonas vizinhas com crossing, decorativas', async () => {
+  it('REQ-307: cada seta usa a imagem do autor na sua borda; sem travessia, a desabilitada', async () => {
     await renderMap()
-    const links = Array.from(
-      mapRegion().querySelectorAll<HTMLElement>('[data-link]'),
-    )
-    expect(links.map((l) => l.textContent).sort()).toEqual(['|', '—', '—'])
-    for (const l of links) expect(l).toHaveAttribute('aria-hidden', 'true')
-    const at = (col: string, row: string) =>
-      links.find((l) => l.dataset.col === col && l.dataset.row === row)
-    expect(at('2', '1')?.textContent).toBe('—') // porto–bosque
-    expect(at('1', '2')?.textContent).toBe('|') // porto–curva
-    expect(at('2', '3')?.textContent).toBe('—') // curva–mina
-    expect(at('3', '2')).toBeUndefined() // bosque–mina: vizinhas sem crossing
+    const arrows = (title: string) =>
+      Array.from(
+        zoneButton(title).querySelectorAll<HTMLImageElement>(
+          'img[data-direction]',
+        ),
+      ).map((img) => [
+        img.dataset.direction,
+        img.getAttribute('src')!.split('/').pop(),
+      ])
+    expect(arrows('Porto Cinzento')).toEqual([
+      ['north', 'north-disabled.webp'],
+      ['east', 'east.webp'],
+      ['south', 'south.webp'],
+      ['west', 'west-disabled.webp'],
+    ])
+    expect(arrows('Curva de Pedra')).toEqual([
+      ['north', 'north.webp'],
+      ['east', 'east.webp'],
+    ])
+  })
+
+  it('REQ-307: não há caracteres de seta nem traços entre as peças', async () => {
+    await renderMap()
+    expect(mapRegion().querySelector('[data-link]')).toBeNull()
+    expect(mapRegion().textContent).not.toMatch(/[↑→↓←—|]/)
   })
 
   it('REQ-34: nenhuma zona vem escolhida e não há seção "Zona escolhida"', async () => {
@@ -1713,12 +1726,14 @@ describe('REQ-34: mapa da partida', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('REQ-34: clicar numa zona a marca e mostra a carta completa e "Travessias com" na ordem recebida', async () => {
+  it('REQ-34 e REQ-307: clicar numa zona a marca e mostra a arte e "Travessias com" na ordem recebida', async () => {
     await renderMap()
     fireEvent.click(zoneButton('Porto Cinzento'))
     expect(zoneButton('Porto Cinzento')).toHaveAttribute('aria-pressed', 'true')
     const chosen = await screen.findByRole('dialog', { name: 'Porto Cinzento' })
-    expect(within(chosen).getByRole('article')).toBeInTheDocument()
+    expect(
+      within(chosen).getByRole('group', { name: 'Porto Cinzento' }),
+    ).toBeInTheDocument()
     expect(chosen).toHaveTextContent(
       'Travessias com: Curva de Pedra, Bosque Sussurrante',
     )
@@ -1793,7 +1808,6 @@ describe('REQ-139: popover da zona', () => {
     })
     expect(popover).not.toHaveAttribute('aria-modal')
     expect(mapRegion()).not.toContainElement(popover)
-    expect(within(popover).getByRole('article')).toBeInTheDocument()
     expect(popover).toHaveTextContent(
       'Travessias com: Curva de Pedra, Bosque Sussurrante',
     )
@@ -1810,7 +1824,7 @@ describe('REQ-139: popover da zona', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('REQ-139: outra zona só tem "Movimentar para {title}"; as ações da zona ficam como lista sem botões', async () => {
+  it('REQ-139 e REQ-307: outra zona só tem "Movimentar para {title}" e a ajuda dele; sem lista de ações', async () => {
     await renderMap()
     fireEvent.click(zoneButton('Curva de Pedra'))
     const popover = await screen.findByRole('dialog', {
@@ -1819,9 +1833,13 @@ describe('REQ-139: popover da zona', () => {
     expect(
       within(popover)
         .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual(['Fechar', 'Movimentar para Curva de Pedra'])
-    expect(within(popover).getAllByRole('listitem').length).toBeGreaterThan(0)
+        .map((b) => b.getAttribute('aria-label') ?? b.textContent),
+    ).toEqual([
+      'Fechar',
+      'Movimentar para Curva de Pedra',
+      'Ajuda: Movimentar para Curva de Pedra',
+    ])
+    expect(within(popover).queryByRole('listitem')).toBeNull()
   })
 
   it('REQ-139: Esc fecha o popover, devolve o foco à zona e ela continua marcada', async () => {
@@ -1899,6 +1917,90 @@ describe('REQ-139: popover da zona', () => {
       ).toBeNull()
     },
   )
+})
+
+describe('REQ-307: popover horizontal da zona', () => {
+  const mapRegion = () => screen.getByRole('region', { name: 'Mapa' })
+  const zoneButton = (title: string) =>
+    within(mapRegion()).getByRole('button', { name: new RegExp(`^${title}`) })
+
+  async function openZone(title: string): Promise<HTMLElement> {
+    renderParty()
+    await screen.findByRole('region', { name: 'Mapa' })
+    await waitFor(() => expect(status()).toHaveTextContent(''))
+    fireEvent.click(zoneButton(title))
+    return screen.findByRole('dialog', { name: title })
+  }
+
+  it('REQ-307: mostra a arte, o tipo e o local; sem a carta completa, a lista de ações e "Setas de conexão"', async () => {
+    const popover = await openZone('Porto Cinzento')
+    const art = within(popover).getByRole('group', { name: 'Porto Cinzento' })
+    expect(popover).toHaveTextContent('Urbana')
+    expect(popover).toHaveTextContent('Costa Cinzenta')
+    expect(within(popover).queryByRole('article')).toBeNull()
+    expect(popover).not.toHaveTextContent('Setas de conexão')
+    fireEvent.contextMenu(art)
+    expect(
+      screen.getByRole('dialog', { name: 'Detalhe: Porto Cinzento' }),
+    ).toBeInTheDocument()
+  })
+
+  it('REQ-307: a arte recebe foco, abre o detalhe com Shift+F10 e o recupera ao fechar, com o popover aberto', async () => {
+    const popover = await openZone('Porto Cinzento')
+    const art = within(popover).getByRole('group', { name: 'Porto Cinzento' })
+    art.focus()
+    expect(art).toHaveFocus()
+    fireEvent.keyDown(art, { key: 'F10', shiftKey: true })
+    const detail = screen.getByRole('dialog', {
+      name: 'Detalhe: Porto Cinzento',
+    })
+    fireEvent.click(within(detail).getByRole('button', { name: 'Fechar' }))
+    expect(detail).not.toBeInTheDocument()
+    expect(art).toHaveFocus()
+    expect(popover).toBeInTheDocument()
+  })
+
+  it('REQ-307: "Travessias com" mostra cada vizinha com a imagem da direção', async () => {
+    const popover = await openZone('Porto Cinzento')
+    expect(
+      within(popover)
+        .getAllByRole('img', { name: /^(norte|leste|sul|oeste)$/ })
+        .map((img) => [
+          img.getAttribute('alt'),
+          img.getAttribute('src')!.split('/').pop(),
+        ]),
+    ).toEqual([
+      ['sul', 'south.webp'],
+      ['leste', 'east.webp'],
+    ])
+  })
+
+  it('REQ-307: o "?" é irmão do botão, explica sem executar, e o botão não tem tooltip', async () => {
+    let requests = 0
+    server.use(
+      http.post('*/parties/:partyId/actions', () => {
+        requests += 1
+        return HttpResponse.json(partyInSessionFixture)
+      }),
+    )
+    const popover = await openZone('Porto Cinzento')
+    const action = within(popover).getByRole('button', { name: 'Usar cofre' })
+    const help = within(popover).getByRole('button', {
+      name: 'Ajuda: Usar cofre',
+    })
+    expect(action).not.toContainElement(help)
+    expect(help.parentElement).toBe(action.parentElement)
+    fireEvent.focus(action)
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    fireEvent.click(help)
+    expect(requests).toBe(0)
+    expect(screen.queryByRole('dialog', { name: 'Cofre' })).toBeNull()
+    expect(popover).toBeInTheDocument()
+    fireEvent.mouseEnter(help)
+    expect(screen.getByRole('tooltip')).toHaveTextContent(
+      actionCatalog.useVault,
+    )
+  })
 })
 
 describe('REQ-35: Movimentar', () => {
@@ -2379,7 +2481,7 @@ describe('REQ-41: Recuperar', () => {
     fireEvent.click(recover)
     expect(recover).toHaveAttribute('aria-expanded', 'true')
     const buttons = within(group()!).getAllByRole('button')
-    expect(buttons.map((b) => b.textContent)).toEqual([
+    expect(buttons.map((b) => b.textContent).filter(Boolean)).toEqual([
       'Comprar cartas',
       'Mão no deck',
       'Descarte no deck',
@@ -2394,7 +2496,7 @@ describe('REQ-41: Recuperar', () => {
     expect(group()).toBeNull()
   })
 
-  it('REQ-150: o foco em cada ação do popover e em "Encerrar a vez" mostra a descrição do catálogo; Esc fecha', async () => {
+  it('REQ-150 e REQ-307: o "?" de cada ação do popover e o foco em "Encerrar a vez" mostram a descrição do catálogo; Esc fecha', async () => {
     server.use(
       http.post('*/parties/:partyId/session', () =>
         HttpResponse.json({
@@ -2447,13 +2549,19 @@ describe('REQ-41: Recuperar', () => {
       ['Salvar ponto de respawn', actionCatalog.saveRespawnPoint],
       ['Concluir dimensão (1 PA)', actionCatalog.completeDimension],
     ]
+    const helpFor = (name: string | RegExp) => {
+      const button = within(here).getByRole('button', { name })
+      return within(here).getByRole('button', {
+        name: `Ajuda: ${button.textContent}`,
+      })
+    }
     for (const [name, text] of cases) {
-      expectTip(within(here).getByRole('button', { name }), text)
+      expectTip(helpFor(name), text)
     }
     fireEvent.click(within(here).getByRole('button', { name: 'Recuperar' }))
-    expectTip(option('Comprar cartas'), actionCatalog.drawToHand)
-    expectTip(option('Mão no deck'), actionCatalog.shuffleHand)
-    expectTip(option('Descarte no deck'), actionCatalog.shuffleDiscard)
+    expectTip(option('Ajuda: Comprar cartas'), actionCatalog.drawToHand)
+    expectTip(option('Ajuda: Mão no deck'), actionCatalog.shuffleHand)
+    expectTip(option('Ajuda: Descarte no deck'), actionCatalog.shuffleDiscard)
     expectTip(
       screen.getByRole('button', { name: 'Encerrar a vez' }),
       actionCatalog.endTurn,
@@ -3257,7 +3365,8 @@ describe('REQ-51: Vasculhar', () => {
       expect(
         within(group)
           .getAllByRole('button')
-          .map((b) => b.textContent),
+          .map((b) => b.textContent)
+          .filter(Boolean),
       ).toEqual([`Vasculhar ${fishName}`, 'Vasculhar Poção de Cura']),
     )
     const adjust = screen.getByRole('button', { name: 'Ajustar deck' })
