@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.154 · **Data:** 2026-12-24
+> **Versão da spec:** 2.156 · **Data:** 2026-12-26
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2242,6 +2242,12 @@ Base: README 18.1, 19.6 e B.30 (c); CONTRATO FEAT-47. O backend valida; o fronte
 - **Dado** um combate com mais de um inimigo, **então** a ordem, os participantes, os alvos, os botões "Atacar", o relatório e a apresentação dos ajudantes usam o mesmo "#n" da carta (posição do bloco, a partir de 1); com um só inimigo, o nome vem sem índice (T-338).
 - **Dada** uma resposta gravada antes da mudança, **então** o cliente ignora `count` e `copyIndex` (T-338).
 
+#### REQ-313 — Prévia estável e decks da dimensão (REQ-236, REQ-49, REQ-56)
+
+- **Dado** qualquer editor de carta, **quando** aberto ou rolado, **então** a prévia usa desde o início o tamanho máximo da posição fixa, sem variar com o scroll. Ao redimensionar, respeita coluna, altura e proporção.
+- **Dada** a edição de dimensão, **quando** abertas as seções de recompensas e eventos, **então** cada tabela mostra zona, cartas distintas por ID, total de cópias e ações. Ao adicionar ou editar um deck, o modal mostra zona e tabela de nome, ID, cópias e ações. Sem nome disponível, o ID continua visível.
+- **Dada** qualquer dessas tabelas, **quando** houver mais registros do que o limite, **então** a paginação local permite navegar com 5 (padrão), 10 ou 20 por página. Adição, edição, exclusão e reordenação preservam índices globais, validações e ordem salva.
+
 ## Decisões
 
 - **D-176 — "#n" no combate e etapa de missão (2026-12-24, T-338).** Escolhas do agente, sujeitas à revisão do autor. (1) Com mais de um inimigo, todos levam "#n" no combate, iguais ou não, como na carta (rejeitado: só os de nome repetido, que faria "#2" da carta aparecer sem número na lista). (2) O popover de informações e a lista do chefe final na Carta de Dimensão mostram um bloco por inimigo, sem índice, como no REQ-262. (3) O combate de uma etapa de missão continua editado em JSON: ali se repete o bloco à mão, sem o botão "Duplicar inimigo" (vantagem: sem formulário novo; desvantagem: menos cômodo). (4) Complementa a D-174: abaixo de 56rem de altura, os espaços verticais da coluna do palco encolhem, porque o "#n" somou uma linha de botões e tirava "Encerrar turno de combate" da vista em 1280×720. (5) Limite aceito: a repetição idempotente de uma ação antiga pode mostrar os iguais sem distinção, até a próxima leitura do estado.
@@ -3044,6 +3050,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-337 — Contrato de um inimigo por bloco** (REQ-312). Ponto 7. README 14 e 18.1 (nova revisão do Apêndice B), CONTRATO e Aviso de backend, com a migração das cartas com `count` maior que 1 (3 na `base` e 16 na 123-123-123).
 - [x] **T-338 — Um inimigo por bloco no cliente e no Editor** (REQ-312). Acordo fechado no CONTRATO v1.155. O cliente ignora `count` e `copyIndex` em respostas gravadas antes da mudança. Termina com a validação dos oito cenários na API real; o cenário 6 usa um save criado antes de atualizar o backend.
 - [x] **T-339 — Conferir os pontos e apagar `FIXES/`** (REQ-304 a REQ-312). Conferir cada ponto contra o print em 1280×720 e 2560×1440 e só então apagar a pasta.
+- [x] **T-340 — Estabilizar a prévia e paginar os decks da dimensão** (REQ-313).
 
 ## 8. Histórico
 
@@ -3402,3 +3409,5 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.152 | 2026-12-24 | T-338, lado do cliente (REQ-312, D-176): saem `count` e `copyIndex`, "#n" no combate, "Duplicar inimigo" no Editor e palco compacto em monitor baixo. A tarefa segue aberta até os oito cenários passarem na API real (devlog 483). |
 | 2.153 | 2026-12-24 | T-338 concluída (REQ-312): os oito cenários do aditivo "Um inimigo por bloco" passaram na API real, sem MSW (CONTRATO v1.157, devlog 483). |
 | 2.154 | 2026-12-24 | T-339 concluída: pontos da pasta FIXES conferidos com MSW em 1280×720 e 2560×1440 e pasta apagada (D-171; devlog 484). Fecha a revisão da partida. |
+| 2.155 | 2026-12-24 | T-340, REQ-313. Prévia estável e tabelas de decks aprovadas pelo autor. |
+| 2.156 | 2026-12-26 | T-340 concluída (REQ-313). Prévia estável e tabelas de recompensas e eventos (devlog 485). |

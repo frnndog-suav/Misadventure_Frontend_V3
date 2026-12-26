@@ -1,3 +1,4 @@
+import { DeckTable, DeckCardName } from './DeckTable'
 import { AbilityReferences } from './AbilityReferences'
 import { useReferencedPreview } from './useReferencedPreview'
 import { ClassSelector } from '../../ui/ClassSelector'
@@ -2806,60 +2807,109 @@ function ZoneDeckFields({
   onChange: (decks: DimensionForm['rewardDecks']) => void
   errors: Errors
 }) {
+  const [editing, setEditing] = useState<number | null>(null)
+  const index = editing ?? -1
+  const deck = items[index]
+  const suffix =
+    ' do deck ' + (index + 1) + (path === 'eventDecks' ? ' de eventos' : '')
+  const deckPath = path + '.' + index
+  function setDeck(next: DimensionForm['rewardDecks'][number]) {
+    onChange(items.map((item, i) => (i === index ? next : item)))
+  }
   return (
-    <ListField
-      label={label}
-      path={path}
-      items={items}
-      onChange={onChange}
-      newItem={(): DimensionForm['rewardDecks'][number] => ({
-        zoneType: '',
-        cards: [],
-      })}
-      errors={errors}
-      renderItem={(deck, index, setDeck) => {
-        const suffix = ` do deck ${index + 1}${path === 'eventDecks' ? ' de eventos' : ''}`
-        const deckPath = `${path}.${index}`
-        return (
+    <>
+      <DeckTable<DimensionForm['rewardDecks'][number]>
+        label={label}
+        path={path}
+        errors={errors}
+        items={items}
+        onChange={onChange}
+        headers={['Zona', 'Cartas distintas', 'Total de cópias']}
+        newItem={() => ({ zoneType: '', cards: [] })}
+        onEdit={setEditing}
+        cells={(item, i) => (
           <>
-            <SelectField
-              label={`Tipo de zona${suffix}`}
-              path={`${deckPath}.zoneType`}
-              value={deck.zoneType}
-              options={zoneTypeOptions}
-              onChange={(zoneType) => setDeck({ ...deck, zoneType })}
-              errors={errors}
-            />
-            <ListField
-              label={`Cartas${suffix}`}
-              path={`${deckPath}.cards`}
-              items={deck.cards}
-              onChange={(cards) => setDeck({ ...deck, cards })}
-              newItem={() => ({ cardId: '', copies: '' })}
-              errors={errors}
-              renderItem={(entry, j, setEntry) => (
-                <>
-                  <TextField
-                    label={`Carta ${j + 1}${suffix}`}
-                    path={`${deckPath}.cards.${j}.cardId`}
-                    value={entry.cardId}
-                    onChange={(cardId) => setEntry({ ...entry, cardId })}
-                    errors={errors}
-                  />
-                  <TextField
-                    label={`Cópias da carta ${j + 1}${suffix}`}
-                    path={`${deckPath}.cards.${j}.copies`}
-                    value={entry.copies}
-                    onChange={(copies) => setEntry({ ...entry, copies })}
-                    errors={errors}
-                  />
-                </>
-              )}
-            />
+            <td>
+              {zoneTypeOptions.find((option) => option.value === item.zoneType)
+                ?.label ?? 'Sem zona'}
+              {i !== editing && errors.errorText(path + '.' + i, true)}
+            </td>
+            <td>
+              {
+                new Set(item.cards.map((c) => c.cardId.trim()).filter(Boolean))
+                  .size
+              }
+            </td>
+            <td>
+              {item.cards.every((c) => /^\d+$/.test(c.copies.trim()))
+                ? item.cards.reduce((sum, c) => sum + Number(c.copies), 0)
+                : '—'}
+            </td>
           </>
-        )
-      }}
-    />
+        )}
+      />
+      {deck && (
+        <OverlayModal
+          open
+          title={label + ' · Deck ' + (index + 1)}
+          size="wide"
+          onClose={() => setEditing(null)}
+        >
+          <div className="lab-editor">
+            <div className="lab-card-fields deck-editor">
+              {errors.errorText(deckPath)}
+              <SelectField
+                label={'Tipo de zona' + suffix}
+                path={deckPath + '.zoneType'}
+                value={deck.zoneType}
+                options={zoneTypeOptions}
+                onChange={(zoneType) => setDeck({ ...deck, zoneType })}
+                errors={errors}
+              />
+              <DeckTable
+                label={'Cartas' + suffix}
+                path={deckPath + '.cards'}
+                errors={errors}
+                items={deck.cards}
+                onChange={(cards) => setDeck({ ...deck, cards })}
+                headers={['Carta', 'Identificador', 'Cópias']}
+                newItem={() => ({ cardId: '', copies: '' })}
+                cells={(entry, j, update) => (
+                  <>
+                    <td>
+                      <DeckCardName id={entry.cardId} />
+                      {errors.errorText(deckPath + '.cards.' + j)}
+                    </td>
+                    <td>
+                      <TextField
+                        label={'Carta ' + (j + 1) + suffix}
+                        path={deckPath + '.cards.' + j + '.cardId'}
+                        value={entry.cardId}
+                        onChange={(cardId) => update({ ...entry, cardId })}
+                        errors={errors}
+                      />
+                    </td>
+                    <td>
+                      <TextField
+                        label={'Cópias da carta ' + (j + 1) + suffix}
+                        path={deckPath + '.cards.' + j + '.copies'}
+                        value={entry.copies}
+                        onChange={(copies) => update({ ...entry, copies })}
+                        errors={errors}
+                      />
+                    </td>
+                  </>
+                )}
+              />
+              <p>
+                As alterações ficam no formulário da dimensão. Salve a carta
+                para gravá-las.
+              </p>
+            </div>
+          </div>
+        </OverlayModal>
+      )}
+    </>
   )
 }
 

@@ -525,3 +525,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 482 | CONTRATO | [Um inimigo por bloco acordado](482-contrato-um-inimigo-por-bloco-acordado.md) | concluída |
 | 483 | T-338 | [Um inimigo por bloco no cliente e no Editor](483-t-338-um-inimigo-por-bloco-no-cliente.md) | aguardando revisão |
 | 484 | T-339 | [Conferir os pontos e apagar FIXES](484-t-339-conferir-pontos-fixes.md) | aguardando revisão |
+| 485 | T-340 | [Prévia estável e decks da dimensão](485-t-340-previa-decks.md) | aguardando revisão |

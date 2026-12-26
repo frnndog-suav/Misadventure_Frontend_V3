@@ -2854,10 +2854,13 @@ describe('REQ-49: ferramentas e decks de recompensas no editor', () => {
       name: 'Decks de recompensas',
     })
     expect(follows(effects, decks)).toBe(true)
-    expect(within(decks).getByLabelText('Tipo de zona do deck 1')).toHaveValue(
-      'urban',
-    )
-    const cardsGroup = within(decks).getByRole('group', {
+    const table = within(decks).getByRole('table')
+    expect(within(table).getByText('Urbana')).toBeVisible()
+    expect(within(table).getByText('3')).toBeVisible()
+    expect(within(table).getByText('4')).toBeVisible()
+    fireEvent.click(within(table).getByRole('button', { name: 'Editar' }))
+    expect(screen.getByLabelText('Tipo de zona do deck 1')).toHaveValue('urban')
+    const cardsGroup = screen.getByRole('group', {
       name: 'Cartas do deck 1',
     })
     expect(within(cardsGroup).getByLabelText('Carta 1 do deck 1')).toHaveValue(
@@ -2866,6 +2869,39 @@ describe('REQ-49: ferramentas e decks de recompensas no editor', () => {
     expect(
       within(cardsGroup).getByLabelText('Cópias da carta 3 do deck 1'),
     ).toHaveValue('2')
+  })
+
+  it('REQ-313: pagina decks e cartas e move cartas entre páginas', async () => {
+    renderEditor()
+    await newCard('Dimensão')
+    const decks = within(form()).getByRole('group', {
+      name: 'Decks de eventos',
+    })
+    const click = (root: HTMLElement, name: string) =>
+      fireEvent.click(within(root).getByRole('button', { name }))
+    for (let i = 0; i < 6; i++) {
+      click(decks, 'Adicionar')
+      if (i < 5) click(screen.getByRole('dialog'), 'Fechar')
+    }
+    const cards = screen.getByRole('group', {
+      name: 'Cartas do deck 6 de eventos',
+    })
+    for (let i = 0; i < 6; i++) click(cards, 'Adicionar')
+    fireEvent.change(screen.getByLabelText('Carta 6 do deck 6 de eventos'), {
+      target: { value: 'local.id' },
+    })
+    click(cards, 'Subir')
+    expect(screen.getByLabelText('Carta 5 do deck 6 de eventos')).toHaveValue(
+      'local.id',
+    )
+    click(screen.getByRole('dialog'), 'Fechar')
+    expect(within(decks).getAllByRole('row')).toHaveLength(2)
+    click(decks, 'Anterior')
+    expect(within(decks).getAllByRole('row')).toHaveLength(6)
+    fireEvent.change(within(decks).getByLabelText('Por página'), {
+      target: { value: '10' },
+    })
+    expect(within(decks).getAllByRole('row')).toHaveLength(7)
   })
 
   it('REQ-49: decks e cartas novos exigem tipo, id e cópias em formato e vão no corpo', async () => {
@@ -2882,10 +2918,10 @@ describe('REQ-49: ferramentas e decks de recompensas no editor', () => {
       within(decks).getAllByRole('button', { name: 'Adicionar' }).at(-1)!,
     )
     expect(saveButton()).toBeDisabled()
-    fireEvent.change(within(decks).getByLabelText('Tipo de zona do deck 1'), {
+    fireEvent.change(screen.getByLabelText('Tipo de zona do deck 1'), {
       target: { value: 'coastal' },
     })
-    const cardsGroup = within(decks).getByRole('group', {
+    const cardsGroup = screen.getByRole('group', {
       name: 'Cartas do deck 1',
     })
     fireEvent.click(
@@ -2902,6 +2938,11 @@ describe('REQ-49: ferramentas e decks de recompensas no editor', () => {
     fireEvent.change(
       within(cardsGroup).getByLabelText('Cópias da carta 1 do deck 1'),
       { target: { value: '3' } },
+    )
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Fechar',
+      }),
     )
     expect(saveButton()).toBeEnabled()
     fireEvent.click(saveButton())
@@ -2945,14 +2986,19 @@ describe('REQ-49: ferramentas e decks de recompensas no editor', () => {
     renderEditor()
     await openCard('Dimensão de Teste · Dimensão · Publicada')
     fireEvent.click(saveButton())
+    const section = within(form()).getByRole('group', {
+      name: 'Decks de recompensas',
+    })
+    await within(section).findByText(/Cópias inválidas/)
+    fireEvent.click(within(section).getByRole('button', { name: 'Editar' }))
     await waitFor(() =>
-      expect(field('Cópias da carta 2 do deck 1')).toHaveAccessibleDescription(
-        'Cópias inválidas.',
-      ),
+      expect(
+        screen.getByLabelText('Cópias da carta 2 do deck 1'),
+      ).toHaveAccessibleDescription('Cópias inválidas.'),
     )
-    expect(field('Tipo de zona do deck 1')).toHaveAccessibleDescription(
-      'Tipo repetido.',
-    )
+    expect(
+      screen.getByLabelText('Tipo de zona do deck 1'),
+    ).toHaveAccessibleDescription('Tipo repetido.')
   })
 
   it('REQ-49: erros de "toolKind" e "scavengeZoneTypes" aparecem nos campos do item', async () => {
@@ -3001,9 +3047,12 @@ it('REQ-56: links MSW publication rejection to the legacy card reference in the 
       name: 'Publicar',
     }),
   )
-  const reference = within(
-    within(form()).getByRole('group', { name: 'Decks de eventos' }),
-  ).getByLabelText('Carta 1 do deck 1 de eventos')
+  const section = within(form()).getByRole('group', {
+    name: 'Decks de eventos',
+  })
+  await within(section).findByText(/Use um evento aleatório/)
+  fireEvent.click(within(section).getByRole('button', { name: 'Editar' }))
+  const reference = screen.getByLabelText('Carta 1 do deck 1 de eventos')
   await waitFor(() =>
     expect(reference).toHaveAccessibleDescription(
       'Use um evento aleatório com regras executáveis.',
@@ -7482,7 +7531,8 @@ describe('REQ-224: formulário em coluna, com prévia ao vivo', () => {
     expect(previewCss).toMatch(
       /\.lab-card-preview > \.ma-card-root\s*\{[^}]*inline-size:\s*min\(\s*100%,\s*max\(0px, var\(--lab-preview-height\) - 3rem\)\s*\*\s*var\(--ma-base-w\)\s*\/\s*var\(--ma-base-h\)\s*\)/,
     )
-    expect(previewCss).toContain('100dvh')
+    expect(previewCss).toContain('100dvh - 2 * var(--space-3)')
+    expect(previewCss).not.toContain('--lab-preview-top')
   })
 
   it('REQ-224: a coluna da prévia fica fixa na tela durante a rolagem', () => {
