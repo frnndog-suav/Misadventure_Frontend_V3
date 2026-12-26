@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.156 · **Data:** 2026-12-26
+> **Versão da spec:** 2.157 · **Data:** 2026-12-26
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -104,6 +104,7 @@ Base comum (T-08): `requestJson(method, path, body?)` em `src/api/http.ts` faz t
 | Área | Rota | Telas | FEAT |
 |---|---|---|---|
 | app | `/` | rota inicial: menu da campanha e "Seus jogos" em tabela paginada, ordenável e com filtros guardados na URL, com o abandono e o save congelado (REQ-14, REQ-17, REQ-96, REQ-281 a REQ-283) + área de status da ponte com o servidor (REQ-01); tema e tipografia da base visual (REQ-02) | FEAT-01, FEAT-02, FEAT-19 |
+| app | `/jogar`, `/jogar/campanha` | escolha do modo de jogo com a ordem da campanha (REQ-314, REQ-315); novo jogo ou continuar, com a tabela de jogos da campanha (REQ-316, REQ-317) | FEAT-48 |
 | lab | `/lab` (só dev, D-07) | laboratório: configuração ajustável do jogo e vitrine de componentes (REQ-05 a REQ-07); catálogo de cartas (REQ-08 a REQ-13); valores e cartas da FEAT-06 (REQ-27, REQ-28); valores da FEAT-09 (REQ-39); valores e doação da FEAT-10 (REQ-43, REQ-46); valores e cartas da FEAT-32 (REQ-47, REQ-48); valores e campos do mercado (REQ-71, REQ-72); valores e campos do ferreiro (REQ-77, REQ-78); valores e doação da montaria, carta de montaria (REQ-82, REQ-83); valores da conclusão, doação e carta de item de conclusão, conclusão na Carta de Dimensão (REQ-90, REQ-91); valores e métricas da IA (REQ-125 a REQ-127) | FEAT-03, FEAT-04, FEAT-06, FEAT-09, FEAT-10, FEAT-32, FEAT-16, FEAT-17, FEAT-18, FEAT-19, FEAT-24 |
 | party | `/novo`, `/grupo/:partyId` | novo jogo (grupo de 1) com escolha de classe e grupo em sessão com a partida preparada, o mapa, o Movimentar, a vez, o deck de atributos, o inventário com Preparar, o cofre e o Vasculhar, Ir ao Mercado e abrir booster (REQ-15, REQ-16, REQ-29, REQ-30, REQ-34 a REQ-38, REQ-40 a REQ-42, REQ-44, REQ-45, REQ-50 a REQ-52, REQ-73 a REQ-76, REQ-79 a REQ-81), a montaria, Transferir, Movimentar até 2 zonas e o Estábulo (REQ-84 a REQ-89), itens de conclusão, Concluir dimensão, chefe final, painel de conclusão e nova dimensão (REQ-92 a REQ-95), save congelado ao abrir (REQ-96) | FEAT-05, FEAT-06, FEAT-07, FEAT-08, FEAT-09, FEAT-10, FEAT-32, FEAT-16, FEAT-17, FEAT-18, FEAT-19 |
 | editor | `/lab/editor` (só dev, D-07) | editor de conteúdo: coleções, cartas, classes, imagens e avatares (REQ-18 a REQ-26, REQ-31 a REQ-33, REQ-49, REQ-72, REQ-78, REQ-83, REQ-91, REQ-156 a REQ-159); abas, páginas de edição em `/lab/editor/colecoes/…`, mesa de cartas e visualizador (REQ-164 a REQ-169); cabeçalho compacto, ajudas, organizar e ações rápidas (REQ-170 a REQ-174) | FEAT-31, FEAT-06, FEAT-32, FEAT-16, FEAT-17, FEAT-18, FEAT-19, FEAT-35, FEAT-36 |
@@ -207,7 +208,7 @@ A FEAT-38 substitui a apresentação deste requisito pelos critérios do REQ-182
 
 A rota `/` deixa de ser placeholder: mantém o título "Misadventures" e a área de status da ponte (REQ-01) e ganha o menu da campanha (README 28.1; CONTRATO §3 FEAT-05). A lista é a de todo o servidor até a FEAT-25.
 
-- **Dado** a rota `/`, **quando** ela é exibida, **então** mostra o link "Novo jogo" (leva a `/novo`) e a seção "Seus jogos", com área de status própria (papel `status`).
+- _Alterado na FEAT-48 (T-344): o link passa a ser "Jogar" e leva a `/jogar` (REQ-314)._ **Dado** a rota `/`, **quando** ela é exibida, **então** mostra o link "Novo jogo" (leva a `/novo`) e a seção "Seus jogos", com área de status própria (papel `status`).
 - **Dado** a consulta `GET /parties` em andamento, **então** a área de status da seção mostra "Carregando jogos…".
 - **Dado** a página recebida (`PartyPage`, aditivo FEAT-05 de saves paginados), **então** os saves aparecem na tabela do REQ-281, com os filtros do REQ-282. A situação é "Pausado" para `idle`, "Em sessão" para `inSession` (e a do REQ-96 para `frozen`); datas no fuso do jogador, formato pt-BR, ex.: 14/11/2026 18:30. Sem nenhum save e sem filtro ativo, a seção mostra "Nenhum jogo salvo." (alterado na v2.89: antes uma lista com "Salvo em {data}" em cada item).
 - **Dado** "Continuar" num save, **quando** clicado, **então** o app vai para `/grupo/:partyId` (REQ-16).
@@ -215,7 +216,7 @@ A rota `/` deixa de ser placeholder: mantém o título "Misadventures" e a área
 
 ### REQ-15 — Novo jogo (grupo de 1)
 
-- **Dado** a rota `/novo`, **quando** exibida, **então** mostra o título "Novo jogo", os campos "Nome do grupo" e "Nome do personagem", o botão "Criar grupo" e o link "Voltar" (leva a `/`).
+- _Alterado na FEAT-48 (T-345): "Voltar" leva a `/jogar/campanha` (REQ-316)._ **Dado** a rota `/novo`, **quando** exibida, **então** mostra o título "Novo jogo", os campos "Nome do grupo" e "Nome do personagem", o botão "Criar grupo" e o link "Voltar" (leva a `/`).
 - **Dado** os campos, **quando** o jogador clica "Criar grupo", **então** o app envia `POST /parties` com os textos como digitados (o backend remove os espaços das pontas e valida) e, durante o pedido, o botão fica desabilitado e a área de status mostra "Criando grupo…".
 - **Dado** `201`, **então** o app vai para `/grupo/:partyId` do grupo criado (REQ-16).
 - **Dado** `400` `PARTY_INVALID`, **então** cada campo de `details.fields` mostra o texto do seu `reason`, ligado ao campo por `aria-describedby`: `required`, `notString` ou `blank` → "Informe o nome do grupo." / "Informe o nome do personagem."; `tooLong` → "Use até 40 caracteres." (grupo) / "Use até 24 caracteres." (personagem). `members` com `belowMinPlayers` → a área de status mostra "A configuração atual não permite jogar com um grupo de 1."; `invalidBody` → a `message`. Os erros valem até o próximo envio; o que foi digitado continua nos campos.
@@ -869,6 +870,8 @@ Alinha os REQ do resultado de combate (FEAT-13) e do nocaute (REQ-64).
 - **Dada** fuga, derrota ou limite de ciclos, **então** o resumo do combate é mostrado como os demais, seguido de "A dimensão não foi concluída. Você pode tentar de novo." e os itens de conclusão continuam na lista do REQ-92.
 
 ### REQ-95 — Dimensão concluída e passagem para a próxima
+
+O REQ-319 (FEAT-48) acrescenta o tempo da partida a este painel.
 
 - **Dado** o resumo de conclusão recebido (do POST ou de um GET depois, enquanto o contrato o mantiver), **então** aparece o painel (papel `dialog`, modal) "Dimensão concluída: {nome da dimensão concluída}" com: a lista "Prêmio máximo" ("{quantidade}× {nome} para {destino}" com os destinos do REQ-88; ouro como "+{n} de ouro"), "Pico +{n}" por membro (o total recebido, já somado pelo backend), "Itens de conclusão saíram do jogo." e o botão "Continuar"; o foco vai para "Continuar".
 - **Dado** que a próxima dimensão já foi lançada, **então** o painel diz "Próxima dimensão: {nome}" e "Continuar" fecha o painel e mostra a partida da nova dimensão (REQ-30: "Dimensão", "Cidade inicial", "Ordem dos jogadores" novos), com a mão nova e as missões da dimensão anterior ausentes, tudo como recebido.
@@ -1997,7 +2000,7 @@ D-156. Os filtros ficam acima da tabela, sempre visíveis, num grupo "Filtros de
 
 ### REQ-283 — Consulta dos saves guardada na URL
 
-D-156.
+D-156. Na FEAT-48, vale também em `/jogar/campanha`, e a volta da partida é para a tela de onde se saiu (REQ-317).
 
 - **Dado** a rota `/`, **então** filtros, ordem, página e tamanho ficam na query da URL: `q`, `character`, `status`, `from` e `to` (dias, `AAAA-MM-DD`), `sort`, `order`, `page` e `pageSize`. Valores padrão não aparecem na URL.
 - **Quando** `/` abre (inclusive ao recarregar), **então** os campos, a ordem e a paginação refletem a query; um valor inválido (ex.: `status=x`, `page=0`, `pageSize=7`, data malformada) é ignorado e vale o padrão daquele parâmetro.
@@ -2248,7 +2251,87 @@ Base: README 18.1, 19.6 e B.30 (c); CONTRATO FEAT-47. O backend valida; o fronte
 - **Dada** a edição de dimensão, **quando** abertas as seções de recompensas e eventos, **então** cada tabela mostra zona, cartas distintas por ID, total de cópias e ações. Ao adicionar ou editar um deck, o modal mostra zona e tabela de nome, ID, cópias e ações. Sem nome disponível, o ID continua visível.
 - **Dada** qualquer dessas tabelas, **quando** houver mais registros do que o limite, **então** a paginação local permite navegar com 5 (padrão), 10 ou 20 por página. Adição, edição, exclusão e reordenação preservam índices globais, validações e ordem salva.
 
+### Modo de jogo, continuar campanha, tempo da partida e início da vez (D-177)
+
+Pedido do autor de 2026-12-26, com um protótipo da tela de modo de jogo. Do protótipo valem os elementos e a organização das informações, não a aparência. REQ-314 a REQ-319 dependem da FEAT-48 (CONTRATO v1.158). O REQ-320 é só do frontend.
+
+```mermaid
+flowchart LR
+    A["/ inicial"] -->|Jogar| B["/jogar<br/>modo de jogo"]
+    B -->|Campanha| C["/jogar/campanha"]
+    C -->|Novo jogo| D["/novo<br/>fluxo atual"]
+    C -->|Continuar| E["/grupo/:partyId"]
+    A -->|Continuar| E
+    D --> E
+```
+
+#### REQ-314 — Modo de jogo (REQ-14)
+
+- **Dada** a rota `/`, **então** o link principal é "Jogar", no lugar de "Novo jogo", e leva a `/jogar`. A seção "Seus jogos" continua.
+- **Dada** a rota `/jogar`, **então** ela mostra o cabeçalho do jogo ("Misadventures", "Configurações" e "Regras"), o título "Modo de jogo", a lista de modos à esquerda, a explicação do modo à direita e "Voltar" embaixo à esquerda (leva a `/`).
+- **Dada** a lista, **então** há quatro botões, nesta ordem: "Campanha" e três "Em breve". Os "Em breve" têm aparência e estado acessível de desabilitado (`aria-disabled`), mas recebem ponteiro e foco para mostrar a explicação. Acioná-los não faz nada.
+- **Dada** a abertura da tela, **então** a direita mostra a Campanha.
+- **Quando** passo o ponteiro ou o foco num modo, **então** a direita mostra a explicação dele, que fica até eu passar por outro modo.
+- **Dada** a Campanha, **então** o texto é "Jogue sozinho ou com ajudantes de IA. O grupo coopera para concluir cada dimensão, na ordem de lançamento, e leva tudo o que conquistou para a próxima. Uma dimensão concluída não pode ser jogada de novo pelo mesmo grupo.", seguido da ordem da campanha (REQ-315).
+- **Dado** um "Em breve", **então** o texto é "Este modo ainda não está disponível.", sem a ordem da campanha.
+- **Quando** aciono "Campanha", **então** vou a `/jogar/campanha` (REQ-316).
+- **Dado** 1280×720 ou 2560×1440, **então** modos, explicação, ordem e "Voltar" cabem sem rolar a página.
+
+#### REQ-315 — Ordem da campanha
+
+- **Dada** a Campanha à direita, **então** abaixo do texto aparece "Ordem atual da campanha", com uma lista ordenada das dimensões de `GET /catalog/dimensions`, na ordem recebida. Cada item tem a imagem da dimensão, o nome da coleção e o nome da dimensão. Não há data de lançamento.
+- **Dada** a lista, **então** há uma seta decorativa depois de cada item, inclusive do último, porque a campanha não tem dimensão final (README 28.1).
+- **Dada** uma dimensão sem imagem, ou com imagem que não carrega, **então** o item mostra o substituto padrão de arte, com os dois nomes.
+- **Dadas** mais dimensões do que cabem na linha, **então** só a lista rola na horizontal, também pelo teclado; a página não rola.
+- **Dada** a consulta em andamento, **então** a área de status mostra "Carregando a ordem da campanha…". Lista vazia mostra "Nenhuma dimensão lançada.". Erro segue o REQ-14 (a `message` ou "Servidor indisponível. Tente novamente."). Em todos os casos, "Campanha" continua acionável.
+
+#### REQ-316 — Campanha: novo jogo ou continuar (REQ-15)
+
+- **Dada** a rota `/jogar/campanha`, **então** ela mostra o mesmo cabeçalho do REQ-314, o título "Campanha", o link "Novo jogo" (leva a `/novo`), a seção "Continuar um jogo" (REQ-317) e "Voltar" (leva a `/jogar`).
+- **Dada** a rota `/novo`, **então** as etapas não mudam, e "Voltar" leva a `/jogar/campanha`.
+
+#### REQ-317 — Jogos da campanha (REQ-281 a REQ-283, REQ-17 e REQ-96)
+
+- **Dada** a seção "Continuar um jogo", **então** ela usa a mesma tabela de "Seus jogos", com os mesmos filtros, ordenação, paginação, consulta na URL, "Continuar" e "Abandonar". Mudam as colunas, nesta ordem: "Grupo", "Coleção e dimensão", "Membros", "Rodada", "Tempo na dimensão", "Dimensões concluídas", "Situação", "Salvo em", "Criado em" e "Ações". A tabela da inicial não muda.
+- **Dado** um save, **então** "Coleção e dimensão" mostra os dois nomes; "Membros", os `characterNames` separados por ", "; "Rodada", "Tempo na dimensão" e "Dimensões concluídas", os valores recebidos.
+- **Dado** `currentDimension: null`, **então** "Coleção e dimensão", "Rodada" e "Tempo na dimensão" mostram "—", com o nome acessível "Sem dimensão em andamento".
+- **Dado** um tempo, **então** ele aparece como "menos de 1 min", "{m} min" ou "{h} h {m} min", com os segundos ignorados e sem converter horas em dias.
+- **Dadas** as colunas novas, **então** elas não ordenam nem filtram.
+- **Dado** 1280×720, **então** as dez colunas cabem sem rolagem horizontal, com quebra de linha nas células.
+- **Dado** um "Continuar" desta tela, **quando** saio da partida (os casos do REQ-283), **então** volto a `/jogar/campanha` com a mesma consulta e a mensagem na área de status dela. Quem saiu da inicial, ou abriu a partida direto pela URL, volta à inicial.
+- **Dados** os saves, **então** a lista é a de todo o servidor até a autenticação (FEAT-25), como na inicial. Todos são de campanha, então não há filtro por modo.
+
+#### REQ-318 — Contar o tempo da partida
+
+- **Dada** a partida em sessão e a página visível, **então** o app envia `POST /parties/:partyId/play-time` com `active` na hora e a cada 30 s, inclusive na apresentação dos ajudantes. O backend faz a conta.
+- **Quando** a página deixa de estar visível, ou saio da tela da partida, **então** o app envia `paused` uma vez e para os avisos. O envio sobrevive ao fechamento da aba (`keepalive`). Ao voltar a ficar visível, recomeça com `active`.
+- **Dado** o painel "Dimensão concluída" aberto, **então** nenhum aviso é enviado; eles recomeçam em "Continuar", se a partida seguir em sessão.
+- **Dada** uma falha num aviso, **então** nada aparece na tela, nenhuma ação é bloqueada e o próximo aviso segue no horário. Depois de `404` ou `409`, os avisos param até a sessão abrir de novo.
+- **Dada** a partida, **então** nenhum tempo aparece nela: o valor só é mostrado na tabela (REQ-317) e na conclusão (REQ-319).
+
+#### REQ-319 — Tempo na conclusão da dimensão (REQ-95)
+
+- **Dado** o painel "Dimensão concluída" com `playTimeSeconds`, **então** ele mostra "Tempo na dimensão: {tempo}", no formato do REQ-317. Com `null`, a linha não aparece.
+- **Quando** clico "Continuar", **então** o app envia `POST …/dimension-completion/acknowledge`, e o backend apaga o tempo. A tela segue na hora, sem esperar a resposta.
+- **Dada** uma falha nesse envio, **então** nada aparece; o tempo continua gravado, e o próximo "Continuar" do painel tenta de novo.
+- **Dado** um resumo com `null`, **então** "Continuar" não envia o pedido.
+
+#### REQ-320 — Overlay de início da vez (REQ-36, REQ-107 e REQ-108)
+
+- **Dado** um grupo com dois ou mais membros, **quando** a vez de um membro começa, **então** um overlay sobre a tela da partida mostra o avatar dele, "Vez de {personagem}" e "Rodada {n}". Na vez do jogador, o texto é "Sua vez".
+- **Dado** um ajudante, **então** o overlay aparece no passo `turnStarted` da apresentação, dentro do tempo desse passo; a sequência não fica mais longa.
+- **Dado** o jogador, **então** o overlay aparece quando a vez dele começa: depois da apresentação dos ajudantes, concluída ou pulada; na primeira vez de um grupo recém-criado; e na primeira vez de uma nova dimensão, depois de fechar o painel de conclusão.
+- **Quando** abro ou recarrego uma partida com a vez já em andamento, **então** o overlay não aparece. Se a abertura trouxe vezes de ajudantes, ele aparece depois delas.
+- **Dado** um grupo de 1, **então** o overlay nunca aparece.
+- **Dado** o overlay, **então** ele entra, fica legível e sai sozinho em até 1,5 s. Ele não recebe foco nem ponteiro: cliques e teclado chegam à tela embaixo, e o jogador já pode agir.
+- **Dada** uma vez nova com o overlay anterior ainda na tela, **então** o novo o substitui, sem fila. "Pular apresentação" pula também os overlays dos ajudantes.
+- **Dado** o leitor de tela, **então** cada início de vez é anunciado uma só vez, sem repetir o anúncio que a apresentação ou a área de status já faz.
+- **Dado** movimento reduzido, **então** há só um fade curto, sem deslocamento.
+- **Dados** os turnos de combate, **então** eles não usam este overlay.
+
 ## Decisões
+
+- **D-177 — Modo de jogo, tela da campanha, tempo e início da vez (2026-12-26).** REQ-314 a REQ-320, T-341 a T-347, FEAT-48. **Respostas do autor:** (1) o tempo conta com a tela da partida visível, por aviso periódico (rejeitados: intervalo entre ações, que é estimativa; e do abrir ao encerrar a sessão, que contaria a aba fechada); (2) é apagado no "Continuar" da conclusão, ao custo de um pedido novo (rejeitados: na próxima ação, que o deixaria parado num save congelado; e só na resposta, que o perderia ao recarregar); (3) a ordem da campanha não mostra data, porque ela não existe no conteúdo; (4) a inicial troca "Novo jogo" por "Jogar" e mantém a tabela, mesmo que hoje as duas listem os mesmos jogos; (5) a tabela da campanha tem dez colunas; (6) o overlay aparece na vez de todos, menos no solo e ao retomar; (7) três botões "Em breve"; (8) sem campo de modo no save até existir o segundo modo; (9) o tempo não aparece durante a partida; (10) texto da Campanha aprovado. **Escolhas do agente, sujeitas à revisão do autor:** aviso a cada 30 s com teto de 60 s (perde no máximo cerca de 30 s se a aba cair; um intervalo menor geraria mais pedidos); os avisos param com o painel de conclusão aberto; "cabeçalho" do protótipo = título do jogo com Configurações e Regras; a Campanha já vem explicada ao abrir a tela, para a direita não ficar vazia; a lista da ordem rola na horizontal em vez de quebrar em linhas, para manter a sequência; as colunas novas não ordenam nem filtram, porque isso exigiria mais contrato; a saída da partida volta para a tela de origem; o overlay não bloqueia nem precisa ser fechado (guia visual §5). **Limites:** até a FEAT-25 não dá para saber em quais grupos o jogador está; e o painel de conclusão continua reaparecendo ao reabrir o save (REQ-95), só que sem o tempo.
 
 - **D-176 — "#n" no combate e etapa de missão (2026-12-24, T-338).** Escolhas do agente, sujeitas à revisão do autor. (1) Com mais de um inimigo, todos levam "#n" no combate, iguais ou não, como na carta (rejeitado: só os de nome repetido, que faria "#2" da carta aparecer sem número na lista). (2) O popover de informações e a lista do chefe final na Carta de Dimensão mostram um bloco por inimigo, sem índice, como no REQ-262. (3) O combate de uma etapa de missão continua editado em JSON: ali se repete o bloco à mão, sem o botão "Duplicar inimigo" (vantagem: sem formulário novo; desvantagem: menos cômodo). (4) Complementa a D-174: abaixo de 56rem de altura, os espaços verticais da coluna do palco encolhem, porque o "#n" somou uma linha de botões e tirava "Encerrar turno de combate" da vista em 1280×720. (5) Limite aceito: a repetição idempotente de uma ação antiga pode mostrar os iguais sem distinção, até a próxima leitura do estado.
 
@@ -3052,6 +3135,16 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-339 — Conferir os pontos e apagar `FIXES/`** (REQ-304 a REQ-312). Conferir cada ponto contra o print em 1280×720 e 2560×1440 e só então apagar a pasta.
 - [x] **T-340 — Estabilizar a prévia e paginar os decks da dimensão** (REQ-313).
 
+### Modo de jogo, continuar campanha, tempo da partida e início da vez (D-177)
+
+- [ ] **T-341 — Contrato da FEAT-48** (REQ-314 a REQ-319). Proposto no CONTRATO v1.158, com README B.32. Termina com o acordo do backend.
+- [ ] **T-342 — Overlay de início da vez** (REQ-320). Não depende do contrato; pode ser feita enquanto o backend implementa a FEAT-48. E2E de `party`.
+- [ ] **T-343 — Cliente e fixtures da FEAT-48** (REQ-315, REQ-317 a REQ-319). `src/api/` e MSW: dimensões do catálogo, campos novos do save, aviso de tempo e resumo visto. Depende da T-341.
+- [ ] **T-344 — Tela Modo de jogo** (REQ-314, REQ-315). Rota `/jogar`, cabeçalho compartilhado e "Jogar" na inicial. E2E de `app`, com os que hoje partem de "Novo jogo" ajustados. Depende da T-343.
+- [ ] **T-345 — Tela da campanha** (REQ-316, REQ-317). Rota `/jogar/campanha`, tabela com colunas próprias, "Voltar" de `/novo` e volta à tela de origem. E2E de `app` e `party`. Depende da T-344.
+- [ ] **T-346 — Tempo da partida** (REQ-318, REQ-319). Avisos na tela da partida e tempo no painel de conclusão. E2E de `party`. Depende da T-343.
+- [ ] **T-347 — Validação integrada da FEAT-48** (REQ-314 a REQ-319). Os doze cenários do contrato na API real, com MSW desligado. Depende das T-343 a T-346 e do backend entregue.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3411,3 +3504,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.154 | 2026-12-24 | T-339 concluída: pontos da pasta FIXES conferidos com MSW em 1280×720 e 2560×1440 e pasta apagada (D-171; devlog 484). Fecha a revisão da partida. |
 | 2.155 | 2026-12-24 | T-340, REQ-313. Prévia estável e tabelas de decks aprovadas pelo autor. |
 | 2.156 | 2026-12-26 | T-340 concluída (REQ-313). Prévia estável e tabelas de recompensas e eventos (devlog 485). |
+| 2.157 | 2026-12-26 | Modo de jogo, tela da campanha, tempo da partida e overlay de início da vez: REQ-314 a REQ-320, D-177 e T-341 a T-347 criadas. Alinha REQ-14, REQ-15, REQ-95 e REQ-283. README B.32, CONTRATO v1.158 (FEAT-48 `proposto (FE)`) e ROADMAP v1.125 (devlog 486). |
