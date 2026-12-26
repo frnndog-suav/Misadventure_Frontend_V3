@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.157 · **Data:** 2026-12-26
+> **Versão da spec:** 2.158 · **Data:** 2026-12-26
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2331,6 +2331,8 @@ flowchart LR
 
 ## Decisões
 
+- **D-178 — Como o overlay de início da vez decide aparecer (2026-12-26, T-342).** Escolhas do agente, sujeitas à revisão do autor. (1) A tela compara dimensão, rodada e membro da vez recebidos; a primeira leitura não conta. (2) O grupo recém-criado chega marcado pela navegação do "Criar grupo", e a marca é apagada para o recarregamento não repetir o overlay. (3) Membro humano que não é o host mostra "Vez de {personagem}". (4) O overlay é sempre oculto do leitor de tela: o anúncio fica com o passo da apresentação, com a área de status (fim da vez) ou, nos demais casos, com uma região própria invisível. (5) Tempo na tela: entra em 0,22 s, começa a sair em 1,1 s e some em 1,4 s; com movimento reduzido, só o fade, de 0,12 s. (6) Sem imagem de avatar, vale a inicial da classe primária, como no cabeçalho.
+
 - **D-177 — Modo de jogo, tela da campanha, tempo e início da vez (2026-12-26).** REQ-314 a REQ-320, T-341 a T-347, FEAT-48. **Respostas do autor:** (1) o tempo conta com a tela da partida visível, por aviso periódico (rejeitados: intervalo entre ações, que é estimativa; e do abrir ao encerrar a sessão, que contaria a aba fechada); (2) é apagado no "Continuar" da conclusão, ao custo de um pedido novo (rejeitados: na próxima ação, que o deixaria parado num save congelado; e só na resposta, que o perderia ao recarregar); (3) a ordem da campanha não mostra data, porque ela não existe no conteúdo; (4) a inicial troca "Novo jogo" por "Jogar" e mantém a tabela, mesmo que hoje as duas listem os mesmos jogos; (5) a tabela da campanha tem dez colunas; (6) o overlay aparece na vez de todos, menos no solo e ao retomar; (7) três botões "Em breve"; (8) sem campo de modo no save até existir o segundo modo; (9) o tempo não aparece durante a partida; (10) texto da Campanha aprovado. **Escolhas do agente, sujeitas à revisão do autor:** aviso a cada 30 s com teto de 60 s (perde no máximo cerca de 30 s se a aba cair; um intervalo menor geraria mais pedidos); os avisos param com o painel de conclusão aberto; "cabeçalho" do protótipo = título do jogo com Configurações e Regras; a Campanha já vem explicada ao abrir a tela, para a direita não ficar vazia; a lista da ordem rola na horizontal em vez de quebrar em linhas, para manter a sequência; as colunas novas não ordenam nem filtram, porque isso exigiria mais contrato; a saída da partida volta para a tela de origem; o overlay não bloqueia nem precisa ser fechado (guia visual §5). **Limites:** até a FEAT-25 não dá para saber em quais grupos o jogador está; e o painel de conclusão continua reaparecendo ao reabrir o save (REQ-95), só que sem o tempo.
 
 - **D-176 — "#n" no combate e etapa de missão (2026-12-24, T-338).** Escolhas do agente, sujeitas à revisão do autor. (1) Com mais de um inimigo, todos levam "#n" no combate, iguais ou não, como na carta (rejeitado: só os de nome repetido, que faria "#2" da carta aparecer sem número na lista). (2) O popover de informações e a lista do chefe final na Carta de Dimensão mostram um bloco por inimigo, sem índice, como no REQ-262. (3) O combate de uma etapa de missão continua editado em JSON: ali se repete o bloco à mão, sem o botão "Duplicar inimigo" (vantagem: sem formulário novo; desvantagem: menos cômodo). (4) Complementa a D-174: abaixo de 56rem de altura, os espaços verticais da coluna do palco encolhem, porque o "#n" somou uma linha de botões e tirava "Encerrar turno de combate" da vista em 1280×720. (5) Limite aceito: a repetição idempotente de uma ação antiga pode mostrar os iguais sem distinção, até a próxima leitura do estado.
@@ -3138,7 +3140,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 ### Modo de jogo, continuar campanha, tempo da partida e início da vez (D-177)
 
 - [ ] **T-341 — Contrato da FEAT-48** (REQ-314 a REQ-319). Proposto no CONTRATO v1.158, com README B.32. Termina com o acordo do backend.
-- [ ] **T-342 — Overlay de início da vez** (REQ-320). Não depende do contrato; pode ser feita enquanto o backend implementa a FEAT-48. E2E de `party`.
+- [x] **T-342 — Overlay de início da vez** (REQ-320). Não depende do contrato; pode ser feita enquanto o backend implementa a FEAT-48. E2E de `party`.
 - [ ] **T-343 — Cliente e fixtures da FEAT-48** (REQ-315, REQ-317 a REQ-319). `src/api/` e MSW: dimensões do catálogo, campos novos do save, aviso de tempo e resumo visto. Depende da T-341.
 - [ ] **T-344 — Tela Modo de jogo** (REQ-314, REQ-315). Rota `/jogar`, cabeçalho compartilhado e "Jogar" na inicial. E2E de `app`, com os que hoje partem de "Novo jogo" ajustados. Depende da T-343.
 - [ ] **T-345 — Tela da campanha** (REQ-316, REQ-317). Rota `/jogar/campanha`, tabela com colunas próprias, "Voltar" de `/novo` e volta à tela de origem. E2E de `app` e `party`. Depende da T-344.
@@ -3505,3 +3507,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.155 | 2026-12-24 | T-340, REQ-313. Prévia estável e tabelas de decks aprovadas pelo autor. |
 | 2.156 | 2026-12-26 | T-340 concluída (REQ-313). Prévia estável e tabelas de recompensas e eventos (devlog 485). |
 | 2.157 | 2026-12-26 | Modo de jogo, tela da campanha, tempo da partida e overlay de início da vez: REQ-314 a REQ-320, D-177 e T-341 a T-347 criadas. Alinha REQ-14, REQ-15, REQ-95 e REQ-283. README B.32, CONTRATO v1.158 (FEAT-48 `proposto (FE)`) e ROADMAP v1.125 (devlog 486). |
+| 2.158 | 2026-12-26 | T-342 concluída (REQ-320): overlay de início da vez; detalhes em D-178 (devlog 487). Sem mudança de contrato. |

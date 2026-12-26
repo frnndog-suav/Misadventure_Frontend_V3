@@ -95,6 +95,8 @@ import {
 import { CombatRecruitment, CombatRecruitmentStage } from './CombatRecruitment'
 import { formatComponent } from './modifierBreakdown'
 import { MemberAvatar } from './MemberAvatar'
+import { classGlyph, turnTitle } from './memberLabels'
+import { TurnOverlay } from './TurnOverlay'
 import { homeReturnTo } from '../home/homeReturn'
 import { EquipmentViewer } from './EquipmentViewer'
 import { cardTypeIcons } from '../../ui/cardTypeIcons'
@@ -2151,13 +2153,6 @@ function UseVault({
  * Imagem do avatar do membro pela `imageUrl` da galeria recebida (REQ-155,
  * D-79); sem avatar, sem imagem ou sem carregar, o `fallback`.
  */
-/** Inicial do nome da classe primária, no lugar do ícone (REQ-145). */
-function classGlyph(member: PartyMember, classes: ClassDefinition[]): string {
-  const primary = member.player.playerClasses[0]?.playerClass
-  const name = classes.find((c) => c.playerClass === primary)?.name
-  return name?.charAt(0).toUpperCase() ?? '?'
-}
-
 /**
  * Relógio da vez no cabeçalho (REQ-144): região "A vez" (REQ-36) com a esteira
  * anterior/atual/próximo em `turnOrder` (circular) e "Encerrar a vez" (REQ-37,
@@ -3367,6 +3362,47 @@ function PartySessionView({ partyId }: { partyId: string }) {
     completionPending.completedAt !== viewedBossCompletion
       ? completionPending
       : undefined
+  /* REQ-320: a vez já em andamento ao abrir não se anuncia, menos num grupo
+     recém-criado ou depois das vezes dos ajudantes. A dos ajudantes aparece na
+     apresentação; a nova, com o painel de conclusão fechado. */
+  const [newParty] = useState(
+    () => (location.state as { newParty?: unknown } | null)?.newParty === true,
+  )
+  useEffect(() => {
+    // Recarregar a tela não repete o overlay do grupo recém-criado.
+    if ((location.state as { newParty?: unknown } | null)?.newParty)
+      navigate(location.pathname, { replace: true })
+  }, [location, navigate])
+  const turnKey =
+    party &&
+    JSON.stringify([
+      party.dimension.dimensionCardId,
+      party.turn.round,
+      party.turn.memberId,
+    ])
+  const [seenTurn, setSeenTurn] = useState<string>()
+  const [startedTurn, setStartedTurn] = useState<{
+    key: string
+    member: PartyMember
+    round: number
+  }>()
+  const finishTurnOverlay = useCallback(() => setStartedTurn(undefined), [])
+  if (party && turnKey && seenTurn === undefined) {
+    setSeenTurn(newParty || presenting ? '' : turnKey)
+  } else if (presenting) {
+    if (startedTurn) setStartedTurn(undefined)
+  } else if (party && turnKey && !completionPending && turnKey !== seenTurn) {
+    setSeenTurn(turnKey)
+    const member = party.members.find(({ id }) => id === party.turn.memberId)
+    setStartedTurn(
+      member &&
+        member.kind !== 'aiHelper' &&
+        party.members.length > 1 &&
+        party.status === 'inSession'
+        ? { key: turnKey, member, round: party.turn.round }
+        : undefined,
+    )
+  }
   const combatNames = combatantNames(party?.combat, party?.members ?? [])
   if (action.data !== undefined && action.data !== confirmed?.response) {
     setConfirmed({ party: action.data, response: action.data, combatNames })
@@ -3799,8 +3835,29 @@ function PartySessionView({ partyId }: { partyId: string }) {
     </>
   )
 
+  /* O fim da vez já é anunciado pela área de status: não repete. */
+  const turnAnnouncement =
+    startedTurn &&
+    !status.startsWith(`Rodada ${startedTurn.round}: vez de `) &&
+    `${turnTitle(startedTurn.member)}. Rodada ${startedTurn.round}`
+
   return (
     <div className="hud">
+      <p
+        className="turn-announcement"
+        data-testid="turn-announcement"
+        aria-live="polite"
+      >
+        {turnAnnouncement}
+      </p>
+      {startedTurn && (
+        <TurnOverlay
+          key={startedTurn.key}
+          member={startedTurn.member}
+          round={startedTurn.round}
+          onDone={finishTurnOverlay}
+        />
+      )}
       <header className="hud-header">
         <div className="hud-header__start">
           {current && (

@@ -279,7 +279,10 @@ it('REQ-103 a REQ-105: reenvia a mesma intenção após falha e aplica a nova or
   view.unmount()
   renderParty(party.id)
   fireEvent.click(await screen.findByRole('button', { name: 'Reenviar ação' }))
-  await screen.findByText('Rodada 2', { exact: true })
+  await screen.findByText('Rodada 2', {
+    exact: true,
+    selector: '.hud-clock__round',
+  })
   expect(requests[1]).toEqual(requests[0])
   expect(JSON.parse(requests[1].body)).toEqual({ type: 'completeDimension' })
   expect(await screen.findByText('Dimensão: Segunda Dimensão')).toBeVisible()
@@ -334,7 +337,12 @@ it('REQ-104: retoma um avanço pendente pela sessão e aplica o congelamento rec
     expect(within(openMenu()).getByText('Congelado')).toBeInTheDocument(),
   )
   fireEvent.click(within(openMenu()).getByRole('button', { name: 'Fechar' }))
-  expect(screen.getByText('Rodada 2', { exact: true })).toBeVisible()
+  expect(
+    screen.getByText('Rodada 2', {
+      exact: true,
+      selector: '.hud-clock__round',
+    }),
+  ).toBeVisible()
   expect(endTurn).toBeDisabled()
 })
 
@@ -426,7 +434,10 @@ it.each([
       expect(reads).toBe(stale ? 1 : 2)
     }
     expect(
-      screen.getByText(`Rodada ${current.turn.round}`, { exact: true }),
+      screen.getByText(`Rodada ${current.turn.round}`, {
+        exact: true,
+        selector: '.hud-clock__round',
+      }),
     ).toBeVisible()
     expect(
       screen.queryByRole('region', { name: 'Vezes dos ajudantes' }),

@@ -4,6 +4,7 @@ import type { DomainEvent, Party } from '../../api/parties'
 import { combatUpdateText, participantNames } from './combatUpdateText'
 import { PartyMap } from './PartyMap'
 import { nameOf } from './cardNames'
+import { TurnOverlay } from './TurnOverlay'
 
 function eventText(event: DomainEvent, name: (id: string) => string) {
   switch (event.type) {
@@ -77,6 +78,11 @@ export function HelperPresentation({
     }
   }
   const titleOf = (id: string) => names.get(id) ?? nameOf(cards, id, id)
+  // REQ-320: dentro do tempo do passo, cujo texto já o anuncia.
+  const starting =
+    event.type === 'turnStarted' && party.members.length > 1
+      ? party.members.find(({ id }) => id === event.memberId)
+      : undefined
   const path =
     event.type === 'moved'
       ? [event.payload.fromZoneId, ...event.payload.traversedZoneIds]
@@ -85,6 +91,9 @@ export function HelperPresentation({
   return (
     <section aria-labelledby="helper-presentation-title">
       <h2 id="helper-presentation-title">Vezes dos ajudantes</h2>
+      {starting && (
+        <TurnOverlay key={event.id} member={starting} round={event.round} />
+      )}
       <button type="button" onClick={onFinish}>
         Pular apresentação
       </button>

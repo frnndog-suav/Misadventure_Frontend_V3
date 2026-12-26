@@ -1,0 +1,49 @@
+/* REQ-320: o anúncio do leitor de tela, fora da vista. */
+.turn-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* REQ-320: sobre a partida, sem receber ponteiro. */
+.turn-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.turn-overlay__card {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  min-width: 16rem;
+  padding: 1.25rem 2rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 2px solid var(--color-accent);
+}
+
+.turn-overlay__card p {
+  margin: 0;
+}
+
+.turn-overlay__avatar {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  object-fit: cover;
+  font-size: 3rem;
+}
+
+.turn-overlay__title {
+  font-size: 2rem;
+  font-weight: 700;
+}

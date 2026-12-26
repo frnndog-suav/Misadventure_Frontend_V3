@@ -115,6 +115,14 @@ test.describe('REQ-212: novo jogo em etapas (MSW)', () => {
     await toBuild(page)
     await page.getByRole('button', { name: 'Criar grupo' }).click()
     await expect(page).toHaveURL(/\/grupo\/fixture\.party-with-5-helpers$/)
+    // REQ-320: grupo recém-criado mostra o overlay; recarregar não repete.
+    const overlay = page.getByTestId('turn-overlay')
+    await expect(overlay).toContainText('Sua vez')
+    await page.reload()
+    await expect(
+      page.getByRole('button', { name: 'Encerrar a vez' }),
+    ).toBeEnabled()
+    await expect(overlay).toHaveCount(0)
   })
 
   test('REQ-15: criar "Os Teimosos" / "Lia" vai para o grupo criado', async ({

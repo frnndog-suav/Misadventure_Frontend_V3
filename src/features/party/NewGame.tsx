@@ -258,7 +258,10 @@ export function NewGame() {
       },
       {
         onSuccess: (party) =>
-          navigate(`/grupo/${encodeURIComponent(party.id)}`),
+          // REQ-320: a primeira vez do grupo novo mostra o overlay.
+          navigate(`/grupo/${encodeURIComponent(party.id)}`, {
+            state: { newParty: true },
+          }),
         onError: (error) => {
           const failed = feedbackFor(error).errorSteps
           if (failed.size > 0) setStep(Math.min(...failed))
