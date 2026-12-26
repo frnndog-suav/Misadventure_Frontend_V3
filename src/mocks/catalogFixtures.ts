@@ -1,6 +1,7 @@
 import type {
   Card,
   CardType,
+  CatalogDimension,
   CombatEventCard,
   ItemCard,
   CatalogQueryInvalidDetails,
@@ -1136,3 +1137,25 @@ export const catalogCardNotFoundFixture: ErrorEnvelope = {
 export const collectionNotFoundFixture: ErrorEnvelope = {
   error: { code: 'COLLECTION_NOT_FOUND', message: 'Coleção não encontrada.' },
 }
+
+/** `GET /catalog/dimensions` (FEAT-48, cenário 1). */
+export const catalogDimensionsFixture: CatalogDimension[] = [
+  {
+    dimensionCardId: testDimensionFixture.id,
+    name: testDimensionFixture.name,
+    collectionId: 'fixture',
+    collectionName: 'Coleção de Teste',
+    releaseOrder: 1,
+    imageUrl: null,
+    thumbnailUrl: null,
+  },
+  {
+    dimensionCardId: 'fixture-next.next-dimension',
+    name: 'Segunda Dimensão',
+    collectionId: 'fixture-next',
+    collectionName: 'Coleção Seguinte',
+    releaseOrder: 2,
+    imageUrl: null,
+    thumbnailUrl: null,
+  },
+]

@@ -685,6 +685,21 @@ export const partyVaultUsedFixture: Party = {
   savedAt: '2026-11-18T21:02:00.000Z',
 }
 
+/** FEAT-48: dimensão em andamento de um save da lista. */
+export function currentDimensionFixture(
+  round: number,
+  playTimeSeconds: number,
+): NonNullable<PartySummary['currentDimension']> {
+  return {
+    dimensionCardId: 'fixture.test-dimension',
+    name: 'Dimensão de Teste',
+    collectionId: 'fixture',
+    collectionName: 'Coleção de Teste',
+    round,
+    playTimeSeconds,
+  }
+}
+
 /** 200 de GET /parties com o grupo criado. */
 export const partiesFixture: PartySummary[] = [
   {
@@ -694,6 +709,8 @@ export const partiesFixture: PartySummary[] = [
     characterNames: ['Lia'],
     createdAt: '2026-11-14T21:30:00.000Z',
     savedAt: '2026-11-14T21:30:00.000Z',
+    currentDimension: currentDimensionFixture(1, 0),
+    completedDimensionCount: 0,
   },
 ]
 
@@ -705,6 +722,8 @@ export const partiesSecondPageFixture: PartySummary[] = [11, 12].map((n) => ({
   characterNames: ['Teo'],
   createdAt: '2026-11-01T12:00:00.000Z',
   savedAt: '2026-11-02T12:00:00.000Z',
+  currentDimension: currentDimensionFixture(3, 2700),
+  completedDimensionCount: 0,
 }))
 
 /** Página de `GET /parties` (CONTRATO §3 FEAT-05, aditivo de saves paginados). */

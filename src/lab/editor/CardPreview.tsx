@@ -28,10 +28,7 @@ export function CardPreview({
       ? null
       : cardSchema.safeParse({ ...inputToCard(input, collectionId), imageUrl })
   return (
-    <aside
-      className="lab-card-preview"
-      aria-label="Prévia da carta"
-    >
+    <aside className="lab-card-preview" aria-label="Prévia da carta">
       {parsed?.success ? (
         <>
           <FramedCard card={parsed.data} ref={previewCard} />

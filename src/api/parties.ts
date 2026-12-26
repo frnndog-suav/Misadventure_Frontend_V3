@@ -364,6 +364,11 @@ export const dimensionCompletionResultSchema = z.object({
     z.object({ type: z.literal('frozen') }),
   ]),
   completedAt: z.iso.datetime(),
+  /**
+   * FEAT-48: `null` = já visto e apagado, ou conclusão anterior à FEAT. O
+   * contrato sempre envia o campo; a ausência só vale até o backend entregá-lo.
+   */
+  playTimeSeconds: nonNegativeInt.nullable().default(null),
 })
 export type DimensionCompletionResult = z.infer<
   typeof dimensionCompletionResultSchema
@@ -584,6 +589,18 @@ export const partySummarySchema = z.object({
   characterNames: z.array(z.string()),
   createdAt: z.iso.datetime(),
   savedAt: z.iso.datetime(),
+  /** FEAT-48: `null` no save congelado e enquanto a sucessora não é preparada. */
+  currentDimension: z
+    .object({
+      dimensionCardId: z.string(),
+      name: z.string(),
+      collectionId: z.string(),
+      collectionName: z.string(),
+      round: z.number().int().min(1),
+      playTimeSeconds: nonNegativeInt,
+    })
+    .nullable(),
+  completedDimensionCount: nonNegativeInt,
 })
 export type PartySummary = z.infer<typeof partySummarySchema>
 
@@ -1216,6 +1233,35 @@ export function useEndSession(
     retry: false,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: partiesKey }),
   })
+}
+
+export type PlayTimeState = 'active' | 'paused'
+
+/**
+ * Aviso de tempo da partida (FEAT-48, REQ-318); o backend faz a conta.
+ * `keepalive`: o `paused` sai mesmo com a aba fechando.
+ */
+export async function sendPlayTime(
+  partyId: string,
+  state: PlayTimeState,
+): Promise<void> {
+  await requestJson(
+    'POST',
+    `${partyPath(partyId)}/play-time`,
+    { state },
+    undefined,
+    { keepalive: true },
+  )
+}
+
+/** Resumo da conclusão visto (REQ-319): o backend apaga o tempo. */
+export async function acknowledgeDimensionCompletion(
+  partyId: string,
+): Promise<void> {
+  await requestJson(
+    'POST',
+    `${partyPath(partyId)}/dimension-completion/acknowledge`,
+  )
 }
 
 /** Abandona o grupo (`204`); sucesso ou erro invalida `useParties`. */

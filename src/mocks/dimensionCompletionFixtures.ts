@@ -9,7 +9,11 @@ import type {
 } from '../api/parties'
 import { testDimensionFixture } from './catalogFixtures'
 import { combatFixture, executableCombatCardFixture } from './combatFixtures'
-import { partyInSessionFixture, actionNotAllowedFixture } from './partyFixtures'
+import {
+  partyInSessionFixture,
+  actionNotAllowedFixture,
+  currentDimensionFixture,
+} from './partyFixtures'
 
 const mine = 'fixture.old-mine'
 const shard = 'fixture.shard'
@@ -146,6 +150,7 @@ const result = {
     },
   ],
   completedAt: ready.savedAt,
+  playTimeSeconds: 40,
 }
 
 const completedObjectives = (
@@ -406,6 +411,26 @@ const scenarios = [
   lastDimension,
 ]
 
+/** FEAT-48: sem objetivo atual, o save não tem dimensão em andamento. */
+function summaryDimension(party: Party): PartySummary['currentDimension'] {
+  const current = party.objectives?.current
+  if (!current) return null
+  return current.dimensionCardId === nextDimensionFixture.id
+    ? {
+        dimensionCardId: nextDimensionFixture.id,
+        name: nextDimensionFixture.name,
+        collectionId: 'fixture-next',
+        collectionName: 'Coleção Seguinte',
+        round: 1,
+        playTimeSeconds: 0,
+      }
+    : {
+        ...currentDimensionFixture(party.turn.round, 40),
+        dimensionCardId: current.dimensionCardId,
+        name: current.name,
+      }
+}
+
 export const completionPartySummaries: PartySummary[] = scenarios.map(
   (party) => ({
     id: party.id,
@@ -414,6 +439,8 @@ export const completionPartySummaries: PartySummary[] = scenarios.map(
     characterNames: party.members.map((entry) => entry.characterName),
     createdAt: party.createdAt,
     savedAt: party.savedAt,
+    currentDimension: summaryDimension(party),
+    completedDimensionCount: party.objectives?.completedDimensions.length ?? 0,
   }),
 )
 

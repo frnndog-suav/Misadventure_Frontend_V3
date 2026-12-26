@@ -113,6 +113,7 @@ import { cardSchema, cardTypeSchema } from '../api/catalog'
 import { collectionExportSchema } from '../api/editor'
 import {
   catalogCardNotFoundFixture,
+  catalogDimensionsFixture,
   catalogQueryInvalidFixture,
   collectionNotFoundFixture,
   collectionsFixture,
@@ -240,6 +241,7 @@ import {
   partyNextRoundFixture,
   partyNoPointsFixture,
   partyNotFoundFixture,
+  partySessionNotActiveFixture,
   partyUnknownClassFixture,
   partyUnknownAvatarFixture,
   avatarsFixture,
@@ -1312,6 +1314,18 @@ function knownParty(
     : HttpResponse.json(partyNotFoundFixture, { status: 404 })
 }
 
+/** Como `knownParty`, mais os grupos respondidos fora dele. */
+function playedParty(
+  partyId: unknown,
+  ok: () => Response,
+): Response | Promise<Response> {
+  return attributeBuildParty(partyId) !== undefined ||
+    helperParty(partyId) !== undefined ||
+    partyId === helperPresentationId
+    ? ok()
+    : knownParty(partyId, ok)
+}
+
 function eventScenario(partyId: unknown) {
   if (typeof partyId === 'string' && Object.hasOwn(eventScenarios, partyId)) {
     return eventScenarios[partyId]
@@ -2228,6 +2242,9 @@ export const handlers: RequestHandler[] = [
   http.get('*/catalog/cards/:cardId', ({ params }) =>
     catalogCardScenario(String(params.cardId)),
   ),
+  http.get('*/catalog/dimensions', () =>
+    HttpResponse.json(catalogDimensionsFixture),
+  ),
   http.get('*/catalog/classes', () => HttpResponse.json(classesFixture)),
   http.get('*/catalog/avatars', () => HttpResponse.json(avatarsFixture)),
   http.post('*/player/avatars', () =>
@@ -2407,6 +2424,23 @@ export const handlers: RequestHandler[] = [
       ),
     )
   }),
+  // FEAT-48: respostas prontas; o mock não conta tempo, não apaga o resumo e não
+  // guarda se a sessão foi aberta: só o save congelado responde 409.
+  http.post('*/parties/:partyId/play-time', ({ params }) =>
+    playedParty(params.partyId, () =>
+      completionParty(params.partyId)?.status === 'frozen'
+        ? HttpResponse.json(partySessionNotActiveFixture, { status: 409 })
+        : new HttpResponse(null, { status: 204 }),
+    ),
+  ),
+  http.post(
+    '*/parties/:partyId/dimension-completion/acknowledge',
+    ({ params }) =>
+      playedParty(
+        params.partyId,
+        () => new HttpResponse(null, { status: 204 }),
+      ),
+  ),
   http.post('*/parties/:partyId/actions', async ({ params, request }) => {
     if (params.partyId === helperPresentationId) {
       if (field(await jsonBody(request), 'type') !== 'endTurn') {

@@ -528,4 +528,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 485 | T-340 | [Prévia estável e decks da dimensão](485-t-340-previa-decks.md) | concluída |
 | 486 | FEAT-48 | [Planejamento do modo de jogo, tempo e início da vez](486-spec-feat-48-modo-de-jogo.md) | concluída |
 | 487 | T-342 | [Overlay de início da vez](487-t-342-overlay-inicio-da-vez.md) | concluída |
-| 488 | T-341 | [Contrato da FEAT-48 acordado](488-t-341-contrato-feat-48-acordado.md) | aguardando revisão |
+| 488 | T-341 | [Contrato da FEAT-48 acordado](488-t-341-contrato-feat-48-acordado.md) | concluída |
+| 489 | T-343 | [Cliente e fixtures da FEAT-48](489-t-343-cliente-feat-48.md) | aguardando revisão |

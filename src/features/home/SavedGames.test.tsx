@@ -102,6 +102,8 @@ const twoParties: PartySummary[] = [
     characterNames: ['Rui', 'Ana'],
     createdAt: '2026-11-10T10:00:00.000Z',
     savedAt: '2026-11-13T12:05:00.000Z',
+    currentDimension: null,
+    completedDimensionCount: 0,
   },
   partiesFixture[0]!,
 ]

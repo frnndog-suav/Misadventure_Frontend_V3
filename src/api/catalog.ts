@@ -674,6 +674,36 @@ export function useCards(
   })
 }
 
+/** GET /catalog/dimensions (FEAT-48): a ordem da campanha, pronta do backend. */
+export const catalogDimensionSchema = z.object({
+  dimensionCardId: z.string(),
+  name: z.string(),
+  collectionId: z.string(),
+  collectionName: z.string(),
+  releaseOrder: z.number().int(),
+  imageUrl: z.string().nullable(),
+  thumbnailUrl: z.string().nullable(),
+})
+export type CatalogDimension = z.infer<typeof catalogDimensionSchema>
+
+export async function getCatalogDimensions(): Promise<CatalogDimension[]> {
+  return z
+    .array(catalogDimensionSchema)
+    .parse(await getJson('/catalog/dimensions'))
+}
+
+/** Dimensões lançadas, na ordem recebida (REQ-315). */
+export function useCatalogDimensions(): UseQueryResult<
+  CatalogDimension[],
+  Error
+> {
+  return useQuery({
+    queryKey: ['catalog', 'dimensions'],
+    queryFn: getCatalogDimensions,
+    retry: false,
+  })
+}
+
 /** GET /catalog/avatars (FEAT-34, FEAT-35): a imagem vem pela `imageUrl` (D-79). */
 export const avatarOptionSchema = z.object({
   id: z.string(),

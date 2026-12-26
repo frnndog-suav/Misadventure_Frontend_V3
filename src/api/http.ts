@@ -53,16 +53,18 @@ export async function requestJson(
   path: string,
   body?: unknown,
   headers?: Record<string, string>,
+  options?: { keepalive?: boolean },
 ): Promise<unknown> {
   const base = import.meta.env.VITE_API_URL ?? ''
   const response = await fetch(
     `${base}${path}`,
     body === undefined
-      ? { method, headers }
+      ? { method, headers, ...options }
       : {
           method,
           headers: { 'Content-Type': 'application/json', ...headers },
           body: JSON.stringify(body),
+          ...options,
         },
   )
   return readResponse(response)
