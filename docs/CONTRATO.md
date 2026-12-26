@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.158 · **Data:** 2026-12-26
+> **Versão do contrato:** 1.159 · **Data:** 2026-12-26
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -5826,11 +5826,11 @@ README 13.1, 14 e 18.1 (B.31 AE1 e AE2); SPEC-FRONTEND REQ-312. Um bloco de `ene
 7. Substituir a carta com `enemies.0.count: 100` → `400` `CONTENT_INVALID` com `fields` apontando `enemies.0.count`; a carta não muda.
 8. Enviar os blocos A (`count: 3`) e B com `health: 0` → `400` `CONTENT_INVALID` com `fields` apontando `enemies.1.health` (não `enemies.3.health`); a carta não muda.
 
-### FEAT-48 — Modo de jogo, continuar campanha e tempo da partida — `proposto (FE)`
+### FEAT-48 — Modo de jogo, continuar campanha e tempo da partida — `acordado`
 
 Origem: pedido do autor de 2026-12-26 (SPEC-FRONTEND v2.157, REQ-314 a REQ-319, D-177). Regras: README 28.1 e B.32 (AF1 e AF2). O frontend precisa de três coisas novas: a ordem das dimensões lançadas, mais dados em cada save da lista e o tempo da partida.
 
-**Altera:** `PartySummary` (FEAT-05) ganha quatro campos e `DimensionCompletionResult` (FEAT-19) ganha um. Tudo é aditivo.
+**Altera:** `PartySummary` (FEAT-05) ganha dois campos e `DimensionCompletionResult` (FEAT-19) ganha um. Tudo é aditivo.
 
 **Fora desta FEAT:** campo de modo no save e filtro por modo. Todo save é de campanha, e o campo entra com o segundo modo (decisão do autor de 2026-12-26). Também ficam fora a data de lançamento das dimensões e a lista por dono, que depende da FEAT-25.
 
@@ -5915,6 +5915,16 @@ O frontend envia `active` ao mostrar a partida e a cada 30 s enquanto ela está 
 - Abandonar o save apaga o tempo junto com ele.
 
 Mensagem: `PLAY_TIME_INVALID` "Aviso de tempo inválido.".
+
+#### Esclarecimentos (v1.159, BE)
+
+- **Ordem dos erros no `play-time`:** 404 → 400 → 409. JSON malformado dá `400` com `invalidBody` antes de tudo. Campo a mais é ignorado. Save `frozen` dá `409`, como o `idle`.
+- **Limite:** um intervalo de exatamente 60 s conta. A soma guarda milissegundos; só a saída é arredondada. Se o relógio do servidor voltar, soma 0.
+- **Abrir a sessão:** todo `POST …/session` aceito apaga a marca, mesmo com a sessão já aberta. Com duas telas, perde-se no máximo o intervalo desde o último aviso. Reenviar uma chave já concluída não mexe na marca.
+- **Nova conclusão:** também apaga dos recibos o tempo da conclusão anterior, mesmo sem `acknowledge` (README B.32 AF2).
+- **Recibos anteriores à FEAT-48:** voltam com `playTimeSeconds: null` quando têm conclusão. O campo nunca falta.
+- **`currentDimension.name` e `collectionName`** são os nomes atuais do catálogo, como em `objectives.current`.
+- **Cenário 3:** o `revision` é conferido em `GET /parties/:partyId`, porque a lista não traz esse campo.
 
 #### Cenários de validação
 
@@ -6291,3 +6301,4 @@ interface ActivatableEffect {
 | 1.156 | 2026-12-24 | BE | Aditivo "Um inimigo por bloco" `implementado (BE)` (T-239). Os tipos `Enemy`, `CombatState` e `CombatParticipant` já aparecem sem `count` e `copyIndex`. Formato e cenários inalterados. Falta o frontend validar na API real, depois de criado o save do cenário 6. |
 | 1.157 | 2026-12-24 | FE | Aditivo "Um inimigo por bloco" `validado` (T-338, SPEC-FRONTEND v2.153): os oito cenários passaram contra o backend real (health 1.156), sem MSW. As entradas com `count` (2, 3, 4, 7 e 8) foram por HTTP, porque o Editor não envia mais o campo. Formato e cenários inalterados. |
 | 1.158 | 2026-12-26 | FE | FEAT-48 `proposto (FE)` (REQ-314 a REQ-319, README B.32): `GET /catalog/dimensions`; `PartySummary` com `currentDimension` e `completedDimensionCount`; tempo da partida por dimensão com `POST …/play-time`, `playTimeSeconds` na conclusão e `POST …/dimension-completion/acknowledge`, que o apaga. Glossário §2.24 e erro `PLAY_TIME_INVALID`. Doze cenários. |
+| 1.159 | 2026-12-26 | BE | FEAT-48 `acordado`, sem mudança de formato. `PartySummary` ganha dois campos (o texto dizia quatro). Esclarecidos: ordem dos erros, limite de 60 s, marca ao abrir a sessão, tempo antigo nos recibos, nomes do catálogo e o cenário 3. |

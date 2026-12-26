@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.158 · **Data:** 2026-12-26
+> **Versão da spec:** 2.159 · **Data:** 2026-12-26
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2253,7 +2253,7 @@ Base: README 18.1, 19.6 e B.30 (c); CONTRATO FEAT-47. O backend valida; o fronte
 
 ### Modo de jogo, continuar campanha, tempo da partida e início da vez (D-177)
 
-Pedido do autor de 2026-12-26, com um protótipo da tela de modo de jogo. Do protótipo valem os elementos e a organização das informações, não a aparência. REQ-314 a REQ-319 dependem da FEAT-48 (CONTRATO v1.158). O REQ-320 é só do frontend.
+Pedido do autor de 2026-12-26, com um protótipo da tela de modo de jogo. Do protótipo valem os elementos e a organização das informações, não a aparência. REQ-314 a REQ-319 dependem da FEAT-48 (CONTRATO v1.159). O REQ-320 é só do frontend.
 
 ```mermaid
 flowchart LR
@@ -2304,6 +2304,7 @@ flowchart LR
 #### REQ-318 — Contar o tempo da partida
 
 - **Dada** a partida em sessão e a página visível, **então** o app envia `POST /parties/:partyId/play-time` com `active` na hora e a cada 30 s, inclusive na apresentação dos ajudantes. O backend faz a conta.
+- **Dada** uma abertura de sessão (ao entrar na partida ou ao reabri-la nela), **então** o `active` só sai depois da resposta aceita, e na hora, com a contagem dos 30 s recomeçando. O backend zera o início da contagem a cada abertura (CONTRATO v1.159).
 - **Quando** a página deixa de estar visível, ou saio da tela da partida, **então** o app envia `paused` uma vez e para os avisos. O envio sobrevive ao fechamento da aba (`keepalive`). Ao voltar a ficar visível, recomeça com `active`.
 - **Dado** o painel "Dimensão concluída" aberto, **então** nenhum aviso é enviado; eles recomeçam em "Continuar", se a partida seguir em sessão.
 - **Dada** uma falha num aviso, **então** nada aparece na tela, nenhuma ação é bloqueada e o próximo aviso segue no horário. Depois de `404` ou `409`, os avisos param até a sessão abrir de novo.
@@ -3139,7 +3140,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 
 ### Modo de jogo, continuar campanha, tempo da partida e início da vez (D-177)
 
-- [ ] **T-341 — Contrato da FEAT-48** (REQ-314 a REQ-319). Proposto no CONTRATO v1.158, com README B.32. Termina com o acordo do backend.
+- [x] **T-341 — Contrato da FEAT-48** (REQ-314 a REQ-319). Proposto no CONTRATO v1.158, com README B.32. Acordo fechado no CONTRATO v1.159.
 - [x] **T-342 — Overlay de início da vez** (REQ-320). Não depende do contrato; pode ser feita enquanto o backend implementa a FEAT-48. E2E de `party`.
 - [ ] **T-343 — Cliente e fixtures da FEAT-48** (REQ-315, REQ-317 a REQ-319). `src/api/` e MSW: dimensões do catálogo, campos novos do save, aviso de tempo e resumo visto. Depende da T-341.
 - [ ] **T-344 — Tela Modo de jogo** (REQ-314, REQ-315). Rota `/jogar`, cabeçalho compartilhado e "Jogar" na inicial. E2E de `app`, com os que hoje partem de "Novo jogo" ajustados. Depende da T-343.
@@ -3508,3 +3509,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.156 | 2026-12-26 | T-340 concluída (REQ-313). Prévia estável e tabelas de recompensas e eventos (devlog 485). |
 | 2.157 | 2026-12-26 | Modo de jogo, tela da campanha, tempo da partida e overlay de início da vez: REQ-314 a REQ-320, D-177 e T-341 a T-347 criadas. Alinha REQ-14, REQ-15, REQ-95 e REQ-283. README B.32, CONTRATO v1.158 (FEAT-48 `proposto (FE)`) e ROADMAP v1.125 (devlog 486). |
 | 2.158 | 2026-12-26 | T-342 concluída (REQ-320): overlay de início da vez; detalhes em D-178 (devlog 487). Sem mudança de contrato. |
+| 2.159 | 2026-12-26 | T-341 concluída: FEAT-48 `acordado` (CONTRATO v1.159, ROADMAP v1.126), sem mudança de formato. T-343 a T-346 liberadas com MSW. REQ-318: o aviso `active` só sai depois da resposta da abertura da sessão (devlog 488). |

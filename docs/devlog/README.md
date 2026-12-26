@@ -526,5 +526,6 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 483 | T-338 | [Um inimigo por bloco no cliente e no Editor](483-t-338-um-inimigo-por-bloco-no-cliente.md) | concluída |
 | 484 | T-339 | [Conferir os pontos e apagar FIXES](484-t-339-conferir-pontos-fixes.md) | concluída |
 | 485 | T-340 | [Prévia estável e decks da dimensão](485-t-340-previa-decks.md) | concluída |
-| 486 | FEAT-48 | [Planejamento do modo de jogo, tempo e início da vez](486-spec-feat-48-modo-de-jogo.md) | aguardando revisão |
+| 486 | FEAT-48 | [Planejamento do modo de jogo, tempo e início da vez](486-spec-feat-48-modo-de-jogo.md) | concluída |
 | 487 | T-342 | [Overlay de início da vez](487-t-342-overlay-inicio-da-vez.md) | concluída |
+| 488 | T-341 | [Contrato da FEAT-48 acordado](488-t-341-contrato-feat-48-acordado.md) | aguardando revisão |

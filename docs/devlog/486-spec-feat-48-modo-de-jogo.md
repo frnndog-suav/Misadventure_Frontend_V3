@@ -1,6 +1,6 @@
 # 486 — Planejamento da FEAT-48 e do overlay de início da vez
 
-2026-12-26 · FEAT-48 · SPEC 2.156 → 2.157 · CONTRATO 1.157 → 1.158 · ROADMAP 1.124 → 1.125 · README B.31 → B.32 · status: aguardando revisão
+2026-12-26 · FEAT-48 · SPEC 2.156 → 2.157 · CONTRATO 1.157 → 1.158 · ROADMAP 1.124 → 1.125 · README B.31 → B.32 · status: concluída
 
 ## Objetivo
 
