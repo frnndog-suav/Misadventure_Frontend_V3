@@ -4,6 +4,7 @@ import { useHealth } from './api/health'
 import { ApiError } from './api/http'
 import { SavedGames } from './features/home/SavedGames'
 import { NewGame } from './features/party/NewGame'
+import { GameMode } from './features/play/GameMode'
 import { PartySession } from './features/party/PartySession'
 import { RulesPage } from './features/rules/RulesPage'
 import { ScrollToTop } from './ui/ScrollToTop'
@@ -34,8 +35,8 @@ function Home({ devNav }: { devNav?: ReactNode }) {
         <div>
           <h1>Misadventures</h1>
           <nav aria-label="Campanha">
-            <Link className="campaign-primary" to="/novo">
-              Novo jogo
+            <Link className="campaign-primary" to="/jogar">
+              Jogar
             </Link>
             <Link to="/configuracoes">Configurações</Link>
             <Link to="/regras">Regras</Link>
@@ -66,6 +67,7 @@ export default function App({
       <ScrollToTop />
       <Routes>
         <Route index element={<Home devNav={devNav} />} />
+        <Route path="jogar" element={<GameMode />} />
         <Route path="novo" element={<NewGame />} />
         <Route path="configuracoes" element={<Settings />} />
         <Route path="regras" element={<RulesPage />} />

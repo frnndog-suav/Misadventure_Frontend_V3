@@ -1,6 +1,6 @@
 # 489 — Cliente e fixtures da FEAT-48
 
-2026-12-26 · FEAT-48 · T-343 · SPEC 2.159 → 2.160 · CONTRATO 1.159 (sem mudança) · status: aguardando revisão
+2026-12-26 · FEAT-48 · T-343 · SPEC 2.159 → 2.160 · CONTRATO 1.159 (sem mudança) · status: concluída
 
 ## Objetivo
 

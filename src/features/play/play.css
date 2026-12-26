@@ -1,0 +1,104 @@
+/* Telas de `/jogar` (REQ-314 e REQ-315). Só tokens (D-21). */
+
+.play {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-block-size: 100dvh;
+  max-inline-size: 90rem;
+}
+
+.play > * {
+  margin-block: 0;
+}
+
+.play__brand {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: var(--text-lg);
+}
+
+.play__body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+}
+
+.play__modes {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.play .play__modes button {
+  inline-size: 100%;
+  padding-block: var(--space-4);
+  font-family: var(--font-title);
+}
+
+.play .play__modes button:is(:hover, :focus-visible) {
+  border-color: var(--color-accent);
+}
+
+.play .play__modes button[aria-disabled='true'] {
+  border-style: dashed;
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.play__info {
+  min-inline-size: 0;
+}
+
+.play__info p:first-child {
+  max-inline-size: 48rem;
+  margin-block-start: 0;
+}
+
+.play__order {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-2);
+  overflow-x: auto;
+  list-style: none;
+}
+
+.play__order li {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.play__dimension {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  inline-size: 10rem;
+}
+
+.play__art {
+  inline-size: 100%;
+  block-size: 12rem;
+  border: 1px solid var(--color-border);
+  object-fit: cover;
+}
+
+.play__collection {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.play__arrow {
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+}
+
+.play__back {
+  align-self: flex-start;
+}

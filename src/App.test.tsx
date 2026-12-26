@@ -154,11 +154,11 @@ describe('REQ-160: atalho para o laboratório', () => {
   it('REQ-160: sem as rotas de dev (release), a navegação "Campanha" não tem o link "Laboratório"', () => {
     renderApp()
     const nav = screen.getByRole('navigation', { name: 'Campanha' })
-    expect(nav).toHaveTextContent('Novo jogo')
+    expect(nav).toHaveTextContent('Jogar')
     expect(screen.queryByRole('link', { name: 'Laboratório' })).toBeNull()
   })
 
-  it('REQ-160: com o atalho de dev, o link aparece depois de "Novo jogo"', () => {
+  it('REQ-160: com o atalho de dev, o link aparece depois de "Jogar"', () => {
     render(
       <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={['/']}>
@@ -170,7 +170,7 @@ describe('REQ-160: atalho para o laboratório', () => {
       .getByRole('navigation', { name: 'Campanha' })
       .querySelectorAll('a')
     expect([...links].map((a) => a.textContent)).toEqual([
-      'Novo jogo',
+      'Jogar',
       'Configurações',
       'Regras',
       'Laboratório',

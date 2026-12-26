@@ -128,9 +128,7 @@ test.describe('REQ-212: novo jogo em etapas (MSW)', () => {
   test('REQ-15: criar "Os Teimosos" / "Lia" vai para o grupo criado', async ({
     page,
   }) => {
-    await page.goto('/')
-    await page.getByRole('link', { name: 'Novo jogo' }).click()
-    await expect(page).toHaveURL(/\/novo$/)
+    await page.goto('/novo')
     await expect(
       page.getByRole('heading', { level: 1, name: 'Novo jogo' }),
     ).toBeVisible()

@@ -109,11 +109,11 @@ const twoParties: PartySummary[] = [
 ]
 
 describe('REQ-14: menu inicial com os jogos salvos', () => {
-  it('REQ-14: mostra o link "Novo jogo" para /novo e a seção "Seus jogos" com status próprio', async () => {
+  it('REQ-14: mostra o link "Jogar" para /jogar e a seção "Seus jogos" com status próprio', async () => {
     renderHome()
-    expect(screen.getByRole('link', { name: 'Novo jogo' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Jogar' })).toHaveAttribute(
       'href',
-      '/novo',
+      '/jogar',
     )
     expect(gamesStatus()).toBeInTheDocument()
     await screen.findByText('Os Teimosos')

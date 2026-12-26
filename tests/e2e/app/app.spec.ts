@@ -63,13 +63,13 @@ test('REQ-96: save descongelado aparece pausado e abre a nova dimensão', async 
 test.describe('REQ-14 e REQ-17: menu inicial e abandono (MSW)', () => {
   test.use({ timezoneId: 'America/Sao_Paulo' })
 
-  test('REQ-14: mostra "Novo jogo" e o save de exemplo; "Continuar" vai ao grupo', async ({
+  test('REQ-14: mostra "Jogar" e o save de exemplo; "Continuar" vai ao grupo', async ({
     page,
   }) => {
     await page.goto('/')
-    await expect(page.getByRole('link', { name: 'Novo jogo' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Jogar' })).toHaveAttribute(
       'href',
-      '/novo',
+      '/jogar',
     )
     const games = page.getByRole('region', { name: 'Seus jogos' })
     const save = games.getByRole('row').filter({ hasText: 'Os Teimosos' })

@@ -38,8 +38,13 @@ for (const viewport of [
         saves.getByText('Os Teimosos', { exact: true }),
       ).toBeVisible()
       await expectNoOverflow(page)
-      await tabTo(page, page.getByRole('link', { name: 'Novo jogo' }))
+      await tabTo(page, page.getByRole('link', { name: 'Jogar' }))
       await page.keyboard.press('Enter')
+      await tabTo(page, page.getByRole('button', { name: 'Campanha' }))
+      await page.keyboard.press('Enter')
+      await expect(page).toHaveURL(/\/jogar\/campanha$/)
+      // A tela da campanha, com o "Novo jogo", chega na T-345.
+      await page.goto('/novo')
 
       const group = page.getByRole('textbox', { name: 'Nome do grupo' })
       await tabTo(page, group)
