@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.164 · **Data:** 2026-12-27
+> **Versão da spec:** 2.165 · **Data:** 2026-12-27
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3154,7 +3154,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-344 — Tela Modo de jogo** (REQ-314, REQ-315). Rota `/jogar`, cabeçalho compartilhado e "Jogar" na inicial. E2E de `app`, com os que hoje partem de "Novo jogo" ajustados. Depende da T-343.
 - [x] **T-345 — Tela da campanha** (REQ-316, REQ-317). Rota `/jogar/campanha`, tabela com colunas próprias, "Voltar" de `/novo` e volta à tela de origem. E2E de `app` e `party`. Depende da T-344.
 - [x] **T-346 — Tempo da partida** (REQ-318, REQ-319). Avisos na tela da partida e tempo no painel de conclusão. E2E de `party`. Depende da T-343.
-- [ ] **T-347 — Validação integrada da FEAT-48** (REQ-314 a REQ-319). Os doze cenários do contrato na API real, com MSW desligado. Depende das T-343 a T-346 e do backend entregue.
+- [x] **T-347 — Validação integrada da FEAT-48** (REQ-314 a REQ-319). Os doze cenários do contrato na API real, com MSW desligado. Depende das T-343 a T-346 e do backend entregue.
 
 ## 8. Histórico
 
@@ -3523,3 +3523,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.162 | 2026-12-26 | T-345 concluída: tela "Campanha" em `/jogar/campanha` com a tabela de dez colunas, "Voltar" do `/novo` e volta à tela de origem (REQ-316, REQ-317); detalhes em D-181 (devlog 491). Sem mudança de contrato. |
 | 2.163 | 2026-12-27 | T-346 concluída: avisos de tempo na tela da partida e tempo no painel de conclusão (REQ-318, REQ-319); detalhes em D-182 (devlog 492). Lado FE da FEAT-48 pronto com MSW (ROADMAP v1.127). Sem mudança de contrato. |
 | 2.164 | 2026-12-27 | T-347 em andamento: cenários 1 (duas dimensões publicadas) a 10 e 12 da FEAT-48 aprovados na API real; faltam o 11 e a parte do 1 com a sucessora em rascunho. `playTimeSeconds` da conclusão passa a ser obrigatório (D-179 item 2). CONTRATO v1.160, sem mudança de formato (devlog 493). |
+| 2.165 | 2026-12-27 | T-347 concluída: os doze cenários da FEAT-48 passaram na API real (CONTRATO v1.161 `validado`, ROADMAP v1.129; devlog 493). Sem mudança de comportamento. |

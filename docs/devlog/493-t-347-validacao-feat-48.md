@@ -1,6 +1,6 @@
 # 493 — Validação da FEAT-48 na API real
 
-2026-12-27 · FEAT-48 · T-347 · SPEC 2.163 → 2.164 · CONTRATO 1.160 (cópia do backend) · ROADMAP 1.128 · status: em andamento
+2026-12-27 · FEAT-48 · T-347 · SPEC 2.163 → 2.164 · CONTRATO 1.160 (cópia do backend) · ROADMAP 1.128 · status: aguardando revisão
 
 ## Objetivo
 
@@ -74,3 +74,18 @@ Depende do backend: reiniciar com `fixture-next` em rascunho para o cenário 11 
 ## Commit sugerido
 
 `feat/t-347 feat-48 validation against real backend`
+
+## Revisão 2026-12-27 — sucessora em rascunho
+
+SPEC 2.165 · CONTRATO 1.161 · ROADMAP 1.129. O backend voltou no mesmo banco, com `fixture-next` em rascunho (health 1.160). Com isso, os doze cenários passaram e a FEAT-48 está `validado`.
+
+| # | Resultado |
+| --- | --- |
+| 1, rascunho | Passou: 200 só com `fixture.test-dimension`. |
+| 11 | Passou na campanha `28182509…`: save `frozen`, `currentDimension: null`, `completedDimensionCount: 1` e 20 s no resumo, iguais no POST e no GET. Dois `acknowledge` com 204; depois, `null`. |
+
+Na tela, com a campanha `4ee4be0b-d0c4-4f20-8e21-3c1ea770a2fa`, criada para isso e que ficou no servidor: o painel diz que o save ficou congelado; "Continuar" apaga o tempo e volta a `/jogar/campanha` com "Save congelado."; a linha mostra "—" nas três colunas da dimensão, sem "Continuar". `/jogar` lista só a "Dimensão de Teste".
+
+Nenhum código mudou nesta revisão. O build de release, que faltava, passou, com o laboratório ausente do `dist/`.
+
+Commit sugerido: `docs/t-347 feat-48 validated against real backend`

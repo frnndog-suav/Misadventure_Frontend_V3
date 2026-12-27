@@ -533,4 +533,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 490 | T-344 | [Tela Modo de jogo](490-t-344-tela-modo-de-jogo.md) | concluída |
 | 491 | T-345 | [Tela da campanha](491-t-345-tela-da-campanha.md) | concluída |
 | 492 | T-346 | [Tempo da partida](492-t-346-tempo-da-partida.md) | concluída |
-| 493 | T-347 | [Validação da FEAT-48 na API real](493-t-347-validacao-feat-48.md) | em andamento |
+| 493 | T-347 | [Validação da FEAT-48 na API real](493-t-347-validacao-feat-48.md) | aguardando revisão |
