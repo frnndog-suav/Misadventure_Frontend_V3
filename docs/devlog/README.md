@@ -531,4 +531,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 488 | T-341 | [Contrato da FEAT-48 acordado](488-t-341-contrato-feat-48-acordado.md) | concluída |
 | 489 | T-343 | [Cliente e fixtures da FEAT-48](489-t-343-cliente-feat-48.md) | concluída          |
 | 490 | T-344 | [Tela Modo de jogo](490-t-344-tela-modo-de-jogo.md) | concluída |
-| 491 | T-345 | [Tela da campanha](491-t-345-tela-da-campanha.md) | aguardando revisão |
+| 491 | T-345 | [Tela da campanha](491-t-345-tela-da-campanha.md) | concluída |
+| 492 | T-346 | [Tempo da partida](492-t-346-tempo-da-partida.md) | aguardando revisão |

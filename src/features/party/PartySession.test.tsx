@@ -39,7 +39,10 @@ import {
 import { helperPresentation } from '../../mocks/helperPresentationFixtures'
 import { resetGroupCombatScenarios } from '../../mocks/groupCombatFixtures'
 import { handlers } from '../../mocks/handlers'
-import { nextDimensionFixture } from '../../mocks/dimensionCompletionFixtures'
+import {
+  completionParty,
+  nextDimensionFixture,
+} from '../../mocks/dimensionCompletionFixtures'
 import {
   marketRefusalFixture,
   partyBoosterOpenedFixture,
@@ -7559,5 +7562,114 @@ describe('REQ-301 — Objetivos da coleção', () => {
     expect(steps).toHaveLength(2)
     expect(steps[0]).toHaveTextContent(/^Reunir os itens\W*Concluído$/)
     expect(steps[1]).toHaveTextContent(/^Concluir a dimensão em Mina Velha/)
+  })
+})
+
+describe('REQ-318 e REQ-319: tempo da partida na tela', () => {
+  const summary = { name: /^Dimensão concluída:/, hidden: true }
+
+  /** Pedidos da sessão e do tempo, na ordem em que saem. */
+  function watchPlayTime(): string[] {
+    const log: string[] = []
+    server.events.on('request:start', async ({ request }) => {
+      const path = new URL(request.url).pathname
+      if (path.endsWith('/play-time')) {
+        const body = (await request.clone().json()) as { state: string }
+        // O `paused` da tela desmontada no teste anterior chega atrasado.
+        if (body.state === 'active' || log.includes('active'))
+          log.push(body.state)
+      } else if (path.endsWith('/acknowledge')) log.push('acknowledge')
+    })
+    server.events.on('response:mocked', ({ request }) => {
+      if (new URL(request.url).pathname.endsWith('/session'))
+        log.push('session')
+    })
+    return log
+  }
+
+  // jsdom não implementa showModal.
+  beforeEach(() => {
+    HTMLDialogElement.prototype.showModal ??= function () {
+      this.open = true
+    }
+  })
+
+  it('REQ-318: avisa "active" depois da abertura, "paused" ao sair, e não mostra o tempo', async () => {
+    const log = watchPlayTime()
+    const view = renderParty()
+    await waitFor(() => expect(log).toEqual(['session', 'active']))
+    await screen.findByRole('region', { name: 'Mapa' })
+    expect(screen.queryByText(/\d+ min|Tempo/)).toBeNull()
+    view.unmount()
+    await waitFor(() => expect(log).toEqual(['session', 'active', 'paused']))
+  })
+
+  it('REQ-319: mostra o tempo; "Continuar" envia o visto e recomeça os avisos', async () => {
+    const log = watchPlayTime()
+    renderParty('party-dimensao-concluida')
+    const dialog = await screen.findByRole('dialog', summary)
+    expect(dialog).toHaveTextContent('Tempo na dimensão: menos de 1 min')
+    expect(log).toEqual(['session'])
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Continuar', hidden: true }),
+    )
+    expect(screen.queryByRole('dialog', summary)).toBeNull()
+    await waitFor(() =>
+      expect([...log].sort()).toEqual(['acknowledge', 'active', 'session']),
+    )
+  })
+
+  it('REQ-319: uma falha no visto não aparece na tela', async () => {
+    server.use(
+      http.post('*/parties/:partyId/dimension-completion/acknowledge', () =>
+        HttpResponse.error(),
+      ),
+    )
+    const log = watchPlayTime()
+    renderParty('party-dimensao-concluida')
+    const dialog = await screen.findByRole('dialog', summary)
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Continuar', hidden: true }),
+    )
+    await waitFor(() => expect(log).toContain('acknowledge'))
+    expect(screen.queryByRole('dialog', summary)).toBeNull()
+    expect(screen.queryByText(/Servidor indisponível/)).toBeNull()
+  })
+
+  it('REQ-319: com playTimeSeconds null não há linha nem envio', async () => {
+    const completed = completionParty('party-dimensao-concluida')!
+    server.use(
+      http.post('*/parties/:partyId/session', () =>
+        HttpResponse.json({
+          ...completed,
+          lastDimensionCompletion: {
+            ...completed.lastDimensionCompletion,
+            playTimeSeconds: null,
+          },
+        }),
+      ),
+    )
+    const log = watchPlayTime()
+    renderParty('party-dimensao-concluida')
+    const dialog = await screen.findByRole('dialog', summary)
+    expect(dialog).not.toHaveTextContent('Tempo na dimensão')
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Continuar', hidden: true }),
+    )
+    await waitFor(() => expect(log).toContain('active'))
+    expect(log).not.toContain('acknowledge')
+  })
+
+  it('REQ-319: no save congelado, "Continuar" envia o visto e volta ao início sem aviso de tempo', async () => {
+    const log = watchPlayTime()
+    renderParty('party-congelado')
+    const dialog = await screen.findByRole('dialog', summary)
+    expect(dialog).toHaveTextContent('Tempo na dimensão:')
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Continuar', hidden: true }),
+    )
+    expect(await screen.findByText('Save congelado.')).toBeInTheDocument()
+    await waitFor(() => expect(log).toContain('acknowledge'))
+    expect(log).not.toContain('active')
   })
 })

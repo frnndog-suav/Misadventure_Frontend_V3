@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.160 · **Data:** 2026-12-26
+> **Versão da spec:** 2.163 · **Data:** 2026-12-27
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2332,6 +2332,8 @@ flowchart LR
 
 ## Decisões
 
+- **D-182 — Avisos de tempo da partida (2026-12-27, T-346).** Escolhas do agente, sujeitas à revisão do autor. (1) Com o painel de conclusão aberto, os avisos param **sem** `paused`, porque o REQ-318 diz que nenhum aviso é enviado e o backend já apagou a marca ao concluir. (2) Uma reabertura de sessão que falha não desliga a contagem: vale a última abertura aceita, e os avisos recomeçam na hora. (3) Enquanto se lê o resultado do chefe final, antes de "Ver conclusão da dimensão", o painel ainda não está aberto; se a partida seguir em sessão, os avisos continuam e esse tempo entra na dimensão seguinte. (4) "Encerrar sessão" também sai da tela, então envia `paused`; contra a API real ele deve receber `409`, que é ignorado (o backend já somou o intervalo ao encerrar). (5) A linha "Tempo na dimensão" fica logo abaixo do título do painel, que ganhou uma entrada de 160 ms, sem movimento quando ele é reduzido (REQ-227).
+
 - **D-181 — Tela da campanha (2026-12-26, T-345).** Escolhas do agente, sujeitas à revisão do autor. (1) A tabela é a mesma `SavedGames`, numa variante (rejeitada: uma cópia, que duplicaria filtros, paginação e abandono). (2) "Coleção e dimensão" mostra a coleção em cima e a dimensão embaixo. (3) O "—" é uma imagem com o nome acessível "Sem dimensão em andamento". (4) "Voltar ao início" do `/novo` passa a "Voltar", porque o destino é `/jogar/campanha` (REQ-316 substitui esse nome no REQ-212). (5) Só o "Continuar" da tabela lembra a origem: um grupo criado em `/novo` sai da partida para `/`, como diz o REQ-317.
 
 - **D-180 — Tela Modo de jogo (2026-12-26, T-344).** Escolhas do agente, sujeitas à revisão do autor. (1) Até a T-345, "Campanha" leva a `/jogar/campanha`, que ainda não existe e aparece em branco; o "Novo jogo" só se alcança por `/novo`. Rejeitado: desviar para `/novo`, que criaria um comportamento fora da spec. (2) No cabeçalho, "Misadventures" é texto e o `h1` é o título da tela. (3) Os botões dos modos apontam a explicação por `aria-describedby`. (4) A ordem usa a miniatura e, sem ela, a `imageUrl`; o substituto é a arte padrão "?" das cartas. (5) A explicação entra em 160 ms, sem movimento quando ele é reduzido (REQ-227). (6) Limite: o "Voltar" de `/regras` continua indo para `/`.
@@ -3151,7 +3153,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-343 — Cliente e fixtures da FEAT-48** (REQ-315, REQ-317 a REQ-319). `src/api/` e MSW: dimensões do catálogo, campos novos do save, aviso de tempo e resumo visto. Depende da T-341.
 - [x] **T-344 — Tela Modo de jogo** (REQ-314, REQ-315). Rota `/jogar`, cabeçalho compartilhado e "Jogar" na inicial. E2E de `app`, com os que hoje partem de "Novo jogo" ajustados. Depende da T-343.
 - [x] **T-345 — Tela da campanha** (REQ-316, REQ-317). Rota `/jogar/campanha`, tabela com colunas próprias, "Voltar" de `/novo` e volta à tela de origem. E2E de `app` e `party`. Depende da T-344.
-- [ ] **T-346 — Tempo da partida** (REQ-318, REQ-319). Avisos na tela da partida e tempo no painel de conclusão. E2E de `party`. Depende da T-343.
+- [x] **T-346 — Tempo da partida** (REQ-318, REQ-319). Avisos na tela da partida e tempo no painel de conclusão. E2E de `party`. Depende da T-343.
 - [ ] **T-347 — Validação integrada da FEAT-48** (REQ-314 a REQ-319). Os doze cenários do contrato na API real, com MSW desligado. Depende das T-343 a T-346 e do backend entregue.
 
 ## 8. Histórico
@@ -3519,3 +3521,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.160 | 2026-12-26 | T-343 concluída: cliente e fixtures da FEAT-48 (`useCatalogDimensions`, `sendPlayTime`, `acknowledgeDimensionCompletion` e campos novos do save e da conclusão); detalhes em D-179 (devlog 489). Sem mudança de contrato. |
 | 2.161 | 2026-12-26 | T-344 concluída: tela "Modo de jogo" em `/jogar` e "Jogar" na inicial (REQ-314, REQ-315); detalhes em D-180 (devlog 490). Sem mudança de contrato. |
 | 2.162 | 2026-12-26 | T-345 concluída: tela "Campanha" em `/jogar/campanha` com a tabela de dez colunas, "Voltar" do `/novo` e volta à tela de origem (REQ-316, REQ-317); detalhes em D-181 (devlog 491). Sem mudança de contrato. |
+| 2.163 | 2026-12-27 | T-346 concluída: avisos de tempo na tela da partida e tempo no painel de conclusão (REQ-318, REQ-319); detalhes em D-182 (devlog 492). Lado FE da FEAT-48 pronto com MSW (ROADMAP v1.127). Sem mudança de contrato. |

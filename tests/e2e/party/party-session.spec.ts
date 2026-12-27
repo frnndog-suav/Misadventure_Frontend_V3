@@ -1709,3 +1709,28 @@ for (const viewport of [
     })
   })
 }
+
+test('REQ-318 e REQ-319: avisa o tempo com a partida aberta e o mostra na conclusão', async ({
+  page,
+}) => {
+  const sent: string[] = []
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname
+    if (path.endsWith('/play-time'))
+      sent.push((request.postDataJSON() as { state: string }).state)
+    if (path.endsWith('/dimension-completion/acknowledge'))
+      sent.push('acknowledge')
+  })
+
+  await page.goto('/grupo/party-dimensao-concluida')
+  const dialog = page.getByRole('dialog', { name: /^Dimensão concluída:/ })
+  await expect(dialog).toContainText('Tempo na dimensão: menos de 1 min')
+  expect(sent).toEqual([])
+  await dialog.getByRole('button', { name: 'Continuar' }).click()
+  await expect.poll(() => [...sent].sort()).toEqual(['acknowledge', 'active'])
+
+  sent.length = 0
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.getByRole('link', { name: 'Regras', exact: true }).click()
+  await expect.poll(() => sent).toEqual(['paused'])
+})

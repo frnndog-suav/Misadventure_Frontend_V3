@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type SyntheticEvent,
 } from 'react'
+import { animated, useReducedMotion, useSpring } from '@react-spring/web'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
   equipmentSlotSchema,
@@ -26,6 +27,7 @@ import type { MarketOperation } from '../../api/market'
 import type { BlacksmithOperation } from '../../api/blacksmith'
 import { ApiError } from '../../api/http'
 import {
+  acknowledgeDimensionCompletion,
   ActionNotAllowedError,
   getParty,
   useEndSession,
@@ -97,6 +99,8 @@ import { formatComponent } from './modifierBreakdown'
 import { MemberAvatar } from './MemberAvatar'
 import { classGlyph, turnTitle } from './memberLabels'
 import { TurnOverlay } from './TurnOverlay'
+import { formatPlayTime } from '../../ui/formatPlayTime'
+import { usePlayTime } from './usePlayTime'
 import { homeReturnTo } from '../home/homeReturn'
 import { EquipmentViewer } from './EquipmentViewer'
 import { cardTypeIcons } from '../../ui/cardTypeIcons'
@@ -2433,6 +2437,13 @@ function DimensionCompletionDialog({
   const dialog = useRef<HTMLDialogElement>(null)
   const title = useId()
   const prizeTitle = useId()
+  const still = useReducedMotion() ?? false
+  const entrance = useSpring({
+    from: { opacity: still ? 1 : 0, y: still ? 0 : 12 },
+    to: { opacity: 1, y: 0 },
+    config: { duration: 160 },
+    immediate: still,
+  })
   const names = new Map(
     members.map(({ id, characterName }) => [id, characterName]),
   )
@@ -2442,13 +2453,17 @@ function DimensionCompletionDialog({
   }, [])
 
   return (
-    <dialog
+    <animated.dialog
       ref={dialog}
       className="campaign-panel campaign-outcome campaign-completion"
       aria-labelledby={title}
       onCancel={(event) => event.preventDefault()}
+      style={entrance}
     >
       <h2 id={title}>Dimensão concluída: {summary.completedDimensionName}</h2>
+      {summary.playTimeSeconds !== null && (
+        <p>Tempo na dimensão: {formatPlayTime(summary.playTimeSeconds)}</p>
+      )}
       <h3 id={prizeTitle}>Prêmio máximo</h3>
       <ul aria-labelledby={prizeTitle}>
         {summary.members.map(({ memberId, cards: prizes, gold }) => (
@@ -2482,7 +2497,7 @@ function DimensionCompletionDialog({
       <button type="button" onClick={onContinue}>
         Continuar
       </button>
-    </dialog>
+    </animated.dialog>
   )
 }
 
@@ -3362,6 +3377,16 @@ function PartySessionView({ partyId }: { partyId: string }) {
     completionPending.completedAt !== viewedBossCompletion
       ? completionPending
       : undefined
+  /* REQ-318: os avisos saem depois de cada abertura aceita e param com o painel
+     de conclusão aberto. Uma reabertura que falha mantém a anterior. */
+  const [acceptedOpening, setAcceptedOpening] = useState<number>()
+  if (start.isSuccess && start.submittedAt !== acceptedOpening)
+    setAcceptedOpening(start.submittedAt)
+  usePlayTime(
+    partyId,
+    start.isPending ? null : (acceptedOpening ?? null),
+    party?.status === 'inSession' && !(completionPending && !bossReportPending),
+  )
   /* REQ-320: a vez já em andamento ao abrir não se anuncia, menos num grupo
      recém-criado ou depois das vezes dos ajudantes. A dos ajudantes aparece na
      apresentação; a nova, com o painel de conclusão fechado. */
@@ -3793,6 +3818,9 @@ function PartySessionView({ partyId }: { partyId: string }) {
           members={completionParty.members}
           cards={cards.cards}
           onContinue={() => {
+            // REQ-319: a tela segue sem esperar; uma falha fica calada.
+            if (completionPending.playTimeSeconds !== null)
+              void acknowledgeDimensionCompletion(partyId).catch(() => {})
             if (completionPending.next.type === 'frozen') {
               goHome('Save congelado.')
             } else {
