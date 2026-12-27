@@ -186,6 +186,7 @@ describe('FEAT-19', () => {
       members: [{ memberId: member.id, peakDelta: 25, gold: 100, cards: [] }],
       next: { type: 'frozen' },
       completedAt: base.savedAt,
+      playTimeSeconds: null,
     }
     expect(
       partySchema.parse({

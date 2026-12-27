@@ -364,11 +364,8 @@ export const dimensionCompletionResultSchema = z.object({
     z.object({ type: z.literal('frozen') }),
   ]),
   completedAt: z.iso.datetime(),
-  /**
-   * FEAT-48: `null` = já visto e apagado, ou conclusão anterior à FEAT. O
-   * contrato sempre envia o campo; a ausência só vale até o backend entregá-lo.
-   */
-  playTimeSeconds: nonNegativeInt.nullable().default(null),
+  /** FEAT-48: `null` = já visto e apagado, ou conclusão anterior à FEAT. */
+  playTimeSeconds: nonNegativeInt.nullable(),
 })
 export type DimensionCompletionResult = z.infer<
   typeof dimensionCompletionResultSchema

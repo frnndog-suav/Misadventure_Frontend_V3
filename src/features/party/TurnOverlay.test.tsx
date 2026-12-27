@@ -154,6 +154,7 @@ describe('REQ-320: overlay de início da vez', () => {
             finalBossDefeated: false,
             members: [],
             completedAt: party.savedAt,
+            playTimeSeconds: null,
             next: {
               type: 'nextDimension',
               dimensionCardId: 'fixture.next-dimension',

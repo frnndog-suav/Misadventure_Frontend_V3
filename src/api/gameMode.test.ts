@@ -160,10 +160,10 @@ describe('FEAT-48: cliente e fixtures', () => {
     ).toBe(40)
   })
 
-  it('REQ-319: resumo sem o campo (backend ainda sem a FEAT-48) vale como null', () => {
-    expect(
-      dimensionCompletionResultSchema.parse(completion).playTimeSeconds,
-    ).toBeNull()
+  it('REQ-319: rejeita resumo sem o campo, que o contrato sempre envia', () => {
+    expect(dimensionCompletionResultSchema.safeParse(completion).success).toBe(
+      false,
+    )
   })
 
   it('REQ-319: avisa que o resumo foi visto e aceita o 204', async () => {
