@@ -744,6 +744,23 @@ describe('REQ-214: build', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Sabedoria')
   })
 
+  it('REQ-321: sinaliza cada mudança de atributo e ignora remoção em zero', async () => {
+    await goToBuild()
+    const force = () => icon(/^Força/)
+    await waitFor(() => expect(force()).toBeEnabled())
+    fireEvent.click(force())
+    const first = screen.getByText('+1 Força')
+    fireEvent.click(force())
+    expect(screen.getByText('+1 Força')).not.toBe(first)
+    fireEvent.contextMenu(force())
+    expect(screen.getByText('−1 Força')).toBeVisible()
+    for (let i = 0; i < 31; i++) fireEvent.keyDown(force(), { key: 'Delete' })
+    expect(force()).toHaveAccessibleName('Força: 0')
+    const last = screen.getByText('−1 Força')
+    fireEvent.contextMenu(force())
+    expect(screen.getByText('−1 Força')).toBe(last)
+  })
+
   it('REQ-293: título "Como montar" e o parágrafo novo; o texto antigo sai', async () => {
     await goToBuild()
     expect(

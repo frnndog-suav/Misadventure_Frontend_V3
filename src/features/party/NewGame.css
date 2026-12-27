@@ -497,3 +497,95 @@
   border: 0;
   border-block-start: 1px solid var(--color-border);
 }
+
+.new-game__change {
+  position: absolute;
+  inset-block-end: 59%;
+  justify-self: center;
+  color: var(--color-interaction);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  pointer-events: none;
+  text-shadow: 0 0 var(--space-2) currentColor;
+  --travel: -2rem;
+  animation: build-change 950ms ease-out both;
+}
+
+.new-game__change[data-direction='-1'] {
+  inset-block: 59% auto;
+  color: var(--color-danger);
+  --travel: 2rem;
+}
+
+.new-game__counter:has(.new-game__change) p:first-of-type {
+  color: var(--color-accent);
+}
+
+@keyframes build-change {
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 0 var(--travel);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-game__change {
+    --travel: 0rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .campaign.new-game:has(.new-game__build) {
+    max-inline-size: none;
+    padding: var(--space-2) var(--space-4);
+  }
+  .new-game:has(.new-game__build) h1 {
+    margin: 0;
+  }
+  .new-game__form:has(.new-game__build) {
+    max-inline-size: none;
+    gap: var(--space-1);
+  }
+  .new-game__build {
+    grid-template-columns: 21rem 1fr;
+    grid-template-areas:
+      'header header'
+      'saved circle'
+      'modifiers circle'
+      'issues circle';
+    grid-template-rows: auto auto 1fr auto;
+    gap: var(--space-2) var(--space-4);
+  }
+  .new-game__header h2 {
+    font-size: var(--text-title);
+  }
+  .new-game__base p,
+  .new-game__assembly p {
+    margin: var(--space-1) 0;
+  }
+  .new-game__assembly > p {
+    line-height: 1.35;
+  }
+  .new-game__modifiers {
+    gap: var(--space-1);
+    padding: var(--space-2);
+  }
+  .new-game__modifiers .modifier-icon {
+    inline-size: 3rem;
+    block-size: 3rem;
+  }
+  .new-game__circle {
+    inline-size: clamp(22rem, 100dvh - 24rem, 40rem);
+    container-type: inline-size;
+    aspect-ratio: 1;
+  }
+  .new-game__attribute {
+    inline-size: 17cqi;
+    block-size: 17cqi;
+    transform: translate(-50%, -50%) rotate(var(--angle)) translateX(41cqi)
+      rotate(calc(-1 * var(--angle)));
+  }
+}

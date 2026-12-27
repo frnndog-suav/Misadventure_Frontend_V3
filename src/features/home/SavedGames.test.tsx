@@ -692,7 +692,7 @@ describe('REQ-283: ordem e paginação na URL', () => {
 
   it('REQ-283: valores inválidos na URL são ignorados e valem os padrões', async () => {
     const searches = recordQueries()
-    renderHome('/?sort=nome&order=up&page=0&pageSize=7')
+    renderHome('/?sort=nome&order=up&page=0&pageSize=11')
     await bodyRows()
     expect(searches).toEqual([''])
     expect(columnHeader('Salvo em')).toHaveAttribute('aria-sort', 'descending')

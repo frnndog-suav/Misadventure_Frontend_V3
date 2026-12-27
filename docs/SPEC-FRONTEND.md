@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.165 · **Data:** 2026-12-27
+> **Versão da spec:** 2.167 · **Data:** 2026-12-27
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2003,7 +2003,7 @@ D-156. Os filtros ficam acima da tabela, sempre visíveis, num grupo "Filtros de
 D-156. Na FEAT-48, vale também em `/jogar/campanha`, e a volta da partida é para a tela de onde se saiu (REQ-317).
 
 - **Dado** a rota `/`, **então** filtros, ordem, página e tamanho ficam na query da URL: `q`, `character`, `status`, `from` e `to` (dias, `AAAA-MM-DD`), `sort`, `order`, `page` e `pageSize`. Valores padrão não aparecem na URL.
-- **Quando** `/` abre (inclusive ao recarregar), **então** os campos, a ordem e a paginação refletem a query; um valor inválido (ex.: `status=x`, `page=0`, `pageSize=7`, data malformada) é ignorado e vale o padrão daquele parâmetro.
+- **Quando** `/` abre (inclusive ao recarregar), **então** os campos, a ordem e a paginação refletem a query; um valor inválido (ex.: `status=x`, `page=0`, `pageSize=11`, data malformada) é ignorado e vale o padrão daquele parâmetro.
 - **Dado** uma mudança aplicada (texto depois dos 300 ms), **então** ela cria uma entrada no histórico do navegador; **quando** o jogador usa "Voltar" do navegador, **então** a tabela volta à consulta anterior.
 - **Dado** que o jogador chegou a `/grupo/:partyId` pelo "Continuar" da tabela, **quando** a tela volta a `/` ("Encerrar sessão", REQ-16; "Voltar ao início", REQ-16; "Continuar" do save congelado, REQ-96), **então** volta com a mesma query de antes, junto com a mensagem da área de status que já existia.
 
@@ -2296,7 +2296,7 @@ flowchart LR
 - **Dado** um save, **então** "Coleção e dimensão" mostra os dois nomes; "Membros", os `characterNames` separados por ", "; "Rodada", "Tempo na dimensão" e "Dimensões concluídas", os valores recebidos.
 - **Dado** `currentDimension: null`, **então** "Coleção e dimensão", "Rodada" e "Tempo na dimensão" mostram "—", com o nome acessível "Sem dimensão em andamento".
 - **Dado** um tempo, **então** ele aparece como "menos de 1 min", "{m} min" ou "{h} h {m} min", com os segundos ignorados e sem converter horas em dias.
-- **Dadas** as colunas novas, **então** elas não ordenam nem filtram.
+- **Dadas** as colunas novas, **então** elas não filtram. Ordenação conforme REQ-323 e FEAT-49 acordada.
 - **Dado** 1280×720, **então** as dez colunas cabem sem rolagem horizontal, com quebra de linha nas células.
 - **Dado** um "Continuar" desta tela, **quando** saio da partida (os casos do REQ-283), **então** volto a `/jogar/campanha` com a mesma consulta e a mensagem na área de status dela. Quem saiu da inicial, ou abriu a partida direto pela URL, volta à inicial.
 - **Dados** os saves, **então** a lista é a de todo o servidor até a autenticação (FEAT-25), como na inicial. Todos são de campanha, então não há filtro por modo.
@@ -2330,7 +2330,21 @@ flowchart LR
 - **Dado** movimento reduzido, **então** há só um fade curto, sem deslocamento.
 - **Dados** os turnos de combate, **então** eles não usam este overlay.
 
+### Revisão visual solo
+
+- **REQ-321 — Build.** Dada a build aberta, então painel à esquerda, ajuda até a direita, círculo, modificadores e navegação cabem sem rolagem. Quando altero por mouse ou teclado, então o contador reage e aparece +1 com atributo subindo em verde ou −1 descendo em vermelho, inclusive em sequência. Em zero, remover não gera aviso.
+- **REQ-322 — Modo.** Dado o modo de jogo, então o fundo e o zoom suave são os de Novo jogo.
+- **REQ-323 — Campanha.** Dada a campanha, então usa o mesmo fundo e pagina conforme a altura sem rolagem. Quando clico em cabeçalho de dados, então alterno a ordem global mantendo filtros desde a primeira página. Ações fica de fora.
+- **REQ-324 — Classe.** Dada a classe selecionada, então habilidades, equipamentos, classes e navegação ficam acessíveis sem rolagem vertical.
+- **REQ-325 — Mão.** Dada a mão em leque, quando passo entre cartas, então a carta sob o ponteiro amplia imediatamente sem oscilação.
+- **REQ-326 — Objetivos.** Quando abro ou fecho objetivos, então há transição. O painel monoespaçado separa cada membro e termina com o progresso oficial do grupo. Termos destacados mostram ao foco ou cursor apenas fontes e condições conhecidas, sem spoilers.
+- **REQ-327 — Mapa.** Dada a região visível, então setas ocupam intervalos entre zonas. Tiles de madeira têm espessura, sombra e elevação suave ao foco ou cursor, preservando conexões e destinos.
+- **REQ-328 — Encontro.** Dado o encontro, então equipamentos compactos e inventário paginado ladeiam arte à esquerda e ações à direita sobre fundo desfocado, sem rolagem. Na exploração o inventário permanece recolhível. O avatar escolhido persiste. Indicadores do painel de laboratório pulsam em amarelo na antecipação e encontro, verde no êxito e vermelho no revés.
+- **REQ-329 — Ativação e pagamento.** Dada uma carta autorizada, então pulsa e oferece confirmação Sim/Não com nome, escolha de efeito e custos aplicáveis. Quando solto uma cópia da mão em requisito compatível, então envio imediatamente se permitido. Recusa devolve a cópia, aceite é irreversível e atualiza contadores animados pagos e restantes. Preservar pagamentos em lote, aleatórios e por teclado.
+
 ## Decisões
+
+- **D-180 — Revisão solo aprovada em 27/12/2026.** REQ-321 a 329. Piso de 1280×720, preservar acesso em janelas menores e respeitar movimento reduzido. Refina REQ-293 e substitui a exceção de ordenação da D-177. Sem novas permissões de jogo. Arquivar referências em docs/referencias/revisao-visual-campanha após validação integral.
 
 - **D-182 — Avisos de tempo da partida (2026-12-27, T-346).** Escolhas do agente, sujeitas à revisão do autor. (1) Com o painel de conclusão aberto, os avisos param **sem** `paused`, porque o REQ-318 diz que nenhum aviso é enviado e o backend já apagou a marca ao concluir. (2) Uma reabertura de sessão que falha não desliga a contagem: vale a última abertura aceita, e os avisos recomeçam na hora. (3) Enquanto se lê o resultado do chefe final, antes de "Ver conclusão da dimensão", o painel ainda não está aberto; se a partida seguir em sessão, os avisos continuam e esse tempo entra na dimensão seguinte. (4) "Encerrar sessão" também sai da tela, então envia `paused`; contra a API real ele deve receber `409`, que é ignorado (o backend já somou o intervalo ao encerrar). (5) A linha "Tempo na dimensão" fica logo abaixo do título do painel, que ganhou uma entrada de 160 ms, sem movimento quando ele é reduzido (REQ-227).
 
@@ -3156,6 +3170,18 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-346 — Tempo da partida** (REQ-318, REQ-319). Avisos na tela da partida e tempo no painel de conclusão. E2E de `party`. Depende da T-343.
 - [x] **T-347 — Validação integrada da FEAT-48** (REQ-314 a REQ-319). Os doze cenários do contrato na API real, com MSW desligado. Depende das T-343 a T-346 e do backend entregue.
 
+### Revisão visual solo (D-180)
+
+- [x] **T-348 — Build** (REQ-321)
+- [ ] **T-349 — Modo de jogo** (REQ-322)
+- [ ] **T-350 — Campanha** (REQ-323) FEAT-49 acordada no CONTRATO v1.163. Implementar com MSW usando S1 a S6 e as ordens exatas em páginas de dois. Cobrir os limites de pageSize e os desempates do contrato. Preservar a inicial. Validar na API real após aviso de conclusão da T-245 do backend.
+- [ ] **T-351 — Classe** (REQ-324)
+- [ ] **T-352 — Mão** (REQ-325)
+- [ ] **T-353 — Objetivos** (REQ-326)
+- [ ] **T-354 — Mapa** (REQ-327)
+- [ ] **T-355 — Encontro** (REQ-328)
+- [ ] **T-356 — Ativação e pagamento** (REQ-329)
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3524,3 +3550,5 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.163 | 2026-12-27 | T-346 concluída: avisos de tempo na tela da partida e tempo no painel de conclusão (REQ-318, REQ-319); detalhes em D-182 (devlog 492). Lado FE da FEAT-48 pronto com MSW (ROADMAP v1.127). Sem mudança de contrato. |
 | 2.164 | 2026-12-27 | T-347 em andamento: cenários 1 (duas dimensões publicadas) a 10 e 12 da FEAT-48 aprovados na API real; faltam o 11 e a parte do 1 com a sucessora em rascunho. `playTimeSeconds` da conclusão passa a ser obrigatório (D-179 item 2). CONTRATO v1.160, sem mudança de formato (devlog 493). |
 | 2.165 | 2026-12-27 | T-347 concluída: os doze cenários da FEAT-48 passaram na API real (CONTRATO v1.161 `validado`, ROADMAP v1.129; devlog 493). Sem mudança de comportamento. |
+| 2.166 | 2026-12-27 | Revisão solo aprovada, REQ-321 a 329, D-180, T-348 a 356. FEAT-49 proposta. T-348 implementada com MSW (devlog 494). |
+| 2.167 | 2026-12-27 | FEAT-49 acordada (CONTRATO v1.163, ROADMAP v1.131). T-350 liberada com MSW. Exemplo inválido do REQ-283 atualizado (devlog 495). |

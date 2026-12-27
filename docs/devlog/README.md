@@ -534,3 +534,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 491 | T-345 | [Tela da campanha](491-t-345-tela-da-campanha.md) | concluída |
 | 492 | T-346 | [Tempo da partida](492-t-346-tempo-da-partida.md) | concluída |
 | 493 | T-347 | [Validação da FEAT-48 na API real](493-t-347-validacao-feat-48.md) | aguardando revisão |
+| 494 | T-348 | [Revisão solo e construção da build](494-t-348-build.md) | aguardando revisão |
+| 495 | T-350 | [Acordo da FEAT-49](495-feat-49-acordo.md) | acordo recebido |

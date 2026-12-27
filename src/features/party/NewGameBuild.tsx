@@ -397,6 +397,22 @@ export function NewGameBuild({
   check: UseQueryResult<BuildCheck, Error>
   error: string | undefined
 }) {
+  const [feedback, setFeedback] = useState<{
+    id: number
+    name: string
+    delta: 1 | -1
+  } | null>(null)
+
+  function adjust(attribute: Attribute, cardId: string, delta: 1 | -1) {
+    if (delta < 0 && !copiesOf(build, cardId)) return
+    setFeedback((previous) => ({
+      id: (previous?.id ?? 0) + 1,
+      name: termCatalog[attribute].name,
+      delta,
+    }))
+    onBuild(changeCopies(build, cardId, delta))
+  }
+
   const standardBasics = check.data?.standardBasics ?? {}
   const basics = attributeSchema.options.flatMap(
     (attribute): [Attribute, string][] => {
@@ -429,6 +445,17 @@ export function NewGameBuild({
         </p>
         <div className="new-game__circle">
           <div className="new-game__counter">
+            {feedback && (
+              <span
+                key={feedback.id}
+                role="status"
+                className="new-game__change"
+                data-direction={feedback.delta}
+                onAnimationEnd={() => setFeedback(null)}
+              >
+                {feedback.delta === 1 ? '+1' : '−1'} {feedback.name}
+              </span>
+            )}
             <p>Cartas no deck: {total}</p>
             {check.data !== undefined && (
               <p>Mínimo: {check.data.minDeckSize}</p>
@@ -448,8 +475,8 @@ export function NewGameBuild({
               lockMinimum={check.data?.lockMinimums[attribute]}
               slot={index}
               slots={basics.length}
-              onAdd={() => onBuild(changeCopies(build, cardId, 1))}
-              onRemove={() => onBuild(changeCopies(build, cardId, -1))}
+              onAdd={() => adjust(attribute, cardId, 1)}
+              onRemove={() => adjust(attribute, cardId, -1)}
             />
           ))}
         </div>

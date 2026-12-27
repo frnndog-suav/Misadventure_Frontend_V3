@@ -567,6 +567,34 @@ test.describe('REQ-292: tipografia da classe e cabeçalho da Build (MSW)', () =>
   })
 })
 
+test('REQ-321: build cabe sem rolagem ou sobreposição do rodapé', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/novo')
+  await identity(page)
+  await toBuild(page)
+  await expect(page.locator('.new-game__circle')).toBeVisible()
+  for (const [width, height] of [
+    [1280, 720],
+    [1440, 900],
+    [1920, 1080],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollHeight))
+      .toBe(height)
+    const bottom = await page
+      .locator('.new-game__build')
+      .evaluate((el) => el.getBoundingClientRect().bottom)
+    expect(bottom).toBeLessThanOrEqual(
+      await page
+        .locator('.new-game__footer')
+        .evaluate((el) => el.getBoundingClientRect().top),
+    )
+  }
+})
+
 test.describe('REQ-293: grafo da Build em destaque (MSW)', () => {
   test('REQ-293: builds salvas à esquerda, grafo maior, química, trava e Esquiva centrada', async ({
     page,
@@ -581,7 +609,7 @@ test.describe('REQ-293: grafo da Build em destaque (MSW)', () => {
     const c = await circle.boundingBox()
     if (s === null || c === null) throw new Error('sem caixa')
     expect(s.x + s.width).toBeLessThanOrEqual(c.x)
-    expect(c.width).toBeGreaterThan(c.x - s.x)
+    expect(c.width).toBeGreaterThan(s.width)
     expect(c.width).toBeGreaterThan(26 * 16)
     const strength = page.getByRole('button', { name: /^Força/ })
     const box = await strength.boundingBox()
