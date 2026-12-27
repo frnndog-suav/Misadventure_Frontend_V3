@@ -1,56 +1,10 @@
 /* Novo jogo em etapas (REQ-212 a REQ-214). Só tokens (D-21); arte da D-89. */
 
 .new-game {
-  position: relative;
-  isolation: isolate;
   min-block-size: 100dvh;
   max-inline-size: none;
   margin: 0;
   padding-block-end: var(--space-8);
-}
-
-/* Fundo mais desfocado e escuro em direção ao centro (D-89). */
-.new-game::before,
-.new-game::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-}
-
-.new-game::before {
-  background: url('../../assets/backgrounds/new-game.jpg') center / cover
-    no-repeat;
-  /* Zoom lento de 1,00 a 1,08 e volta (REQ-284). */
-  animation: new-game-zoom 30s ease-in-out infinite;
-}
-
-@keyframes new-game-zoom {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.08);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .new-game::before {
-    animation: none;
-  }
-}
-
-.new-game::after {
-  background: radial-gradient(
-    ellipse at center,
-    rgb(14 13 20 / 0.82) 0%,
-    rgb(14 13 20 / 0.45) 55%,
-    transparent 100%
-  );
-  backdrop-filter: blur(10px);
-  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 85%);
 }
 
 .new-game__form {

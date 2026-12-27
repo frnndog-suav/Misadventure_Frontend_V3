@@ -536,3 +536,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 493 | T-347 | [Validação da FEAT-48 na API real](493-t-347-validacao-feat-48.md) | aguardando revisão |
 | 494 | T-348 | [Revisão solo e construção da build](494-t-348-build.md) | aguardando revisão |
 | 495 | T-350 | [Acordo da FEAT-49](495-feat-49-acordo.md) | acordo recebido |
+| 496 | T-349 | [Fundo de Modo de jogo](496-t-349-modo.md) | aguardando revisão |

@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CampaignOrder } from './CampaignOrder'
 import { GameHeader } from './GameHeader'
+import '../../ui/game-background.css'
 import './play.css'
 
 /** A explicação entra com um fade curto (REQ-227, D-85). */
@@ -30,7 +31,7 @@ export function GameMode() {
   const showSoon = () => setSoon(true)
 
   return (
-    <main className="campaign play">
+    <main className="campaign play game-background">
       <GameHeader />
       <h1>Modo de jogo</h1>
       <div className="play__body">

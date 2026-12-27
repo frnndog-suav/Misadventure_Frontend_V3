@@ -1,5 +1,30 @@
 import { expect, test } from '@playwright/test'
 
+test('REQ-322: Modo de jogo usa o fundo de Novo jogo e respeita movimento reduzido', async ({
+  page,
+}) => {
+  const background = () =>
+    page.getByRole('main').evaluate((main) => {
+      const style = getComputedStyle(main, '::before')
+      return { image: style.backgroundImage, animation: style.animation }
+    })
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/novo')
+  const reference = await background()
+  expect(reference.image).not.toBe('none')
+  await page.goto('/jogar')
+  expect(await background()).toEqual(reference)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  expect((await background()).image).toBe(reference.image)
+  expect(
+    await page
+      .getByRole('main')
+      .evaluate((main) => getComputedStyle(main, '::before').animationName),
+  ).toBe('none')
+})
+
 test('REQ-314 e REQ-315: "Jogar" abre o modo de jogo; o teclado percorre os modos', async ({
   page,
 }) => {

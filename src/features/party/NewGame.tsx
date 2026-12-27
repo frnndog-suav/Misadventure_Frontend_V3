@@ -14,6 +14,7 @@ import {
 import { NewGameBuild } from './NewGameBuild'
 import { NewGameClass } from './NewGameClass'
 import { NewGameIdentity } from './NewGameIdentity'
+import '../../ui/game-background.css'
 import './NewGame.css'
 
 type Reason = PartyInvalidDetails['fields'][number]['reason']
@@ -283,7 +284,7 @@ export function NewGame() {
   const isLast = step === steps.length - 1
 
   return (
-    <main className="campaign campaign--entry new-game">
+    <main className="campaign campaign--entry new-game game-background">
       <h1>Novo jogo</h1>
       <form className="new-game__form" onSubmit={submit} noValidate>
         <div className="new-game__step">

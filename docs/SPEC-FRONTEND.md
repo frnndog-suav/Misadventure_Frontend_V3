@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.167 · **Data:** 2026-12-27
+> **Versão da spec:** 2.168 · **Data:** 2026-12-27
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3173,7 +3173,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 ### Revisão visual solo (D-180)
 
 - [x] **T-348 — Build** (REQ-321)
-- [ ] **T-349 — Modo de jogo** (REQ-322)
+- [x] **T-349 — Modo de jogo** (REQ-322)
 - [ ] **T-350 — Campanha** (REQ-323) FEAT-49 acordada no CONTRATO v1.163. Implementar com MSW usando S1 a S6 e as ordens exatas em páginas de dois. Cobrir os limites de pageSize e os desempates do contrato. Preservar a inicial. Validar na API real após aviso de conclusão da T-245 do backend.
 - [ ] **T-351 — Classe** (REQ-324)
 - [ ] **T-352 — Mão** (REQ-325)
@@ -3552,3 +3552,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.165 | 2026-12-27 | T-347 concluída: os doze cenários da FEAT-48 passaram na API real (CONTRATO v1.161 `validado`, ROADMAP v1.129; devlog 493). Sem mudança de comportamento. |
 | 2.166 | 2026-12-27 | Revisão solo aprovada, REQ-321 a 329, D-180, T-348 a 356. FEAT-49 proposta. T-348 implementada com MSW (devlog 494). |
 | 2.167 | 2026-12-27 | FEAT-49 acordada (CONTRATO v1.163, ROADMAP v1.131). T-350 liberada com MSW. Exemplo inválido do REQ-283 atualizado (devlog 495). |
+| 2.168 | 2026-12-27 | T-349 concluída com MSW. Modo de jogo e Novo jogo compartilham fundo e zoom (REQ-322, devlog 496). |
