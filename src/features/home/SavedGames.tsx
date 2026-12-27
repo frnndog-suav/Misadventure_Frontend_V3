@@ -11,6 +11,7 @@ import {
   type PartyStatus,
   type PartySummary,
 } from '../../api/parties'
+import { formatPlayTime } from '../../ui/formatPlayTime'
 import { formatSavedAt } from '../../ui/formatSavedAt'
 
 /** Erro → texto da área de status (D-01): `message` do §1.4 ou genérico. */
@@ -202,15 +203,56 @@ function AbandonDialog({ party, onCancel, onConfirm }: AbandonDialogProps) {
   )
 }
 
+/** Célula sem valor: o save não tem dimensão em andamento (REQ-317). */
+function NoDimension() {
+  return (
+    <span role="img" aria-label="Sem dimensão em andamento">
+      —
+    </span>
+  )
+}
+
+/** Colunas próprias da tela da campanha, entre "Grupo" e "Situação". */
+function CampaignCells({ party }: { party: PartySummary }) {
+  const current = party.currentDimension
+  return (
+    <>
+      <td>
+        {current ? (
+          <>
+            <div>{current.collectionName}</div>
+            <div>{current.name}</div>
+          </>
+        ) : (
+          <NoDimension />
+        )}
+      </td>
+      <td>{party.characterNames.join(', ')}</td>
+      <td>{current ? current.round : <NoDimension />}</td>
+      <td>
+        {current ? formatPlayTime(current.playTimeSeconds) : <NoDimension />}
+      </td>
+      <td>{party.completedDimensionCount}</td>
+    </>
+  )
+}
+
 interface SaveRowProps {
+  campaign: boolean
   party: PartySummary
   onContinue: () => void
   onAbandon: () => void
   abandonRef: (el: HTMLButtonElement | null) => void
 }
 
-/** Linha da tabela (REQ-281); entra com um fade, sem esperar (REQ-227). */
-function SaveRow({ party, onContinue, onAbandon, abandonRef }: SaveRowProps) {
+/** Linha da tabela (REQ-281 e REQ-317); entra com um fade, sem esperar (REQ-227). */
+function SaveRow({
+  campaign,
+  party,
+  onContinue,
+  onAbandon,
+  abandonRef,
+}: SaveRowProps) {
   const reduced = useReducedMotion()
   const style = useSpring({
     from: { opacity: 0 },
@@ -220,7 +262,11 @@ function SaveRow({ party, onContinue, onAbandon, abandonRef }: SaveRowProps) {
   return (
     <animated.tr style={style}>
       <th scope="row">{party.name}</th>
-      <td>{party.characterNames.join(', ')}</td>
+      {campaign ? (
+        <CampaignCells party={party} />
+      ) : (
+        <td>{party.characterNames.join(', ')}</td>
+      )}
       <td>{statusLabel[party.status]}</td>
       <td>{formatSavedAt(party.savedAt)}</td>
       <td>{formatSavedAt(party.createdAt)}</td>
@@ -244,12 +290,32 @@ function SaveRow({ party, onContinue, onAbandon, abandonRef }: SaveRowProps) {
   )
 }
 
-const tableColumns: { label: string; sort?: PartySort; first: SortOrder }[] = [
-  ...sortColumns.slice(0, 1),
-  { label: 'Personagens', first: 'asc' },
-  ...sortColumns.slice(1),
-  { label: 'Ações', first: 'asc' },
-]
+type Column = { label: string; sort?: PartySort; first: SortOrder }
+
+/** As colunas sem `sort` não ordenam. */
+function columns(...labels: string[]): Column[] {
+  return labels.map((label) => ({ label, first: 'asc' }))
+}
+
+function tableColumns(own: Column[]): Column[] {
+  return [
+    ...sortColumns.slice(0, 1),
+    ...own,
+    ...sortColumns.slice(1),
+    ...columns('Ações'),
+  ]
+}
+
+const homeColumns = tableColumns(columns('Personagens'))
+const campaignColumns = tableColumns(
+  columns(
+    'Coleção e dimensão',
+    'Membros',
+    'Rodada',
+    'Tempo na dimensão',
+    'Dimensões concluídas',
+  ),
+)
 
 interface SavesFooterProps {
   page: { page: number; pageSize: number; total: number; items: unknown[] }
@@ -331,8 +397,11 @@ function TextFilter({ label, value, onApply }: TextFilterProps) {
   )
 }
 
-/** Seção "Seus jogos" do menu inicial (REQ-14, REQ-17, REQ-281 a REQ-283). */
-export function SavedGames() {
+/**
+ * Tabela dos saves: "Seus jogos" do menu inicial (REQ-14, REQ-17, REQ-281 a
+ * REQ-283) e "Continuar um jogo" da campanha, com outras colunas (REQ-317).
+ */
+export function SavedGames({ campaign = false }: { campaign?: boolean }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const view = readView(searchParams)
   const parties = useParties(toQuery(view))
@@ -396,7 +465,9 @@ export function SavedGames() {
 
   return (
     <section className="campaign-panel" aria-labelledby="saved-games-title">
-      <h2 id="saved-games-title">Seus jogos</h2>
+      <h2 id="saved-games-title">
+        {campaign ? 'Continuar um jogo' : 'Seus jogos'}
+      </h2>
       <fieldset className="campaign-controls">
         <legend>Filtros de jogos</legend>
         <TextFilter
@@ -460,31 +531,32 @@ export function SavedGames() {
             >
               <thead>
                 <tr>
-                  {tableColumns.map(({ label, sort, first }) =>
-                    sort ? (
-                      <th
-                        key={label}
-                        scope="col"
-                        aria-sort={
-                          view.sort === sort
-                            ? view.order === 'asc'
-                              ? 'ascending'
-                              : 'descending'
-                            : undefined
-                        }
-                      >
-                        <button
-                          type="button"
-                          onClick={() => sortBy(sort, first)}
+                  {(campaign ? campaignColumns : homeColumns).map(
+                    ({ label, sort, first }) =>
+                      sort ? (
+                        <th
+                          key={label}
+                          scope="col"
+                          aria-sort={
+                            view.sort === sort
+                              ? view.order === 'asc'
+                                ? 'ascending'
+                                : 'descending'
+                              : undefined
+                          }
                         >
+                          <button
+                            type="button"
+                            onClick={() => sortBy(sort, first)}
+                          >
+                            {label}
+                          </button>
+                        </th>
+                      ) : (
+                        <th key={label} scope="col">
                           {label}
-                        </button>
-                      </th>
-                    ) : (
-                      <th key={label} scope="col">
-                        {label}
-                      </th>
-                    ),
+                        </th>
+                      ),
                   )}
                 </tr>
               </thead>
@@ -492,10 +564,14 @@ export function SavedGames() {
                 {parties.data.items.map((party) => (
                   <SaveRow
                     key={party.id}
+                    campaign={campaign}
                     party={party}
                     onContinue={() =>
                       navigate(`/grupo/${encodeURIComponent(party.id)}`, {
-                        state: homeReturnState(location.search),
+                        state: homeReturnState(
+                          location.search,
+                          location.pathname,
+                        ),
                       })
                     }
                     onAbandon={() => {

@@ -357,7 +357,7 @@ export function NewGame() {
         )}
         <div className="new-game__footer">
           {step === 0 ? (
-            <Link to="/">Voltar ao início</Link>
+            <Link to="/jogar/campanha">Voltar</Link>
           ) : (
             <button type="button" onClick={() => goTo(step - 1)}>
               Voltar

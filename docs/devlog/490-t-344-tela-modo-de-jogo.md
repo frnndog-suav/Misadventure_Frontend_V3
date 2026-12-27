@@ -1,6 +1,6 @@
 # 490 — Tela Modo de jogo
 
-2026-12-26 · FEAT-48 · T-344 · SPEC 2.160 → 2.161 · CONTRATO 1.159 (sem mudança) · status: aguardando revisão
+2026-12-26 · FEAT-48 · T-344 · SPEC 2.160 → 2.161 · CONTRATO 1.159 (sem mudança) · status: concluída
 
 ## Objetivo
 

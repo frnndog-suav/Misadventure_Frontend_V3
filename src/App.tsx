@@ -4,6 +4,7 @@ import { useHealth } from './api/health'
 import { ApiError } from './api/http'
 import { SavedGames } from './features/home/SavedGames'
 import { NewGame } from './features/party/NewGame'
+import { Campaign } from './features/play/Campaign'
 import { GameMode } from './features/play/GameMode'
 import { PartySession } from './features/party/PartySession'
 import { RulesPage } from './features/rules/RulesPage'
@@ -68,6 +69,7 @@ export default function App({
       <Routes>
         <Route index element={<Home devNav={devNav} />} />
         <Route path="jogar" element={<GameMode />} />
+        <Route path="jogar/campanha" element={<Campaign />} />
         <Route path="novo" element={<NewGame />} />
         <Route path="configuracoes" element={<Settings />} />
         <Route path="regras" element={<RulesPage />} />

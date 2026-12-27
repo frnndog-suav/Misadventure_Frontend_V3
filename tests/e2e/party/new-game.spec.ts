@@ -211,10 +211,10 @@ test.describe('REQ-212: novo jogo em etapas (MSW)', () => {
     )
   })
 
-  test('REQ-15: "Voltar ao início" leva a /', async ({ page }) => {
+  test('REQ-316: "Voltar" leva a /jogar/campanha', async ({ page }) => {
     await page.goto('/novo')
-    await page.getByRole('link', { name: 'Voltar ao início' }).click()
-    await expect(page).toHaveURL(/\/$/)
+    await page.getByRole('link', { name: 'Voltar' }).click()
+    await expect(page).toHaveURL(/\/jogar\/campanha$/)
   })
 })
 

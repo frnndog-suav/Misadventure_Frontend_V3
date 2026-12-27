@@ -167,7 +167,7 @@ describe('REQ-212: novo jogo em etapas', () => {
     expect(screen.queryByRole('radiogroup', { name: 'Classe' })).toBeNull()
   })
 
-  it('REQ-212: Identidade pede o nome do grupo, o do personagem e o avatar; "Voltar ao início" leva a /', () => {
+  it('REQ-212: Identidade pede o nome do grupo, o do personagem e o avatar; "Voltar" leva a /jogar/campanha', () => {
     renderNewGame()
     expect(
       screen.getByRole('heading', { level: 1, name: 'Novo jogo' }),
@@ -177,9 +177,10 @@ describe('REQ-212: novo jogo em etapas', () => {
     expect(
       screen.getByRole('button', { name: 'Escolher avatar' }),
     ).toBeInTheDocument()
-    expect(
-      screen.getByRole('link', { name: 'Voltar ao início' }),
-    ).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Voltar' })).toHaveAttribute(
+      'href',
+      '/jogar/campanha',
+    )
   })
 
   it('REQ-212: Próximo e Voltar andam entre as etapas; clicar na etapa vai até ela', async () => {

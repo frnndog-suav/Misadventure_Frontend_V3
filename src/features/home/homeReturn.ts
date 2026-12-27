@@ -1,9 +1,15 @@
 /**
- * Volta de `/grupo/:partyId` a `/` com a mesma consulta de "Seus jogos"
- * (REQ-283): o "Continuar" guarda a query no `state` da navegação.
+ * Volta de `/grupo/:partyId` à tela de onde se saiu, com a mesma consulta dos
+ * saves (REQ-283 e REQ-317): o "Continuar" guarda as duas no `state` da
+ * navegação. Sem elas (URL direta, grupo novo), a volta é para `/`.
  */
-export function homeReturnState(search: string): { homeSearch: string } {
-  return { homeSearch: search }
+type HomePath = '/' | '/jogar/campanha'
+
+export function homeReturnState(
+  search: string,
+  path = '/',
+): { homeSearch: string; homePath: string } {
+  return { homeSearch: search, homePath: path }
 }
 
 function homeSearchFrom(state: unknown): string {
@@ -16,15 +22,24 @@ function homeSearchFrom(state: unknown): string {
     : ''
 }
 
+function homePathFrom(state: unknown): HomePath {
+  return typeof state === 'object' &&
+    state !== null &&
+    'homePath' in state &&
+    state.homePath === '/jogar/campanha'
+    ? state.homePath
+    : '/'
+}
+
 export function homeReturnTo(
   state: unknown,
   message?: string,
 ): {
-  to: { pathname: '/'; search: string }
+  to: { pathname: HomePath; search: string }
   state: { message: string } | undefined
 } {
   return {
-    to: { pathname: '/', search: homeSearchFrom(state) },
+    to: { pathname: homePathFrom(state), search: homeSearchFrom(state) },
     state: message === undefined ? undefined : { message },
   }
 }

@@ -25,3 +25,17 @@ describe('volta a / com a mesma consulta', () => {
     expect(homeReturnTo({ homeSearch: '/x' }).to.search).toBe('')
   })
 })
+
+describe('volta à tela de origem', () => {
+  it('REQ-317: quem saiu da campanha volta a /jogar/campanha com a mesma consulta', () => {
+    const state = homeReturnState('?sort=name', '/jogar/campanha')
+    expect(homeReturnTo(state).to).toEqual({
+      pathname: '/jogar/campanha',
+      search: '?sort=name',
+    })
+  })
+
+  it('REQ-317: origem desconhecida volta à inicial', () => {
+    expect(homeReturnTo({ homePath: '/outra' }).to.pathname).toBe('/')
+  })
+})

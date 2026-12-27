@@ -530,4 +530,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 487 | T-342 | [Overlay de início da vez](487-t-342-overlay-inicio-da-vez.md) | concluída |
 | 488 | T-341 | [Contrato da FEAT-48 acordado](488-t-341-contrato-feat-48-acordado.md) | concluída |
 | 489 | T-343 | [Cliente e fixtures da FEAT-48](489-t-343-cliente-feat-48.md) | concluída          |
-| 490 | T-344 | [Tela Modo de jogo](490-t-344-tela-modo-de-jogo.md) | aguardando revisão |
+| 490 | T-344 | [Tela Modo de jogo](490-t-344-tela-modo-de-jogo.md) | concluída |
+| 491 | T-345 | [Tela da campanha](491-t-345-tela-da-campanha.md) | aguardando revisão |

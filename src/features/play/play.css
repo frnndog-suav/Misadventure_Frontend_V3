@@ -102,3 +102,18 @@
 .play__back {
   align-self: flex-start;
 }
+
+.play__new {
+  align-self: flex-start;
+}
+
+/* REQ-317: as dez colunas cabem em 1280×720, com quebra de linha. */
+.play .campaign-saves th,
+.play .campaign-saves td {
+  padding: var(--space-2);
+}
+
+.play .campaign-saves thead th {
+  overflow-wrap: normal;
+  font-size: var(--text-sm);
+}
