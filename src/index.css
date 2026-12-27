@@ -22,8 +22,16 @@ main {
   padding: var(--space-8);
 }
 
-h1 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-title);
+}
+
+h1 {
   font-size: var(--text-title);
   line-height: 1.3;
 }
@@ -39,11 +47,6 @@ h1 {
 
 .campaign--session {
   max-inline-size: 120rem;
-}
-
-.campaign h2,
-.campaign h3 {
-  font-family: var(--font-title);
 }
 
 .campaign-panel {

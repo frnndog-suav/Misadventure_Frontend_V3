@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.168 · **Data:** 2026-12-27
+> **Versão da spec:** 2.169 · **Data:** 2026-12-27
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -129,7 +129,7 @@ A rota inicial mostra uma **área de status** (elemento com papel acessível `st
 ### REQ-02 — Base visual: tema escuro, contraste, tipografia e resoluções
 
 - **Dado** qualquer par de tokens de texto e fundo definido no arquivo de tokens, **quando** o contraste é calculado, **então** é de pelo menos 4.5:1 (texto comum) ou 3:1 (texto grande, ícones informativos e contorno de foco) (WCAG AA).
-- **Dado** a rota inicial, **quando** ela é exibida, **então** o fundo e o texto usam os tokens do tema escuro, o título "Misadventures" usa a fonte de títulos (Lora) e o texto corrido (área de status) usa a fonte do sistema.
+- **Dado** a rota inicial, **quando** ela é exibida, **então** o fundo e o texto usam os tokens do tema escuro, o título "Misadventures" usa Cinzel Decorative e o texto corrido (área de status) usa IM Fell English.
 - **Dado** uma janela de 1280×720 ou de 2560×1440, **quando** a rota inicial é exibida, **então** não existe rolagem horizontal.
 
 ### REQ-03 — Termo do jogo com destaque e tooltip
@@ -2432,7 +2432,7 @@ flowchart LR
 - **D-15 — MSW pelo plugin `msw/vite`:** o worker do MSW não fica em `public/` — o plugin o serve só no dev e só o emitiria no build se algum bundle importasse `virtual:msw`; a inicialização em `src/main.tsx` fica atrás de `import.meta.env.DEV` + `shouldEnableMocks` (D-10), então o build de release não contém código do MSW (verificado na T-03 com busca no `dist/`). *(T-03, 2026-11-13.)*
 - **D-16 — Consulta de health sem retry automático:** `useHealth` usa `retry: false` — o erro aparece imediatamente na área de status e os testes ficam determinísticos (o padrão do TanStack Query são 3 tentativas com backoff, ~15 s até o estado de erro). Vale só para esta consulta; o padrão das próximas é decidido quando surgirem. *(T-04, 2026-11-14.)*
 - **D-17 — Só tema escuro:** a interface tem um único tema, escuro (menus escuros e texto claro, na linha dos jogos de PS1). Todo estilo é conferido só nele. *(Autor, 2026-11-14; alternativa descartada: escuro e claro, que dobra o trabalho de contraste e testes.)*
-- **D-18 — Tipografia (revisada na T-05):** fonte de títulos **Lora** (serifada, licença OFL, arquivo variável `src/ui/fonts/Lora/Lora-VariableFont_wght.ttf`, pesos 400 a 700) **só em títulos e rótulos curtos**; texto corrido, efeitos de carta e tooltips usam a fonte do sistema. O arquivo é servido junto com o app, sem CDN; só o arquivo referenciado entra no build. *(Autor, 2026-11-14. Primeira escolha, a pixelada Press Start 2P, foi descartada pelo autor ao vê-la: visual ruim. Consequência: a identidade PSX fica nas imagens, ícones e animações, como diz README II.5, e não na tipografia.)*
+- **D-18 — Tipografia (revisada em 2026-12-27 pelo autor).** Títulos gerais e rótulos curtos de destaque usam Cinzel Decorative (400, 700 e 900). Textos corridos, explicações, efeitos de carta e tooltips usam IM Fell English (regular e itálico). As fontes e licenças OFL ficam em `src/ui/fonts/`, sem CDN. Classes e especializações mantêm a tipografia de REQ-292.
 - **D-19 — Faixa de resoluções suportada:** de 1280×720 a 2560×1440; dentro dela o layout se ajusta e não há rolagem horizontal. Os e2e conferem as duas pontas. *(Autor, 2026-11-14.)*
 - **D-20 — Textos dos tooltips no frontend:** o catálogo de termos (id do glossário do CONTRATO §2 → nome e texto explicativo em pt-BR) fica em `src/ui/`. O texto descreve o termo para o jogador; não calcula nem decide regra. Cada texto é aprovado pelo autor na tarefa que o acrescenta. Não muda o contrato. *(Autor, 2026-11-14; alternativa descartada: glossário enviado pelo backend, que exigiria endpoint novo.)*
 - **D-21 — Valores da base visual:** `src/ui/tokens.css` é a fonte única dos tokens (cores do tema escuro, escala de tipografia, espaçamentos, movimento). A fonte raiz acompanha o monitor (`clamp(14px, 0.5rem + 0.5vw, 20px)`) e tudo em `rem` escala junto, o que atende a D-09 sem media queries. Movimento: 120 ms (micro), 250 ms (troca de tela), teto 500 ms, easing `cubic-bezier(0.2, 0, 0, 1)`. Paleta e easing foram propostos na T-05 e o autor pode vetá-los; o teste de contraste lê todos os tokens `--color-*` do arquivo e protege o WCAG AA em qualquer troca ou acréscimo de cor. `--color-border` é só decorativo e fica fora do teste; um contorno informativo (campo, botão) exige token próprio com 3:1. *(T-05, 2026-11-14.)*
@@ -2581,7 +2581,7 @@ A T-04 fecha o lado FE da FEAT-01: depois dela a coluna FE vai a `pronto`, aguar
 
 **FEAT-02 — Base visual** (só frontend; sem contrato, sem backend)
 
-- [x] **T-05 — Tokens, tema escuro e tipografia** (REQ-02; D-09, D-17, D-18, D-19, D-21). Criar o arquivo de tokens em `src/ui/` (cores semânticas do tema escuro, escala de tipografia, espaçamentos relativos ao monitor, durações e easing de movimento); servir o arquivo da fonte de títulos (Lora, fornecida pelo autor) junto com o app; aplicar na rota inicial; teste unitário de contraste de todos os pares de tokens; e2e da área `app` nas duas pontas de resolução. Atualizar `/guia-visual` (§2, §3, §5, §6) com os valores escolhidos. Como verificar: `npm run dev` mostra a rota inicial em tema escuro, título em Lora e status na fonte do sistema.
+- [x] **T-05 — Tokens, tema escuro e tipografia** (REQ-02; D-09, D-17, D-18, D-19, D-21). Criar o arquivo de tokens em `src/ui/` (cores semânticas do tema escuro, escala de tipografia, espaçamentos relativos ao monitor, durações e easing de movimento); servir o arquivo da fonte de títulos (Cinzel Decorative) e a fonte de texto (IM Fell English) junto com o app; aplicar na rota inicial; teste unitário de contraste de todos os pares de tokens; e2e da área `app` nas duas pontas de resolução. Atualizar `/guia-visual` (§2, §3, §5, §6) com os valores escolhidos. Como verificar: `npm run dev` mostra a rota inicial em tema escuro, título em Cinzel Decorative e status em IM Fell English.
 - [x] **T-06 — Termo do jogo com destaque e tooltip** (REQ-03; D-20). Componente de termo em `src/ui/` e catálogo de termos tipado por id do glossário (CONTRATO §2). O catálogo começa com os **9 atributos** (README 4.1); os textos dos tooltips são rascunhados a partir do README e **aprovados pelo autor** antes de a tarefa fechar. Tooltip por mouse e por teclado, fecha com Esc, sem cobrir o termo. Como verificar: testes de componente (ainda não há tela que use termos).
 - [x] **T-07 — Carta com categoria e convenção de imagens** (REQ-04). Componente de categoria de carta em `src/ui/` (ícone + imagem + rótulo, moldura neutra quando a arte está pendente); catálogo de categorias com **ids de teste** (`test-…`, SVG só para testes) — as categorias reais chegam com o modelo das cartas na FEAT-04; teste "todo id tem imagem ou está pendente". Definir com o autor e registrar em `/assets`: pasta dos originais e como as versões do produto são geradas. Como verificar: testes de componente.
 
@@ -3553,3 +3553,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.166 | 2026-12-27 | Revisão solo aprovada, REQ-321 a 329, D-180, T-348 a 356. FEAT-49 proposta. T-348 implementada com MSW (devlog 494). |
 | 2.167 | 2026-12-27 | FEAT-49 acordada (CONTRATO v1.163, ROADMAP v1.131). T-350 liberada com MSW. Exemplo inválido do REQ-283 atualizado (devlog 495). |
 | 2.168 | 2026-12-27 | T-349 concluída com MSW. Modo de jogo e Novo jogo compartilham fundo e zoom (REQ-322, devlog 496). |
+| 2.169 | 2026-12-27 | REQ-02, D-18 e T-05 revisados com as fontes fornecidas pelo autor (devlog 497). |

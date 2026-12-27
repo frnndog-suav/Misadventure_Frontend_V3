@@ -43,25 +43,28 @@ test('REQ-02: fundo e texto usam os tokens do tema escuro', async ({
   expect(colors.bodyText).toBe(colors.text)
 })
 
-test('REQ-02: título com a fonte de títulos (Lora) e status com a fonte do sistema', async ({
+test('REQ-02: títulos em Cinzel Decorative e textos em IM Fell English', async ({
   page,
 }) => {
   await page.goto('/')
   const title = page.getByRole('heading', { level: 1, name: 'Misadventures' })
   const status = page.getByRole('status').first()
-  await expect(title).toHaveCSS('font-family', /Lora/)
-  const statusFont = await status.evaluate(
-    (el) => getComputedStyle(el).fontFamily,
-  )
-  expect(statusFont).not.toMatch(/Lora/)
+  await expect(title).toHaveCSS('font-family', /Cinzel Decorative/)
+  await expect(status).toHaveCSS('font-family', /IM Fell English/)
 })
 
-test('REQ-02: o arquivo da fonte de títulos é servido com o app e carrega', async ({
-  page,
-}) => {
+test('REQ-02: as duas famílias carregam com o app', async ({ page }) => {
   await page.goto('/')
-  const loadedFaces = await page.evaluate(
-    async () => (await document.fonts.load('16px "Lora"')).length,
-  )
-  expect(loadedFaces).toBeGreaterThan(0)
+  for (const font of [
+    '400 16px "Cinzel Decorative"',
+    '700 16px "Cinzel Decorative"',
+    '900 16px "Cinzel Decorative"',
+    '16px "IM Fell English"',
+    'italic 16px "IM Fell English"',
+  ]) {
+    const faces = await page.evaluate(async (family) => {
+      return (await document.fonts.load(family)).length
+    }, font)
+    expect(faces, font).toBeGreaterThan(0)
+  }
 })
