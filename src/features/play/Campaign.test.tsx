@@ -102,7 +102,7 @@ describe('REQ-316: tela da campanha', () => {
 })
 
 describe('REQ-317: jogos da campanha', () => {
-  it('REQ-317: dez colunas na ordem; só as quatro de antes ordenam', async () => {
+  it('REQ-317: dez colunas na ordem; REQ-323 só Ações não ordena', async () => {
     renderAt()
     await rows()
     const headers = within(section()).getAllByRole('columnheader')
@@ -119,12 +119,9 @@ describe('REQ-317: jogos da campanha', () => {
       'Ações',
     ])
     const sortable = headers.filter((h) => within(h).queryByRole('button'))
-    expect(sortable.map((h) => h.textContent)).toEqual([
-      'Grupo',
-      'Situação',
-      'Salvo em',
-      'Criado em',
-    ])
+    expect(sortable.map((h) => h.textContent)).toEqual(
+      headers.slice(0, 9).map((h) => h.textContent),
+    )
   })
 
   it('REQ-317: a linha mostra os valores recebidos', async () => {

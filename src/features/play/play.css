@@ -117,3 +117,46 @@
   overflow-wrap: normal;
   font-size: var(--text-sm);
 }
+
+.play.play--campaign {
+  padding: var(--space-4);
+  gap: var(--space-2);
+}
+.play--campaign .campaign-panel {
+  padding: var(--space-3);
+}
+.play--campaign h2,
+.play--campaign p[role='status'] {
+  margin-block: var(--space-2);
+}
+.play--campaign .campaign-controls {
+  gap: var(--space-2);
+}
+.play--campaign :is(button, input, select) {
+  padding: var(--space-1) var(--space-2);
+}
+.play--campaign fieldset {
+  min-inline-size: 0;
+  font-size: var(--text-sm);
+}
+.play--campaign input[type='search'] {
+  inline-size: 10rem;
+}
+.play--campaign .campaign-saves thead button {
+  padding: var(--space-1);
+  border-color: transparent;
+  text-align: start;
+}
+.play--campaign .campaign-saves thead button:hover,
+.play--campaign th[aria-sort] button {
+  color: var(--color-accent);
+}
+.play--campaign th[aria-sort='ascending'] button::after {
+  content: ' ↑' / '';
+}
+.play--campaign th[aria-sort='descending'] button::after {
+  content: ' ↓' / '';
+}
+.play--campaign .campaign-saves tbody .campaign-controls {
+  flex-wrap: nowrap;
+}

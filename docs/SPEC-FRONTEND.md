@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.169 · **Data:** 2026-12-27
+> **Versão da spec:** 2.170 · **Data:** 2026-12-27
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3174,7 +3174,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 
 - [x] **T-348 — Build** (REQ-321)
 - [x] **T-349 — Modo de jogo** (REQ-322)
-- [ ] **T-350 — Campanha** (REQ-323) FEAT-49 acordada no CONTRATO v1.163. Implementar com MSW usando S1 a S6 e as ordens exatas em páginas de dois. Cobrir os limites de pageSize e os desempates do contrato. Preservar a inicial. Validar na API real após aviso de conclusão da T-245 do backend.
+- [x] **T-350 — Campanha** (REQ-323) FEAT-49 validada com MSW e API real (CONTRATO v1.164). S1 a S6, páginas de dois, limites, desempates e paginação por altura. Inicial preservada. Devlog 498.
 - [ ] **T-351 — Classe** (REQ-324)
 - [ ] **T-352 — Mão** (REQ-325)
 - [ ] **T-353 — Objetivos** (REQ-326)
@@ -3554,3 +3554,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.167 | 2026-12-27 | FEAT-49 acordada (CONTRATO v1.163, ROADMAP v1.131). T-350 liberada com MSW. Exemplo inválido do REQ-283 atualizado (devlog 495). |
 | 2.168 | 2026-12-27 | T-349 concluída com MSW. Modo de jogo e Novo jogo compartilham fundo e zoom (REQ-322, devlog 496). |
 | 2.169 | 2026-12-27 | REQ-02, D-18 e T-05 revisados com as fontes fornecidas pelo autor (devlog 497). |
+| 2.170 | 2026-12-27 | T-350 concluída e validada na API real após T-245 (REQ-323, devlog 498). |

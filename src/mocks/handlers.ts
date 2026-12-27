@@ -228,8 +228,8 @@ import {
   actionNotAllowedFixture,
   partiesFixture,
   partiesSecondPageFixture,
+  campaignFixture,
   partyPageFixture,
-  partyQueryInvalidFixture,
   partyBelowMinPlayersFixture,
   partyClassRequiredFixture,
   partyCreatedFixture,
@@ -2315,8 +2315,15 @@ export const handlers: RequestHandler[] = [
         )
       case '?page=3':
         return HttpResponse.json(partyPageFixture([], 3, 10, 12))
-      default:
-        return HttpResponse.json(partyQueryInvalidFixture, { status: 400 })
+      default: {
+        const result = campaignFixture(
+          new URL(request.url).searchParams,
+          savedGames,
+        )
+        return 'error' in result
+          ? HttpResponse.json(result, { status: 400 })
+          : HttpResponse.json(result)
+      }
     }
   }),
   http.post('*/parties', ({ request }) => createPartyScenario(request)),

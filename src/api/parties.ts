@@ -710,18 +710,27 @@ export function parseDetails<T>(error: ApiError, schema: z.ZodType<T>): T {
   return details.data
 }
 
-export const partyPageSizes = [10, 25, 50] as const
+export const partyPageSizes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 25, 50] as const
 export type PartyPageSize = (typeof partyPageSizes)[number]
 
 export const partyPageSchema = z.object({
   items: z.array(partySummarySchema),
   total: z.number().int().nonnegative(),
   page: z.number().int().positive(),
-  pageSize: z.union([z.literal(10), z.literal(25), z.literal(50)]),
+  pageSize: z.literal(partyPageSizes),
 })
 export type PartyPage = z.infer<typeof partyPageSchema>
 
-export type PartySort = 'savedAt' | 'createdAt' | 'name' | 'status'
+export type PartySort =
+  | 'dimension'
+  | 'members'
+  | 'round'
+  | 'playTimeSeconds'
+  | 'completedDimensionCount'
+  | 'savedAt'
+  | 'createdAt'
+  | 'name'
+  | 'status'
 
 /** Consulta de `GET /parties`; campo ausente ou vazio não vai na URL. */
 export interface PartyQuery {

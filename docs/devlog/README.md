@@ -538,3 +538,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 495 | T-350 | [Acordo da FEAT-49](495-feat-49-acordo.md) | acordo recebido |
 | 496 | T-349 | [Fundo de Modo de jogo](496-t-349-modo.md) | aguardando revisão |
 | 497 | T-05 | [Revisão da tipografia geral](497-t-05-tipografia.md) | aguardando revisão |
+| 498 | T-350 | [Campanha com paginação por altura](498-t-350-campanha.md) | validada na API real |

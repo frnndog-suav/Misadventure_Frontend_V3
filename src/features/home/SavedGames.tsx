@@ -8,6 +8,7 @@ import {
   useParties,
   type PartyQuery,
   type PartySort,
+  type PartyPageSize,
   type PartyStatus,
   type PartySummary,
 } from '../../api/parties'
@@ -38,7 +39,7 @@ function messageFrom(state: unknown): string {
 }
 
 type SortOrder = 'asc' | 'desc'
-type PageSize = 10 | 25 | 50
+type PageSize = PartyPageSize
 
 /** Consulta de "Seus jogos" como vive na URL (REQ-283). */
 interface SavesView {
@@ -103,12 +104,14 @@ const sortColumns: { sort: PartySort; label: string; first: SortOrder }[] = [
 
 /** Sentido que o backend usa quando o pedido não traz `order` (CONTRATO). */
 function backendOrder(sort: PartySort): SortOrder {
-  return sort === 'name' || sort === 'status' ? 'asc' : 'desc'
+  return sort === 'savedAt' || sort === 'createdAt' ? 'desc' : 'asc'
 }
 
 /** URL → vista; valor inválido vale o padrão daquele parâmetro (REQ-283). */
-function readView(params: URLSearchParams): SavesView {
-  const sort = sortColumns.find((c) => c.sort === params.get('sort'))?.sort
+function readView(params: URLSearchParams, campaign: boolean): SavesView {
+  const sort = (campaign ? campaignColumns : sortColumns).find(
+    (c) => c.sort === params.get('sort'),
+  )?.sort
   const order = params.get('order')
   const page = params.get('page') ?? ''
   const pageSize = pageSizes.find(
@@ -145,7 +148,10 @@ function writeView(view: SavesView): URLSearchParams {
   if (view.sort !== defaultView.sort) params.set('sort', view.sort)
   if (view.order !== defaultView.order) params.set('order', view.order)
   if (view.page !== defaultView.page) params.set('page', String(view.page))
-  if (view.pageSize !== defaultView.pageSize)
+  if (
+    pageSizes.includes(view.pageSize) &&
+    view.pageSize !== defaultView.pageSize
+  )
     params.set('pageSize', String(view.pageSize))
   return params
 }
@@ -307,25 +313,43 @@ function tableColumns(own: Column[]): Column[] {
 }
 
 const homeColumns = tableColumns(columns('Personagens'))
-const campaignColumns = tableColumns(
-  columns(
-    'Coleção e dimensão',
-    'Membros',
-    'Rodada',
-    'Tempo na dimensão',
-    'Dimensões concluídas',
-  ),
-)
+const campaignColumns = tableColumns([
+  { sort: 'dimension', label: 'Coleção e dimensão', first: 'asc' },
+  { sort: 'members', label: 'Membros', first: 'asc' },
+  { sort: 'round', label: 'Rodada', first: 'asc' },
+  { sort: 'playTimeSeconds', label: 'Tempo na dimensão', first: 'asc' },
+  {
+    sort: 'completedDimensionCount',
+    label: 'Dimensões concluídas',
+    first: 'asc',
+  },
+])
+
+// Reserva espaço para cabeçalho, filtros e navegação. Reduz a página
+// se a quebra de texto nas linhas reais exigir mais espaço.
+function campaignCapacity(): PageSize {
+  const sizes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const
+  return sizes[
+    Math.max(0, Math.min(9, Math.floor((window.innerHeight - 500) / 88) - 1))
+  ]!
+}
 
 interface SavesFooterProps {
   page: { page: number; pageSize: number; total: number; items: unknown[] }
   pageSize: PageSize
+  campaign: boolean
   onPage: (page: number) => void
   onPageSize: (size: PageSize) => void
 }
 
 /** Rodapé: faixa mostrada, página anterior e próxima, "Por página" (REQ-281). */
-function SavesFooter({ page, pageSize, onPage, onPageSize }: SavesFooterProps) {
+function SavesFooter({
+  campaign,
+  page,
+  pageSize,
+  onPage,
+  onPageSize,
+}: SavesFooterProps) {
   const first = (page.page - 1) * page.pageSize + 1
   const last = first + page.items.length - 1
   return (
@@ -345,22 +369,26 @@ function SavesFooter({ page, pageSize, onPage, onPageSize }: SavesFooterProps) {
       >
         Próxima
       </button>
-      <label>
-        Por página
-        <select
-          value={String(pageSize)}
-          onChange={(event) => {
-            const size = pageSizes.find((s) => String(s) === event.target.value)
-            if (size) onPageSize(size)
-          }}
-        >
-          {pageSizes.map((size) => (
-            <option key={size} value={String(size)}>
-              {size}
-            </option>
-          ))}
-        </select>
-      </label>
+      {!campaign && (
+        <label>
+          Por página
+          <select
+            value={String(pageSize)}
+            onChange={(event) => {
+              const size = pageSizes.find(
+                (s) => String(s) === event.target.value,
+              )
+              if (size) onPageSize(size)
+            }}
+          >
+            {pageSizes.map((size) => (
+              <option key={size} value={String(size)}>
+                {size}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
     </div>
   )
 }
@@ -403,7 +431,16 @@ function TextFilter({ label, value, onApply }: TextFilterProps) {
  */
 export function SavedGames({ campaign = false }: { campaign?: boolean }) {
   const [searchParams, setSearchParams] = useSearchParams()
-  const view = readView(searchParams)
+  const view = readView(searchParams, campaign)
+  const [capacity, setCapacity] = useState(campaignCapacity)
+  const panel = useRef<HTMLElement>(null)
+  if (campaign) view.pageSize = capacity
+  useEffect(() => {
+    if (!campaign) return
+    const resize = () => setCapacity(campaignCapacity())
+    window.addEventListener('resize', resize)
+    return () => window.removeEventListener('resize', resize)
+  }, [campaign])
   const parties = useParties(toQuery(view))
   const abandon = useAbandonParty()
   const navigate = useNavigate()
@@ -433,6 +470,28 @@ export function SavedGames({ campaign = false }: { campaign?: boolean }) {
 
   const page = parties.data
   const isCurrent = parties.isSuccess && !parties.isPlaceholderData
+  useEffect(() => {
+    if (
+      !campaign ||
+      !isCurrent ||
+      !panel.current ||
+      capacity === 1 ||
+      typeof ResizeObserver === 'undefined'
+    )
+      return
+    const observer = new ResizeObserver(() => {
+      if (
+        (panel.current?.closest('main')?.getBoundingClientRect().height ?? 0) >
+        window.innerHeight + 1
+      )
+        // Uma medição da página anterior pode chegar após o resize.
+        setCapacity((current) =>
+          current === capacity ? ((capacity - 1) as PageSize) : current,
+        )
+    })
+    observer.observe(panel.current)
+    return () => observer.disconnect()
+  }, [campaign, isCurrent, capacity, page])
   // Página pedida além do fim: pede a última com itens (REQ-281).
   useEffect(() => {
     if (!isCurrent || !page || page.items.length > 0 || page.total === 0) return
@@ -464,7 +523,11 @@ export function SavedGames({ campaign = false }: { campaign?: boolean }) {
   }
 
   return (
-    <section className="campaign-panel" aria-labelledby="saved-games-title">
+    <section
+      ref={panel}
+      className="campaign-panel"
+      aria-labelledby="saved-games-title"
+    >
       <h2 id="saved-games-title">
         {campaign ? 'Continuar um jogo' : 'Seus jogos'}
       </h2>
@@ -587,6 +650,7 @@ export function SavedGames({ campaign = false }: { campaign?: boolean }) {
               </tbody>
             </table>
             <SavesFooter
+              campaign={campaign}
               page={parties.data}
               pageSize={view.pageSize}
               onPage={(next) => changeView({ page: next })}

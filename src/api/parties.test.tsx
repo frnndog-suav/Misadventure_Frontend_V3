@@ -934,3 +934,59 @@ describe('T-105 / REQ-107 a REQ-109', () => {
     })
   })
 })
+
+describe('REQ-323 FEAT-49', () => {
+  it.each([
+    ['dimension', '31245', '21345'],
+    ['members', '23145', '45132'],
+    ['round', '31245', '23145'],
+    ['playTimeSeconds', '32145', '13245'],
+    ['completedDimensionCount', '34521', '14523'],
+  ] as const)(
+    '%s mant?m desempates nas tr?s p?ginas',
+    async (sort, asc, desc) => {
+      for (const order of [undefined, 'asc', 'desc'] as const) {
+        for (const page of [1, 2, 3]) {
+          const response = await fetch(
+            'http://localhost/parties?q=ordem&pageSize=2&sort=' +
+              sort +
+              '&page=' +
+              page +
+              (order ? '&order=' + order : ''),
+          )
+          expect(response.status).toBe(200)
+          const ids = (order === 'desc' ? desc : asc).slice(
+            2 * page - 2,
+            2 * page,
+          )
+          expect(await response.json()).toMatchObject({
+            page,
+            total: 5,
+            pageSize: 2,
+            items: [...ids].map((id) => ({ id: 'S' + id })),
+          })
+        }
+      }
+    },
+  )
+  it.each([1, 9] as const)('aceita pageSize %i', async (pageSize) => {
+    const { result } = renderHook(() => useParties({ pageSize }), { wrapper })
+    await waitFor(() => expect(result.current.data?.pageSize).toBe(pageSize))
+    expect(result.current.data!.items.length).toBeLessThanOrEqual(pageSize)
+  })
+  it.each(['pageSize=0', 'pageSize=11', 'sort=collection'])(
+    'recusa %s',
+    async (query) => {
+      const response = await fetch('http://localhost/parties?' + query)
+      expect(response.status).toBe(400)
+      expect(await response.json()).toMatchObject({
+        error: {
+          code: 'PARTY_QUERY_INVALID',
+          details: {
+            fields: [{ field: query.split('=')[0], reason: 'invalidValue' }],
+          },
+        },
+      })
+    },
+  )
+})

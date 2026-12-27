@@ -998,3 +998,136 @@ export const actionInvalidUnknownActionFixture = {
     details: { fields: [{ field: 'type', reason: 'unknownAction' }] },
   },
 } as const
+
+// FEAT-49: sequências prontas do contrato, sem reproduzir a busca do servidor.
+const orderSaves: PartySummary[] = (
+  [
+    ['Bia, Zeca', 10, 2, 600, 'Ártico', 'Vale'],
+    ['Ávila', 2, 10, 90, 'Bosque', 'Abismo'],
+    ['bia, Ana', 0, 2, 90, 'Ártico', 'Cume'],
+    ['Caio', 2],
+    ['Caio', 2],
+    ['Davi', 0, 1, 0, 'Bosque', 'Abismo'],
+  ] as const
+).map(
+  (
+    [members, completedDimensionCount, round, seconds, collectionName, name],
+    i,
+  ) => ({
+    ...partiesFixture[0]!,
+    id: 'S' + (i + 1),
+    name: i === 5 ? 'Outro' : 'Ordem ' + (i + 1),
+    savedAt: '2026-12-27T10:0' + [1, 2, 3, 4, 4, 5][i] + ':00.000Z',
+    status: round ? 'idle' : 'frozen',
+    characterNames: members.split(', '),
+    completedDimensionCount,
+    currentDimension:
+      round && seconds !== undefined && collectionName && name
+        ? { ...currentDimensionFixture(round, seconds), collectionName, name }
+        : null,
+  }),
+)
+const orderPages: Record<string, [string, string]> = {
+  dimension: ['31245', '21345'],
+  members: ['23145', '45132'],
+  round: ['31245', '23145'],
+  playTimeSeconds: ['32145', '13245'],
+  completedDimensionCount: ['34521', '14523'],
+  name: ['12345', '54321'],
+  status: ['32145', '45321'],
+  savedAt: ['12345', '45321'],
+  createdAt: ['45321', '45321'],
+}
+
+// Índices em [Os Teimosos, ...completionPartySummaries]. Datas iguais.
+const sameDimension = [5, 7, 6, 8, 1, 0, 10]
+const nextDimension = [9, 2]
+const missing = [3, 4]
+const zeroSeconds = [9, 2, 0]
+const fortySeconds = [5, 7, 6, 8, 1, 10]
+const tied = [5, 9, 7, 6, 8, 1, 3, 4, 2, 0, 10]
+const active = [5, 9, 7, 6, 8, 1, 2, 10]
+const defaultPages: Record<string, [number[], number[]]> = {
+  dimension: [
+    [...sameDimension, ...nextDimension, ...missing],
+    [...nextDimension, ...sameDimension, ...missing],
+  ],
+  members: [tied, tied],
+  round: [
+    [5, 9, 7, 6, 8, 1, 2, 0, 10, ...missing],
+    [5, 9, 7, 6, 8, 1, 2, 0, 10, ...missing],
+  ],
+  playTimeSeconds: [
+    [...zeroSeconds, ...fortySeconds, ...missing],
+    [...fortySeconds, ...zeroSeconds, ...missing],
+  ],
+  completedDimensionCount: [
+    [...sameDimension, 9, 3, 4, 2],
+    [9, 3, 4, 2, ...sameDimension],
+  ],
+  name: [
+    [5, 9, 7, 6, 8, 1, 2, 0, 3, 4, 10],
+    [10, 4, 3, 0, 2, 1, 5, 9, 7, 6, 8],
+  ],
+  status: [
+    [...active, 4, 0, 3],
+    [3, 4, 0, ...active],
+  ],
+  createdAt: [tied, tied],
+  savedAt: [tied, tied],
+}
+
+export function campaignFixture(
+  params: URLSearchParams,
+  saves: PartySummary[],
+) {
+  const size = Number(params.get('pageSize') ?? 10)
+  const page = Number(params.get('page') ?? 1)
+  const sort = params.get('sort') ?? 'savedAt'
+  const order =
+    params.get('order') ??
+    (['savedAt', 'createdAt'].includes(sort) ? 'desc' : 'asc')
+  const sequence = orderPages[sort]
+  const field = ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 25, 50].includes(size)
+    ? 'pageSize'
+    : !Object.hasOwn(orderPages, sort)
+      ? 'sort'
+      : null
+  if (field)
+    return {
+      error: {
+        ...partyQueryInvalidFixture.error,
+        details: { fields: [{ field, reason: 'invalidValue' }] },
+      },
+    }
+  const q = params.get('q')
+  if (
+    !sequence ||
+    !['asc', 'desc'].includes(order) ||
+    !Number.isInteger(page) ||
+    page < 1 ||
+    [...params.keys()].some(
+      (key) => !['q', 'sort', 'order', 'pageSize', 'page'].includes(key),
+    )
+  )
+    return partyQueryInvalidFixture
+  let items: PartySummary[]
+  if (q === 'ordem')
+    items = [...sequence[order === 'asc' ? 0 : 1]].map(
+      (id) => orderSaves[Number(id) - 1]!,
+    )
+  else if (q === 'Teimosos') items = partiesFixture
+  else if (q === 'zzz') items = []
+  else if (q === null)
+    items =
+      params.has('sort') || params.has('order')
+        ? defaultPages[sort]![order === 'asc' ? 0 : 1].map((i) => saves[i]!)
+        : saves
+  else return partyQueryInvalidFixture
+  return partyPageFixture(
+    items.slice((page - 1) * size, page * size),
+    page,
+    size as PartyPage['pageSize'],
+    items.length,
+  )
+}
