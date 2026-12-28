@@ -285,10 +285,8 @@ test('REQ-117: recusa preserva o combate confirmado e libera nova tentativa', as
     exact: true,
   })
   await attack.click()
-  await expect(combat.getByRole('status')).toHaveText(
-    'Confirmando ação de combate…',
-  )
   await expect(attack).toBeDisabled()
+  await expect(combat.getByRole('status')).toBeEmpty()
   await expect(participants.getByRole('listitem')).toHaveText(confirmed)
   refusal.resolve()
   await expect(combat.getByRole('status')).toHaveText('Ataque recusado.')

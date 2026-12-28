@@ -913,9 +913,12 @@ h1 {
 }
 
 /* REQ-338: no detalhe ampliado, os textos do corpo são um pouco menores. */
-.card-detail__card
-  :is(.event-face, .ma-ability-text, .ma-effect-body, .ma-ability-head) {
+.card-detail__card :is(.ma-ability-text, .ma-effect-body, .ma-ability-head) {
   font-size: 9.2px;
+}
+
+.card-detail__card .event-face {
+  font-size: 10px;
 }
 
 .card-detail__controls {

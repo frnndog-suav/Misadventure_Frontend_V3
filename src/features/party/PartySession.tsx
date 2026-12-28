@@ -3680,6 +3680,8 @@ function PartySessionView({ partyId }: { partyId: string }) {
   let tradeOutcome: 'accepted' | 'declined' | undefined
   if (hasHelpers && start.isPending)
     status = 'Retomando o avanço dos ajudantes…'
+  else if (action.isPending && action.variables.type === 'combatAttack')
+    status = ''
   else if (hasHelpers && action.isPending)
     status = 'Processando a ação e o avanço dos ajudantes…'
   else if (action.isPending && combatAction)

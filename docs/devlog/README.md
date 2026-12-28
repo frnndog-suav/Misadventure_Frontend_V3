@@ -572,3 +572,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 529 | T-370 | [Nome em pt-BR para todo campo do Editor](529-t-370-nomes-dos-campos.md) | concluída |
 | 530 | T-371 | [E2E do REQ-306, do REQ-338 e do REQ-138 estáveis](530-t-371-e2e-instaveis.md) | concluída |
 | 531 | T-372 | [E2E do REQ-304 estável](531-t-372-e2e-req-304.md) | aguardando revisão |
+| 532 | T-362 / T-363 | [Ataque e tipografia das cartas de evento](532-ataque-cartas-evento.md) | correção visual |
