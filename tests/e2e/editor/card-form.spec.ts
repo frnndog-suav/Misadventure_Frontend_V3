@@ -343,12 +343,15 @@ test('REQ-193: reabre estoque reordenado e serviços reativados vazios (MSW)', a
     .click()
   const save = form.getByRole('button', { name: 'Salvar rascunho' })
   const back = page.getByRole('link', { name: 'Voltar à coleção' })
+  const toasts = page.getByRole('region', {
+    name: 'Notificações do laboratório',
+  })
+  const saved = toasts.getByText('Carta salva.', { exact: true })
   await save.click()
-  await expect(
-    page
-      .getByRole('region', { name: 'Notificações do laboratório' })
-      .getByText('Carta salva.', { exact: true }),
-  ).toBeVisible()
+  await expect(saved).toBeVisible()
+  // Fecha o aviso: senão ele satisfaz a espera do segundo salvamento (T-368).
+  await toasts.getByRole('button', { name: 'Fechar notificação' }).click()
+  await expect(saved).toHaveCount(0)
   await back.click()
   await expect(
     page.getByRole('list', { name: 'Cartas', exact: true }),
@@ -362,11 +365,7 @@ test('REQ-193: reabre estoque reordenado e serviços reativados vazios (MSW)', a
     await form.getByLabel(action).check()
   }
   await save.click()
-  await expect(
-    page
-      .getByRole('region', { name: 'Notificações do laboratório' })
-      .getByText('Carta salva.', { exact: true }),
-  ).toBeVisible()
+  await expect(saved).toBeVisible()
   await back.click()
   await expect(
     page.getByRole('list', { name: 'Cartas', exact: true }),

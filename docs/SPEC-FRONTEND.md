@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.182 · **Data:** 2026-12-28
+> **Versão da spec:** 2.183 · **Data:** 2026-12-28
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3229,8 +3229,8 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
   - `editor/card-form.spec.ts:517`: não encontra "Tipo de zona do deck 1" na Dimensão de Teste.
   - `editor/combat-card.spec.ts:87`: o corpo da carta "Lobos Uivantes" não tem mais rolagem, e o teste precisa dela para medir a margem.
   - `editor/combat-card.spec.ts:416` e `party/images.spec.ts:5`: tempo esgotado em 30 s; causa a descobrir.
-- [ ] **T-368 — Estabilizar o e2e do REQ-193** (REQ-193). `editor/card-form.spec.ts:330` falha às vezes: salva duas vezes e, na segunda, a espera por "Carta salva." aceita o aviso do primeiro salvamento, que ainda está na tela. O teste sai da página antes de o segundo salvamento terminar e abre "Descartar alterações?" (devlog 525). Fazer o teste esperar o fim do segundo salvamento, sem espera fixa, sem repetição automática e sem perder nenhuma verificação. Pronto quando: com a resposta do salvamento atrasada em 400 ms (hoje falha 3 de 3), passa; e passa em 20 repetições seguidas sem atraso. Se a causa estiver no produto, parar e perguntar. Requisitos sem mudança.
   - **Pronto quando:** os sete passam em três rodadas seguidas, os demais testes dos cinco arquivos continuam passando e o devlog diz, para cada um, se o erro era do teste ou do produto.
+- [x] **T-368 — Estabilizar o e2e do REQ-193** (REQ-193). `editor/card-form.spec.ts:330` falha às vezes: salva duas vezes e, na segunda, a espera por "Carta salva." aceita o aviso do primeiro salvamento, que ainda está na tela. O teste sai da página antes de o segundo salvamento terminar e abre "Descartar alterações?" (devlog 525). Fazer o teste esperar o fim do segundo salvamento, sem espera fixa, sem repetição automática e sem perder nenhuma verificação. Pronto quando: com a resposta do salvamento atrasada em 400 ms (hoje falha 3 de 3), passa; e passa em 20 repetições seguidas sem atraso. Se a causa estiver no produto, parar e perguntar. Requisitos sem mudança.
 
 ## 8. Histórico
 
@@ -3617,3 +3617,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.180 | 2026-12-28 | T-367 criada: sete e2e antigos que falham desde antes da T-364. Requisitos sem mudança. |
 | 2.181 | 2026-12-28 | T-367 concluída: seis testes atualizados e a barra do Editor quebra de linha abaixo de 1024 px (devlog 525). Requisitos sem mudança. |
 | 2.182 | 2026-12-28 | T-368 criada: e2e instável do REQ-193. Requisitos sem mudança. |
+| 2.183 | 2026-12-28 | T-368 concluída: o e2e do REQ-193 fecha o aviso do primeiro salvamento antes do segundo (devlog 526). Requisitos sem mudança. |
