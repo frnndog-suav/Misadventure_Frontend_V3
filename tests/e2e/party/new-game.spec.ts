@@ -603,6 +603,50 @@ test.describe('REQ-292: tipografia da classe e cabeçalho da Build (MSW)', () =>
   })
 })
 
+for (const [cls, attribute, keys] of [
+  [/^Guerreiro/, /^Força/, ['click']],
+  [/^Ladino/, /^Destreza/, ['Enter', 'Enter', 'Delete', 'Delete']],
+] as const) {
+  test(`REQ-321: dica de ${attribute.source} preserva contador, aviso e navegação`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.goto('/novo')
+    await identity(page)
+    await toBuild(page, cls)
+    const button = page.getByRole('button', { name: attribute })
+    for (const key of keys) {
+      if (key === 'click') await button.click()
+      else await button.press(key)
+      const tip = page.getByRole('tooltip')
+      await expect(tip).toBeInViewport({ ratio: 1 })
+      await expect(page.locator('.new-game__change')).toHaveAttribute(
+        'data-direction',
+        key === 'Delete' ? '-1' : '1',
+      )
+      const overlaps = await tip.evaluate((el) => {
+        const a = el.getBoundingClientRect()
+        return Array.from(
+          document.querySelectorAll(
+            '.new-game__counter > *, .new-game__footer',
+          ),
+        )
+          .filter((item) => {
+            const b = item.getBoundingClientRect()
+            return (
+              a.left < b.right &&
+              a.right > b.left &&
+              a.top < b.bottom &&
+              a.bottom > b.top
+            )
+          })
+          .map((item) => item.textContent)
+      })
+      expect(overlaps).toEqual([])
+    }
+  })
+}
+
 test('REQ-321: build cabe sem rolagem ou sobreposição do rodapé', async ({
   page,
 }) => {

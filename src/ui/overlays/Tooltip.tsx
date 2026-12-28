@@ -27,9 +27,12 @@ export type TooltipTriggerProps = {
  */
 export function Tooltip({
   text,
+  sideOf,
   children,
 }: {
   text: ReactNode
+  /** Seletor do ancestral a manter livre ao posicionar a dica lateralmente. */
+  sideOf?: string
   children: (props: TooltipTriggerProps) => ReactNode
 }) {
   const [open, setOpen] = useState(false)
@@ -66,7 +69,7 @@ export function Tooltip({
         },
       })}
       {open && anchor !== null && (
-        <TooltipBubble id={id} anchor={anchor} text={text} />
+        <TooltipBubble id={id} anchor={anchor} text={text} sideOf={sideOf} />
       )}
     </>
   )
@@ -76,7 +79,9 @@ function TooltipBubble({
   id,
   anchor,
   text,
+  sideOf,
 }: {
+  sideOf?: string
   id: string
   anchor: HTMLElement
   text: ReactNode
@@ -86,6 +91,7 @@ function TooltipBubble({
 
   useLayoutEffect(() => {
     const popover = anchor.closest('.overlay-popover')
+    const region = sideOf ? anchor.closest(sideOf) : null
     function place() {
       const self = ref.current
       if (self === null) return
@@ -94,9 +100,10 @@ function TooltipBubble({
       const clip = popover?.getBoundingClientRect()
       setPosition({
         ...placeBelowOrAbove(
-          target,
+          region?.getBoundingClientRect() ?? target,
           { width: own.width, height: own.height },
           { width: window.innerWidth, height: window.innerHeight },
+          region !== null,
         ),
         visible:
           !clip || (target.bottom >= clip.top && target.top <= clip.bottom),
@@ -109,7 +116,7 @@ function TooltipBubble({
       window.removeEventListener('resize', place)
       window.removeEventListener('scroll', place, true)
     }
-  }, [anchor])
+  }, [anchor, sideOf])
 
   return createPortal(
     <div
