@@ -300,8 +300,10 @@ export function PartyMap({
           title={titleOf(chosenId)}
           onClose={() => setPopoverOpen(false)}
         >
-          {chosen !== undefined && <ZoneArt key={chosen.id} card={chosen} />}
-          <ZonePopoverBody key={chosenId}>
+          {chosen !== undefined && (
+            <ZoneArt key={`art-${chosen.id}`} card={chosen} />
+          )}
+          <ZonePopoverBody key={`body-${chosenId}`}>
             {chosen?.type === 'zone' && (
               <p className="zone-popover__place">
                 <span>{zoneTypeLabels[chosen.zoneType]}</span>

@@ -551,3 +551,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 508 | REQ-16 e REQ-152 | [Isolamento do avatar](508-isolamento-avatar.md) | 565 testes passaram |
 | 509 | T-348 a T-356 | [Revisão final dos oito pontos](509-revisao-final-solo.md) | pendências no teste de campanha e no mapa |
 | 510 | T-345 | [Retorno à campanha independente da paginação](510-retorno-campanha.md) | REQ-317 validado nas duas alturas |
+| 511 | REQ-34 e REQ-139 | [Chaves do popover do mapa](511-chaves-mapa.md) | console sem avisos ao abrir zonas e voltar ao mapa |
