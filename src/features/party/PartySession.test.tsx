@@ -813,6 +813,7 @@ it('REQ-57: ativa consumível com 0 PA e oculta a ativação e a fuga após paga
   const activate = await screen.findByRole('button', { name: /Ativar Poção/ })
   await waitFor(() => expect(activate).toBeEnabled())
   fireEvent.click(activate)
+  fireEvent.click(screen.getByRole('button', { name: 'Sim' }))
   expect(await screen.findByText(/^Vida 15\//)).toBeInTheDocument()
   expect(requests[0]).toEqual({
     type: 'prepare',
@@ -1013,10 +1014,12 @@ it('REQ-54: preserva estado e pagamento na recusa e limpa a escolha após sucess
   await waitFor(() => expect(choice).toHaveAccessibleName(/cópia 1/))
   fireEvent.click(choice)
   fireEvent.click(activate)
+  fireEvent.click(screen.getByRole('button', { name: 'Sim' }))
   await waitFor(() => expect(status()).toHaveTextContent('Pagamento recusado.'))
   expect(screen.getByText('Vida 17/22')).toBeInTheDocument()
   expect(choice).toBeChecked()
   fireEvent.click(activate)
+  fireEvent.click(screen.getByRole('button', { name: 'Sim' }))
   await waitFor(() =>
     expect(status()).toHaveTextContent(
       'Servidor indisponível. Tente novamente.',
@@ -1024,6 +1027,7 @@ it('REQ-54: preserva estado e pagamento na recusa e limpa a escolha após sucess
   )
   expect(choice).toBeChecked()
   fireEvent.click(activate)
+  fireEvent.click(screen.getByRole('button', { name: 'Sim' }))
   await waitFor(() => expect(status()).toHaveTextContent('Efeito ativado.'))
   expect(screen.getByText('Vida 22/22')).toBeInTheDocument()
   expect(screen.getByText(/Ouro 10/)).toBeInTheDocument()
@@ -5651,6 +5655,7 @@ describe('REQ-89: Efeitos e habilidades da montaria', () => {
     const section = screen.getByRole('region', { name: 'Ativar efeitos' })
     expect(section).toHaveTextContent('Montaria · Pônei de Guerra')
     fireEvent.click(button('Ativar Pônei de Guerra — efeito 1'))
+    fireEvent.click(screen.getByRole('button', { name: 'Sim' }))
     await waitFor(() =>
       expect(bodies).toEqual([
         {
@@ -7071,6 +7076,7 @@ describe('REQ-296: destaque de interação e mini menu', () => {
     fireEvent.click(
       within(menu).getByRole('button', { name: 'Ativar efeito 1' }),
     )
+    fireEvent.click(within(menu).getByRole('button', { name: 'Sim' }))
     await waitFor(() =>
       expect(body).toEqual({
         type: 'prepare',
@@ -7218,6 +7224,7 @@ describe('REQ-297: destaque nas cartas da mão', () => {
     fireEvent.click(
       within(menu).getByRole('button', { name: 'Ativar efeito 1' }),
     )
+    fireEvent.click(within(menu).getByRole('button', { name: 'Sim' }))
     await waitFor(() =>
       expect(body).toEqual({
         type: 'prepare',

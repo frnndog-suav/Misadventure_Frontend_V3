@@ -18,3 +18,70 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+[data-payment-copy] {
+  cursor: grab;
+}
+[data-payment-copy] img {
+  -webkit-user-drag: none;
+}
+.event-drop {
+  border: 1px dashed var(--color-interaction);
+  color: var(--color-interaction);
+  padding: 0.45rem;
+  text-align: center;
+  border-radius: 0.4rem;
+}
+.event-count span {
+  display: inline-block;
+  color: var(--color-interaction);
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-interaction],
+  [data-payment-copy] {
+    animation: available-glow 1.6s ease-in-out infinite alternate;
+  }
+  .event-count span {
+    animation: payment-step 0.32s ease-out;
+  }
+}
+@keyframes available-glow {
+  from {
+    box-shadow: 0 0 0.25rem var(--color-interaction);
+  }
+  to {
+    box-shadow: 0 0 1rem 0.15rem var(--color-interaction);
+  }
+}
+@keyframes payment-step {
+  from {
+    transform: translateY(0.3rem);
+    opacity: 0.45;
+  }
+}
+
+.table-hand .table-hand__card[data-payment-copy]:active > .detail-card {
+  transform: translateX(-50%) scale(0.5);
+}
+
+.effect-confirm {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.effect-confirm button {
+  padding: 0.45rem 0.85rem;
+  background: var(--color-bg);
+  color: inherit;
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+}
+.effect-confirm button:enabled:first-child {
+  border-color: var(--color-interaction);
+  color: var(--color-interaction);
+}
+.effect-confirm button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

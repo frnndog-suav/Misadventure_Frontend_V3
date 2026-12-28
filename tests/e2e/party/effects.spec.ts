@@ -19,6 +19,7 @@ test('REQ-54: ativa efeito com zero pontos e exibe o status devolvido', async ({
     request.url().endsWith('/actions'),
   )
   await activate.click()
+  await effects.getByRole('button', { name: 'Sim' }).click()
   expect((await request).postDataJSON()).toEqual({
     type: 'prepare',
     operation: 'activate',

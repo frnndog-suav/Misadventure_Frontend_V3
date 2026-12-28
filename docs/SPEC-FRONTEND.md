@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.173 · **Data:** 2026-12-27
+> **Versão da spec:** 2.174 · **Data:** 2026-12-27
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3180,7 +3180,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-353 — Objetivos** (REQ-326)
 - [x] **T-354 — Mapa** (REQ-327)
 - [x] **T-355 — Encontro** (REQ-328)
-- [ ] **T-356 — Ativação e pagamento** (REQ-329)
+- [x] **T-356 — Ativação e pagamento** (REQ-329)
 
 ## 8. Histórico
 
@@ -3558,3 +3558,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.171 | 2026-12-27 | T-351 concluída com MSW. Classe sem rolagem desde 1280×720 (REQ-324, devlog 499). |
 | 2.172 | 2026-12-27 | T-352 concluída com MSW. Ampliação imediata ao percorrer a mão em leque (REQ-325, devlog 500). |
 | 2.173 | 2026-12-27 | T-354 concluída com MSW. Setas entre zonas e elevação da madeira (REQ-327, devlog 502). |
+| 2.174 | 2026-12-27 | T-356 concluída com MSW. Ativação e pagamento (REQ-329, devlog 504). |

@@ -544,3 +544,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 501 | T-353 | [Objetivos por membro](501-t-353-objetivos.md) | validada com MSW |
 | 502 | T-354 | [Setas e peças do mapa](502-t-354-mapa.md) | validada com MSW |
 | 503 | T-355 | [Encontro e inventário lateral](503-t-355-encontro.md) | validada com MSW |
+| 504 | T-356 | [Ativação e pagamento](504-t-356-ativacao.md) | validada com MSW |

@@ -871,10 +871,12 @@ function keepInScreen(event: SyntheticEvent<HTMLElement>): void {
 
 /** Mão em leque na borda inferior; a carta sob o ponteiro ou o foco aumenta (REQ-128). */
 function MemberHand({
+  paymentIds = [],
   member,
   cards,
   interactions,
 }: {
+  paymentIds?: string[]
   member: PartyMember
   cards: Cards
   interactions: InteractionControls | null
@@ -893,10 +895,22 @@ function MemberHand({
       <div className="table-hand__fan">
         {player.hand.map((cardId, i) => {
           const card = cards.get(cardId)
+          const copyId = player.handCopies[i]?.copyId
+          const draggable =
+            copyId &&
+            paymentIds.includes(copyId) &&
+            player.handCopies[i]?.cardId === cardId
           return card === undefined ? null : (
             <div
               key={i}
               className="table-hand__card"
+              draggable={!!draggable}
+              data-payment-copy={draggable ? copyId : undefined}
+              onDragStart={(e) => {
+                if (!draggable || !copyId) return
+                e.dataTransfer.setData('application/x-hand-copy', copyId)
+                e.dataTransfer.effectAllowed = 'move'
+              }}
               style={{ '--hand-index': i } as CSSProperties}
               onPointerEnter={keepInScreen}
               onFocus={keepInScreen}
@@ -2909,6 +2923,17 @@ function PreparedMatch({
       </div>
       {host && (
         <MemberHand
+          paymentIds={
+            !moving &&
+            host.id === party.turn.memberId &&
+            host.player.availableActions.includes('payEventRequirement')
+              ? party.randomEventEncounter?.requirements.flatMap((r) =>
+                  r.payable && r.handCardSelection === 'choose'
+                    ? r.eligibleHandCopyIds
+                    : [],
+                )
+              : []
+          }
           member={host}
           cards={cards}
           interactions={interactionsOf(host, cards, hostPrepare)}

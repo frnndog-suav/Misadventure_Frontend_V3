@@ -55,7 +55,7 @@ test('REQ-59, REQ-117, REQ-118 e REQ-299: consulta a recompensa sem arte e retom
   await expect(page.getByRole('region', { name: 'Mapa' })).toBeVisible()
 })
 
-test('REQ-57 e REQ-58: revela, paga por cópia e encerra o evento', async ({
+test('REQ-329, REQ-57 e REQ-58: revela, paga por cópia e encerra o evento', async ({
   page,
 }) => {
   await page.goto('/grupo/party-evento-aleatorio')
@@ -97,8 +97,10 @@ test('REQ-57 e REQ-58: revela, paga por cópia e encerra o evento', async ({
   await expect(face.getByRole('list', { name: 'Requisitos' })).toBeVisible()
   await expect(face.getByRole('group', { name: 'Coisa boa' })).toHaveCount(0)
   await expect(face.getByRole('group', { name: 'Coisa ruim' })).toHaveCount(0)
-  await event.getByRole('checkbox', { name: /\(h2\)/ }).check()
-  await event.getByRole('button', { name: 'Pagar requisito' }).click()
+  const copy = page.locator('[data-payment-copy="h2"]')
+  await expect(copy).toBeVisible()
+  await copy.dragTo(event.getByText('Solte aqui para pagar'))
+  await expect(event.getByText('Pagas: 1 · Restantes: 1')).toBeVisible()
   await expect(
     event.getByRole('list', { name: 'Recibos de pagamento' }),
   ).toContainText('h2')
@@ -263,4 +265,17 @@ test('REQ-328: luz amarela no encontro e vermelha no revés', async ({
   await page.getByRole('button', { name: 'Confirmar desistência' }).click()
   await expect(light).toHaveText('Revés')
   expect(await color()).toBe('rgb(255, 83, 83)')
+})
+
+test('REQ-329: recusa mantém a cópia disponível e o movimento reduzido desliga o pulso', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/grupo/party-evento-copia-recusada')
+  const copy = page.locator('[data-payment-copy="h2"]')
+  await expect(copy).toHaveCSS('animation-name', 'none')
+  await copy.dragTo(page.locator('.event-drop'))
+  await expect(page.getByText('Vigor — mínimo 5, atual 4')).toBeVisible()
+  await expect(copy).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: /h2/ })).toBeEnabled()
 })

@@ -135,6 +135,7 @@ describe('REQ-54: status e ativação em Preparar', () => {
     expect(effects.getByText('Recupera 5 de vida.')).toBeInTheDocument()
     expect(effects.getByText(/Inventário/)).toBeInTheDocument()
     fireEvent.click(effects.getByRole('button', { name: activateName }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sim' }))
     expect(onActivate).toHaveBeenCalledExactlyOnceWith(
       {
         type: 'prepare',
@@ -240,6 +241,7 @@ describe('REQ-54: status e ativação em Preparar', () => {
     fireEvent.click(choices[1]!)
     expect(activate).toBeEnabled()
     fireEvent.click(activate)
+    fireEvent.click(screen.getByRole('button', { name: 'Sim' }))
     expect(onActivate).toHaveBeenCalledExactlyOnceWith(
       {
         type: 'prepare',
@@ -339,6 +341,7 @@ describe('REQ-54: status e ativação em Preparar', () => {
       fireEvent.click(first[repeated ? 1 : 0]!)
       expect(activate).toBeEnabled()
       fireEvent.click(activate)
+      fireEvent.click(screen.getByRole('button', { name: 'Sim' }))
       expect(onActivate).toHaveBeenCalledExactlyOnceWith(
         {
           type: 'prepare',

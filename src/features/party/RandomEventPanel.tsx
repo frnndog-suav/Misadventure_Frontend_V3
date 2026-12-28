@@ -177,6 +177,7 @@ function RequirementPayment({
     (resourceCount === null
       ? !resources.length || resourceTotal > 0
       : resourceTotal === resourceCount)
+  const single = handCount === 1 && !equipment.length && !resources.length
   const payment = {
     ...(handCards.length > 0 && { handCards }),
     ...(equipmentSlots.length > 0 && { equipmentSlots }),
@@ -188,6 +189,28 @@ function RequirementPayment({
       <legend>Pagamento</legend>
       {random && <p>O jogo sorteia uma carta da mão.</p>}
       {handCount > 0 && <p>Escolha {handCount} da mão.</p>}
+      {handCount > 0 && hand.length > 0 && (
+        <div
+          className="event-drop"
+          onDragOver={(e) => {
+            if (
+              !pending &&
+              e.dataTransfer.types.includes('application/x-hand-copy')
+            )
+              e.preventDefault()
+          }}
+          onDrop={(e) => {
+            e.preventDefault()
+            const id = e.dataTransfer.getData('application/x-hand-copy')
+            if (pending || !hand.some((c) => c.copyId === id)) return
+            if (single) onPay({ handCards: [id] })
+            else if (!handCards.includes(id) && handCards.length < handCount)
+              setCopyIds([...handCards, id])
+          }}
+        >
+          {single ? 'Solte aqui para pagar' : 'Solte aqui para selecionar'}
+        </div>
+      )}
       {hand.map(({ copyId, cardId }) => (
         <label key={copyId}>
           <input
@@ -333,6 +356,18 @@ function EncounterControls({
               const requirement = card.requirements.find(
                 ({ id }) => id === requirementId,
               )
+              const paid = encounter.payments
+                .filter((p) => p.requirementId === requirementId)
+                .reduce((sum, p) => sum + (p.handCards?.length ?? 0), 0)
+              const left =
+                remaining &&
+                ('copies' in remaining
+                  ? remaining.copies
+                  : remaining.any +
+                    Object.values(remaining.specific).reduce(
+                      (a, b) => a + b,
+                      0,
+                    ))
               const resource = requirement && requirementResource(requirement)
               return (
                 <li key={requirementId}>
@@ -341,6 +376,13 @@ function EncounterControls({
                     {requirement?.text ?? requirementId} ·{' '}
                     {requirementStatus[status]}
                   </p>
+                  {left != null && (
+                    <p className="event-count" aria-live="polite">
+                      <span key={paid + '-' + left}>
+                        Pagas: {paid} · Restantes: {left}
+                      </span>
+                    </p>
+                  )}
                   {remaining &&
                     ('copies' in remaining ? (
                       <p>Cópias restantes: {remaining.copies}</p>

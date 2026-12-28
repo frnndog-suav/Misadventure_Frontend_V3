@@ -18,6 +18,9 @@ test('REQ-296: zona com ação tem o contorno e o mini menu do inventário ativa
   const menu = page.getByRole('dialog', { name: 'Tônico de Força' })
   const request = page.waitForRequest((r) => r.url().endsWith('/actions'))
   await menu.getByRole('button', { name: 'Ativar efeito 1' }).click()
+  await menu.getByRole('button', { name: 'Não' }).click()
+  await menu.getByRole('button', { name: 'Ativar efeito 1' }).click()
+  await menu.getByRole('button', { name: 'Sim' }).click()
   expect((await request).postDataJSON()).toEqual({
     type: 'prepare',
     operation: 'activate',
@@ -28,7 +31,7 @@ test('REQ-296: zona com ação tem o contorno e o mini menu do inventário ativa
   await expect(page.getByRole('status').first()).toHaveText('Efeito ativado.')
 })
 
-test('REQ-297: a carta Aprimorada da mão tem o contorno e o mini menu ativa o efeito', async ({
+test('REQ-329 e REQ-297: a carta Aprimorada da mão tem o contorno e o mini menu ativa o efeito', async ({
   page,
 }) => {
   await page.goto('/grupo/party-mao-ativavel')
@@ -40,6 +43,9 @@ test('REQ-297: a carta Aprimorada da mão tem o contorno e o mini menu ativa o e
   const menu = page.getByRole('dialog', { name: 'Força Aprimorada' })
   const request = page.waitForRequest((r) => r.url().endsWith('/actions'))
   await menu.getByRole('button', { name: 'Ativar efeito 1' }).click()
+  await menu.getByRole('button', { name: 'Não' }).click()
+  await menu.getByRole('button', { name: 'Ativar efeito 1' }).click()
+  await menu.getByRole('button', { name: 'Sim' }).click()
   expect((await request).postDataJSON()).toEqual({
     type: 'prepare',
     operation: 'activate',

@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import type { Cost } from '../../api/effects'
 import type { Card } from '../../api/catalog'
 import type { PlayerState, PrepareAction } from '../../api/parties'
 import { effectMarkLabels } from '../../ui/labels'
@@ -17,6 +18,45 @@ export type ActivateEffect = (
   onSuccess: () => void,
 ) => void
 
+function costLabel(cost: Cost): string {
+  switch (cost.kind) {
+    case 'consumeSelf':
+      return 'Consumir esta carta'
+    case 'discardFromHand':
+      return (
+        'Descartar da mão: ' +
+        cost.requirements.reduce((n, r) => n + r.count, 0)
+      )
+    case 'discardHandDownTo':
+      return 'Descartar até restarem ' + cost.leave
+    case 'discardWholeHand':
+      return 'Descartar a mão inteira'
+    case 'donateLife':
+      return (
+        'Vida: ' + (typeof cost.amount === 'number' ? cost.amount : 'variável')
+      )
+    case 'payGold':
+      return (
+        'Ouro: ' + (typeof cost.amount === 'number' ? cost.amount : 'variável')
+      )
+    case 'spendVigor':
+      return (
+        'Vigor: ' + (typeof cost.amount === 'number' ? cost.amount : 'variável')
+      )
+    case 'reducePeak':
+      return 'Pico: ' + (cost.amount ?? cost.percent + '%')
+    case 'abandonEquipment':
+      return 'Abandonar equipamentos: ' + cost.count
+    case 'offerResources':
+      return (
+        'Oferecer recursos: ' +
+        cost.requirements.reduce((n, r) => n + r.count, 0)
+      )
+    case 'manipulateAttributeCards':
+      return 'Cartas de atributo: ' + cost.count
+  }
+}
+
 export function EffectActivation({
   activation,
   hand,
@@ -34,6 +74,7 @@ export function EffectActivation({
   onActivate: ActivateEffect
 }) {
   const { cardId, effectIndex, source, handPayment } = activation
+  const [confirming, setConfirming] = useState(false)
   const [selected, setSelected] = useState<Record<number, number[]>>({})
   const copies = new Map<string, number>()
   const handCopies = hand.map((id, index) => {
@@ -70,6 +111,9 @@ export function EffectActivation({
         {sourceLabels[source]} · {name}
       </p>
       {effect && <p>{effect.text}</p>}
+      {effect?.cost.length ? (
+        <p>Custo: {effect.cost.map(costLabel).join(' · ')}</p>
+      ) : null}
       {choices.map(({ costIndex, count, text, eligibleCardIds }) => {
         const selectedForCost = selected[costIndex] ?? []
         return (
@@ -105,24 +149,44 @@ export function EffectActivation({
           </fieldset>
         )
       })}
-      <button
-        type="button"
-        disabled={pending || effect === undefined || !paymentReady}
-        onClick={() =>
-          onActivate(
-            {
-              type: 'prepare',
-              operation: 'activate',
-              cardId,
-              effectIndex,
-              ...(handPayment === null ? {} : { payment: { handCards } }),
-            },
-            () => setSelected({}),
-          )
-        }
-      >
-        {button ?? `Ativar ${name} — efeito ${effectIndex + 1}`}
-      </button>
+      {confirming && (
+        <p>
+          Ativar {name} (efeito {effectIndex + 1})?
+        </p>
+      )}
+      <div className="effect-confirm">
+        <button
+          type="button"
+          disabled={pending || effect === undefined || !paymentReady}
+          onClick={() => {
+            setConfirming(!confirming)
+            if (confirming)
+              onActivate(
+                {
+                  type: 'prepare',
+                  operation: 'activate',
+                  cardId,
+                  effectIndex,
+                  ...(handPayment === null ? {} : { payment: { handCards } }),
+                },
+                () => setSelected({}),
+              )
+          }}
+        >
+          {confirming
+            ? 'Sim'
+            : (button ?? `Ativar ${name} — efeito ${effectIndex + 1}`)}
+        </button>
+        {confirming && (
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => setConfirming(false)}
+          >
+            Não
+          </button>
+        )}
+      </div>
     </li>
   )
 }
