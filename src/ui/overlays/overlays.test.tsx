@@ -294,3 +294,17 @@ describe('REQ-309: largura do modal', () => {
     expect(screen.getByRole('dialog')).toHaveClass('overlay-modal--wide')
   })
 })
+
+describe('REQ-330: fechar é só um "X"', () => {
+  it.each([
+    ['modal', <ModalHarness key="m" />, 'Abrir'],
+    ['popover', <PopoverHarness key="p" />, 'Âncora'],
+  ])('REQ-330: no %s, sem a palavra escrita', (_, harness, opener) => {
+    render(harness)
+    fireEvent.click(screen.getByRole('button', { name: opener }))
+    expect(screen.getByRole('button', { name: 'Fechar' })).toHaveTextContent(
+      /^✕$/,
+    )
+    expect(screen.queryByText('Fechar')).toBeNull()
+  })
+})

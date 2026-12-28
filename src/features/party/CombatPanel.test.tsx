@@ -10,7 +10,7 @@ import {
   amplifyCombatOptionFixture,
   executableCombatCardFixture,
 } from '../../mocks/combatFixtures'
-import { CombatPanel, CombatReport, PrepareAbilities } from './CombatPanel'
+import { CombatReport, PrepareAbilities } from './CombatPanel'
 
 type Result = NonNullable<Party['lastCombatResult']>
 
@@ -81,27 +81,7 @@ function renderWithClient(ui: ReactElement) {
   return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>)
 }
 
-describe('carta de combate no painel e no relatório', () => {
-  it('REQ-253: o painel mostra a carta do encontro sem desfechos, antes da ordem de combate', () => {
-    renderWithClient(
-      <CombatPanel
-        combat={combatFixture}
-        cards={cards}
-        pending={false}
-        onAction={() => {}}
-        names={names}
-        catalogPending={false}
-      />,
-    )
-    const body = screen.getByRole('region', { name: 'Texto da carta' })
-    expect(within(body).queryByRole('group', { name: 'Coisa boa' })).toBeNull()
-    expect(within(body).queryByRole('group', { name: 'Coisa ruim' })).toBeNull()
-    const order = screen.getByRole('list', { name: 'Ordem de combate' })
-    expect(
-      body.compareDocumentPosition(order) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
-  })
-
+describe('carta de combate no relatório', () => {
   it.each([
     ['victory', true, false],
     ['defeat', false, true],

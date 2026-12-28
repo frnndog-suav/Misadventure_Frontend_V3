@@ -65,7 +65,19 @@ import { ZoneAction } from '../../ui/ZoneAction'
 import type { ResourceId } from '../../ui/resourceIcons'
 import { PartyMap } from './PartyMap'
 import { TradeDecision, TradeOffer, type NegotiateAction } from './TradeOffer'
+import {
+  handPayCommands,
+  type HandCommand,
+  type PickedCopies,
+} from './eventPayment'
 import { HelperPresentation } from './HelperPresentation'
+import { CombatArena } from './CombatArena'
+import {
+  arenaView,
+  combatantNames,
+  combatPlayback,
+  type CombatPlayback,
+} from './combatPlayback'
 import { EffectsPanel, type ActivateEffect } from './EffectsPanel'
 import { nameOf } from './cardNames'
 import { Objectives } from './Objectives'
@@ -89,7 +101,6 @@ import { byCardId, invalidQuantity, isIntFrom } from './fieldRules'
 import { NumberField } from './fields'
 import {
   CombatOutcome,
-  CombatPanel,
   CombatReport,
   PrepareAbilities,
   TriggeredEffectPanel,
@@ -105,7 +116,6 @@ import { homeReturnTo } from '../home/homeReturn'
 import { EquipmentViewer } from './EquipmentViewer'
 import { cardTypeIcons } from '../../ui/cardTypeIcons'
 import { RemoteImage } from '../../ui/RemoteImage'
-import { enemyName } from './combatUpdateText'
 import {
   interactionSuffix,
   useInteractionMenu,
@@ -117,24 +127,6 @@ type Cards = ReadonlyMap<string, Card>
 /** Booster pela categoria do item no catálogo: dado de exibição (D-62 item 4). */
 function isBooster(card: Card | undefined): boolean {
   return card?.type === 'item' && card.itemCategory === 'booster'
-}
-
-function combatantNames(combat: Party['combat'], members: Party['members']) {
-  const names = new Map(
-    members.map(({ id, characterName }) => [id, characterName]),
-  )
-  for (const enemy of combat?.enemies ?? []) {
-    const block = combat?.card.enemies[enemy.blockIndex]
-    if (block)
-      names.set(
-        enemy.id,
-        enemyName(block.name, enemy.blockIndex, combat!.card.enemies.length),
-      )
-    // As transições citam a habilidade do inimigo pelo id (REQ-303).
-    for (const ability of block?.abilities ?? [])
-      if ('id' in ability) names.set(ability.id, ability.name)
-  }
-  return names
 }
 
 function eventReceiptCardIds(
@@ -871,12 +863,13 @@ function keepInScreen(event: SyntheticEvent<HTMLElement>): void {
 
 /** Mão em leque na borda inferior; a carta sob o ponteiro ou o foco aumenta (REQ-128). */
 function MemberHand({
-  paymentIds = [],
+  payments,
   member,
   cards,
   interactions,
 }: {
-  paymentIds?: string[]
+  /** Pagamentos do evento por cópia da mão (REQ-336). */
+  payments?: ReadonlyMap<string, HandCommand[]> | undefined
   member: PartyMember
   cards: Cards
   interactions: InteractionControls | null
@@ -896,15 +889,16 @@ function MemberHand({
         {player.hand.map((cardId, i) => {
           const card = cards.get(cardId)
           const copyId = player.handCopies[i]?.copyId
-          const draggable =
-            copyId &&
-            paymentIds.includes(copyId) &&
-            player.handCopies[i]?.cardId === cardId
+          const commands =
+            copyId && player.handCopies[i]?.cardId === cardId
+              ? payments?.get(copyId)
+              : undefined
+          const draggable = commands !== undefined
           return card === undefined ? null : (
             <div
               key={i}
               className="table-hand__card"
-              draggable={!!draggable}
+              draggable={draggable}
               data-payment-copy={draggable ? copyId : undefined}
               onDragStart={(e) => {
                 if (!draggable || !copyId) return
@@ -919,6 +913,7 @@ function MemberHand({
                 card={card}
                 cardId={cardId}
                 interactions={interactions}
+                payments={commands}
               />
             </div>
           )
@@ -928,24 +923,28 @@ function MemberHand({
   )
 }
 
-/** Carta da mão; com efeito `source: 'hand'`, ganha destaque e mini menu (REQ-297). */
+/** Carta da mão; com efeito `source: 'hand'` ou pagamento, ganha destaque e mini menu (REQ-297, REQ-336). */
 function HandCard({
   card,
   cardId,
   interactions,
+  payments,
 }: {
   card: Card
   cardId: string
   interactions: InteractionControls | null
+  payments: HandCommand[] | undefined
 }) {
   const anchor = useRef<HTMLElement>(null)
-  const name = nameOf(interactions?.cards ?? new Map<string, Card>(), cardId)
+  const name = nameOf(new Map([[cardId, card]]), cardId)
   const { active, open, onKeyDown, menu } = useInteractionMenu(
     anchor,
     interactions,
     name,
     (a) => a.source === 'hand' && a.cardId === cardId,
     () => false,
+    undefined,
+    payments,
   )
   return (
     <>
@@ -2172,30 +2171,21 @@ function UseVault({
  * D-79); sem avatar, sem imagem ou sem carregar, o `fallback`.
  */
 /**
- * Relógio da vez no cabeçalho (REQ-144): região "A vez" (REQ-36) com a esteira
- * anterior/atual/próximo em `turnOrder` (circular) e "Encerrar a vez" (REQ-37,
- * REQ-38). Fora do combate mostra rodada, vez e pontos de ação, como antes.
+ * Relógio da vez no cabeçalho (REQ-144, REQ-333): região "A vez" (REQ-36) com
+ * pontos de ação e rodada, fora do combate, e "Encerrar a vez" (REQ-37,
+ * REQ-38). A ordem das vezes fica no botão com o nome do grupo.
  */
 function TurnClock({
   party,
   onEndTurn,
-  onOpenSheet,
   pending,
 }: {
   party: Party
-  /** Abre a ficha do membro clicado na esteira (REQ-144, REQ-145). */
-  onOpenSheet: (memberId: string) => void
   onEndTurn: () => void
   pending: boolean
 }) {
-  const { round, memberId, actionPoints } = party.turn
+  const { round, actionPoints } = party.turn
   const host = party.members.find((m) => m.isHost)
-  const names = new Map(party.members.map((m) => [m.id, m.characterName]))
-  const hasHelpers = party.members.some((member) => member.kind === 'aiHelper')
-  const order = party.turnOrder
-  const at = Math.max(0, order.indexOf(memberId))
-  const n = order.length
-  const belt = n === 0 ? [] : [-1, 0, 1].map((d) => order[(at + d + n) % n])
   return (
     <section className="hud-clock" aria-labelledby="turn-title">
       <h2 id="turn-title" className="hud-clock__title">
@@ -2215,26 +2205,6 @@ function TurnClock({
           <p className="hud-clock__round">Rodada {round}</p>
         </div>
       )}
-      <div className="hud-clock__window">
-        {/* A chave troca a cada vez: a esteira entra subindo uma linha (REQ-144). */}
-        <ul
-          key={memberId}
-          className="hud-clock__belt"
-          aria-label="Ordem dos jogadores"
-        >
-          {belt.map((id, i) => (
-            <li key={i} aria-current={i === 1 || undefined}>
-              <button type="button" onClick={() => onOpenSheet(id)}>
-                {hasHelpers && i === 1 ? (
-                  <strong>{names.get(id)}</strong>
-                ) : (
-                  names.get(id)
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
       {!party.combat && host?.player.availableActions.includes('endTurn') && (
         <ActionButton
           className="campaign-primary hud-end-turn"
@@ -2246,6 +2216,43 @@ function TurnClock({
         </ActionButton>
       )}
     </section>
+  )
+}
+
+/**
+ * Botão com o nome do grupo (REQ-333): abre a lista de membros na ordem das
+ * vezes, com a vez marcada; cada nome abre a ficha (REQ-145).
+ */
+function GroupMembers({
+  party,
+  onOpenSheet,
+}: {
+  party: Party
+  onOpenSheet: (memberId: string) => void
+}) {
+  const order = new Map(party.turnOrder.map((id, index) => [id, index]))
+  const members = party.members.toSorted(
+    (a, b) =>
+      (order.get(a.id) ?? party.members.length) -
+      (order.get(b.id) ?? party.members.length),
+  )
+  return (
+    <details className="hud-members">
+      <summary title={party.name}>{party.name}</summary>
+      <ul aria-label="Membros">
+        {members.map((member) => (
+          <li
+            key={member.id}
+            aria-current={member.id === party.turn.memberId || undefined}
+          >
+            <button type="button" onClick={() => onOpenSheet(member.id)}>
+              {member.characterName}
+            </button>
+            {member.isHost ? ' (host)' : member.kind === 'aiHelper' && ' (IA)'}
+          </li>
+        ))}
+      </ul>
+    </details>
   )
 }
 
@@ -2685,6 +2692,9 @@ function PreparedMatch({
   moving: boolean
 }) {
   const host = party.members.find((m) => m.isHost)
+  const [picked, setPicked] = useState<PickedCopies>({})
+  const pick = (key: string, copyIds: string[]) =>
+    setPicked((current) => ({ ...current, [key]: copyIds }))
   const hostPrepare: PrepareControls | null =
     !party.combat && host?.player.availableActions.includes('prepare')
       ? {
@@ -2783,15 +2793,31 @@ function PreparedMatch({
             onAction={onEvent}
             error={eventError}
             status={eventStatus}
+            picked={picked}
+            onPick={pick}
           />
         )}
       </div>
     </section>
   )
+  const encounter = Boolean(combatStage || event)
+  const payments =
+    host &&
+    party.randomEventEncounter &&
+    host.id === party.turn.memberId &&
+    host.player.availableActions.includes('payEventRequirement')
+      ? handPayCommands({
+          encounter: party.randomEventEncounter,
+          player: host.player,
+          picked,
+          pending: moving,
+          onPick: pick,
+          onPay: onEvent,
+        })
+      : undefined
   return (
     <>
       <div className="hud-body">
-        {host && <ModifiersRail player={host.player} />}
         <section className="hud-drawer" aria-label="Painéis provisórios">
           {/* REQ-207 e REQ-304: os equipamentos ocupam a lateral em toda fase. */}
           {host && (
@@ -2802,6 +2828,21 @@ function PreparedMatch({
             />
           )}
           {drawer}
+          {/* REQ-336: em encontro o inventário já está à vista, à direita. */}
+          {host && !encounter && (
+            <div
+              className="hud-panels"
+              role="group"
+              aria-label="Painéis do host"
+            >
+              <button type="button" onClick={() => onOpenPanel('inventory')}>
+                Inventário
+              </button>
+              <button type="button" onClick={() => onOpenPanel('folder')}>
+                Pasta TCG
+              </button>
+            </div>
+          )}
         </section>
         <section className="hud-stage" aria-label="Palco">
           <div className="hud-decisions">{decisions}</div>
@@ -2896,44 +2937,19 @@ function PreparedMatch({
             </PartyMap>
           )}
         </section>
-        {host && (
+        {host && encounter && (
           <div className="hud-right">
-            {event && !combatStage && (
-              <EncounterInventory
-                player={host.player}
-                cards={cards}
-                interactions={interactionsOf(host, cards, hostPrepare)}
-              />
-            )}
-            <div
-              className="hud-panels"
-              role="group"
-              aria-label="Painéis do host"
-            >
-              {/* Ordem fixa por ora (REQ-146, D-77 item 3). */}
-              <button type="button" onClick={() => onOpenPanel('inventory')}>
-                Inventário
-              </button>
-              <button type="button" onClick={() => onOpenPanel('folder')}>
-                Pasta TCG
-              </button>
-            </div>
+            <EncounterInventory
+              player={host.player}
+              cards={cards}
+              interactions={interactionsOf(host, cards, hostPrepare)}
+            />
           </div>
         )}
       </div>
       {host && (
         <MemberHand
-          paymentIds={
-            !moving &&
-            host.id === party.turn.memberId &&
-            host.player.availableActions.includes('payEventRequirement')
-              ? party.randomEventEncounter?.requirements.flatMap((r) =>
-                  r.payable && r.handCardSelection === 'choose'
-                    ? r.eligibleHandCopyIds
-                    : [],
-                )
-              : []
-          }
+          payments={payments}
           member={host}
           cards={cards}
           interactions={interactionsOf(host, cards, hostPrepare)}
@@ -2946,13 +2962,10 @@ function PreparedMatch({
   )
 }
 
-/** Modificadores efetivos do host, em coluna à esquerda (REQ-147, REQ-151, REQ-206). */
+/** Modificadores efetivos do host, em linha no cabeçalho (REQ-147, REQ-151, REQ-333). */
 function ModifiersRail({ player }: { player: PartyMember['player'] }) {
   return (
-    <aside
-      className="hud-rail hud-rail--left"
-      aria-label="Modificadores do host"
-    >
+    <aside className="hud-modifiers" aria-label="Modificadores do host">
       <ul>
         {modifierSchema.options.map((m) => (
           <li key={m}>
@@ -2982,7 +2995,7 @@ function ModifiersRail({ player }: { player: PartyMember['player'] }) {
   )
 }
 
-/** Faixa de status do host (REQ-142): ouro, vida, pico e vigor, com tooltip. */
+/** Recursos do host no cabeçalho (REQ-142, REQ-333), com o valor sobre o ícone. */
 function StatusStrip({ player }: { player: PartyMember['player'] }) {
   const items: { resource: ResourceId; value: string }[] = [
     { resource: 'gold', value: `${player.gold}` },
@@ -2994,7 +3007,7 @@ function StatusStrip({ player }: { player: PartyMember['player'] }) {
     <ul className="hud-status" aria-label="Status">
       {items.map(({ resource, value }) => (
         <li key={resource} className="hud-status__item">
-          <ResourceIcon resource={resource} label={value} inline />
+          <ResourceIcon resource={resource} label={value} />
         </li>
       ))}
     </ul>
@@ -3028,12 +3041,8 @@ function foughtIn(result: CombatResult, memberId: string | undefined) {
   )
 }
 
-/** Fim de combate recebido nesta sessão, com os nomes de quando ele acabou (REQ-305). */
-type EndedCombat = {
-  result: CombatResult
-  updates: ReturnType<typeof ownCombatUpdates>
-  names: ReadonlyMap<string, string>
-}
+/** Fim de combate recebido nesta sessão (REQ-305). */
+type EndedCombat = { result: CombatResult }
 
 /** Transições da resposta que a apresentação das vezes ainda não mostrou (REQ-107). */
 function ownCombatUpdates(response: PartyActionResponse | undefined) {
@@ -3298,10 +3307,35 @@ function PartySessionView({ partyId }: { partyId: string }) {
   const [consumedEvents, setConsumedEvents] = useState<ReadonlySet<string>>(
     () => new Set(),
   )
+  /* REQ-341: o combate do host passa na arena, antes das vezes dos ajudantes,
+     e não se repete em texto. */
+  const [playback, setPlayback] = useState<CombatPlayback | null>(null)
+  /* Combate que começou e acabou na mesma resposta: espera a carta carregar. */
+  const [queued, setQueued] = useState<
+    Omit<Parameters<typeof combatPlayback>[0], 'cards'> & { cardId: string }
+  >()
+  /* O cabeçalho não adianta o que a arena ainda vai mostrar. */
+  const [hostBefore, setHostBefore] = useState<PartyMember>()
+  const finishPlayback = useCallback(() => setPlayback(null), [])
+  const playing = playback !== null || queued !== undefined
+  const [played, setPlayed] = useState<{
+    response: PartyActionResponse
+    combatId: string
+  } | null>(null)
+  const playedCombatId =
+    played && played.response === presentationSource ? played.combatId : null
   const batch = presentationSource?.domainEvents
   const events = useMemo(
-    () => batch?.filter(({ id }) => !consumedEvents.has(id)),
-    [batch, consumedEvents],
+    () =>
+      batch?.filter(
+        (event) =>
+          !consumedEvents.has(event.id) &&
+          !(
+            event.type === 'combatUpdated' &&
+            event.payload.update.combatId === playedCombatId
+          ),
+      ),
+    [batch, consumedEvents, playedCombatId],
   )
   const presenting = !!events?.length
   const finishPresentation = useCallback(
@@ -3332,6 +3366,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
 
   const sessionBlocked =
     presenting ||
+    playing ||
     tradeRefresh === 'loading' ||
     busy ||
     unresolvedAction ||
@@ -3506,7 +3541,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
   const finishTurnOverlay = useCallback(() => setStartedTurn(undefined), [])
   if (party && turnKey && seenTurn === undefined) {
     setSeenTurn(newParty || presenting ? '' : turnKey)
-  } else if (presenting) {
+  } else if (presenting || playing) {
     if (startedTurn) setStartedTurn(undefined)
   } else if (party && turnKey && !completionPending && turnKey !== seenTurn) {
     setSeenTurn(turnKey)
@@ -3521,19 +3556,9 @@ function PartySessionView({ partyId }: { partyId: string }) {
     )
   }
   const combatNames = combatantNames(party?.combat, party?.members ?? [])
-  if (action.data !== undefined && action.data !== confirmed?.response) {
-    setConfirmed({ party: action.data, response: action.data, combatNames })
-    const ended = action.data.combatUpdates?.find(
-      (update) =>
-        update.type === 'combatEnded' && foughtIn(update.result, host?.id),
-    )
-    if (ended?.type === 'combatEnded')
-      setEndedCombat({
-        result: ended.result,
-        updates: ownCombatUpdates(action.data),
-        names: combatNames,
-      })
-  }
+  const stagedCombatId = playback?.combatId ?? party?.combat?.id
+  const stagedCombat =
+    party?.combat && party.combat.id === stagedCombatId ? party.combat : null
   const classes = useClasses()
   const cards = useCatalogCards(
     completionParty === undefined
@@ -3543,6 +3568,34 @@ function PartySessionView({ partyId }: { partyId: string }) {
           ...(endedCombat ? [endedCombat.result.cardId] : []),
         ],
   )
+  if (action.data !== undefined && action.data !== confirmed?.response) {
+    setConfirmed({ party: action.data, response: action.data, combatNames })
+    // REQ-341: `party` ainda é o estado anterior, de onde a apresentação parte.
+    const source = {
+      previous: party,
+      response: action.data,
+      hostId: host?.id,
+    }
+    const next = combatPlayback({ ...source, cards: cards.cards })
+    setPlayback(next)
+    setHostBefore(host)
+    setPlayed(next && { response: action.data, combatId: next.combatId })
+    const ended = action.data.combatUpdates?.find(
+      (update) =>
+        update.type === 'combatEnded' && foughtIn(update.result, host?.id),
+    )
+    if (ended?.type === 'combatEnded') {
+      const { cardId } = ended.result
+      setEndedCombat({ result: ended.result })
+      if (!next && !cards.cards.has(cardId)) setQueued({ ...source, cardId })
+    }
+  }
+  if (queued && (cards.cards.has(queued.cardId) || !cards.isPending)) {
+    const next = combatPlayback({ ...queued, cards: cards.cards })
+    setQueued(undefined)
+    setPlayback(next)
+    setPlayed(next && { response: queued.response, combatId: next.combatId })
+  }
   const reward =
     ownedDecision?.type === 'reward'
       ? party?.pendingRewards.find(({ id }) => id === ownedDecision.rewardId)
@@ -3834,7 +3887,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
     isNotFound(end.error) ||
     isNotFound(restoredParty.error)
 
-  if (presenting && party && events) {
+  if (presenting && !playing && party && events) {
     return (
       <main>
         <HelperPresentation
@@ -3853,23 +3906,25 @@ function PartySessionView({ partyId }: { partyId: string }) {
   const tail = (
     <>
       {!combatStatus && !rewardStatus && !eventStatus && feedback}
-      {unresolvedAction && (
+      {/* REQ-343: em andamento a ação ainda não falhou, então nada a retomar. */}
+      {unresolvedAction && !busy && (
         <button
           type="button"
-          disabled={busy || advancePending}
+          disabled={advancePending}
           onClick={() => sendPending(pendingRequest)}
         >
           Reenviar ação
         </button>
       )}
-      {(waitingForHuman ||
-        advancePending ||
-        unresolvedAction ||
-        (start.isError && !canReturnHome)) && (
-        <button type="button" disabled={busy} onClick={resumeAdvance}>
-          Retomar sessão
-        </button>
-      )}
+      {!busy &&
+        (waitingForHuman ||
+          advancePending ||
+          unresolvedAction ||
+          (start.isError && !canReturnHome)) && (
+          <button type="button" onClick={resumeAdvance}>
+            Retomar sessão
+          </button>
+        )}
       {action.isSuccess &&
         action.variables.type === 'visitMarket' &&
         host?.player.lastMarketVisit != null && (
@@ -3904,23 +3959,26 @@ function PartySessionView({ partyId }: { partyId: string }) {
       {canReturnHome && (
         <Link to={homeReturnTo(location.state).to}>Voltar ao início</Link>
       )}
-      {completionParty && completionPending && !bossReportPending && (
-        <DimensionCompletionDialog
-          summary={completionPending}
-          members={completionParty.members}
-          cards={cards.cards}
-          onContinue={() => {
-            // REQ-319: a tela segue sem esperar; uma falha fica calada.
-            if (completionPending.playTimeSeconds !== null)
-              void acknowledgeDimensionCompletion(partyId).catch(() => {})
-            if (completionPending.next.type === 'frozen') {
-              goHome('Save congelado.')
-            } else {
-              setDismissedCompletion(completionPending.completedAt)
-            }
-          }}
-        />
-      )}
+      {completionParty &&
+        completionPending &&
+        !bossReportPending &&
+        !playing && (
+          <DimensionCompletionDialog
+            summary={completionPending}
+            members={completionParty.members}
+            cards={cards.cards}
+            onContinue={() => {
+              // REQ-319: a tela segue sem esperar; uma falha fica calada.
+              if (completionPending.playTimeSeconds !== null)
+                void acknowledgeDimensionCompletion(partyId).catch(() => {})
+              if (completionPending.next.type === 'frozen') {
+                goHome('Save congelado.')
+              } else {
+                setDismissedCompletion(completionPending.completedAt)
+              }
+            }}
+          />
+        )}
     </>
   )
 
@@ -3932,6 +3990,10 @@ function PartySessionView({ partyId }: { partyId: string }) {
     ownedDecision.type !== 'reward'
       ? ownedDecision
       : undefined
+  const shownHost = playing ? (hostBefore ?? host) : host
+  const stagedView = stagedCombat
+    ? arenaView(stagedCombat, party.members)
+    : playback?.frames.at(-1)?.view
   const stagedCard = party.combat ? undefined : recruitment?.card
   const recruitmentPanel = recruitment && (
     <>
@@ -3998,35 +4060,24 @@ function PartySessionView({ partyId }: { partyId: string }) {
               />
             </button>
           )}
-          <h1>{party.name}</h1>
-          <p>
-            Dimensão: {nameOf(cards.cards, party.dimension.dimensionCardId)}
-          </p>
+          {/* REQ-333: quem joga agora; o nome do grupo fica no botão dos membros. */}
+          <h1 title={current?.characterName}>
+            {current?.characterName ?? party.name}
+          </h1>
         </div>
+        {shownHost && (
+          <div className="hud-header__host">
+            <StatusStrip player={shownHost.player} />
+            <ModifiersRail player={shownHost.player} />
+          </div>
+        )}
         <TurnClock
           party={party}
-          onOpenSheet={setSheetMemberId}
           onEndTurn={() => sendAction({ type: 'endTurn' })}
           pending={actionsBlocked}
         />
         <div className="hud-header__actions">
-          {/* REQ-206: acordeão compacto; a vez é a linha marcada. */}
-          <details className="hud-members">
-            <summary>Membros</summary>
-            <ul aria-label="Membros">
-              {party.members.map((member) => (
-                <li
-                  key={member.id}
-                  aria-current={member.id === party.turn.memberId || undefined}
-                >
-                  {member.characterName}
-                  {member.isHost
-                    ? ' (host)'
-                    : member.kind === 'aiHelper' && ' (IA)'}
-                </li>
-              ))}
-            </ul>
-          </details>
+          <GroupMembers party={party} onOpenSheet={setSheetMemberId} />
           <button
             ref={objectivesButton}
             type="button"
@@ -4054,6 +4105,9 @@ function PartySessionView({ partyId }: { partyId: string }) {
         animateExit
         onClose={() => setHudModal(null)}
       >
+        <p className="objectives__dimension">
+          Dimensão: {nameOf(cards.cards, party.dimension.dimensionCardId)}
+        </p>
         <Objectives
           objectives={party.objectives}
           cards={cards.cards}
@@ -4088,30 +4142,21 @@ function PartySessionView({ partyId }: { partyId: string }) {
         </div>
       </Modal>
       <main className="campaign hud-main">
-        <div className="hud-bar">
-          {host && <StatusStrip player={host.player} />}
-        </div>
         <PreparedMatch
           combatStage={
-            party.combat ? (
-              <CombatPanel
-                combat={party.combat}
+            stagedView ? (
+              <CombatArena
+                key={stagedCombatId}
+                view={stagedView}
+                combat={stagedCombat}
                 host={host}
+                members={party.members}
                 cards={cards.cards}
                 names={combatNames}
                 catalogPending={cards.isPending}
-                status={
-                  <>
-                    {combatStatus && feedback}
-                    <CombatReport
-                      members={party.members}
-                      cards={cards.cards}
-                      result={null}
-                      updates={combatUpdates}
-                      names={combatNames}
-                    />
-                  </>
-                }
+                status={combatStatus && feedback}
+                playback={playback}
+                onFinishPlayback={finishPlayback}
                 pending={canPlayCombatTurn ? sessionBlocked : actionsBlocked}
                 onAction={(intent) =>
                   sendAction(intent, undefined, canPlayCombatTurn)
@@ -4122,18 +4167,14 @@ function PartySessionView({ partyId }: { partyId: string }) {
                 {recruitmentPanel}
               </CombatRecruitmentStage>
             ) : (
-              combatOutcome && (
+              combatOutcome &&
+              !queued && (
                 <CombatOutcome
                   key={combatOutcome.combatId}
                   members={party.members}
                   cards={cards.cards}
                   result={combatOutcome}
-                  {...(endedCombatId === combatOutcome.combatId
-                    ? {
-                        updates: endedCombat?.updates,
-                        names: endedCombat?.names ?? combatNames,
-                      }
-                    : { updates: undefined, names: combatNames })}
+                  names={combatNames}
                   onViewCompletion={
                     bossReportPending
                       ? () =>
@@ -4156,84 +4197,86 @@ function PartySessionView({ partyId }: { partyId: string }) {
             )
           }
           decisions={
-            <>
-              {ownedTrade && (
-                <TradeDecision
-                  key={ownedTrade.id}
-                  trade={ownedTrade}
-                  members={party.members}
-                  cards={cards.cards}
-                  pending={sessionBlocked}
-                  onRespond={(accept) =>
-                    sendAction(
-                      {
-                        type: 'respondToTrade',
-                        tradeId: ownedTrade.id,
-                        accept,
-                      },
-                      undefined,
-                      true,
-                    )
-                  }
-                />
-              )}
-              {!stagedCard && recruitmentPanel}
-              {party.triggeredEffectChoice && host && (
-                <TriggeredEffectPanel
-                  choice={party.triggeredEffectChoice}
-                  host={host}
-                  cards={cards.cards}
-                  pending={actionsBlocked}
-                  onAction={(intent) => sendAction(intent)}
-                />
-              )}
-              {reward && (
-                <RewardChoice
-                  key={reward.id}
-                  reward={{ ...reward, decisionDeadlineAt: deadline ?? null }}
-                  recipient={
-                    canResolveCombatReward
-                      ? (combatNames.get(reward.memberId) ?? reward.memberId)
-                      : undefined
-                  }
-                  rotationPosition={
-                    canResolveCombatReward
-                      ? ownedDecision.rotationPosition
-                      : undefined
-                  }
-                  cards={cards.cards}
-                  status={rewardStatus ? feedback : undefined}
-                  disabled={
-                    reward.memberId !== host?.id ||
-                    !host.player.availableActions.includes('resolveReward') ||
-                    (canResolveCombatReward
-                      ? sessionBlocked
-                      : actionsBlocked) ||
-                    awaitingReward
-                  }
-                  onResolve={(choice) => {
-                    setResolvingScavenge(reward.source.type === 'scavenge')
-                    sendAction(choice, undefined, canResolveCombatReward)
-                  }}
-                />
-              )}
-              {awaitingReward && !restoredParty.isFetching && (
-                <p>
-                  {rewardRefreshError
-                    ? errorText(rewardRefreshError)
-                    : 'Aguardando o resultado da escolha.'}{' '}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRewardRefreshError(null)
-                      setExpiredDeadline(undefined)
+            !playing && (
+              <>
+                {ownedTrade && (
+                  <TradeDecision
+                    key={ownedTrade.id}
+                    trade={ownedTrade}
+                    members={party.members}
+                    cards={cards.cards}
+                    pending={sessionBlocked}
+                    onRespond={(accept) =>
+                      sendAction(
+                        {
+                          type: 'respondToTrade',
+                          tradeId: ownedTrade.id,
+                          accept,
+                        },
+                        undefined,
+                        true,
+                      )
+                    }
+                  />
+                )}
+                {!stagedCard && recruitmentPanel}
+                {party.triggeredEffectChoice && host && (
+                  <TriggeredEffectPanel
+                    choice={party.triggeredEffectChoice}
+                    host={host}
+                    cards={cards.cards}
+                    pending={actionsBlocked}
+                    onAction={(intent) => sendAction(intent)}
+                  />
+                )}
+                {reward && (
+                  <RewardChoice
+                    key={reward.id}
+                    reward={{ ...reward, decisionDeadlineAt: deadline ?? null }}
+                    recipient={
+                      canResolveCombatReward
+                        ? (combatNames.get(reward.memberId) ?? reward.memberId)
+                        : undefined
+                    }
+                    rotationPosition={
+                      canResolveCombatReward
+                        ? ownedDecision.rotationPosition
+                        : undefined
+                    }
+                    cards={cards.cards}
+                    status={rewardStatus ? feedback : undefined}
+                    disabled={
+                      reward.memberId !== host?.id ||
+                      !host.player.availableActions.includes('resolveReward') ||
+                      (canResolveCombatReward
+                        ? sessionBlocked
+                        : actionsBlocked) ||
+                      awaitingReward
+                    }
+                    onResolve={(choice) => {
+                      setResolvingScavenge(reward.source.type === 'scavenge')
+                      sendAction(choice, undefined, canResolveCombatReward)
                     }}
-                  >
-                    Consultar recompensa novamente
-                  </button>
-                </p>
-              )}
-            </>
+                  />
+                )}
+                {awaitingReward && !restoredParty.isFetching && (
+                  <p>
+                    {rewardRefreshError
+                      ? errorText(rewardRefreshError)
+                      : 'Aguardando o resultado da escolha.'}{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRewardRefreshError(null)
+                        setExpiredDeadline(undefined)
+                      }}
+                    >
+                      Consultar recompensa novamente
+                    </button>
+                  </p>
+                )}
+              </>
+            )
           }
           sheetMemberId={sheetMemberId}
           onCloseSheet={() => setSheetMemberId(null)}

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { skipCombat } from './combat'
 
 /** As ações do host ficam no popover da zona onde ele está (REQ-139). */
 async function openHere(page: Page) {
@@ -101,14 +102,17 @@ for (const size of sizes) {
     const invite = page.getByRole('group', { name: 'Convite para combate' })
     await expect(invite).toBeVisible()
     await invite.getByRole('button', { name: 'Aceitar convite' }).click()
-    await page.getByRole('button', { name: 'Pular apresentação' }).click()
+    await skipCombat(page)
     const participants = page.getByRole('group', { name: 'Participantes' })
     await expect(participants).toBeVisible()
     const enemy = participants.locator('li[data-side="enemy"]').first()
     await expect(enemy).toBeVisible()
-    expect(await enemy.evaluate((e) => getComputedStyle(e).fontWeight)).toBe(
-      '700',
-    )
+    const orb = (side: string) =>
+      participants
+        .locator(`li[data-side="${side}"] .fighter__orb`)
+        .first()
+        .evaluate((e) => getComputedStyle(e).backgroundImage)
+    expect(await orb('enemy')).not.toBe(await orb('ally'))
     await expect(participants.locator('li[aria-current="true"]')).toHaveCount(1)
     await noHorizontalScroll(page)
   })

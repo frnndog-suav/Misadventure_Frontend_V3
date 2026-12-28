@@ -1,4 +1,25 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { attackEnemy, openEnemy, skipCombat } from './combat'
+
+/** Área visível da seta: a imagem do autor tem margem transparente. */
+async function visible(arrow: Locator) {
+  const box = (await arrow.boundingBox())!
+  return {
+    left: box.x + box.width * 0.18,
+    right: box.x + box.width * 0.82,
+    top: box.y + box.height * 0.29,
+    bottom: box.y + box.height * 0.8,
+  }
+}
+
+/** REQ-333: o nome da dimensão fica no alto dos Objetivos. */
+async function expectDimension(page: Page, name: string) {
+  await page.getByRole('button', { name: 'Objetivos' }).click()
+  const panel = page.getByRole('dialog', { name: 'Objetivos' })
+  await expect(panel.getByText(`Dimensão: ${name}`)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+}
 
 /** As ações do host ficam no popover da zona onde ele está (REQ-139). */
 async function openHere(page: Page) {
@@ -46,12 +67,12 @@ async function openSheet(page: Page, name: string) {
   if (!(await sheet.isVisible())) {
     const avatar = page.getByRole('button', { name: `Ficha de ${name}` })
     if (await avatar.isVisible()) await avatar.click()
-    else
-      await page
-        .getByRole('list', { name: 'Ordem dos jogadores' })
-        .getByRole('button', { name, exact: true })
-        .first()
-        .click()
+    else {
+      const group = page.locator('.hud-members')
+      if ((await group.getAttribute('open')) === null)
+        await group.locator('summary').click()
+      await group.getByRole('button', { name, exact: true }).click()
+    }
   }
   const section = sheet.getByRole('region', { name, exact: true })
   await expect(section).toBeVisible()
@@ -62,17 +83,11 @@ test('REQ-103 a REQ-105: abre com IA em primeiro e recupera o fim da vez sem env
   page,
 }) => {
   await page.goto('/grupo/fixture.party-with-3-helpers-recovery')
-  const order = page.getByRole('list', { name: 'Ordem dos jogadores' })
+  const order = page.getByRole('list', { name: 'Membros' })
   const turn = page.getByRole('region', { name: 'A vez' })
   const endTurn = turn.getByRole('button', { name: 'Encerrar a vez' })
-  // REQ-144: esteira anterior/atual/próximo.
-  await expect(order.getByRole('listitem')).toHaveText([
-    'Ajudante 1',
-    'Lia',
-    'Ajudante 2',
-  ])
-  await expect(order.locator('[aria-current="true"]')).toHaveText('Lia')
-  await page.getByRole('banner').getByText('Membros', { exact: true }).click()
+  await page.locator('.hud-members summary').click()
+  await expect(order.locator('[aria-current="true"]')).toHaveText('Lia (host)')
   await expect(page.getByRole('list', { name: 'Membros' })).toContainText(
     'Ajudante 3 (IA)',
   )
@@ -85,7 +100,7 @@ test('REQ-103 a REQ-105: abre com IA em primeiro e recupera o fim da vez sem env
   await expect(turn).toContainText('Rodada 1')
   await retry.click()
   await expect(turn).toContainText('Rodada 2')
-  await expect(order.locator('[aria-current="true"]')).toHaveText('Lia')
+  await expect(order.locator('[aria-current="true"]')).toHaveText('Lia (host)')
   await expect(endTurn).toBeEnabled()
   await expect(retry).toHaveCount(0)
 })
@@ -195,7 +210,7 @@ test('REQ-93, REQ-95 e REQ-301: concluir dimensão e continuar na próxima', asy
   await expect(continueButton).toBeFocused()
   await continueButton.click()
   await expect(dialog).toHaveCount(0)
-  await expect(page.getByText('Dimensão: Segunda Dimensão')).toBeVisible()
+  await expectDimension(page, 'Segunda Dimensão')
   await expect(conclude).toHaveCount(0)
   // REQ-139: o popover da zona antiga não sobrevive à passagem.
   await expect(page.getByRole('dialog')).toHaveCount(0)
@@ -263,8 +278,12 @@ test('REQ-117: recusa preserva o combate confirmado e libera nova tentativa', as
   const combat = page.getByRole('region', { name: /^Chefe final ·/ })
   const participants = combat.getByRole('group', { name: 'Participantes' })
   await expect(participants).toBeVisible()
+  await skipCombat(page)
   const confirmed = await participants.getByRole('listitem').allTextContents()
-  const attack = combat.getByRole('button', { name: /^Atacar / })
+  const attack = (await openEnemy(page)).getByRole('button', {
+    name: 'Atacar',
+    exact: true,
+  })
   await attack.click()
   await expect(combat.getByRole('status')).toHaveText(
     'Confirmando ação de combate…',
@@ -303,7 +322,9 @@ test('REQ-94 e REQ-119: lê a vitória antes do resumo da dimensão', async ({
   await page
     .getByRole('button', { name: 'Concluir dimensão (1 PA)', exact: true })
     .click()
-  await page.getByRole('button', { name: /^Atacar / }).click()
+  await skipCombat(page)
+  await attackEnemy(page)
+  await skipCombat(page)
 
   const result = page.getByText('Vitória · inimigos derrotados · Pico +15', {
     exact: true,
@@ -315,7 +336,7 @@ test('REQ-94 e REQ-119: lê a vitória antes do resumo da dimensão', async ({
   await expect(dialog).toContainText('Lia: Pico +40')
   await dialog.getByRole('button', { name: 'Continuar' }).click()
   await expect(dialog).toHaveCount(0)
-  await expect(page.getByText('Dimensão: Segunda Dimensão')).toBeVisible()
+  await expectDimension(page, 'Segunda Dimensão')
 })
 
 test('REQ-94 e REQ-305: reabertura mostra o mapa com o resumo da dimensão, sem o resultado', async ({
@@ -331,9 +352,9 @@ test('REQ-94 e REQ-305: reabertura mostra o mapa com o resumo da dimensão, sem 
 })
 
 for (const [scenario, action, result] of [
-  ['fuga', /^Fugir/, 'Fuga · fuga bem-sucedida'],
-  ['derrota', 'Encerrar turno de combate', 'Derrota · jogador derrotado'],
-  ['limite', 'Encerrar turno de combate', 'Derrota · limite de ciclos'],
+  ['fuga', 'Fugir', 'Fuga · fuga bem-sucedida'],
+  ['derrota', 'Encerrar turno', 'Derrota · jogador derrotado'],
+  ['limite', 'Encerrar turno', 'Derrota · limite de ciclos'],
 ] as const) {
   test(`REQ-94: ${scenario} preserva os itens e permite tentar de novo`, async ({
     page,
@@ -345,7 +366,11 @@ for (const [scenario, action, result] of [
       exact: true,
     })
     await conclude.click()
-    await page.getByRole('button', { name: action }).click()
+    await skipCombat(page)
+    await page.getByRole('button', { name: action, exact: true }).click()
+    if (action === 'Fugir')
+      await page.getByRole('button', { name: 'Confirmar' }).click()
+    await skipCombat(page)
 
     const report = page.getByText(result, { exact: false })
     await expect(report).toBeVisible()
@@ -484,9 +509,10 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
     await expect(page).toHaveURL(/\/grupo\/party-os-teimosos$/)
 
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Os Teimosos' }),
+      page.getByRole('heading', { level: 1, name: 'Lia' }),
     ).toBeVisible()
-    await page.getByRole('banner').getByText('Membros', { exact: true }).click()
+    await expect(page.locator('.hud-members summary')).toHaveText('Os Teimosos')
+    await page.locator('.hud-members summary').click()
     await expect(page.getByRole('list', { name: 'Membros' })).toHaveText(
       'Lia (host)',
     )
@@ -550,7 +576,7 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
     page,
   }) => {
     await page.goto('/grupo/party-os-teimosos')
-    await expect(page.getByText('Dimensão: Dimensão de Teste')).toBeVisible()
+    await expectDimension(page, 'Dimensão de Teste')
     await page.getByRole('button', { name: 'Menu' }).click()
     await expect(
       page
@@ -558,12 +584,11 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
         .getByText('Cidade inicial: Porto Cinzento'),
     ).toBeVisible()
     await page.keyboard.press('Escape')
-    // REQ-144: com um só membro, as três linhas da esteira são ele.
+    await page.locator('.hud-members summary').click()
     await expect(
-      page
-        .getByRole('list', { name: 'Ordem dos jogadores' })
-        .getByRole('listitem'),
-    ).toHaveText(['Lia', 'Lia', 'Lia'])
+      page.getByRole('list', { name: 'Membros' }).getByRole('listitem'),
+    ).toHaveText(['Lia (host)'])
+    await page.locator('.hud-members summary').click()
     const lia = await openSheet(page, 'Lia')
     await expect(
       lia.getByText('Classe: Guerreiro (trava cumprida)'),
@@ -678,7 +703,7 @@ test.describe('REQ-34: mapa da partida (MSW)', () => {
     await expect(token).toHaveCSS('border-radius', '50%')
   })
 
-  test('REQ-34: mapa em grade, escolha de zona com a arte e "Travessias com"', async ({
+  test('REQ-34: mapa em grade, escolha de zona com a arte e "Travessias"', async ({
     page,
   }) => {
     await page.goto('/grupo/party-os-teimosos')
@@ -697,9 +722,9 @@ test.describe('REQ-34: mapa da partida (MSW)', () => {
     await expect(
       chosen.getByRole('group', { name: 'Porto Cinzento' }),
     ).toBeVisible()
-    await expect(chosen).toContainText(
-      'Travessias com: Curva de Pedra, Bosque Sussurrante',
-    )
+    await expect(
+      chosen.getByRole('list', { name: 'Travessias' }).getByRole('listitem'),
+    ).toHaveText(['Curva de Pedra', 'Bosque Sussurrante'])
     await page.keyboard.press('Escape')
     await expect(chosen).toHaveCount(0)
     await expect(harbor).toBeFocused()
@@ -708,7 +733,7 @@ test.describe('REQ-34: mapa da partida (MSW)', () => {
     await expect(harbor).toHaveAttribute('aria-pressed', 'false')
     await expect(
       page.getByRole('dialog', { name: 'Mina Velha' }),
-    ).toContainText('Travessias com: Curva de Pedra')
+    ).toContainText('TravessiasCurva de Pedra')
   })
 })
 
@@ -731,14 +756,13 @@ for (const viewport of [
       expect(
         await arrow.evaluate((img: HTMLImageElement) => img.naturalWidth),
       ).toBeGreaterThan(0)
-      const box = (await arrow.boundingBox())!
-      if (direction === 'north')
-        expect(box.y + box.height).toBeLessThan(piece.y)
+      const box = await visible(arrow)
+      if (direction === 'north') expect(box.bottom).toBeLessThan(piece.y)
       if (direction === 'south')
-        expect(box.y).toBeGreaterThan(piece.y + piece.height)
+        expect(box.top).toBeGreaterThan(piece.y + piece.height)
       if (direction === 'east')
-        expect(box.x).toBeGreaterThan(piece.x + piece.width)
-      if (direction === 'west') expect(box.x + box.width).toBeLessThan(piece.x)
+        expect(box.left).toBeGreaterThan(piece.x + piece.width)
+      if (direction === 'west') expect(box.right).toBeLessThan(piece.x)
     }
 
     await harbor.click()
@@ -746,7 +770,9 @@ for (const viewport of [
     const art = (await popover
       .getByRole('group', { name: 'Porto Cinzento' })
       .boundingBox())!
-    const heading = (await popover.getByRole('heading').boundingBox())!
+    const heading = (await popover
+      .getByRole('heading', { name: 'Porto Cinzento' })
+      .boundingBox())!
     expect(art.x + art.width).toBeLessThanOrEqual(heading.x)
     const box = (await popover.boundingBox())!
     expect(box.width).toBeGreaterThan(box.height)
@@ -804,16 +830,6 @@ test('REQ-327: cursor e foco elevam a madeira sem deslocar setas', async ({
 test('REQ-307: as setas não cruzam o selo nem o título, e ficam na frente das fichas', async ({
   page,
 }) => {
-  /** Área visível da seta: a imagem do autor tem margem transparente. */
-  const visible = async (arrow: Locator) => {
-    const box = (await arrow.boundingBox())!
-    return {
-      left: box.x + box.width * 0.18,
-      right: box.x + box.width * 0.82,
-      top: box.y + box.height * 0.29,
-      bottom: box.y + box.height * 0.8,
-    }
-  }
   await page.goto('/grupo/fixture.party-with-5-helpers')
   const pieces = page
     .getByRole('region', { name: 'Mapa' })
@@ -964,6 +980,8 @@ test('REQ-150: passar o mouse ou focar uma ação mostra a descrição; Esc fech
   await page.keyboard.press('Escape')
   await expect(page.getByRole('tooltip')).toHaveCount(0)
   await expect(here).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(here).toHaveCount(0)
   const endTurn = page.getByRole('button', { name: 'Encerrar a vez' })
   await endTurn.hover()
   await expect(page.getByRole('tooltip')).toHaveText(
@@ -1578,7 +1596,7 @@ test.describe('REQ-294 e REQ-295: peças legíveis e onde estou (MSW)', () => {
     const rem = await page.evaluate(() =>
       parseFloat(getComputedStyle(document.documentElement).fontSize),
     )
-    expect(sizes[0][0]).toBeCloseTo(9 * rem, 0)
+    expect(sizes[0][0]).toBeCloseTo(11 * rem, 0)
     await expect(here.locator('[data-zone-title]')).toBeVisible()
 
     // REQ-295: a câmera abre com a zona do host no centro, sem clicar em nada.
@@ -1697,10 +1715,8 @@ for (const viewport of [
       }
 
       // Fora do mapa a seleção de texto continua valendo.
-      await map
-        .getByRole('heading', { name: 'Mapa' })
-        .dblclick({ position: { x: 10, y: 10 } })
-      expect(await selected()).toContain('Mapa')
+      await page.getByRole('heading', { level: 1, name: 'Lia' }).dblclick()
+      expect(await selected()).toContain('Lia')
     })
 
     test('o mapa ocupa o palco sem painel e recupera o espaço ao fechar', async ({
@@ -1811,9 +1827,12 @@ test('REQ-326: painel, dicas e movimento reduzido', async ({ page }) => {
     )
     await expect(panel).toHaveCSS('font-family', /monospace/)
     const term = panel.locator('.objectives__term').first()
-    const hint = panel.getByRole('tooltip')
+    // REQ-343: a dica flutua, e o painel não muda de altura.
+    const hint = page.getByRole('tooltip')
+    const height = (await panel.boundingBox())!.height
     await term.hover()
     await expect(hint).toBeVisible()
+    expect((await panel.boundingBox())!.height).toBeCloseTo(height, 1)
     await page.mouse.move(0, 0)
     await expect(hint).toHaveCount(0)
     await term.focus()
@@ -1825,6 +1844,10 @@ test('REQ-326: painel, dicas e movimento reduzido', async ({ page }) => {
     await panel.screenshot({
       path: reduced ? 'test-results/narrow.png' : 'test-results/desktop.png',
     })
+    // O primeiro Esc fecha só a dica; o seguinte, o painel.
+    await page.keyboard.press('Escape')
+    await expect(hint).toHaveCount(0)
+    await expect(panel).toBeVisible()
     const exit = await panel.evaluate((el) => {
       el.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),

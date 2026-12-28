@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import type { Enemy } from '../../api/catalog'
 import { executableCombatCardFixture } from '../../mocks/combatFixtures'
-import { CardInfoContext } from './cardInfoContext'
+import { CardInfoContext, HideOutcomesContext } from './cardInfoContext'
 import { EnemyBlock } from './CombatEventCard'
 import { Abilities } from './parts'
 
@@ -38,6 +38,23 @@ it('REQ-302: a carta lista cada fase só com o que ela define', () => {
     'Fase 2 · abaixo de 30% da vidaLibera: MordidaPrioridade de alvo: pode ser nocauteado, menor vidaPrioridade de habilidade: finalizar, maior Poder',
     'Fase 3 · abaixo de 10% da vida',
   ])
+})
+
+it('REQ-338: nas informações da carta durante a partida, o que é oculto não aparece', () => {
+  render(
+    <HideOutcomesContext value={true}>
+      <EnemyBlock
+        enemy={{ ...enemy, vigor: 6, phases: [{ healthBelowPercent: 70 }] }}
+      />
+    </HideOutcomesContext>,
+  )
+  expect(screen.getByText(`Vida ${enemy.health}`)).toBeInTheDocument()
+  expect(
+    screen.getByText('Outras informações deste inimigo estão ocultas.'),
+  ).toBeInTheDocument()
+  expect(screen.queryByRole('list')).toBeNull()
+  expect(screen.queryByText('Vigor')).toBeNull()
+  expect(screen.queryByText('Regras de combate')).toBeNull()
 })
 
 it('REQ-302: sem phases, a carta não mostra a lista', () => {

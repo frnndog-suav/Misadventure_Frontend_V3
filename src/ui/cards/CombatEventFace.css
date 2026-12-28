@@ -8,29 +8,51 @@
   border: 1px solid rgba(164, 172, 190, 0.35);
 }
 
-/* REQ-257 — nome à esquerda e ícones alinhados à direita, na mesma linha. */
+/* REQ-338 — nome numa linha só dele; os ícones na linha de baixo. */
 .combat-enemy__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5em;
-  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35em;
 }
 
-/* A fileira mantém o tamanho numa linha só; o nome usa o que sobra. */
 .combat-enemy__header .ma-enemy-row {
-  flex: none;
-  flex-wrap: nowrap;
+  justify-content: flex-start;
 }
 
 .combat-enemy__title {
-  flex: 1 1 0;
-  min-inline-size: 0;
   margin: 0;
-  font-size: 0.85em;
+  padding-inline-end: 2.2em;
+  font-size: 1em;
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.combat-enemy__title-viewport.is-sliding .ma-marquee-track {
+  animation: ma-marquee-rtl 7s linear infinite;
+}
+
+.combat-enemy__title-viewport:focus-visible {
+  outline: 2px solid var(--color-focus);
+}
+
+/* Sem o carrossel, o nome longo quebra em vez de ficar cortado. */
+@media (prefers-reduced-motion: reduce) {
+  .combat-enemy__title-viewport .ma-marquee-track {
+    inline-size: 100%;
+  }
+  .combat-enemy__title {
+    padding-inline-end: 0;
+    white-space: normal;
+  }
+}
+
+.combat-enemy__hidden {
+  margin: 0;
+  font-size: 0.9em;
+  font-style: italic;
+  opacity: 0.8;
 }
 
 .combat-enemy__modifiers {

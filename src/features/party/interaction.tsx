@@ -9,6 +9,7 @@ import type { PartyAction, PartyMember, PlayerState } from '../../api/parties'
 import { Popover } from '../../ui/overlays/Popover'
 import { AbilityControl } from './CombatPanel'
 import { EffectActivation, type ActivateEffect } from './EffectsPanel'
+import type { HandCommand } from './eventPayment'
 import './interaction.css'
 
 type Activation = PlayerState['activatableEffects'][number]
@@ -32,7 +33,8 @@ export type InteractionControls = {
  * Mini menu de uma carta (REQ-296): as interações vêm prontas do backend
  * (`activatableEffects`, `usableAbilities`); os filtros só escolhem as da carta.
  * `anchor` é o elemento da carta, que recebe o foco de volta ao fechar.
- * `command` entra no menu sem dar destaque à carta (REQ-309).
+ * `command` entra no menu sem dar destaque à carta (REQ-309); `payments`, os
+ * pagamentos com a carta da mão, dão destaque e valem sem `prepare` (REQ-336).
  */
 export function useInteractionMenu(
   anchor: RefObject<HTMLElement | null>,
@@ -41,6 +43,7 @@ export function useInteractionMenu(
   isEffect: (activation: Activation) => boolean,
   isAbility: (ability: Ability) => boolean,
   command?: { label: string; run: () => void },
+  payments: readonly HandCommand[] = [],
 ): {
   /** Há efeito ou habilidade: a carta ganha o destaque (REQ-296). */
   active: boolean
@@ -60,18 +63,34 @@ export function useInteractionMenu(
   const abilities = ready
     ? (player?.usableAbilities?.filter(isAbility) ?? [])
     : []
-  const active = controls !== null && effects.length + abilities.length > 0
+  const active =
+    payments.length > 0 ||
+    (controls !== null && effects.length + abilities.length > 0)
   const hasMenu = active || (controls !== null && command !== undefined)
   const close = () => setOpen(false)
-  const menu = controls !== null && hasMenu && open && (
+  const menu = hasMenu && open && (
     <Popover
       open
       anchor={anchor}
       title={title}
+      className="game-menu"
       onClose={close}
       restoreFocusOnOutsidePress
     >
-      {effects.length > 0 && (
+      {payments.map(({ label, disabled, run }) => (
+        <button
+          key={label}
+          type="button"
+          disabled={disabled}
+          onClick={() => {
+            run()
+            close()
+          }}
+        >
+          {label}
+        </button>
+      ))}
+      {controls && effects.length > 0 && (
         <ul className="campaign-controls">
           {effects.map((activation) => (
             <EffectActivation
@@ -89,20 +108,21 @@ export function useInteractionMenu(
           ))}
         </ul>
       )}
-      {abilities.map((option) => (
-        <AbilityControl
-          key={JSON.stringify(option)}
-          option={option}
-          host={controls.host}
-          cards={controls.cards}
-          pending={controls.pending}
-          onAction={(action) => {
-            controls.onUseAbility(action)
-            close()
-          }}
-        />
-      ))}
-      {command && (
+      {controls &&
+        abilities.map((option) => (
+          <AbilityControl
+            key={JSON.stringify(option)}
+            option={option}
+            host={controls.host}
+            cards={controls.cards}
+            pending={controls.pending}
+            onAction={(action) => {
+              controls.onUseAbility(action)
+              close()
+            }}
+          />
+        ))}
+      {controls && command && (
         <button
           type="button"
           disabled={controls.pending}

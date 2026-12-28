@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { attackEnemy, skipCombat } from './combat'
 
 const inside = (page: Page) =>
   page.evaluate(() => ({
@@ -39,8 +40,12 @@ for (const viewport of [
         .getByRole('button', { name: /^Calçado/ })
         .boundingBox())!
       expect(top.width).toBeGreaterThan(64)
+      // REQ-334: o que sobra abaixo é o lugar de Inventário e Pasta TCG.
+      const panels = (await drawer
+        .getByRole('group', { name: 'Painéis do host' })
+        .boundingBox())!
       expect(bottom.y + bottom.height - top.y).toBeGreaterThan(
-        side.height * 0.9,
+        (panels.y - side.y) * 0.9,
       )
       expect(bottom.y + bottom.height).toBeLessThanOrEqual(
         side.y + side.height + 1,
@@ -79,9 +84,18 @@ for (const viewport of [
       const rem = await page.evaluate(() =>
         parseFloat(getComputedStyle(document.documentElement).fontSize),
       )
-      // Eram 1,25rem, o tamanho dos ícones no texto corrido.
-      for (const icon of await icons.all())
-        expect((await icon.boundingBox())!.height).toBeCloseTo(2 * rem, 0)
+      // REQ-333: maiores que os 2rem de antes, com o valor sobre o ícone.
+      for (const icon of await icons.all()) {
+        const box = (await icon.boundingBox())!
+        expect(box.height).toBeGreaterThan(3 * rem)
+        const label = (await icon
+          .locator('xpath=../*[contains(@class,"label")]')
+          .boundingBox())!
+        expect(label.y).toBeGreaterThan(box.y)
+        expect(label.y + label.height).toBeLessThanOrEqual(
+          box.y + box.height + 1,
+        )
+      }
       const points = page.locator('.hud-clock__points .resource-icon__glyph')
       expect((await points.boundingBox())!.height).toBeCloseTo(2 * rem, 0)
     })
@@ -96,9 +110,8 @@ for (const viewport of [
         page.getByRole('complementary', { name: 'Equipamentos em uso' }),
       ).toHaveCount(1)
       await expect(event.getByText('Sem montaria.')).toHaveCount(0)
-      await page.getByRole('button', { name: 'Inventário' }).click()
       await expect(
-        page.getByRole('dialog', { name: 'Inventário' }),
+        page.getByRole('region', { name: 'Inventário do encontro' }),
       ).toBeVisible()
       expect(await inside(page)).toEqual({ x: 0, y: 0 })
     })
@@ -108,7 +121,9 @@ for (const viewport of [
     }) => {
       await page.goto('/grupo/party-combat-solo')
       await page.getByRole('button', { name: 'Revelar carta' }).click()
-      await page.getByRole('button', { name: /^Atacar / }).click()
+      await skipCombat(page)
+      await attackEnemy(page)
+      await skipCombat(page)
       const stage = page.getByRole('region', { name: 'Palco' })
       const report = stage.getByRole('region', { name: 'Relatório de combate' })
       const back = stage.getByRole('button', { name: 'Voltar ao mapa' })
@@ -173,9 +188,9 @@ for (const viewport of [
         .getByRole('region', { name: /^Mão \(/ })
         .boundingBox())!
       const actions = combat.getByRole('button', {
-        name: /^(Atacar |Fugir|Encerrar turno|Usar habilidade|Ativar efeito)/,
+        name: /^(Fugir|Encerrar turno)$/,
       })
-      await expect(actions).toHaveCount(7)
+      await expect(actions).toHaveCount(2)
       for (const action of await actions.all()) {
         // `toBeInViewport` considera o recorte dos contêineres que rolam.
         await expect(action).toBeInViewport({ ratio: 1 })

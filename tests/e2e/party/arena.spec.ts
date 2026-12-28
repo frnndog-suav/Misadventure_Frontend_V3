@@ -1,0 +1,161 @@
+import { expect, test, type Page } from '@playwright/test'
+import { attackEnemy, openEnemy, skipCombat } from './combat'
+
+const overflow = (page: Page) =>
+  page.evaluate(() => {
+    const over = (el: Element) => el.scrollHeight - el.clientHeight
+    return {
+      page: over(document.documentElement),
+      arena: over(document.querySelector('.combat-arena')!),
+    }
+  })
+
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 2560, height: 1440 },
+]) {
+  test.describe(`${viewport.width}×${viewport.height}`, () => {
+    test.use({ viewport })
+
+    test('REQ-339: 3 aliados e 3 inimigos cabem sem rolar, sem se sobrepor, com a linha do tempo no alto e as ações à direita', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-combat-crowd')
+      const arena = page.locator('.combat-arena')
+      const fighters = arena.locator('.fighter')
+      await expect(fighters).toHaveCount(6)
+      expect(await overflow(page)).toEqual({ page: 0, arena: 0 })
+      const boxes = []
+      for (const fighter of await fighters.all()) {
+        await expect(fighter).toBeInViewport({ ratio: 1 })
+        boxes.push((await fighter.boundingBox())!)
+      }
+      for (const [i, a] of boxes.entries())
+        for (const b of boxes.slice(i + 1))
+          expect(
+            a.x + a.width <= b.x + 1 ||
+              b.x + b.width <= a.x + 1 ||
+              a.y + a.height <= b.y + 1 ||
+              b.y + b.height <= a.y + 1,
+          ).toBe(true)
+      const order = (await arena
+        .getByRole('list', { name: 'Ordem de combate' })
+        .boundingBox())!
+      expect(order.y + order.height).toBeLessThanOrEqual(
+        Math.min(...boxes.map(({ y }) => y)) + 1,
+      )
+      const cycle = (await arena.getByText('Ciclo').boundingBox())!
+      const end = (await arena
+        .getByRole('button', { name: 'Encerrar turno' })
+        .boundingBox())!
+      expect(end.x).toBeGreaterThan(cycle.x + cycle.width)
+    })
+
+    test('REQ-340: o menu do inimigo cabe na tela, tem "Atacar" primeiro e responde ao teclado', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-combat-active')
+      const enemy = page
+        .getByRole('list', { name: 'Inimigos' })
+        .getByRole('button')
+        .first()
+      await enemy.focus()
+      await page.keyboard.press('Enter')
+      const menu = page.locator('.combat-menu')
+      await expect(menu).toBeInViewport({ ratio: 1 })
+      await expect(
+        menu.locator('.combat-menu__options button').first(),
+      ).toHaveText('Atacar')
+      await page.keyboard.press('Escape')
+      await expect(menu).toHaveCount(0)
+      await expect(enemy).toBeFocused()
+      await openEnemy(page)
+      await page.mouse.click(5, 5)
+      await expect(menu).toHaveCount(0)
+    })
+
+    test('REQ-342: "Voltar ao mapa" fica centralizado no painel do resultado e longe da mão', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-combat-solo')
+      await page.getByRole('button', { name: 'Revelar carta' }).click()
+      await skipCombat(page)
+      await attackEnemy(page)
+      await skipCombat(page)
+      const report = page.getByRole('region', { name: 'Relatório de combate' })
+      const back = page.getByRole('button', { name: 'Voltar ao mapa' })
+      await expect(back).toBeInViewport({ ratio: 1 })
+      const panel = (await report.boundingBox())!
+      const button = (await back.boundingBox())!
+      const middle = (box: { x: number; width: number }) =>
+        box.x + box.width / 2
+      expect(Math.abs(middle(button) - middle(panel))).toBeLessThan(3)
+      const hand = (await page
+        .getByRole('region', { name: /^Mão \(/ })
+        .boundingBox())!
+      expect(button.y + button.height).toBeLessThan(hand.y)
+    })
+  })
+}
+
+test('REQ-339: a linha do tempo que não cabe é percorrida por arrasto e pelo teclado', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/grupo/party-combat-crowd')
+  const order = page.getByRole('list', { name: 'Ordem de combate' })
+  await expect(order).toBeVisible()
+  // Com 6 participantes cabe quase tudo: estreita para sobrar o que percorrer.
+  await order.evaluate((el) => (el.style.maxInlineSize = '20rem'))
+  const left = () => order.evaluate((el) => el.scrollLeft)
+  await order.evaluate((el) => (el.scrollLeft = 0))
+  const box = (await order.boundingBox())!
+  const y = box.y + box.height / 2
+  await page.mouse.move(box.x + box.width - 20, y)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 60, y, { steps: 5 })
+  await page.mouse.up()
+  const dragged = await left()
+  expect(dragged).toBeGreaterThan(50)
+  // Solto, o ponteiro não arrasta mais.
+  await page.mouse.move(box.x + box.width - 20, y)
+  expect(await left()).toBe(dragged)
+  await order.focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect.poll(left).toBeLessThan(dragged)
+})
+
+test('REQ-341: a apresentação vai até o fim sozinha, mostra o golpe e só então o resultado', async ({
+  page,
+}) => {
+  await page.goto('/grupo/party-combat-active')
+  await attackEnemy(page)
+  await expect(page.locator('.fighter[data-striking]')).toHaveCSS(
+    'pointer-events',
+    'auto',
+  )
+  await expect(page.locator('.fighter__hit').first()).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: 'Encerrar turno' }),
+  ).toHaveCount(0)
+  await expect(
+    page
+      .getByRole('region', { name: 'Relatório de combate' })
+      .or(page.getByRole('button', { name: 'Encerrar turno' })),
+  ).toBeVisible({ timeout: 15000 })
+})
+
+test('REQ-341: com movimento reduzido não há deslocamento, e os textos continuam', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/grupo/party-combat-active')
+  await attackEnemy(page)
+  const striking = page.locator('.fighter[data-striking]')
+  await expect(striking.locator('.fighter__bubble')).toHaveText('Ataque')
+  await expect(striking.locator('.fighter__orb')).toHaveCSS(
+    'animation-name',
+    'none',
+  )
+  await expect(page.locator('.fighter__hit').first()).toBeVisible()
+})

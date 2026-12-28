@@ -11,6 +11,14 @@ async function openHere(page: Page) {
   return here
 }
 
+/** REQ-336: o pagamento sai do mini menu da carta da mão. */
+async function payWith(page: Page, copyId: string) {
+  await page
+    .locator(`[data-payment-copy="${copyId}"] .detail-card`)
+    .press('Enter')
+  await page.getByRole('button', { name: 'Pagar com esta carta' }).click()
+}
+
 test('REQ-59, REQ-117, REQ-118 e REQ-299: consulta a recompensa sem arte e retoma após recusa', async ({
   page,
 }) => {
@@ -99,14 +107,18 @@ test('REQ-329, REQ-57 e REQ-58: revela, paga por cópia e encerra o evento', asy
   await expect(face.getByRole('group', { name: 'Coisa ruim' })).toHaveCount(0)
   const copy = page.locator('[data-payment-copy="h2"]')
   await expect(copy).toBeVisible()
+  // REQ-336: a área de soltar ocupa a altura que sobra no painel.
+  const drop = (await event.locator('.event-drop').boundingBox())!
+  const panel = (await event.boundingBox())!
+  expect(drop.height).toBeGreaterThan(panel.height * 0.3)
   await copy.dragTo(event.getByText('Solte aqui para pagar'))
   await expect(event.getByText('Pagas: 1 · Restantes: 1')).toBeVisible()
   await expect(
     event.getByRole('list', { name: 'Recibos de pagamento' }),
   ).toContainText('h2')
   await expect(event.getByRole('button', { name: 'Fugir' })).toHaveCount(0)
-  await event.getByRole('checkbox', { name: /\(h1\)/ }).check()
-  await event.getByRole('button', { name: 'Pagar requisito' }).click()
+  await expect(event.getByRole('checkbox')).toHaveCount(0)
+  await payWith(page, 'h1')
   const result = page.getByRole('region', {
     name: 'Resultado do último evento',
   })
@@ -140,15 +152,16 @@ test('REQ-210 e REQ-299: o evento abre em sobreposição e fecha em "Voltar ao m
   )
   await overlay.getByRole('button', { name: 'Revelar carta' }).click()
   await expect(timeline.locator('[aria-current="step"]')).toHaveText('Encontro')
-  await overlay.getByRole('checkbox', { name: /\(h2\)/ }).check()
-  await overlay.getByRole('button', { name: 'Pagar requisito' }).click()
-  await overlay.getByRole('checkbox', { name: /\(h1\)/ }).check()
-  await overlay.getByRole('button', { name: 'Pagar requisito' }).click()
+  await payWith(page, 'h2')
+  await expect(overlay.getByText('Pagas: 1 · Restantes: 1')).toBeVisible()
+  await payWith(page, 'h1')
   // REQ-299: a carta e o resultado ficam no palco até o retorno explícito.
   const result = overlay.getByRole('region', {
     name: 'Resultado do último evento',
   })
   await expect(result.getByRole('heading', { name: 'Êxito' })).toBeVisible()
+  // REQ-342: o foco vai ao resultado, e a carta da mão não cobre o retorno.
+  await expect(result).toBeFocused()
   await expect(result.getByRole('article')).toBeVisible()
   await expect(timeline.locator('[aria-current]')).toHaveText('Êxito')
   expect(
@@ -192,9 +205,17 @@ for (const viewport of [
         .locator('.event-overlay__center')
         .evaluate((el) => el.scrollHeight - el.clientHeight),
     ).toBe(0)
-    await expect(
-      overlay.getByRole('button', { name: 'Voltar ao mapa' }),
-    ).toBeInViewport({ ratio: 1 })
+    // REQ-342: dentro do painel, no centro e acima da mão.
+    const back = overlay
+      .getByRole('region', { name: 'Resultado do último evento' })
+      .getByRole('button', { name: 'Voltar ao mapa' })
+    await expect(back).toBeInViewport({ ratio: 1 })
+    const button = (await back.boundingBox())!
+    expect(
+      Math.abs(button.x + button.width / 2 - center!.x - center!.width / 2),
+    ).toBeLessThan(2)
+    const hand = (await page.locator('.table-hand').boundingBox())!
+    expect(hand.y - (button.y + button.height)).toBeGreaterThan(40)
   })
 
 test('REQ-306: o detalhe da carta do evento não mostra os desfechos antes da decisão', async ({
@@ -262,7 +283,7 @@ test('REQ-328: luz amarela no encontro e vermelha no revés', async ({
     ),
   ).toBe('event-light')
   await page.getByRole('button', { name: 'Desistir' }).click()
-  await page.getByRole('button', { name: 'Confirmar desistência' }).click()
+  await page.getByRole('button', { name: 'Confirmar' }).click()
   await expect(light).toHaveText('Revés')
   expect(await color()).toBe('rgb(255, 83, 83)')
 })
@@ -277,5 +298,5 @@ test('REQ-329: recusa mantém a cópia disponível e o movimento reduzido deslig
   await copy.dragTo(page.locator('.event-drop'))
   await expect(page.getByText('Vigor — mínimo 5, atual 4')).toBeVisible()
   await expect(copy).toBeVisible()
-  await expect(page.getByRole('checkbox', { name: /h2/ })).toBeEnabled()
+  await expect(copy).toHaveAttribute('draggable', 'true')
 })

@@ -1,9 +1,14 @@
-import { useId, useState, type ComponentProps, type ReactNode } from 'react'
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react'
 import type {
   AbilityAmplifyOption,
   AbilityAmplifyRequest,
-  AbilitySource,
-  CombatAction,
 } from '../../api/combat'
 import type { Card } from '../../api/catalog'
 import type {
@@ -14,6 +19,7 @@ import type {
 } from '../../api/parties'
 import type { EventPayment } from '../../api/randomEvents'
 import { nameOf } from './cardNames'
+import { abilitySource, conditionLabel, equippedAbility } from './combatOptions'
 import {
   combatResolutionLabel,
   combatUpdateText,
@@ -28,7 +34,7 @@ type Update = NonNullable<PartyActionResponse['combatUpdates']>[number]
 type Result = NonNullable<Party['lastCombatResult']>
 type Cards = ReadonlyMap<string, Card>
 
-function ProjectedAction({
+export function ProjectedAction({
   option,
   label,
   button,
@@ -36,9 +42,12 @@ function ProjectedAction({
   cards,
   pending,
   name,
+  hideTarget = false,
   onSubmit,
   children,
 }: {
+  /** O alvo já foi escolhido por quem abriu (REQ-340). */
+  hideTarget?: boolean
   option: Pick<Option, 'paymentCosts'> &
     Partial<Pick<Option, 'targetIds' | 'vigorCost'>> & {
       amplify?: AbilityAmplifyOption | null
@@ -247,7 +256,7 @@ function ProjectedAction({
           <ResourceIcon resource="vigor" inline /> Vigor: {vigorCost}
         </p>
       )}
-      {targetIds.length > 0 && (
+      {!hideTarget && targetIds.length > 0 && (
         <label>
           Alvo{' '}
           <select
@@ -294,38 +303,6 @@ function ProjectedAction({
       {children}
     </fieldset>
   )
-}
-
-/** Carta da habilidade: a do slot de equipamento ou a da montaria (FEAT-18). */
-type AbilityOrigin =
-  Combat['abilities'][number] | Extract<Update, { type: 'combatAbilityUsed' }>
-function abilityCardId(
-  option: AbilityOrigin,
-  host: PartyMember,
-): string | null | undefined {
-  return option.mountAbility
-    ? host.player.mount?.cardId
-    : option.equipmentSlot && host.player.equipment[option.equipmentSlot]
-}
-
-/** Origem enviada com a habilidade: `equipmentSlot` ou `mountAbility`. */
-function abilitySource(option: Combat['abilities'][number]): AbilitySource {
-  return option.mountAbility
-    ? { mountAbility: true }
-    : { equipmentSlot: option.equipmentSlot }
-}
-
-function equippedAbility(
-  option: AbilityOrigin,
-  host: PartyMember,
-  cards: Cards,
-) {
-  const card = cards.get(abilityCardId(option, host) ?? '')
-  if (card && 'abilities' in card) {
-    return card.abilities.find(
-      (ability) => 'id' in ability && ability.id === option.abilityId,
-    )
-  }
 }
 
 type Controls = {
@@ -456,256 +433,6 @@ export function AbilityControl({
   )
 }
 
-const conditionLabel = {
-  standing: 'De pé',
-  knockedOut: 'Caído',
-  escaped: 'Fugiu',
-}
-
-/** Desenho da vida recebida; o número ao lado é o texto lido. */
-function HealthBar({
-  health,
-  maxHealth,
-}: {
-  health: number
-  maxHealth: number
-}) {
-  return (
-    <span className="combat-health" aria-hidden="true">
-      <span
-        style={{
-          inlineSize: `${maxHealth && (100 * health) / maxHealth}%`,
-        }}
-      />
-    </span>
-  )
-}
-
-export function CombatPanel({
-  combat,
-  host,
-  cards,
-  pending,
-  onAction,
-  names,
-  catalogPending,
-  status,
-}: Omit<Controls, 'host'> & {
-  combat: Combat
-  host?: PartyMember
-  names: ReadonlyMap<string, string>
-  catalogPending: boolean
-  status?: ReactNode
-}) {
-  const title = useId()
-  const name = (id: string) => names.get(id) ?? id
-  const ids = { combatId: combat.id, turnId: combat.turn.id }
-  const actions =
-    host?.id === combat.turn.actorId ? host.player.availableActions : []
-  const offer = (type: CombatAction['type']) => actions.includes(type)
-  const { escape } = combat
-
-  const allies = combat.participants
-  return (
-    <section
-      className="campaign-panel campaign-encounter combat-stage"
-      aria-labelledby={title}
-    >
-      <div className="campaign-reveal">
-        {/* REQ-253: in-game, sem desfechos até o backend decidir. */}
-        <DetailEventCard card={combat.card} />
-      </div>
-      <div className="combat-stage__column">
-        <header className="campaign-encounter-header">
-          <h2 id={title}>
-            {combat.finalBoss && 'Chefe final · '}
-            {combat.card.title}
-          </h2>
-          <p>
-            Ciclo {combat.cycle}/{combat.maxCycles}
-          </p>
-          <p>
-            Turno de {name(combat.turn.actorId)} ·{' '}
-            {combat.turn.phase === 'prepare' ? 'Preparar' : 'Atacar'} · Ataques
-            restantes: {combat.turn.attacksRemaining}
-          </p>
-        </header>
-        <ol className="campaign-combat-order" aria-label="Ordem de combate">
-          {combat.order.map((id) => (
-            <li
-              key={id}
-              aria-current={id === combat.turn.actorId ? 'step' : undefined}
-            >
-              {name(id)}
-            </li>
-          ))}
-        </ol>
-        <div className="combat-sides" role="group" aria-label="Participantes">
-          <ul className="campaign-participants" aria-label="Aliados">
-            {allies ? (
-              allies.map(({ memberId, health, maxHealth, condition }) => (
-                <li
-                  key={memberId}
-                  data-side="ally"
-                  aria-current={
-                    memberId === combat.turn.actorId ? 'true' : undefined
-                  }
-                >
-                  {name(memberId)} · <ResourceIcon resource="health" inline />{' '}
-                  PV {health}/{maxHealth} · {conditionLabel[condition]}
-                  <HealthBar health={health} maxHealth={maxHealth} />
-                </li>
-              ))
-            ) : (
-              <li
-                data-side="ally"
-                aria-current={
-                  combat.memberId === combat.turn.actorId ? 'true' : undefined
-                }
-              >
-                {name(combat.memberId)}
-                {host?.id === combat.memberId && (
-                  <>
-                    {' · '}
-                    <ResourceIcon resource="health" inline /> PV{' '}
-                    {host.player.health}/{host.player.maxHealth}
-                    {' · '}
-                    <ResourceIcon resource="vigor" inline /> Vigor{' '}
-                    {host.player.vigor}
-                    <HealthBar
-                      health={host.player.health}
-                      maxHealth={host.player.maxHealth}
-                    />
-                  </>
-                )}
-              </li>
-            )}
-          </ul>
-          <ul className="campaign-participants" aria-label="Inimigos">
-            {combat.enemies.map((enemy) => (
-              <li
-                key={enemy.id}
-                data-side="enemy"
-                aria-current={
-                  enemy.id === combat.turn.actorId ? 'true' : undefined
-                }
-              >
-                {name(enemy.id)} · <ResourceIcon resource="health" inline /> PV{' '}
-                {enemy.health}/{enemy.maxHealth}
-                {enemy.vigor !== null && (
-                  <>
-                    {' · '}
-                    <ResourceIcon resource="vigor" inline /> Vigor {enemy.vigor}
-                  </>
-                )}
-                {enemy.element && ` · ${enemy.element}`}
-                {enemy.phase > 0 && ` · Fase ${enemy.phase}`}
-                {enemy.announcement &&
-                  ` · Anunciou ${name(enemy.announcement.abilityId)} em ${enemy.announcement.targetIds.map(name).join(', ')}`}
-                <HealthBar health={enemy.health} maxHealth={enemy.maxHealth} />
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="campaign-controls">
-          {host &&
-            offer('activateCombatEffect') &&
-            combat.effects.map((option) => (
-              <ProjectedAction
-                key={JSON.stringify([ids, option])}
-                option={option}
-                label={option.text}
-                button="Ativar efeito"
-                host={host}
-                cards={cards}
-                pending={pending}
-                name={name}
-                onSubmit={(selection) =>
-                  onAction({
-                    type: 'activateCombatEffect',
-                    ...ids,
-                    effectId: option.effectId,
-                    ...selection,
-                  })
-                }
-              />
-            ))}
-          {host &&
-            offer('useAbility') &&
-            combat.abilities.map((option) => {
-              const ability = equippedAbility(option, host, cards)
-              const cardId = abilityCardId(option, host)
-              const loadingAbility =
-                catalogPending && !!cardId && !cards.has(cardId)
-              const allOpponents =
-                ability &&
-                'target' in ability &&
-                ability.target === 'allOpponents'
-              return (
-                <ProjectedAction
-                  key={JSON.stringify([ids, option])}
-                  option={allOpponents ? { ...option, targetIds: [] } : option}
-                  label={ability?.name ?? option.abilityId}
-                  button="Usar habilidade"
-                  host={host}
-                  cards={cards}
-                  pending={pending || loadingAbility}
-                  name={name}
-                  onSubmit={(selection) =>
-                    onAction({
-                      type: 'useAbility',
-                      ...ids,
-                      abilityId: option.abilityId,
-                      ...abilitySource(option),
-                      ...selection,
-                    })
-                  }
-                />
-              )
-            })}
-          {escape.unavailableReason && (
-            <p>Fuga indisponível: {escape.unavailableReason}</p>
-          )}
-          {offer('escapeCombat') && (
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => onAction({ type: 'escapeCombat', ...ids })}
-            >
-              Fugir · <ResourceIcon resource="vigor" inline />{' '}
-              {escape.vigorCost} Vigor ·{' '}
-              {escape.automatic ? 'automática' : `limiar ${escape.threshold}`}
-            </button>
-          )}
-          {offer('combatAttack') &&
-            combat.attackTargetIds.map((targetId) => (
-              <button
-                key={targetId}
-                type="button"
-                disabled={pending}
-                onClick={() =>
-                  onAction({ type: 'combatAttack', ...ids, targetId })
-                }
-              >
-                Atacar {name(targetId)}
-              </button>
-            ))}
-          {offer('endCombatTurn') && (
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => onAction({ type: 'endCombatTurn', ...ids })}
-            >
-              Encerrar turno de combate
-            </button>
-          )}
-        </div>
-        {status}
-      </div>
-    </section>
-  )
-}
-
 const cause = {
   enemiesDefeated: 'inimigos derrotados',
   playerDown: 'jogador derrotado',
@@ -824,23 +551,31 @@ export function CombatReport({
   )
 }
 
-/** REQ-305: resultado do combate do host, no palco até "Voltar ao mapa". */
+/** REQ-305 e REQ-342: resultado do combate do host, no palco até "Voltar ao mapa". */
 export function CombatOutcome({
   onViewCompletion,
   onLeave,
   children,
   ...report
-}: Omit<ComponentProps<typeof CombatReport>, 'result'> & {
+}: Omit<ComponentProps<typeof CombatReport>, 'result' | 'updates'> & {
   result: Result
   /** Chefe final vencido: leva ao resumo da dimensão (REQ-94). */
   onViewCompletion?: () => void
   onLeave: () => void
   children?: ReactNode
 }) {
+  const panel = useRef<HTMLElement>(null)
+  // O foco vem da arena, que saiu da tela.
+  useEffect(() => panel.current?.focus({ preventScroll: true }), [])
   return (
-    <section className="combat-outcome" aria-label="Resultado do combate">
+    <section
+      ref={panel}
+      tabIndex={-1}
+      className="combat-outcome campaign-panel"
+      aria-label="Resultado do combate"
+    >
       <div className="combat-outcome__body">
-        <CombatReport {...report} />
+        <CombatReport {...report} updates={undefined} />
         {children}
       </div>
       <div className="combat-outcome__actions">

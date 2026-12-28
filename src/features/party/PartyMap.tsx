@@ -1,6 +1,6 @@
 import { animated, useReducedMotion, useSpring } from '@react-spring/web'
 import {
-  Fragment,
+  useId,
   useRef,
   useState,
   type ComponentProps,
@@ -10,7 +10,7 @@ import type { Card } from '../../api/catalog'
 import type { Direction, Party } from '../../api/parties'
 import { cardTitle, useCardDetail } from '../../ui/cards/cardDetail'
 import { directionArrows } from '../../ui/directionArrows'
-import { zoneTypeLabels } from '../../ui/labels'
+import { HintTerm } from '../../ui/HintTerm'
 import { Popover } from '../../ui/overlays/Popover'
 import { RemoteImage } from '../../ui/RemoteImage'
 import { ZoneAction } from '../../ui/ZoneAction'
@@ -18,6 +18,7 @@ import { MapCamera } from './MapCamera'
 import { MapStage } from './MapStage'
 import { MemberAvatar } from './MemberAvatar'
 import { interactionSuffix } from './interaction'
+import { zoneLocationHint, zoneTypeHint } from './zoneHints'
 
 const arrowName: Record<Direction, string> = {
   north: 'norte',
@@ -125,6 +126,7 @@ export function PartyMap({
   const chosenId =
     choice?.dimensionCardId === dimensionCardId ? choice.zoneId : null
   const [popoverOpen, setPopoverOpen] = useState(false)
+  const crossingsId = useId()
   const anchor = useRef<HTMLElement | null>(null)
   const { zones, crossings } = party.dimension.map
   const minX = Math.min(...zones.map((z) => z.x))
@@ -153,7 +155,6 @@ export function PartyMap({
   return (
     <div className={onMove ? 'campaign-map-layout' : undefined}>
       <section className="campaign-panel" aria-label="Mapa">
-        <h2>Mapa</h2>
         <MapStage>
           <MapCamera
             centerOnTrigger={
@@ -305,10 +306,20 @@ export function PartyMap({
           )}
           <ZonePopoverBody key={`body-${chosenId}`}>
             {chosen?.type === 'zone' && (
-              <p className="zone-popover__place">
-                <span>{zoneTypeLabels[chosen.zoneType]}</span>
-                <span>{chosen.location}</span>
-              </p>
+              <dl className="zone-popover__place">
+                <div>
+                  <dt>Tipo</dt>
+                  <dd>
+                    <HintTerm hint={zoneTypeHint(chosen.zoneType)} />
+                  </dd>
+                </div>
+                <div>
+                  <dt>Local</dt>
+                  <dd>
+                    <HintTerm hint={zoneLocationHint(chosen.location)} />
+                  </dd>
+                </div>
+              </dl>
             )}
             {chosenId === host?.player.zoneId &&
               hereActions?.(() => setPopoverOpen(false))}
@@ -338,25 +349,26 @@ export function PartyMap({
                   <p>Sem pontos de ação para Movimentar.</p>
                 )
               ))}
-            <p>
-              Travessias com:{' '}
-              {chosenLinks.length === 0
-                ? 'nenhuma'
-                : chosenLinks.map(({ zoneId, side }, index) => (
-                    <Fragment key={zoneId}>
-                      {index > 0 && ', '}
-                      <span className="zone-popover__crossing">
-                        {side !== null && (
-                          <img
-                            src={directionArrows[side].enabled}
-                            alt={arrowName[side]}
-                          />
-                        )}
-                        {titleOf(zoneId)}
-                      </span>
-                    </Fragment>
+            <section className="zone-popover__crossings">
+              <h3 id={crossingsId}>Travessias</h3>
+              {chosenLinks.length === 0 ? (
+                <p>Nenhuma travessia.</p>
+              ) : (
+                <ul aria-labelledby={crossingsId}>
+                  {chosenLinks.map(({ zoneId, side }) => (
+                    <li key={zoneId} className="zone-popover__crossing">
+                      {side !== null && (
+                        <img
+                          src={directionArrows[side].enabled}
+                          alt={arrowName[side]}
+                        />
+                      )}
+                      {titleOf(zoneId)}
+                    </li>
                   ))}
-            </p>
+                </ul>
+              )}
+            </section>
           </ZonePopoverBody>
         </Popover>
       )}

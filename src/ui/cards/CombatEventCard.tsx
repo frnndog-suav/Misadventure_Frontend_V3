@@ -16,7 +16,11 @@ import {
 import { Tooltip } from '../overlays/Tooltip'
 import { Term } from '../Term'
 import { behaviorDescriptions, termCatalog } from '../terms'
-import { CardInfoContext, HideOutcomesContext } from './cardInfoContext'
+import {
+  CardInfoContext,
+  hiddenEnemyInfo,
+  HideOutcomesContext,
+} from './cardInfoContext'
 import { formatNumber, formatSigned } from './format'
 import { isEmptyOutcome } from './outcome'
 import {
@@ -128,6 +132,7 @@ function phaseChanges(phase: EnemyPhase, enemy: Enemy): string[] {
 /** Bloco de um inimigo impresso na carta; valores como vieram do backend. */
 export function EnemyBlock({ enemy }: { enemy: Enemy }) {
   const titleId = useId()
+  const concealed = useContext(HideOutcomesContext)
   return (
     <section className="game-card-block" aria-labelledby={titleId}>
       <h4 id={titleId} className="game-card-block-title">
@@ -166,6 +171,15 @@ export function EnemyBlock({ enemy }: { enemy: Enemy }) {
         </Tooltip>
       </p>
       <p>Vida {formatNumber(enemy.health)}</p>
+      {concealed ? <p>{hiddenEnemyInfo}</p> : <EnemySecrets enemy={enemy} />}
+    </section>
+  )
+}
+
+/** O que fica oculto durante a partida (REQ-338). */
+function EnemySecrets({ enemy }: { enemy: Enemy }) {
+  return (
+    <>
       {/* REQ-280: Vigor logo depois da Vida. */}
       {enemy.vigor !== null && (
         <p>
@@ -202,6 +216,6 @@ export function EnemyBlock({ enemy }: { enemy: Enemy }) {
           <pre>{JSON.stringify(enemy.combatRules, null, 2)}</pre>
         </details>
       )}
-    </section>
+    </>
   )
 }

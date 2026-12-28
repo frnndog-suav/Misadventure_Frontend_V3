@@ -313,6 +313,8 @@ test('REQ-193: ajuda das ações e do Mercado por foco e hover (MSW)', async ({
   await expect(
     mandatory.getByRole('checkbox', { name: 'Movimentar' }),
   ).toBeDisabled()
+  // O clique que abriu a carta deixa o ponteiro sobre outro termo.
+  await page.mouse.move(0, 0)
   await mandatory.locator('label').filter({ hasText: 'Movimentar' }).focus()
   await expect(page.getByRole('tooltip')).toContainText('travessias')
   await page.keyboard.press('Escape')

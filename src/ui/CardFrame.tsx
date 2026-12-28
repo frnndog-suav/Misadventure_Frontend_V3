@@ -267,18 +267,23 @@ const arrowGlyphs = {
 
 /**
  * Texto que desliza da direita para a esquerda enquanto o cursor está sobre ele, só se não
- * couber (REQ-196). Com movimento reduzido, nunca desliza.
+ * couber (REQ-196). Com movimento reduzido, nunca desliza. `focusable` também
+ * o desliza pelo foco do teclado (REQ-338).
  */
-function Marquee({
+export function Marquee({
   text,
   as: Tag,
+  id,
   viewportClass,
   textClass,
   highlightCategory = false,
+  focusable = false,
   reduced,
 }: {
   text: string
-  as: 'h3' | 'span'
+  as: 'h3' | 'h4' | 'span'
+  id?: string
+  focusable?: boolean
   viewportClass: string
   textClass: string
   highlightCategory?: boolean
@@ -297,23 +302,29 @@ function Marquee({
     text
   )
 
+  function start() {
+    const viewport = viewportRef.current
+    const track = trackRef.current
+    if (reduced || viewport === null || track === null) return
+    setSliding(track.scrollWidth > viewport.clientWidth)
+  }
+  const stop = () => setSliding(false)
+
   return (
     <div
       ref={viewportRef}
       className={`ma-marquee ${viewportClass}${sliding ? ' is-sliding' : ''}`}
-      onPointerEnter={() => {
-        const viewport = viewportRef.current
-        const track = trackRef.current
-        if (reduced || viewport === null || track === null) return
-        setSliding(track.scrollWidth > viewport.clientWidth)
-      }}
-      onPointerLeave={() => setSliding(false)}
+      onPointerEnter={start}
+      onPointerLeave={stop}
+      {...(focusable && { tabIndex: 0, onFocus: start, onBlur: stop })}
     >
       <div ref={trackRef} className="ma-marquee-track">
         <Tag className={`${textClass} ma-marquee-clone`} aria-hidden="true">
           {content}
         </Tag>
-        <Tag className={textClass}>{content}</Tag>
+        <Tag id={id} className={textClass}>
+          {content}
+        </Tag>
       </div>
     </div>
   )

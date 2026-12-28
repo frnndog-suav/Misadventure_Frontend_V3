@@ -49,7 +49,7 @@ for (const size of [
   })
 }
 
-test('REQ-257: ícones do inimigo na linha do nome, à direita, com a vida primeiro e tooltip', async ({
+test('REQ-338: ícones do inimigo na linha abaixo do nome, com a vida primeiro e tooltip', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1366, height: 768 })
@@ -79,12 +79,7 @@ test('REQ-257: ícones do inimigo na linha do nome, à direita, com a vida prime
     .toBe(true)
   const title = (await enemy.getByRole('heading').boundingBox())!
   const box = (await row.boundingBox())!
-  const block = (await enemy.boundingBox())!
-  // Mesma linha do nome, encostada na direita do bloco.
-  expect(box.y).toBeLessThan(title.y + title.height)
-  expect(box.y + box.height).toBeGreaterThan(title.y)
-  expect(box.x).toBeGreaterThanOrEqual(title.x + title.width - 1)
-  expect(block.x + block.width - (box.x + box.width)).toBeLessThan(16)
+  expect(box.y).toBeGreaterThanOrEqual(title.y + title.height - 1)
   await row.getByRole('img', { name: 'Comportamento: Agressivo' }).hover()
   await expect(page.getByRole('tooltip')).toHaveText('Comportamento: Agressivo')
 })

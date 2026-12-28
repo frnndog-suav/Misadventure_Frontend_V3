@@ -32,10 +32,12 @@ for (const viewport of [
       }))
       expect(overflow).toEqual({ x: 0, y: 0 })
 
-      // Faixa de status logo abaixo do cabeçalho.
+      // REQ-333: os recursos do host ficam dentro do cabeçalho.
       const strip = page.getByRole('list', { name: 'Status' })
       const stripBox = await strip.boundingBox()
-      expect(stripBox!.y).toBeGreaterThanOrEqual(top!.y + top!.height - 1)
+      expect(stripBox!.y + stripBox!.height).toBeLessThanOrEqual(
+        top!.y + top!.height,
+      )
 
       // Mão fixa na borda inferior; deck no canto inferior esquerdo.
       const hand = page.getByRole('region', { name: /^Mão \(/ })
@@ -195,43 +197,37 @@ for (const viewport of [
   })
 }
 
-test('REQ-144 — relógio da vez no cabeçalho, com e sem movimento reduzido', async ({
-  page,
-}) => {
+test('REQ-144 e REQ-333 — relógio e grupo no cabeçalho', async ({ page }) => {
   await page.goto('/grupo/fixture.party-with-3-helpers-recovery')
   const header = page.getByRole('banner')
   const clock = header.getByRole('region', { name: 'A vez' })
-  const belt = clock.getByRole('list', { name: 'Ordem dos jogadores' })
+  const members = header.getByRole('list', { name: 'Membros' })
   const endTurn = clock.getByRole('button', { name: 'Encerrar a vez' })
 
   await expect(clock).toContainText('Rodada 1')
   await expect(clock).not.toContainText('Vez de')
   await expect(clock).toContainText('pontos de ação')
-  await expect(belt.getByRole('listitem')).toHaveCount(3)
-  await expect(belt.locator('[aria-current="true"]')).toHaveText('Lia')
-  // A esteira só mostra três linhas: a janela não deixa passar mais.
-  const windowBox = await belt.locator('..').boundingBox()
-  const rowBox = await belt.getByRole('listitem').first().boundingBox()
-  expect(windowBox!.height).toBeLessThanOrEqual(rowBox!.height * 3 + 1)
+  await expect(clock.getByRole('list')).toHaveCount(0)
+  await expect(
+    header.getByRole('heading', { level: 1, name: 'Lia' }),
+  ).toBeVisible()
+  await header.locator('.hud-members summary').click()
+  await expect(members.getByRole('listitem')).toHaveText([
+    'Ajudante 1 (IA)',
+    'Lia (host)',
+    'Ajudante 2 (IA)',
+    'Ajudante 3 (IA)',
+  ])
+  await expect(members.locator('[aria-current="true"]')).toHaveText(
+    'Lia (host)',
+  )
 
-  // Movimento normal: a esteira entra subindo; reduzido: sem animação.
-  await expect(belt).toHaveCSS('animation-name', 'hud-clock-rise')
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect(belt).toHaveCSS('animation-name', 'none')
-
-  // A vez passa (ajudantes jogam) e volta: a esteira segue correta.
   await endTurn.click()
   await page.getByRole('button', { name: 'Reenviar ação' }).click()
   await expect(clock).toContainText('Rodada 2')
-  await expect(belt.getByRole('listitem')).toHaveText([
-    'Ajudante 1',
-    'Lia',
-    'Ajudante 2',
-  ])
-  await expect(belt).toHaveCSS('animation-name', 'none')
 })
 
-test('REQ-145 — avatar e nome na esteira abrem a ficha do membro', async ({
+test('REQ-145 — avatar e nome na lista do grupo abrem a ficha do membro', async ({
   page,
 }) => {
   await page.goto('/grupo/fixture.party-with-3-helpers-recovery')
@@ -251,8 +247,9 @@ test('REQ-145 — avatar e nome na esteira abrem a ficha do membro', async ({
   await expect(sheet).toHaveCount(0)
   await expect(avatar).toBeFocused()
 
-  const belt = header.getByRole('list', { name: 'Ordem dos jogadores' })
-  await belt.getByRole('button', { name: 'Ajudante 1' }).click()
+  await header.locator('.hud-members summary').click()
+  const members = header.getByRole('list', { name: 'Membros' })
+  await members.getByRole('button', { name: 'Ajudante 1' }).click()
   await expect(
     page.getByRole('dialog', { name: 'Ajudante 1' }).getByRole('region', {
       name: 'Ajudante 1',
@@ -264,7 +261,7 @@ for (const viewport of [
   { width: 1280, height: 720 },
   { width: 2560, height: 1440 },
 ]) {
-  test(`REQ-147 e REQ-207 — modificadores à esquerda, equipamentos na gaveta (${viewport.width}×${viewport.height})`, async ({
+  test(`REQ-147 e REQ-207 — modificadores no cabeçalho, equipamentos na lateral (${viewport.width}×${viewport.height})`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport)
@@ -278,12 +275,15 @@ for (const viewport of [
     await expect(left.getByRole('img')).toHaveCount(7)
     await expect(equipment.getByRole('button')).toHaveCount(8)
 
-    // Colunas fixas nas laterais do palco, sem rolagem horizontal da página.
     const l = await left.boundingBox()
     const stage = await page
       .getByRole('region', { name: 'Palco' })
       .boundingBox()
-    expect(l!.x + l!.width).toBeLessThanOrEqual(stage!.x)
+    expect(l!.y + l!.height).toBeLessThanOrEqual(stage!.y)
+    // REQ-334: equipamentos e mapa ocupam a largura da janela.
+    const e = await equipment.boundingBox()
+    expect(e!.x).toBeLessThan(viewport.width * 0.02)
+    expect(stage!.x + stage!.width).toBeGreaterThan(viewport.width * 0.98)
     const overflowX = await page.evaluate(
       () =>
         document.documentElement.scrollWidth -
@@ -336,43 +336,43 @@ for (const viewport of [
     const r = await round.boundingBox()
     expect(r!.x).toBeGreaterThan(d!.x)
     expect(r!.height).toBeLessThanOrEqual(d!.height)
-    const c = await clock.boundingBox()
-    expect(Math.abs(c!.x + c!.width / 2 - viewport.width / 2)).toBeLessThan(40)
+    // REQ-333: tudo cabe no cabeçalho, sem sobreposição.
+    const parts = await header
+      .locator('> *')
+      .evaluateAll((items) =>
+        items
+          .map((item) => item.getBoundingClientRect())
+          .map((b) => [b.x, b.right]),
+      )
+    parts.forEach(([start, end], i) => {
+      expect(end).toBeLessThanOrEqual(viewport.width)
+      if (i > 0) expect(start).toBeGreaterThanOrEqual(parts[i - 1][1])
+    })
 
     // Membros: acordeão compacto no cabeçalho, fechado de início.
     const members = header.getByRole('list', { name: 'Membros' })
     await expect(members).toBeHidden()
-    await header.getByText('Membros', { exact: true }).click()
+    await header.locator('.hud-members summary').click()
     await expect(members).toBeVisible()
     await expect(members).toContainText('(host)')
     const headerBox = await header.boundingBox()
-    await header.getByText('Membros', { exact: true }).click()
+    await header.locator('.hud-members summary').click()
     expect((await header.boundingBox())!.height).toBe(headerBox!.height)
 
-    // Modificadores: coluna centralizada na vertical à esquerda, ícones próprios.
-    const left = page.getByRole('complementary', {
+    // Modificadores em uma linha, com os recursos do host.
+    const modifiers = header.getByRole('complementary', {
       name: 'Modificadores do host',
     })
-    await expect(left.locator('.modifier-icon')).toHaveCount(7)
-    const stage = (await page
-      .getByRole('region', { name: 'Palco' })
-      .boundingBox())!
-    const l = (await left.boundingBox())!
-    expect(
-      Math.abs(l.y + l.height / 2 - (stage.y + stage.height / 2)),
-    ).toBeLessThanOrEqual(2)
+    await expect(modifiers.locator('.modifier-icon')).toHaveCount(7)
 
-    // Inventário e Pasta TCG à direita, à mesma distância da borda.
+    // REQ-334: Inventário e Pasta TCG abaixo dos equipamentos, à esquerda.
     const panels = page.getByRole('group', { name: 'Painéis do host' })
-    const inventory = panels.getByRole('button', { name: 'Inventário' })
-    const folder = panels.getByRole('button', { name: 'Pasta TCG' })
-    const i = (await inventory.boundingBox())!
-    const f = (await folder.boundingBox())!
-    const rightGap = viewport.width - (i.x + i.width)
-    expect(Math.abs(rightGap - l.x)).toBeLessThanOrEqual(1)
-    expect(
-      Math.abs(viewport.width - (f.x + f.width) - l.x),
-    ).toBeLessThanOrEqual(1)
+    const p = (await panels.boundingBox())!
+    const equipment = (await page
+      .getByRole('complementary', { name: 'Equipamentos em uso' })
+      .boundingBox())!
+    expect(p.y).toBeGreaterThanOrEqual(equipment.y + equipment.height)
+    expect(p.x + p.width).toBeLessThanOrEqual(viewport.width / 3)
 
     // "Encerrar a vez" flutua no canto inferior direito.
     const endTurn = page.getByRole('button', { name: 'Encerrar a vez' })

@@ -1,0 +1,582 @@
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from 'react'
+import type { CombatAction } from '../../api/combat'
+import type { Card } from '../../api/catalog'
+import type { Party, PartyAction, PartyMember } from '../../api/parties'
+import { DetailEventCard } from '../../ui/cards/DetailEventCard'
+import { HintTerm, type Hint } from '../../ui/HintTerm'
+import { Popover } from '../../ui/overlays/Popover'
+import { nameOf } from './cardNames'
+import { ProjectedAction } from './CombatPanel'
+import {
+  abilityCardId,
+  abilitySource,
+  conditionLabel,
+  equippedAbility,
+} from './combatOptions'
+import type { ArenaView, CombatFrame, CombatPlayback } from './combatPlayback'
+import { LeaveAction } from './LeaveAction'
+import { MemberAvatar } from './MemberAvatar'
+import './CombatArena.css'
+
+type Combat = NonNullable<Party['combat']>
+type Cards = ReadonlyMap<string, Card>
+type Option = Combat['abilities'][number] | Combat['effects'][number]
+type Selection = Parameters<
+  Parameters<typeof ProjectedAction>[0]['onSubmit']
+>[0]
+
+const cycleHint: Hint = {
+  name: 'Ciclo',
+  whatIs:
+    'Um ciclo é uma volta completa da ordem de ataque: cada participante de pé age uma vez.',
+  howItWorks:
+    'Quando todos agiram, começa o ciclo seguinte, na mesma ordem. Se o último ciclo terminar sem vencedor, o combate acaba em derrota.',
+  example:
+    'Com você e dois inimigos, o ciclo 1 termina depois dos três turnos, e o ciclo 2 começa com quem é mais rápido.',
+}
+
+/** Linha do tempo da ordem de ataque (REQ-339): percorrida por arrasto e teclado. */
+function OrderTimeline({
+  view,
+  name,
+}: {
+  view: ArenaView
+  name: (id: string) => string
+}) {
+  const list = useRef<HTMLOListElement>(null)
+  const grabbed = useRef<number | null>(null)
+  useEffect(() => {
+    const self = list.current
+    const current = self?.querySelector<HTMLElement>('[aria-current]')
+    if (!self || !current) return
+    self.scrollLeft =
+      current.offsetLeft - (self.clientWidth - current.offsetWidth) / 2
+  }, [view.actorId])
+  const release = () => {
+    grabbed.current = null
+  }
+  return (
+    <ol
+      ref={list}
+      className="combat-order"
+      aria-label="Ordem de combate"
+      tabIndex={0}
+      onPointerDown={(event: PointerEvent<HTMLOListElement>) => {
+        // No toque, a rolagem é a do navegador.
+        if (event.pointerType === 'mouse' && event.button === 0)
+          grabbed.current = event.clientX + event.currentTarget.scrollLeft
+      }}
+      onPointerMove={(event) => {
+        if (grabbed.current !== null)
+          event.currentTarget.scrollLeft = grabbed.current - event.clientX
+      }}
+      onPointerUp={release}
+      onPointerLeave={release}
+    >
+      {view.order.map((id, index) => (
+        <li
+          key={id}
+          aria-current={id === view.actorId ? 'step' : undefined}
+          data-side={
+            view.allies.some((ally) => ally.id === id) ? 'ally' : 'enemy'
+          }
+        >
+          <span className="combat-order__name">{name(id)}</span>
+          <span className="combat-order__number" aria-hidden="true">
+            {index + 1}
+          </span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** Desenho da vida recebida; o número ao lado é o texto lido. */
+function HealthBar({
+  health,
+  maxHealth,
+}: {
+  health: number
+  maxHealth: number
+}) {
+  return (
+    <span className="combat-health" aria-hidden="true">
+      <span
+        style={{ inlineSize: `${maxHealth && (100 * health) / maxHealth}%` }}
+      />
+    </span>
+  )
+}
+
+/** Participante em círculo (REQ-339); com `menu`, abre o que se pode fazer nele (REQ-340). */
+function Fighter({
+  id,
+  side,
+  name,
+  avatar,
+  health,
+  maxHealth,
+  note,
+  down,
+  acting,
+  frame,
+  menu,
+  menuKey,
+}: {
+  id: string
+  side: 'ally' | 'enemy'
+  name: string
+  avatar?: ReactNode
+  health: number
+  maxHealth: number
+  note?: string | undefined
+  down: boolean
+  acting: boolean
+  frame: CombatFrame | undefined
+  menu: ReactNode
+  /** O menu aberto vale para este estado do combate: outro o fecha. */
+  menuKey: unknown
+}) {
+  const button = useRef<HTMLButtonElement>(null)
+  const [openFor, setOpenFor] = useState<unknown>()
+  const canOpen = Boolean(menu)
+  const open = canOpen && openFor !== undefined && openFor === menuKey
+  const hit = frame?.hits?.find((entry) => entry.id === id)
+  const bubble = frame?.bubble?.id === id ? frame.bubble.text : undefined
+  return (
+    <li
+      className="fighter"
+      data-side={side}
+      data-fighter={id}
+      data-down={down || undefined}
+      data-striking={frame?.strike?.from === id || undefined}
+      data-hit={(hit && !hit.missed) || undefined}
+      aria-current={acting ? 'true' : undefined}
+    >
+      <button
+        ref={button}
+        type="button"
+        className="fighter__button"
+        aria-haspopup={canOpen ? 'dialog' : undefined}
+        aria-expanded={canOpen ? open : undefined}
+        aria-disabled={!canOpen || undefined}
+        onClick={() => {
+          if (canOpen) setOpenFor(open ? undefined : menuKey)
+        }}
+      >
+        <span
+          key={frame?.strike?.from === id ? frame.strike.n : undefined}
+          className="fighter__orb"
+        >
+          {avatar ?? <span className="fighter__orb-name">{name}</span>}
+        </span>
+        <span className="fighter__info">
+          {avatar && <span className="fighter__name">{name}</span>}{' '}
+          <span className="fighter__health">
+            PV {health}/{maxHealth}
+          </span>
+          <HealthBar health={health} maxHealth={maxHealth} />
+          {note && <span className="fighter__note"> {note}</span>}
+        </span>
+      </button>
+      {bubble !== undefined && (
+        <span className="fighter__bubble" aria-hidden="true">
+          {bubble}
+        </span>
+      )}
+      {hit && (
+        <span
+          key={hit.n}
+          className="fighter__hit"
+          data-missed={hit.missed || undefined}
+          aria-hidden="true"
+        >
+          {hit.text}
+        </span>
+      )}
+      <Popover
+        open={open}
+        anchor={button}
+        title={name}
+        className="combat-menu game-menu"
+        onClose={() => setOpenFor(undefined)}
+        restoreFocusOnOutsidePress
+      >
+        {menu}
+      </Popover>
+    </li>
+  )
+}
+
+/** Uma habilidade ou efeito do menu: botão direto ou, com escolhas, o formulário. */
+function MenuOption({
+  label,
+  option,
+  targetId,
+  host,
+  cards,
+  pending,
+  onSubmit,
+}: {
+  label: string
+  option: Option
+  /** Sem alvo individual (área ou sem alvo), nada é enviado como alvo. */
+  targetId: string | undefined
+  host: PartyMember
+  cards: Cards
+  pending: boolean
+  onSubmit: (selection: Selection) => void
+}) {
+  const choices =
+    ('amplify' in option && option.amplify !== null) ||
+    option.paymentCosts.some(({ type }) => type !== 'automatic')
+  const target = targetId === undefined ? [] : [targetId]
+  if (choices)
+    return (
+      <ProjectedAction
+        option={{ ...option, targetIds: target }}
+        label={label}
+        button="Confirmar"
+        host={host}
+        cards={cards}
+        pending={pending}
+        hideTarget
+        onSubmit={onSubmit}
+      />
+    )
+  const costs = [
+    `Vigor: ${option.vigorCost}`,
+    ...option.paymentCosts.map(({ text }) => text),
+  ]
+  return (
+    <button
+      type="button"
+      disabled={pending}
+      onClick={() => onSubmit(targetId === undefined ? {} : { targetId })}
+    >
+      {label}
+      <small> {costs.join(' · ')}</small>
+    </button>
+  )
+}
+
+function usePlayback(playback: CombatPlayback | null, onFinish: () => void) {
+  const [step, setStep] = useState({ playback, index: 0 })
+  if (step.playback !== playback) setStep({ playback, index: 0 })
+  const index = step.playback === playback ? step.index : 0
+  const frame = playback?.frames[index]
+  useEffect(() => {
+    if (!playback || !frame) return
+    const timer = window.setTimeout(() => {
+      if (index + 1 === playback.frames.length) onFinish()
+      else setStep({ playback, index: index + 1 })
+    }, frame.ms)
+    return () => window.clearTimeout(timer)
+  }, [playback, frame, index, onFinish])
+  return { frame, index }
+}
+
+/**
+ * Arena do combate (REQ-339 a REQ-341): a carta à esquerda e os participantes à
+ * direita. Com `playback`, mostra as transições recebidas, uma por vez, e não
+ * aceita ação até acabar ou o jogador pular.
+ */
+export function CombatArena({
+  view: settled,
+  combat,
+  host,
+  members,
+  cards,
+  names,
+  pending,
+  catalogPending,
+  status,
+  playback,
+  onFinishPlayback,
+  onAction,
+}: {
+  /** O estado recebido; durante a apresentação, vale o do quadro. */
+  view: ArenaView
+  /** `null` quando o combate acabou e só falta a apresentação. */
+  combat: Combat | null
+  host: PartyMember | undefined
+  members: Party['members']
+  cards: Cards
+  names: ReadonlyMap<string, string>
+  pending: boolean
+  catalogPending: boolean
+  status?: ReactNode
+  playback: CombatPlayback | null
+  onFinishPlayback: () => void
+  onAction: (action: PartyAction) => void
+}) {
+  const title = useId()
+  const section = useRef<HTMLElement>(null)
+  const { frame, index } = usePlayback(playback, onFinishPlayback)
+  const view = frame?.view ?? settled
+  const known = playback?.names ?? names
+  const name = (id: string) => known.get(id) ?? id
+
+  // O golpe vai de um círculo ao outro: a distância é a da tela.
+  const strike = frame?.strike
+  useLayoutEffect(() => {
+    if (!strike) return
+    const orbs = new Map(
+      [...section.current!.querySelectorAll<HTMLElement>('.fighter')].map(
+        (el) => [el.dataset.fighter, el] as const,
+      ),
+    )
+    const from = orbs.get(strike.from)
+    const to = orbs.get(strike.to)
+    if (!from || !to) return
+    const a = from.querySelector('.fighter__orb')!.getBoundingClientRect()
+    const b = to.querySelector('.fighter__orb')!.getBoundingClientRect()
+    from.style.setProperty('--strike-x', `${(b.x - a.x) * 0.7}px`)
+    from.style.setProperty('--strike-y', `${(b.y - a.y) * 0.7}px`)
+  }, [strike])
+
+  const turn = combat?.turn
+  const myTurn =
+    !frame && host !== undefined && combat !== null && host.id === turn?.actorId
+  const actions = myTurn ? host.player.availableActions : []
+  const offer = (type: CombatAction['type']) => actions.includes(type)
+  const ids = combat && { combatId: combat.id, turnId: combat.turn.id }
+
+  /** Menu de um participante: `null` sem nada a oferecer (REQ-340). */
+  function menuFor(id: string, enemy: boolean): ReactNode {
+    if (!myTurn || !combat || !ids || !host) return null
+    const self = id === host.id
+    const accepts = (targetIds: readonly string[]) =>
+      targetIds.includes(id) || (self && targetIds.length === 0)
+    const options: ReactNode[] = []
+    if (offer('useAbility'))
+      for (const option of combat.abilities) {
+        const ability = equippedAbility(option, host, cards)
+        const area =
+          ability && 'target' in ability && ability.target === 'allOpponents'
+        if (area ? !enemy : !accepts(option.targetIds)) continue
+        const cardId = abilityCardId(option, host)
+        const from = cardId ? ` de ${nameOf(cards, cardId, cardId)}` : ''
+        options.push(
+          <MenuOption
+            key={JSON.stringify([ids, option])}
+            label={`Usar ${ability?.name ?? option.abilityId}${from}`}
+            option={option}
+            targetId={area || !option.targetIds.length ? undefined : id}
+            host={host}
+            cards={cards}
+            pending={
+              pending || (catalogPending && !!cardId && !cards.has(cardId))
+            }
+            onSubmit={(selection) =>
+              onAction({
+                type: 'useAbility',
+                ...ids,
+                abilityId: option.abilityId,
+                ...abilitySource(option),
+                ...selection,
+              })
+            }
+          />,
+        )
+      }
+    if (offer('activateCombatEffect'))
+      for (const option of combat.effects) {
+        if (!accepts(option.targetIds)) continue
+        const { cardId } = option.origin
+        options.push(
+          <MenuOption
+            key={JSON.stringify([ids, option])}
+            label={`Usar efeito de ${nameOf(cards, cardId, cardId)}: ${option.text}`}
+            option={option}
+            targetId={option.targetIds.length ? id : undefined}
+            host={host}
+            cards={cards}
+            pending={pending}
+            onSubmit={({ targetId, payment }) =>
+              onAction({
+                type: 'activateCombatEffect',
+                ...ids,
+                effectId: option.effectId,
+                ...(targetId !== undefined && { targetId }),
+                ...(payment && { payment }),
+              })
+            }
+          />,
+        )
+      }
+    if (!enemy && options.length === 0) return null
+    return (
+      <div className="combat-menu__options">
+        {enemy && (
+          <button
+            type="button"
+            className="combat-menu__attack"
+            disabled={
+              pending ||
+              !offer('combatAttack') ||
+              !combat.attackTargetIds.includes(id)
+            }
+            onClick={() =>
+              onAction({ type: 'combatAttack', ...ids, targetId: id })
+            }
+          >
+            Atacar
+          </button>
+        )}
+        {options}
+      </div>
+    )
+  }
+
+  const escape = combat?.escape
+  return (
+    <section
+      ref={section}
+      tabIndex={-1}
+      className="campaign-panel campaign-encounter combat-stage"
+      aria-labelledby={title}
+    >
+      <div className="campaign-reveal">
+        {/* REQ-253: in-game, sem desfechos até o backend decidir. */}
+        <DetailEventCard card={view.card} />
+      </div>
+      <div className="combat-arena">
+        <h2 id={title} className="combat-arena__title">
+          {view.finalBoss && 'Chefe final · '}
+          {view.card.title}
+        </h2>
+        <OrderTimeline view={view} name={name} />
+        <div className="combat-sides" role="group" aria-label="Participantes">
+          <ul aria-label="Aliados">
+            {view.allies.map(({ id, health, maxHealth, condition }) => {
+              const member = members.find((entry) => entry.id === id)
+              const initial = (
+                <span className="fighter__initial" aria-hidden="true">
+                  {name(id).charAt(0).toUpperCase()}
+                </span>
+              )
+              return (
+                <Fighter
+                  key={id}
+                  id={id}
+                  side="ally"
+                  name={name(id)}
+                  avatar={
+                    member ? (
+                      <MemberAvatar member={member} fallback={initial} />
+                    ) : (
+                      initial
+                    )
+                  }
+                  health={health}
+                  maxHealth={maxHealth}
+                  note={
+                    condition === 'standing'
+                      ? undefined
+                      : conditionLabel[condition]
+                  }
+                  down={condition !== 'standing'}
+                  acting={id === view.actorId}
+                  frame={frame}
+                  menu={menuFor(id, false)}
+                  menuKey={combat}
+                />
+              )
+            })}
+          </ul>
+          <ul aria-label="Inimigos">
+            {view.enemies.map(({ id, health, maxHealth, announcement }) => (
+              <Fighter
+                key={id}
+                id={id}
+                side="enemy"
+                name={name(id)}
+                health={health}
+                maxHealth={maxHealth}
+                note={
+                  announcement
+                    ? `Anunciou ${name(announcement.abilityId)} em ${announcement.targetIds.map(name).join(', ')}`
+                    : undefined
+                }
+                down={health === 0}
+                acting={id === view.actorId}
+                frame={frame}
+                menu={health > 0 ? menuFor(id, true) : null}
+                menuKey={combat}
+              />
+            ))}
+          </ul>
+        </div>
+        <footer className="combat-arena__footer">
+          <div>
+            <p className="combat-arena__cycle">
+              <HintTerm hint={cycleHint} /> {view.cycle}
+              {view.maxCycles !== null && `/${view.maxCycles}`}
+            </p>
+            {!frame && turn && (
+              <p>
+                Turno de {name(turn.actorId)} ·{' '}
+                {turn.phase === 'prepare' ? 'Preparar' : 'Atacar'} · Ataques
+                restantes: {turn.attacksRemaining}
+              </p>
+            )}
+            {!frame && escape?.unavailableReason && (
+              <p>Fuga indisponível: {escape.unavailableReason}</p>
+            )}
+            {!frame && status}
+          </div>
+          <div className="combat-arena__actions">
+            {frame && (
+              <button
+                type="button"
+                onClick={() => {
+                  // O botão some: o foco fica na arena, e não no corpo da página.
+                  section.current?.focus({ preventScroll: true })
+                  onFinishPlayback()
+                }}
+              >
+                Pular
+              </button>
+            )}
+            {ids && escape && offer('escapeCombat') && (
+              <LeaveAction
+                kind="escapeCombat"
+                escape={escape}
+                pending={pending}
+                onConfirm={() => onAction({ type: 'escapeCombat', ...ids })}
+              />
+            )}
+            {ids && offer('endCombatTurn') && (
+              <button
+                type="button"
+                className="campaign-primary"
+                disabled={pending}
+                onClick={() => onAction({ type: 'endCombatTurn', ...ids })}
+              >
+                Encerrar turno
+              </button>
+            )}
+          </div>
+        </footer>
+        {frame?.overlay !== undefined && (
+          <div key={index} className="cycle-overlay" aria-hidden="true">
+            <p>{frame.overlay}</p>
+          </div>
+        )}
+        {/* REQ-341: cada passo anunciado uma vez. */}
+        <p className="combat-arena__announcer" aria-live="polite">
+          {frame?.text}
+        </p>
+      </div>
+    </section>
+  )
+}

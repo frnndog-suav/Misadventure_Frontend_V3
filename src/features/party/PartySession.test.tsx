@@ -165,12 +165,27 @@ async function openFolder(): Promise<void> {
   await openPanel('Pasta TCG')
 }
 
-/** Abre a ficha do membro pelo nome na esteira do relógio (REQ-144, REQ-145). */
+/** Texto da dimensão no alto dos Objetivos (REQ-333). */
+async function dimensionText(): Promise<string> {
+  const open = screen.queryByRole('dialog', { name: 'Objetivos' })
+  if (!open) fireEvent.click(screen.getByRole('button', { name: 'Objetivos' }))
+  const text = screen.getByText(/^Dimensão: /).textContent
+  if (!open)
+    fireEvent.click(
+      within(screen.getByRole('dialog', { name: 'Objetivos' })).getByRole(
+        'button',
+        { name: 'Fechar' },
+      ),
+    )
+  return text
+}
+
+/** Abre a ficha pelo nome na lista de membros do grupo (REQ-145, REQ-333). */
 async function openSheet(name: string): Promise<HTMLElement> {
   const open = screen.queryByRole('dialog', { name })
   if (!open) {
     const belt = await screen.findByRole('list', {
-      name: 'Ordem dos jogadores',
+      name: 'Membros',
     })
     fireEvent.click(within(belt).getAllByRole('button', { name })[0])
   }
@@ -185,6 +200,12 @@ async function openHere(): Promise<HTMLElement> {
   return dialogs[dialogs.length - 1]
 }
 
+/** Zonas ligadas, na lista "Travessias" do popover (REQ-335). */
+const crossings = (popover: HTMLElement) =>
+  within(within(popover).getByRole('list', { name: 'Travessias' }))
+    .getAllByRole('listitem')
+    .map((item) => item.textContent)
+
 /** "Recuperar" é um botão que pede a opção (REQ-139). */
 async function openRecover(): Promise<void> {
   await openHere()
@@ -198,6 +219,30 @@ function openMenu(): HTMLElement {
   if (open) return open
   fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
   return screen.getByRole('dialog', { name: 'Menu' })
+}
+
+/** REQ-341: leva a apresentação do combate direto ao estado recebido. */
+async function skipCombat(): Promise<void> {
+  fireEvent.click(await screen.findByRole('button', { name: 'Pular' }))
+}
+
+/** REQ-340: abre o menu do participante, quando ele aceita ação. */
+async function openFighter(list: 'Aliados' | 'Inimigos' = 'Inimigos') {
+  const fighter = await waitFor(() => {
+    const [button] = within(
+      screen.getByRole('list', { name: list }),
+    ).getAllByRole('button')
+    expect(button).toHaveAttribute('aria-haspopup', 'dialog')
+    return button!
+  })
+  if (fighter.getAttribute('aria-expanded') !== 'true') fireEvent.click(fighter)
+  const name = fighter.querySelector('.fighter__name, .fighter__orb-name')!
+  return screen.getByRole('dialog', { name: name.textContent! })
+}
+
+/** REQ-340: "Atacar" no menu do primeiro inimigo. */
+async function openAttack(): Promise<HTMLElement> {
+  return within(await openFighter()).getByRole('button', { name: 'Atacar' })
 }
 
 /** Abre o popover "Objetivos" do cabeçalho (REQ-301). */
@@ -260,7 +305,7 @@ it('REQ-103 a REQ-105: reenvia a mesma intenção após falha e aplica a nova or
   )
   const view = renderParty(party.id)
   const endTurn = () => screen.getByRole('button', { name: 'Encerrar a vez' })
-  const order = () => screen.getByRole('list', { name: 'Ordem dos jogadores' })
+  const order = () => screen.getByRole('list', { name: 'Membros' })
   await openHere()
   fireEvent.click(
     await screen.findByRole('button', { name: /^Concluir dimensão/ }),
@@ -268,6 +313,10 @@ it('REQ-103 a REQ-105: reenvia a mesma intenção após falha e aplica a nova or
   await waitFor(() => expect(requests).toHaveLength(1))
   expect(requests[0].key).toMatch(/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i)
   expect(endTurn()).toBeDisabled()
+  // REQ-343: com a ação em voo não há o que reenviar nem retomar.
+  expect(
+    screen.queryByRole('button', { name: /Reenviar ação|Retomar sessão/ }),
+  ).toBeNull()
   expect(within(order()).getByText('Lia').closest('li')).toHaveAttribute(
     'aria-current',
     'true',
@@ -288,12 +337,19 @@ it('REQ-103 a REQ-105: reenvia a mesma intenção após falha e aplica a nova or
   })
   expect(requests[1]).toEqual(requests[0])
   expect(JSON.parse(requests[1].body)).toEqual({ type: 'completeDimension' })
-  expect(await screen.findByText('Dimensão: Segunda Dimensão')).toBeVisible()
+  await waitFor(async () =>
+    expect(await dimensionText()).toBe('Dimensão: Segunda Dimensão'),
+  )
   expect(
     within(order())
       .getAllByRole('listitem')
       .map((item) => item.textContent),
-  ).toEqual(['Ajudante 2', 'Lia', 'Ajudante 1']) // REQ-144: esteira da nova ordem
+  ).toEqual([
+    'Ajudante 3 (IA)',
+    'Ajudante 2 (IA)',
+    'Lia (host)',
+    'Ajudante 1 (IA)',
+  ]) // REQ-333
   expect(endTurn()).toBeEnabled()
   fireEvent.click(endTurn())
   await waitFor(() => expect(requests).toHaveLength(3))
@@ -507,17 +563,18 @@ it('REQ-63: salva a Urbana atual, mantém o estado em uma recusa e recupera o po
 
 it.each([
   ['heal', 'Desistir'],
-  ['reflection', /Atacar Lobo/],
+  ['reflection', 'Atacar'],
 ])(
   'REQ-64: reabre a escolha com o membro caído e apresenta o respawn (%s)',
   async (scenario, action) => {
     const id = 'fixture.knockout-' + scenario
     const view = renderParty(id)
-    fireEvent.click(await screen.findByRole('button', { name: action }))
     if (scenario === 'heal') {
-      fireEvent.click(
-        screen.getByRole('button', { name: 'Confirmar desistência' }),
-      )
+      fireEvent.click(await screen.findByRole('button', { name: action }))
+      fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
+    } else {
+      fireEvent.click(await openAttack())
+      await skipCombat()
     }
     await screen.findByRole('region', { name: 'Recompensa pendente' })
     await openHostSheet()
@@ -567,8 +624,8 @@ it('REQ-64: a doação fatal fora de combate mostra a vez jogável com a recarga
 
 it.each([
   ['fatal-payment', 'Pagar requisito'],
-  ['defeat', 'Encerrar turno de combate'],
-  ['reflection-auto', /Atacar Lobo/],
+  ['defeat', 'Encerrar turno'],
+  ['reflection-auto', 'Atacar'],
 ])(
   'REQ-64: mostra o desfecho e mantém o resumo após recarga (%s)',
   async (scenario, action) => {
@@ -578,7 +635,12 @@ it.each([
       const life = (await screen.findByText(/Doe 2 PV\. ·/)).closest('li')!
       fireEvent.click(within(life).getByRole('button', { name: action }))
     } else {
-      fireEvent.click(await screen.findByRole('button', { name: action }))
+      fireEvent.click(
+        action === 'Atacar'
+          ? await openAttack()
+          : await screen.findByRole('button', { name: action }),
+      )
+      await skipCombat()
     }
     await openHostSheet()
     const summary = await screen.findByRole('region', {
@@ -761,7 +823,22 @@ it('REQ-57: ao reabrir usa a escolha carregada pelo GET', async () => {
   ).not.toBeInTheDocument()
 })
 
-it('REQ-58: envia o ID da cópia escolhida e mantém a seleção após recusa de mínimo', async () => {
+/** REQ-336: Enter na carta da mão abre o mini menu com o pagamento. */
+async function payWith(copyId: string) {
+  const card = await waitFor(() => {
+    const node = document.querySelector<HTMLElement>(
+      `[data-payment-copy="${copyId}"] .detail-card`,
+    )
+    expect(node).not.toBeNull()
+    return node!
+  })
+  fireEvent.keyDown(card, { key: 'Enter' })
+  const pay = screen.getByRole('button', { name: 'Pagar com esta carta' })
+  await waitFor(() => expect(pay).toBeEnabled())
+  fireEvent.click(pay)
+}
+
+it('REQ-58 e REQ-336: "Pagar com esta carta" envia o ID da cópia e segue disponível após recusa de mínimo', async () => {
   const requests: unknown[] = []
   server.use(
     http.post(
@@ -773,9 +850,8 @@ it('REQ-58: envia o ID da cópia escolhida e mantém a seleção após recusa de
     ),
   )
   renderParty('party-evento-copia-recusada')
-  const copy = await screen.findByRole('checkbox', { name: /h2/ })
-  fireEvent.click(copy)
-  fireEvent.click(screen.getByRole('button', { name: 'Pagar requisito' }))
+  await payWith('h2')
+  expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   expect(
     await screen.findByText('Vigor — mínimo 5, atual 4'),
   ).toBeInTheDocument()
@@ -787,7 +863,7 @@ it('REQ-58: envia o ID da cópia escolhida e mantém a seleção após recusa de
       payment: { handCards: ['h2'] },
     },
   ])
-  expect(copy).toBeChecked()
+  expect(document.querySelector('[data-payment-copy="h2"]')).not.toBeNull()
 })
 
 it('REQ-57: ativa consumível com 0 PA e oculta a ativação e a fuga após pagamento', async () => {
@@ -822,8 +898,7 @@ it('REQ-57: ativa consumível com 0 PA e oculta a ativação e a fuga após paga
     effectIndex: 0,
   })
 
-  fireEvent.click(screen.getByRole('checkbox', { name: /h2/ }))
-  fireEvent.click(screen.getByRole('button', { name: 'Pagar requisito' }))
+  await payWith('h2')
   const receipts = await screen.findByRole('list', {
     name: 'Recibos de pagamento',
   })
@@ -847,7 +922,7 @@ it('REQ-58: sorteia sem payment, atualiza o saldo e guarda o recibo', async () =
   ).toHaveTextContent('h2')
 })
 
-it('REQ-58: envia todas as cópias da manipulação em uma parte', async () => {
+it('REQ-58 e REQ-336: seleciona, tira e envia todas as cópias da manipulação em uma parte', async () => {
   const encounter = partyEncounterFixture.randomEventEncounter!
   const party: Party = {
     ...partyEncounterFixture,
@@ -887,10 +962,17 @@ it('REQ-58: envia todas as cópias da manipulação em uma parte', async () => {
     ),
   )
   renderParty('party-evento-revelado')
-  fireEvent.click(await screen.findByRole('checkbox', { name: /h1/ }))
+  await payWith('h2')
+  fireEvent.click(
+    screen.getByRole('button', { name: /^Tirar .*\(h2\) do pagamento$/ }),
+  )
+  expect(
+    screen.queryByRole('list', { name: 'Cartas escolhidas' }),
+  ).not.toBeInTheDocument()
+  await payWith('h1')
   const pay = screen.getByRole('button', { name: 'Pagar requisito' })
   expect(pay).toBeDisabled()
-  fireEvent.click(screen.getByRole('checkbox', { name: /h2/ }))
+  await payWith('h2')
   fireEvent.click(pay)
   await waitFor(() =>
     expect(requests).toEqual([
@@ -915,14 +997,14 @@ it.each([
   [
     'party-evento-minimo',
     'Desistir',
-    'Confirmar desistência',
+    'Confirmar',
     'Revés por desistência',
     'Reposição: 1 de 1 cartas.',
   ],
   [
     'party-evento-fuga-sem-pa',
     'Fugir',
-    'Confirmar fuga',
+    'Confirmar',
     'Revés por falha na fuga',
     'Dívida de PA na próxima vez: 1',
   ],
@@ -944,6 +1026,40 @@ it.each([
       within(result).getByRole('heading', { name: title }),
     ).toBeInTheDocument()
     expect(result).toHaveTextContent(detail)
+  },
+)
+
+it.each([
+  ['party-evento-minimo', 'Desistir', /coisa ruim/],
+  ['party-evento-fuga-sem-pa', 'Fugir', /de Vigor, com ou sem sucesso/],
+])(
+  'REQ-337: %s explica "%s" e só "Confirmar" envia',
+  async (id, action, explanation) => {
+    const requests: unknown[] = []
+    server.use(
+      http.post(`*/parties/${id}/actions`, async ({ request }) => {
+        requests.push(await request.clone().json())
+      }),
+    )
+    renderParty(id)
+    const button = await screen.findByRole('button', { name: action })
+    await waitFor(() => expect(button).toBeEnabled())
+    fireEvent.click(button)
+    const popover = screen.getByRole('dialog', { name: `${action} do evento?` })
+    expect(popover).toHaveTextContent(explanation)
+    fireEvent.click(within(popover).getByRole('button', { name: 'Cancelar' }))
+    expect(popover).not.toBeInTheDocument()
+    expect(button).toHaveFocus()
+    fireEvent.click(button)
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(requests).toEqual([])
+    fireEvent.click(button)
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
+    expect(
+      await screen.findByRole('region', { name: 'Resultado do último evento' }),
+    ).toBeInTheDocument()
+    expect(requests).toHaveLength(1)
   },
 )
 
@@ -1052,13 +1168,13 @@ describe('REQ-16: grupo em sessão', () => {
     await waitFor(() => expect(calls).toBeGreaterThan(0))
     expect(status()).toHaveTextContent('Abrindo o grupo…')
     release()
-    await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' })
+    await screen.findByText('Os Teimosos', { selector: 'summary' })
   })
 
   it('REQ-16: com 200 mostra nome, membros com host, situação, data, botão e placeholder', async () => {
     renderParty()
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' }),
+      await screen.findByText('Os Teimosos', { selector: 'summary' }),
     ).toBeInTheDocument()
     const members = screen.getByRole('list', { name: 'Membros' })
     expect(within(members).getAllByRole('listitem')).toHaveLength(1)
@@ -1082,7 +1198,7 @@ describe('REQ-16: grupo em sessão', () => {
       ),
     )
     renderParty()
-    await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' })
+    await screen.findByText('Os Teimosos', { selector: 'summary' })
     expect(within(openMenu()).getByText('Pausado')).toBeInTheDocument()
   })
 
@@ -1098,7 +1214,7 @@ describe('REQ-16: grupo em sessão', () => {
       }),
     )
     renderParty()
-    await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' })
+    await screen.findByText('Os Teimosos', { selector: 'summary' })
     fireEvent.click(endButton())
     await waitFor(() => expect(ended).toBe(true))
     expect(endButton()).toBeDisabled()
@@ -1138,7 +1254,7 @@ describe('REQ-16: grupo em sessão', () => {
       ),
     )
     renderParty()
-    await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' })
+    await screen.findByText('Os Teimosos', { selector: 'summary' })
     fireEvent.click(endButton())
     await waitFor(() =>
       expect(status()).toHaveTextContent('Grupo não encontrado.'),
@@ -1155,7 +1271,7 @@ describe('REQ-16: grupo em sessão', () => {
       ),
     )
     renderParty()
-    await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' })
+    await screen.findByText('Os Teimosos', { selector: 'summary' })
     fireEvent.click(endButton())
     await waitFor(() =>
       expect(status()).toHaveTextContent(
@@ -1199,7 +1315,7 @@ describe('REQ-16: grupo em sessão', () => {
       ),
     )
     renderParty()
-    await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' })
+    await screen.findByText('Os Teimosos', { selector: 'summary' })
     fireEvent.click(endButton())
     await waitFor(() =>
       expect(status()).toHaveTextContent(
@@ -1323,7 +1439,7 @@ describe('REQ-44: inventário, equipamentos e bolsa na tela do grupo', () => {
 describe('REQ-30: partida preparada na tela do grupo', () => {
   const lia = partyInSessionFixture.members[0]
 
-  it('REQ-30: mostra dimensão, cidade inicial e "Ordem dos jogadores" na ordem recebida; "Membros" continua', async () => {
+  it('REQ-30: mostra dimensão, cidade inicial e "Membros" na ordem recebida', async () => {
     const second = {
       ...lia,
       id: 'member-bo',
@@ -1340,25 +1456,20 @@ describe('REQ-30: partida preparada na tela do grupo', () => {
       ),
     )
     renderParty()
-    expect(
-      await screen.findByText('Dimensão: Dimensão de Teste'),
-    ).toBeInTheDocument()
+    await screen.findByRole('list', { name: 'Membros' })
+    await waitFor(async () =>
+      expect(await dimensionText()).toBe('Dimensão: Dimensão de Teste'),
+    )
     expect(
       within(openMenu()).getByText('Cidade inicial: Porto Cinzento'),
     ).toBeInTheDocument()
     fireEvent.click(within(openMenu()).getByRole('button', { name: 'Fechar' }))
-    // REQ-144: a ordem vira a esteira circular do relógio.
-    const order = screen.getByRole('list', { name: 'Ordem dos jogadores' })
+    const order = screen.getByRole('list', { name: 'Membros' })
     expect(
       within(order)
         .getAllByRole('listitem')
         .map((li) => li.textContent),
-    ).toEqual(['Bo', 'Lia', 'Bo'])
-    expect(
-      within(screen.getByRole('list', { name: 'Membros' })).getAllByRole(
-        'listitem',
-      ),
-    ).toHaveLength(2)
+    ).toEqual(['Bo', 'Lia (host)'])
   })
 
   it('REQ-30: a seção do membro mostra classe com trava, números recebidos, modificadores, zonas e contagens', async () => {
@@ -1514,7 +1625,7 @@ describe('REQ-30: partida preparada na tela do grupo', () => {
       }),
     )
     renderParty()
-    await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' })
+    await screen.findByText('Os Teimosos', { selector: 'summary' })
     expect(status()).toHaveTextContent('Carregando a partida…')
     release()
     await waitFor(() => expect(status()).toHaveTextContent(''))
@@ -1534,7 +1645,7 @@ describe('REQ-30: partida preparada na tela do grupo', () => {
       await screen.findByRole('region', { name: 'Mão (7)' }),
     ).toBeInTheDocument()
     expect(status()).toHaveTextContent('Carregando a partida…')
-    expect(screen.getByText('Dimensão: …')).toBeInTheDocument()
+    expect(await dimensionText()).toBe('Dimensão: …')
     release()
   })
 
@@ -1572,13 +1683,14 @@ describe('REQ-34: mapa da partida', () => {
     await waitFor(() => expect(status()).toHaveTextContent(''))
   }
 
-  it('REQ-34 e REQ-144: a região "Mapa" fica no palco; a ordem dos jogadores, no relógio do cabeçalho', async () => {
+  it('REQ-34 e REQ-144: a região "Mapa" fica no palco, sem título visível; a ordem dos jogadores, no cabeçalho', async () => {
     await renderMap()
-    const order = screen.getByRole('list', { name: 'Ordem dos jogadores' })
+    const order = screen.getByRole('list', { name: 'Membros' })
     expect(screen.getByRole('region', { name: 'Palco' })).toContainElement(
       mapRegion(),
     )
     expect(screen.getByRole('banner')).toContainElement(order)
+    expect(screen.queryByRole('heading', { name: 'Mapa' })).toBeNull()
   })
 
   it('REQ-34: cada zona ocupa a posição (x, y) recebida: x para a direita, y para baixo', async () => {
@@ -1742,7 +1854,7 @@ describe('REQ-34: mapa da partida', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('REQ-34 e REQ-307: clicar numa zona a marca e mostra a arte e "Travessias com" na ordem recebida', async () => {
+  it('REQ-34 e REQ-307: clicar numa zona a marca e mostra a arte e "Travessias" na ordem recebida', async () => {
     await renderMap()
     fireEvent.click(zoneButton('Porto Cinzento'))
     expect(zoneButton('Porto Cinzento')).toHaveAttribute('aria-pressed', 'true')
@@ -1750,9 +1862,7 @@ describe('REQ-34: mapa da partida', () => {
     expect(
       within(chosen).getByRole('group', { name: 'Porto Cinzento' }),
     ).toBeInTheDocument()
-    expect(chosen).toHaveTextContent(
-      'Travessias com: Curva de Pedra, Bosque Sussurrante',
-    )
+    expect(crossings(chosen)).toEqual(['Curva de Pedra', 'Bosque Sussurrante'])
   })
 
   it('REQ-34: clicar na zona marcada não desmarca; clicar em outra troca a escolha', async () => {
@@ -1767,10 +1877,10 @@ describe('REQ-34: mapa da partida', () => {
     )
     expect(zoneButton('Mina Velha')).toHaveAttribute('aria-pressed', 'true')
     const chosen = await screen.findByRole('dialog', { name: 'Mina Velha' })
-    expect(chosen).toHaveTextContent('Travessias com: Curva de Pedra')
+    expect(crossings(chosen)).toEqual(['Curva de Pedra'])
   })
 
-  it('REQ-34: zona sem crossings mostra "Travessias com: nenhuma"', async () => {
+  it('REQ-34: zona sem crossings mostra "Nenhuma travessia."', async () => {
     server.use(
       http.post('*/parties/:partyId/session', () =>
         HttpResponse.json({
@@ -1785,7 +1895,7 @@ describe('REQ-34: mapa da partida', () => {
     await renderMap()
     fireEvent.click(zoneButton('Porto Cinzento'))
     const chosen = await screen.findByRole('dialog', { name: 'Porto Cinzento' })
-    expect(chosen).toHaveTextContent('Travessias com: nenhuma')
+    expect(chosen).toHaveTextContent('Nenhuma travessia.')
   })
 
   it('REQ-34: com os títulos ainda não recebidos, mostra "Carregando a partida…" e "…" no lugar do título', async () => {
@@ -1816,7 +1926,7 @@ describe('REQ-139: popover da zona', () => {
     await waitFor(() => expect(status()).toHaveTextContent(''))
   }
 
-  it('REQ-139: a zona do host abre um popover "{title}" com a carta, "Travessias com" e as ações do host; "Encerrar a vez" fica fora', async () => {
+  it('REQ-139: a zona do host abre um popover "{title}" com a carta, "Travessias" e as ações do host; "Encerrar a vez" fica fora', async () => {
     await renderMap()
     fireEvent.click(zoneButton('Porto Cinzento'))
     const popover = await screen.findByRole('dialog', {
@@ -1824,9 +1934,7 @@ describe('REQ-139: popover da zona', () => {
     })
     expect(popover).not.toHaveAttribute('aria-modal')
     expect(mapRegion()).not.toContainElement(popover)
-    expect(popover).toHaveTextContent(
-      'Travessias com: Curva de Pedra, Bosque Sussurrante',
-    )
+    expect(crossings(popover)).toEqual(['Curva de Pedra', 'Bosque Sussurrante'])
     for (const name of ['Recuperar', 'Ajustar deck', 'Usar cofre'])
       expect(within(popover).getByRole('button', { name })).toBeEnabled()
     expect(
@@ -1855,7 +1963,7 @@ describe('REQ-139: popover da zona', () => {
       'Movimentar para Curva de Pedra',
       'Ajuda: Movimentar para Curva de Pedra',
     ])
-    expect(within(popover).queryByRole('listitem')).toBeNull()
+    expect(within(popover).getAllByRole('list')).toHaveLength(1)
   })
 
   it('REQ-139: Esc fecha o popover, devolve o foco à zona e ela continua marcada', async () => {
@@ -1924,9 +2032,15 @@ describe('REQ-139: popover da zona', () => {
       })
       if (closed) fireEvent.keyDown(popover, { key: 'Escape' })
       fireEvent.click(screen.getByRole('button', { name: 'Encerrar a vez' }))
-      expect(
-        await screen.findByText('Dimensão: Segunda Dimensão'),
-      ).toBeVisible()
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+      await waitFor(() =>
+        expect(within(openMenu()).getByText(/^Dimensão: /)).toHaveTextContent(
+          'Dimensão: Segunda Dimensão',
+        ),
+      )
+      fireEvent.click(
+        within(openMenu()).getByRole('button', { name: 'Fechar' }),
+      )
       expect(screen.queryByRole('dialog')).toBeNull()
       expect(
         within(mapRegion()).queryByRole('button', { pressed: true }),
@@ -1951,8 +2065,20 @@ describe('REQ-307: popover horizontal da zona', () => {
   it('REQ-307: mostra a arte, o tipo e o local; sem a carta completa, a lista de ações e "Setas de conexão"', async () => {
     const popover = await openZone('Porto Cinzento')
     const art = within(popover).getByRole('group', { name: 'Porto Cinzento' })
-    expect(popover).toHaveTextContent('Urbana')
-    expect(popover).toHaveTextContent('Costa Cinzenta')
+    // REQ-335: tipo e local com rótulo; cada valor explica o termo.
+    expect(popover).toHaveTextContent('TipoUrbana')
+    expect(popover).toHaveTextContent('LocalCosta Cinzenta')
+    for (const [term, text] of [
+      ['Urbana', 'Um tipo de zona: cidades e metrópoles.'],
+      ['Costa Cinzenta', 'O lugar que esta zona representa'],
+    ] as const) {
+      fireEvent.focus(within(popover).getByText(term))
+      const tip = screen.getByRole('tooltip')
+      expect(tip).toHaveTextContent(text)
+      expect(tip).toHaveTextContent('Como funciona')
+      expect(tip).toHaveTextContent('Exemplo')
+      fireEvent.blur(within(popover).getByText(term))
+    }
     expect(within(popover).queryByRole('article')).toBeNull()
     expect(popover).not.toHaveTextContent('Setas de conexão')
     fireEvent.contextMenu(art)
@@ -1976,7 +2102,7 @@ describe('REQ-307: popover horizontal da zona', () => {
     expect(popover).toBeInTheDocument()
   })
 
-  it('REQ-307: "Travessias com" mostra cada vizinha com a imagem da direção', async () => {
+  it('REQ-307: "Travessias" mostra cada vizinha com a imagem da direção', async () => {
     const popover = await openZone('Porto Cinzento')
     expect(
       within(popover)
@@ -2264,9 +2390,9 @@ describe('REQ-144: relógio da vez', () => {
   const rui = { ...lia, id: 'member-rui', characterName: 'Rui', isHost: false }
   const clock = () => screen.getByRole('region', { name: 'A vez' })
   const rows = () =>
-    within(
-      screen.getByRole('list', { name: 'Ordem dos jogadores' }),
-    ).getAllByRole('listitem')
+    within(screen.getByRole('list', { name: 'Membros' })).getAllByRole(
+      'listitem',
+    )
 
   function serve(members: (typeof lia)[], current: string): void {
     server.use(
@@ -2281,7 +2407,7 @@ describe('REQ-144: relógio da vez', () => {
     )
   }
 
-  it('REQ-144: no cabeçalho, "Rodada", vez, pontos, "Encerrar a vez" e a esteira anterior/atual/próximo', async () => {
+  it('REQ-144: no cabeçalho, "Rodada", vez, pontos, "Encerrar a vez", sem a esteira dos jogadores', async () => {
     serve([bo, lia, rui], lia.id)
     renderParty()
     await screen.findByRole('region', { name: 'A vez' })
@@ -2292,29 +2418,32 @@ describe('REQ-144: relógio da vez', () => {
     expect(
       within(clock()).getByRole('button', { name: 'Encerrar a vez' }),
     ).toBeInTheDocument()
-    expect(
-      within(clock()).getByRole('list', { name: 'Ordem dos jogadores' }),
-    ).toBeInTheDocument()
-    expect(rows().map((li) => li.textContent)).toEqual(['Bo', 'Lia', 'Rui'])
+    expect(within(clock()).queryByRole('list')).toBeNull()
+    expect(rows().map((li) => li.textContent)).toEqual([
+      'Bo',
+      'Lia (host)',
+      'Rui',
+    ])
     expect(rows()[1]).toHaveAttribute('aria-current', 'true')
     expect(rows()[0]).not.toHaveAttribute('aria-current')
     expect(rows()[2]).not.toHaveAttribute('aria-current')
   })
 
-  it('REQ-144: a esteira é circular (depois do último vem o primeiro)', async () => {
+  it('REQ-333: o título e o avatar são do jogador da vez; a lista marca essa pessoa', async () => {
     serve([bo, lia, rui], rui.id)
     renderParty()
-    await screen.findByRole('region', { name: 'A vez' })
-    expect(rows().map((li) => li.textContent)).toEqual(['Lia', 'Rui', 'Bo'])
-    expect(rows()[1]).toHaveAttribute('aria-current', 'true')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Rui' }),
+    ).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Ficha de Rui' })).toBeVisible()
+    expect(rows()[2]).toHaveAttribute('aria-current', 'true')
   })
 
-  it('REQ-144: com um só membro, as três linhas são ele', async () => {
+  it('REQ-333: com um só membro, a lista tem uma linha', async () => {
     serve([lia], lia.id)
     renderParty()
     await screen.findByRole('region', { name: 'A vez' })
-    expect(rows().map((li) => li.textContent)).toEqual(['Lia', 'Lia', 'Lia'])
-    expect(rows()[1]).toHaveAttribute('aria-current', 'true')
+    expect(rows().map((li) => li.textContent)).toEqual(['Lia (host)'])
   })
 })
 
@@ -4101,6 +4230,7 @@ describe('REQ-62: escolha de efeitos disparados', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Revelar carta' }),
     )
+    await skipCombat()
     await choice()
     const paused = (await snapshot(id)).triggeredEffectChoice
     expect(paused).toMatchObject({
@@ -4111,32 +4241,23 @@ describe('REQ-62: escolha de efeitos disparados', () => {
     renderParty(id)
     const panel = await choice()
     expect((await snapshot(id)).triggeredEffectChoice).toEqual(paused)
-    expect(
-      screen.queryByRole('list', { name: 'Transições de combate' }),
-    ).toBeNull()
-    expect(screen.queryByRole('button', { name: /Atacar/ })).toBeNull()
+    // REQ-341: ao recarregar, nada é repetido.
+    expect(screen.queryByRole('button', { name: 'Pular' })).toBeNull()
     fireEvent.click(within(panel).getByRole('button', { name: 'Recusar' }))
-    const log = await screen.findByRole('list', {
-      name: 'Transições de combate',
-    })
-    expect(
-      within(log)
-        .getAllByRole('listitem')
-        .map((item) => item.textContent),
-    ).toEqual([
-      expect.stringContaining('Lobo Cinzento → Lia'),
-      expect.stringContaining('Turno de Lia'),
-    ])
-    expect(screen.getByRole('button', { name: /Atacar/ })).toBeEnabled()
+    expect(await screen.findByText(/^Lobo Cinzento → Lia/)).toBeInTheDocument()
+    expect(screen.queryByText(/Combate iniciado/)).toBeNull()
+    await skipCombat()
+    expect(await openAttack()).toBeEnabled()
   })
 
   it('resolve o automático primeiro e usa a próxima escolha sem opção de pagar', async () => {
     const id = 'party-trigger-simultaneous'
     renderParty(id)
-    const panel = await choice()
+    let panel = await choice()
     expect(within(panel).getByRole('button', { name: 'Pagar' })).toBeEnabled()
     fireEvent.click(within(panel).getByRole('button', { name: 'Resolver' }))
-    expect(await screen.findByText(/ativou automatic-gold/)).toBeVisible()
+    await skipCombat()
+    panel = await choice()
     expect(within(panel).queryByRole('button', { name: 'Pagar' })).toBeNull()
     expect(within(panel).queryByText('Pagar 1 ouro')).toBeNull()
     expect((await snapshot(id)).triggeredEffectChoice).toMatchObject({
@@ -4166,28 +4287,19 @@ describe('REQ-62: escolha de efeitos disparados', () => {
         gold: 0,
         health: before.health + Number(button === 'Pagar'),
       })
-      const log = screen.getByRole('list', { name: 'Transições de combate' })
-      expect(
-        within(log)
-          .getAllByRole('listitem')
-          .map((item) => item.textContent),
-      ).toEqual([
-        ...(button === 'Pagar'
-          ? [expect.stringContaining('ativou passive-gold')]
-          : []),
-        expect.stringContaining('ativou automatic-gold'),
-        expect.stringContaining('Lobo Cinzento → Lia'),
-        expect.stringContaining('Turno de Lia'),
-      ])
+      await skipCombat()
+      expect(await openAttack()).toBeEnabled()
     },
   )
 
   it('exibe a recusa de uma escolha consumida e preserva a última projeção confirmada', async () => {
     const id = 'party-trigger-simultaneous'
     renderParty(id)
+    fireEvent.click(
+      within(await choice()).getByRole('button', { name: 'Resolver' }),
+    )
+    await skipCombat()
     const panel = await choice()
-    fireEvent.click(within(panel).getByRole('button', { name: 'Resolver' }))
-    const transition = await screen.findByText(/ativou automatic-gold/)
     const decline = within(panel).getByRole('button', { name: 'Recusar' })
     const request = () => resolve(id, 'choice-2', 'passive-gold', 'decline')
     await request()
@@ -4200,7 +4312,6 @@ describe('REQ-62: escolha de efeitos disparados', () => {
     await waitFor(() =>
       expect(status()).toHaveTextContent(actionNotAllowedFixture.error.message),
     )
-    expect(transition).toBeVisible()
     expect(decline).toBeEnabled()
     expect(await snapshot(id)).toEqual(consumed)
   })
@@ -4242,27 +4353,25 @@ describe('REQ-62: escolha de efeitos disparados', () => {
 })
 
 describe('REQ-61: combate solo', () => {
-  const combatLog = () =>
-    screen.getByRole('list', { name: 'Transições de combate' })
-  it('revela, exibe o lote em ordem, ataca e restaura a recompensa após Reflexão fatal', async () => {
+  it('REQ-341: revela, apresenta o lote, ataca e restaura a recompensa após Reflexão fatal', async () => {
     const id = 'party-combat-solo'
     const first = renderParty(id)
     fireEvent.click(
       await screen.findByRole('button', { name: 'Revelar carta' }),
     )
     const combat = await screen.findByRole('region', { name: 'Lobo Cinzento' })
-    expect(within(combat).getByText(/Preparar/)).toBeInTheDocument()
+    expect(within(combat).getByText(/^Combate iniciado/)).toBeInTheDocument()
     expect(endButton()).toBeDisabled()
-    const log = screen.getByRole('list', { name: 'Transições de combate' })
+    await skipCombat()
+    expect(within(combat).getByText(/Turno de Lia.*Preparar/)).toBeVisible()
+    fireEvent.click(await openAttack())
+    // O fim só aparece depois da última transição.
+    expect(await screen.findByText(/^Lia → Lobo Cinzento/)).toBeInTheDocument()
+    expect(screen.queryByText(/Vitória.*caído/)).toBeNull()
     expect(
-      within(log)
-        .getAllByRole('listitem')
-        .map((item) => item.textContent),
-    ).toEqual([
-      expect.stringContaining('Combate iniciado'),
-      expect.stringContaining('Turno de'),
-    ])
-    fireEvent.click(within(combat).getByRole('button', { name: /Atacar/ }))
+      screen.queryByRole('region', { name: 'Recompensa pendente' }),
+    ).toBeNull()
+    await skipCombat()
     expect(await screen.findByText(/Vitória.*caído/)).toBeInTheDocument()
     first.unmount()
     renderParty(id)
@@ -4272,38 +4381,34 @@ describe('REQ-61: combate solo', () => {
     // REQ-305: ao recarregar, o resultado não reabre; a escolha continua.
     expect(screen.getByRole('region', { name: 'Mapa' })).toBeInTheDocument()
     expect(screen.queryByText(/Vitória.*caído/)).toBeNull()
-    expect(
-      screen.queryByRole('list', { name: 'Transições de combate' }),
-    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pular' })).toBeNull()
     fireEvent.click(within(reward).getByRole('button', { name: 'Deixar' }))
     await waitFor(() => expect(reward).not.toBeInTheDocument())
   })
 
-  it('identifica os participantes quando o combate termina na própria revelação', async () => {
+  it('REQ-341: o combate que termina na própria revelação também é apresentado', async () => {
     renderParty('party-combat-immediate')
     fireEvent.click(
       await screen.findByRole('button', { name: 'Revelar carta' }),
     )
-    expect(await screen.findByText(/Vitória.*caído/)).toBeInTheDocument()
+    // A carta só é conhecida agora: a apresentação espera ela carregar.
     expect(
-      within(combatLog())
-        .getAllByRole('listitem')
-        .map((item) => item.textContent),
-    ).toEqual([
-      expect.stringContaining('Combate iniciado'),
-      expect.stringContaining('Turno de Lia'),
-      expect.stringContaining('Lia → Lobo Cinzento'),
-      expect.stringContaining('Combate encerrado'),
-    ])
+      await screen.findByText(/^Combate iniciado · Lobo Cinzento/),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/Vitória.*caído/)).toBeNull()
+    expect(
+      screen.getByRole('list', { name: 'Ordem de combate' }),
+    ).toHaveTextContent('Lia')
+    await skipCombat()
+    expect(await screen.findByText(/Vitória.*caído/)).toBeInTheDocument()
   })
 
   it('restaura um combate em andamento sem repetir o lote anterior', async () => {
     const id = 'party-combat-active'
     const { unmount } = renderParty(id)
-    const ability = await screen.findByRole('button', {
-      name: 'Usar habilidade',
-    })
-    fireEvent.click(ability)
+    fireEvent.click(
+      within(await openFighter()).getByRole('button', { name: /^Usar strike/ }),
+    )
     expect(await screen.findByText(/usou strike/)).toBeInTheDocument()
     unmount()
     renderParty(id)
@@ -4311,12 +4416,10 @@ describe('REQ-61: combate solo', () => {
     expect(
       within(combat).getByText(/Turno de Lia.*Preparar/),
     ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pular' })).toBeNull()
+    expect(await openAttack()).toBeEnabled()
     expect(
-      within(combat).queryByRole('button', { name: 'Usar habilidade' }),
-    ).not.toBeInTheDocument()
-    expect(within(combat).getByRole('button', { name: /Atacar/ })).toBeEnabled()
-    expect(
-      screen.queryByRole('list', { name: 'Transições de combate' }),
+      screen.queryByRole('button', { name: /^Usar strike/ }),
     ).not.toBeInTheDocument()
   })
 
@@ -4338,11 +4441,12 @@ describe('REQ-61: combate solo', () => {
       }),
     )
     renderParty('party-combat-amplify')
+    await openFighter()
     const units = await screen.findByLabelText('Unidades de Amplificar')
     const form = within(units.closest('fieldset')!)
     fireEvent.change(units, { target: { value: '1' } })
     fireEvent.click(form.getByLabelText(/s1/))
-    const use = form.getByRole('button', { name: 'Usar habilidade' })
+    const use = form.getByRole('button', { name: 'Confirmar' })
     fireEvent.click(use)
     await screen.findByText('Custo recusado 1')
     expect(units).toHaveValue('1')
@@ -4428,13 +4532,9 @@ describe('REQ-61: combate solo', () => {
         }),
       )
       renderParty(id)
-      const ability = within(
-        await screen.findByRole('group', { name: 'Onda de Água' }),
-      )
-      expect(
-        ability.queryByRole('combobox', { name: 'Alvo' }),
-      ).not.toBeInTheDocument()
-      const use = ability.getByRole('button', { name: 'Usar habilidade' })
+      const use = within(await openFighter()).getByRole('button', {
+        name: /^Usar Onda de Água/,
+      })
       expect(use).toBeEnabled()
       fireEvent.click(use)
       await waitFor(() =>
@@ -4455,48 +4555,48 @@ describe('REQ-61: combate solo', () => {
     expect(
       within(enemies)
         .getAllByRole('listitem')
-        .map((item) => item.textContent?.split(' · ')[0]),
+        .map((item) => item.textContent?.split(' PV')[0]),
     ).toEqual(['#1 Lobo Cinzento', '#2 Lobo Cinzento', '#3 Lobo Cinzento'])
   })
 
   it.each([
     ['Fugir', 'Fuga'],
-    ['Encerrar turno de combate', 'Derrota'],
+    ['Encerrar turno', 'Derrota'],
   ])('mostra o desfecho ao escolher %s', async (name, result) => {
     renderParty('party-combat-active')
-    fireEvent.click(
-      await screen.findByRole('button', {
-        name: name === 'Fugir' ? /Fugir/ : name,
-      }),
-    )
+    fireEvent.click(await screen.findByRole('button', { name }))
+    if (name === 'Fugir')
+      fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
+    await skipCombat()
     expect(
       await screen.findByText(new RegExp(result + ' ·')),
     ).toBeInTheDocument()
   })
 
   it.each([
-    ['Usar habilidade', /usou strike/],
-    ['Ativar efeito', /ativou focus/],
-  ])('envia os IDs projetados ao escolher %s', async (button, message) => {
-    renderParty('party-combat-active')
-    const action = await screen.findByRole('button', { name: button })
-    const combat = screen.getByRole('region', { name: 'Lobo Cinzento' })
-    expect(within(combat).getByRole('combobox', { name: 'Alvo' })).toHaveValue(
-      'wolf-1',
-    )
-    fireEvent.click(action)
-    expect(await screen.findByText(message)).toBeInTheDocument()
-    expect(
-      within(combat).queryByRole('button', { name: button }),
-    ).not.toBeInTheDocument()
-  })
+    ['Inimigos', /^Usar strike/, /usou strike/],
+    ['Aliados', /^Usar efeito de/, /ativou Concentrar/],
+  ] as const)(
+    'REQ-340: envia os IDs projetados pelo menu em %s',
+    async (list, button, message) => {
+      renderParty('party-combat-active')
+      fireEvent.click(
+        within(await openFighter(list)).getByRole('button', { name: button }),
+      )
+      expect(await screen.findByText(message)).toBeInTheDocument()
+      await skipCombat()
+      await openFighter()
+      expect(screen.queryByRole('button', { name: button })).toBeNull()
+    },
+  )
 
-  it('preserva o turno e o lote confirmado se o POST recusar a ação', async () => {
+  it('preserva o turno e o menu aberto se o POST recusar a ação', async () => {
     renderParty('party-combat-solo')
     fireEvent.click(
       await screen.findByRole('button', { name: 'Revelar carta' }),
     )
-    const attack = await screen.findByRole('button', { name: /Atacar Lobo/ })
+    await skipCombat()
+    const attack = await openAttack()
     server.use(
       http.post(
         '*/parties/party-combat-solo/actions',
@@ -4517,8 +4617,8 @@ describe('REQ-61: combate solo', () => {
     fireEvent.click(attack)
     await waitFor(() => expect(status()).toHaveTextContent('Ação recusada.'))
     expect(attack).toBeEnabled()
-    expect(combatLog()).toHaveTextContent('Combate iniciado')
     fireEvent.click(attack)
+    await skipCombat()
     expect(await screen.findByText(/Vitória.*caído/)).toBeInTheDocument()
   })
 })
@@ -5709,7 +5809,7 @@ describe('T-110 — recrutamento em grupo', () => {
       await screen.findByText(/Elenco confirmado.*Lia, Ajudante 1/),
     ).toHaveTextContent('Recusaram: Ajudante 2')
     expect(
-      screen.queryByRole('button', { name: /^Atacar / }),
+      screen.queryByRole('list', { name: 'Inimigos' }),
     ).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Pular apresentação' }))
     const alternative = await screen.findByRole('button', {
@@ -5719,12 +5819,8 @@ describe('T-110 — recrutamento em grupo', () => {
       screen.getByRole('button', { name: 'Ajudante 1 → Lia (padrão)' }),
     ).toBeEnabled()
     fireEvent.click(alternative)
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Pular apresentação' }),
-    )
-    expect(
-      await screen.findByRole('button', { name: /^Atacar / }),
-    ).toBeEnabled()
+    await skipCombat()
+    expect(await openAttack()).toBeEnabled()
     expect(
       screen.queryByRole('button', { name: 'Confirmar elenco' }),
     ).not.toBeInTheDocument()
@@ -5734,7 +5830,7 @@ describe('T-110 — recrutamento em grupo', () => {
     const id = 'fixture.group-combat-invite'
     const first = renderParty(id)
     const campaignOrder = await screen.findByRole('list', {
-      name: 'Ordem dos jogadores',
+      name: 'Membros',
     })
     expect(
       within(campaignOrder).getByRole('listitem', { current: true }),
@@ -5747,31 +5843,23 @@ describe('T-110 — recrutamento em grupo', () => {
     ).not.toBeInTheDocument()
     expect(endButton()).toBeDisabled()
     fireEvent.click(accept)
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Pular apresentação' }),
-    )
-    expect(
-      await screen.findByRole('button', { name: /^Atacar / }),
-    ).toBeEnabled()
+    await skipCombat()
+    expect(await openAttack()).toBeEnabled()
     first.unmount()
     queryClient.clear()
     renderParty(id)
     const restoredOrder = await screen.findByRole('list', {
-      name: 'Ordem dos jogadores',
+      name: 'Membros',
     })
     expect(
       within(restoredOrder).getByRole('listitem', { current: true }),
     ).toHaveTextContent('Ajudante 1')
-    expect(
-      await screen.findByRole('button', { name: /^Atacar / }),
-    ).toBeEnabled()
+    expect(await openAttack()).toBeEnabled()
     expect(
       screen.queryByRole('button', { name: 'Aceitar convite' }),
     ).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /^Atacar / }))
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Pular apresentação' }),
-    )
+    fireEvent.click(await openAttack())
+    await skipCombat()
     await screen.findByText(/Vitória · inimigos derrotados/)
     expect(screen.getByRole('button', { name: 'Deixar' })).toBeEnabled()
   })
@@ -5781,13 +5869,13 @@ describe('T-110 — recrutamento em grupo', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Confirmar elenco' }),
     )
+    await skipCombat()
     expect(
-      await screen.findByText(/^Elenco confirmado.*Lia$/),
-    ).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Pular apresentação' }))
-    expect(
-      await screen.findByRole('button', { name: /^Atacar / }),
-    ).toBeEnabled()
+      within(screen.getByRole('list', { name: 'Aliados' })).getAllByRole(
+        'listitem',
+      ),
+    ).toHaveLength(1)
+    expect(await openAttack()).toBeEnabled()
     expect(
       screen.queryByRole('button', { name: /padrão/ }),
     ).not.toBeInTheDocument()
@@ -5807,7 +5895,7 @@ describe('T-110 — recrutamento em grupo', () => {
     )
     expect(await screen.findByText('Lia recusou o convite')).toBeInTheDocument()
     expect(
-      screen.queryByRole('button', { name: /^Atacar / }),
+      screen.queryByRole('button', { name: /Lobo Cinzento.*PV/ }),
     ).not.toBeInTheDocument()
   })
 })
@@ -5853,9 +5941,7 @@ describe('T-336 — palco do combate e convite', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Aceitar convite' }),
     )
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Pular apresentação' }),
-    )
+    await skipCombat()
     const participants = await screen.findByRole('group', {
       name: 'Participantes',
     })
@@ -5882,10 +5968,9 @@ describe('T-336 — palco do combate e convite', () => {
       )
     const turn = screen.getByText(/^Turno de /)
     const order = screen.getByRole('list', { name: 'Ordem de combate' })
-    const attack = screen.getByRole('button', { name: /^Atacar / })
-    expect(follows(turn, order)).toBe(true)
+    // REQ-339: a linha do tempo no alto; o turno e as ações embaixo.
     expect(follows(order, participants)).toBe(true)
-    expect(follows(participants, attack)).toBe(true)
+    expect(follows(participants, turn)).toBe(true)
   })
 })
 
@@ -5894,10 +5979,8 @@ describe('T-111 — combate e recompensas em grupo', () => {
 
   it('REQ-113: apresenta a entrega automática antes da escolha humana na segunda posição', async () => {
     renderParty('fixture.group-combat-rotation')
-    fireEvent.click(await screen.findByRole('button', { name: /^Atacar / }))
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Pular apresentação' }),
-    )
+    fireEvent.click(await openAttack())
+    await skipCombat()
     expect(await screen.findByText('Lia · posição 2 no rodízio')).toBeVisible()
     expect(
       screen.getByText(/Ajudante 2 · De pé.*Cartas recebidas: 1/),
@@ -5910,9 +5993,7 @@ describe('T-111 — combate e recompensas em grupo', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Aceitar convite' }),
     )
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Pular apresentação' }),
-    )
+    await skipCombat()
     const participants = await screen.findByRole('group', {
       name: 'Participantes',
     })
@@ -5928,7 +6009,9 @@ describe('T-111 — combate e recompensas em grupo', () => {
     const actor = within(screen.getByRole('list', { name: 'Ordem de combate' }))
       .getAllByRole('listitem')
       .find((item) => item.getAttribute('aria-current') === 'step')
-    expect(current[0].textContent).toContain(actor?.textContent)
+    expect(current[0].textContent).toContain(
+      actor?.querySelector('.combat-order__name')?.textContent,
+    )
   })
 
   it('REQ-112 e REQ-113: apresenta combatentes, missão do iniciador caído e recompensa pendente', async () => {
@@ -5936,20 +6019,16 @@ describe('T-111 — combate e recompensas em grupo', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Aceitar convite' }),
     )
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Pular apresentação' }),
-    )
+    await skipCombat()
     const participants = await screen.findByRole('group', {
       name: 'Participantes',
     })
-    expect(within(participants).getByText(/Lia · PV.*De pé/)).toBeVisible()
-    expect(
-      within(participants).getByText(/Ajudante 1 · PV.*De pé/),
-    ).toBeVisible()
-    fireEvent.click(screen.getByRole('button', { name: /^Atacar / }))
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Pular apresentação' }),
-    )
+    const allies = within(participants).getByRole('list', { name: 'Aliados' })
+    expect(allies).toHaveTextContent(/Lia PV \d/)
+    expect(allies).toHaveTextContent(/Ajudante 1 PV \d/)
+    expect(allies).not.toHaveTextContent('Caído')
+    fireEvent.click(await openAttack())
+    await skipCombat()
     const result = await screen.findByRole('list', {
       name: 'Desfecho por participante',
     })
@@ -5991,13 +6070,9 @@ describe('T-111 — combate e recompensas em grupo', () => {
     const storageKey = 'party-action:http://localhost:3000:' + id
     const saved = sessionStorage.getItem(storageKey)!
     fireEvent.click(resend)
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Pular apresentação' }),
-    )
-    fireEvent.click(await screen.findByRole('button', { name: /^Atacar / }))
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Pular apresentação' }),
-    )
+    await skipCombat()
+    fireEvent.click(await openAttack())
+    await skipCombat()
     await screen.findByRole('heading', { name: 'Recompensa pendente' })
     first.unmount()
     queryClient.clear()
@@ -6013,7 +6088,7 @@ describe('T-111 — combate e recompensas em grupo', () => {
     expect(requests[1]).toEqual(requests[0])
     expect(requests[3]).toEqual(requests[0])
     expect(
-      screen.queryByRole('button', { name: /^Atacar |Pular apresentação/ }),
+      screen.queryByRole('button', { name: /^Pular/ }),
     ).not.toBeInTheDocument()
     expect(sessionStorage.getItem(storageKey)).toBeNull()
   })
@@ -6196,14 +6271,17 @@ describe('T-137 — botões de painel', () => {
     )
   })
 
-  it('REQ-146: em combate os botões continuam e o inventário fica sem os controles do Preparar', async () => {
+  it('REQ-336: em combate o inventário fica à vista, sem os botões de painel nem os controles do Preparar', async () => {
     renderParty('fixture.group-combat-rotation')
-    await screen.findByRole('button', { name: /^Atacar / })
-    fireEvent.click(screen.getByRole('button', { name: 'Inventário' }))
-    const dialog = screen.getByRole('dialog', { name: 'Inventário' })
+    await openAttack()
+    const inventory = screen.getByRole('region', {
+      name: 'Inventário do encontro',
+    })
     expect(
-      within(dialog).queryByRole('button', { name: /^(Equipar|Guardar) / }),
+      within(inventory).queryByRole('button', { name: /^(Equipar|Guardar) / }),
     ).toBeNull()
+    for (const name of ['Inventário', 'Pasta TCG'])
+      expect(screen.queryByRole('button', { name })).toBeNull()
   })
 })
 
@@ -6258,16 +6336,15 @@ describe('T-136 — ficha do jogador', () => {
     expect(avatar).toHaveFocus()
   })
 
-  it('REQ-144 e REQ-145: o nome de um membro na esteira abre a ficha desse membro', async () => {
+  it('REQ-144 e REQ-145: o nome de um membro na lista do grupo abre a ficha desse membro', async () => {
     renderParty()
     const belt = await screen.findByRole('list', {
-      name: 'Ordem dos jogadores',
+      name: 'Membros',
     })
-    const [other] = within(belt)
-      .getAllByRole('listitem')
-      .filter((item) => !item.hasAttribute('aria-current'))
-    const name = other.textContent ?? ''
-    fireEvent.click(within(other).getByRole('button', { name }))
+    const [other] = within(belt).getAllByRole('listitem')
+    const button = within(other).getByRole('button')
+    const name = button.textContent ?? ''
+    fireEvent.click(button)
     expect(
       within(screen.getByRole('dialog', { name })).getByRole('region', {
         name,
@@ -6319,16 +6396,24 @@ describe('T-125 — criação e vezes dos ajudantes', () => {
 describe('T-133 — estrutura do HUD e faixa de status', () => {
   const hostPlayer = partyCreatedFixture.members.find((m) => m.isHost)!.player
 
-  it('REQ-141: cabeçalho com o nome do grupo e da dimensão; palco, mão e deck à parte', async () => {
+  it('REQ-141: cabeçalho com quem joga e o nome do grupo; palco, mão e deck à parte', async () => {
     renderParty()
     const header = await screen.findByRole('banner')
     expect(
       within(header).getByRole('heading', {
         level: 1,
-        name: partyCreatedFixture.name,
+        name: 'Lia',
       }),
     ).toBeVisible()
-    expect(within(header).getByText(/^Dimensão: /)).toBeVisible()
+    expect(within(header).getByText(partyCreatedFixture.name)).toBeVisible()
+    expect(within(header).queryByText(/^Dimensão: /)).toBeNull()
+    // REQ-333: recursos e modificadores do host também ficam no cabeçalho.
+    expect(within(header).getByRole('list', { name: 'Status' })).toBeVisible()
+    expect(
+      within(header).getByRole('complementary', {
+        name: 'Modificadores do host',
+      }),
+    ).toBeVisible()
     const stage = screen.getByRole('region', { name: 'Palco' })
     expect(within(stage).getByRole('region', { name: 'Mapa' })).toBeVisible()
     const hand = screen.getByRole('region', { name: /^Mão \(/ })
@@ -6336,19 +6421,16 @@ describe('T-133 — estrutura do HUD e faixa de status', () => {
     expect(within(hand).getByRole('img', { name: /^Deck: / })).toBeVisible()
   })
 
-  it('REQ-141 e REQ-206: Membros é um acordeão no cabeçalho; a ordem está no relógio', async () => {
+  it('REQ-333: o botão com o nome do grupo abre a lista de membros', async () => {
     renderParty()
     const header = await screen.findByRole('banner')
-    fireEvent.click(within(header).getByText('Membros'))
+    fireEvent.click(within(header).getByText(partyCreatedFixture.name))
     expect(within(header).getByRole('list', { name: 'Membros' })).toBeVisible()
-    expect(
-      screen.getByRole('list', { name: 'Ordem dos jogadores' }),
-    ).toBeVisible()
   })
 
   it('REQ-143: "Menu" abre o modal com dimensão, cidade inicial, situação, "Salvo em" e "Encerrar sessão"; sem "Configurações" (REQ-146)', async () => {
     renderParty()
-    await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' })
+    await screen.findByText('Os Teimosos', { selector: 'summary' })
     expect(screen.queryByText(/^Cidade inicial: /)).toBeNull()
     expect(screen.queryByRole('button', { name: 'Encerrar sessão' })).toBeNull()
     const menu = openMenu()
@@ -6368,7 +6450,7 @@ describe('T-133 — estrutura do HUD e faixa de status', () => {
 
   it('REQ-143: "Fechar" fecha o "Menu" e devolve o foco', async () => {
     renderParty()
-    await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' })
+    await screen.findByText('Os Teimosos', { selector: 'summary' })
     const opener = screen.getByRole('button', { name: 'Menu' })
     opener.focus()
     const menu = openMenu()
@@ -6643,14 +6725,14 @@ describe('T-204 — cabeçalho e controles da partida', () => {
     expect(clock).not.toHaveTextContent('Vez de')
   })
 
-  it('REQ-206: "Membros" sai do card e vira acordeão compacto no cabeçalho, fechado de início', async () => {
+  it('REQ-206: os membros ficam no acordeão com o nome do grupo, fechado de início', async () => {
     renderParty('fixture.party-helper-presentation')
     fireEvent.click(
       await screen.findByRole('button', { name: 'Pular apresentação' }),
     )
     const header = await screen.findByRole('banner')
     expect(screen.queryByRole('heading', { name: 'Membros' })).toBeNull()
-    const summary = within(header).getByText('Membros')
+    const summary = header.querySelector('.hud-members summary')!
     expect(summary.closest('details')).not.toHaveAttribute('open')
     expect(
       within(header).getByRole('list', { name: 'Membros', hidden: true }),
@@ -6667,7 +6749,7 @@ describe('T-204 — cabeçalho e controles da partida', () => {
     expect(current[0]).toHaveTextContent('Lia')
   })
 
-  it('REQ-206 e REQ-215: os modificadores usam o ícone próprio, com o valor, numa coluna à esquerda', async () => {
+  it('REQ-206 e REQ-215: os modificadores usam o ícone próprio, com o valor, em linha no cabeçalho', async () => {
     renderParty()
     const rail = await screen.findByRole('complementary', {
       name: 'Modificadores do host',
@@ -6678,15 +6760,18 @@ describe('T-204 — cabeçalho e controles da partida', () => {
     expect(attack.querySelector('img.modifier-icon__glyph')).not.toBeNull()
   })
 
-  it('REQ-206: Inventário e Pasta TCG ficam fora da faixa de status, num grupo à direita', async () => {
+  it('REQ-206: Inventário e Pasta TCG ficam fora da faixa de status, num grupo abaixo dos equipamentos', async () => {
     renderParty()
     const strip = await screen.findByRole('list', { name: 'Status' })
     const inventory = screen.getByRole('button', { name: 'Inventário' })
     const folder = screen.getByRole('button', { name: 'Pasta TCG' })
     expect(strip.parentElement).not.toContainElement(inventory)
-    const right = screen.getByRole('group', { name: 'Painéis do host' })
-    expect(right).toContainElement(inventory)
-    expect(right).toContainElement(folder)
+    const panels = screen.getByRole('group', { name: 'Painéis do host' })
+    expect(panels).toContainElement(inventory)
+    expect(panels).toContainElement(folder)
+    expect(
+      screen.getByRole('region', { name: 'Painéis provisórios' }),
+    ).toContainElement(panels)
   })
 })
 
@@ -6709,7 +6794,7 @@ it('REQ-210: o evento abre em sobreposição no lugar do mapa, com a fase acesa 
   expect(timeline.querySelector('[aria-current="step"]')).toHaveTextContent(
     'Antecipação',
   )
-  // REQ-304: equipamentos só na lateral, sem segunda cópia; inventário no botão.
+  // REQ-304: equipamentos só na lateral, sem segunda cópia; REQ-336: inventário à vista, sem botão.
   const viewers = screen.getAllByRole('complementary', {
     name: 'Equipamentos em uso',
   })
@@ -6717,8 +6802,10 @@ it('REQ-210: o evento abre em sobreposição no lugar do mapa, com a fase acesa 
   expect(
     screen.getByRole('region', { name: 'Painéis provisórios' }),
   ).toContainElement(viewers[0]!)
-  expect(screen.queryByRole('region', { name: 'Inventário' })).toBeNull()
-  expect(screen.getByRole('button', { name: 'Inventário' })).toBeEnabled()
+  expect(
+    screen.getByRole('region', { name: 'Inventário do encontro' }),
+  ).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Inventário' })).toBeNull()
   const reveal = within(overlay).getByRole('button', { name: 'Revelar carta' })
   expect(reveal).toHaveClass('event-card-back')
   fireEvent.click(reveal)
@@ -6873,19 +6960,21 @@ describe('REQ-304 e REQ-305: resultado do combate no palco', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Revelar carta' }),
     )
-    fireEvent.click(await screen.findByRole('button', { name: /^Atacar / }))
+    await skipCombat()
+    fireEvent.click(await openAttack())
+    await skipCombat()
     await screen.findByRole('region', { name: 'Relatório de combate' })
   }
 
-  it('REQ-304: durante o combate, as transições ficam no palco e a lateral só tem os equipamentos', async () => {
+  it('REQ-304: durante o combate, a arena fica no palco e a lateral só tem os equipamentos', async () => {
     renderParty('party-combat-solo')
     fireEvent.click(
       await screen.findByRole('button', { name: 'Revelar carta' }),
     )
-    const log = await screen.findByRole('list', {
-      name: 'Transições de combate',
-    })
-    expect(stage()).toContainElement(log)
+    await skipCombat()
+    expect(stage()).toContainElement(
+      screen.getByRole('list', { name: 'Ordem de combate' }),
+    )
     expect(
       within(side()).getByRole('complementary', {
         name: 'Equipamentos em uso',
@@ -6894,15 +6983,13 @@ describe('REQ-304 e REQ-305: resultado do combate no palco', () => {
     expect(within(side()).queryByRole('article')).toBeNull()
   })
 
-  it('REQ-305: o resultado ocupa o palco com transições, carta e escolha obrigatória no alto', async () => {
+  it('REQ-305: o resultado ocupa o palco com a carta, sem transições, e escolha obrigatória no alto', async () => {
     await winSolo()
     expect(stage()).toContainElement(report())
     expect(screen.queryByRole('region', { name: 'Mapa' })).toBeNull()
     expect(within(report()!).getByText(/Vitória.*caído/)).toBeInTheDocument()
     expect(await within(report()!).findByRole('article')).toBeInTheDocument()
-    expect(
-      within(report()!).getByRole('list', { name: 'Transições de combate' }),
-    ).toHaveTextContent('Combate encerrado')
+    expect(report()).not.toHaveTextContent('Combate encerrado')
 
     const reward = within(stage()).getByRole('region', {
       name: 'Recompensa pendente',
@@ -6912,12 +6999,10 @@ describe('REQ-304 e REQ-305: resultado do combate no palco', () => {
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
 
-    // A escolha seguinte não apaga as transições do resultado.
+    // A escolha seguinte não apaga o resultado.
     fireEvent.click(within(reward).getByRole('button', { name: 'Deixar' }))
     await waitFor(() => expect(reward).not.toBeInTheDocument())
-    expect(
-      within(report()!).getByRole('list', { name: 'Transições de combate' }),
-    ).toHaveTextContent('Combate encerrado')
+    expect(within(report()!).getByText(/Vitória.*caído/)).toBeInTheDocument()
   })
 
   it('REQ-305: "Voltar ao mapa" não envia ação e a atualização não reabre o resultado', async () => {
@@ -6966,7 +7051,8 @@ describe('REQ-304 e REQ-305: resultado do combate no palco', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Revelar carta' }),
     )
-    const attack = await screen.findByRole('button', { name: /^Atacar / })
+    await skipCombat()
+    const attack = await openAttack()
     const final =
       combatScenario('party-combat-solo')!.actions['combatAttack:wolf-1']!
     server.use(
@@ -6983,6 +7069,7 @@ describe('REQ-304 e REQ-305: resultado do combate no palco', () => {
       ),
     )
     fireEvent.click(attack)
+    await skipCombat()
     expect(await screen.findByText(/Vitória.*caído/)).toBeInTheDocument()
     expect(screen.queryByText(/Derrota/)).toBeNull()
   })
@@ -6995,7 +7082,9 @@ describe('REQ-304 e REQ-305: resultado do combate no palco', () => {
     renderParty('party-chefe-final')
     await openHere()
     fireEvent.click(screen.getByRole('button', { name: /^Concluir dimensão/ }))
-    fireEvent.click(await screen.findByRole('button', { name: /^Atacar / }))
+    await skipCombat()
+    fireEvent.click(await openAttack())
+    await skipCombat()
     expect(
       await screen.findByRole('button', { name: 'Ver conclusão da dimensão' }),
     ).toBeEnabled()
@@ -7010,7 +7099,7 @@ describe('REQ-304 e REQ-305: resultado do combate no palco', () => {
 describe('REQ-209: Configurações pelo Menu da partida', () => {
   it('REQ-209: o Menu tem o link "Configurações" e a partida mostra o fundo do mapa do backend', async () => {
     renderParty()
-    await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' })
+    await screen.findByText('Os Teimosos', { selector: 'summary' })
     const map = await screen.findByRole('region', { name: 'Mapa' })
     await waitFor(() =>
       expect(map.querySelector('[data-map-backdrop] img')).toHaveAttribute(
@@ -7027,7 +7116,7 @@ describe('REQ-209: Configurações pelo Menu da partida', () => {
 describe('REQ-226: Regras pelo Menu da partida', () => {
   it('REQ-226: o Menu tem o link "Regras" para /regras', async () => {
     renderParty()
-    await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' })
+    await screen.findByText('Os Teimosos', { selector: 'summary' })
     expect(
       within(openMenu()).getByRole('link', { name: 'Regras' }),
     ).toHaveAttribute('href', '/regras')
@@ -7325,7 +7414,7 @@ describe('REQ-301 — Objetivos da coleção', () => {
 
   async function render301(party: Party = partyInSessionFixture) {
     renderParty(party.id)
-    await screen.findByRole('heading', { level: 1, name: party.name })
+    await screen.findByText(party.name, { selector: 'summary' })
   }
 
   const directItems = (list: HTMLElement) =>
@@ -7443,9 +7532,14 @@ describe('REQ-301 — Objetivos da coleção', () => {
       groups[1].compareDocumentPosition(steps[0]) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
-    expect(
-      within(steps[0]).getByText('3× Fragmento'),
-    ).toHaveAccessibleDescription(/mesmo membro/)
+    // REQ-343: a dica flutua fora do popover, que não cresce.
+    const requirement = within(steps[0]).getByText('3× Fragmento')
+    expect(screen.queryByRole('tooltip')).toBeNull()
+    fireEvent.focus(requirement)
+    expect(requirement).toHaveAccessibleDescription(/mesmo membro/)
+    expect(dialog).not.toContainElement(screen.getByRole('tooltip'))
+    fireEvent.blur(requirement)
+    expect(screen.queryByRole('tooltip')).toBeNull()
     expect(dialog).not.toHaveTextContent('Concluir a dimensão')
     expect(dialog).not.toHaveTextContent('Mina Velha')
     expect(dialog).not.toHaveTextContent('Chefe final')

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Card, EquipmentSlot } from '../../api/catalog'
 import {
   ActionNotAllowedError,
@@ -12,6 +12,8 @@ import { Term } from '../../ui/Term'
 import { ResourceIcon } from '../../ui/ResourceIcon'
 import { requirementResource } from '../../ui/resourceIcons'
 import { nameOf } from './cardNames'
+import { paymentChoices, pickKey, type PickedCopies } from './eventPayment'
+import { LeaveAction } from './LeaveAction'
 
 type Encounter = NonNullable<Party['randomEventEncounter']>
 type Player = PartyMember['player']
@@ -95,6 +97,8 @@ function RequirementPayment({
   player,
   cards,
   pending,
+  copyIds,
+  onPick,
   onPay,
 }: {
   progress: Encounter['requirements'][number]
@@ -103,47 +107,17 @@ function RequirementPayment({
   player: Player
   cards: Cards
   pending: boolean
+  /** Cópias da mão já escolhidas; também mudam pelo mini menu (REQ-336). */
+  copyIds: string[]
+  onPick: (copyIds: string[]) => void
   onPay: (payment: PayAction['payment']) => void
 }) {
-  const [copyIds, setCopyIds] = useState<string[]>([])
+  const [over, setOver] = useState(false)
   const [slots, setSlots] = useState<EquipmentSlot[]>([])
   const [quantities, setQuantities] = useState<Record<string, number>>({})
-  const {
-    handCardSelection,
-    eligibleHandCopyIds,
-    eligibleEquipmentSlots,
-    eligibleResourceCardIds,
-    remaining,
-    amountDue,
-  } = progress
-  const random = handCardSelection === 'random'
-  const hand =
-    handCardSelection === 'choose'
-      ? player.handCopies.filter(({ copyId }) =>
-          eligibleHandCopyIds.includes(copyId),
-        )
-      : []
-  const equipment = random ? [] : eligibleEquipmentSlots
-  const resources = random
-    ? []
-    : [...new Set(eligibleResourceCardIds)]
-        .map((cardId) => ({
-          cardId,
-          quantity: player.inventory.reduce(
-            (total, slot) =>
-              total + (slot.cardId === cardId ? slot.quantity : 0),
-            0,
-          ),
-        }))
-        .filter(({ quantity }) => quantity > 0)
-  const handCount =
-    handCardSelection !== 'choose'
-      ? 0
-      : requirement?.kind === 'manipulateAttributeCards'
-        ? remaining && 'copies' in remaining
-          ? remaining.copies
-          : (amountDue ?? requirement.count)
-        : 1
+  const { amountDue } = progress
+  const { random, hand, handCount, equipment, resources, single } =
+    paymentChoices(progress, requirement, player)
   const slotCount = equipment.length
     ? (amountDue ??
       (requirement?.kind === 'abandonEquipment' ? requirement.count : 1))
@@ -177,7 +151,6 @@ function RequirementPayment({
     (resourceCount === null
       ? !resources.length || resourceTotal > 0
       : resourceTotal === resourceCount)
-  const single = handCount === 1 && !equipment.length && !resources.length
   const payment = {
     ...(handCards.length > 0 && { handCards }),
     ...(equipmentSlots.length > 0 && { equipmentSlots }),
@@ -188,7 +161,6 @@ function RequirementPayment({
     <fieldset disabled={pending}>
       <legend>Pagamento</legend>
       {random && <p>O jogo sorteia uma carta da mão.</p>}
-      {handCount > 0 && <p>Escolha {handCount} da mão.</p>}
       {handCount > 0 && hand.length > 0 && (
         <div
           className="event-drop"
@@ -196,40 +168,53 @@ function RequirementPayment({
             if (
               !pending &&
               e.dataTransfer.types.includes('application/x-hand-copy')
-            )
+            ) {
               e.preventDefault()
+              setOver(true)
+            }
           }}
+          onDragLeave={() => setOver(false)}
+          data-over={over || undefined}
           onDrop={(e) => {
             e.preventDefault()
+            setOver(false)
             const id = e.dataTransfer.getData('application/x-hand-copy')
             if (pending || !hand.some((c) => c.copyId === id)) return
             if (single) onPay({ handCards: [id] })
             else if (!handCards.includes(id) && handCards.length < handCount)
-              setCopyIds([...handCards, id])
+              onPick([...handCards, id])
           }}
         >
-          {single ? 'Solte aqui para pagar' : 'Solte aqui para selecionar'}
+          <strong>
+            {single ? 'Solte aqui para pagar' : 'Solte aqui para selecionar'}
+          </strong>
+          <span>
+            {single
+              ? 'Arraste uma carta destacada da mão ou clique nela.'
+              : `Escolha ${handCount} da mão: arraste ou clique na carta.`}
+          </span>
+          {!single && handCards.length > 0 && (
+            <ul aria-label="Cartas escolhidas">
+              {hand
+                .filter(({ copyId }) => handCards.includes(copyId))
+                .map(({ copyId, cardId }) => (
+                  <li key={copyId}>
+                    <button
+                      type="button"
+                      aria-label={`Tirar ${nameOf(cards, cardId, cardId)} (${copyId}) do pagamento`}
+                      onClick={() =>
+                        onPick(handCards.filter((id) => id !== copyId))
+                      }
+                    >
+                      {nameOf(cards, cardId, cardId)}{' '}
+                      <span aria-hidden="true">✕</span>
+                    </button>
+                  </li>
+                ))}
+            </ul>
+          )}
         </div>
       )}
-      {hand.map(({ copyId, cardId }) => (
-        <label key={copyId}>
-          <input
-            type="checkbox"
-            checked={handCards.includes(copyId)}
-            disabled={
-              !handCards.includes(copyId) && handCards.length >= handCount
-            }
-            onChange={(e) =>
-              setCopyIds(
-                e.target.checked
-                  ? [...handCards, copyId]
-                  : handCards.filter((id) => id !== copyId),
-              )
-            }
-          />
-          {nameOf(cards, cardId, cardId)} ({copyId})
-        </label>
-      ))}
       {slotCount > 0 && <p>Escolha {slotCount} entre os equipamentos.</p>}
       {equipment.map((slot) => (
         <label key={slot}>
@@ -276,15 +261,25 @@ function RequirementPayment({
           />
         </label>
       ))}
-      <button
-        type="button"
-        disabled={!valid}
-        onClick={() => onPay(Object.keys(payment).length ? payment : undefined)}
-      >
-        Pagar requisito
-      </button>
+      {/* REQ-336: com uma carta só, soltar ou "Pagar com esta carta" já paga. */}
+      {!(single && hand.length > 0) && (
+        <button
+          type="button"
+          disabled={!valid}
+          onClick={() =>
+            onPay(Object.keys(payment).length ? payment : undefined)
+          }
+        >
+          Pagar requisito
+        </button>
+      )}
     </fieldset>
   )
+}
+
+type PickProps = {
+  picked: PickedCopies
+  onPick: (key: string, copyIds: string[]) => void
 }
 
 function EncounterControls({
@@ -296,7 +291,9 @@ function EncounterControls({
   onAction,
   error,
   status,
-}: {
+  picked,
+  onPick,
+}: PickProps & {
   encounter: Encounter
   player: Player
   canAct: boolean
@@ -306,9 +303,6 @@ function EncounterControls({
   error: Error | null
   status?: ReactNode
 }) {
-  const [confirmation, setConfirmation] = useState<
-    'giveUpEvent' | 'escapeEvent' | null
-  >(null)
   const { card, id, escape } = encounter
   const allowed = (type: RandomEventAction['type']) =>
     canAct && player.availableActions.includes(type)
@@ -350,7 +344,10 @@ function EncounterControls({
             {/* REQ-245: in-game, sem desfechos até o backend decidir. */}
             <DetailEventCard card={card} />
           </div>
-          <ul aria-label="Progresso dos requisitos">
+          <ul
+            className="event-requirements"
+            aria-label="Progresso dos requisitos"
+          >
             {encounter.requirements.map((progress) => {
               const { requirementId, remaining, status, amountDue } = progress
               const requirement = card.requirements.find(
@@ -413,6 +410,10 @@ function EncounterControls({
                       player={player}
                       cards={cards}
                       pending={pending}
+                      copyIds={picked[pickKey(id, requirementId)] ?? []}
+                      onPick={(copyIds) =>
+                        onPick(pickKey(id, requirementId), copyIds)
+                      }
                       onPay={(payment) =>
                         onAction({
                           type: 'payEventRequirement',
@@ -428,70 +429,41 @@ function EncounterControls({
             })}
           </ul>
           <Receipts payments={encounter.payments} cards={cards} />
-          {allowed('resolveEvent') && (
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => send('resolveEvent')}
-            >
-              Resolver evento
-            </button>
-          )}
-          {allowed('giveUpEvent') && (
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => setConfirmation('giveUpEvent')}
-            >
-              Desistir
-            </button>
-          )}
-          {canEscape && (
-            <>
-              <p>
-                Fuga: <ResourceIcon resource="vigor" inline />{' '}
-                {escape.vigorCost} de Vigor ·{' '}
-                {escape.automatic ? 'automática' : `limiar ${escape.threshold}`}
-              </p>
+          <div className="event-actions">
+            {allowed('resolveEvent') && (
               <button
                 type="button"
                 disabled={pending}
-                onClick={() => setConfirmation('escapeEvent')}
+                onClick={() => send('resolveEvent')}
               >
-                Fugir
+                Resolver evento
               </button>
-            </>
-          )}
-          {confirmation && allowed(confirmation) && (
-            <div
-              role="group"
-              aria-label={
-                confirmation === 'escapeEvent'
-                  ? 'Confirmar fuga'
-                  : 'Confirmar desistência'
-              }
-            >
-              <button
-                type="button"
-                disabled={pending}
-                onClick={() => {
-                  send(confirmation)
-                  setConfirmation(null)
-                }}
-              >
-                {confirmation === 'escapeEvent'
-                  ? 'Confirmar fuga'
-                  : 'Confirmar desistência'}
-              </button>
-              <button
-                type="button"
-                disabled={pending}
-                onClick={() => setConfirmation(null)}
-              >
-                Cancelar
-              </button>
-            </div>
-          )}
+            )}
+            {allowed('giveUpEvent') && (
+              <LeaveAction
+                kind="giveUpEvent"
+                pending={pending}
+                onConfirm={() => send('giveUpEvent')}
+              />
+            )}
+            {canEscape && (
+              <>
+                <LeaveAction
+                  kind="escapeEvent"
+                  escape={escape}
+                  pending={pending}
+                  onConfirm={() => send('escapeEvent')}
+                />
+                <span>
+                  Fuga: <ResourceIcon resource="vigor" inline />{' '}
+                  {escape.vigorCost} de Vigor ·{' '}
+                  {escape.automatic
+                    ? 'automática'
+                    : `limiar ${escape.threshold}`}
+                </span>
+              </>
+            )}
+          </div>
           {error instanceof ActionNotAllowedError &&
             error.reason === 'eventMinimumNotMet' && (
               <ul aria-label="Mínimos não atingidos" role="alert">
@@ -556,7 +528,9 @@ export function RandomEventEncounter({
   onAction,
   error,
   status,
-}: {
+  picked,
+  onPick,
+}: PickProps & {
   party: Party
   host: PartyMember | undefined
   cards: Cards
@@ -580,6 +554,8 @@ export function RandomEventEncounter({
         onAction={onAction}
         error={error}
         status={status}
+        picked={picked}
+        onPick={onPick}
       />
       <PhaseTimeline phase={encounter.phase} />
     </>
@@ -601,9 +577,14 @@ export function RandomEventResult({
   onLeave: () => void
 }) {
   const resultCard = cards.get(result.cardId)
+  const panel = useRef<HTMLElement>(null)
+  // REQ-342: o foco sai da mão, cuja carta ampliada cobriria "Voltar ao mapa".
+  useEffect(() => panel.current?.focus({ preventScroll: true }), [])
   return (
     <>
       <section
+        ref={panel}
+        tabIndex={-1}
         className="campaign-panel campaign-outcome"
         aria-label="Resultado do último evento"
       >
@@ -649,13 +630,18 @@ export function RandomEventResult({
           )}
           <Receipts payments={result.payments} cards={cards} />
         </div>
+        {/* REQ-342: dentro do painel, no centro e longe da mão. */}
+        <button
+          type="button"
+          className="campaign-primary campaign-leave"
+          onClick={onLeave}
+        >
+          Voltar ao mapa
+        </button>
       </section>
       {result.resolution !== 'escaped' && (
         <PhaseTimeline phase={result.resolution} />
       )}
-      <button type="button" className="campaign-primary" onClick={onLeave}>
-        Voltar ao mapa
-      </button>
     </>
   )
 }

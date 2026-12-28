@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.175 · **Data:** 2026-12-28
+> **Versão da spec:** 2.177 · **Data:** 2026-12-28
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2342,7 +2342,30 @@ flowchart LR
 - **REQ-328 — Encontro.** Dado o encontro, então equipamentos compactos e inventário paginado ladeiam arte à esquerda e ações à direita sobre fundo desfocado, sem rolagem. Na exploração o inventário permanece recolhível. O avatar escolhido persiste. Indicadores do painel de laboratório pulsam em amarelo na antecipação e encontro, verde no êxito e vermelho no revés.
 - **REQ-329 — Ativação e pagamento.** Dada uma carta autorizada, então pulsa e oferece confirmação Sim/Não com nome, escolha de efeito e custos aplicáveis. Quando solto uma cópia da mão em requisito compatível, então envio imediatamente se permitido. Recusa devolve a cópia, aceite é irreversível e atualiza contadores animados pagos e restantes. Preservar pagamentos em lote, aleatórios e por teclado.
 
+### Revisão do autor de 2026-12-28 (FIXES, D-183)
+
+Onze pontos do autor, com imagens de referência. Das imagens vale só o arranjo dos elementos. REQ-344 e REQ-345 dependem da FEAT-50 (CONTRATO v1.166).
+
+- **REQ-330 — Leitura geral.** Dado o jogo, então os textos são cerca de 12% maiores que antes, em todos os tamanhos. Dado qualquer modal ou popover, então fechar é um botão só com o ícone "X", de nome acessível "Fechar", que ganha destaque com ponteiro ou foco. Dado 1280×720, então as telas da partida e do Novo jogo continuam sem rolagem da página.
+- **REQ-331 — Novo jogo: classe** (altera REQ-285, REQ-290, REQ-291 e REQ-324). Dada a classe selecionada, então o painel com a classe e as especializações ocupa a altura livre até a navegação, com mais espaço entre textos, seções e ícones de atributo, e os nomes dos atributos não se encostam. Dadas as especializações em duas colunas, então há divisor vertical em todas as linhas, inclusive na de baixo.
+- **REQ-332 — Novo jogo: build** (altera REQ-286 e REQ-321). Dada a build, então os modificadores base ficam na altura do nome da classe, no lado oposto, em uma linha só, sem moldura, com a explicação junto.
+- **REQ-333 — Cabeçalho da partida** (altera REQ-141 a REQ-147, REQ-206 e REQ-304). Dado o cabeçalho, então ele mostra: o avatar e o nome do jogador da vez; ouro, vida, Pico e Vigor do host, com o valor sobreposto ao ícone; os sete modificadores do host, maiores; pontos de ação e rodada; e os botões. O botão com o nome do grupo abre a lista de membros na ordem das vezes, com a vez marcada, e cada nome abre a ficha. A esteira ao lado da rodada, a faixa de status e a coluna de modificadores deixam de existir. O nome da dimensão fica no alto do popover "Objetivos".
+- **REQ-334 — Mapa** (altera REQ-140, REQ-294, REQ-295, REQ-304 e REQ-327). Dada a exploração, então o mapa não tem o título visível "Mapa" (o nome acessível fica) e, com os equipamentos, preenche a largura da tela. "Aproximar", "Afastar" e "Centralizar em mim" são botões só com ícone, no canto superior direito, sobre a borda do painel e fora do tabuleiro, com tooltip. As peças e as fichas são maiores. As setas são nítidas, opacas e proporcionais; a sem travessia se distingue pela forma apagada, não por transparência. "Inventário" e "Pasta TCG" ficam no canto inferior esquerdo, abaixo dos equipamentos.
+- **REQ-335 — Popover da zona** (altera REQ-307). Dado o popover, então "Tipo" e "Local" aparecem com rótulo, e os valores são termos com tooltip (o que é, como funciona, exemplo). As seções são: arte, nome, tipo e local, ações, e travessias em lista com a direção. Entra com transição curta; com movimento reduzido, na hora.
+- **REQ-336 — Evento aleatório** (altera REQ-58, REQ-328 e REQ-329). Dado um requisito que pede cartas da mão, então a área de soltar preenche a altura livre do painel e não há caixas de seleção da mão. Quando clico numa carta que pode pagar, ou uso Enter ou Espaço nela, então o mini menu oferece "Pagar com esta carta". Em lote, a carta entra na seleção e pode ser tirada dela. Equipamentos, recursos e sorteio não mudam. Dado um evento ou combate, então o inventário fica à vista à direita e os botões "Inventário" e "Pasta TCG" não aparecem.
+- **REQ-337 — Desistir e Fugir.** Quando aciono "Desistir" ou "Fugir", no evento ou no combate, então um popover explica o que é, o que acontece e o que custa, com os valores recebidos (Vigor, limiar ou "automática"), e tem "Cancelar" e "Confirmar". Só "Confirmar" envia a ação. Esc e clique fora cancelam e devolvem o foco.
+- **REQ-338 — Inimigo na carta durante a partida** (altera REQ-254, REQ-257 e REQ-302). Dada uma carta com inimigo, então o nome ocupa uma linha só, com o carrossel de texto ao passar o ponteiro ou focar quando não cabe, e os ícones de vida, tipo, comportamento e elemento ficam na linha de baixo. Dada a partida, então modificadores, habilidades, Vigor e fases não aparecem, e uma linha diz "Outras informações deste inimigo estão ocultas." No Editor e no catálogo, tudo continua visível. No detalhe ampliado, os textos do corpo são um pouco menores.
+- **REQ-339 — Arena do combate** (altera REQ-61, REQ-112, REQ-303, REQ-304 e REQ-311). Dado um combate do host, então a carta fica à esquerda e, à direita: no alto, a linha do tempo da ordem de ataque (número, nome e setas, com quem age em destaque); no meio, os aliados à esquerda, com avatar, e os inimigos à direita, cada um num círculo 3D com o nome; embaixo, "Ciclo n/máximo", com "Ciclo" como termo com tooltip, e à direita "Fugir" e "Encerrar turno". Cada participante tem barra e número de vida. A lista de transições não aparece no combate nem no resultado. A linha do tempo cabe no espaço; quando não cabe, é percorrida por arrasto e pelo teclado. Nada disso rola a página em 1280×720 com até 3 inimigos.
+- **REQ-340 — Agir sobre um inimigo.** Dado o turno do host, quando clico num inimigo (ou uso Enter ou Espaço), então abre um menu ancorado nele: "Atacar" sempre primeiro e depois cada habilidade ("Usar {habilidade} de {carta}") e efeito ("Usar efeito de {carta}: {texto}") que o aceita como alvo. O alvo já vai escolhido; custos que pedem escolha e Amplificar aparecem no próprio menu antes de confirmar. Quando clico no meu avatar, então o menu traz as opções em mim ou sem alvo. Opção de área aparece nos inimigos. Esc e clique fora fecham e devolvem o foco. "Atacar" indisponível aparece desabilitado, com o motivo quando recebido.
+- **REQ-341 — Ver o combate acontecer.** Dada uma resposta com transições de combate do host, então a arena as mostra em ordem, uma de cada vez, antes de liberar a próxima ação: quem age é destacado, um balão sobre ele diz o que usou, o golpe vai até o alvo, e a barra de vida desce até o valor recebido com o número do dano ("Errou" quando erra). Uma mudança de ciclo mostra um overlay "Ciclo {n}". O cliente não calcula: usa `targetHealth` e `actorHealth`. "Pular" leva direto ao estado recebido. Com movimento reduzido não há deslocamento, e os textos continuam. O fim do combate só aparece depois da última transição. Ao recarregar, nada é repetido. Cada passo é anunciado uma vez ao leitor de tela.
+- **REQ-342 — Voltar ao mapa** (altera REQ-299 e REQ-305). Dado o resultado de um evento ou combate, então "Voltar ao mapa" fica centralizado dentro do painel do resultado, longe da mão e à vista sem rolar.
+- **REQ-343 — Objetivos e retomada** (altera REQ-301, REQ-326 e REQ-105). Dado o popover "Objetivos", quando passo o ponteiro ou foco num requisito, então ele ganha destaque e a dica aparece flutuando, sem mudar a altura do popover. Dada uma ação em andamento, então "Reenviar ação" e "Retomar sessão" não aparecem; surgem só se a resposta falhar.
+- **REQ-344 — Informações reveladas e opções bloqueadas (FEAT-50).** Dado `revealedInfo` de um inimigo, então a carta mostra as informações reveladas dele, e a linha de oculto some quando não resta nenhuma. Dadas `unavailableOptions`, então o menu do inimigo as mostra desabilitadas, com `reasonText` no tooltip, alcançável pelo teclado. Dadas as transições novas, então o balão usa o texto recebido, a cura sobe a barra e a revelação tem aviso próprio.
+- **REQ-345 — Dicas, avatar dos ajudantes e 40 ciclos (FEAT-50).** Dado um item com `hint`, então a dica do requisito é esse texto; com `null`, a genérica atual. Dada a Carta de Dimensão no Editor, então cada item exigido tem o campo "Dica". Dado um efeito no Editor, então "Revelar informação do inimigo" está entre as ativações. Dado um ajudante com `avatarId`, então a ficha dele no mapa mostra o retrato.
+
 ## Decisões
+
+- **D-183 — Revisão do autor de 28/12/2026 (onze pontos).** REQ-330 a REQ-345, T-357 a T-366, FEAT-50. **Respostas do autor:** (1) habilidade usada pelo inimigo continua oculta na carta; (2) o revelado vale sempre até o fim do combate; (3) Vigor e fases também ficam ocultos, limiar de fuga e anúncio não; (4) a vez do inimigo é animada, com "Pular"; (5) saves que perderam o avatar ficam como estão (defeito do backend corrigido em 2026-12-28); (6) ajudante usa o retrato da classe; (7) sai a esteira ao lado da rodada, e o botão "Membros" passa a ter o nome do grupo; (8) dica escrita por item na Carta de Dimensão; (9) "Pagar com esta carta" substitui as caixas da mão; (10) valor sobreposto ao ícone; (11) fonte 12% maior; (12) o combate só de ajudantes segue em textos; (13) tarefas do frontend em sequência, sem parada entre elas, e o backend por Aviso. **Escolhas do agente:** o backend envia `revealedInfo` e a carta completa, e a tela esconde o resto, porque o nome da habilidade é preciso no momento do uso e o catálogo já é público; até a FEAT-50, tudo fica oculto e o menu mostra só as opções disponíveis; as imagens vão para `docs/visual-references/correcoes-2026-12-28/`.
 
 - **D-180 — Revisão solo aprovada em 27/12/2026.** REQ-321 a 329. Piso de 1280×720, preservar acesso em janelas menores e respeitar movimento reduzido. Refina REQ-293 e substitui a exceção de ordenação da D-177. Sem novas permissões de jogo. Após a validação integral, as referências da pasta `FIXES/` foram apagadas por decisão do autor em 2026-12-28, em vez de arquivadas. Ficam no histórico do Git (devlog 513).
 
@@ -3182,6 +3205,19 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-355 — Encontro** (REQ-328)
 - [x] **T-356 — Ativação e pagamento** (REQ-329)
 
+### Revisão do autor de 2026-12-28 (D-183)
+
+- [x] **T-357 — Fonte, botão "X" e retomada** (REQ-330, REQ-343). Pontos 3, 7 e 10.
+- [x] **T-358 — Novo jogo: classe e build** (REQ-331, REQ-332). Pontos 1 e 2.
+- [x] **T-359 — Cabeçalho, mapa e popover da zona** (REQ-333 a REQ-335). Ponto 9.
+- [x] **T-360 — Evento aleatório, Desistir, Fugir e voltar ao mapa** (REQ-336, REQ-337, REQ-342). Pontos 3 e 8.
+- [x] **T-361 — Carta do inimigo e Objetivos** (REQ-338, REQ-343). Pontos 4 e 6.
+- [x] **T-362 — Arena do combate e menu do inimigo** (REQ-339, REQ-340). Ponto 5.
+- [x] **T-363 — Apresentação das transições do combate** (REQ-341). Ponto 5.
+- [ ] **T-364 — FEAT-50 no cliente** (REQ-344, REQ-345). Depende do acordo do contrato. Pontos 4, 5, 6, 9 e 11.
+- [ ] **T-365 — Validar a FEAT-50 com a API real** (REQ-344, REQ-345). Os doze cenários, com MSW desligado.
+- [x] **T-366 — Conferir os pontos e arquivar `FIXES/`.** Mover as imagens para `docs/visual-references/correcoes-2026-12-28/` e apagar a pasta.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3560,3 +3596,5 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.173 | 2026-12-27 | T-354 concluída com MSW. Setas entre zonas e elevação da madeira (REQ-327, devlog 502). |
 | 2.174 | 2026-12-27 | T-356 concluída com MSW. Ativação e pagamento (REQ-329, devlog 504). |
 | 2.175 | 2026-12-28 | Revisão solo encerrada: avatar do REQ-328 validado na API real após correção no backend. D-180 ajustada e pasta `FIXES/` apagada (devlog 513). |
+| 2.176 | 2026-12-28 | Revisão do autor de 28/12 planejada: REQ-330 a REQ-345, D-183, T-357 a T-366. FEAT-50 proposta (CONTRATO v1.166, README B.33). |
+| 2.177 | 2026-12-28 | T-357 a T-363 e T-366 concluídas (devlog 514 a 521). T-364 e T-365 esperam o acordo da FEAT-50. |

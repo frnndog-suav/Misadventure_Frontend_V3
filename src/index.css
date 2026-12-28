@@ -243,8 +243,9 @@ h1 {
 .campaign-map-grid {
   /* REQ-298: o ponto de fuga da mesa fica nas peças, não na largura do mapa. */
   inline-size: max-content;
-  --zone-size: 9rem;
-  --zone-link: 1.5rem;
+  /* REQ-334: peças e intervalo maiores, para as setas caberem na proporção. */
+  --zone-size: 11rem;
+  --zone-link: 2.25rem;
   --half-gap: calc(var(--zone-link) / 2 + var(--space-4));
   grid-auto-rows: var(--zone-size) var(--zone-link);
   display: grid;
@@ -344,11 +345,14 @@ h1 {
 
 .campaign-map-grid .zone-arrow {
   position: absolute;
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
+  /* A arte tem margem transparente larga: a caixa é maior que o desenho. A
+     altura compensa o achatamento da mesa inclinada em 24°. */
+  inline-size: 4.6rem;
+  block-size: 5rem;
+  max-inline-size: none;
   translate: -50% -50%;
-  object-fit: contain;
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.8));
+  object-fit: fill;
+  filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.9));
 }
 
 .campaign-map-grid .zone-arrow[data-direction='north'] {
@@ -376,6 +380,11 @@ h1 {
   outline-offset: 2px;
 }
 
+/* Pelo teclado, a cor é a do foco em todo o jogo. */
+.campaign-map-grid button[data-piece]:enabled:focus-visible {
+  outline-color: var(--color-focus);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .campaign-map-grid button[data-piece],
   .campaign-map-grid .zone-piece__arrows {
@@ -401,14 +410,14 @@ h1 {
 
 /* Uma linha só, sobrepostas: até 6 fichas cabem sem descer sobre o título. */
 .campaign-map-grid .zone-token + .zone-token {
-  margin-inline-start: -0.4rem;
+  margin-inline-start: -0.8rem;
 }
 
 .campaign-map-grid
   .zone-piece__tokens:has(> :nth-child(5))
   > .zone-token
   + .zone-token {
-  margin-inline-start: -1.1rem;
+  margin-inline-start: -1.9rem;
 }
 
 .campaign-map-grid .zone-piece__here,
@@ -432,8 +441,8 @@ h1 {
   flex: none;
   display: inline-grid;
   place-items: center;
-  inline-size: 2rem;
-  block-size: 2rem;
+  inline-size: 3rem;
+  block-size: 3rem;
   overflow: hidden;
   border-radius: 50%;
   border: 2px solid #d9b45a;
@@ -462,8 +471,8 @@ h1 {
 }
 
 .campaign-map-grid .zone-token[data-host] {
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
+  inline-size: 4rem;
+  block-size: 4rem;
 }
 
 .campaign-map-grid button span {
@@ -512,11 +521,52 @@ h1 {
 }
 
 /* Câmera do mapa (REQ-140): o conteúdo se move por transform, sem rolar. */
+/* REQ-334: discretos, no canto superior direito, fora do tabuleiro. */
 .map-camera-controls {
+  position: absolute;
+  inset-block-end: calc(100% + var(--space-1));
+  inset-inline-end: 0;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  margin-block-start: var(--space-2);
+  gap: var(--space-1);
+}
+
+.campaign .map-camera-controls button {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+  line-height: 1;
+}
+
+.campaign
+  .map-camera-controls
+  button:not(:disabled):is(:hover, :focus-visible) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.campaign .map-camera-controls button:disabled {
+  opacity: 0.4;
+}
+
+.map-camera-zoom {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.hud-stage .campaign-map-layout > section {
+  padding: 2.25rem 0 0;
+  border: 0;
+  background: none;
 }
 
 .map-camera-viewport {
@@ -548,8 +598,7 @@ h1 {
   margin-block: var(--space-4);
 }
 
-.campaign-encounter-header,
-.campaign-combat-order {
+.campaign-encounter-header {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -562,28 +611,6 @@ h1 {
 
 .campaign-encounter-header > * {
   margin: 0 0 var(--space-3);
-}
-
-.campaign-combat-order {
-  column-gap: var(--space-6);
-}
-
-.campaign-combat-order [aria-current='step'] {
-  color: var(--color-accent);
-}
-
-.campaign-participants {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: var(--space-3);
-  padding-inline-start: 0;
-  list-style: none;
-}
-
-.campaign-participants > li {
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  background: var(--color-bg);
 }
 
 .campaign-encounter :is(fieldset, details),
@@ -634,21 +661,6 @@ h1 {
 }
 
 /* T-126 (D-75): combate em grupo, convite e negociação. */
-.campaign-participants > li[aria-current='true'] {
-  border-color: var(--color-accent);
-}
-
-.campaign-participants > li[data-side='enemy'] {
-  border-width: 2px;
-  border-color: var(--color-danger);
-  font-weight: bold;
-}
-
-.campaign-participants > li[data-side='enemy']:not([aria-current])::before {
-  content: '⚔ ';
-  color: var(--color-danger);
-}
-
 .campaign-invite {
   padding: var(--space-3);
   border: 1px solid var(--color-accent);
@@ -775,7 +787,7 @@ h1 {
   padding-inline: 7rem;
   /* Altura da vaga já antes das cartas: o mapa não encolhe depois de
      centralizar (REQ-295). */
-  min-block-size: 8rem;
+  min-block-size: 8.75rem;
 }
 
 /* REQ-300: a vaga é a área de ponteiro e nunca se move (sem oscilação nem
@@ -792,7 +804,7 @@ h1 {
   flex: 0 1 6rem;
   container-type: inline-size;
   min-inline-size: 0;
-  block-size: 8rem;
+  block-size: 8.75rem;
   z-index: 0;
 }
 
@@ -857,7 +869,7 @@ h1 {
     transform: scale(2) translateY(10rem) rotate(calc(-1 * var(--hand-angle)))
       translateY(-10rem) translateX(-50%);
     inline-size: 100cqi;
-    block-size: 8rem;
+    block-size: 8.75rem;
     pointer-events: auto;
   }
 
@@ -900,6 +912,12 @@ h1 {
   inline-size: 100%;
 }
 
+/* REQ-338: no detalhe ampliado, os textos do corpo são um pouco menores. */
+.card-detail__card
+  :is(.event-face, .ma-ability-text, .ma-effect-body, .ma-ability-head) {
+  font-size: 9.2px;
+}
+
 .card-detail__controls {
   position: absolute;
   inset-block-start: var(--space-4);
@@ -934,8 +952,7 @@ h1 {
 }
 
 .hud-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
   align-items: center;
   gap: var(--space-4);
   margin: 0;
@@ -944,10 +961,48 @@ h1 {
   background: var(--color-surface);
 }
 
+/* REQ-333: quem joga | recursos e modificadores do host | vez | botões. */
 .hud-header__start {
   display: flex;
   align-items: center;
+  gap: var(--space-3);
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.hud-header h1 {
+  overflow: hidden;
+  font-size: var(--text-lg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-header__host {
+  display: flex;
+  align-items: center;
   gap: var(--space-4);
+}
+
+.hud-modifiers {
+  padding-inline-start: var(--space-4);
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.hud-modifiers > ul {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hud-modifiers .modifier-icon {
+  inline-size: 3rem;
+  block-size: 3rem;
+}
+
+.hud-modifiers .modifier-icon__value {
+  font-size: var(--text-md);
 }
 
 .hud-header h1,
@@ -959,37 +1014,24 @@ h1 {
   color: var(--color-text-muted);
 }
 
-/* REQ-304: com o avatar maior, a dimensão quebra antes do nome do grupo. */
-.hud-header__start p {
-  flex-shrink: 100;
-}
-
 .hud-main {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   /* REQ-298 e REQ-304: o HUD ocupa a janela em toda fase, sem encolher. */
   inline-size: 100%;
   min-block-size: 0;
   padding: 0;
 }
 
-.hud-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4);
-  padding-inline-end: var(--space-4);
-}
-
+/* REQ-334: Inventário e Pasta TCG no canto inferior esquerdo. */
 .hud-panels {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
+  margin-block-start: auto;
 }
 
-/* REQ-206: Inventário e Pasta TCG na coluna da direita, à mesma distância da
-   borda que a coluna de modificadores (o recuo é o do .hud-body). */
+/* REQ-336: inventário à vista durante o encontro. */
 .hud-right {
   display: flex;
   flex-direction: column;
@@ -1001,58 +1043,56 @@ h1 {
 
 .hud-status {
   display: flex;
-  gap: var(--space-4);
+  gap: var(--space-3);
   margin: 0;
-  padding: var(--space-1) var(--space-4);
+  padding: 0;
   list-style: none;
 }
 
-.hud-status__item {
+/* REQ-333: o valor fica sobre a parte de baixo do ícone, com contorno escuro. */
+.hud-status .resource-icon {
+  grid-template: 100% / 100%;
+  place-items: center;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+}
+
+.hud-status .resource-icon > * {
+  grid-area: 1 / 1;
+}
+
+.hud-status .resource-icon__glyph {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.hud-status .resource-icon__label {
+  align-self: end;
+  font-size: var(--text-md);
   white-space: nowrap;
 }
 
-/* REQ-304: recursos e pontos de ação maiores que os ícones do texto corrido. */
-:is(.hud-status, .hud-clock__points) .resource-icon__glyph {
+:is(.hud-status .resource-icon__label, .hud-modifiers .modifier-icon__value) {
+  text-shadow:
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000,
+    1px 1px 0 #000,
+    0 0 4px #000;
+}
+
+/* REQ-304: pontos de ação maiores que os ícones do texto corrido. */
+.hud-clock__points .resource-icon__glyph {
   inline-size: 2rem;
   block-size: 2rem;
 }
 
 .hud-body {
   display: grid;
-  grid-template-columns: auto minmax(16rem, 1fr) minmax(0, 3fr) auto;
+  grid-template-columns: minmax(16rem, 1fr) minmax(0, 3.2fr);
   gap: var(--space-4);
   min-block-size: 0;
-  padding-inline: var(--space-4);
-}
-
-/* REQ-147 e REQ-148: colunas fixas, fora da rolagem da gaveta e do palco. */
-.hud-rail {
-  min-inline-size: 3.5rem;
-  overflow: auto;
-}
-
-/* REQ-206: modificadores em coluna centralizada na vertical. */
-.hud-rail--left {
-  align-self: center;
-  max-block-size: 100%;
-}
-
-.hud-rail ul {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.hud-rail p {
-  margin: 0;
-}
-
-.hud-rail__item {
-  display: inline-block;
-  white-space: nowrap;
+  padding: var(--space-2) var(--space-4) 0;
 }
 
 /* REQ-207: silhueta dos equipamentos em uso (cabeça e capa no alto, armas
@@ -1402,7 +1442,7 @@ h1 {
 @media (width < 1280px), (height < 720px) {
   .hud-body:has(.campaign-map-grid) {
     overflow: auto;
-    grid-template-columns: auto minmax(16rem, 1fr) minmax(22rem, 3fr) auto;
+    grid-template-columns: minmax(16rem, 1fr) minmax(22rem, 3fr);
     grid-template-rows: minmax(20rem, 1fr);
   }
 }
@@ -1460,15 +1500,27 @@ h1 {
 }
 
 /* A face é desenhada para 22rem: abaixo disso os nomes quebram letra a letra.
-   O `zoom` reduz a carta inteira para caber na altura do palco. */
+   O `zoom` leva a carta inteira à altura do palco, sem espremer a arena. */
 .combat-stage .ma-card-root {
   inline-size: 22rem;
-  zoom: 0.8;
+  zoom: 0.9;
 }
 
 @media (min-height: 56rem) {
   .combat-stage .ma-card-root {
     zoom: 1;
+  }
+}
+
+@media (min-height: 56rem) and (min-width: 90rem) {
+  .combat-stage .ma-card-root {
+    zoom: 1.2;
+  }
+}
+
+@media (min-height: 64rem) and (min-width: 115rem) {
+  .combat-stage .ma-card-root {
+    zoom: 1.3;
   }
 }
 
@@ -1507,50 +1559,6 @@ h1 {
   margin-block-end: var(--space-1);
 }
 
-.combat-sides {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  align-items: start;
-  gap: var(--space-3);
-}
-
-.combat-sides > ul {
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
-  margin-block: 0;
-}
-
-.combat-sides > ul > li {
-  position: relative;
-  padding: var(--space-1) var(--space-2) var(--space-2);
-}
-
-/* REQ-311 e REQ-312: em monitor baixo, o "#n" alarga os nomes e soma uma linha
-   de ações; o espaço entre linhas encolhe para todas continuarem à vista. */
-@media (max-height: 55.99rem) {
-  .combat-stage__column > * {
-    margin-block-end: var(--space-1);
-  }
-
-  .combat-stage__column > .campaign-combat-order {
-    row-gap: 0;
-  }
-
-  .combat-stage__column .combat-sides > ul,
-  .combat-stage__column > .campaign-controls {
-    row-gap: var(--space-1);
-  }
-}
-
-/* Barra no rodapé da linha, sem gastar altura própria. */
-.combat-health {
-  position: absolute;
-  inset-inline: var(--space-2);
-  inset-block-end: 2px;
-  block-size: 0.25rem;
-  background: var(--color-surface);
-}
-
 .combat-health > span {
   display: block;
   block-size: 100%;
@@ -1572,16 +1580,21 @@ h1 {
 }
 
 .combat-outcome__body {
+  container-type: size;
   overflow: auto;
 }
 
+/* A moldura é a do painel inteiro, que inclui "Voltar ao mapa" (REQ-342). */
 .combat-outcome__body .campaign-outcome {
   margin-block: 0;
+  padding: 0;
+  border: 0;
+  animation: none;
 }
 
 .combat-outcome__body .campaign-outcome:has(> .campaign-reveal) {
   display: grid;
-  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  grid-template-columns: clamp(11rem, min(38vh, 64cqb), 22rem) minmax(0, 1fr);
   grid-template-rows: repeat(4, auto) 1fr;
   column-gap: var(--space-6);
 }
@@ -1630,6 +1643,19 @@ h1 {
   font-size: var(--text-sm);
 }
 
+/* O rótulo dos pontos em duas linhas deixa espaço para o resto do cabeçalho. */
+.hud-clock__points {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hud-header .hud-clock__points .term {
+  inline-size: 9ch;
+  line-height: 1.1;
+  white-space: normal;
+}
+
 .hud-header .hud-clock__info p {
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--color-border);
@@ -1660,34 +1686,6 @@ h1 {
   z-index: 30;
   padding: var(--space-3) var(--space-6);
   font-size: var(--text-md);
-}
-
-.hud-clock__window {
-  overflow: hidden;
-  block-size: 4.5em;
-  line-height: 1.5;
-  font-size: var(--text-sm);
-}
-
-.hud-clock__belt {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.hud-clock__belt li {
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
-
-/* Nome na esteira abre a ficha (REQ-144, REQ-145): parece texto, não botão. */
-.hud-clock__belt button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
 }
 
 /* Avatar do jogador da vez (REQ-145): glifo da classe até chegarem os ícones. */
@@ -1725,54 +1723,74 @@ h1 {
   block-size: 4rem;
 }
 
-.hud-clock__belt li[aria-current='true'] {
+/* Em 1280 os ícones cedem o lugar de que o nome de quem joga precisa. */
+@media (width < 90rem) {
+  .hud-header {
+    gap: var(--space-3);
+  }
+
+  .hud-header__host {
+    gap: var(--space-3);
+  }
+
+  .hud-status {
+    gap: var(--space-2);
+  }
+
+  .hud-status .resource-icon {
+    inline-size: 3.1rem;
+    block-size: 3.1rem;
+  }
+
+  .hud-modifiers {
+    padding-inline-start: var(--space-3);
+  }
+
+  .hud-modifiers .modifier-icon {
+    inline-size: 2.6rem;
+    block-size: 2.6rem;
+  }
+}
+
+/* Botões fora de `.campaign` no mesmo estilo do jogo. */
+:where(.hud-header__actions, .zone-popover__body) button:not(.help-badge) {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+:where(.hud-header__actions, .zone-popover__body)
+  button:not(.help-badge, :disabled):is(:hover, :focus-visible) {
+  border-color: var(--color-accent);
   color: var(--color-accent);
-  font-weight: bold;
 }
 
-.hud-clock__belt li[aria-current='true']::before {
-  content: '▶ ';
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hud-clock__belt {
-    animation: hud-clock-rise 200ms steps(4, end);
-  }
-}
-
-@keyframes hud-clock-rise {
-  from {
-    transform: translateY(1.5em);
-  }
+:where(.zone-popover__body) button:disabled {
+  color: var(--color-text-muted);
+  cursor: default;
 }
 
 .hud-header__actions {
   display: flex;
   align-items: center;
-  justify-self: end;
   gap: var(--space-2);
 }
 
 @media (max-width: 40rem) {
   .hud-header {
     inline-size: 100vw;
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: var(--space-1);
     padding-inline: var(--space-2);
   }
 
-  .hud-header__start {
-    gap: var(--space-2);
-    overflow-wrap: anywhere;
-  }
-
-  .hud-header h1 {
-    font-size: var(--text-lg);
-  }
-
-  .hud-header__actions {
-    justify-self: center;
+  .hud-header__host {
+    flex-wrap: wrap;
+    justify-content: center;
   }
 }
 
@@ -1782,7 +1800,25 @@ h1 {
 }
 
 .hud-members summary {
+  max-inline-size: 11rem;
+  overflow: hidden;
   cursor: pointer;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* O nome abre a ficha (REQ-145): parece texto, não botão. */
+.hud-members li button:not(.help-badge) {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.hud-members li button:hover {
+  text-decoration: underline;
 }
 
 .hud-members ul {
@@ -1832,6 +1868,11 @@ h1 {
 .objectives-panel :is(h2, h3) {
   font-family: inherit;
 }
+.objectives__dimension {
+  margin: 0;
+  color: var(--color-accent);
+  font-weight: bold;
+}
 .objectives section,
 .objectives h3 {
   border-top: 1px solid var(--color-border);
@@ -1852,17 +1893,12 @@ h1 {
   text-decoration: underline dotted;
   text-underline-offset: 3px;
 }
-.objectives__term [role='tooltip'] {
-  display: none;
-  color: var(--color-text);
-  padding: var(--space-2);
-  border-left: 2px solid var(--color-accent);
-  background: var(--color-surface);
-}
-.objectives__term:is(:hover, :focus) [role='tooltip'] {
-  display: inline-block;
-  inline-size: 100%;
-  box-sizing: border-box;
+/* REQ-343: o destaque não muda o tamanho da linha. */
+.objectives__term:is(:hover, :focus-visible) {
+  color: var(--color-bg);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent);
+  text-decoration-color: transparent;
 }
 @keyframes objectives-in {
   from {
@@ -1939,15 +1975,15 @@ h1 {
   background: color-mix(in srgb, var(--color-bg) 72%, transparent);
 }
 
-.hud-body:has(.event-overlay) {
-  grid-template-columns: auto clamp(11rem, 16vw, 16rem) minmax(0, 1fr) clamp(
+.hud-body:has(.event-inventory) {
+  grid-template-columns: clamp(11rem, 16vw, 16rem) minmax(0, 1fr) clamp(
       10rem,
       14vw,
       15rem
     );
   gap: var(--space-3);
 }
-.hud-body:has(.event-overlay) .equipment-viewer {
+.hud-body:has(.event-inventory) .equipment-viewer {
   flex: 1 1 auto;
   min-block-size: 16rem;
   display: grid;
@@ -2017,10 +2053,12 @@ h1 {
   margin: auto;
   width: min(12rem, 50cqb);
 }
-.event-overlay__center > .campaign-primary {
-  position: absolute;
-  bottom: var(--space-2);
-  right: var(--space-3);
+/* REQ-342: última linha do painel, no centro. */
+.campaign-outcome > .campaign-leave {
+  grid-column: 1 / -1;
+  justify-self: center;
+  align-self: end;
+  margin: var(--space-2) auto 0;
 }
 .event-overlay__center .campaign-outcome {
   text-align: center;
@@ -2035,13 +2073,49 @@ h1 {
   gap: 0.25rem;
   margin-right: 0.6rem;
 }
+/* REQ-336: requisitos e área de soltar ocupam a altura que sobra. */
+.event-overlay__center > .campaign-encounter {
+  display: flex;
+  flex-direction: column;
+}
+/* Altura definida: sem ela o `fieldset` não repassa a sobra ao conteúdo. */
+.event-overlay__center > .campaign-encounter:has(.event-drop) {
+  height: 100%;
+}
+.event-overlay__center .event-requirements {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  list-style: none;
+}
+.event-overlay__center .event-requirements > li:has(.event-drop) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.event-overlay__center fieldset:has(.event-drop) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.event-overlay__center .event-drop {
+  flex: 1;
+  min-block-size: 6rem;
+}
+.event-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
 @container (min-width: 34rem) {
   .event-overlay__center .campaign-outcome:has(.campaign-reveal) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) min(40cqi, 62cqb, 22rem) minmax(
-        0,
-        1fr
-      );
+    /* A face deixa a última linha livre para "Voltar ao mapa" (REQ-342). */
+    --face: min(40cqi, 55cqb, 22rem);
+    grid-template-columns: minmax(0, 1fr) var(--face) minmax(0, 1fr);
     column-gap: 1rem;
     align-items: center;
     overflow-wrap: anywhere;
@@ -2062,9 +2136,9 @@ h1 {
   }
 }
 @media (max-width: 1100px), (max-height: 600px) {
-  .hud-body:has(.event-overlay) {
+  .hud-body:has(.event-inventory) {
     overflow: auto;
-    grid-template-columns: auto 11rem minmax(35rem, 1fr) 10rem;
+    grid-template-columns: 11rem minmax(35rem, 1fr) 10rem;
     grid-template-rows: minmax(26rem, 1fr);
   }
 }
@@ -2204,6 +2278,32 @@ button.event-card-back:focus-visible {
   grid-row: 1;
 }
 
+.zone-popover {
+  border-color: color-mix(
+    in srgb,
+    var(--color-accent) 45%,
+    var(--color-border)
+  );
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.6);
+}
+
+.zone-popover > .overlay-popover__header h2 {
+  color: var(--color-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zone-popover {
+    animation: zone-popover-in 180ms var(--easing-standard);
+  }
+}
+
+@keyframes zone-popover-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
 .zone-popover__art {
   grid-column: 1;
   grid-row: 1 / span 2;
@@ -2229,12 +2329,56 @@ button.event-card-back:focus-visible {
   grid-row: 2;
 }
 
+.zone-popover__body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.zone-popover__body > p {
+  margin: 0;
+}
+
+/* REQ-335: tipo e local com rótulo, em duas etiquetas. */
 .zone-popover__place {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  margin: 0 0 var(--space-2);
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+  padding-block-end: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.zone-popover__place > div {
+  display: grid;
+}
+
+.zone-popover__place dt {
   color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.zone-popover__place dd {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.zone-popover__crossings h3 {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+}
+
+.zone-popover__crossings :is(ul, p) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zone-popover__crossing {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .zone-popover__body .campaign-controls {
@@ -2242,8 +2386,9 @@ button.event-card-back:focus-visible {
 }
 
 .zone-popover__crossing img {
-  inline-size: 2rem;
-  block-size: 2rem;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  margin-block: -0.35rem;
   object-fit: contain;
   vertical-align: middle;
 }

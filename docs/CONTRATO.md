@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.165 · **Data:** 2026-12-27
+> **Versão do contrato:** 1.166 · **Data:** 2026-12-28
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -387,6 +387,16 @@ Base dos nomes no código dos dois lados e dos termos com destaque e tooltip (RE
 | Tempo da partida (na dimensão) | `playTimeSeconds` | segundos inteiros, contados pelo backend |
 | Aviso de tempo / contando / pausado | `play-time` / `active` / `paused` | |
 | Resumo da conclusão visto | `dimension-completion/acknowledge` | apaga o tempo |
+
+### 2.25 Informações do inimigo e dicas (README 13.3, 18.1) — FEAT-50
+
+| Termo | Identificador | Observação |
+|---|---|---|
+| Informação do inimigo (modificadores, habilidades, Vigor, fases) | `EnemyInfo` (`modifiers`, `abilities`, `vigor`, `phases`) | |
+| Informação revelada | `revealedInfo` | por inimigo, até o fim do combate |
+| Revelar informação do inimigo | `revealEnemyInfo` | ativação de efeito |
+| Opção indisponível no combate | `unavailableOptions` / `reasonText` | motivo pronto do backend |
+| Dica do item de conclusão | `hint` | na Carta de Dimensão e em `objectives` |
 
 ## 3. Features
 
@@ -5996,6 +6006,94 @@ Cada linha abaixo usa `?q=ordem&pageSize=2` com o `sort` e o `order` indicados: 
 | `?sort=collection` | `400` `PARTY_QUERY_INVALID` com `fields: [{ field: "sort", reason: "invalidValue" }]` |
 | `sort` por `savedAt`, `createdAt`, `name` e `status` | resultados do aditivo de saves paginados, sem mudança |
 
+### FEAT-50 — Combate por turnos visíveis, informações ocultas e dicas — `proposto (FE)`
+
+README 13.3, 18.1, 19.1 e B.33 (AG1 a AG5); SPEC-FRONTEND REQ-338 a REQ-345 e D-183.
+
+**Altera:** FEAT-13 (`CombatState`, `CombatUpdate`, padrão de `maxCombatCycles`), FEAT-11 (`Activation`), FEAT-19 (`DimensionCompletion`, `ObjectiveStep`) e FEAT-34 (`PartyMember.avatarId` dos ajudantes). Sem rota e sem código de erro novo. As seções citadas continuam `validado` no restante.
+
+#### Tipos
+
+```ts
+/** `abilities` inclui os efeitos das habilidades. */
+type EnemyInfo = 'modifiers' | 'abilities' | 'vigor' | 'phases'
+
+// (a) Activation ganha. Só em efeitos que atuam em combate; `duration` precisa ser `immediate`.
+  | { kind: 'revealEnemyInfo'; info: EnemyInfo[]; target: 'enemy' | 'allEnemies' } // `info`: 1 a 4, sem repetir
+
+// (b) CombatState.enemies[] ganha (sempre presente; `[]` = nada revelado):
+revealedInfo: EnemyInfo[]
+
+// (c) CombatState ganha (sempre presente; `[]` fora do turno de um humano):
+unavailableOptions: CombatUnavailableOption[]
+
+type CombatUnavailableOption = {
+  /** Oponente para o qual a opção está bloqueada; `null` = bloqueada para todos. */
+  targetId: string | null
+  /** Motivo em pt-BR, pronto para exibir. */
+  reasonText: string
+} & (
+  | { type: 'attack' }
+  | { type: 'ability'; abilityId: string; equipmentSlot: EquipmentSlot }
+  | { type: 'ability'; abilityId: string; mountAbility: true }
+  | { type: 'effect'; effectId: string; text: string; origin: CombatEffectOption['origin'] }
+)
+
+// (d) CombatUpdate: campos e variantes novos
+  | { type: 'combatAbilityUsed'; /* … campos atuais … */ targetIds: string[] }
+  | { type: 'combatEffectActivated'; /* … campos atuais … */ text: string; cardId: string | null; targetIds: string[] }
+  | { type: 'combatHealthChanged'; actorId: string | null; targetId: string; amount: number; targetHealth: number }
+  | { type: 'combatEnemyInfoRevealed'; actorId: string; targetIds: string[]; info: EnemyInfo[] }
+
+// (e) DimensionCompletion.requirement[] ganha (opcional na entrada, sempre presente na saída):
+hint: string | null // até 200 caracteres; texto vazio vira `null`
+// ObjectiveStep `gatherItems`.items[] ganha:
+hint: string | null
+```
+
+#### Regras do formato
+
+- **Revelar.** `revealedInfo` é do combatente, vale para o grupo e dura até o fim do combate, seja qual for a origem. Revelar de novo o que já está revelado é permitido e não duplica. Um combate novo começa com `[]`. Saves com combate em andamento leem `[]`.
+- **O que trafega.** `CombatState.card`, `enemies[].effectiveModifiers`, `vigor`, `phase` e as transições continuam completos. O frontend só mostra o que está em `revealedInfo`. Motivo: o nome da habilidade é necessário no momento do uso, e o catálogo já devolve a carta inteira. *Alternativa para o backend avaliar: enviar a carta mascarada, com o nome da habilidade dentro das transições. Esconde também de quem abre as ferramentas do navegador, mas muda o formato da carta.*
+- **`unavailableOptions`.** Traz o que o ator humano do turno possui e poderia usar em combate, mas não agora: habilidades dos equipamentos em uso e da montaria, efeitos ativáveis de combate e o ataque padrão. Uma opção bloqueada só para um oponente aparece em `abilities`/`effects` para os demais e aqui com o `targetId` dele. Não repetir: uma entrada com `targetId: null` dispensa as outras da mesma opção. Passivas e opções exclusivas de fora do combate ficam de fora. Ordem: ataque, habilidades por slot, montaria, efeitos.
+- **`reasonText`.** Um motivo por entrada, o primeiro que impede o uso. Exemplos: "Faltam 2 de Vigor.", "Em recarga: 1 ciclo.", "Já usada neste turno.", "Precisa de 2 cartas de Força na mão.", "Este inimigo já foi derrotado.". Não pode citar informação oculta do inimigo.
+- **`combatHealthChanged`.** Toda mudança de vida que não é `combatDamageResolved`: cura (`amount` positivo) e perda por efeito ou custo (negativo). `amount` é o que mudou de fato. Mudança zero não gera transição.
+- **`targetIds`.** Quem é atingido, na ordem de resolução; `[]` quando não há alvo. Recibos gravados antes desta versão podem omitir os campos novos.
+- **Dica.** Escrita pelo autor ou pela IA de conteúdo: vaga, sem citar o nome da zona, do evento ou do inimigo que entrega o item. O backend preenche as dicas da coleção em uso.
+- **Avatar do ajudante.** Na criação do grupo, `avatarId` do ajudante é o avatar da galeria que corresponde à classe sorteada. Sem correspondente, `null`. Saves existentes não mudam.
+- **Limite de ciclos.** O padrão de `maxCombatCycles` passa a 40 (faixa 1–100 mantida). Vale em `GET`, no reset e em grupos novos.
+
+**Recusas `400 CONTENT_INVALID`** ao salvar, publicar e importar:
+
+| Caso | `path` (exemplo) | `message` |
+|---|---|---|
+| `info` vazia | `effects.0.activation.0.info` | "Não pode ficar vazio." |
+| `info` repetida (aponta a repetição) | `effects.0.activation.0.info.1` | "Valor repetido." |
+| `info` ou `target` desconhecido | `effects.0.activation.0.target` | "Formato inválido." |
+| Duração diferente de `immediate` | `effects.0.duration` | "Revelar informação do inimigo sempre dura até o fim do combate." |
+| Dica com mais de 200 caracteres | `completion.requirement.0.hint` | "Texto longo demais." |
+
+#### Conteúdo pedido ao backend
+
+Criar em rascunho, para revisão do autor, pelo menos uma carta para cada informação (modificadores, habilidades, Vigor, fases) e uma que revele mais de uma, variando entre item, efeito de equipamento e habilidade.
+
+#### Cenários de validação
+
+`J` = jogador; `E1` e `E2` = dois inimigos com Vigor, habilidade e fases.
+
+1. Iniciar o combate → os dois com `revealedInfo: []`.
+2. `J` ativa um efeito `{ info: ["modifiers"], target: "enemy" }` em `E1` → `E1.revealedInfo: ["modifiers"]`, `E2.revealedInfo: []`; `combatUpdates` traz `combatEffectActivated` com `text` e `targetIds: [E1]` e depois `combatEnemyInfoRevealed` com `info: ["modifiers"]`. GET devolve o mesmo estado.
+3. `J` usa uma habilidade `{ info: ["abilities", "vigor"], target: "allEnemies" }` → as duas informações nos dois inimigos, e `E1` conserva `modifiers`.
+4. `E1` usa uma habilidade → `combatAbilityUsed` com `targetIds: [J]`; `revealedInfo` não muda.
+5. Terminar o combate e iniciar outro com a mesma carta → `revealedInfo: []`.
+6. `J` com 1 de Vigor e uma habilidade que custa 3 → fora de `abilities` e em `unavailableOptions`, com `targetId: null` e `reasonText: "Faltam 2 de Vigor."`.
+7. Um efeito que só vale contra `E1` → em `effects` com `targetIds: [E1]` e em `unavailableOptions` com `targetId: E2`.
+8. `J` com 10 de vida, de 20, cura 15 → `combatHealthChanged` com `amount: 10` e `targetHealth: 20`.
+9. Salvar a Carta de Dimensão com `hint: "Dizem que as raízes mais velhas guardam promessas."` → a leitura e a exportação trazem o texto, e `objectives.current.steps[0].items[0].hint` também. Sem a chave → `null`.
+10. Criar grupo com ajudantes → cada `avatarId` corresponde à classe do ajudante e existe em `GET /catalog/avatars`.
+11. `GET /lab/config` sem alteração salva → `maxCombatCycles: 40`; grupo criado depois tem `combat.maxCycles: 40`; um grupo anterior mantém 20.
+12. Cada linha da tabela de recusas → `400 CONTENT_INVALID` com o `path` e a mensagem; a carta não muda.
+
 ## 4. Códigos de erro
 
 | Código | Quando acontece | FEAT |
@@ -6359,3 +6457,4 @@ interface ActivatableEffect {
 | 1.163 | 2026-12-27 | BE | FEAT-49 `acordado`, sem mudança de formato. Esclarecidos: `desc` não inverte o desempate, saves sem dimensão empatam entre si e a comparação usa os valores devolvidos. Cenários com valores exatos. No aditivo FEAT-05, o exemplo inválido `pageSize=7` virou `11` e o tipo de `PartyPage.pageSize` foi ampliado. |
 | 1.164 | 2026-12-27 | BE | FEAT-49 `implementado (BE)` (T-244 e T-245). Formato e cenários inalterados. Falta o frontend validar os cenários na API real (health 1.164). |
 | 1.165 | 2026-12-27 | BE | FEAT-49 `validado` (T-350, SPEC-FRONTEND v2.170). O frontend confirmou todos os cenários na API real (health 1.164), sem MSW e sem divergências. Formato e cenários inalterados. |
+| 1.166 | 2026-12-28 | FE | FEAT-50 `proposto (FE)` (README B.33, SPEC-FRONTEND v2.176): informações ocultas do inimigo e `revealEnemyInfo`, `unavailableOptions` com motivo pronto, transições com alvos, texto e `combatHealthChanged`, `hint` nos itens de conclusão, avatar do ajudante pela classe e `maxCombatCycles` padrão 40. 12 cenários. |

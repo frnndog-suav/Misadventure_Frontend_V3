@@ -118,7 +118,7 @@ for (const viewport of [
       await expect(destination).toHaveAttribute('aria-pressed', 'true')
       // REQ-139: a zona escolhida aparece num popover ancorado nela.
       const zone = page.getByRole('dialog', { name: 'Curva de Pedra' })
-      await expect(zone).toContainText('Travessias com:')
+      await expect(zone).toContainText('Travessias')
       await expectNoOverflow(page)
       await tabTo(
         page,

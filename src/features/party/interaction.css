@@ -26,11 +26,93 @@
   -webkit-user-drag: none;
 }
 .event-drop {
-  border: 1px dashed var(--color-interaction);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  border: 2px dashed var(--color-interaction);
   color: var(--color-interaction);
-  padding: 0.45rem;
+  background: color-mix(in srgb, var(--color-interaction) 6%, transparent);
+  padding: var(--space-3);
   text-align: center;
   border-radius: 0.4rem;
+}
+.event-drop[data-over] {
+  border-style: solid;
+  background: color-mix(in srgb, var(--color-interaction) 18%, transparent);
+}
+.event-drop > strong {
+  font-size: var(--text-lg);
+}
+.event-drop > span {
+  color: var(--color-text-muted);
+}
+.event-drop ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Os popovers ficam fora de `.campaign`: os controles repetem o visual da mesa. */
+.game-menu :is(button, input, select):not(.overlay-close) {
+  max-inline-size: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+.game-menu button:enabled:not(.overlay-close) {
+  cursor: pointer;
+}
+.game-menu button:enabled:not(.overlay-close):is(:hover, :focus-visible) {
+  border-color: var(--color-interaction);
+  color: var(--color-interaction);
+}
+.game-menu button:disabled {
+  color: var(--color-text-muted);
+  opacity: 0.7;
+}
+/* REQ-337: explicação antes de desistir ou fugir. */
+.leave-popover {
+  inline-size: min(24rem, calc(100vw - 2rem));
+}
+.leave-popover dl {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+.leave-popover dt {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+.leave-popover dd {
+  margin: 0;
+}
+.leave-popover__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-block-start: var(--space-4);
+}
+.leave-popover__actions button {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.leave-popover__actions .leave-popover__confirm {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+.leave-popover__actions button:enabled:is(:hover, :focus-visible) {
+  background: var(--color-surface);
+  border-color: currentColor;
 }
 .event-count span {
   display: inline-block;

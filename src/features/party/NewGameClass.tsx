@@ -127,7 +127,7 @@ function ClassDetails({ definition }: { definition: ClassDefinition }) {
         )}
       </div>
       {definition.specializations.length > 0 && (
-        <div>
+        <div className="new-game__class-paths">
           <h3>
             Especializações
             <HelpBadge label="Especializações">{specializationsHelp}</HelpBadge>

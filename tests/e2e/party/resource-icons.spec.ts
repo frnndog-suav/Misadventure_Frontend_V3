@@ -70,7 +70,7 @@ for (const viewport of [
       await expect(progress).toContainText('Pague 10 moedas.')
     })
 
-    test('REQ-248: o painel de combate mostra o ícone de vida e de Vigor', async ({
+    test('REQ-248: o painel de combate mostra o ícone de vida; o Vigor do inimigo fica oculto (REQ-338)', async ({
       page,
     }) => {
       await page.goto('/grupo/party-chefe-final')
@@ -84,9 +84,7 @@ for (const viewport of [
       await expect(
         combat.getByRole('img', { name: 'Vida' }).first(),
       ).toBeVisible()
-      await expect(
-        combat.getByRole('img', { name: 'Vigor' }).first(),
-      ).toBeVisible()
+      await expect(combat.getByRole('img', { name: 'Vigor' })).toHaveCount(0)
     })
 
     test('REQ-248: o mercado e o cofre mostram o ícone de ouro', async ({

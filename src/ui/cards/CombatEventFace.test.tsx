@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { describe, expect, it } from 'vitest'
 import type { CombatEventCard as CombatEventCardData } from '../../api/catalog'
@@ -140,6 +140,58 @@ describe('CombatEventFace', () => {
       )
     },
   )
+})
+
+describe('REQ-338: inimigo na carta durante a partida', () => {
+  const hidden = 'Outras informações deste inimigo estão ocultas.'
+
+  it('REQ-338: na partida, só o nome e os ícones; o resto fica oculto e isso é dito', () => {
+    renderWithClient(
+      <CombatEventFace
+        card={witch}
+        view="inGame"
+        enemyIndex={1}
+        enemyIcons={[
+          { enemy: 'Lobo', icons: [] },
+          { enemy: 'Bruxa do Mangue', icons: [] },
+        ]}
+      />,
+    )
+    const block = screen.getByRole('group', { name: /Bruxa do Mangue/ })
+    expect(
+      within(block).getByRole('list', { name: 'Inimigo: Bruxa do Mangue' }),
+    ).toBeInTheDocument()
+    expect(within(block).getByText(hidden)).toBeInTheDocument()
+    expect(
+      within(block).queryByRole('list', { name: /Modificadores/ }),
+    ).toBeNull()
+    expect(block).not.toHaveTextContent('Vigor')
+    expect(block).not.toHaveTextContent('Caldo Amargo')
+  })
+
+  it('REQ-338: no Editor tudo continua visível', () => {
+    renderWithClient(
+      <CombatEventFace card={witch} view="edit" enemyIndex={1} />,
+    )
+    expect(screen.queryByText(hidden)).toBeNull()
+    expect(screen.getByText('Caldo Amargo')).toBeInTheDocument()
+  })
+
+  it('REQ-338: o nome que não cabe desliza com o ponteiro e com o foco', () => {
+    renderWithClient(<CombatEventFace card={wolves} view="inGame" />)
+    const viewport = screen
+      .getByRole('heading', { name: /Lobo Cinzento/ })
+      .closest<HTMLElement>('.ma-marquee')!
+    Object.defineProperty(viewport.firstElementChild!, 'scrollWidth', {
+      value: 900,
+    })
+    fireEvent.focus(viewport)
+    expect(viewport).toHaveClass('is-sliding')
+    fireEvent.blur(viewport)
+    expect(viewport).not.toHaveClass('is-sliding')
+    fireEvent.pointerEnter(viewport)
+    expect(viewport).toHaveClass('is-sliding')
+  })
 })
 
 describe('REQ-262: índice dos inimigos na face', () => {

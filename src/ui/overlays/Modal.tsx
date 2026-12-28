@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { focusables, trapTab } from './focus'
+import { CloseButton } from './CloseButton'
 import './overlays.css'
 
 export type ModalSize = 'narrow' | 'medium' | 'wide'
@@ -136,9 +137,7 @@ function ModalContent({
           <>
             <div className="overlay-modal__header">
               <h2 id={titleId}>{title}</h2>
-              <button type="button" onClick={onClose}>
-                Fechar
-              </button>
+              <CloseButton onClose={onClose} />
             </div>
             <div className="overlay-modal__body">{children}</div>
           </>

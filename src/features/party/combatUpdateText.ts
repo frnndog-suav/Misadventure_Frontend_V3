@@ -56,7 +56,7 @@ export function combatUpdateText(
     case 'combatAbilityUsed':
       if (update.amplifiedUnits > 0)
         return `${name(update.actorId)} usou ${abilityName ?? update.abilityId} amplificada ${update.amplifiedUnits}×`
-      return `${name(update.actorId)} usou ${name(update.abilityId)}`
+      return `${name(update.actorId)} usou ${abilityName ?? name(update.abilityId)}`
     case 'combatPhaseEntered':
       return `${name(update.actorId)} entrou na fase ${update.phase}`
     case 'combatAbilityAnnounced':
@@ -64,7 +64,7 @@ export function combatUpdateText(
     case 'combatAnnouncementCanceled':
       return `${name(update.actorId)} · anúncio de ${name(update.abilityId)} cancelado · ${cancelReasonLabel[update.reason]}`
     case 'combatEffectActivated':
-      return `${name(update.actorId)} ativou ${update.effectId}`
+      return `${name(update.actorId)} ativou ${name(update.effectId)}`
     case 'combatDamageResolved':
       return `${update.actorId === null ? 'Efeito' : name(update.actorId)} → ${name(update.targetId)} · ${update.hit === false ? 'errou' : `${update.damage} de dano`} · ${update.targetHealth} PV${update.reflectedDamage ? ` · Reflexão: ${update.reflectedDamage} de dano` : ''}`
     case 'combatEscapeAttempted':

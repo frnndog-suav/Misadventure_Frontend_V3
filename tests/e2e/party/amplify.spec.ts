@@ -1,17 +1,19 @@
 ﻿import { expect, test } from '@playwright/test'
+import { openEnemy } from './combat'
 
 test('REQ-270 combate agrega as cópias e registra o nome da habilidade', async ({
   page,
 }) => {
   await page.goto('/grupo/party-combat-amplify')
-  const form = page.getByRole('group', { name: 'Golpe Rúnico', exact: true })
+  const menu = await openEnemy(page)
+  const form = menu.getByRole('group', { name: /^Usar Golpe Rúnico/ })
   const units = form.getByLabel('Unidades de Amplificar')
   await expect(units).toHaveValue('0')
   await expect(form.getByText('Máximo: 3')).toBeVisible()
   await expect(units.locator('option')).toHaveCount(3)
   await units.selectOption('2')
   await form.getByLabel(/s1/).check()
-  const use = form.getByRole('button', { name: 'Usar habilidade' })
+  const use = form.getByRole('button', { name: 'Confirmar' })
   await expect(use).toBeDisabled()
   await form.getByLabel(/s2/).check()
   const request = page.waitForRequest((req) => req.url().endsWith('/actions'))

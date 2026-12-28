@@ -5,12 +5,13 @@ import type {
   Enemy,
   Modifier,
 } from '../../api/catalog'
-import { AbilityBlockView, EnemyIconList } from '../CardFrame'
+import { AbilityBlockView, EnemyIconList, Marquee } from '../CardFrame'
 import { ModifierIcon } from '../ModifierIcon'
 import { ResourceIcon } from '../ResourceIcon'
 import { Term } from '../Term'
 import { TermText } from '../TermText'
 import { abilityBlock, type EnemyIconRow } from './cardFace'
+import { hiddenEnemyInfo } from './cardInfoContext'
 import { formatNumber } from './format'
 import { isEmptyOutcome } from './outcome'
 import { EventFaceBlocks, OutcomeBlock } from './RandomEventFace'
@@ -35,7 +36,10 @@ function EnemyBody({
   label,
   icons,
   position,
+  concealed,
 }: {
+  /** Na partida, só nome e ícones; o resto fica oculto (REQ-338). */
+  concealed: boolean
   enemy: Enemy
   label?: string
   icons?: EnemyIconRow
@@ -43,6 +47,7 @@ function EnemyBody({
   position?: number
 }) {
   const titleId = useId()
+  const reduced = useReducedMotion() ?? false
   const title =
     position === undefined ? enemy.name : `#${position} ${enemy.name}`
   return (
@@ -53,40 +58,52 @@ function EnemyBody({
       aria-label={label}
     >
       <div className="combat-enemy__header">
-        <h4 id={titleId} className="combat-enemy__title">
-          {title}
-        </h4>
+        <Marquee
+          as="h4"
+          id={titleId}
+          text={title}
+          viewportClass="combat-enemy__title-viewport"
+          textClass="combat-enemy__title"
+          focusable
+          reduced={reduced}
+        />
         {icons !== undefined && <EnemyIconList row={icons} />}
       </div>
-      <ul
-        className="combat-enemy__modifiers"
-        aria-label={`Modificadores: ${enemy.name}`}
-      >
-        {modifierOrder.map((modifier) => (
-          <li key={modifier} className="combat-enemy__modifier">
-            <ModifierIcon
-              modifier={modifier}
-              value={enemy.modifiers[modifier]}
-            />
-            <Term id={modifier} />
-            <span className="combat-enemy__value">
-              {formatNumber(enemy.modifiers[modifier])}
-            </span>
-          </li>
-        ))}
-        {enemy.vigor !== null && (
-          <li className="combat-enemy__modifier">
-            <ResourceIcon resource="vigor" />
-            <span>Vigor</span>
-            <span className="combat-enemy__value">
-              {formatNumber(enemy.vigor)}
-            </span>
-          </li>
-        )}
-      </ul>
-      {enemy.abilities.map((ability, index) => (
-        <AbilityBlockView key={index} ability={abilityBlock(ability)} />
-      ))}
+      {concealed ? (
+        <p className="combat-enemy__hidden">{hiddenEnemyInfo}</p>
+      ) : (
+        <>
+          <ul
+            className="combat-enemy__modifiers"
+            aria-label={`Modificadores: ${enemy.name}`}
+          >
+            {modifierOrder.map((modifier) => (
+              <li key={modifier} className="combat-enemy__modifier">
+                <ModifierIcon
+                  modifier={modifier}
+                  value={enemy.modifiers[modifier]}
+                />
+                <Term id={modifier} />
+                <span className="combat-enemy__value">
+                  {formatNumber(enemy.modifiers[modifier])}
+                </span>
+              </li>
+            ))}
+            {enemy.vigor !== null && (
+              <li className="combat-enemy__modifier">
+                <ResourceIcon resource="vigor" />
+                <span>Vigor</span>
+                <span className="combat-enemy__value">
+                  {formatNumber(enemy.vigor)}
+                </span>
+              </li>
+            )}
+          </ul>
+          {enemy.abilities.map((ability, index) => (
+            <AbilityBlockView key={index} ability={abilityBlock(ability)} />
+          ))}
+        </>
+      )}
     </section>
   )
 }
@@ -101,7 +118,9 @@ function EnemyCarousel({
   index,
   direction,
   icons,
+  concealed,
 }: {
+  concealed: boolean
   enemies: Enemy[]
   index: number
   direction: number
@@ -129,6 +148,7 @@ function EnemyCarousel({
         label={`Inimigo ${index + 1} de ${enemies.length}: ${enemy.name}`}
         icons={icons}
         position={index + 1}
+        concealed={concealed}
       />
     </animated.div>
   )
@@ -184,6 +204,7 @@ export function CombatEventFace({
           index={enemyIndex}
           direction={direction}
           icons={enemyIcons?.[enemyIndex]}
+          concealed={view === 'inGame'}
         />
       ),
     })
@@ -191,7 +212,13 @@ export function CombatEventFace({
     card.enemies.forEach((enemy, index) =>
       blocks.push({
         key: `enemy-${index}`,
-        node: <EnemyBody enemy={enemy} icons={enemyIcons?.[index]} />,
+        node: (
+          <EnemyBody
+            enemy={enemy}
+            icons={enemyIcons?.[index]}
+            concealed={view === 'inGame'}
+          />
+        ),
       }),
     )
   if (escapeLine)

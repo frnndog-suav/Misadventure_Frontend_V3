@@ -554,3 +554,11 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 511 | REQ-34 e REQ-139 | [Chaves do popover do mapa](511-chaves-mapa.md) | console sem avisos ao abrir zonas e voltar ao mapa |
 | 512 | T-348 a T-356 | [Conclusão da revisão solo](512-conclusao-revisao-solo.md) | oito pontos prontos para aprovação integral |
 | 513 | T-355 | [Avatar na API real e fechamento da FIXES](513-fechamento-fixes.md) | aguardando revisão |
+| 514 | T-357 | [Fonte, botão "X" e retomada](514-t-357-fonte-fechar-retomada.md) | fonte 12% maior, "X" único para fechar, sem "Reenviar/Retomar" indevidos |
+| 515 | T-358 | [Novo jogo: classe e build](515-t-358-novo-jogo-classe-build.md) | painel da classe na altura livre e modificadores no alto à direita |
+| 516 | T-359 | [Cabeçalho, mapa e popover da zona](516-t-359-cabecalho-mapa-zona.md) | avatar e recursos no cabeçalho, mapa maior, zona com termos |
+| 517 | T-360 | [Evento aleatório, Desistir, Fugir e voltar ao mapa](517-t-360-evento-desistir-fugir.md) | área de soltar alta, "Pagar com esta carta", popover explicativo |
+| 518 | T-361 | [Carta do inimigo e Objetivos](518-t-361-carta-inimigo-objetivos.md) | nome em linha própria, informações ocultas na partida, dica flutuante |
+| 519 | T-362 | [Arena do combate e menu do inimigo](519-t-362-arena-combate.md) | carta, linha do tempo, participantes em esferas e menu por alvo |
+| 520 | T-363 | [Apresentação das transições do combate](520-t-363-apresentacao-combate.md) | golpes, balões, dano e ciclo em sequência, com "Pular" |
+| 521 | T-366 | [Conferência dos pontos e arquivo da FIXES](521-t-366-fechamento-fixes.md) | imagens arquivadas; pontos de backend na T-364 |

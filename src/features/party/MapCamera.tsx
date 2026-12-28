@@ -7,6 +7,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react'
+import { Tooltip } from '../../ui/overlays/Tooltip'
 
 /** Zoom em pontos percentuais inteiros, para não acumular erro de arredondamento. */
 const MIN_ZOOM = 50
@@ -28,6 +29,35 @@ function zoomAt(view: View, delta: number, px: number, py: number): View {
     x: Math.round(px - (px - view.x) * ratio),
     y: Math.round(py - (py - view.y) * ratio),
   }
+}
+
+/** Controle discreto da câmera (REQ-334): só o ícone, com o nome no tooltip. */
+function CameraButton({
+  name,
+  glyph,
+  onClick,
+  disabled,
+}: {
+  name: string
+  glyph: string
+  onClick: () => void
+  disabled?: boolean
+}) {
+  return (
+    <Tooltip text={name}>
+      {(trigger) => (
+        <button
+          {...trigger}
+          type="button"
+          aria-label={name}
+          onClick={onClick}
+          disabled={disabled}
+        >
+          <span aria-hidden="true">{glyph}</span>
+        </button>
+      )}
+    </Tooltip>
+  )
 }
 
 /** Câmera do mapa (REQ-140): zoom, arrasto, botões e teclado, só no cliente. */
@@ -209,24 +239,24 @@ export function MapCamera({
         </div>
       </div>
       <div className="map-camera-controls">
-        <button
-          type="button"
+        <CameraButton
+          name="Aproximar"
+          glyph="+"
           onClick={() => zoomCenter(ZOOM_STEP)}
           disabled={view.zoom >= MAX_ZOOM}
-        >
-          Aproximar
-        </button>
-        <button
-          type="button"
+        />
+        <CameraButton
+          name="Afastar"
+          glyph="−"
           onClick={() => zoomCenter(-ZOOM_STEP)}
           disabled={view.zoom <= MIN_ZOOM}
-        >
-          Afastar
-        </button>
-        <button type="button" onClick={centerOnHost}>
-          Centralizar em mim
-        </button>
-        <span>{view.zoom}%</span>
+        />
+        <CameraButton
+          name="Centralizar em mim"
+          glyph="◎"
+          onClick={centerOnHost}
+        />
+        <span className="map-camera-zoom">{view.zoom}%</span>
       </div>
     </div>
   )

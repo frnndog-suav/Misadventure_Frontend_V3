@@ -675,6 +675,64 @@ test('REQ-321: build cabe sem rolagem ou sobreposição do rodapé', async ({
   }
 })
 
+test('REQ-331: o painel da classe vai até a navegação, com divisor em toda linha', async ({
+  page,
+}) => {
+  await page.goto('/novo')
+  await identity(page)
+  await next(page).click()
+  await page.getByRole('radio', { name: /^Guerreiro/ }).check()
+  for (const [width, height] of [
+    [1280, 720],
+    [1920, 1080],
+    [2560, 1440],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    const panel = await page.locator('.new-game__class-details').boundingBox()
+    const footer = await page.locator('.new-game__footer').boundingBox()
+    if (panel === null || footer === null) throw new Error('sem caixa')
+    const gap = footer.y - (panel.y + panel.height)
+    expect(gap).toBeGreaterThanOrEqual(0)
+    expect(gap).toBeLessThan(height * 0.08)
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollHeight))
+      .toBe(height)
+    const lines = await page
+      .locator('.new-game__specialization:nth-child(even)')
+      .evaluateAll((items) =>
+        items.map((item, i) => {
+          if (i === 0)
+            return item.querySelector('hr')!.getBoundingClientRect().height > 50
+          return getComputedStyle(item, '::before').borderLeftWidth === '1px'
+        }),
+      )
+    expect(lines.every(Boolean)).toBe(true)
+  }
+})
+
+test('REQ-332: modificadores na altura do nome da classe, à direita e em uma linha', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/novo')
+  await identity(page)
+  await toBuild(page)
+  const list = page.getByRole('list', { name: 'Modificadores base' })
+  const box = await list.boundingBox()
+  const title = await page
+    .getByRole('heading', { level: 2, name: 'Guerreiro' })
+    .boundingBox()
+  if (box === null || title === null) throw new Error('sem caixa')
+  expect(box.x).toBeGreaterThan(title.x + title.width)
+  expect(box.x + box.width).toBeGreaterThan(1280 * 0.95)
+  expect(box.y).toBeLessThan(title.y + title.height)
+  const tops = await list
+    .getByRole('listitem')
+    .evaluateAll((items) => items.map((i) => i.getBoundingClientRect().top))
+  expect(new Set(tops).size).toBe(1)
+  await expect(list).toHaveCSS('border-top-width', '0px')
+})
+
 test.describe('REQ-293: grafo da Build em destaque (MSW)', () => {
   test('REQ-293: builds salvas à esquerda, grafo maior, química, trava e Esquiva centrada', async ({
     page,

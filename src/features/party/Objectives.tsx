@@ -1,10 +1,10 @@
-import { useId } from 'react'
 import type { Card } from '../../api/catalog'
 import type {
   ObjectiveStep,
   PartyMember,
   PartyObjectives,
 } from '../../api/parties'
+import { Tooltip } from '../../ui/overlays/Tooltip'
 import { nameOf } from './cardNames'
 
 type Names = {
@@ -22,15 +22,16 @@ function Status({ status }: { status: keyof typeof statusLabel }) {
   )
 }
 
+/** Requisito com dica flutuante: o popover não muda de altura (REQ-343). */
 function Term({ children, hint }: { children: string; hint: string }) {
-  const id = useId()
   return (
-    <span className="objectives__term" tabIndex={0} aria-describedby={id}>
-      {children}
-      <span role="tooltip" id={id}>
-        {hint}
-      </span>
-    </span>
+    <Tooltip text={hint}>
+      {(trigger) => (
+        <span {...trigger} className="objectives__term" tabIndex={0}>
+          {children}
+        </span>
+      )}
+    </Tooltip>
   )
 }
 

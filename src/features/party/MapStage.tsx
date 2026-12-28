@@ -46,11 +46,13 @@ export function MapStage({ children }: { children: ReactNode }) {
       onPointerMove={move}
       onPointerLeave={leave}
     >
-      <div className="map-backdrop" data-map-backdrop="" aria-hidden="true">
-        <RemoteImage
-          src={preferences.data?.mapBackgroundUrl ?? null}
-          fallback={null}
-        />
+      <div className="map-backdrop-frame">
+        <div className="map-backdrop" data-map-backdrop="" aria-hidden="true">
+          <RemoteImage
+            src={preferences.data?.mapBackgroundUrl ?? null}
+            fallback={null}
+          />
+        </div>
       </div>
       {children}
     </div>

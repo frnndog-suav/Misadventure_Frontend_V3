@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { attackEnemy, skipCombat } from './combat'
 
 async function startBossCombat(page: Page) {
   await page.goto('/grupo/party-chefe-final')
@@ -37,8 +38,10 @@ for (const size of [
 test('REQ-253: chefe final — o relatório continua sem carta (a carta do resultado é a Dimensão)', async ({
   page,
 }) => {
-  const combat = await startBossCombat(page)
-  await combat.getByRole('button', { name: /^Atacar / }).click()
+  await startBossCombat(page)
+  await skipCombat(page)
+  await attackEnemy(page)
+  await skipCombat(page)
   await expect(
     page.getByText('Vitória · inimigos derrotados · Pico +15', { exact: true }),
   ).toBeVisible()
@@ -46,6 +49,37 @@ test('REQ-253: chefe final — o relatório continua sem carta (a carta do resul
   await expect(
     report.getByRole('region', { name: 'Texto da carta' }),
   ).toHaveCount(0)
+})
+
+test('REQ-338: o nome do inimigo tem linha própria, e a partida oculta o resto, também no detalhe', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/grupo/party-combat-active')
+  const card = page.locator('.combat-stage .detail-card')
+  const check = async (scope: Locator) => {
+    const name = (await scope
+      .locator('.combat-enemy__title-viewport')
+      .boundingBox())!
+    const icons = (await scope.locator('.ma-enemy-row').boundingBox())!
+    expect(icons.y).toBeGreaterThanOrEqual(name.y + name.height - 1)
+    await expect(
+      scope.getByText('Outras informações deste inimigo estão ocultas.'),
+    ).toHaveCount(1)
+    await expect(
+      scope.getByRole('list', { name: /^Modificadores/ }),
+    ).toHaveCount(0)
+  }
+  await check(card)
+  await card.click({ button: 'right' })
+  const detail = page.getByRole('dialog', { name: /^Detalhe:/ })
+  await check(detail)
+  await detail.getByRole('button', { name: 'Ver informações da carta' }).click()
+  const info = page.getByRole('dialog', { name: /^Informações:/ })
+  await expect(
+    info.getByText('Outras informações deste inimigo estão ocultas.').first(),
+  ).toBeVisible()
+  await expect(info.getByText('Modificadores')).toHaveCount(0)
 })
 
 test('REQ-256: no painel de combate, os encaixes dos ícones têm a mesma largura e não se sobrepõem', async ({
@@ -72,7 +106,8 @@ test('REQ-256: no painel de combate, os encaixes dos ícones têm a mesma largur
 
 async function endCombatTurn(page: Page, partyId: string) {
   await page.goto(`/grupo/${partyId}`)
-  await page.getByRole('button', { name: 'Encerrar turno de combate' }).click()
+  await page.getByRole('button', { name: 'Encerrar turno' }).click()
+  await skipCombat(page)
   const report = page.getByRole('region', { name: 'Relatório de combate' })
   await expect(report).toBeVisible()
   return report

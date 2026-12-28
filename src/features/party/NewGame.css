@@ -2,6 +2,8 @@
 
 .new-game {
   min-block-size: 100dvh;
+  /* A entrada deslizante da etapa não pode criar rolagem lateral. */
+  overflow-x: clip;
   max-inline-size: none;
   margin: 0;
   padding-block-end: var(--space-8);
@@ -154,7 +156,8 @@
 .new-game__icons {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: var(--space-2) var(--space-6);
+  margin-block-start: var(--space-2);
   vertical-align: middle;
 }
 
@@ -166,7 +169,7 @@
 .new-game__primary {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-3) var(--space-8);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -227,8 +230,7 @@
   grid-template-areas:
     'header header'
     'saved circle'
-    'saved issues'
-    'saved modifiers';
+    'saved issues';
   gap: var(--space-4);
   align-items: start;
 }
@@ -362,7 +364,8 @@
 }
 
 .new-game__base {
-  grid-area: modifiers;
+  margin-inline-start: auto;
+  text-align: end;
 }
 .new-game__modifiers .modifier-icon__frame,
 .new-game__modifiers .modifier-icon__veil {
@@ -384,10 +387,10 @@
 }
 .new-game__modifiers {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  justify-content: center;
+  gap: var(--space-4);
+  justify-content: flex-end;
   margin: 0;
+  padding: 0;
   list-style: none;
 }
 
@@ -436,8 +439,7 @@
   }
 
   .new-game__saved,
-  .new-game__assembly,
-  .new-game__base {
+  .new-game__assembly {
     grid-area: auto;
   }
 }
@@ -503,31 +505,49 @@
   .new-game__class-details {
     display: grid;
     grid-template-columns: 2fr 3fr;
-    gap: var(--space-4);
-    max-block-size: calc(100dvh - 10rem);
-    line-height: 1.25;
+    gap: clamp(var(--space-4), 2.5vw, 3rem);
+    /* REQ-331: o painel vai até a navegação, em qualquer altura de janela. */
+    block-size: calc(100dvh - 10rem);
+    max-block-size: none;
+    padding: clamp(var(--space-4), 3dvh, 2.5rem);
+    line-height: 1.3;
+  }
+  .new-game__class-paths {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
   }
   .new-game__class-details :is(h2, h3, p, ul),
   .new-game__class-list p {
-    margin-block: 0 var(--space-2);
+    margin-block: 0 clamp(var(--space-2), 2dvh, var(--space-6));
   }
   .new-game__class-art {
     max-block-size: clamp(5rem, 100dvh - 40rem, 16rem);
   }
   .new-game__specializations {
+    --path-gap: clamp(var(--space-6), 2.5vw, 3rem);
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-3);
+    grid-auto-rows: 1fr;
+    gap: clamp(var(--space-2), 2.5dvh, var(--space-8)) var(--path-gap);
   }
   .new-game__divider {
-    margin: 0 0 var(--space-2);
+    margin: 0 0 clamp(var(--space-2), 2.5dvh, var(--space-8));
   }
-  .new-game__specialization:nth-child(2) {
+  .new-game__specialization:nth-child(even) {
     position: relative;
+  }
+  /* REQ-331: o divisor do meio segue em todas as linhas. */
+  .new-game__specialization:nth-child(even):not(:nth-child(2))::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--path-gap) / -2);
+    border-inline-start: 1px solid var(--color-border);
   }
   .new-game__specialization:nth-child(2) .new-game__divider {
     position: absolute;
     inset-block: 0;
-    inset-inline-start: calc(var(--space-3) / -2);
+    inset-inline-start: calc(var(--path-gap) / -2);
+    margin: 0;
     inline-size: 1px;
     border-inline-start: 1px solid var(--color-border);
   }
@@ -553,9 +573,8 @@
     grid-template-areas:
       'header header'
       'saved circle'
-      'modifiers circle'
       'issues circle';
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto auto 1fr;
     gap: var(--space-2) var(--space-4);
   }
   .new-game__header h2 {
@@ -568,16 +587,12 @@
   .new-game__assembly > p {
     line-height: 1.35;
   }
-  .new-game__modifiers {
-    gap: var(--space-1);
-    padding: var(--space-2);
-  }
   .new-game__modifiers .modifier-icon {
     inline-size: 3rem;
     block-size: 3rem;
   }
   .new-game__circle {
-    inline-size: clamp(22rem, 100dvh - 24rem, 40rem);
+    inline-size: clamp(20rem, 100dvh - 28rem, 40rem);
     container-type: inline-size;
     aspect-ratio: 1;
   }

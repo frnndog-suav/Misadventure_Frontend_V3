@@ -10,6 +10,7 @@ import {
 import { createPortal } from 'react-dom'
 import { focusables } from './focus'
 import { placeBelowOrAbove } from './place'
+import { CloseButton } from './CloseButton'
 import './overlays.css'
 
 /**
@@ -214,9 +215,7 @@ function PopoverContent({
     >
       <div className="overlay-popover__header">
         <h2 id={titleId}>{title}</h2>
-        <button type="button" onClick={onClose}>
-          Fechar
-        </button>
+        <CloseButton onClose={onClose} />
       </div>
       {children}
     </div>,

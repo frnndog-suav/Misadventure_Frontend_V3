@@ -1,5 +1,14 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 // Em `/` a área de status da ponte (REQ-01) vem antes da de "Seus jogos"// (REQ-14): `.first()` escolhe a da ponte.
+
+/** REQ-333: o nome da dimensão fica no alto dos Objetivos. */
+async function expectDimension(page: Page, name: string) {
+  await page.getByRole('button', { name: 'Objetivos' }).click()
+  const panel = page.getByRole('dialog', { name: 'Objetivos' })
+  await expect(panel.getByText(`Dimensão: ${name}`)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+}
 
 test('T-03: a rota inicial abre sem o conteúdo do template', async ({
   page,
@@ -57,7 +66,7 @@ test('REQ-96: save descongelado aparece pausado e abre a nova dimensão', async 
   await expect(dialog).toContainText('Próxima dimensão: Segunda Dimensão')
   await dialog.getByRole('button', { name: 'Continuar' }).click()
   await expect(dialog).toHaveCount(0)
-  await expect(page.getByText('Dimensão: Segunda Dimensão')).toBeVisible()
+  await expectDimension(page, 'Segunda Dimensão')
 })
 
 test.describe('REQ-14 e REQ-17: menu inicial e abandono (MSW)', () => {

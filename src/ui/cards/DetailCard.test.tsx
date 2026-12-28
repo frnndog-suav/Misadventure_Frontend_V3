@@ -9,6 +9,7 @@ import {
   strengthBasicFixture,
   whisperingGroveFixture,
 } from '../../mocks/catalogFixtures'
+import { CardInfoPopover } from './CardInfoPopover'
 import { DetailCard } from './DetailCard'
 import { DetailEventCard } from './DetailEventCard'
 
@@ -120,8 +121,10 @@ describe('DetailCard', () => {
     if (base === undefined || !('id' in base) || wolf === undefined)
       throw new Error('fixture')
     render(
-      <DetailCard
-        framed
+      // Na partida a habilidade é oculta (REQ-338); nas coleções, não.
+      <CardInfoPopover
+        anchor={{ current: null }}
+        onClose={() => {}}
         card={{
           ...howlingWolvesFixture,
           escapeThreshold: 5,
@@ -146,7 +149,6 @@ describe('DetailCard', () => {
         }}
       />,
     )
-    fireEvent.click(screen.getByRole('group', { name: 'Lobos Uivantes' }))
     const dialog = screen.getByRole('dialog', {
       name: 'Informações: Lobos Uivantes',
     })

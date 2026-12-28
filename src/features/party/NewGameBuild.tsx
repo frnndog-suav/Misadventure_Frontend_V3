@@ -211,6 +211,20 @@ function ClassHeader({ definition }: { definition: ClassDefinition }) {
           </span>
         )}
       </span>
+      {/* REQ-332: no lado oposto ao nome, em uma linha e sem moldura. */}
+      <div className="new-game__base">
+        <p>
+          Modificadores base da classe. Passe o cursor para ver o efeito de cada
+          um.
+        </p>
+        <ul className="new-game__modifiers" aria-label="Modificadores base">
+          {modifierSchema.options.map((m) => (
+            <li key={m}>
+              <ModifierIcon modifier={m} value={definition.baseModifiers[m]} />
+            </li>
+          ))}
+        </ul>
+      </div>
     </header>
   )
 }
@@ -490,22 +504,6 @@ export function NewGameBuild({
           ))}
         </ul>
       )}
-      <div className="new-game__base">
-        <p>
-          Modificadores base da classe. Passe o cursor para ver o efeito de cada
-          um.
-        </p>
-        <ul
-          className="new-game__modifiers glass-panel"
-          aria-label="Modificadores base"
-        >
-          {modifierSchema.options.map((m) => (
-            <li key={m}>
-              <ModifierIcon modifier={m} value={definition.baseModifiers[m]} />
-            </li>
-          ))}
-        </ul>
-      </div>
     </div>
   )
 }
