@@ -1770,6 +1770,30 @@ test('REQ-318 e REQ-319: avisa o tempo com a partida aberta e o mostra na conclu
   await expect.poll(() => sent).toEqual(['paused'])
 })
 
+for (const [width, height] of [
+  [360, 600],
+  [1280, 720],
+]) {
+  test(`REQ-326: Membros e pontos de ação separados em ${width}×${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/grupo/party-os-teimosos')
+    const members = page.locator('.hud-members summary')
+    const points = page.locator('.hud-clock__points')
+    await expect(points).toBeVisible()
+    await page.evaluate(() => document.fonts.ready)
+    const m = (await members.boundingBox())!
+    const p = (await points.boundingBox())!
+    expect(p.x + p.width <= m.x || p.y + p.height <= m.y).toBe(true)
+    await expect(members).toBeInViewport({ ratio: 1 })
+    await expect(points).toBeInViewport({ ratio: 1 })
+    if (width === 1280) {
+      expect(m.y).toBeLessThan(p.y + p.height)
+    }
+  })
+}
+
 test('REQ-326: painel, dicas e movimento reduzido', async ({ page }) => {
   await page.goto('/grupo/party-os-teimosos')
   for (const reduced of [false, true]) {

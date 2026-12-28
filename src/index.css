@@ -1753,6 +1753,29 @@ h1 {
   gap: var(--space-2);
 }
 
+@media (max-width: 40rem) {
+  .hud-header {
+    inline-size: 100vw;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
+  }
+
+  .hud-header__start {
+    gap: var(--space-2);
+    overflow-wrap: anywhere;
+  }
+
+  .hud-header h1 {
+    font-size: var(--text-lg);
+  }
+
+  .hud-header__actions {
+    justify-self: center;
+  }
+}
+
 /* REQ-206: acordeão de membros; a lista abre sobre o palco sem crescer o cabeçalho. */
 .hud-members {
   position: relative;
