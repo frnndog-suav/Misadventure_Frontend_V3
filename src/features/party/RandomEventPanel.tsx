@@ -493,7 +493,11 @@ function PhaseTimeline({ phase }: { phase: Encounter['phase'] }) {
   return (
     <ol className="event-timeline" aria-label="Fases do evento">
       {Object.entries(phaseLabel).map(([id, label]) => (
-        <li key={id} aria-current={id === phase ? 'step' : undefined}>
+        <li
+          key={id}
+          data-phase={id}
+          aria-current={id === phase ? 'step' : undefined}
+        >
           {label}
         </li>
       ))}
@@ -561,45 +565,52 @@ export function RandomEventResult({
         className="campaign-panel campaign-outcome"
         aria-label="Resultado do último evento"
       >
-        <h2>{resultText[result.cause]}</h2>
-        <p>{nameOf(cards, result.cardId, result.cardId)}</p>
+        <div>
+          <h2>{resultText[result.cause]}</h2>
+          <p>{nameOf(cards, result.cardId, result.cardId)}</p>
+        </div>
         {/* REQ-245: só o desfecho decidido (nenhum na fuga). */}
         {resultCard?.type === 'randomEvent' && (
           <div className="campaign-reveal">
             <DetailEventCard card={resultCard} resolution={result.resolution} />
           </div>
         )}
-        <p>
-          Reposição: {result.replacement.drawn} de{' '}
-          {result.replacement.requested} cartas.
-        </p>
-        <p>
-          <ResourceIcon resource="peak" inline /> Variação de Pico:{' '}
-          {result.peakDelta}
-        </p>
-        {result.escape && (
-          <>
-            <p>
-              <ResourceIcon resource="vigor" inline /> Vigor gasto:{' '}
-              {result.escape.vigorSpent}
-            </p>
-            {result.escape.naturalRoll === null ? (
-              <p>Fuga automática</p>
-            ) : (
+        <div>
+          <p>
+            Reposição: {result.replacement.drawn} de{' '}
+            {result.replacement.requested} cartas.
+          </p>
+          <p>
+            <ResourceIcon resource="peak" inline /> Variação de Pico:{' '}
+            {result.peakDelta}
+          </p>
+          {result.escape && (
+            <>
               <p>
-                Rolagem {result.escape.naturalRoll} · total{' '}
-                {result.escape.total} · limiar {result.escape.threshold}
+                <ResourceIcon resource="vigor" inline /> Vigor gasto:{' '}
+                {result.escape.vigorSpent}
               </p>
-            )}
-            <p>PA perdidos: {result.escape.actionPointsLost}</p>
-            <p>
-              Dívida de PA na próxima vez:{' '}
-              {result.escape.nextTurnActionPointDebtAdded}
-            </p>
-          </>
-        )}
-        <Receipts payments={result.payments} cards={cards} />
+              {result.escape.naturalRoll === null ? (
+                <p>Fuga automática</p>
+              ) : (
+                <p>
+                  Rolagem {result.escape.naturalRoll} · total{' '}
+                  {result.escape.total} · limiar {result.escape.threshold}
+                </p>
+              )}
+              <p>PA perdidos: {result.escape.actionPointsLost}</p>
+              <p>
+                Dívida de PA na próxima vez:{' '}
+                {result.escape.nextTurnActionPointDebtAdded}
+              </p>
+            </>
+          )}
+          <Receipts payments={result.payments} cards={cards} />
+        </div>
       </section>
+      {result.resolution !== 'escaped' && (
+        <PhaseTimeline phase={result.resolution} />
+      )}
       <button type="button" className="campaign-primary" onClick={onLeave}>
         Voltar ao mapa
       </button>

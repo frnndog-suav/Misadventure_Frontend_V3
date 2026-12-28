@@ -353,11 +353,6 @@ async function createPartyScenario(request: Request): Promise<Response> {
     ) {
       return HttpResponse.json(partyUnknownAvatarFixture, { status: 400 })
     }
-    const [human, ...rest] = partyCreatedFixture.members
-    return HttpResponse.json(
-      { ...partyCreatedFixture, members: [{ ...human, avatarId }, ...rest] },
-      { status: 201 },
-    )
   }
   const count = field(body, 'aiHelperCount')
   const { minPlayers, maxPlayers } = partyCreationOptions()
@@ -380,20 +375,38 @@ async function createPartyScenario(request: Request): Promise<Response> {
       { status: 400 },
     )
   }
-  if (typeof helpers === 'number' && helpers > 0) {
-    return HttpResponse.json(partyWithHelpersFixture(helpers), { status: 201 })
-  }
-  return HttpResponse.json(partyCreatedFixture, { status: 201 })
+  const party =
+    typeof helpers === 'number' && helpers > 0
+      ? partyWithHelpersFixture(helpers)
+      : partyCreatedFixture
+  const key = 'msw.partyAvatar.' + party.id
+  if (typeof avatarId === 'string')
+    globalThis.sessionStorage?.setItem(key, avatarId)
+  else globalThis.sessionStorage?.removeItem(key)
+  return HttpResponse.json(withAvatar(party), { status: 201 })
 }
 
 const helperRecoveryId = 'fixture.party-with-3-helpers-recovery'
 const interruptedHelperActions = new Set<string>()
 
+function withAvatar(party: typeof partyCreatedFixture) {
+  const avatarId = globalThis.sessionStorage?.getItem(
+    'msw.partyAvatar.' + party.id,
+  )
+  if (!avatarId) return party
+  return {
+    ...party,
+    members: party.members.map((member) =>
+      member.isHost ? { ...member, avatarId } : member,
+    ),
+  }
+}
+
 function helperParty(id: unknown) {
   if (typeof id !== 'string') return
   if (id === helperRecoveryId) return { ...partyWithHelpersFixture(3), id }
   const match = /^fixture\.party-with-([1-5])-helpers$/.exec(id)
-  if (match) return partyWithHelpersFixture(Number(match[1]))
+  if (match) return withAvatar(partyWithHelpersFixture(Number(match[1])))
 }
 
 function partyCreationOptions() {
@@ -753,7 +766,8 @@ async function partyActionScenario(
     if (type === 'giveUpEvent')
       return HttpResponse.json({ ...partyEventSetbackFixture, id: partyId })
   }
-  if (type === 'endTurn') return HttpResponse.json(partyNextRoundFixture)
+  if (type === 'endTurn')
+    return HttpResponse.json(withAvatar(partyNextRoundFixture))
   if (
     type !== 'move' &&
     type !== 'recover' &&
@@ -852,11 +866,11 @@ async function partyActionScenario(
   if (type === 'visitBlacksmith') return blacksmithScenario(operations)
   switch (field(body, 'zoneId')) {
     case 'fixture.stone-bend':
-      return HttpResponse.json(partyMovedToStoneBendFixture)
+      return HttpResponse.json(withAvatar(partyMovedToStoneBendFixture))
     case 'fixture.whispering-grove':
-      return HttpResponse.json(partyMovedToGroveFixture)
+      return HttpResponse.json(withAvatar(partyMovedToGroveFixture))
     case 'fixture.gray-harbor':
-      return HttpResponse.json(partyInSessionFixture)
+      return HttpResponse.json(withAvatar(partyInSessionFixture))
     case 'fixture.old-mine':
       return HttpResponse.json(actionNotAllowedFixture, { status: 409 })
     default:
@@ -2365,7 +2379,7 @@ export const handlers: RequestHandler[] = [
             partyEventRandomDiscardFixture,
             partyEventRandomDiscardPartialFixture,
           ].find((party) => party.id === params.partyId) ??
-          partyCreatedFixture,
+          withAvatar(partyCreatedFixture),
       ),
     ),
   ),
@@ -2415,7 +2429,7 @@ export const handlers: RequestHandler[] = [
             partyEventRandomDiscardFixture,
             partyEventRandomDiscardPartialFixture,
           ].find((party) => party.id === params.partyId) ??
-          partyInSessionFixture,
+          withAvatar(partyInSessionFixture),
       ),
     )
   }),
@@ -2427,7 +2441,7 @@ export const handlers: RequestHandler[] = [
         completionParty(params.partyId) ??
           questParty(params.partyId, 'idle') ??
           knockoutParty(params.partyId, 'idle') ??
-          partyIdleFixture,
+          withAvatar(partyIdleFixture),
       ),
     )
   }),

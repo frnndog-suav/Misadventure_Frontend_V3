@@ -2501,6 +2501,66 @@ function DimensionCompletionDialog({
   )
 }
 
+function EncounterInventory({
+  player,
+  cards,
+  interactions,
+}: {
+  player: PartyMember['player']
+  cards: Cards
+  interactions: InteractionControls | null
+}) {
+  const [index, setIndex] = useState(0)
+  const size = 4
+  const pages = Math.max(1, Math.ceil(player.inventory.length / size))
+  const page = Math.min(index, pages - 1)
+  return (
+    <section className="event-inventory" aria-label="Inventário do encontro">
+      <strong>Inventário</strong>
+      {!player.inventory.length && <p>Inventário vazio.</p>}
+      <ul>
+        {player.inventory
+          .slice(page * size, (page + 1) * size)
+          .map(({ cardId, quantity, equipmentState }, i) => {
+            const label = `${quantity}× ${nameOf(cards, cardId)}${equipmentStateSuffix(equipmentState, cards.get(cardId))}`
+            return (
+              <InventoryRow
+                key={page * size + i}
+                card={cards.get(cardId)}
+                cardId={cardId}
+                label={label}
+                interactions={interactions}
+              >
+                {label}
+              </InventoryRow>
+            )
+          })}
+      </ul>
+      {pages > 1 && (
+        <div>
+          <button
+            aria-label="Página anterior do inventário"
+            disabled={!page}
+            onClick={() => setIndex(page - 1)}
+          >
+            ‹
+          </button>{' '}
+          <span aria-live="polite">
+            {page + 1}/{pages}
+          </span>{' '}
+          <button
+            aria-label="Próxima página do inventário"
+            disabled={page === pages - 1}
+            onClick={() => setIndex(page + 1)}
+          >
+            ›
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}
+
 type HudPanel = 'inventory' | 'folder'
 
 function PreparedMatch({
@@ -2824,6 +2884,13 @@ function PreparedMatch({
         </section>
         {host && (
           <div className="hud-right">
+            {event && !combatStage && (
+              <EncounterInventory
+                player={host.player}
+                cards={cards}
+                interactions={interactionsOf(host, cards, hostPrepare)}
+              />
+            )}
             <div
               className="hud-panels"
               role="group"

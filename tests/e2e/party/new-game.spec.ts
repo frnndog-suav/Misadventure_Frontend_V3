@@ -185,6 +185,16 @@ test.describe('REQ-212: novo jogo em etapas (MSW)', () => {
       avatarId: 'test-avatar-b',
     })
     await expect(page).toHaveURL(/\/grupo\/party-os-teimosos$/)
+    // REQ-328
+    await expect(page.locator('.hud-avatar img')).toHaveAttribute(
+      'src',
+      /vigor\.webp/,
+    )
+    await page.reload()
+    await expect(page.locator('.hud-avatar img')).toHaveAttribute(
+      'src',
+      /vigor\.webp/,
+    )
   })
 
   test('REQ-15: erros por campo levam à Identidade e aviso de grupo de 1', async ({

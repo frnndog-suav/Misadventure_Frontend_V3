@@ -860,6 +860,19 @@ export const eventScenarios: Partial<Record<string, EventScenario>> = {
       revealEvent: partyEncounterFixture,
     },
   },
+  'party-evento-inventario': {
+    party: withPlayer(partyEncounterFixture, {
+      inventoryCapacity: 5,
+      inventory: [
+        potion,
+        ore,
+        fish,
+        'fixture.short-sword',
+        'fixture.fishing-rod',
+      ].map((cardId) => ({ cardId, quantity: 1 })),
+    }),
+    actions: {},
+  },
   'party-evento-revelado': {
     party: partyEncounterFixture,
     actions: {

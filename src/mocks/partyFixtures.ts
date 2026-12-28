@@ -1,3 +1,5 @@
+import avatarA from '../assets/resources/peak.webp'
+import avatarB from '../assets/resources/vigor.webp'
 import type {
   DimensionInvalidDetails,
   Party,
@@ -803,7 +805,7 @@ export const avatarsFixture = [
     id: 'test-avatar-a',
     name: 'Avatar A',
     assetId: null,
-    imageUrl: null,
+    imageUrl: avatarA,
     origin: 'gallery' as const,
     ownerId: null,
   },
@@ -811,7 +813,7 @@ export const avatarsFixture = [
     id: 'test-avatar-b',
     name: 'Avatar B',
     assetId: null,
-    imageUrl: null,
+    imageUrl: avatarB,
     origin: 'gallery' as const,
     ownerId: null,
   },

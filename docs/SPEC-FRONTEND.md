@@ -3179,7 +3179,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-352 — Mão** (REQ-325)
 - [x] **T-353 — Objetivos** (REQ-326)
 - [x] **T-354 — Mapa** (REQ-327)
-- [ ] **T-355 — Encontro** (REQ-328)
+- [x] **T-355 — Encontro** (REQ-328)
 - [ ] **T-356 — Ativação e pagamento** (REQ-329)
 
 ## 8. Histórico

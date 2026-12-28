@@ -59,6 +59,7 @@ test('REQ-57 e REQ-58: revela, paga por cópia e encerra o evento', async ({
   page,
 }) => {
   await page.goto('/grupo/party-evento-aleatorio')
+  await page.setViewportSize({ width: 1280, height: 720 })
   await openHere(page)
   await page
     .getByRole('button', { name: 'Iniciar evento', exact: true })
@@ -69,6 +70,25 @@ test('REQ-57 e REQ-58: revela, paga por cópia e encerra o evento', async ({
   ).toBeVisible()
   await expect(event.getByRole('article')).toHaveCount(0)
   await event.getByRole('button', { name: 'Revelar carta' }).click()
+  // REQ-328
+  await expect(
+    page.getByRole('region', { name: 'Inventário do encontro' }),
+  ).toBeVisible()
+  await expect(event.locator('.campaign-reveal')).toBeInViewport({ ratio: 1 })
+  await expect
+    .poll(() =>
+      event.evaluate(
+        (el) =>
+          el.querySelector('article')!.getBoundingClientRect().right <=
+          el.querySelector('fieldset')!.getBoundingClientRect().left,
+      ),
+    )
+    .toBe(true)
+  expect(
+    await page
+      .locator('.event-overlay__center')
+      .evaluate((el) => el.scrollHeight - el.clientHeight),
+  ).toBe(0)
   await expect(
     event.getByRole('heading', { name: 'Carroça na estrada' }),
   ).toBeVisible()
@@ -128,6 +148,12 @@ test('REQ-210 e REQ-299: o evento abre em sobreposição e fecha em "Voltar ao m
   })
   await expect(result.getByRole('heading', { name: 'Êxito' })).toBeVisible()
   await expect(result.getByRole('article')).toBeVisible()
+  await expect(timeline.locator('[aria-current]')).toHaveText('Êxito')
+  expect(
+    await timeline
+      .locator('[aria-current]')
+      .evaluate((el) => getComputedStyle(el, '::before').backgroundColor),
+  ).toBe('rgb(104, 239, 149)')
   await expect(page.getByRole('region', { name: 'Mapa' })).toHaveCount(0)
   await overlay.getByRole('button', { name: 'Voltar ao mapa' }).click()
   await expect(overlay).toHaveCount(0)
@@ -154,7 +180,16 @@ for (const viewport of [
     await expect(face).toBeVisible()
     const card = await face.boundingBox()
     const center = await overlay.locator('.event-overlay__center').boundingBox()
-    expect(card!.width).toBeGreaterThan(center!.width * 0.6)
+    // REQ-328: a coluna central divide o espaço com os dados do resultado.
+    expect(card!.width).toBeGreaterThanOrEqual(230)
+    expect(
+      Math.abs(card!.x + card!.width / 2 - center!.x - center!.width / 2),
+    ).toBeLessThan(2)
+    expect(
+      await overlay
+        .locator('.event-overlay__center')
+        .evaluate((el) => el.scrollHeight - el.clientHeight),
+    ).toBe(0)
     await expect(
       overlay.getByRole('button', { name: 'Voltar ao mapa' }),
     ).toBeInViewport({ ratio: 1 })
@@ -181,4 +216,51 @@ test('REQ-306: o detalhe da carta do evento não mostra os desfechos antes da de
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
   await expect(card).toBeFocused()
+})
+
+test('REQ-328: inventário paginado e indicador sem movimento', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/grupo/party-evento-inventario')
+  const inventory = page.getByRole('region', { name: 'Inventário do encontro' })
+  await expect(inventory.getByRole('listitem')).toHaveCount(4)
+  await inventory.getByRole('button', { name: /Próxima/ }).click()
+  await expect(inventory.getByRole('listitem')).toHaveCount(1)
+  await expect(
+    inventory.getByRole('button', { name: /Próxima/ }),
+  ).toBeDisabled()
+  await inventory.getByRole('button', { name: /anterior/ }).click()
+  await expect(inventory.getByRole('listitem')).toHaveCount(4)
+  const light = page.locator('.event-timeline [aria-current]')
+  expect(
+    await light.evaluate(
+      (el) => getComputedStyle(el, '::before').animationName,
+    ),
+  ).toBe('none')
+})
+test('REQ-328: luz amarela no encontro e vermelha no revés', async ({
+  page,
+}) => {
+  await page.goto('/grupo/party-evento-aleatorio')
+  await openHere(page)
+  await page
+    .getByRole('button', { name: 'Iniciar evento', exact: true })
+    .click()
+  const light = page.locator('.event-timeline [aria-current]')
+  const color = () =>
+    light.evaluate((el) => getComputedStyle(el, '::before').backgroundColor)
+  await expect.poll(color).toBe('rgb(255, 218, 71)')
+  await page.getByRole('button', { name: 'Revelar carta' }).click()
+  await expect(light).toHaveText('Encontro')
+  expect(await color()).toBe('rgb(255, 218, 71)')
+  expect(
+    await light.evaluate(
+      (el) => getComputedStyle(el, '::before').animationName,
+    ),
+  ).toBe('event-light')
+  await page.getByRole('button', { name: 'Desistir' }).click()
+  await page.getByRole('button', { name: 'Confirmar desistência' }).click()
+  await expect(light).toHaveText('Revés')
+  expect(await color()).toBe('rgb(255, 83, 83)')
 })
