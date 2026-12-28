@@ -219,6 +219,32 @@ test.describe('REQ-212: novo jogo em etapas (MSW)', () => {
 })
 
 test.describe('REQ-213: classe (MSW)', () => {
+  test('REQ-324: detalhes, classes e navegação cabem sem rolagem', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/novo')
+    await identity(page)
+    await next(page).click()
+    const details = page.getByRole('region', { name: 'Detalhes da classe' })
+    const classes = page.getByRole('radiogroup', { name: 'Classe' })
+    await expect(classes.getByRole('radio').first()).toBeVisible()
+    for (const option of await classes.getByRole('radio').all()) {
+      await option.check()
+      await expect(details.getByRole('heading').first()).toBeVisible()
+      await page.evaluate(() => document.fonts.ready)
+      expect(
+        await details.evaluate((el) => el.scrollHeight - el.clientHeight),
+      ).toBe(0)
+      await expect(classes).toBeInViewport({ ratio: 1 })
+      await expect(next(page)).toBeInViewport({ ratio: 1 })
+      expect(
+        await page.evaluate(() => document.documentElement.scrollHeight),
+      ).toBe(720)
+    }
+  })
+
   test('REQ-243: Voltar ao topo restaura a rolagem dos detalhes da classe', async ({
     page,
   }) => {

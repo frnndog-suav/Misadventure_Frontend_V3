@@ -94,38 +94,40 @@ function ClassDetails({ definition }: { definition: ClassDefinition }) {
   ]
   return (
     <>
-      <RemoteImage
-        src={definition.imageUrl}
-        className="new-game__class-art"
-        fallback={null}
-      />
-      <h2>{definition.name}</h2>
-      {definition.description && <p>{definition.description}</p>}
-      {headline.length > 0 && (
-        <>
-          <h3>
-            Atributos principais
-            <HelpBadge label="Atributos principais">
-              {mainAttributesHelp}
-            </HelpBadge>
-          </h3>
-          <ul aria-label="Atributos principais" className="new-game__primary">
-            {headline.map((a) => (
-              <li key={a}>
-                <AttributeIcon attribute={a} />
-                <span aria-hidden="true">{termCatalog[a].name}</span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      <ClassPoints title="Pontos fortes" items={definition.strengths} />
-      <ClassPoints title="Pontos fracos" items={definition.weaknesses} />
-      {definition.flavorText && (
-        <p className="new-game__flavor">{definition.flavorText}</p>
-      )}
+      <div>
+        <RemoteImage
+          src={definition.imageUrl}
+          className="new-game__class-art"
+          fallback={null}
+        />
+        <h2>{definition.name}</h2>
+        {definition.description && <p>{definition.description}</p>}
+        {headline.length > 0 && (
+          <>
+            <h3>
+              Atributos principais
+              <HelpBadge label="Atributos principais">
+                {mainAttributesHelp}
+              </HelpBadge>
+            </h3>
+            <ul aria-label="Atributos principais" className="new-game__primary">
+              {headline.map((a) => (
+                <li key={a}>
+                  <AttributeIcon attribute={a} />
+                  <span aria-hidden="true">{termCatalog[a].name}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <ClassPoints title="Pontos fortes" items={definition.strengths} />
+        <ClassPoints title="Pontos fracos" items={definition.weaknesses} />
+        {definition.flavorText && (
+          <p className="new-game__flavor">{definition.flavorText}</p>
+        )}
+      </div>
       {definition.specializations.length > 0 && (
-        <>
+        <div>
           <h3>
             Especializações
             <HelpBadge label="Especializações">{specializationsHelp}</HelpBadge>
@@ -143,7 +145,7 @@ function ClassDetails({ definition }: { definition: ClassDefinition }) {
               />
             ))}
           </ul>
-        </>
+        </div>
       )}
     </>
   )
