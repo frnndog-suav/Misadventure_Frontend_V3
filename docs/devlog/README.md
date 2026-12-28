@@ -545,3 +545,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 502 | T-354 | [Setas e peças do mapa](502-t-354-mapa.md) | validada com MSW |
 | 503 | T-355 | [Encontro e inventário lateral](503-t-355-encontro.md) | validada com MSW |
 | 504 | T-356 | [Ativação e pagamento](504-t-356-ativacao.md) | validada com MSW |
+| 505 | T-348 a T-356 | [Revisão dos oito pontos solo](505-revisao-solo.md) | aprovação pendente |
