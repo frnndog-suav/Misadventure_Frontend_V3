@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.187 · **Data:** 2026-12-28
+> **Versão da spec:** 2.188 · **Data:** 2026-12-28
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3271,6 +3271,10 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
   - `editor/combat-card.spec.ts:416` e `party/images.spec.ts:5`: tempo esgotado em 30 s; causa a descobrir.
   - **Pronto quando:** os sete passam em três rodadas seguidas, os demais testes dos cinco arquivos continuam passando e o devlog diz, para cada um, se o erro era do teste ou do produto.
 - [x] **T-368 — Estabilizar o e2e do REQ-193** (REQ-193). `editor/card-form.spec.ts:330` falha às vezes: salva duas vezes e, na segunda, a espera por "Carta salva." aceita o aviso do primeiro salvamento, que ainda está na tela. O teste sai da página antes de o segundo salvamento terminar e abre "Descartar alterações?" (devlog 525). Fazer o teste esperar o fim do segundo salvamento, sem espera fixa, sem repetição automática e sem perder nenhuma verificação. Pronto quando: com a resposta do salvamento atrasada em 400 ms (hoje falha 3 de 3), passa; e passa em 20 repetições seguidas sem atraso. Se a causa estiver no produto, parar e perguntar. Requisitos sem mudança.
+- [ ] **T-371 — Estabilizar os e2e do REQ-306 e do REQ-338** (REQ-306, REQ-338, REQ-138). Três testes falham às vezes por erro do teste, não do produto (devlog 475, 528 e 529). Só mudam os testes, sem espera fixa, sem repetição automática, sem aumentar tempo de espera e sem perder nenhuma verificação. Se a causa estiver no produto, parar e perguntar. Requisitos sem mudança.
+  - `party/table.spec.ts:390` (REQ-306) e `party/table.spec.ts:455` (REQ-138): o clique direito na zona acontece antes de a carta dela chegar do catálogo. Nesse intervalo a peça mostra "…" no lugar do nome e não há detalhe para abrir. O teste passa a esperar o nome da zona na peça antes de clicar.
+  - `party/combat-card.spec.ts:54` (REQ-338): o teste mede o nome e depois os ícones, em dois momentos, enquanto a carta ainda entra em cascata. Os dois passam a ser medidos no mesmo quadro.
+  - **Pronto quando:** com as cartas do catálogo atrasadas em 1,5 s (alteração temporária), os dois testes da zona passam nas duas resoluções; os três testes passam em 40 repetições com 6 processos em paralelo; e os demais testes dos dois arquivos continuam passando.
 
 ### Textos crus (2026-12-28, D-185)
 
@@ -3667,3 +3671,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.185 | 2026-12-28 | Textos crus da fuga e dos erros do Editor planejados: REQ-346, REQ-347, D-185, T-369 e T-370 (devlog 527). |
 | 2.186 | 2026-12-28 | T-369 concluída: motivo da fuga indisponível em pt-BR na arena (devlog 528). Requisitos sem mudança. |
 | 2.187 | 2026-12-28 | T-370 concluída: nome em pt-BR para todo campo do Editor, com teste que percorre os esquemas (devlog 529). Requisitos sem mudança. |
+| 2.188 | 2026-12-28 | T-371 criada: e2e instáveis do REQ-306, do REQ-338 e do REQ-138. Requisitos sem mudança. |
