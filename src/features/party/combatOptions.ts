@@ -13,7 +13,9 @@ export const conditionLabel = {
 
 /** Carta da habilidade: a do slot de equipamento ou a da montaria (FEAT-18). */
 export type AbilityOrigin =
-  Combat['abilities'][number] | Extract<Update, { type: 'combatAbilityUsed' }>
+  | Combat['abilities'][number]
+  | Extract<Combat['unavailableOptions'][number], { type: 'ability' }>
+  | Extract<Update, { type: 'combatAbilityUsed' }>
 
 export function abilityCardId(
   option: AbilityOrigin,

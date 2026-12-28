@@ -1814,6 +1814,44 @@ describe('REQ-34: mapa da partida', () => {
     )
   })
 
+  it('REQ-345: a ficha do ajudante com avatarId mostra o retrato', async () => {
+    const [lia] = partyInSessionFixture.members
+    server.use(
+      http.get('*/catalog/avatars', () =>
+        HttpResponse.json([
+          {
+            id: 'guerreiro',
+            name: 'Guerreiro',
+            assetId: null,
+            imageUrl: '/guerreiro.png',
+          },
+        ]),
+      ),
+      http.post('*/parties/:partyId/session', () =>
+        HttpResponse.json({
+          ...partyInSessionFixture,
+          members: [
+            lia,
+            {
+              ...lia,
+              id: 'helper-1',
+              characterName: 'Bruna',
+              isHost: false,
+              isAi: true,
+              avatarId: 'guerreiro',
+            },
+          ],
+        }),
+      ),
+    )
+    await renderMap()
+    await waitFor(() =>
+      expect(
+        zoneButton('Porto Cinzento').querySelector('[data-token] img'),
+      ).toHaveAttribute('src', '/guerreiro.png'),
+    )
+  })
+
   it('REQ-307: cada seta usa a imagem do autor na sua borda; sem travessia, a desabilitada', async () => {
     await renderMap()
     const arrows = (title: string) =>
@@ -7374,7 +7412,7 @@ describe('REQ-301 — Objetivos da coleção', () => {
   ): Step => ({
     type: 'gatherItems',
     status,
-    items: [{ cardId: shard, required: 3 }],
+    items: [{ cardId: shard, required: 3, hint: null }],
     members,
   })
   const complete = (

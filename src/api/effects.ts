@@ -8,6 +8,7 @@ import {
   modifierSchema,
   attributeSchema,
   elementSchema,
+  enemyInfoSchema,
   enemyTypeSchema,
   enemyCategorySchema,
   enemyBehaviorSchema,
@@ -642,6 +643,12 @@ export const activationSchema = z.discriminatedUnion('kind', [
   }),
   /** FEAT-18: montaria, inventário extra e pasta extra vão ao limbo. */
   z.object({ kind: z.literal('loseMount') }),
+  /** FEAT-50; quantidade e alvo quem confere é o backend. */
+  z.object({
+    kind: z.literal('revealEnemyInfo'),
+    info: z.array(enemyInfoSchema),
+    target: z.enum(['enemy', 'allEnemies']),
+  }),
 ])
 export type Activation = z.infer<typeof activationSchema>
 

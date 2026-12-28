@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { chooseCollection, goToStep, newCard } from './helpers'
+import { chooseCollection, goToStep, newCard, openCard } from './helpers'
 test(`REQ-178: edita, cancela, reordena e importa Efeitos`, async ({
   page,
 }) => {
@@ -606,4 +606,33 @@ test('REQ-271: configura Amplificar, confere a prévia e salva a habilidade', as
     effectsPerUnit: [],
     text,
   })
+})
+
+test('REQ-345: revelar informação do inimigo está entre as ativações do efeito', async ({
+  page,
+}) => {
+  await newCard(page, 'Item')
+  await page
+    .getByRole('group', { name: 'Efeitos' })
+    .getByRole('button', { name: 'Adicionar' })
+    .click()
+  const dialog = page.getByRole('dialog', { name: 'Adicionar efeito' })
+  await dialog.getByLabel('Texto', { exact: true }).fill('Estuda o inimigo.')
+  await dialog.getByRole('button', { name: 'Avançar' }).click()
+  await dialog
+    .getByLabel('Tipo de ativação', { exact: true })
+    .selectOption('revealEnemyInfo')
+  await expect(dialog.getByLabel('Alvo', { exact: true })).toHaveValue('enemy')
+  await expect(
+    dialog.getByLabel('Informação revelada 1', { exact: true }),
+  ).toHaveValue('modifiers')
+})
+
+test('REQ-345: cada item exigido da Carta de Dimensão tem o campo "Dica"', async ({
+  page,
+}) => {
+  await openCard(page, 'Dimensão de Teste · Dimensão · Publicada')
+  const hint = page.getByLabel('Dica 1', { exact: true })
+  await hint.fill('Dizem que as raízes guardam promessas.')
+  await expect(hint).toHaveValue('Dizem que as raízes guardam promessas.')
 })

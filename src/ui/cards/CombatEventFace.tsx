@@ -1,17 +1,19 @@
 import { animated, useReducedMotion, useSpring } from '@react-spring/web'
-import { useId, type ReactNode } from 'react'
+import { useContext, useId, type ReactNode } from 'react'
 import type {
   CombatEventCard as CombatEventCardData,
   Enemy,
   Modifier,
 } from '../../api/catalog'
+import { enemyInfoSchema, type EnemyInfo } from '../../api/vocabulary'
 import { AbilityBlockView, EnemyIconList, Marquee } from '../CardFrame'
 import { ModifierIcon } from '../ModifierIcon'
 import { ResourceIcon } from '../ResourceIcon'
 import { Term } from '../Term'
 import { TermText } from '../TermText'
 import { abilityBlock, type EnemyIconRow } from './cardFace'
-import { hiddenEnemyInfo } from './cardInfoContext'
+import { hiddenEnemyInfo, RevealedEnemyInfoContext } from './cardInfoContext'
+import { EnemyPhaseList } from './CombatEventCard'
 import { formatNumber } from './format'
 import { isEmptyOutcome } from './outcome'
 import { EventFaceBlocks, OutcomeBlock } from './RandomEventFace'
@@ -37,8 +39,11 @@ function EnemyBody({
   icons,
   position,
   concealed,
+  block,
 }: {
-  /** Na partida, só nome e ícones; o resto fica oculto (REQ-338). */
+  /** Posição do inimigo em `card.enemies`. */
+  block: number
+  /** Na partida, só nome, ícones e o revelado (REQ-338, REQ-344). */
   concealed: boolean
   enemy: Enemy
   label?: string
@@ -47,6 +52,9 @@ function EnemyBody({
   position?: number
 }) {
   const titleId = useId()
+  const revealed = useContext(RevealedEnemyInfoContext)[block] ?? []
+  const shows = (info: EnemyInfo) => !concealed || revealed.includes(info)
+  const vigor = shows('vigor') ? enemy.vigor : null
   const reduced = useReducedMotion() ?? false
   const title =
     position === undefined ? enemy.name : `#${position} ${enemy.name}`
@@ -69,15 +77,13 @@ function EnemyBody({
         />
         {icons !== undefined && <EnemyIconList row={icons} />}
       </div>
-      {concealed ? (
-        <p className="combat-enemy__hidden">{hiddenEnemyInfo}</p>
-      ) : (
-        <>
-          <ul
-            className="combat-enemy__modifiers"
-            aria-label={`Modificadores: ${enemy.name}`}
-          >
-            {modifierOrder.map((modifier) => (
+      {(shows('modifiers') || vigor !== null) && (
+        <ul
+          className="combat-enemy__modifiers"
+          aria-label={`${shows('modifiers') ? 'Modificadores' : 'Vigor'}: ${enemy.name}`}
+        >
+          {shows('modifiers') &&
+            modifierOrder.map((modifier) => (
               <li key={modifier} className="combat-enemy__modifier">
                 <ModifierIcon
                   modifier={modifier}
@@ -89,20 +95,23 @@ function EnemyBody({
                 </span>
               </li>
             ))}
-            {enemy.vigor !== null && (
-              <li className="combat-enemy__modifier">
-                <ResourceIcon resource="vigor" />
-                <span>Vigor</span>
-                <span className="combat-enemy__value">
-                  {formatNumber(enemy.vigor)}
-                </span>
-              </li>
-            )}
-          </ul>
-          {enemy.abilities.map((ability, index) => (
-            <AbilityBlockView key={index} ability={abilityBlock(ability)} />
-          ))}
-        </>
+          {vigor !== null && (
+            <li className="combat-enemy__modifier">
+              <ResourceIcon resource="vigor" />
+              <span>Vigor</span>
+              <span className="combat-enemy__value">{formatNumber(vigor)}</span>
+            </li>
+          )}
+        </ul>
+      )}
+      {shows('abilities') &&
+        enemy.abilities.map((ability, index) => (
+          <AbilityBlockView key={index} ability={abilityBlock(ability)} />
+        ))}
+      {/* A face de edição não imprime as fases; na partida, só se reveladas. */}
+      {concealed && shows('phases') && <EnemyPhaseList enemy={enemy} />}
+      {!enemyInfoSchema.options.every(shows) && (
+        <p className="combat-enemy__hidden">{hiddenEnemyInfo}</p>
       )}
     </section>
   )
@@ -148,6 +157,7 @@ function EnemyCarousel({
         label={`Inimigo ${index + 1} de ${enemies.length}: ${enemy.name}`}
         icons={icons}
         position={index + 1}
+        block={index}
         concealed={concealed}
       />
     </animated.div>
@@ -215,6 +225,7 @@ export function CombatEventFace({
         node: (
           <EnemyBody
             enemy={enemy}
+            block={index}
             icons={enemyIcons?.[index]}
             concealed={view === 'inGame'}
           />

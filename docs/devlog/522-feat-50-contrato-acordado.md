@@ -1,6 +1,6 @@
 # 522 — Contrato da FEAT-50 acordado
 
-2026-12-28 · FEAT-50 · REQ-344 e REQ-345 · D-183 · spec v2.178 · contrato v1.168 · roadmap v1.136 · aguardando revisão
+2026-12-28 · FEAT-50 · REQ-344 e REQ-345 · D-183 · spec v2.178 · contrato v1.168 · roadmap v1.136 · concluída
 
 ## Objetivo
 

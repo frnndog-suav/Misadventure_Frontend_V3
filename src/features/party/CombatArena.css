@@ -464,3 +464,13 @@
     translate: 0 -0.5rem;
   }
 }
+
+/* REQ-344: cura em verde; bloqueada continua focável, para o motivo. */
+.fighter__hit[data-healed] {
+  color: #9be28c;
+}
+
+.combat-menu__options > button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}

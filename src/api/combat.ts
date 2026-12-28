@@ -2,7 +2,11 @@ import { z } from 'zod'
 import { combatEventCardSchema, modifierValuesSchema } from './catalog'
 import { playerStatusSchema } from './effects'
 import type { EventPayment } from './randomEvents'
-import { elementSchema, equipmentSlotSchema } from './vocabulary'
+import {
+  elementSchema,
+  enemyInfoSchema,
+  equipmentSlotSchema,
+} from './vocabulary'
 
 const id = z.string()
 const count = z.number().int().nonnegative()
@@ -135,6 +139,36 @@ export const pendingCombatDecisionSchema = z.discriminatedUnion('type', [
   }),
 ])
 
+/** FEAT-50: o que o ator tem mas não pode usar agora, com o motivo pronto. */
+const blocked = z.object({
+  /** `null` = bloqueada para todos os oponentes. */
+  targetId: id.nullable(),
+  reasonText: z.string(),
+})
+const blockedAbility = blocked.extend({
+  type: z.literal('ability'),
+  abilityId: id,
+})
+export const combatUnavailableOptionSchema = z.union([
+  blocked.extend({ type: z.literal('attack') }),
+  blockedAbility.extend({
+    equipmentSlot: equipmentSlotSchema,
+    mountAbility: z.undefined().optional(),
+  }),
+  blockedAbility.extend({
+    equipmentSlot: z.undefined().optional(),
+    mountAbility: z.literal(true),
+  }),
+  blocked.extend({
+    ...effectFields,
+    type: z.literal('effect'),
+    origin: effectOptionSchema.shape.origin,
+  }),
+])
+export type CombatUnavailableOption = z.infer<
+  typeof combatUnavailableOptionSchema
+>
+
 const condition = z.enum(['standing', 'knockedOut', 'escaped'])
 
 export const combatStateSchema = z.object({
@@ -173,6 +207,8 @@ export const combatStateSchema = z.object({
         .object({ abilityId: id, targetIds: z.array(id) })
         .nullable()
         .default(null),
+      /** FEAT-50: ausente (backend anterior) = nada revelado. */
+      revealedInfo: z.array(enemyInfoSchema).default([]),
     }),
   ),
   attackTargetIds: z.array(id),
@@ -190,6 +226,7 @@ export const combatStateSchema = z.object({
       active: z.boolean(),
     }),
   ),
+  unavailableOptions: z.array(combatUnavailableOptionSchema).default([]),
   escape: z.object({
     vigorCost: count,
     threshold: count,
@@ -287,6 +324,8 @@ export const combatUpdateSchema = z.discriminatedUnion('type', [
     mountAbility: z.boolean().default(false),
     /** FEAT-42: unidades de Amplificar pagas (0 sem Amplificar). */
     amplifiedUnits: count.default(0),
+    /** FEAT-50: recibos anteriores não trazem os campos novos. */
+    targetIds: z.array(id).optional(),
   }),
   update.extend({
     type: z.literal('combatPhaseEntered'),
@@ -309,6 +348,24 @@ export const combatUpdateSchema = z.discriminatedUnion('type', [
     type: z.literal('combatEffectActivated'),
     actorId: id,
     effectId: id,
+    /** FEAT-50: recibos anteriores não trazem os três campos. */
+    text: z.string().optional(),
+    cardId: id.nullable().optional(),
+    targetIds: z.array(id).optional(),
+  }),
+  update.extend({
+    type: z.literal('combatHealthChanged'),
+    actorId: id.nullable(),
+    targetId: id,
+    /** O que mudou de fato: cura positiva, perda negativa. */
+    amount: z.int(),
+    targetHealth: count,
+  }),
+  update.extend({
+    type: z.literal('combatEnemyInfoRevealed'),
+    actorId: id,
+    targetIds: z.array(id),
+    info: z.array(enemyInfoSchema),
   }),
   update.extend({
     type: z.literal('combatDamageResolved'),

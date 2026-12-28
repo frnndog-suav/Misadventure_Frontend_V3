@@ -438,7 +438,14 @@ export type FinalBoss = z.infer<typeof finalBossSchema>
 export const dimensionCompletionSchema = z.object({
   zoneTitle: z.string(),
   requirement: z
-    .array(z.object({ cardId: z.string(), count: z.number().int().min(1) }))
+    .array(
+      z.object({
+        cardId: z.string(),
+        count: z.number().int().min(1),
+        /** FEAT-50: dica escrita pelo autor; sem a chave = `null`. */
+        hint: z.string().nullable().default(null),
+      }),
+    )
     .min(1),
   grandPrize: z.object({
     cards: z.array(

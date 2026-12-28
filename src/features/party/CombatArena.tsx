@@ -10,9 +10,11 @@ import {
 import type { CombatAction } from '../../api/combat'
 import type { Card } from '../../api/catalog'
 import type { Party, PartyAction, PartyMember } from '../../api/parties'
+import { RevealedEnemyInfoContext } from '../../ui/cards/cardInfoContext'
 import { DetailEventCard } from '../../ui/cards/DetailEventCard'
 import { HintTerm, type Hint } from '../../ui/HintTerm'
 import { Popover } from '../../ui/overlays/Popover'
+import { Tooltip } from '../../ui/overlays/Tooltip'
 import { nameOf } from './cardNames'
 import { ProjectedAction } from './CombatPanel'
 import {
@@ -158,7 +160,7 @@ function Fighter({
       data-fighter={id}
       data-down={down || undefined}
       data-striking={frame?.strike?.from === id || undefined}
-      data-hit={(hit && !hit.missed) || undefined}
+      data-hit={(hit && !hit.missed && !hit.healed) || undefined}
       aria-current={acting ? 'true' : undefined}
     >
       <button
@@ -197,6 +199,7 @@ function Fighter({
           key={hit.n}
           className="fighter__hit"
           data-missed={hit.missed || undefined}
+          data-healed={hit.healed || undefined}
           aria-hidden="true"
         >
           {hit.text}
@@ -265,6 +268,33 @@ function MenuOption({
       {label}
       <small> {costs.join(' · ')}</small>
     </button>
+  )
+}
+
+/** Opção que não pode ser usada agora; o motivo chega pronto (REQ-344). */
+function BlockedOption({
+  label,
+  reason,
+  className,
+}: {
+  label: string
+  reason: string
+  className?: string
+}) {
+  return (
+    <Tooltip text={reason}>
+      {(trigger) => (
+        // `aria-disabled`, e não `disabled`: o motivo é lido pelo teclado.
+        <button
+          {...trigger}
+          type="button"
+          className={className}
+          aria-disabled="true"
+        >
+          {label}
+        </button>
+      )}
+    </Tooltip>
   )
 }
 
@@ -413,31 +443,68 @@ export function CombatArena({
           />,
         )
       }
+    // REQ-344: o que está bloqueado, para este inimigo ou para todos.
+    const blocked = enemy
+      ? combat.unavailableOptions.filter(
+          ({ targetId }) => targetId === null || targetId === id,
+        )
+      : []
+    const blockedAttack = blocked.find(({ type }) => type === 'attack')
+    for (const option of blocked) {
+      if (option.type === 'attack') continue
+      let label: string
+      if (option.type === 'effect') {
+        const { cardId } = option.origin
+        label = `Usar efeito de ${nameOf(cards, cardId, cardId)}: ${option.text}`
+      } else {
+        const ability = equippedAbility(option, host, cards)
+        const cardId = abilityCardId(option, host)
+        const from = cardId ? ` de ${nameOf(cards, cardId, cardId)}` : ''
+        label = `Usar ${ability?.name ?? option.abilityId}${from}`
+      }
+      options.push(
+        <BlockedOption
+          key={JSON.stringify([ids, option])}
+          label={label}
+          reason={option.reasonText}
+        />,
+      )
+    }
     if (!enemy && options.length === 0) return null
     return (
       <div className="combat-menu__options">
-        {enemy && (
-          <button
-            type="button"
-            className="combat-menu__attack"
-            disabled={
-              pending ||
-              !offer('combatAttack') ||
-              !combat.attackTargetIds.includes(id)
-            }
-            onClick={() =>
-              onAction({ type: 'combatAttack', ...ids, targetId: id })
-            }
-          >
-            Atacar
-          </button>
-        )}
+        {enemy &&
+          (blockedAttack ? (
+            <BlockedOption
+              label="Atacar"
+              reason={blockedAttack.reasonText}
+              className="combat-menu__attack"
+            />
+          ) : (
+            <button
+              type="button"
+              className="combat-menu__attack"
+              disabled={
+                pending ||
+                !offer('combatAttack') ||
+                !combat.attackTargetIds.includes(id)
+              }
+              onClick={() =>
+                onAction({ type: 'combatAttack', ...ids, targetId: id })
+              }
+            >
+              Atacar
+            </button>
+          ))}
         {options}
       </div>
     )
   }
 
   const escape = combat?.escape
+  const revealed: ArenaView['enemies'][number]['revealedInfo'][] = []
+  for (const enemy of view.enemies)
+    revealed[enemy.blockIndex] = enemy.revealedInfo
   return (
     <section
       ref={section}
@@ -447,7 +514,9 @@ export function CombatArena({
     >
       <div className="campaign-reveal">
         {/* REQ-253: in-game, sem desfechos até o backend decidir. */}
-        <DetailEventCard card={view.card} />
+        <RevealedEnemyInfoContext value={revealed}>
+          <DetailEventCard card={view.card} />
+        </RevealedEnemyInfoContext>
       </div>
       <div className="combat-arena">
         <h2 id={title} className="combat-arena__title">

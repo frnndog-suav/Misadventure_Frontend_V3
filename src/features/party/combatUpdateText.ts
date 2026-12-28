@@ -1,4 +1,5 @@
 import type { PartyActionResponse } from '../../api/parties'
+import { enemyInfoLabels } from '../../ui/labels'
 
 type Update = NonNullable<PartyActionResponse['combatUpdates']>[number]
 
@@ -64,7 +65,11 @@ export function combatUpdateText(
     case 'combatAnnouncementCanceled':
       return `${name(update.actorId)} · anúncio de ${name(update.abilityId)} cancelado · ${cancelReasonLabel[update.reason]}`
     case 'combatEffectActivated':
-      return `${name(update.actorId)} ativou ${name(update.effectId)}`
+      return `${name(update.actorId)} ativou ${update.text ?? name(update.effectId)}`
+    case 'combatHealthChanged':
+      return `${name(update.targetId)} ${update.amount > 0 ? 'recuperou' : 'perdeu'} ${Math.abs(update.amount)} de vida · ${update.targetHealth} PV`
+    case 'combatEnemyInfoRevealed':
+      return `Revelado: ${update.info.map((info) => enemyInfoLabels[info]).join(', ')} · ${update.targetIds.map(name).join(', ')}`
     case 'combatDamageResolved':
       return `${update.actorId === null ? 'Efeito' : name(update.actorId)} → ${name(update.targetId)} · ${update.hit === false ? 'errou' : `${update.damage} de dano`} · ${update.targetHealth} PV${update.reflectedDamage ? ` · Reflexão: ${update.reflectedDamage} de dano` : ''}`
     case 'combatEscapeAttempted':

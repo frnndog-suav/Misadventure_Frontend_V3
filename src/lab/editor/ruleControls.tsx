@@ -294,7 +294,7 @@ export function EffectPartControl({
     }
     if (kind === 'forbidTrade') return source === 'zone'
     if (kind === 'restrictPayment') return source === 'zone' || activated
-    if (kind === 'loseMount') return activated
+    if (kind === 'loseMount' || kind === 'revealEnemyInfo') return activated
     if (source === 'zone' || source === 'dimension')
       return (
         kind === 'modifierFlat' ||
@@ -412,6 +412,8 @@ export function EffectPartControl({
                 )
                 if (next === 'none') update(null)
                 else if (next === 'forbidTrade') update({ kind: next })
+                else if (next === 'revealEnemyInfo')
+                  update({ kind: next, info: ['modifiers'], target: 'enemy' })
                 else if (next === 'modifierFlat')
                   update({
                     kind: next,

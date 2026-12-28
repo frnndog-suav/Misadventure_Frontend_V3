@@ -5,9 +5,10 @@ import { combatResultSchema } from './combat'
 import { contentInvalidDetailsSchema } from './editor'
 import { requestJson } from './http'
 import { pendingRewardSchema } from './randomEvents'
-import { cardSchema } from './catalog'
+import { cardSchema, dimensionCompletionSchema } from './catalog'
 import {
   actionNotAllowedDetailsSchema,
+  objectiveStepSchema,
   partySchema,
   partyPageSchema,
 } from './parties'
@@ -231,7 +232,7 @@ describe('REQ-301', () => {
   const gather = (status: 'completed' | 'current') => ({
     type: 'gatherItems',
     status,
-    items: [{ cardId: 'fixture.shard', required: 3 }],
+    items: [{ cardId: 'fixture.shard', required: 3, hint: null }],
     members: [
       {
         memberId,
@@ -382,5 +383,37 @@ describe('REQ-301', () => {
     ],
   ])('REQ-301: rejeita objectives inválido: %s', (_name, objectives) => {
     expect(parse(objectives).success).toBe(false)
+  })
+})
+
+describe('REQ-345: dica do item (FEAT-50)', () => {
+  const completion = {
+    zoneTitle: 'Porto',
+    requirement: [{ cardId: 'a', count: 1 }],
+    grandPrize: { cards: [], gold: 0 },
+    finalBoss: null,
+  }
+
+  it('REQ-345: a conclusão guarda a dica; sem a chave, null', () => {
+    const hint = 'Dizem que as raízes guardam promessas.'
+    expect(
+      dimensionCompletionSchema.parse({
+        ...completion,
+        requirement: [{ cardId: 'a', count: 1, hint }],
+      }).requirement[0],
+    ).toEqual({ cardId: 'a', count: 1, hint })
+    expect(
+      dimensionCompletionSchema.parse(completion).requirement[0]!.hint,
+    ).toBeNull()
+  })
+
+  it('REQ-345: os objetivos trazem a dica de cada item', () => {
+    const step = objectiveStepSchema.parse({
+      type: 'gatherItems',
+      status: 'current',
+      items: [{ cardId: 'a', required: 1, hint: 'Vaga.' }],
+      members: [],
+    })
+    expect(step).toMatchObject({ items: [{ hint: 'Vaga.' }] })
   })
 })

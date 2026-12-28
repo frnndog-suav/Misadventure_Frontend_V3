@@ -323,7 +323,7 @@ export const testDimensionFixture: Extract<Card, { type: 'dimension' }> = {
   releaseOrder: 1,
   completion: {
     zoneTitle: 'Mina Velha',
-    requirement: [{ cardId: 'fixture.shard', count: 3 }],
+    requirement: [{ cardId: 'fixture.shard', count: 3, hint: null }],
     grandPrize: {
       cards: [{ cardId: 'fixture.blade-of-dusk', copies: 1 }],
       gold: 100,

@@ -377,7 +377,12 @@ export const objectiveStepSchema = z.discriminatedUnion('type', [
     type: z.literal('gatherItems'),
     status: z.enum(['completed', 'current']),
     items: z.array(
-      z.object({ cardId: z.string(), required: z.number().int().min(1) }),
+      z.object({
+        cardId: z.string(),
+        required: z.number().int().min(1),
+        /** FEAT-50: `null` = a dica genérica da tela. */
+        hint: z.string().nullable().default(null),
+      }),
     ),
     members: z.array(
       z.object({

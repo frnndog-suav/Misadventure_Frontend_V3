@@ -301,3 +301,14 @@ describe('REQ-195: validação de listas na autoria', () => {
     },
   )
 })
+
+describe('REQ-345: revelar informação do inimigo (FEAT-50)', () => {
+  it('REQ-345: aceita a ativação revealEnemyInfo', () => {
+    const activation = {
+      kind: 'revealEnemyInfo',
+      info: ['modifiers', 'phases'],
+      target: 'allEnemies',
+    }
+    expect(activationSchema.parse(activation)).toEqual(activation)
+  })
+})

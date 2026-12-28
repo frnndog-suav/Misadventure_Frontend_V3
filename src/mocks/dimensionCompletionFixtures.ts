@@ -65,7 +65,7 @@ const gatherStep = (
 ): ObjectiveStep => ({
   type: 'gatherItems',
   status,
-  items: [{ cardId: shard, required: 3 }],
+  items: [{ cardId: shard, required: 3, hint: null }],
   members: [
     { memberId: member.id, items: [{ cardId: shard, quantity, missing }] },
   ],

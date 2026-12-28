@@ -2,6 +2,7 @@
 // do docs/CONTRATO.md §2 (tipo de carta e raridade) e §2.7. `satisfies Record`
 // faz faltar um rótulo virar erro de tipo. Categorias de slot/itemCategory
 // ficam em categories.ts (D-28).
+import type { EnemyInfo } from '../api/vocabulary'
 import type {
   AttributeCard,
   CardType,
@@ -199,3 +200,10 @@ export const enchantmentKindLabels = {
   effect: 'Efeito',
   ability: 'Habilidade',
 } as const
+
+export const enemyInfoLabels: Record<EnemyInfo, string> = {
+  modifiers: 'Modificadores',
+  abilities: 'Habilidades',
+  vigor: 'Vigor',
+  phases: 'Fases',
+}

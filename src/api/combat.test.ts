@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { abilitySchema, combatEventCardSchema } from './catalog'
+import { combatStateSchema, combatUpdateSchema } from './combat'
 import { labConfigSchema } from './labConfig'
+import { combatScenario } from '../mocks/combatFixtures'
 import { partySchema, actionNotAllowedDetailsSchema } from './parties'
 import { howlingWolvesFixture } from '../mocks/catalogFixtures'
 import { labConfigDefaultsFixture } from '../mocks/fixtures'
@@ -64,5 +66,76 @@ describe('FEAT-13 contract v0.64', () => {
         reason: 'staleTriggeredEffectChoice',
       }),
     ).toEqual({ reason: 'staleTriggeredEffectChoice' })
+  })
+})
+
+describe('REQ-344: FEAT-50 no combate (CONTRATO v1.168)', () => {
+  const { party } = combatScenario('party-combat-secrets')!
+  const combat = party.combat!
+  const base = { combatId: combat.id, actorId: 'm1' }
+
+  it('REQ-344: aceita revealedInfo e unavailableOptions; sem eles, listas vazias', () => {
+    expect(combatStateSchema.parse(combat)).toEqual(combat)
+    const { unavailableOptions, enemies, ...rest } = combat
+    expect(unavailableOptions).not.toHaveLength(0)
+    const old = combatStateSchema.parse({
+      ...rest,
+      enemies: enemies.map((enemy) => ({ ...enemy, revealedInfo: undefined })),
+    })
+    expect(old.unavailableOptions).toEqual([])
+    expect(old.enemies[0]!.revealedInfo).toEqual([])
+  })
+
+  it.each([
+    { type: 'attack' },
+    { type: 'ability', abilityId: 'a', mountAbility: true },
+    {
+      type: 'effect',
+      effectId: 'e',
+      text: 'Texto',
+      origin: { type: 'mount', cardId: 'c', effectIndex: 0 },
+    },
+  ])('REQ-344: aceita a opção bloqueada $type', (option) => {
+    const blocked = { ...option, targetId: 'wolf-1', reasonText: 'Motivo.' }
+    expect(
+      combatStateSchema.parse({ ...combat, unavailableOptions: [blocked] })
+        .unavailableOptions,
+    ).toEqual([blocked])
+  })
+
+  it.each([
+    {
+      ...base,
+      type: 'combatHealthChanged',
+      targetId: 'm1',
+      amount: -3,
+      targetHealth: 4,
+    },
+    {
+      ...base,
+      type: 'combatEnemyInfoRevealed',
+      targetIds: ['wolf-1'],
+      info: ['vigor'],
+    },
+    {
+      ...base,
+      type: 'combatEffectActivated',
+      effectId: 'e',
+      text: 'Estudar',
+      cardId: null,
+      targetIds: ['wolf-1'],
+    },
+  ])('REQ-344: aceita a transição $type', (update) => {
+    expect(combatUpdateSchema.parse(update)).toEqual(update)
+  })
+
+  it('REQ-344: recibos antigos sem os campos novos continuam válidos', () => {
+    for (const receipt of [
+      { type: 'combatEffectActivated', effectId: 'e' },
+      { type: 'combatAbilityUsed', abilityId: 'a', equipmentSlot: 'weapon' },
+    ])
+      expect(
+        combatUpdateSchema.safeParse({ ...base, ...receipt }).success,
+      ).toBe(true)
   })
 })

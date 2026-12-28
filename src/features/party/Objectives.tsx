@@ -42,9 +42,14 @@ function Step({ step, cards }: { step: ObjectiveStep; cards: Names['cards'] }) {
         <li>
           Reunir os itens <Status status={step.status} />
           {step.status === 'current' &&
-            step.items.map(({ cardId, required }) => (
+            step.items.map(({ cardId, required, hint }) => (
               <p key={cardId}>
-                <Term hint="O mesmo membro precisa reunir todos os itens. É possível negociar entre membros.">
+                <Term
+                  hint={
+                    hint ??
+                    'O mesmo membro precisa reunir todos os itens. É possível negociar entre membros.'
+                  }
+                >
                   {required + '× ' + nameOf(cards, cardId)}
                 </Term>
               </p>

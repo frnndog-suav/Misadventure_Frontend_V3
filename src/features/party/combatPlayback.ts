@@ -1,5 +1,6 @@
 import type { Card, CombatEventCard } from '../../api/catalog'
 import type { Party, PartyActionResponse } from '../../api/parties'
+import { enemyInfoLabels } from '../../ui/labels'
 import { equippedAbility } from './combatOptions'
 import { combatUpdateText, enemyName } from './combatUpdateText'
 
@@ -30,6 +31,7 @@ export type ArenaView = {
     health: number
     maxHealth: number
     announcement: Combat['enemies'][number]['announcement']
+    revealedInfo: Combat['enemies'][number]['revealedInfo']
   }[]
 }
 
@@ -42,7 +44,13 @@ export type CombatFrame = {
   bubble?: { id: string; text: string }
   /** `n` distingue golpes seguidos do mesmo participante. */
   strike?: { n: number; from: string; to: string }
-  hits?: { n: number; id: string; text: string; missed: boolean }[]
+  hits?: {
+    n: number
+    id: string
+    text: string
+    missed: boolean
+    healed?: boolean
+  }[]
   /** Aviso no meio da arena: ciclo novo ou quem recusou o convite. */
   overlay?: string
 }
@@ -75,12 +83,13 @@ export function arenaView(combat: Combat, members: Members): ArenaView {
       },
     ],
     enemies: combat.enemies.map(
-      ({ id, blockIndex, health, maxHealth, announcement }) => ({
+      ({ id, blockIndex, health, maxHealth, announcement, revealedInfo }) => ({
         id,
         blockIndex,
         health,
         maxHealth,
         announcement,
+        revealedInfo,
       }),
     ),
   }
@@ -129,6 +138,7 @@ function rested(
       ...enemy,
       health: enemy.maxHealth,
       announcement: null,
+      revealedInfo: [],
     })),
   }
 }
@@ -175,6 +185,7 @@ function endedView(
           health,
           maxHealth: health,
           announcement: null,
+          revealedInfo: [],
         },
       ]
     }),
@@ -216,6 +227,24 @@ function apply(view: ArenaView, update: Update): ArenaView {
         })),
       }
     }
+    case 'combatHealthChanged': {
+      const change = { health: update.targetHealth }
+      return view.allies.some(({ id }) => id === update.targetId)
+        ? ally(update.targetId, change)
+        : enemy(update.targetId, change)
+    }
+    case 'combatEnemyInfoRevealed':
+      return {
+        ...view,
+        enemies: view.enemies.map((e) =>
+          update.targetIds.includes(e.id)
+            ? {
+                ...e,
+                revealedInfo: [...new Set([...e.revealedInfo, ...update.info])],
+              }
+            : e,
+        ),
+      }
     case 'combatParticipantKnockedOut':
       return ally(update.memberId, { condition: 'knockedOut' })
     case 'combatParticipantRevived':
@@ -299,7 +328,27 @@ function framesOf(
         1100,
       )
     case 'combatEffectActivated':
-      return say(update.actorId, name(update.effectId), 1100)
+      return say(update.actorId, update.text ?? name(update.effectId), 1100)
+    case 'combatEnemyInfoRevealed':
+      return [
+        {
+          view: after,
+          text,
+          ms: 1500,
+          overlay: `Revelado: ${update.info.map((info) => enemyInfoLabels[info]).join(', ')}`,
+        },
+      ]
+    case 'combatHealthChanged': {
+      const healed = update.amount > 0
+      const hit = {
+        n,
+        id: update.targetId,
+        text: healed ? `+${update.amount}` : minus(-update.amount),
+        missed: false,
+        healed,
+      }
+      return [{ view: after, text, ms: 900, hits: [hit] }]
+    }
     case 'combatAbilityAnnounced':
       return say(update.actorId, `Prepara ${name(update.abilityId)}`, 1200)
     case 'combatAnnouncementCanceled':

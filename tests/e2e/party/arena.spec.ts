@@ -159,3 +159,44 @@ test('REQ-341: com movimento reduzido não há deslocamento, e os textos continu
   )
   await expect(page.locator('.fighter__hit').first()).toBeVisible()
 })
+
+test('REQ-344 e REQ-345: opção bloqueada, revelação, cura e dica do item', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/grupo/party-combat-secrets')
+  const card = page.getByRole('region', { name: 'Texto da carta' })
+  const hidden = card.getByText(
+    'Outras informações deste inimigo estão ocultas.',
+  )
+  await expect(card.getByRole('list', { name: /^Modificadores/ })).toBeVisible()
+  await expect(hidden).toBeAttached()
+  await expect(card).not.toContainText('Morde o oponente.')
+
+  const menu = await openEnemy(page)
+  const blocked = menu.getByRole('button', { name: /^Usar strike/ })
+  await blocked.focus()
+  await expect(page.getByRole('tooltip')).toHaveText('Faltam 2 de Vigor.')
+  await expect(blocked).toHaveAttribute('aria-disabled', 'true')
+  await menu.getByRole('button', { name: /Estudar o inimigo/ }).click()
+
+  await expect(page.locator('.cycle-overlay')).toHaveText(
+    'Revelado: Habilidades, Vigor, Fases',
+  )
+  await expect(page.locator('.fighter__hit[data-healed]')).toHaveText('+3')
+  await expect(card).toContainText('Morde o oponente.')
+  await expect(hidden).toHaveCount(0)
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollHeight -
+        document.documentElement.clientHeight,
+    ),
+  ).toBe(0)
+
+  await page.getByRole('button', { name: 'Objetivos' }).click()
+  await page.getByText(/^3× /).focus()
+  await expect(page.getByRole('tooltip')).toHaveText(
+    'Dizem que as raízes mais velhas guardam promessas.',
+  )
+})

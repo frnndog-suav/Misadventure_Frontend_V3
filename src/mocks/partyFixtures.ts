@@ -306,7 +306,7 @@ export const startObjectives = (
       {
         type: 'gatherItems',
         status: 'current',
-        items: [{ cardId: 'fixture.shard', required: 3 }],
+        items: [{ cardId: 'fixture.shard', required: 3, hint: null }],
         members: members.map(({ id }) => ({
           memberId: id,
           items: [{ cardId: 'fixture.shard', quantity: 0, missing: 3 }],

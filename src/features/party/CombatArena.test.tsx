@@ -255,3 +255,114 @@ describe('REQ-341: apresentação na arena', () => {
     expect(screen.getByRole('button', { name: 'Encerrar turno' })).toBeEnabled()
   })
 })
+
+describe('REQ-344: informações reveladas e opções bloqueadas', () => {
+  const secrets = () => combatScenario('party-combat-secrets')!.party
+  const card = () => screen.getByRole('region', { name: 'Texto da carta' })
+  const hidden = 'Outras informações deste inimigo estão ocultas.'
+
+  it('REQ-344: a carta mostra só o revelado e mantém a linha de oculto', () => {
+    setup(secrets())
+    expect(
+      within(card()).getByRole('list', { name: /^Modificadores/ }),
+    ).toBeInTheDocument()
+    expect(card()).not.toHaveTextContent('Morde o oponente.')
+    expect(card()).not.toHaveTextContent('Vigor')
+    expect(card()).not.toHaveTextContent('abaixo de 70%')
+    expect(card()).toHaveTextContent(hidden)
+  })
+
+  it('REQ-344: com tudo revelado, aparece tudo e a linha de oculto some', () => {
+    const party = secrets()
+    const combat = party.combat!
+    setup({
+      ...party,
+      combat: {
+        ...combat,
+        enemies: combat.enemies.map((enemy) => ({
+          ...enemy,
+          revealedInfo: ['modifiers', 'abilities', 'vigor', 'phases'],
+        })),
+      },
+    })
+    expect(card()).toHaveTextContent('Morde o oponente.')
+    expect(card()).toHaveTextContent('Vigor')
+    expect(card()).toHaveTextContent('abaixo de 70%')
+    expect(card()).not.toHaveTextContent(hidden)
+  })
+
+  it('REQ-344: a opção bloqueada aparece desabilitada, com o motivo pelo teclado', () => {
+    const { onAction } = setup(secrets())
+    fireEvent.click(fighter(/Lobo Cinzento/))
+    const blocked = screen.getByRole('button', { name: /^Usar strike/ })
+    expect(blocked).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.focus(blocked)
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Faltam 2 de Vigor.')
+    expect(blocked).toHaveAccessibleDescription('Faltam 2 de Vigor.')
+    fireEvent.click(blocked)
+    expect(onAction).not.toHaveBeenCalled()
+  })
+
+  it('REQ-344: "Atacar" bloqueado mostra o motivo; o de outro inimigo não vale aqui', () => {
+    const party = secrets()
+    const combat = party.combat!
+    const { onAction } = setup({
+      ...party,
+      combat: {
+        ...combat,
+        attackTargetIds: [],
+        unavailableOptions: [
+          { type: 'attack', targetId: 'wolf-1', reasonText: 'Sem alcance.' },
+          {
+            type: 'effect',
+            effectId: 'x',
+            text: 'Outro',
+            origin: { type: 'mount', cardId: 'c', effectIndex: 0 },
+            targetId: 'wolf-9',
+            reasonText: 'Este inimigo já foi derrotado.',
+          },
+        ],
+      },
+    })
+    fireEvent.click(fighter(/Lobo Cinzento/))
+    const attack = screen.getByRole('button', { name: 'Atacar' })
+    fireEvent.focus(attack)
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Sem alcance.')
+    fireEvent.click(attack)
+    expect(onAction).not.toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: /Outro/ })).toBeNull()
+  })
+
+  it('REQ-344: o balão usa o texto recebido, a revelação tem aviso, a carta atualiza e a cura sobe a barra', () => {
+    vi.useFakeTimers()
+    const party = secrets()
+    const scenario = combatScenario('party-combat-secrets')!
+    const playback = combatPlayback({
+      previous: party,
+      response: {
+        ...scenario.actions.activateCombatEffect!,
+        combatUpdates:
+          scenario.actions.activateCombatEffect!.combatUpdates ?? [],
+      },
+      hostId: party.members[0]!.id,
+      cards,
+    })
+    setup(party, playback)
+    const step = (ms: number) => act(() => vi.advanceTimersByTime(ms))
+    expect(document.querySelector('.fighter__bubble')).toHaveTextContent(
+      'Estudar o inimigo',
+    )
+    step(1100)
+    expect(document.querySelector('.cycle-overlay')).toHaveTextContent(
+      'Revelado: Habilidades, Vigor, Fases',
+    )
+    expect(card()).toHaveTextContent('Morde o oponente.')
+    expect(card()).not.toHaveTextContent(hidden)
+    const allies = screen.getByRole('list', { name: 'Aliados' })
+    step(1500)
+    const health = party.members[0]!.player.maxHealth - 2
+    expect(allies).toHaveTextContent(`PV ${health}/`)
+    expect(screen.getByText('+3')).toBeInTheDocument()
+    expect(allies.querySelector('[data-hit]')).toBeNull()
+  })
+})

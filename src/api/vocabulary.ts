@@ -195,3 +195,12 @@ export const zoneActionSchema = z.enum([
   'saveRespawnPoint',
 ])
 export type ZoneAction = z.infer<typeof zoneActionSchema>
+
+/** FEAT-50: o que se pode saber de um inimigo; `abilities` inclui os efeitos. */
+export const enemyInfoSchema = z.enum([
+  'modifiers',
+  'abilities',
+  'vigor',
+  'phases',
+])
+export type EnemyInfo = z.infer<typeof enemyInfoSchema>

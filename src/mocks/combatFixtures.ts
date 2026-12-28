@@ -75,12 +75,14 @@ const combat: NonNullable<Party['combat']> = {
       statuses: [],
       phase: 0,
       announcement: null,
+      revealedInfo: [],
     },
   ],
   attackTargetIds: [],
   abilities: [],
   effects: [],
   abilityStates: [],
+  unavailableOptions: [],
   escape: {
     vigorCost: 2,
     threshold: 0,
@@ -501,12 +503,16 @@ function soloAfterOption(
             equipmentSlot: 'weapon',
             mountAbility: false,
             amplifiedUnits: 0,
+            targetIds: [enemyId],
           }
         : {
             type: 'combatEffectActivated',
             combatId,
             actorId: member.id,
             effectId: combatEffect.effectId,
+            text: combatEffect.text,
+            cardId: weapon,
+            targetIds: [],
           },
     ],
   }
@@ -755,6 +761,7 @@ function amplifyAfter(units: number): PartyActionResponse {
         equipmentSlot: 'weapon',
         mountAbility: false,
         amplifiedUnits: units,
+        targetIds: [enemyId],
       },
     ],
   }
@@ -882,7 +889,126 @@ const crowdSnapshot: Party = {
   })),
 }
 
+/**
+ * FEAT-50 (CONTRATO v1.168): só os modificadores revelados, uma habilidade
+ * bloqueada com motivo e uma ação que responde com as transições novas.
+ */
+const study = {
+  ...combatEffect,
+  effectId: 'study',
+  text: 'Estudar o inimigo',
+  targetIds: [enemyId],
+}
+const hurtPlayer = soloSnapshot.members[0]!.player
+const secretsSnapshot: Party = {
+  ...soloSnapshot,
+  id: 'party-combat-secrets',
+  objectives: {
+    completedDimensions: [],
+    current: {
+      dimensionCardId: 'fixture.test-dimension',
+      name: 'Dimensão de Teste',
+      steps: [
+        {
+          type: 'gatherItems',
+          status: 'current',
+          items: [
+            {
+              cardId: 'fixture.shard',
+              required: 3,
+              hint: 'Dizem que as raízes mais velhas guardam promessas.',
+            },
+          ],
+          members: [
+            {
+              memberId: member.id,
+              items: [{ cardId: 'fixture.shard', quantity: 0, missing: 3 }],
+            },
+          ],
+        },
+      ],
+    },
+  },
+  combat: {
+    ...soloCombat,
+    card: {
+      ...phasesCard,
+      enemies: phasesCard.enemies.map((enemy) => ({ ...enemy, vigor: 3 })),
+    },
+    enemies: soloCombat.enemies.map((enemy) => ({
+      ...enemy,
+      vigor: 3,
+      revealedInfo: ['modifiers'],
+    })),
+    attackTargetIds: [enemyId],
+    abilities: [],
+    effects: [study],
+    unavailableOptions: [
+      {
+        type: 'ability',
+        abilityId: 'strike',
+        equipmentSlot: 'weapon',
+        targetId: null,
+        reasonText: 'Faltam 2 de Vigor.',
+      },
+    ],
+  },
+  members: [
+    {
+      ...soloSnapshot.members[0]!,
+      player: { ...hurtPlayer, health: hurtPlayer.maxHealth - 5 },
+    },
+  ],
+}
+const studied: PartyActionResponse = {
+  ...secretsSnapshot,
+  combat: {
+    ...secretsSnapshot.combat!,
+    enemies: secretsSnapshot.combat!.enemies.map((enemy) => ({
+      ...enemy,
+      revealedInfo: ['modifiers', 'abilities', 'vigor', 'phases'],
+    })),
+    effects: [],
+  },
+  members: [
+    {
+      ...soloSnapshot.members[0]!,
+      player: { ...hurtPlayer, health: hurtPlayer.maxHealth - 2 },
+    },
+  ],
+  combatUpdates: [
+    {
+      type: 'combatEffectActivated',
+      combatId,
+      actorId: member.id,
+      effectId: study.effectId,
+      text: study.text,
+      cardId: weapon,
+      targetIds: [enemyId],
+    },
+    {
+      type: 'combatEnemyInfoRevealed',
+      combatId,
+      actorId: member.id,
+      targetIds: [enemyId],
+      info: ['abilities', 'vigor', 'phases'],
+    },
+    {
+      type: 'combatHealthChanged',
+      combatId,
+      actorId: member.id,
+      targetId: member.id,
+      amount: 3,
+      targetHealth: hurtPlayer.maxHealth - 2,
+    },
+  ],
+}
+
 const scenarios: ReadonlyMap<unknown, Scenario> = new Map<unknown, Scenario>([
+  [
+    secretsSnapshot.id,
+    { party: secretsSnapshot, actions: { activateCombatEffect: studied } },
+  ],
   [
     amplifySnapshot.id,
     {

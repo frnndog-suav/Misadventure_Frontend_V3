@@ -63,6 +63,8 @@ export const effectOptionHelp = {
     removeDebuffs:
       'Remove as penalidades (debuffs) que o jogador tem no momento (README 13.6).',
     loseMount: 'O jogador perde a montaria que estiver usando.',
+    revealEnemyInfo:
+      'Mostra ao grupo informações ocultas do inimigo até o fim do combate. Só funciona em combate e com duração imediata (README 13.3).',
     forbidTrade:
       'Impede o comércio na zona enquanto o efeito durar. Só vale para efeitos de zona.',
     fleeTargetOverride:
@@ -153,6 +155,7 @@ export const basicParts = {
     ['removeBuffs', 'Remover bônus próprios'],
     ['removeDebuffs', 'Remover penalidades próprias'],
     ['loseMount', 'Perder a montaria'],
+    ['revealEnemyInfo', 'Revelar informação do inimigo'],
     ['forbidTrade', 'Impedir comércio'],
     ['fleeTargetOverride', 'Fixar alvo de fuga'],
     ['fleeTargetModifier', 'Alterar alvo de fuga'],

@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { combatUpdateText } from './combatUpdateText'
 
 const names: Record<string, string> = {
@@ -57,4 +57,54 @@ it.each([
       name,
     ),
   ).toBe(`Lich · anúncio de Esmagar cancelado · ${text}`)
+})
+
+describe('REQ-344: textos das transições novas', () => {
+  const name = (id: string) => ({ a: 'Lia', b: 'Lobo' })[id] ?? id
+  const base = { combatId: 'c', actorId: 'a' }
+
+  it.each([
+    [
+      {
+        ...base,
+        type: 'combatEffectActivated' as const,
+        effectId: 'e',
+        text: 'Estudar',
+        cardId: null,
+        targetIds: ['b'],
+      },
+      'Lia ativou Estudar',
+    ],
+    [
+      {
+        ...base,
+        type: 'combatHealthChanged' as const,
+        targetId: 'a',
+        amount: 3,
+        targetHealth: 20,
+      },
+      'Lia recuperou 3 de vida · 20 PV',
+    ],
+    [
+      {
+        ...base,
+        type: 'combatHealthChanged' as const,
+        targetId: 'b',
+        amount: -2,
+        targetHealth: 4,
+      },
+      'Lobo perdeu 2 de vida · 4 PV',
+    ],
+    [
+      {
+        ...base,
+        type: 'combatEnemyInfoRevealed' as const,
+        targetIds: ['b'],
+        info: ['modifiers' as const, 'vigor' as const],
+      },
+      'Revelado: Modificadores, Vigor · Lobo',
+    ],
+  ])('REQ-344: %o', (update, text) => {
+    expect(combatUpdateText(update, name)).toBe(text)
+  })
 })

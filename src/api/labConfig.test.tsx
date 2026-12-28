@@ -170,7 +170,7 @@ it('REQ-60: GET, PATCH and reset retain combat settings projected by the API', a
     { wrapper },
   )
   await waitFor(() =>
-    expect(result.current.query.data?.values.maxCombatCycles).toBe(20),
+    expect(result.current.query.data?.values.maxCombatCycles).toBe(40),
   )
   expect(result.current.query.data?.limits.maxCombatCycles).toEqual({
     min: 1,
@@ -182,7 +182,7 @@ it('REQ-60: GET, PATCH and reset retain combat settings projected by the API', a
     })
     expect(patched.values.maxCombatCycles).toBe(25)
     const reset = await result.current.reset.mutateAsync()
-    expect(reset.values.maxCombatCycles).toBe(20)
+    expect(reset.values.maxCombatCycles).toBe(40)
     expect(reset.defaults.enemyAbilityPriorities?.defensive).toEqual([
       'selfBuffOrContinuous',
       'highestPower',

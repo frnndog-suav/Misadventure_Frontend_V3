@@ -89,7 +89,7 @@ const defaultValues: LabConfig['values'] = {
   ...aiPriorityConfigDefaults,
   dimensionCompletionPeakGain: 25,
   bossPeakGain: 15,
-  maxCombatCycles: 20,
+  maxCombatCycles: 40,
   combatEscapeThreshold: 10,
   combatEscapePeakLoss: 2,
   exhaustionPenaltyPercent: 10,

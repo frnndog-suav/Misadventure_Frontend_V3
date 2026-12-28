@@ -574,13 +574,16 @@ async function partyActionScenario(
           return deny('combatTargetUnavailable')
       }
       if (type === 'activateCombatEffect') {
-        if (
-          !activeCombat.effects.some(
-            ({ effectId }) => effectId === field(body, 'effectId'),
-          )
+        const option = activeCombat.effects.find(
+          ({ effectId }) => effectId === field(body, 'effectId'),
         )
-          return deny('wrongCombatPhase')
-        if (target !== undefined) return deny('combatTargetUnavailable')
+        if (!option) return deny('wrongCombatPhase')
+        if (
+          option.targetIds.length > 0
+            ? !option.targetIds.includes(String(target))
+            : target !== undefined
+        )
+          return deny('combatTargetUnavailable')
       }
       const amplify = field(body, 'amplify')
       if (type === 'useAbility' && amplify !== undefined) {

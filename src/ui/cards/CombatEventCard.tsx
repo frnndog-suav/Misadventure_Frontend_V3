@@ -5,6 +5,7 @@ import type {
   EnemyPhase,
   Modifier,
 } from '../../api/catalog'
+import { enemyInfoSchema, type EnemyInfo } from '../../api/vocabulary'
 import {
   behaviorLabels,
   elementLabels,
@@ -20,6 +21,7 @@ import {
   CardInfoContext,
   hiddenEnemyInfo,
   HideOutcomesContext,
+  RevealedEnemyInfoContext,
 } from './cardInfoContext'
 import { formatNumber, formatSigned } from './format'
 import { isEmptyOutcome } from './outcome'
@@ -58,7 +60,7 @@ export function CombatEventCard({ card }: { card: CombatEventCardData }) {
         right={
           showInfo && card.enemies.length > 0
             ? card.enemies.map((enemy, i) => (
-                <EnemyBlock key={i} enemy={enemy} />
+                <EnemyBlock key={i} enemy={enemy} block={i} />
               ))
             : null
         }
@@ -94,7 +96,9 @@ export function CombatEventCard({ card }: { card: CombatEventCardData }) {
           <p className="game-card-flavor">{flavor}</p>
         )}
         {!showInfo &&
-          card.enemies.map((enemy, i) => <EnemyBlock key={i} enemy={enemy} />)}
+          card.enemies.map((enemy, i) => (
+            <EnemyBlock key={i} enemy={enemy} block={i} />
+          ))}
       </InfoColumns>
     </CardFrame>
   )
@@ -130,9 +134,19 @@ function phaseChanges(phase: EnemyPhase, enemy: Enemy): string[] {
 }
 
 /** Bloco de um inimigo impresso na carta; valores como vieram do backend. */
-export function EnemyBlock({ enemy }: { enemy: Enemy }) {
+export function EnemyBlock({
+  enemy,
+  block,
+}: {
+  enemy: Enemy
+  /** Posição do inimigo em `card.enemies`. */
+  block?: number
+}) {
   const titleId = useId()
   const concealed = useContext(HideOutcomesContext)
+  const revealed = useContext(RevealedEnemyInfoContext)
+  const known = block === undefined ? [] : (revealed[block] ?? [])
+  const shows = (info: EnemyInfo) => !concealed || known.includes(info)
   return (
     <section className="game-card-block" aria-labelledby={titleId}>
       <h4 id={titleId} className="game-card-block-title">
@@ -171,51 +185,67 @@ export function EnemyBlock({ enemy }: { enemy: Enemy }) {
         </Tooltip>
       </p>
       <p>Vida {formatNumber(enemy.health)}</p>
-      {concealed ? <p>{hiddenEnemyInfo}</p> : <EnemySecrets enemy={enemy} />}
-    </section>
-  )
-}
-
-/** O que fica oculto durante a partida (REQ-338). */
-function EnemySecrets({ enemy }: { enemy: Enemy }) {
-  return (
-    <>
-      {/* REQ-280: Vigor logo depois da Vida. */}
-      {enemy.vigor !== null && (
-        <p>
-          <Term id="vigor" /> {formatNumber(enemy.vigor)}
-        </p>
-      )}
-      <LabeledList
-        label="Modificadores"
-        items={modifierOrder}
-        render={(m) => (
-          <>
-            {formatNumber(enemy.modifiers[m])} <Term id={m} />
-          </>
-        )}
-      />
-      <Abilities abilities={enemy.abilities} />
-      <LabeledList
-        label="Fases"
-        items={enemy.phases ?? []}
-        render={(phase, i) => (
-          <>
-            <strong>
-              Fase {i + 1} · abaixo de {phase.healthBelowPercent}% da vida
-            </strong>
-            {phaseChanges(phase, enemy).map((text) => (
-              <p key={text}>{text}</p>
-            ))}
-          </>
-        )}
-      />
-      {enemy.combatRules && (
+      <EnemySecrets enemy={enemy} shows={shows} />
+      {!enemyInfoSchema.options.every(shows) && <p>{hiddenEnemyInfo}</p>}
+      {/* As regras brutas são do catálogo e do Editor. */}
+      {!concealed && enemy.combatRules && (
         <details>
           <summary>Regras de combate</summary>
           <pre>{JSON.stringify(enemy.combatRules, null, 2)}</pre>
         </details>
       )}
+    </section>
+  )
+}
+
+/** O que fica oculto durante a partida até ser revelado (REQ-338, REQ-344). */
+function EnemySecrets({
+  enemy,
+  shows,
+}: {
+  enemy: Enemy
+  shows: (info: EnemyInfo) => boolean
+}) {
+  return (
+    <>
+      {/* REQ-280: Vigor logo depois da Vida. */}
+      {shows('vigor') && enemy.vigor !== null && (
+        <p>
+          <Term id="vigor" /> {formatNumber(enemy.vigor)}
+        </p>
+      )}
+      {shows('modifiers') && (
+        <LabeledList
+          label="Modificadores"
+          items={modifierOrder}
+          render={(m) => (
+            <>
+              {formatNumber(enemy.modifiers[m])} <Term id={m} />
+            </>
+          )}
+        />
+      )}
+      {shows('abilities') && <Abilities abilities={enemy.abilities} />}
+      {shows('phases') && <EnemyPhaseList enemy={enemy} />}
     </>
+  )
+}
+
+export function EnemyPhaseList({ enemy }: { enemy: Enemy }) {
+  return (
+    <LabeledList
+      label="Fases"
+      items={enemy.phases ?? []}
+      render={(phase, i) => (
+        <>
+          <strong>
+            Fase {i + 1} · abaixo de {phase.healthBelowPercent}% da vida
+          </strong>
+          {phaseChanges(phase, enemy).map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+        </>
+      )}
+    />
   )
 }

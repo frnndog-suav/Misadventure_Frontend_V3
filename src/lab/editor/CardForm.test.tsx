@@ -7683,3 +7683,42 @@ it('REQ-302: "Anunciar antes de usar" só existe para inimigo e volta a falso na
   holder('enemy')
   expect(box()).not.toBeChecked()
 })
+
+describe('REQ-345: Editor (FEAT-50)', () => {
+  it('REQ-345: cada item de conclusão tem o campo "Dica", salvo como hint', async () => {
+    const bodies = recordBodies()
+    renderEditor()
+    await openCard('Dimensão de Teste · Dimensão · Publicada')
+    type('Dica 1', 'Dizem que as raízes guardam promessas.')
+    fireEvent.click(
+      within(form()).getByRole('button', { name: /^Salvar( rascunho)?$/ }),
+    )
+    await waitFor(() => expect(bodies).toHaveLength(1))
+    expect(bodies[0]!.body).toMatchObject({
+      completion: {
+        requirement: [{ hint: 'Dizem que as raízes guardam promessas.' }],
+      },
+    })
+  })
+
+  it('REQ-345: "Revelar informação do inimigo" está entre as ativações e nasce completa', async () => {
+    renderEditor()
+    await newCard('Item')
+    fireEvent.click(
+      within(rulesGroup('Efeitos')).getByRole('button', { name: 'Adicionar' }),
+    )
+    const dialog = within(
+      screen.getByRole('dialog', { name: 'Adicionar efeito' }),
+    )
+    type('Texto', 'Estuda o inimigo.')
+    fireEvent.click(dialogButton('Avançar'))
+    type('Tipo de ativação', 'revealEnemyInfo')
+    expect(
+      dialog.getByRole('region', { name: 'Resumo do efeito' }),
+    ).toHaveTextContent('Ativação: Revelar informação do inimigo')
+    expect(dialog.getByLabelText('Alvo')).toHaveValue('enemy')
+    expect(dialog.getByLabelText('Informação revelada 1')).toHaveValue(
+      'modifiers',
+    )
+  })
+})

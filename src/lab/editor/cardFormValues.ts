@@ -481,7 +481,7 @@ function deckForm(
 
 interface CompletionForm {
   zoneTitle: string
-  requirement: { cardId: string; count: string }[]
+  requirement: { cardId: string; count: string; hint: string }[]
   grandPrize: { cards: { cardId: string; copies: string }[]; gold: string }
   finalBoss: {
     title: string
@@ -496,9 +496,10 @@ function completionFromCard(completion: DimensionCompletion): CompletionForm {
   const { zoneTitle, requirement, grandPrize, finalBoss } = completion
   return {
     zoneTitle,
-    requirement: requirement.map(({ cardId, count }) => ({
+    requirement: requirement.map(({ cardId, count, hint }) => ({
       cardId,
       count: String(count),
+      hint: hint ?? '',
     })),
     grandPrize: {
       cards: grandPrize.cards.map(({ cardId, copies }) => ({
@@ -530,7 +531,11 @@ function completionInput(
   for (const row of form.requirement) {
     const count = parseNumber(row.count)
     if (count === null) return undefined
-    requirement.push({ cardId: row.cardId, count })
+    requirement.push({
+      cardId: row.cardId,
+      count,
+      hint: row.hint.trim() ? row.hint : null,
+    })
   }
   const cards = []
   for (const row of grandPrize.cards) {

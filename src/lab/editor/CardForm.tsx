@@ -2460,7 +2460,7 @@ function CompletionFields({
             path="completion.requirement"
             items={completion.requirement}
             onChange={(requirement) => set({ ...completion, requirement })}
-            newItem={() => ({ cardId: '', count: '1' })}
+            newItem={() => ({ cardId: '', count: '1', hint: '' })}
             errors={errors}
             renderItem={(item, index, update) => (
               <>
@@ -2476,6 +2476,14 @@ function CompletionFields({
                   path={`completion.requirement.${index}.count`}
                   value={item.count}
                   onChange={(count) => update({ ...item, count })}
+                  errors={errors}
+                />
+                <TextField
+                  label={`Dica ${index + 1}`}
+                  help="Texto vago mostrado ao jogador nos Objetivos; não cite a zona, o evento ou o inimigo que entrega o item. Vazio usa a dica padrão."
+                  path={`completion.requirement.${index}.hint`}
+                  value={item.hint}
+                  onChange={(hint) => update({ ...item, hint })}
                   errors={errors}
                 />
               </>

@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.178 · **Data:** 2026-12-28
+> **Versão da spec:** 2.179 · **Data:** 2026-12-28
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2365,6 +2365,8 @@ Onze pontos do autor, com imagens de referência. Das imagens vale só o arranjo
 
 ## Decisões
 
+- **D-184 — FEAT-50 no cliente (2026-12-28, T-364).** Escolhas do agente, sujeitas à revisão do autor. (1) A carta mostra os valores **impressos** das informações reveladas, e não o Vigor atual nem os modificadores com efeitos do combate (rejeitado: misturaria carta e estado). (2) A linha de oculto só some com as quatro informações reveladas, mesmo que o inimigo não tenha Vigor ou fases: escondê-la antes entregaria isso. (3) As opções bloqueadas ficam só no menu do inimigo, como diz o REQ-344, inclusive as que seriam usadas em si mesmo, porque o contrato não informa o alvo delas. (4) A revelação aparece como aviso no meio da arena ("Revelado: …"), e a carta se atualiza no mesmo passo. (5) O Editor não limita a dica nem a lista de informações: a recusa vem do backend, no campo. (6) "Revelar informação do inimigo" está nos efeitos de carta; o formulário guiado de habilidades não a oferece, e a habilidade que já a tenha é preservada. (7) Os campos novos têm valor padrão ou são opcionais, para o cliente aceitar o backend atual e recibos antigos.
+
 - **D-183 — Revisão do autor de 28/12/2026 (onze pontos).** REQ-330 a REQ-345, T-357 a T-366, FEAT-50. **Respostas do autor:** (1) habilidade usada pelo inimigo continua oculta na carta; (2) o revelado vale sempre até o fim do combate; (3) Vigor e fases também ficam ocultos, limiar de fuga e anúncio não; (4) a vez do inimigo é animada, com "Pular"; (5) saves que perderam o avatar ficam como estão (defeito do backend corrigido em 2026-12-28); (6) ajudante usa o retrato da classe; (7) sai a esteira ao lado da rodada, e o botão "Membros" passa a ter o nome do grupo; (8) dica escrita por item na Carta de Dimensão; (9) "Pagar com esta carta" substitui as caixas da mão; (10) valor sobreposto ao ícone; (11) fonte 12% maior; (12) o combate só de ajudantes segue em textos; (13) tarefas do frontend em sequência, sem parada entre elas, e o backend por Aviso. **Escolhas do agente:** o backend envia `revealedInfo` e a carta completa, e a tela esconde o resto, porque o nome da habilidade é preciso no momento do uso e o catálogo já é público; até a FEAT-50, tudo fica oculto e o menu mostra só as opções disponíveis; as imagens vão para `docs/visual-references/correcoes-2026-12-28/`.
 
 - **D-180 — Revisão solo aprovada em 27/12/2026.** REQ-321 a 329. Piso de 1280×720, preservar acesso em janelas menores e respeitar movimento reduzido. Refina REQ-293 e substitui a exceção de ordenação da D-177. Sem novas permissões de jogo. Após a validação integral, as referências da pasta `FIXES/` foram apagadas por decisão do autor em 2026-12-28, em vez de arquivadas. Ficam no histórico do Git (devlog 513).
@@ -3214,7 +3216,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-361 — Carta do inimigo e Objetivos** (REQ-338, REQ-343). Pontos 4 e 6.
 - [x] **T-362 — Arena do combate e menu do inimigo** (REQ-339, REQ-340). Ponto 5.
 - [x] **T-363 — Apresentação das transições do combate** (REQ-341). Ponto 5.
-- [ ] **T-364 — FEAT-50 no cliente** (REQ-344, REQ-345). Pontos 4, 5, 6, 9 e 11. Contrato `acordado` (v1.168): tipos, fixtures do MSW, telas e Editor. Fica pronta antes de o backend local ser atualizado.
+- [x] **T-364 — FEAT-50 no cliente** (REQ-344, REQ-345). Pontos 4, 5, 6, 9 e 11. Contrato `acordado` (v1.168): tipos, fixtures do MSW, telas e Editor. Fica pronta antes de o backend local ser atualizado.
 - [ ] **T-365 — Validar a FEAT-50 com a API real** (REQ-344, REQ-345). Os doze cenários, com MSW desligado.
 - [x] **T-366 — Conferir os pontos e arquivar `FIXES/`.** Mover as imagens para `docs/visual-references/correcoes-2026-12-28/` e apagar a pasta.
 
@@ -3599,3 +3601,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.176 | 2026-12-28 | Revisão do autor de 28/12 planejada: REQ-330 a REQ-345, D-183, T-357 a T-366. FEAT-50 proposta (CONTRATO v1.166, README B.33). |
 | 2.177 | 2026-12-28 | T-357 a T-363 e T-366 concluídas (devlog 514 a 521). T-364 e T-365 esperam o acordo da FEAT-50. |
 | 2.178 | 2026-12-28 | FEAT-50 `acordado` (CONTRATO v1.168): T-364 liberada com MSW. Requisitos sem mudança. |
+| 2.179 | 2026-12-28 | T-364 concluída com MSW: D-184. Requisitos sem mudança. Falta a T-365 (API real). |
