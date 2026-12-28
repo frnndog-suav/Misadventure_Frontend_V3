@@ -553,3 +553,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 510 | T-345 | [Retorno à campanha independente da paginação](510-retorno-campanha.md) | REQ-317 validado nas duas alturas |
 | 511 | REQ-34 e REQ-139 | [Chaves do popover do mapa](511-chaves-mapa.md) | console sem avisos ao abrir zonas e voltar ao mapa |
 | 512 | T-348 a T-356 | [Conclusão da revisão solo](512-conclusao-revisao-solo.md) | oito pontos prontos para aprovação integral |
+| 513 | T-355 | [Avatar na API real e fechamento da FIXES](513-fechamento-fixes.md) | aguardando revisão |

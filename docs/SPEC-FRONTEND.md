@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.174 · **Data:** 2026-12-27
+> **Versão da spec:** 2.175 · **Data:** 2026-12-28
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2344,7 +2344,7 @@ flowchart LR
 
 ## Decisões
 
-- **D-180 — Revisão solo aprovada em 27/12/2026.** REQ-321 a 329. Piso de 1280×720, preservar acesso em janelas menores e respeitar movimento reduzido. Refina REQ-293 e substitui a exceção de ordenação da D-177. Sem novas permissões de jogo. Arquivar referências em docs/referencias/revisao-visual-campanha após validação integral.
+- **D-180 — Revisão solo aprovada em 27/12/2026.** REQ-321 a 329. Piso de 1280×720, preservar acesso em janelas menores e respeitar movimento reduzido. Refina REQ-293 e substitui a exceção de ordenação da D-177. Sem novas permissões de jogo. Após a validação integral, as referências da pasta `FIXES/` foram apagadas por decisão do autor em 2026-12-28, em vez de arquivadas. Ficam no histórico do Git (devlog 513).
 
 - **D-182 — Avisos de tempo da partida (2026-12-27, T-346).** Escolhas do agente, sujeitas à revisão do autor. (1) Com o painel de conclusão aberto, os avisos param **sem** `paused`, porque o REQ-318 diz que nenhum aviso é enviado e o backend já apagou a marca ao concluir. (2) Uma reabertura de sessão que falha não desliga a contagem: vale a última abertura aceita, e os avisos recomeçam na hora. (3) Enquanto se lê o resultado do chefe final, antes de "Ver conclusão da dimensão", o painel ainda não está aberto; se a partida seguir em sessão, os avisos continuam e esse tempo entra na dimensão seguinte. (4) "Encerrar sessão" também sai da tela, então envia `paused`; contra a API real ele deve receber `409`, que é ignorado (o backend já somou o intervalo ao encerrar). (5) A linha "Tempo na dimensão" fica logo abaixo do título do painel, que ganhou uma entrada de 160 ms, sem movimento quando ele é reduzido (REQ-227).
 
@@ -3559,3 +3559,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.172 | 2026-12-27 | T-352 concluída com MSW. Ampliação imediata ao percorrer a mão em leque (REQ-325, devlog 500). |
 | 2.173 | 2026-12-27 | T-354 concluída com MSW. Setas entre zonas e elevação da madeira (REQ-327, devlog 502). |
 | 2.174 | 2026-12-27 | T-356 concluída com MSW. Ativação e pagamento (REQ-329, devlog 504). |
+| 2.175 | 2026-12-28 | Revisão solo encerrada: avatar do REQ-328 validado na API real após correção no backend. D-180 ajustada e pasta `FIXES/` apagada (devlog 513). |
