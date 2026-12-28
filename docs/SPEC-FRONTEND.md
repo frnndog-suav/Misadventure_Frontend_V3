@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.184 · **Data:** 2026-12-28
+> **Versão da spec:** 2.185 · **Data:** 2026-12-28
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1644,7 +1644,7 @@ Altera o REQ-219, o REQ-220 e o REQ-222.
 
 #### REQ-229 — Erros do servidor legíveis
 
-- **Dado** um erro do servidor com `details.fields` (CONTRATO §1.4), **então** o detalhe do toast lista cada campo com o nome em pt-BR e a mensagem (ex.: "Refino › Material 1: Carta inexistente."), e o campo do formulário mostra só a mensagem, sem o caminho técnico (`refinement.materials.0.cardId`). Caminho sem nome conhecido mostra a mensagem com o caminho em forma legível.
+- **Dado** um erro do servidor com `details.fields` (CONTRATO §1.4), **então** o detalhe do toast lista cada campo com o nome em pt-BR e a mensagem (ex.: "Refino › Material 1: Carta inexistente."), e o campo do formulário mostra só a mensagem, sem o caminho técnico (`refinement.materials.0.cardId`). Caminho sem nome conhecido mostra a mensagem com o caminho em forma legível. *(Todo campo do conteúdo tem nome: REQ-347.)*
 
 #### REQ-230 — Telas de criação divididas, com prévia sempre visível
 
@@ -2363,7 +2363,47 @@ Onze pontos do autor, com imagens de referência. Das imagens vale só o arranjo
 - **REQ-344 — Informações reveladas e opções bloqueadas (FEAT-50).** Dado `revealedInfo` de um inimigo, então a carta mostra as informações reveladas dele, e a linha de oculto some quando não resta nenhuma. Dadas `unavailableOptions`, então o menu do inimigo as mostra desabilitadas, com `reasonText` no tooltip, alcançável pelo teclado. Dadas as transições novas, então o balão usa o texto recebido, a cura sobe a barra e a revelação tem aviso próprio.
 - **REQ-345 — Dicas, avatar dos ajudantes e 40 ciclos (FEAT-50).** Dado um item com `hint`, então a dica do requisito é esse texto; com `null`, a genérica atual. Dada a Carta de Dimensão no Editor, então cada item exigido tem o campo "Dica". Dado um efeito no Editor, então "Revelar informação do inimigo" está entre as ativações. Dado um ajudante com `avatarId`, então a ficha dele no mapa mostra o retrato.
 
+### Textos crus (2026-12-28, D-185)
+
+Achados da T-365 (devlog 527). Nenhum código do contrato aparece para quem joga, e nenhum campo do Editor aparece sem nome em pt-BR.
+
+#### REQ-346 — Motivo da fuga indisponível
+
+Complementa o REQ-339.
+
+- **Dado** um combate com `escape.unavailableReason` `escapeForbidden`, **então** o rodapé da arena mostra "Fuga indisponível: não é possível fugir deste combate agora.".
+- **Dado** `notEnoughVigor`, **então** mostra "Fuga indisponível: Vigor insuficiente.".
+- **Dado** qualquer outro motivo, **então** mostra só "Fuga indisponível.", sem o código recebido.
+- **Dado** `null`, ou a apresentação das transições em andamento (REQ-341), **então** a linha não aparece, como hoje.
+
+#### REQ-347 — Nome em pt-BR para todo campo do Editor
+
+Complementa o REQ-229. Vale para o detalhe do toast e para a lista de erros da página de habilidade.
+
+- **Dado** um erro em `effects.0.activation.0.info.0`, **então** o nome é "Efeito 1 › Ativação 1 › Informação 1".
+- **Dado** um erro em `effects.0.activation.0.target`, **então** o nome é "Efeito 1 › Ativação 1 › Alvo".
+- **Dado** um erro em `completion.requirement.0.hint`, **então** o nome é "Conclusão › Requisito 1 › Dica".
+- **Dado** um erro em `effects.0.cost.0.amount`, **então** o nome é "Efeito 1 › Custo 1 › Valor".
+- **Dado** qualquer campo dos esquemas de carta, habilidade e classe do contrato, **então** ele tem nome em pt-BR; se for uma lista, também tem o nome do item no singular (D-185). Um campo novo sem nome faz o teste falhar.
+- **Dado** um caminho fora desses esquemas, **então** continua valendo o texto legível do REQ-229.
+
 ## Decisões
+
+- **D-185 — Textos crus da fuga e do Editor (2026-12-28, T-369 e T-370).** Escolhas do agente, sujeitas à revisão do autor.
+  1. **`escapeForbidden` tem texto neutro.** O contrato usa o mesmo código para "Sem fuga" e para Pico zero. Dizer "esta carta não permite fuga" seria falso no segundo caso, e deduzir a causa na tela seria regra no frontend.
+  2. **Motivo desconhecido não mostra o código.** O contrato define `unavailableReason` como texto livre. Vantagem: um código novo nunca vaza. Desvantagem: a pessoa só sabe que não pode fugir até a tela ganhar o texto.
+  3. **Um nome por campo, sem depender do contexto**, igual ao rótulo do formulário quando houver um só. Rejeitado: nomes por tipo de efeito, que duplicariam o formulário para ganho pequeno.
+  4. **O teste percorre os esquemas**, em vez de uma lista escrita à mão, para que um campo novo do contrato não volte a aparecer em inglês.
+  5. **A janela "Problemas na importação" não muda:** o REQ-191 pede os caminhos recebidos, que servem para achar o erro no arquivo JSON.
+  6. **Nomes novos dos campos:**
+     - Efeito: `trigger` "Gatilho", `activation` "Ativação", `polarity` "Polaridade", `mark` "Marcação", `kind` "Tipo", `amount` "Valor", `percent` "Porcentagem", `factor` "Fator", `base` "Base de cálculo", `multiplier` "Multiplicador", `minimum` e `min` "Mínimo", `max` "Máximo", `mode` "Operação", `op` "Comparação", `source` "Origem", `from` "De onde sai", `shuffle` "Embaralhar", `info` "Informação revelada", `changes` "Modificadores alterados", `healthPercent` "Porcentagem de vida", `costKinds` "Custos restringidos", `effectIndex` "Efeito ligado".
+     - Gatilho e duração: `zoneTypes` "Tipos de zona", `excludeZoneTypes` "Tipos de zona excluídos", `locations` "Locais", `excludeLocations` "Locais excluídos", `action` "Ação de zona", `times` "Repetições", `consecutive` "Seguidas", `zones` "Zonas", `perZone` "Por zona", `distinct` "Diferentes", `itemCategories` "Categorias de item", `left` "Modificadores comparados", `right` "Comparados com", `enemyTypes` "Tipos de inimigo", `category` "Categoria", `turns` "Vezes", `rounds` "Rodadas", `cycles` "Ciclos", `phase` "Fase do evento".
+     - Custo: `attribute` "Atributo", `excludeAttributes` "Atributos excluídos", `constraint` "Combinação", `random` "Seleção aleatória", `leave` "Cartas que ficam na mão", `excludeSlots` "Slots excluídos", `resource` "Recurso", `exclude` "Recursos excluídos", `specific` "Símbolos específicos", `any` "Símbolos quaisquer", `stat` "Estatística".
+     - Habilidade: `ability` e `abilityId` "Habilidade", `unitCost` "Custo de uma unidade", `maxUnits` "Máximo de unidades", `powerPerUnit` "Poder por unidade", `effectsPerUnit` "Efeitos por unidade", `chargesRequired` "Cargas necessárias", `releaseForm` "Forma de liberação", `abilityUsesPerTurn` "Usos de habilidade por turno", `preferredAbilityIds` "Habilidades preferidas".
+     - Carta: `card` "Carta", `collectionId` "Coleção", `status` "Situação", `artAssetId` "Arte", `connectionArrows` "Setas de conexão", `arrowLayout` "Forma das setas", `arrowSides` "Lados das setas", `zoneActions` "Ações de zona", `singles` "Vende singles", `blacksmith` "Ferreiro", `bonusPercent` "Bônus (%)", `minRefinement` "Refino mínimo", `completionItem` "Item de conclusão", `scavengeZoneTypes` "Vasculha em", `consumed` "Consumida ao criar", `effect` "Efeito", `copies` "Cópias", `hint` "Dica", `randomEventSuccesses` "Êxitos em eventos", `combatVictories` "Vitórias de pé", `eventCardId` "Evento da coleção", `combat` "Combate embutido", `mountTypes` "Tipos".
+     - Classe: `classId` "Classe", `specializationId` "Especialização", `additionalAttributes` "Atributos adicionais", `reinforcedAttributes` "Atributos reforçados", `strengths` "Pontos fortes", `weaknesses` "Pontos fracos".
+     - Modificadores e atributos usados como campo (ex.: `modifiers.celerity`, `attributeAffinity.strength`): o nome do catálogo de termos.
+  7. **Nomes novos dos itens de lista:** `activation` "Ativação", `info` "Informação", `cost` e `unitCost` "Custo", `changes`, `left` e `right` "Modificador", `costKinds` "Tipo de custo", `effectsPerUnit` "Efeito por unidade", `requirement` "Requisito", `tags` "Etiqueta", `classes` e `classRestriction` "Classe", `specializationRestriction` "Especialização", `rarities` "Raridade", `excludeAttributes`, `additionalAttributes` e `reinforcedAttributes` "Atributo", `excludeSlots` "Slot", `exclude` "Recurso", `zoneTypes`, `excludeZoneTypes` e `scavengeZoneTypes` "Tipo de zona", `locations` e `excludeLocations` "Local", `itemCategories` "Categoria", `enemyTypes` e `mountTypes` "Tipo", `preferredAbilityIds` "Habilidade", `arrowSides` "Lado", `zoneActions` "Ação", `questDeck` "Missão", `extendedCollectionIds` e `reprintCollectionIds` "Coleção", `strengths` "Ponto forte", `weaknesses` "Ponto fraco".
 
 - **D-184 — FEAT-50 no cliente (2026-12-28, T-364).** Escolhas do agente, sujeitas à revisão do autor. (1) A carta mostra os valores **impressos** das informações reveladas, e não o Vigor atual nem os modificadores com efeitos do combate (rejeitado: misturaria carta e estado). (2) A linha de oculto só some com as quatro informações reveladas, mesmo que o inimigo não tenha Vigor ou fases: escondê-la antes entregaria isso. (3) As opções bloqueadas ficam só no menu do inimigo, como diz o REQ-344, inclusive as que seriam usadas em si mesmo, porque o contrato não informa o alvo delas. (4) A revelação aparece como aviso no meio da arena ("Revelado: …"), e a carta se atualiza no mesmo passo. (5) O Editor não limita a dica nem a lista de informações: a recusa vem do backend, no campo. (6) "Revelar informação do inimigo" está nos efeitos de carta; o formulário guiado de habilidades não a oferece, e a habilidade que já a tenha é preservada. (7) Os campos novos têm valor padrão ou são opcionais, para o cliente aceitar o backend atual e recibos antigos.
 
@@ -3232,6 +3272,11 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
   - **Pronto quando:** os sete passam em três rodadas seguidas, os demais testes dos cinco arquivos continuam passando e o devlog diz, para cada um, se o erro era do teste ou do produto.
 - [x] **T-368 — Estabilizar o e2e do REQ-193** (REQ-193). `editor/card-form.spec.ts:330` falha às vezes: salva duas vezes e, na segunda, a espera por "Carta salva." aceita o aviso do primeiro salvamento, que ainda está na tela. O teste sai da página antes de o segundo salvamento terminar e abre "Descartar alterações?" (devlog 525). Fazer o teste esperar o fim do segundo salvamento, sem espera fixa, sem repetição automática e sem perder nenhuma verificação. Pronto quando: com a resposta do salvamento atrasada em 400 ms (hoje falha 3 de 3), passa; e passa em 20 repetições seguidas sem atraso. Se a causa estiver no produto, parar e perguntar. Requisitos sem mudança.
 
+### Textos crus (2026-12-28, D-185)
+
+- [ ] **T-369 — Motivo da fuga indisponível em pt-BR** (REQ-346). O rodapé da arena troca o código pelo texto. A fixture do chefe final passa a usar `escapeForbidden`, porque `noEscape` não é um motivo do contrato. Testes unitários da arena e e2e da área `party`.
+- [ ] **T-370 — Nome em pt-BR para todo campo do Editor** (REQ-347). Nomes e itens da D-185 em `fieldPaths.ts`, com o teste que percorre os esquemas. Testes unitários e e2e da área `editor` com um erro em efeito e outro na dica do requisito.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3619,3 +3664,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.182 | 2026-12-28 | T-368 criada: e2e instável do REQ-193. Requisitos sem mudança. |
 | 2.183 | 2026-12-28 | T-368 concluída: o e2e do REQ-193 fecha o aviso do primeiro salvamento antes do segundo (devlog 526). Requisitos sem mudança. |
 | 2.184 | 2026-12-28 | T-365 concluída: FEAT-50 validada na API real (devlog 527). Requisitos sem mudança. |
+| 2.185 | 2026-12-28 | Textos crus da fuga e dos erros do Editor planejados: REQ-346, REQ-347, D-185, T-369 e T-370 (devlog 527). |
