@@ -1,4 +1,6 @@
 import { contentInvalidDetailsSchema } from '../../api/editor'
+import { attributeSchema, modifierSchema } from '../../api/vocabulary'
+import { termCatalog } from '../../ui/terms'
 
 /** Nomes em pt-BR dos campos do conteúdo (REQ-229), usados nos erros do servidor. */
 const fieldNames: Record<string, string> = {
@@ -110,6 +112,105 @@ const fieldNames: Record<string, string> = {
   imageUrl: 'Arte',
   format: 'Formato',
   formatVersion: 'Versão do arquivo',
+  trigger: 'Gatilho',
+  activation: 'Ativação',
+  polarity: 'Polaridade',
+  mark: 'Marcação',
+  kind: 'Tipo',
+  amount: 'Valor',
+  percent: 'Porcentagem',
+  factor: 'Fator',
+  base: 'Base de cálculo',
+  multiplier: 'Multiplicador',
+  minimum: 'Mínimo',
+  min: 'Mínimo',
+  max: 'Máximo',
+  mode: 'Operação',
+  op: 'Comparação',
+  source: 'Origem',
+  from: 'De onde sai',
+  shuffle: 'Embaralhar',
+  info: 'Informação revelada',
+  changes: 'Modificadores alterados',
+  healthPercent: 'Porcentagem de vida',
+  costKinds: 'Custos restringidos',
+  effectIndex: 'Efeito ligado',
+  zoneTypes: 'Tipos de zona',
+  excludeZoneTypes: 'Tipos de zona excluídos',
+  locations: 'Locais',
+  excludeLocations: 'Locais excluídos',
+  action: 'Ação de zona',
+  times: 'Repetições',
+  consecutive: 'Seguidas',
+  zones: 'Zonas',
+  perZone: 'Por zona',
+  distinct: 'Diferentes',
+  itemCategories: 'Categorias de item',
+  left: 'Modificadores comparados',
+  right: 'Comparados com',
+  enemyTypes: 'Tipos de inimigo',
+  category: 'Categoria',
+  turns: 'Vezes',
+  rounds: 'Rodadas',
+  cycles: 'Ciclos',
+  phase: 'Fase do evento',
+  attribute: 'Atributo',
+  excludeAttributes: 'Atributos excluídos',
+  constraint: 'Combinação',
+  random: 'Seleção aleatória',
+  leave: 'Cartas que ficam na mão',
+  excludeSlots: 'Slots excluídos',
+  resource: 'Recurso',
+  exclude: 'Recursos excluídos',
+  specific: 'Símbolos específicos',
+  any: 'Símbolos quaisquer',
+  stat: 'Estatística',
+  ability: 'Habilidade',
+  abilityId: 'Habilidade',
+  unitCost: 'Custo de uma unidade',
+  maxUnits: 'Máximo de unidades',
+  powerPerUnit: 'Poder por unidade',
+  effectsPerUnit: 'Efeitos por unidade',
+  chargesRequired: 'Cargas necessárias',
+  releaseForm: 'Forma de liberação',
+  abilityUsesPerTurn: 'Usos de habilidade por turno',
+  preferredAbilityIds: 'Habilidades preferidas',
+  card: 'Carta',
+  collectionId: 'Coleção',
+  status: 'Situação',
+  artAssetId: 'Arte',
+  connectionArrows: 'Setas de conexão',
+  arrowLayout: 'Forma das setas',
+  arrowSides: 'Lados das setas',
+  zoneActions: 'Ações de zona',
+  singles: 'Vende singles',
+  blacksmith: 'Ferreiro',
+  bonusPercent: 'Bônus (%)',
+  minRefinement: 'Refino mínimo',
+  completionItem: 'Item de conclusão',
+  scavengeZoneTypes: 'Vasculha em',
+  consumed: 'Consumida ao criar',
+  effect: 'Efeito',
+  copies: 'Cópias',
+  hint: 'Dica',
+  randomEventSuccesses: 'Êxitos em eventos',
+  combatVictories: 'Vitórias de pé',
+  eventCardId: 'Evento da coleção',
+  combat: 'Combate embutido',
+  mountTypes: 'Tipos',
+  classId: 'Classe',
+  specializationId: 'Especialização',
+  additionalAttributes: 'Atributos adicionais',
+  reinforcedAttributes: 'Atributos reforçados',
+  strengths: 'Pontos fortes',
+  weaknesses: 'Pontos fracos',
+  // Modificadores e atributos usados como campo: o nome do catálogo (D-185).
+  ...Object.fromEntries(
+    [...modifierSchema.options, ...attributeSchema.options].map((id) => [
+      id,
+      termCatalog[id].name,
+    ]),
+  ),
 }
 
 /** Singular de uma lista, para "Material 1" no lugar de "Materiais 0". */
@@ -138,7 +239,49 @@ const itemNames: Record<string, string> = {
   eventDecks: 'Deck de eventos',
   attributes: 'Atributo',
   essentialAttributes: 'Atributo essencial',
+  activation: 'Ativação',
+  info: 'Informação',
+  cost: 'Custo',
+  unitCost: 'Custo',
+  changes: 'Modificador',
+  left: 'Modificador',
+  right: 'Modificador',
+  costKinds: 'Tipo de custo',
+  effectsPerUnit: 'Efeito por unidade',
+  requirement: 'Requisito',
+  tags: 'Etiqueta',
+  classes: 'Classe',
+  classRestriction: 'Classe',
+  specializationRestriction: 'Especialização',
+  rarities: 'Raridade',
+  excludeAttributes: 'Atributo',
+  additionalAttributes: 'Atributo',
+  reinforcedAttributes: 'Atributo',
+  excludeSlots: 'Slot',
+  exclude: 'Recurso',
+  zoneTypes: 'Tipo de zona',
+  excludeZoneTypes: 'Tipo de zona',
+  scavengeZoneTypes: 'Tipo de zona',
+  locations: 'Local',
+  excludeLocations: 'Local',
+  itemCategories: 'Categoria',
+  enemyTypes: 'Tipo',
+  mountTypes: 'Tipo',
+  preferredAbilityIds: 'Habilidade',
+  arrowSides: 'Lado',
+  zoneActions: 'Ação',
+  questDeck: 'Missão',
+  extendedCollectionIds: 'Coleção',
+  reprintCollectionIds: 'Coleção',
+  strengths: 'Ponto forte',
+  weaknesses: 'Ponto fraco',
 }
+
+export const hasFieldName = (segment: string) =>
+  Object.hasOwn(fieldNames, segment)
+
+export const hasItemName = (segment: string) =>
+  Object.hasOwn(itemNames, segment)
 
 /** "innerValue" → "Inner value". */
 function humanize(segment: string): string {
@@ -162,18 +305,14 @@ export function fieldPathLabel(path: string): string {
     const segment = segments[i]
     const next = segments[i + 1]
     if (next !== undefined && /^\d+$/.test(next)) {
-      const item = Object.hasOwn(itemNames, segment)
-        ? itemNames[segment]
-        : humanize(segment)
+      const item = hasItemName(segment) ? itemNames[segment] : humanize(segment)
       parts.push(`${item} ${Number(next) + 1}`)
       i++
     } else if (/^\d+$/.test(segment)) {
       parts.push(String(Number(segment) + 1))
     } else {
       parts.push(
-        Object.hasOwn(fieldNames, segment)
-          ? fieldNames[segment]
-          : humanize(segment),
+        hasFieldName(segment) ? fieldNames[segment] : humanize(segment),
       )
     }
   }

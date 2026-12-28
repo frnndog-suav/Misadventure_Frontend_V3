@@ -144,6 +144,22 @@ export const forcaSorteInvalidFixture = contentInvalid([
   { path: 'attributes', message: 'Carta básica tem exatamente 1 atributo.' },
 ])
 
+/**
+ * REQ-347: 400 do PUT da Carta de Dimensão com a dica "Dica recusada".
+ * Mensagens do contrato (FEAT-50). O erro de efeito só exercita o nome no
+ * toast: a "Dimensão de Teste" não tem efeitos.
+ */
+export const rawPathsInvalidFixture = contentInvalid([
+  {
+    path: 'effects.0.activation.0.info.0',
+    message: 'Formato inválido.',
+  },
+  {
+    path: 'completion.requirement.0.hint',
+    message: 'Use no máximo 200 caracteres.',
+  },
+])
+
 /** 409 ao salvar uma carta com slug já usado (formato do contrato; sem cenário). */
 export const cardIdTakenFixture = idTaken(
   'slug',

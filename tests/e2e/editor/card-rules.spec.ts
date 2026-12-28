@@ -636,3 +636,21 @@ test('REQ-345: cada item exigido da Carta de Dimensão tem o campo "Dica"', asyn
   await hint.fill('Dizem que as raízes guardam promessas.')
   await expect(hint).toHaveValue('Dizem que as raízes guardam promessas.')
 })
+
+test('REQ-347: erros de efeito e de dica aparecem com os nomes em pt-BR', async ({
+  page,
+}) => {
+  await openCard(page, 'Dimensão de Teste · Dimensão · Publicada')
+  await page.getByLabel('Dica 1', { exact: true }).fill('Dica recusada')
+  await page.getByRole('button', { name: 'Salvar rascunho' }).click()
+
+  const toast = page.getByRole('region', {
+    name: 'Notificações do laboratório',
+  })
+  await expect(toast).toContainText(
+    'Efeito 1 › Ativação 1 › Informação 1: Formato inválido.',
+  )
+  await expect(toast).toContainText(
+    'Conclusão › Requisito 1 › Dica: Use no máximo 200 caracteres.',
+  )
+})

@@ -568,4 +568,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 525 | T-367 | [Sete e2e antigos corrigidos](525-t-367-e2e-antigos.md) | concluída |
 | 526 | T-368 | [E2E do REQ-193 estável](526-t-368-e2e-req-193.md) | concluída |
 | 527 | T-365 | [FEAT-50 contra a API real](527-t-365-feat-50-api-real.md) | concluída |
-| 528 | T-369 | [Motivo da fuga indisponível em pt-BR](528-t-369-motivo-da-fuga.md) | aguardando revisão |
+| 528 | T-369 | [Motivo da fuga indisponível em pt-BR](528-t-369-motivo-da-fuga.md) | concluída |
+| 529 | T-370 | [Nome em pt-BR para todo campo do Editor](529-t-370-nomes-dos-campos.md) | aguardando revisão |

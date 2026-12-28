@@ -182,6 +182,7 @@ import {
   importTooLargeFixture,
   redAssetFixture,
   forcaSorteInvalidFixture,
+  rawPathsInvalidFixture,
   importIdTakenFixture,
   importInvalidFixture,
   importResultFixture,
@@ -1699,6 +1700,14 @@ async function saveCardScenario(
       },
       { status: 400 },
     )
+  }
+  const requirement = field(completion, 'requirement')
+  if (
+    current.card.type === 'dimension' &&
+    Array.isArray(requirement) &&
+    field(requirement[0], 'hint') === 'Dica recusada'
+  ) {
+    return HttpResponse.json(rawPathsInvalidFixture, { status: 400 })
   }
   if (
     current.card.type === 'mount' ||

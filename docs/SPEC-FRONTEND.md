@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.186 · **Data:** 2026-12-28
+> **Versão da spec:** 2.187 · **Data:** 2026-12-28
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3275,7 +3275,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 ### Textos crus (2026-12-28, D-185)
 
 - [x] **T-369 — Motivo da fuga indisponível em pt-BR** (REQ-346). O rodapé da arena troca o código pelo texto. A fixture do chefe final passa a usar `escapeForbidden`, porque `noEscape` não é um motivo do contrato. Testes unitários da arena e e2e da área `party`.
-- [ ] **T-370 — Nome em pt-BR para todo campo do Editor** (REQ-347). Nomes e itens da D-185 em `fieldPaths.ts`, com o teste que percorre os esquemas. Testes unitários e e2e da área `editor` com um erro em efeito e outro na dica do requisito.
+- [x] **T-370 — Nome em pt-BR para todo campo do Editor** (REQ-347). Nomes e itens da D-185 em `fieldPaths.ts`, com o teste que percorre os esquemas. Testes unitários e e2e da área `editor` com um erro em efeito e outro na dica do requisito.
 
 ## 8. Histórico
 
@@ -3666,3 +3666,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.184 | 2026-12-28 | T-365 concluída: FEAT-50 validada na API real (devlog 527). Requisitos sem mudança. |
 | 2.185 | 2026-12-28 | Textos crus da fuga e dos erros do Editor planejados: REQ-346, REQ-347, D-185, T-369 e T-370 (devlog 527). |
 | 2.186 | 2026-12-28 | T-369 concluída: motivo da fuga indisponível em pt-BR na arena (devlog 528). Requisitos sem mudança. |
+| 2.187 | 2026-12-28 | T-370 concluída: nome em pt-BR para todo campo do Editor, com teste que percorre os esquemas (devlog 529). Requisitos sem mudança. |
