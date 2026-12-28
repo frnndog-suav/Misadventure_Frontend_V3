@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.183 · **Data:** 2026-12-28
+> **Versão da spec:** 2.184 · **Data:** 2026-12-28
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3217,7 +3217,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-362 — Arena do combate e menu do inimigo** (REQ-339, REQ-340). Ponto 5.
 - [x] **T-363 — Apresentação das transições do combate** (REQ-341). Ponto 5.
 - [x] **T-364 — FEAT-50 no cliente** (REQ-344, REQ-345). Pontos 4, 5, 6, 9 e 11. Contrato `acordado` (v1.168): tipos, fixtures do MSW, telas e Editor. Fica pronta antes de o backend local ser atualizado.
-- [ ] **T-365 — Validar a FEAT-50 com a API real** (REQ-344, REQ-345). Os doze cenários, com MSW desligado.
+- [x] **T-365 — Validar a FEAT-50 com a API real** (REQ-344, REQ-345). Os doze cenários, com MSW desligado.
 - [x] **T-366 — Conferir os pontos e arquivar `FIXES/`.** Mover as imagens para `docs/visual-references/correcoes-2026-12-28/` e apagar a pasta.
 
 ### Manutenção dos e2e (2026-12-28)
@@ -3618,3 +3618,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.181 | 2026-12-28 | T-367 concluída: seis testes atualizados e a barra do Editor quebra de linha abaixo de 1024 px (devlog 525). Requisitos sem mudança. |
 | 2.182 | 2026-12-28 | T-368 criada: e2e instável do REQ-193. Requisitos sem mudança. |
 | 2.183 | 2026-12-28 | T-368 concluída: o e2e do REQ-193 fecha o aviso do primeiro salvamento antes do segundo (devlog 526). Requisitos sem mudança. |
+| 2.184 | 2026-12-28 | T-365 concluída: FEAT-50 validada na API real (devlog 527). Requisitos sem mudança. |

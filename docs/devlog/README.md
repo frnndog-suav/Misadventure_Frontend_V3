@@ -567,4 +567,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 524 | T-364 | [Fixtures da FEAT-50 no contrato v1.169](524-feat-50-fixtures-v1-169.md) | ordem cura → revelação, cura paga com transição e alvo em si mesmo |
 | 525 | T-367 | [Sete e2e antigos corrigidos](525-t-367-e2e-antigos.md) | aguardando revisão |
 | 526 | T-368 | [E2E do REQ-193 estável](526-t-368-e2e-req-193.md) | aguardando revisão |
-| 527 | T-365 | [FEAT-50 contra a API real](527-t-365-feat-50-api-real.md) | parcial: falta a galeria real do cenário 10 |
+| 527 | T-365 | [FEAT-50 contra a API real](527-t-365-feat-50-api-real.md) | aguardando revisão |
