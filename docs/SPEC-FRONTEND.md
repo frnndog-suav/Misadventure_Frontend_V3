@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.179 · **Data:** 2026-12-28
+> **Versão da spec:** 2.180 · **Data:** 2026-12-28
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3220,6 +3220,17 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [ ] **T-365 — Validar a FEAT-50 com a API real** (REQ-344, REQ-345). Os doze cenários, com MSW desligado.
 - [x] **T-366 — Conferir os pontos e arquivar `FIXES/`.** Mover as imagens para `docs/visual-references/correcoes-2026-12-28/` e apagar a pasta.
 
+### Manutenção dos e2e (2026-12-28)
+
+- [ ] **T-367 — Corrigir os sete e2e antigos que falham** (REQ-49, REQ-155, REQ-158, REQ-164, REQ-170, REQ-257, REQ-259). Falham desde antes da T-364 (commit `6cca145`, devlog 523). Para cada um: achar a causa e o commit que a trouxe; se o teste ficou para trás de um comportamento aprovado, atualizar o teste; se o produto deixou de cumprir o REQ, corrigir o produto. Nenhum teste é apagado, pulado ou afrouxado, nem ganha tempo de espera maior sem a causa conhecida. Se corrigir exigir mudar um REQ, parar e perguntar. Requisitos sem mudança.
+  - `editor/collections.spec.ts:135`: o teste espera três abas; a tela tem também "Habilidades".
+  - `editor/avatars.spec.ts:3`: espera "Sem imagem" no primeiro avatar; aparece "Avatar A · test-avatar-a".
+  - `party/images.spec.ts:51`: espera o Avatar B sem imagem; a fixture traz uma.
+  - `editor/card-form.spec.ts:517`: não encontra "Tipo de zona do deck 1" na Dimensão de Teste.
+  - `editor/combat-card.spec.ts:87`: o corpo da carta "Lobos Uivantes" não tem mais rolagem, e o teste precisa dela para medir a margem.
+  - `editor/combat-card.spec.ts:416` e `party/images.spec.ts:5`: tempo esgotado em 30 s; causa a descobrir.
+  - **Pronto quando:** os sete passam em três rodadas seguidas, os demais testes dos cinco arquivos continuam passando e o devlog diz, para cada um, se o erro era do teste ou do produto.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3602,3 +3613,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.177 | 2026-12-28 | T-357 a T-363 e T-366 concluídas (devlog 514 a 521). T-364 e T-365 esperam o acordo da FEAT-50. |
 | 2.178 | 2026-12-28 | FEAT-50 `acordado` (CONTRATO v1.168): T-364 liberada com MSW. Requisitos sem mudança. |
 | 2.179 | 2026-12-28 | T-364 concluída com MSW: D-184. Requisitos sem mudança. Falta a T-365 (API real). |
+| 2.180 | 2026-12-28 | T-367 criada: sete e2e antigos que falham desde antes da T-364. Requisitos sem mudança. |
