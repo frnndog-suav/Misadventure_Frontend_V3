@@ -762,6 +762,7 @@ h1 {
   );
   position: relative;
   flex: 0 1 6rem;
+  container-type: inline-size;
   min-inline-size: 0;
   block-size: 8rem;
   z-index: 0;
@@ -803,20 +804,59 @@ h1 {
   z-index: 7;
 }
 
+/* REQ-325: dentro do leque só a vaga fixa recebe o ponteiro. As duas
+   áreas clicáveis pertencem à carta para preservar os menus e o detalhe. */
+@media (hover: hover) {
+  .table-hand__card > .detail-card,
+  .table-hand__card > .detail-card * {
+    pointer-events: none;
+  }
+
+  .table-hand__card:is(:hover, :focus-within) > .detail-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 3.5rem;
+    pointer-events: auto;
+  }
+
+  .table-hand__card > .detail-card::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    transform-origin: 0 0;
+    /* Desfaz a escala e o giro da arte na área clicável em repouso. */
+    transform: scale(2) translateY(10rem) rotate(calc(-1 * var(--hand-angle)))
+      translateY(-10rem) translateX(-50%);
+    inline-size: 100cqi;
+    block-size: 8rem;
+    pointer-events: auto;
+  }
+
+  .table-hand__card:is(:hover, :focus-within) > .detail-card::after {
+    inset-block-start: calc(100% - 3.5rem);
+    inset-inline-start: calc(50% - 50cqi - var(--hand-shift, 0px));
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  /* A vaga sobe na hora; ao voltar, desce um nível já no início
-     (`jump-start`) e não cobre a carta que está crescendo (REQ-308). */
-  .table-hand__card {
-    transition: z-index var(--duration-screen) steps(7, jump-start);
-  }
-
-  .table-hand__card:hover,
-  .table-hand__card:focus-within {
-    transition: none;
-  }
-
-  .table-hand__card > .detail-card {
+  /* Só o retorno ao sair do leque é gradual. */
+  .table-hand__fan:not(:has(.table-hand__card:hover)) .detail-card {
     transition: transform calc(var(--duration-screen) * 1.5) ease-out;
+  }
+
+  .table-hand__fan:not(:has(.table-hand__card:hover))
+    .table-hand__card:not(:focus-within)
+    > .detail-card::after {
+    animation: hand-return calc(var(--duration-screen) * 1.5);
+  }
+}
+
+@keyframes hand-return {
+  from,
+  to {
+    pointer-events: none;
   }
 }
 

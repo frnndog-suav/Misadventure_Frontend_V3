@@ -69,7 +69,7 @@ for (const viewport of [
         const card = cards.nth(index)
         const before = (await card.boundingBox())!
         await card.hover()
-        // Espera o fim da transição (REQ-300): a carta na largura do layout.
+        // A carta aberta ocupa a largura do layout.
         const full = await card.evaluate((n) => (n as HTMLElement).offsetWidth)
         expect(full).toBeGreaterThan(before.width * 1.5)
         await expect
@@ -89,10 +89,15 @@ for (const viewport of [
             [box.left + 3, box.bottom - 3],
             [box.right - 3, box.bottom - 3],
           ] as const
+          // REQ-325: os cantos inferiores deixam o ponteiro passar para as
+          // vizinhas. Inclui a superfície inteira só na medição de recorte.
+          const surface = node as HTMLElement
+          surface.style.pointerEvents = 'auto'
           const covered = corners.some(
             ([x, y]) =>
               document.elementFromPoint(x, y)?.closest('[role=group]') !== node,
           )
+          surface.style.removeProperty('pointer-events')
           return { inside, covered }
         })
         expect(clipped).toEqual({ inside: true, covered: false })
@@ -173,7 +178,7 @@ for (const viewport of [
       ).toEqual([0, 0, true])
     })
 
-    test('REQ-300: ampliar e reduzir a carta transita sem mover as vizinhas nem oscilar na borda', async ({
+    test('REQ-300: a carta retorna com transição sem mover as vizinhas nem oscilar na borda', async ({
       page,
     }) => {
       await page.goto('/grupo/party-os-teimosos')
@@ -209,6 +214,48 @@ for (const viewport of [
       expect(await transition()).not.toContain('transform')
       await card.hover()
       expect(await width()).toBeCloseTo(full, 0)
+    })
+
+    test('REQ-325: troca imediata e estável na faixa de sobreposição', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-os-teimosos')
+      const hand = page.locator('.table-hand__fan')
+      const slots = hand.locator('.table-hand__card')
+      await expect(slots).toHaveCount(7)
+      const box = (await slots.nth(3).boundingBox())!
+      const expanded = () =>
+        slots.evaluateAll((nodes) =>
+          nodes.flatMap((slot, i) => {
+            const card = slot.querySelector<HTMLElement>('.detail-card')!
+            return card.getBoundingClientRect().width >= card.offsetWidth - 1
+              ? [i]
+              : []
+          }),
+        )
+      for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+        await page.emulateMedia({ reducedMotion })
+        const entries = await hand.evaluateHandle((fan) => {
+          const entered: number[] = []
+          fan
+            .querySelectorAll('.table-hand__card')
+            .forEach((node, i) =>
+              node.addEventListener('pointerenter', () => entered.push(i)),
+            )
+          return entered
+        })
+        for (const index of [3, 4, 3, 2, 3]) {
+          await page.mouse.move(
+            box.x + (index - 2.5) * box.width,
+            box.y + box.height / 4,
+          )
+          expect(await expanded()).toEqual([index])
+        }
+        await page.waitForTimeout(450)
+        expect(await expanded()).toEqual([3])
+        expect(await entries.jsonValue()).toEqual([3, 4, 3, 2, 3])
+        await page.mouse.move(0, 0)
+      }
     })
 
     test('REQ-308: passar de uma carta à vizinha troca a ampliada, e a que volta fica atrás', async ({
@@ -263,7 +310,7 @@ for (const viewport of [
       expect(order[0]).toBeGreaterThan(order[1]!)
     })
 
-    test('REQ-308: cartas mais espaçadas, ampliação gradual e leque inteiro na janela', async ({
+    test('REQ-308: cartas mais espaçadas, retorno gradual e leque inteiro na janela', async ({
       page,
     }) => {
       await page.goto('/grupo/party-os-teimosos')

@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.171 · **Data:** 2026-12-27
+> **Versão da spec:** 2.172 · **Data:** 2026-12-27
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3176,7 +3176,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-349 — Modo de jogo** (REQ-322)
 - [x] **T-350 — Campanha** (REQ-323) FEAT-49 validada com MSW e API real (CONTRATO v1.164). S1 a S6, páginas de dois, limites, desempates e paginação por altura. Inicial preservada. Devlog 498.
 - [x] **T-351 — Classe** (REQ-324) Validada com MSW desde 1280×720. Devlog 499.
-- [ ] **T-352 — Mão** (REQ-325)
+- [x] **T-352 — Mão** (REQ-325)
 - [ ] **T-353 — Objetivos** (REQ-326)
 - [ ] **T-354 — Mapa** (REQ-327)
 - [ ] **T-355 — Encontro** (REQ-328)
@@ -3556,3 +3556,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.169 | 2026-12-27 | REQ-02, D-18 e T-05 revisados com as fontes fornecidas pelo autor (devlog 497). |
 | 2.170 | 2026-12-27 | T-350 concluída e validada na API real após T-245 (REQ-323, devlog 498). |
 | 2.171 | 2026-12-27 | T-351 concluída com MSW. Classe sem rolagem desde 1280×720 (REQ-324, devlog 499). |
+| 2.172 | 2026-12-27 | T-352 concluída com MSW. Ampliação imediata ao percorrer a mão em leque (REQ-325, devlog 500). |
