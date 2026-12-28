@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.177 · **Data:** 2026-12-28
+> **Versão da spec:** 2.178 · **Data:** 2026-12-28
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2344,7 +2344,7 @@ flowchart LR
 
 ### Revisão do autor de 2026-12-28 (FIXES, D-183)
 
-Onze pontos do autor, com imagens de referência. Das imagens vale só o arranjo dos elementos. REQ-344 e REQ-345 dependem da FEAT-50 (CONTRATO v1.166).
+Onze pontos do autor, com imagens de referência. Das imagens vale só o arranjo dos elementos. REQ-344 e REQ-345 dependem da FEAT-50 (CONTRATO v1.168, `acordado`).
 
 - **REQ-330 — Leitura geral.** Dado o jogo, então os textos são cerca de 12% maiores que antes, em todos os tamanhos. Dado qualquer modal ou popover, então fechar é um botão só com o ícone "X", de nome acessível "Fechar", que ganha destaque com ponteiro ou foco. Dado 1280×720, então as telas da partida e do Novo jogo continuam sem rolagem da página.
 - **REQ-331 — Novo jogo: classe** (altera REQ-285, REQ-290, REQ-291 e REQ-324). Dada a classe selecionada, então o painel com a classe e as especializações ocupa a altura livre até a navegação, com mais espaço entre textos, seções e ícones de atributo, e os nomes dos atributos não se encostam. Dadas as especializações em duas colunas, então há divisor vertical em todas as linhas, inclusive na de baixo.
@@ -3214,7 +3214,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-361 — Carta do inimigo e Objetivos** (REQ-338, REQ-343). Pontos 4 e 6.
 - [x] **T-362 — Arena do combate e menu do inimigo** (REQ-339, REQ-340). Ponto 5.
 - [x] **T-363 — Apresentação das transições do combate** (REQ-341). Ponto 5.
-- [ ] **T-364 — FEAT-50 no cliente** (REQ-344, REQ-345). Depende do acordo do contrato. Pontos 4, 5, 6, 9 e 11.
+- [ ] **T-364 — FEAT-50 no cliente** (REQ-344, REQ-345). Pontos 4, 5, 6, 9 e 11. Contrato `acordado` (v1.168): tipos, fixtures do MSW, telas e Editor. Fica pronta antes de o backend local ser atualizado.
 - [ ] **T-365 — Validar a FEAT-50 com a API real** (REQ-344, REQ-345). Os doze cenários, com MSW desligado.
 - [x] **T-366 — Conferir os pontos e arquivar `FIXES/`.** Mover as imagens para `docs/visual-references/correcoes-2026-12-28/` e apagar a pasta.
 
@@ -3598,3 +3598,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.175 | 2026-12-28 | Revisão solo encerrada: avatar do REQ-328 validado na API real após correção no backend. D-180 ajustada e pasta `FIXES/` apagada (devlog 513). |
 | 2.176 | 2026-12-28 | Revisão do autor de 28/12 planejada: REQ-330 a REQ-345, D-183, T-357 a T-366. FEAT-50 proposta (CONTRATO v1.166, README B.33). |
 | 2.177 | 2026-12-28 | T-357 a T-363 e T-366 concluídas (devlog 514 a 521). T-364 e T-365 esperam o acordo da FEAT-50. |
+| 2.178 | 2026-12-28 | FEAT-50 `acordado` (CONTRATO v1.168): T-364 liberada com MSW. Requisitos sem mudança. |

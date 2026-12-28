@@ -1,6 +1,6 @@
 # 515 — Novo jogo: classe e build
 
-2026-12-28 · T-358 · REQ-331 e REQ-332 · D-183 · FEAT-50 (só visual, sem dependência) · spec v2.176 · contrato v1.166 · aguardando revisão
+2026-12-28 · T-358 · REQ-331 e REQ-332 · D-183 · FEAT-50 (só visual, sem dependência) · spec v2.176 · contrato v1.166 · concluída
 
 ## O que mudou
 

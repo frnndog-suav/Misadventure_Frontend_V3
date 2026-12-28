@@ -1,6 +1,6 @@
 # 514 — Fonte, botão "X" e retomada
 
-2026-12-28 · T-357 · REQ-330 e REQ-343 · D-183 · FEAT-50 (só visual, sem dependência) · spec v2.176 · contrato v1.166 · aguardando revisão
+2026-12-28 · T-357 · REQ-330 e REQ-343 · D-183 · FEAT-50 (só visual, sem dependência) · spec v2.176 · contrato v1.166 · concluída
 
 ## O que mudou
 

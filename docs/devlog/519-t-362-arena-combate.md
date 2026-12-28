@@ -1,6 +1,6 @@
 # 519 — Arena do combate e menu do inimigo
 
-2026-12-28 · T-362 · REQ-339 e REQ-340 · D-183 · FEAT-50 (só visual, sem dependência) · spec v2.176 · contrato v1.166 · aguardando revisão
+2026-12-28 · T-362 · REQ-339 e REQ-340 · D-183 · FEAT-50 (só visual, sem dependência) · spec v2.176 · contrato v1.166 · concluída
 
 ## O que mudou
 
