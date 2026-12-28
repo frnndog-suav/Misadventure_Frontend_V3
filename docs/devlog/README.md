@@ -563,8 +563,9 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 520 | T-363 | [Apresentação das transições do combate](520-t-363-apresentacao-combate.md) | golpes, balões, dano e ciclo em sequência, com "Pular" |
 | 521 | T-366 | [Conferência dos pontos e arquivo da FIXES](521-t-366-fechamento-fixes.md) | imagens arquivadas; pontos de backend na T-364 |
 | 522 | FEAT-50 | [Contrato da FEAT-50 acordado](522-feat-50-contrato-acordado.md) | seis ajustes do backend aceitos; T-364 liberada; ordem de entrega |
-| 523 | T-364 | [FEAT-50 no cliente](523-t-364-feat-50-cliente.md) | aguardando revisão |
+| 523 | T-364 | [FEAT-50 no cliente](523-t-364-feat-50-cliente.md) | concluída |
 | 524 | T-364 | [Fixtures da FEAT-50 no contrato v1.169](524-feat-50-fixtures-v1-169.md) | ordem cura → revelação, cura paga com transição e alvo em si mesmo |
-| 525 | T-367 | [Sete e2e antigos corrigidos](525-t-367-e2e-antigos.md) | aguardando revisão |
-| 526 | T-368 | [E2E do REQ-193 estável](526-t-368-e2e-req-193.md) | aguardando revisão |
-| 527 | T-365 | [FEAT-50 contra a API real](527-t-365-feat-50-api-real.md) | aguardando revisão |
+| 525 | T-367 | [Sete e2e antigos corrigidos](525-t-367-e2e-antigos.md) | concluída |
+| 526 | T-368 | [E2E do REQ-193 estável](526-t-368-e2e-req-193.md) | concluída |
+| 527 | T-365 | [FEAT-50 contra a API real](527-t-365-feat-50-api-real.md) | concluída |
+| 528 | T-369 | [Motivo da fuga indisponível em pt-BR](528-t-369-motivo-da-fuga.md) | aguardando revisão |

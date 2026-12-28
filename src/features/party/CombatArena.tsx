@@ -45,6 +45,18 @@ const cycleHint: Hint = {
     'Com você e dois inimigos, o ciclo 1 termina depois dos três turnos, e o ciclo 2 começa com quem é mais rápido.',
 }
 
+/** Motivo da fuga indisponível (REQ-346); um motivo desconhecido não mostra o código. */
+function escapeUnavailableText(reason: string): string {
+  switch (reason) {
+    case 'escapeForbidden':
+      return 'Fuga indisponível: não é possível fugir deste combate agora.'
+    case 'notEnoughVigor':
+      return 'Fuga indisponível: Vigor insuficiente.'
+    default:
+      return 'Fuga indisponível.'
+  }
+}
+
 /** Linha do tempo da ordem de ataque (REQ-339): percorrida por arrasto e teclado. */
 function OrderTimeline({
   view,
@@ -599,7 +611,7 @@ export function CombatArena({
               </p>
             )}
             {!frame && escape?.unavailableReason && (
-              <p>Fuga indisponível: {escape.unavailableReason}</p>
+              <p>{escapeUnavailableText(escape.unavailableReason)}</p>
             )}
             {!frame && status}
           </div>

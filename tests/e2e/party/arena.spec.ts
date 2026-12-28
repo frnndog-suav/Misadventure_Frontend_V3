@@ -200,3 +200,25 @@ test('REQ-344 e REQ-345: opção bloqueada, revelação, cura e dica do item', a
     'Dizem que as raízes mais velhas guardam promessas.',
   )
 })
+
+test('REQ-346: o chefe final sem fuga explica em pt-BR, sem o código e sem rolar a página', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/grupo/party-chefe-final')
+  await page
+    .getByRole('region', { name: 'Mapa' })
+    .locator('[aria-current="location"]')
+    .click()
+  await page
+    .getByRole('button', { name: 'Concluir dimensão (1 PA)', exact: true })
+    .click()
+  await skipCombat(page)
+  const reason = page.getByText('Fuga indisponível')
+  await expect(reason).toHaveText(
+    'Fuga indisponível: não é possível fugir deste combate agora.',
+  )
+  await expect(reason).toBeInViewport({ ratio: 1 })
+  await expect(page.getByRole('button', { name: 'Fugir' })).toHaveCount(0)
+  expect(await overflow(page)).toEqual({ page: 0, arena: 0 })
+})

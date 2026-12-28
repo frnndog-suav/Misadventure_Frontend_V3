@@ -188,42 +188,79 @@ describe('REQ-337: fugir do combate', () => {
   })
 })
 
-describe('REQ-341: apresentação na arena', () => {
-  function playing() {
-    const { party } = combatScenario('party-combat-active')!
-    const combat = party.combat!
-    const playback = combatPlayback({
-      previous: party,
-      response: {
-        ...party,
-        combatUpdates: [
-          {
-            type: 'combatDamageResolved',
-            combatId: combat.id,
-            actorId: 'wolf-1',
-            targetId: party.members[0]!.id,
-            source: 'attack',
-            hit: true,
-            damage: 4,
-            reflectedDamage: 0,
-            targetHealth: 13,
-            actorHealth: 8,
-          },
-          {
-            type: 'combatTurnStarted',
-            combatId: combat.id,
-            actorId: party.members[0]!.id,
-            turnId: 't2',
-            cycle: 2,
-          },
-        ],
-      },
-      hostId: party.members[0]!.id,
-      cards,
-    })
-    return setup(party, playback)
+/** Grupo em combate com o motivo de fuga indisponível recebido do backend. */
+function withEscapeReason(unavailableReason: string | null): Party {
+  const { party } = combatScenario('party-combat-active')!
+  const combat = party.combat!
+  return {
+    ...party,
+    combat: { ...combat, escape: { ...combat.escape, unavailableReason } },
   }
+}
 
+describe('REQ-346: motivo da fuga indisponível', () => {
+  it.each([
+    [
+      'escapeForbidden',
+      'Fuga indisponível: não é possível fugir deste combate agora.',
+    ],
+    ['notEnoughVigor', 'Fuga indisponível: Vigor insuficiente.'],
+    ['someNewReason', 'Fuga indisponível.'],
+  ])('REQ-346: %s → "%s", sem o código', (reason, text) => {
+    setup(withEscapeReason(reason))
+    expect(screen.getByText(/^Fuga indisponível/)).toHaveTextContent(
+      new RegExp(`^${text.replaceAll('.', '\\.')}$`),
+    )
+  })
+
+  it('REQ-346: sem motivo, a linha não aparece', () => {
+    setup(withEscapeReason(null))
+    expect(screen.queryByText(/Fuga indisponível/)).toBeNull()
+  })
+
+  it('REQ-346: a linha só aparece depois da apresentação das transições', () => {
+    const { update } = playing(withEscapeReason('escapeForbidden'))
+    expect(screen.queryByText(/Fuga indisponível/)).toBeNull()
+    update()
+    expect(screen.getByText(/^Fuga indisponível/)).toBeInTheDocument()
+  })
+})
+
+function playing(party: Party = combatScenario('party-combat-active')!.party) {
+  const combat = party.combat!
+  const playback = combatPlayback({
+    previous: party,
+    response: {
+      ...party,
+      combatUpdates: [
+        {
+          type: 'combatDamageResolved',
+          combatId: combat.id,
+          actorId: 'wolf-1',
+          targetId: party.members[0]!.id,
+          source: 'attack',
+          hit: true,
+          damage: 4,
+          reflectedDamage: 0,
+          targetHealth: 13,
+          actorHealth: 8,
+        },
+        {
+          type: 'combatTurnStarted',
+          combatId: combat.id,
+          actorId: party.members[0]!.id,
+          turnId: 't2',
+          cycle: 2,
+        },
+      ],
+    },
+    hostId: party.members[0]!.id,
+    cards,
+  })
+  return setup(party, playback)
+}
+
+describe('REQ-341: apresentação na arena', () => {
   it('REQ-341: mostra um passo por vez, com o overlay do ciclo, e avisa ao acabar', () => {
     vi.useFakeTimers()
     const { onFinish } = playing()

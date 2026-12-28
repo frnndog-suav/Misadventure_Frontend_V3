@@ -279,7 +279,7 @@ function startBossCombat(party: Party): PartyActionResponse {
       escape: {
         ...combatFixture.escape,
         automatic: canEscape,
-        unavailableReason: canEscape ? null : 'noEscape',
+        unavailableReason: canEscape ? null : 'escapeForbidden',
       },
     },
     members: [

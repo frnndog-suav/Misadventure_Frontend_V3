@@ -114,7 +114,7 @@ describe('FEAT-19', () => {
     expect(party.combat).toMatchObject({
       finalBoss: true,
       card: { title: 'Guardião da Mina', enemies: [{ enemyCategory: 'boss' }] },
-      escape: { unavailableReason: 'noEscape' },
+      escape: { unavailableReason: 'escapeForbidden' },
     })
     expect(party.lastDimensionCompletion).toBeNull()
   })
