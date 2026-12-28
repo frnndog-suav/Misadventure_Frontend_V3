@@ -548,3 +548,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 505 | T-348 a T-356 | [Revisão dos oito pontos solo](505-revisao-solo.md) | aprovação pendente |
 | 506 | T-348 | [Dicas dos atributos da build](506-dicas-build.md) | validado com MSW |
 | 507 | T-353 | [Membros e pontos de ação](507-cabecalho-mesa.md) | validado com MSW |
+| 508 | REQ-16 e REQ-152 | [Isolamento do avatar](508-isolamento-avatar.md) | 565 testes passaram |

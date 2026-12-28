@@ -61,6 +61,7 @@ afterAll(() => {
 let queryClient: QueryClient
 
 beforeEach(() => {
+  sessionStorage.clear()
   queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
