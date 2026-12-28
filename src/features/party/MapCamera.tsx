@@ -114,6 +114,21 @@ export function MapCamera({
     centerOnHost()
   }, [centerOnTrigger])
 
+  // REQ-295: manter o centro vertical quando o HUD termina de carregar.
+  useLayoutEffect(() => {
+    const element = viewport.current
+    if (!element || typeof ResizeObserver === 'undefined') return
+    let height = element.clientHeight
+    const observer = new ResizeObserver(() => {
+      const next = element.clientHeight
+      const dy = (next - height) / 2
+      height = next
+      if (dy) setView((v) => ({ ...v, y: v.y + dy }))
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     swallowClick.current = false
     if (event.button !== 0) return

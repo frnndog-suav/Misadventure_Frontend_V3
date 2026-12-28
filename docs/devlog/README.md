@@ -542,3 +542,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 499 | T-351 | [Classe sem rolagem](499-t-351-classe.md) | validada com MSW |
 | 500 | T-352 | [Ampliação imediata na mão](500-t-352-mao.md) | validada com MSW |
 | 501 | T-353 | [Objetivos por membro](501-t-353-objetivos.md) | validada com MSW |
+| 502 | T-354 | [Setas e peças do mapa](502-t-354-mapa.md) | validada com MSW |

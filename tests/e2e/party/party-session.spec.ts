@@ -715,7 +715,7 @@ for (const viewport of [
   { width: 1280, height: 720 },
   { width: 2560, height: 1440 },
 ]) {
-  test(`REQ-307: popover horizontal, "?" dentro do botão e setas nas bordas em ${viewport.width}×${viewport.height}`, async ({
+  test(`REQ-327 e REQ-307: popover horizontal, ajuda e setas entre zonas em ${viewport.width}×${viewport.height}`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport)
@@ -723,9 +723,7 @@ for (const viewport of [
     const map = page.getByRole('region', { name: 'Mapa' })
     const harbor = map.getByRole('button', { name: /Porto Cinzento/ })
 
-    // Cada seta na sua borda, carregada, sem cobrir a faixa do título.
     const piece = (await harbor.boundingBox())!
-    const title = (await harbor.locator('[data-zone-title]').boundingBox())!
     for (const direction of ['north', 'east', 'south', 'west']) {
       const arrow = harbor.locator(`img[data-direction="${direction}"]`)
       await expect(arrow).toHaveJSProperty('complete', true)
@@ -733,15 +731,13 @@ for (const viewport of [
         await arrow.evaluate((img: HTMLImageElement) => img.naturalWidth),
       ).toBeGreaterThan(0)
       const box = (await arrow.boundingBox())!
-      const x = box.x + box.width / 2 - (piece.x + piece.width / 2)
-      const y = box.y + box.height / 2 - (piece.y + piece.height / 2)
-      if (direction === 'north') expect(y).toBeLessThan(-piece.height / 4)
-      if (direction === 'south') {
-        expect(y).toBeGreaterThan(0)
-        expect(box.y + box.height / 2).toBeLessThan(title.y)
-      }
-      if (direction === 'east') expect(x).toBeGreaterThan(piece.width / 4)
-      if (direction === 'west') expect(x).toBeLessThan(-piece.width / 4)
+      if (direction === 'north')
+        expect(box.y + box.height).toBeLessThan(piece.y)
+      if (direction === 'south')
+        expect(box.y).toBeGreaterThan(piece.y + piece.height)
+      if (direction === 'east')
+        expect(box.x).toBeGreaterThan(piece.x + piece.width)
+      if (direction === 'west') expect(box.x + box.width).toBeLessThan(piece.x)
     }
 
     await harbor.click()
@@ -775,6 +771,35 @@ for (const viewport of [
   })
 }
 
+test('REQ-327: mapa acessível em janela estreita', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 600 })
+  await page.goto('/grupo/party-os-teimosos')
+  const camera = page.locator('.map-camera-viewport')
+  await expect(camera).toBeVisible()
+  await camera.scrollIntoViewIfNeeded()
+  await expect(camera).toBeInViewport()
+})
+
+test('REQ-327: cursor e foco elevam a madeira sem deslocar setas', async ({
+  page,
+}) => {
+  await page.goto('/grupo/party-os-teimosos')
+  const tile = page.locator('[data-piece][data-destination]').first()
+  await expect(tile).toBeVisible()
+  const arrow = tile.locator('.zone-arrow').first()
+  const before = await arrow.boundingBox()
+  await tile.hover()
+  await expect(tile).toHaveCSS('translate', '0px -5px')
+  expect(await arrow.boundingBox()).toEqual(before)
+  await page.mouse.move(0, 0)
+  await expect(tile).toHaveCSS('translate', 'none')
+  await tile.focus()
+  await expect(tile).toHaveCSS('translate', '0px -5px')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(tile).toHaveCSS('translate', 'none')
+  await expect(tile).toHaveCSS('transition-duration', '0s')
+})
+
 test('REQ-307: as setas não cruzam o selo nem o título, e ficam na frente das fichas', async ({
   page,
 }) => {
@@ -801,7 +826,12 @@ test('REQ-307: as setas não cruzam o selo nem o título, e ficam na frente das 
       .all()
     for (const arrow of await piece.locator('img[data-direction]').all()) {
       const area = await visible(arrow)
-      expect(area.bottom).toBeLessThanOrEqual(title.y + 1)
+      expect(
+        area.bottom <= title.y ||
+          area.top >= title.y + title.height ||
+          area.right <= title.x ||
+          area.left >= title.x + title.width,
+      ).toBe(true)
       for (const label of labels) {
         const box = (await label.boundingBox())!
         const apart =
@@ -1685,7 +1715,9 @@ for (const viewport of [
       await expect.poll(width).toBeCloseTo(full, 0)
 
       await map.getByRole('button', { name: 'Aproximar' }).click()
-      const before = (await here.boundingBox())!
+      // REQ-327: o foco eleva a madeira, mas as setas ficam na grade.
+      const fixed = here.locator('.zone-piece__arrows')
+      const before = (await fixed.boundingBox())!
 
       for (const [open, panel] of [
         ['Ajustar deck', 'Ajustar deck'],
@@ -1705,7 +1737,7 @@ for (const viewport of [
         await region.getByRole('button', { name: 'Cancelar' }).click()
         await expect.poll(width).toBeCloseTo(full, 0)
         await expect(map.getByText('110%', { exact: true })).toBeVisible()
-        const after = (await here.boundingBox())!
+        const after = (await fixed.boundingBox())!
         expect(after.x).toBeCloseTo(before.x, 0)
         expect(after.y).toBeCloseTo(before.y, 0)
       }

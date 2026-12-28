@@ -217,29 +217,29 @@ export function PartyMap({
                       />
                     </span>
                     <span data-zone-title="">{titleOf(zone.zoneId)}</span>{' '}
+                    <span
+                      className="zone-piece__arrows"
+                      role="img"
+                      aria-label={`Setas: ${zone.arrows.map((d) => arrowName[d]).join(', ')}`}
+                    >
+                      {zone.arrows.map((d) => (
+                        <img
+                          key={d}
+                          className="zone-arrow"
+                          data-direction={d}
+                          src={
+                            directionArrows[d][
+                              linksOf(zone.zoneId).some((l) => l.side === d)
+                                ? 'enabled'
+                                : 'disabled'
+                            ]
+                          }
+                          alt=""
+                          draggable={false}
+                        />
+                      ))}
+                    </span>
                     <span className="zone-piece__field">
-                      <span
-                        className="zone-piece__arrows"
-                        role="img"
-                        aria-label={`Setas: ${zone.arrows.map((d) => arrowName[d]).join(', ')}`}
-                      >
-                        {zone.arrows.map((d) => (
-                          <img
-                            key={d}
-                            className="zone-arrow"
-                            data-direction={d}
-                            src={
-                              directionArrows[d][
-                                linksOf(zone.zoneId).some((l) => l.side === d)
-                                  ? 'enabled'
-                                  : 'disabled'
-                              ]
-                            }
-                            alt=""
-                            draggable={false}
-                          />
-                        ))}
-                      </span>
                       {isCurrent && (
                         <span className="zone-piece__here" data-here="">
                           Você está aqui
