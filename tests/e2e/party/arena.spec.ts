@@ -180,10 +180,10 @@ test('REQ-344 e REQ-345: opção bloqueada, revelação, cura e dica do item', a
   await expect(blocked).toHaveAttribute('aria-disabled', 'true')
   await menu.getByRole('button', { name: /Estudar o inimigo/ }).click()
 
+  await expect(page.locator('.fighter__hit[data-healed]')).toHaveText('+3')
   await expect(page.locator('.cycle-overlay')).toHaveText(
     'Revelado: Habilidades, Vigor, Fases',
   )
-  await expect(page.locator('.fighter__hit[data-healed]')).toHaveText('+3')
   await expect(card).toContainText('Morde o oponente.')
   await expect(hidden).toHaveCount(0)
   expect(

@@ -564,3 +564,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 521 | T-366 | [Conferência dos pontos e arquivo da FIXES](521-t-366-fechamento-fixes.md) | imagens arquivadas; pontos de backend na T-364 |
 | 522 | FEAT-50 | [Contrato da FEAT-50 acordado](522-feat-50-contrato-acordado.md) | seis ajustes do backend aceitos; T-364 liberada; ordem de entrega |
 | 523 | T-364 | [FEAT-50 no cliente](523-t-364-feat-50-cliente.md) | aguardando revisão |
+| 524 | T-364 | [Fixtures da FEAT-50 no contrato v1.169](524-feat-50-fixtures-v1-169.md) | ordem cura → revelação, cura paga com transição e alvo em si mesmo |

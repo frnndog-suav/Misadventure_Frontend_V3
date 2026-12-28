@@ -69,6 +69,66 @@ describe('FEAT-13 contract v0.64', () => {
   })
 })
 
+describe('REQ-344: transições das fixtures (CONTRATO v1.169)', () => {
+  const updates = (id: string, action: string) =>
+    combatScenario(id)!.actions[action]!.combatUpdates!
+
+  it('REQ-344: no mesmo efeito, a vida vem antes da revelação', () => {
+    expect(
+      updates('party-combat-secrets', 'activateCombatEffect').map(
+        ({ type }) => type,
+      ),
+    ).toEqual([
+      'combatEffectActivated',
+      'combatHealthChanged',
+      'combatEnemyInfoRevealed',
+    ])
+  })
+
+  it.each([
+    'party-combat-reveal',
+    'party-trigger-enemy',
+    'party-trigger-simultaneous',
+  ])('REQ-344: a cura paga em %s sai logo depois do efeito', (id) => {
+    const paid = updates(id, 'passive-gold:pay')
+    const { id: memberId, player } = combatScenario(id)!.party.members[0]!
+    expect(paid.slice(0, 2)).toMatchObject([
+      {
+        type: 'combatEffectActivated',
+        effectId: 'passive-gold',
+        targetIds: [memberId],
+      },
+      {
+        type: 'combatHealthChanged',
+        actorId: memberId,
+        targetId: memberId,
+        amount: 1,
+        targetHealth: player.health + 1,
+      },
+    ])
+    expect(
+      paid.filter(({ type }) => type === 'combatHealthChanged'),
+    ).toHaveLength(1)
+  })
+
+  it('REQ-344: sem pagar ou fora de combate, não há mudança de vida', () => {
+    for (const received of [
+      updates('party-trigger-enemy', 'passive-gold:decline'),
+      updates('party-trigger-anticipation', 'passive-gold:pay'),
+    ])
+      expect(received.map(({ type }) => type)).not.toContain(
+        'combatHealthChanged',
+      )
+  })
+
+  it('REQ-344: o efeito em si mesmo traz o próprio ator em targetIds', () => {
+    const { party } = combatScenario('party-combat-active')!
+    expect(
+      updates('party-combat-active', 'activateCombatEffect')[0],
+    ).toMatchObject({ targetIds: [party.members[0]!.id] })
+  })
+})
+
 describe('REQ-344: FEAT-50 no combate (CONTRATO v1.168)', () => {
   const { party } = combatScenario('party-combat-secrets')!
   const combat = party.combat!

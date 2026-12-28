@@ -353,16 +353,17 @@ describe('REQ-344: informações reveladas e opções bloqueadas', () => {
       'Estudar o inimigo',
     )
     step(1100)
+    const allies = screen.getByRole('list', { name: 'Aliados' })
+    const health = party.members[0]!.player.maxHealth - 2
+    expect(allies).toHaveTextContent(`PV ${health}/`)
+    expect(screen.getByText('+3')).toBeInTheDocument()
+    expect(allies.querySelector('[data-hit]')).toBeNull()
+    expect(card()).not.toHaveTextContent('Morde o oponente.')
+    step(900)
     expect(document.querySelector('.cycle-overlay')).toHaveTextContent(
       'Revelado: Habilidades, Vigor, Fases',
     )
     expect(card()).toHaveTextContent('Morde o oponente.')
     expect(card()).not.toHaveTextContent(hidden)
-    const allies = screen.getByRole('list', { name: 'Aliados' })
-    step(1500)
-    const health = party.members[0]!.player.maxHealth - 2
-    expect(allies).toHaveTextContent(`PV ${health}/`)
-    expect(screen.getByText('+3')).toBeInTheDocument()
-    expect(allies.querySelector('[data-hit]')).toBeNull()
   })
 })

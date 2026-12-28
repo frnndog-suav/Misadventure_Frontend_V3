@@ -183,8 +183,39 @@ const invalidPayment = snapshot(
   'choice-2',
 )
 
-function resume(party: Party, paid: boolean): PartyActionResponse {
+/** Efeito opcional pago em combate: ativação e, logo depois, a cura. */
+function passiveHealed(
+  targetHealth: number,
+): NonNullable<PartyActionResponse['combatUpdates']> {
+  return [
+    {
+      type: 'combatEffectActivated',
+      combatId,
+      actorId: member.id,
+      effectId: optional.effectId,
+      text: optional.text,
+      cardId: optional.origin.cardId,
+      targetIds: [member.id],
+    },
+    {
+      type: 'combatHealthChanged',
+      combatId,
+      actorId: member.id,
+      targetId: member.id,
+      amount: 1,
+      targetHealth,
+    },
+  ]
+}
+
+function resume(
+  party: Party,
+  paid: boolean,
+  /** Transições de outros efeitos, entre o opcional e o golpe do inimigo. */
+  others: NonNullable<PartyActionResponse['combatUpdates']> = [],
+): PartyActionResponse {
   const current = party.members[0]!
+  const health = current.player.health + Number(paid)
   const activeCombat = party.combat
   const turnId = 'player-turn'
   return {
@@ -208,7 +239,7 @@ function resume(party: Party, paid: boolean): PartyActionResponse {
         player: {
           ...current.player,
           gold: paid ? 0 : current.player.gold,
-          health: current.player.health + Number(paid),
+          health,
           availableActions: activeCombat
             ? ['combatAttack', 'endCombatTurn']
             : ['revealEvent'],
@@ -217,6 +248,8 @@ function resume(party: Party, paid: boolean): PartyActionResponse {
     ],
     combatUpdates: activeCombat
       ? [
+          ...(paid ? passiveHealed(health) : []),
+          ...others,
           {
             type: 'combatDamageResolved',
             combatId,
@@ -226,7 +259,7 @@ function resume(party: Party, paid: boolean): PartyActionResponse {
             hit: true,
             damage: 0,
             reflectedDamage: 0,
-            targetHealth: current.player.health + Number(paid),
+            targetHealth: health,
             actorHealth: 8,
           },
           {
@@ -299,13 +332,11 @@ const optionalDeclinedFirst = resume(
   { ...simultaneous, members: automaticFirst.members },
   false,
 )
-const optionalPaidFirst = resume(simultaneous, true)
-const passiveActivated = {
-  type: 'combatEffectActivated',
-  combatId,
-  actorId: member.id,
-  effectId: optional.effectId,
-} as const
+const optionalPaidFirst = resume(
+  simultaneous,
+  true,
+  automaticFirst.combatUpdates,
+)
 const unavailablePayment = snapshot(
   'party-trigger-unpayable',
   combat,
@@ -512,7 +543,7 @@ function soloAfterOption(
             effectId: combatEffect.effectId,
             text: combatEffect.text,
             cardId: weapon,
-            targetIds: [],
+            targetIds: [member.id],
           },
     ],
   }
@@ -987,19 +1018,19 @@ const studied: PartyActionResponse = {
       targetIds: [enemyId],
     },
     {
-      type: 'combatEnemyInfoRevealed',
-      combatId,
-      actorId: member.id,
-      targetIds: [enemyId],
-      info: ['abilities', 'vigor', 'phases'],
-    },
-    {
       type: 'combatHealthChanged',
       combatId,
       actorId: member.id,
       targetId: member.id,
       amount: 3,
       targetHealth: hurtPlayer.maxHealth - 2,
+    },
+    {
+      type: 'combatEnemyInfoRevealed',
+      combatId,
+      actorId: member.id,
+      targetIds: [enemyId],
+      info: ['abilities', 'vigor', 'phases'],
     },
   ],
 }
@@ -1122,14 +1153,7 @@ const scenarios: ReadonlyMap<unknown, Scenario> = new Map<unknown, Scenario>([
       party: simultaneous,
       actions: {
         'automatic-gold:resolve': automaticFirst,
-        'passive-gold:pay': {
-          ...optionalPaidFirst,
-          combatUpdates: [
-            passiveActivated,
-            ...automaticFirst.combatUpdates!,
-            ...optionalPaidFirst.combatUpdates!,
-          ],
-        },
+        'passive-gold:pay': optionalPaidFirst,
         'passive-gold:decline': {
           ...optionalDeclinedFirst,
           combatUpdates: [
