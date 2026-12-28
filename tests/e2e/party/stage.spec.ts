@@ -27,6 +27,8 @@ for (const viewport of [
         name: 'Equipamentos em uso',
       })
       await expect(viewer.getByRole('button')).toHaveCount(8)
+      // O aviso de carregamento ocupa parte da lateral: medir só sem ele.
+      await expect(drawer.getByRole('status')).toBeEmpty()
       const side = (await drawer.boundingBox())!
       const stage = (await page
         .getByRole('region', { name: 'Palco' })
