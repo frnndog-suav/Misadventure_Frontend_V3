@@ -527,7 +527,8 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
   test('REQ-317: saindo da partida, volta a /jogar/campanha com a mesma consulta', async ({
     page,
   }) => {
-    await page.goto('/jogar/campanha?sort=name&order=asc')
+    const campaign = '/jogar/campanha?q=Teimosos&sort=name&order=asc'
+    await page.goto(campaign)
     const games = page.getByRole('region', { name: 'Continuar um jogo' })
     await games
       .getByRole('row')
@@ -541,7 +542,7 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
       .getByRole('dialog', { name: 'Menu' })
       .getByRole('button', { name: 'Encerrar sessão' })
       .click()
-    await expect(page).toHaveURL(/\/jogar\/campanha\?sort=name&order=asc$/)
+    await expect(page).toHaveURL(campaign)
     await expect(games.getByRole('status')).toHaveText('Sessão encerrada.')
   })
 
