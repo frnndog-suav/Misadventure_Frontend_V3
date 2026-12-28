@@ -530,12 +530,22 @@ test('REQ-49: ferramenta do item e decks de recompensas da dimensão (MSW)', asy
 
   await openCard(page, 'Dimensão de Teste · Dimensão · Publicada')
   const decks = form.getByRole('group', { name: 'Decks de recompensas' })
-  await expect(decks.getByLabel('Tipo de zona do deck 1')).toHaveValue('urban')
-  const deckCards = decks.getByRole('group', { name: 'Cartas do deck 1' })
+  await decks.getByRole('button', { name: 'Editar' }).click()
+  const deck = page.getByRole('dialog', {
+    name: 'Decks de recompensas · Deck 1',
+  })
+  await expect(deck.getByLabel('Tipo de zona do deck 1')).toHaveValue('urban')
+  const deckCards = deck.getByRole('group', { name: 'Cartas do deck 1' })
   await expect(
     deckCards.getByLabel('Carta 1 do deck 1', { exact: true }),
   ).toHaveValue('fixture.silver-fish')
   await deckCards.getByLabel('Cópias da carta 1 do deck 1').fill('2')
+  await page.keyboard.press('Escape')
+  await expect(deck).toHaveCount(0)
+  // 2 + 1 + 2: a tabela já conta a cópia nova.
+  await expect(
+    decks.getByRole('cell', { name: '5', exact: true }),
+  ).toBeVisible()
   await form.getByRole('button', { name: 'Salvar rascunho' }).click()
   await expect(
     page

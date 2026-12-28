@@ -631,6 +631,14 @@
   min-inline-size: 0;
 }
 
+/* Abaixo da faixa suportada (D-19) a barra não cabe numa linha: quebra, para
+   "Filtros" não cobrir o campo "Coleção". */
+@media (max-width: 63.99rem) {
+  .editor-collections .editor-toolbar {
+    flex-wrap: wrap;
+  }
+}
+
 .editor-import-fields {
   display: grid;
   gap: var(--space-2);

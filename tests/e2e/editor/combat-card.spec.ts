@@ -95,9 +95,14 @@ test('REQ-257: corpo com rolagem termina com a mesma margem do topo', async ({
     .getByLabel('Prévia da carta')
     .locator('article.ma-card-root')
   const area = card.locator('.ma-event-body .ma-scroll-area')
-  expect(await area.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(
-    true,
-  )
+  // O texto da fixture cabe na prévia (REQ-313); um mais longo força a rolagem.
+  await page
+    .getByRole('region', { name: 'Carta', exact: true })
+    .getByLabel('Coisa ruim', { exact: true })
+    .fill('A matilha fere o grupo antes de recuar. '.repeat(12).trim())
+  await expect
+    .poll(() => area.evaluate((el) => el.scrollHeight > el.clientHeight))
+    .toBe(true)
   await area.evaluate((el) => el.scrollTo({ top: el.scrollHeight }))
   const gaps = await card.evaluate((root) => {
     const box = (s: string) => root.querySelector(s)!.getBoundingClientRect()

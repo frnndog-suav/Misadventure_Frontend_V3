@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.180 · **Data:** 2026-12-28
+> **Versão da spec:** 2.181 · **Data:** 2026-12-28
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3222,7 +3222,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 
 ### Manutenção dos e2e (2026-12-28)
 
-- [ ] **T-367 — Corrigir os sete e2e antigos que falham** (REQ-49, REQ-155, REQ-158, REQ-164, REQ-170, REQ-257, REQ-259). Falham desde antes da T-364 (commit `6cca145`, devlog 523). Para cada um: achar a causa e o commit que a trouxe; se o teste ficou para trás de um comportamento aprovado, atualizar o teste; se o produto deixou de cumprir o REQ, corrigir o produto. Nenhum teste é apagado, pulado ou afrouxado, nem ganha tempo de espera maior sem a causa conhecida. Se corrigir exigir mudar um REQ, parar e perguntar. Requisitos sem mudança.
+- [x] **T-367 — Corrigir os sete e2e antigos que falham** (REQ-49, REQ-155, REQ-158, REQ-164, REQ-170, REQ-257, REQ-259). Falham desde antes da T-364 (commit `6cca145`, devlog 523). Para cada um: achar a causa e o commit que a trouxe; se o teste ficou para trás de um comportamento aprovado, atualizar o teste; se o produto deixou de cumprir o REQ, corrigir o produto. Nenhum teste é apagado, pulado ou afrouxado, nem ganha tempo de espera maior sem a causa conhecida. Se corrigir exigir mudar um REQ, parar e perguntar. Requisitos sem mudança.
   - `editor/collections.spec.ts:135`: o teste espera três abas; a tela tem também "Habilidades".
   - `editor/avatars.spec.ts:3`: espera "Sem imagem" no primeiro avatar; aparece "Avatar A · test-avatar-a".
   - `party/images.spec.ts:51`: espera o Avatar B sem imagem; a fixture traz uma.
@@ -3614,3 +3614,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.178 | 2026-12-28 | FEAT-50 `acordado` (CONTRATO v1.168): T-364 liberada com MSW. Requisitos sem mudança. |
 | 2.179 | 2026-12-28 | T-364 concluída com MSW: D-184. Requisitos sem mudança. Falta a T-365 (API real). |
 | 2.180 | 2026-12-28 | T-367 criada: sete e2e antigos que falham desde antes da T-364. Requisitos sem mudança. |
+| 2.181 | 2026-12-28 | T-367 concluída: seis testes atualizados e a barra do Editor quebra de linha abaixo de 1024 px (devlog 525). Requisitos sem mudança. |

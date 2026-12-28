@@ -141,6 +141,7 @@ test('REQ-164 e REQ-170: abas no cabeçalho e coleção escolhida na URL', async
     .getByRole('tablist', { name: 'Seções do editor' })
   await expect(tabs.getByRole('tab')).toHaveText([
     'Coleções',
+    'Habilidades',
     'Imagens',
     'Avatares',
   ])
@@ -149,6 +150,9 @@ test('REQ-164 e REQ-170: abas no cabeçalho e coleção escolhida na URL', async
     'true',
   )
   await tabs.getByRole('tab', { name: 'Coleções' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page).toHaveURL(/\?aba=habilidades$/)
+  await expect(tabs.getByRole('tab', { name: 'Habilidades' })).toBeFocused()
   await page.keyboard.press('ArrowRight')
   await expect(page).toHaveURL(/\?aba=imagens$/)
   await expect(page.getByRole('region', { name: 'Imagens' })).toBeVisible()

@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test'
+import { withImages } from '../images'
 
 test('REQ-158: cria (com erro), salva e exclui (com erro) avatares (MSW)', async ({
   page,
 }) => {
+  await withImages(page, { ids: { 'test-avatar-a': null } })
   await page.goto('/lab/editor')
   await page.getByRole('tab', { name: 'Avatares' }).click()
   const section = page.getByRole('region', { name: 'Avatares' })

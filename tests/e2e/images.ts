@@ -8,13 +8,13 @@ export const testImageUrl =
   )
 
 /**
- * REQ-155: as fixtures do contrato chegam com `imageUrl: null`; aqui as
- * respostas recebidas pelo app ganham `imageUrl` nos objetos com os `id`
- * pedidos e, opcionalmente, o `avatarId` dos membros (como o backend mandaria).
+ * REQ-155: as respostas recebidas pelo app ganham o `imageUrl` pedido nos
+ * objetos com os `id` pedidos (`null` = sem imagem) e, opcionalmente, o
+ * `avatarId` dos membros (como o backend mandaria).
  */
 export async function withImages(
   page: Page,
-  options: { ids: Record<string, string>; memberAvatarId?: string },
+  options: { ids: Record<string, string | null>; memberAvatarId?: string },
 ): Promise<void> {
   await page.addInitScript((opts) => {
     const original = window.fetch

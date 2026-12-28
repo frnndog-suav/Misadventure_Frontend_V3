@@ -24,7 +24,11 @@ test.describe('REQ-155: arte e avatar pela URL do backend (MSW)', () => {
         .locator('.ma-standard-art__background'),
     ).toBeAttached()
 
-    await strength.click({ button: 'right' })
+    // O ponteiro é do grupo da carta, não do `article` dentro dele (REQ-325).
+    await hand
+      .getByRole('group', { name: 'Força', exact: true })
+      .first()
+      .click({ button: 'right' })
     const dialog = page.getByRole('dialog', { name: /^Detalhe: / })
     await expect(
       dialog.getByRole('article').locator('img.ma-art-image'),
@@ -51,7 +55,9 @@ test.describe('REQ-155: arte e avatar pela URL do backend (MSW)', () => {
   test('REQ-155: a galeria do avatar no "Novo jogo" mostra a imagem do avatar; sem imageUrl, só o nome', async ({
     page,
   }) => {
-    await withImages(page, { ids: { 'test-avatar-a': testImageUrl } })
+    await withImages(page, {
+      ids: { 'test-avatar-a': testImageUrl, 'test-avatar-b': null },
+    })
     await page.goto('/novo')
     // Espera o app carregar os dados antes de abrir o modal (REQ-212).
     await expect(
