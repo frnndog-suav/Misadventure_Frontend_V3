@@ -1761,6 +1761,70 @@ h1 {
   border: 1px solid currentcolor;
 }
 
+.overlay-popover.objectives-panel {
+  inline-size: min(29rem, 92vw);
+  max-inline-size: 92vw;
+  font:
+    0.9rem/1.5 ui-monospace,
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.objectives-panel :is(h2, h3) {
+  font-family: inherit;
+}
+.objectives section,
+.objectives h3 {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-2);
+  margin: var(--space-3) 0 var(--space-2);
+}
+.objectives section p {
+  display: flex;
+  justify-content: space-between;
+  gap: 1ch;
+  flex-wrap: wrap;
+}
+.objectives section p span {
+  margin-left: auto;
+}
+.objectives__term {
+  color: var(--color-accent);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.objectives__term [role='tooltip'] {
+  display: none;
+  color: var(--color-text);
+  padding: var(--space-2);
+  border-left: 2px solid var(--color-accent);
+  background: var(--color-surface);
+}
+.objectives__term:is(:hover, :focus) [role='tooltip'] {
+  display: inline-block;
+  inline-size: 100%;
+  box-sizing: border-box;
+}
+@keyframes objectives-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+@keyframes objectives-out {
+  to {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .objectives-panel {
+    animation: objectives-in 160ms ease-out;
+  }
+  .objectives-panel[inert] {
+    animation: objectives-out 140ms ease-in forwards;
+  }
+}
 .objectives ol {
   display: grid;
   gap: var(--space-3);

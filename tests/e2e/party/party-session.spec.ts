@@ -98,7 +98,10 @@ test('REQ-301 e REQ-92: passos no popover "Objetivos" e itens na seção do memb
   const list = objectives.getByRole('list', { name: 'Progressão' })
   await expect(list).toContainText('Dimensão de Teste')
   await expect(list).toContainText(/Reunir os itens\W*Concluído/)
-  await expect(list).toContainText(/Concluir a dimensão em Mina Velha\W*Atual/)
+  await expect(list).toContainText(
+    /Concluir a dimensão em Mina Velha\W*Atual/,
+    { useInnerText: true },
+  )
   await expect(objectives.getByText('Chefe final:')).toHaveCount(0)
 
   await page.keyboard.press('Escape')
@@ -1733,4 +1736,49 @@ test('REQ-318 e REQ-319: avisa o tempo com a partida aberta e o mostra na conclu
   await page.getByRole('button', { name: 'Menu', exact: true }).click()
   await page.getByRole('link', { name: 'Regras', exact: true }).click()
   await expect.poll(() => sent).toEqual(['paused'])
+})
+
+test('REQ-326: painel, dicas e movimento reduzido', async ({ page }) => {
+  await page.goto('/grupo/party-os-teimosos')
+  for (const reduced of [false, true]) {
+    await page.emulateMedia({
+      reducedMotion: reduced ? 'reduce' : 'no-preference',
+    })
+    await page.setViewportSize(
+      reduced ? { width: 360, height: 600 } : { width: 1280, height: 720 },
+    )
+    const panel = await openObjectives(page)
+    await expect(panel).toHaveCSS(
+      'animation-name',
+      reduced ? 'none' : 'objectives-in',
+    )
+    await expect(panel).toHaveCSS('font-family', /monospace/)
+    const term = panel.locator('.objectives__term').first()
+    const hint = panel.getByRole('tooltip')
+    await term.hover()
+    await expect(hint).toBeVisible()
+    await page.mouse.move(0, 0)
+    await expect(hint).toHaveCount(0)
+    await term.focus()
+    await expect(hint).toBeVisible()
+    await expect(panel).not.toContainText('Mina Velha')
+    expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+      true,
+    )
+    await panel.screenshot({
+      path: reduced ? 'test-results/narrow.png' : 'test-results/desktop.png',
+    })
+    const exit = await panel.evaluate((el) => {
+      el.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      )
+      return new Promise<string>((resolve) =>
+        queueMicrotask(() =>
+          resolve(el.isConnected ? getComputedStyle(el).animationName : 'none'),
+        ),
+      )
+    })
+    expect(exit).toBe(reduced ? 'none' : 'objectives-out')
+    await expect(page.locator('.objectives-panel')).toHaveCount(0)
+  }
 })

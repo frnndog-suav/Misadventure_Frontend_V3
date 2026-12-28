@@ -18,6 +18,7 @@ import './overlays.css'
  */
 export function Popover({
   open,
+  animateExit = false,
   anchor,
   returnFocusRef,
   title,
@@ -28,6 +29,7 @@ export function Popover({
   children,
 }: {
   open: boolean
+  animateExit?: boolean
   anchor: RefObject<HTMLElement | null>
   returnFocusRef?: RefObject<HTMLElement | null>
   title: string
@@ -38,9 +40,14 @@ export function Popover({
   className?: string
   children: ReactNode
 }) {
-  if (!open) return null
+  const [visible, setVisible] = useState(open)
+  if (open && animateExit && !visible) setVisible(true)
+  const closing = !open && visible
+  if (!open && !closing) return null
   return (
     <PopoverContent
+      closing={closing}
+      onExited={() => setVisible(false)}
       anchor={anchor}
       returnFocusRef={returnFocusRef}
       title={title}
@@ -55,6 +62,8 @@ export function Popover({
 }
 
 function PopoverContent({
+  closing,
+  onExited,
   anchor,
   returnFocusRef,
   title,
@@ -64,6 +73,8 @@ function PopoverContent({
   className,
   children,
 }: {
+  closing: boolean
+  onExited: () => void
   anchor: RefObject<HTMLElement | null>
   returnFocusRef?: RefObject<HTMLElement | null>
   title: string
@@ -80,6 +91,23 @@ function PopoverContent({
     left: number
     maxHeight?: number
   }>({ top: 0, left: 0 })
+  useLayoutEffect(() => {
+    if (!closing) return
+    const animations = ref.current?.getAnimations?.() ?? []
+    if (!animations.length) {
+      onExited()
+      return
+    }
+    let active = true
+    void Promise.allSettled(
+      animations.map((animation) => animation.finished),
+    ).then(() => {
+      if (active) onExited()
+    })
+    return () => {
+      active = false
+    }
+  }, [closing, onExited])
   const closeRef = useRef(onClose)
   useEffect(() => {
     closeRef.current = onClose
@@ -124,6 +152,7 @@ function PopoverContent({
   }, [anchor, preferSide])
 
   useEffect(() => {
+    if (closing) return
     const target = anchor.current
     const opener = returnFocusRef?.current ?? target
     const self = ref.current
@@ -151,7 +180,7 @@ function PopoverContent({
       document.removeEventListener('pointerdown', outside)
       opener?.focus({ preventScroll: true })
     }
-  }, [anchor, returnFocusRef, restoreFocusOnOutsidePress])
+  }, [anchor, returnFocusRef, restoreFocusOnOutsidePress, closing])
 
   return createPortal(
     <div
@@ -163,6 +192,8 @@ function PopoverContent({
       ]
         .filter(Boolean)
         .join(' ')}
+      inert={closing}
+      aria-hidden={closing || undefined}
       role="dialog"
       aria-labelledby={titleId}
       tabIndex={-1}

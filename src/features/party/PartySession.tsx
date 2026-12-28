@@ -3958,6 +3958,8 @@ function PartySessionView({ partyId }: { partyId: string }) {
         open={hudModal === 'objectives'}
         anchor={objectivesButton}
         title="Objetivos"
+        className="objectives-panel"
+        animateExit
         onClose={() => setHudModal(null)}
       >
         <Objectives

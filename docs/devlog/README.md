@@ -541,3 +541,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 498 | T-350 | [Campanha com paginação por altura](498-t-350-campanha.md) | validada na API real |
 | 499 | T-351 | [Classe sem rolagem](499-t-351-classe.md) | validada com MSW |
 | 500 | T-352 | [Ampliação imediata na mão](500-t-352-mao.md) | validada com MSW |
+| 501 | T-353 | [Objetivos por membro](501-t-353-objetivos.md) | validada com MSW |

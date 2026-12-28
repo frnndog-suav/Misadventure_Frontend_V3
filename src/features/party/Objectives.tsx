@@ -1,4 +1,4 @@
-import { animated, useReducedMotion, useSpring } from '@react-spring/web'
+import { useId } from 'react'
 import type { Card } from '../../api/catalog'
 import type {
   ObjectiveStep,
@@ -22,41 +22,55 @@ function Status({ status }: { status: keyof typeof statusLabel }) {
   )
 }
 
-function Step({ step, cards, members }: { step: ObjectiveStep } & Names) {
+function Term({ children, hint }: { children: string; hint: string }) {
+  const id = useId()
+  return (
+    <span className="objectives__term" tabIndex={0} aria-describedby={id}>
+      {children}
+      <span role="tooltip" id={id}>
+        {hint}
+      </span>
+    </span>
+  )
+}
+
+function Step({ step, cards }: { step: ObjectiveStep; cards: Names['cards'] }) {
   switch (step.type) {
     case 'gatherItems':
       return (
         <li>
           Reunir os itens <Status status={step.status} />
-          {step.status === 'current' && (
-            <>
-              {step.items.map(({ cardId, required }) => (
-                <p key={cardId}>
-                  {required}× {nameOf(cards, cardId)}
-                </p>
-              ))}
-              {step.members.flatMap(({ memberId, items }) =>
-                items.map(({ cardId, quantity, missing }) => (
-                  <p key={`${memberId}:${cardId}`}>
-                    {members.find(({ id }) => id === memberId)?.characterName ??
-                      '…'}
-                    : {nameOf(cards, cardId)} — tem {quantity}, falta {missing}
-                  </p>
-                )),
-              )}
-            </>
-          )}
+          {step.status === 'current' &&
+            step.items.map(({ cardId, required }) => (
+              <p key={cardId}>
+                <Term hint="O mesmo membro precisa reunir todos os itens. É possível negociar entre membros.">
+                  {required + '× ' + nameOf(cards, cardId)}
+                </Term>
+              </p>
+            ))}
         </li>
       )
     case 'completeDimension':
       return (
         <li>
-          Concluir a dimensão em {step.zoneTitle}{' '}
+          Concluir a dimensão em{' '}
+          <Term hint="Vá a esta zona para concluir a dimensão.">
+            {step.zoneTitle}
+          </Term>{' '}
           <Status status={step.status} />
           {step.finalBoss && (
             <p>
-              Chefe final: {step.finalBoss.title}
-              {step.finalBoss.noEscape && ' · Sem fuga'}
+              <Term
+                hint={
+                  step.finalBoss.noEscape
+                    ? 'Derrote o chefe para concluir. Não é possível fugir deste combate.'
+                    : 'Derrote o chefe para concluir a dimensão.'
+                }
+              >
+                {'Chefe final: ' +
+                  step.finalBoss.title +
+                  (step.finalBoss.noEscape ? ' · Sem fuga' : '')}
+              </Term>
             </p>
           )}
         </li>
@@ -74,19 +88,35 @@ export function Objectives({
   cards,
   members,
 }: { objectives: PartyObjectives | undefined } & Names) {
-  const still = useReducedMotion() ?? false
-  const style = useSpring({
-    from: { opacity: still ? 1 : 0, y: still ? 0 : -6 },
-    to: { opacity: 1, y: 0 },
-    config: { duration: 160 },
-    immediate: still,
-  })
   if (objectives === undefined)
     return <p>Objetivos indisponíveis neste save.</p>
 
   const { completedDimensions, current } = objectives
   return (
-    <animated.div className="objectives" style={style}>
+    <div className="objectives">
+      {current?.steps.map(
+        (step) =>
+          step.type === 'gatherItems' &&
+          step.status === 'current' &&
+          step.members.map(({ memberId, items }) => {
+            const name =
+              members.find(({ id }) => id === memberId)?.characterName ?? '…'
+            return (
+              <section key={memberId} aria-label={name}>
+                <strong>{name}</strong>
+                {items.map(({ cardId, quantity, missing }) => (
+                  <p key={cardId}>
+                    {nameOf(cards, cardId)}{' '}
+                    <span>
+                      — tem {quantity}, falta {missing}
+                    </span>
+                  </p>
+                ))}
+              </section>
+            )
+          }),
+      )}
+      <h3>Progresso do grupo</h3>
       {(completedDimensions.length > 0 || current) && (
         <ol aria-label="Progressão">
           {completedDimensions.map(({ dimensionCardId, name }) => (
@@ -102,12 +132,7 @@ export function Objectives({
               ) : (
                 <ol>
                   {current.steps.map((step) => (
-                    <Step
-                      key={step.type}
-                      step={step}
-                      cards={cards}
-                      members={members}
-                    />
+                    <Step key={step.type} step={step} cards={cards} />
                   ))}
                 </ol>
               )}
@@ -116,6 +141,6 @@ export function Objectives({
         </ol>
       )}
       {current === null && <p>Nenhuma dimensão em andamento.</p>}
-    </animated.div>
+    </div>
   )
 }

@@ -7424,16 +7424,21 @@ describe('REQ-301 — Objetivos da coleção', () => {
     expect(
       await within(steps[0]).findByText('3× Fragmento'),
     ).toBeInTheDocument()
+    // REQ-326
+    const groups = within(dialog).getAllByRole('region')
+    expect(groups.map((group) => group.getAttribute('aria-label'))).toEqual([
+      host.characterName,
+      helper.characterName,
+    ])
+    expect(groups[0]).toHaveTextContent('Fragmento — tem 1, falta 7')
+    expect(groups[1]).toHaveTextContent('Fragmento — tem 0, falta 3')
     expect(
-      within(steps[0]).getByText(
-        `${host.characterName}: Fragmento — tem 1, falta 7`,
-      ),
-    ).toBeInTheDocument()
+      groups[1].compareDocumentPosition(steps[0]) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
     expect(
-      within(steps[0]).getByText(
-        `${helper.characterName}: Fragmento — tem 0, falta 3`,
-      ),
-    ).toBeInTheDocument()
+      within(steps[0]).getByText('3× Fragmento'),
+    ).toHaveAccessibleDescription(/mesmo membro/)
     expect(dialog).not.toHaveTextContent('Concluir a dimensão')
     expect(dialog).not.toHaveTextContent('Mina Velha')
     expect(dialog).not.toHaveTextContent('Chefe final')
@@ -7469,7 +7474,7 @@ describe('REQ-301 — Objetivos da coleção', () => {
     expect(steps).toHaveLength(2)
     expect(steps[0]).toHaveTextContent(/^Reunir os itens\W*Concluído$/)
     expect(steps[1]).toHaveTextContent(
-      /^Concluir a dimensão em Mina Velha\W*Atual$/,
+      /^Concluir a dimensão em Mina Velha.*Atual$/,
     )
     expect(dialog).not.toHaveTextContent('3×')
     expect(dialog).not.toHaveTextContent('falta')

@@ -3177,7 +3177,7 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-350 — Campanha** (REQ-323) FEAT-49 validada com MSW e API real (CONTRATO v1.164). S1 a S6, páginas de dois, limites, desempates e paginação por altura. Inicial preservada. Devlog 498.
 - [x] **T-351 — Classe** (REQ-324) Validada com MSW desde 1280×720. Devlog 499.
 - [x] **T-352 — Mão** (REQ-325)
-- [ ] **T-353 — Objetivos** (REQ-326)
+- [x] **T-353 — Objetivos** (REQ-326)
 - [ ] **T-354 — Mapa** (REQ-327)
 - [ ] **T-355 — Encontro** (REQ-328)
 - [ ] **T-356 — Ativação e pagamento** (REQ-329)
