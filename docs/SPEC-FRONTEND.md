@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.188 · **Data:** 2026-12-28
+> **Versão da spec:** 2.190 · **Data:** 2026-12-28
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3275,6 +3275,10 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
   - `party/table.spec.ts:390` (REQ-306) e `party/table.spec.ts:455` (REQ-138): o clique direito na zona acontece antes de a carta dela chegar do catálogo. Nesse intervalo a peça mostra "…" no lugar do nome e não há detalhe para abrir. O teste passa a esperar o nome da zona na peça antes de clicar.
   - `party/combat-card.spec.ts:54` (REQ-338): o teste mede o nome e depois os ícones, em dois momentos, enquanto a carta ainda entra em cascata. Os dois passam a ser medidos no mesmo quadro.
   - **Pronto quando:** com as cartas do catálogo atrasadas em 1,5 s (alteração temporária), os dois testes da zona passam nas duas resoluções; os três testes passam em 40 repetições com 6 processos em paralelo; e os demais testes dos dois arquivos continuam passando.
+- [ ] **T-372 — Investigar o e2e instável do REQ-304** (REQ-304, REQ-334). `party/stage.spec.ts:21`, em 1280×720, falha às vezes: do topo de "Cabeça" ao fim de "Calçado" há 409 px, e o teste exige mais de 419 px (90% do espaço acima de "Inventário" e "Pasta TCG"). Falhou 1 vez na área `party` e 2 em 60 repetições (devlog 530). A causa não é conhecida.
+  - Descobrir primeiro se o erro é do teste (por exemplo, medir em momentos diferentes, antes de a lateral assentar) ou do produto (a lateral fica mesmo com menos altura), com uma medição que mostre a causa.
+  - Causa no teste: corrigir só o teste, sem espera fixa, sem repetição automática, sem aumentar tempo de espera, sem afrouxar os 90% e sem perder nenhuma verificação. Causa no produto: parar e perguntar antes de mudar `src/`.
+  - **Pronto quando:** o devlog diz a causa, com a medição; o teste passa em 40 repetições com 6 processos em paralelo, nas duas resoluções; e os demais testes do arquivo continuam passando. Requisitos sem mudança.
 
 ### Textos crus (2026-12-28, D-185)
 
@@ -3673,3 +3677,4 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.187 | 2026-12-28 | T-370 concluída: nome em pt-BR para todo campo do Editor, com teste que percorre os esquemas (devlog 529). Requisitos sem mudança. |
 | 2.188 | 2026-12-28 | T-371 criada: e2e instáveis do REQ-306, do REQ-338 e do REQ-138. Requisitos sem mudança. |
 | 2.189 | 2026-12-28 | T-371 concluída: e2e do REQ-306, do REQ-338 e do REQ-138 estáveis, com correção só nos testes (devlog 530). Requisitos sem mudança. |
+| 2.190 | 2026-12-28 | T-372 criada: investigar o e2e instável do REQ-304. Requisitos sem mudança. |

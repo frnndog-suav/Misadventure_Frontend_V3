@@ -22,12 +22,13 @@ Acabar com três e2e que falhavam às vezes (devlog 475, 528 e 529). As três ca
 
 ## Problema encontrado, fora da tarefa
 
-`tests/e2e/party/stage.spec.ts:21` (REQ-304, em 1280×720) falha às vezes: os equipamentos ocupam menos de 90% da lateral (409 px, mínimo de 419 px). Falhou 1 vez na área `party` e 2 em 60 repetições isoladas. Causa não investigada: pode ser do teste ou do produto.
+`tests/e2e/party/stage.spec.ts:21` (REQ-304, em 1280×720) falha às vezes: os equipamentos ocupam menos de 90% da lateral (409 px, mínimo de 419 px). Falhou 1 vez na área `party` e 2 em 60 repetições isoladas. Causa não investigada: pode ser do teste ou do produto (T-372).
 
 ## Checks
 
 - Antes: os três testes, 30 repetições em cada tamanho com 6 workers, tiveram 24 falhas em 150.
-- Depois: 150 de 150.
+- Depois: 150 de 150. Com 40 repetições, como pede a tarefa: 200 de 200.
+- Com as cartas do catálogo atrasadas em 1,5 s (alteração temporária em `src/mocks/handlers.ts`), REQ-306 e REQ-138 passam 4 de 4; os testes antigos falham 4 de 4. As 40 repetições e o atraso foram conferidos depois do commit da tarefa.
 - Com os ícones sobrepostos ao nome de propósito, o REQ-338 falha (-23,8 px).
 - Guarda, `format:check`, `lint`, `typecheck` e `test:build`: sem erros.
 - E2E da área `party`: 212 passaram e 1 falhou, a do REQ-304 acima.
