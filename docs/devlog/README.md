@@ -570,3 +570,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 527 | T-365 | [FEAT-50 contra a API real](527-t-365-feat-50-api-real.md) | concluída |
 | 528 | T-369 | [Motivo da fuga indisponível em pt-BR](528-t-369-motivo-da-fuga.md) | concluída |
 | 529 | T-370 | [Nome em pt-BR para todo campo do Editor](529-t-370-nomes-dos-campos.md) | aguardando revisão |
+| 530 | T-371 | [E2E do REQ-306, do REQ-338 e do REQ-138 estáveis](530-t-371-e2e-instaveis.md) | aguardando revisão |

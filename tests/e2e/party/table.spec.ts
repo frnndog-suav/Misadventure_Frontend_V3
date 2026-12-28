@@ -394,6 +394,8 @@ for (const viewport of [
       const zone = page
         .getByRole('region', { name: 'Mapa' })
         .locator('[aria-current="location"]')
+      // Sem os dados da carta, o clique direito na zona não abre o detalhe.
+      await expect(zone).toContainText('Porto Cinzento')
       await zone.click({ button: 'right' })
       const dialog = page.getByRole('dialog', { name: /^Detalhe: / })
       const card = dialog.getByRole('article')
@@ -460,6 +462,8 @@ for (const viewport of [
         .getByRole('region', { name: 'Mapa' })
         .getByRole('button')
         .first()
+      // Sem os dados da carta, o clique direito na zona não abre o detalhe.
+      await expect(zone).toContainText('Porto Cinzento')
       await zone.click({ button: 'right' })
       const dialog = page.getByRole('dialog', { name: /^Detalhe: / })
       await expect(dialog.getByRole('article')).toBeVisible()

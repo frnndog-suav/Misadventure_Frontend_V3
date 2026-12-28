@@ -58,11 +58,17 @@ test('REQ-338: o nome do inimigo tem linha própria, e a partida oculta o resto,
   await page.goto('/grupo/party-combat-active')
   const card = page.locator('.combat-stage .detail-card')
   const check = async (scope: Locator) => {
-    const name = (await scope
-      .locator('.combat-enemy__title-viewport')
-      .boundingBox())!
-    const icons = (await scope.locator('.ma-enemy-row').boundingBox())!
-    expect(icons.y).toBeGreaterThanOrEqual(name.y + name.height - 1)
+    await expect(scope.locator('.combat-enemy__title-viewport')).toBeVisible()
+    await expect(scope.locator('.ma-enemy-row')).toBeVisible()
+    // As duas medidas vêm do mesmo quadro: a carta se move ao entrar.
+    const gap = await scope.evaluate(
+      (node) =>
+        node.querySelector('.ma-enemy-row')!.getBoundingClientRect().top -
+        node
+          .querySelector('.combat-enemy__title-viewport')!
+          .getBoundingClientRect().bottom,
+    )
+    expect(gap).toBeGreaterThanOrEqual(-1)
     await expect(
       scope.getByText('Outras informações deste inimigo estão ocultas.'),
     ).toHaveCount(1)
