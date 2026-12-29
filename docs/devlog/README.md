@@ -616,3 +616,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 573 | CHORE | [Rodar só os testes afetados](573-chore-testes-afetados.md) | aguardando revisão |
 | 574 | CHORE | [Desenvolvimento mais rápido e reutilização primeiro](574-chore-instrucoes-ageis.md) | aguardando revisão |
 | 575 | CHORE | [Documentos compartilhados em texto neutro](575-chore-documentos-neutros.md) | aguardando revisão |
+| 576 | T-409 e propostas | [Pacote de pedidos ao backend da revisão de voz](576-pacote-backend-revisao-voz.md) | aguardando revisão |
