@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.219 · **Data:** 2026-12-29
+> **Versão da spec:** 2.221 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2358,7 +2358,7 @@ Onze pontos do autor, com imagens de referência. Das imagens vale só o arranjo
 - **REQ-336 — Evento aleatório** (altera REQ-58, REQ-328 e REQ-329). Dado um requisito que pede cartas da mão, então a área de soltar preenche a altura livre do painel e não há caixas de seleção da mão. Quando clico numa carta que pode pagar, ou uso Enter ou Espaço nela, então o mini menu oferece "Pagar com esta carta". Em lote, a carta entra na seleção e pode ser tirada dela. Equipamentos, recursos e sorteio não mudam. Dado um evento ou combate, então o inventário fica à vista à direita e os botões "Inventário" e "Pasta TCG" não aparecem.
 - **REQ-337 — Desistir e Fugir.** Quando aciono "Desistir" ou "Fugir", no evento ou no combate, então um popover explica o que é, o que acontece e o que custa, com os valores recebidos (Vigor, limiar ou "automática"), e tem "Cancelar" e "Confirmar". Só "Confirmar" envia a ação. Esc e clique fora cancelam e devolvem o foco.
 - **REQ-338 — Inimigo na carta durante a partida** (altera REQ-254, REQ-257 e REQ-302). Dada uma carta com inimigo, então o nome ocupa uma linha só, com o carrossel de texto ao passar o ponteiro ou focar quando não cabe, e os ícones de vida, tipo, comportamento e elemento ficam na linha de baixo. Dada a partida, então modificadores, habilidades, Vigor e fases não aparecem, e uma linha diz "Outras informações deste inimigo estão ocultas." No Editor e no catálogo, tudo continua visível. No detalhe ampliado, os textos do corpo são um pouco menores.
-- **REQ-339 — Arena do combate** (altera REQ-61, REQ-112, REQ-303, REQ-304 e REQ-311). Dado um combate do host, então a carta fica à esquerda e, à direita: no alto, a linha do tempo da ordem de ataque (número, nome e setas, com quem age em destaque); no meio, os aliados à esquerda, com avatar, e os inimigos à direita, cada um num círculo 3D com o nome; embaixo, "Ciclo n/máximo", com "Ciclo" como termo com tooltip, e à direita "Fugir" e "Encerrar turno". Cada participante tem barra e número de vida. A lista de transições não aparece no combate nem no resultado. A linha do tempo cabe no espaço; quando não cabe, é percorrida por arrasto e pelo teclado. Nada disso rola a página em 1280×720 com até 3 inimigos.
+- **REQ-339 — Arena do combate** (altera REQ-61, REQ-112, REQ-303, REQ-304 e REQ-311; destaque de quem age revisto pela T-411, implementação pendente). Dado um combate do host, então a carta fica à esquerda e, à direita: no alto, a linha do tempo da ordem de ataque (número, nome e setas, com quem age em destaque); no meio, os aliados à esquerda, com avatar, e os inimigos à direita, cada um num círculo 3D com o nome; embaixo, "Ciclo n/máximo", com "Ciclo" como termo com tooltip, e à direita "Fugir" e "Encerrar turno". Cada participante tem barra e número de vida. A lista de transições não aparece no combate nem no resultado. A linha do tempo cabe no espaço; quando não cabe, é percorrida por arrasto e pelo teclado. Nada disso rola a página em 1280×720 com até 3 inimigos.
 - **REQ-340 — Agir sobre um inimigo.** Dado o turno do host, quando clico num inimigo (ou uso Enter ou Espaço), então abre um menu ancorado nele: "Atacar" sempre primeiro e depois cada habilidade ("Usar {habilidade} de {carta}") e efeito ("Usar efeito de {carta}: {texto}") que o aceita como alvo. O alvo já vai escolhido; custos que pedem escolha e Amplificar aparecem no próprio menu antes de confirmar. Quando clico no meu avatar, então o menu traz as opções em mim ou sem alvo. Opção de área aparece nos inimigos. Esc e clique fora fecham e devolvem o foco. "Atacar" indisponível aparece desabilitado, com o motivo quando recebido.
 - **REQ-341 — Ver o combate acontecer.** Dada uma resposta com transições de combate do host, então a arena as mostra em ordem, uma de cada vez, antes de liberar a próxima ação: quem age é destacado, um balão sobre ele diz o que usou, o golpe vai até o alvo, e a barra de vida desce até o valor recebido com o número do dano ("Errou" quando erra). Uma mudança de ciclo mostra um overlay "Ciclo {n}". O cliente não calcula: usa `targetHealth` e `actorHealth`. "Pular" leva direto ao estado recebido. Com movimento reduzido não há deslocamento, e os textos continuam. O fim do combate só aparece depois da última transição. Ao recarregar, nada é repetido. Cada passo é anunciado uma vez ao leitor de tela.
 - **REQ-342 — Voltar ao mapa** (altera REQ-299 e REQ-305). Dado o resultado de um evento ou combate, então "Voltar ao mapa" fica centralizado dentro do painel do resultado, longe da mão e à vista sem rolar.
@@ -2407,12 +2407,14 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 - **REQ-358 — Grafo da build** (altera REQ-214 e REQ-293). Dado o grafo, então a quantidade de cartas de cada atributo usa uma fonte grande, legível de longe. Quando o ponteiro repousa num atributo, então o quadro de informações abre junto do ponteiro, sem cobri-lo, sem cobrir o contador do centro (REQ-321) e dentro da janela, com animação de entrada e de saída; com foco pelo teclado, ele abre junto do atributo.
 - **REQ-359 — Telas cheias da zona** (altera REQ-42, REQ-52, REQ-73 a REQ-81, REQ-87 e REQ-139). Quando aciono "Ir ao Mercado", "Ir ao Ferreiro", "Oficina do Artífice", "Usar cofre" ou "Ajustar deck", então a ação abre numa tela que cobre a partida inteira, com título, ouro e "Voltar ao mapa", que volta sem enviar nada. Dado que a ação só gasta pontos ao confirmar, então a tela diz isso junto do botão de confirmar. Dado o Mercado, então as ofertas ficam em grupos (Estoque, Boosters, Singles, Vender, Serviços e, quando houver, Estábulo), escolhidos por abas, em cartões com arte, nome e preço; a lista de operações, o total previsto e a confirmação ficam fixos ao lado. Trocar de aba não perde a lista. Preços, limites e intenções não mudam.
 - **REQ-360 — Só recuperar e dicas (FEAT-51).** Dado o modal do REQ-353, então há um quarto cartão, "Só recuperar": "Recupera vida e Vigor sem mexer nas cartas.".
-- **REQ-361 — Reforço de ataque (FEAT-52).** Dado `boostableCards` com cartas, quando aciono "Atacar", então o menu do inimigo mostra as cartas que posso descartar, e só elas podem ser escolhidas, com o papel (principal ou secundária). O ataque com e sem Reforço, o bônus e as combinações vêm da prévia do backend. "Atacar sem reforço" vem primeiro; "Atacar com reforço" só fica ativo com carta escolhida e prévia recebida. Sem cartas válidas, "Atacar" envia direto, como hoje. A escolha ocupa o lugar das outras opções do menu, e "Voltar" as devolve sem enviar nada. Quando troco as cartas, então o botão trava até a prévia da escolha nova chegar; prévia recusada mostra a mensagem do backend, e "Atacar sem reforço" continua possível. A prévia não fica guardada: a mesma escolha é pedida de novo, porque um efeito no mesmo turno muda o ataque. Dado um ataque reforçado, então a apresentação mostra "Reforço +n%" em quem ataca, antes do golpe. Dado o laboratório, então o grupo "Combate" termina com os 11 valores do Reforço.
+- **REQ-361 — Reforço de ataque (FEAT-52)** (escolha das cartas revista pela T-410, implementação pendente). Dado `boostableCards` com cartas, quando aciono "Atacar", então o menu do inimigo mostra as cartas que posso descartar, e só elas podem ser escolhidas, com o papel (principal ou secundária). O ataque com e sem Reforço, o bônus e as combinações vêm da prévia do backend. "Atacar sem reforço" vem primeiro; "Atacar com reforço" só fica ativo com carta escolhida e prévia recebida. Sem cartas válidas, "Atacar" envia direto, como hoje. A escolha ocupa o lugar das outras opções do menu, e "Voltar" as devolve sem enviar nada. Quando troco as cartas, então o botão trava até a prévia da escolha nova chegar; prévia recusada mostra a mensagem do backend, e "Atacar sem reforço" continua possível. A prévia não fica guardada: a mesma escolha é pedida de novo, porque um efeito no mesmo turno muda o ataque. Dado um ataque reforçado, então a apresentação mostra "Reforço +n%" em quem ataca, antes do golpe. Dado o laboratório, então o grupo "Combate" termina com os 11 valores do Reforço.
 - **REQ-362 — Técnica de classe (FEAT-53)** (altera REQ-145, REQ-155 e REQ-288; uso pelo resumo revisto pela T-408, implementação pendente). Dada a etapa Classe do Novo jogo, então ela mostra a Técnica com nome, texto e custo; com mais de uma, uma lista suspensa escolhe qual. Dado o meu avatar no cabeçalho, quando clico nele, então abre um modal central com o resumo em seções separadas por divisórias (identidade e classe, energia, modificadores, Técnica, travas), e a Técnica pode ser usada dali: escolho as cartas a descartar e confirmo. Indisponível, mostra o motivo recebido. Na etapa Classe, a Técnica fica no topo da coluna direita, e tudo continua cabendo sem rolar em 1280×720 (REQ-324). Só uma escolha feita vai no pedido de criação; sem ela, vale o primeiro atributo essencial, e trocar de classe a desfaz. Dada a recusa `notEssential`, então a tela volta à etapa Classe com o texto junto da lista. O meu avatar chama-se "Resumo de {nome}"; a minha ficha se abre pela lista do grupo, e o avatar de outro membro, na vez dele, abre a ficha dele. "Usar {Técnica}" só fica ativo com a quantidade exata de cartas; com ela completa, só dá para desmarcar. Depois do uso, o resumo fecha e o aviso diz "{Técnica} usada."; numa recusa, ele continua aberto com a escolha. A Técnica também pode ser usada durante o encontro de um evento. Backend sem técnicas: a seção não existe. Dado o laboratório, então o grupo "Build e deck" termina com os 3 valores da Técnica.
 - **REQ-363 — Design system.** Dado `docs/DESIGN-SYSTEM.md`, então ele lista tokens, componentes, variantes e quando usar cada um. Dado o laboratório, então a vitrine (REQ-07) mostra todos eles. Dada uma tela nova, então ela usa esses componentes; um teste falha quando um componente de `src/ui` não está no catálogo. A vitrine fica em `/lab/componentes`, no item "Componentes" do menu do laboratório. Cada componente e cada variante do documento tem uma demonstração, ou aponta para o componente que o mostra; as sobreposições abrem por botão. O teste também falha quando falta um componente ou um token no documento (D-187).
 
 ## Decisões
 
+- **D-191 — Textos e travas das classes (2026-12-29, item 21 da revisão de voz).** T-387 e T-413. Revê a D-160 quanto aos exemplos e ao tom dos textos. (1) Sem exemplos nem ambientação, por decisão do autor. (2) O texto cita só o que já funciona: vantagem, não promete o que não acontece; desvantagem, algumas especializações podem mostrar só a trava por enquanto. Rejeitado: descrever o efeito planejado. (3) A trava é uma linha à parte, com números do backend: vantagem, acompanha o laboratório; desvantagem, exige mudar o contrato. Rejeitado: escrever os números no texto. (4) A Técnica fica embaixo dos atributos principais, e as especializações ocupam o lado direito inteiro, por decisão do autor.
+- **D-190 — Reforço pela mão, brilho da vez e inimigo que o impede (2026-12-29, item 20 da revisão de voz).** T-409 a T-412. (1) O Reforço passa a ser escolhido nas cartas da mão, e não num quadro: vantagem, usa as cartas de verdade e mostra menos texto; desvantagem, dá mais trabalho e a mão ganha mais um modo. Proposta do agente, que o autor quer testar. Rejeitado: só rearrumar o quadro. (2) "Atacar" passa a atacar direto, e o Reforço ganha opção própria no menu. (3) O brilho pulsa só na vez do jogador, por decisão do autor. O contorno discreto dos demais na linha do tempo é proposta do agente, para a ordem continuar legível. (4) O inimigo que impede o Reforço não é avisado na tela, por decisão do autor: vantagem, premia quem observa e revela o inimigo; desvantagem, a falta da opção pode parecer defeito. É uma exceção ao REQ-344, que mostra as opções bloqueadas com o motivo. (5) O efeito vale só contra o inimigo que o tem e fica em chefes e alguns inimigos fortes.
 - **D-189 — Barra da classe (2026-12-29, item 19 da revisão de voz).** T-408. Propostas do agente aprovadas pelo autor. (1) A Técnica sai do resumo e vai para uma barra sempre visível: vantagem, um clique a menos e a ação à vista quando o jogador trava num evento; desvantagem, ocupa altura da tela. Rejeitado: um mini-avatar com gaveta, que custa um clique a mais. (2) A barra fica acima da mão, e não colada à área de pagamento, porque o mapa não tem essa área e a barra mudaria de lugar entre as telas. (3) No combate ela some, e a Técnica fica no menu do próprio avatar na arena (T-386): vantagem, um só caminho para a ação; desvantagem, o lugar muda no combate. (4) Tarefa separada da T-386, porque só a T-386 depende do backend. A barra substitui o atalho "Técnicas" que a T-386 previa junto ao contador da mão. Outras ações da classe podem entrar na barra no futuro, quando existirem nas regras.
 - **D-188 — Tela do evento aleatório (2026-12-29, item 18 da revisão de voz).** T-406 e T-407. Propostas do agente aprovadas pelo autor. (1) A faixa tem três etapas, com "Desfecho" virando Êxito, Revés ou Fuga: vantagem, não sugere que os dois finais acontecem em sequência; desvantagem, não mostra de início os finais possíveis. (2) O painel metálico com luzes continua, por combinar com as molduras. (3) A carta fica à esquerda também no resultado: não muda de lugar, mas perde o centro. (4) **Exceção à D-21:** o aviso "Fuga!" dura cerca de 1,5 s, acima do teto de 500 ms, e pode ser dispensado: vantagem, impacto; desvantagem, uma pequena espera a cada fuga. A ideia do aviso animado é do autor. Vale para evento e combate. (5) A consulta das miniaturas vale para todos os desfechos e para os materiais de refino, com um só gesto para aprender.
 
@@ -3369,11 +3371,18 @@ Os critérios abaixo orientam a execução posterior. Permanecem vigentes os req
 3. Reaproveitar em `CombatArena` a escolha de cartas extraída pela T-408 e revisar o laboratório. Evitar reutilizar cartas descartadas em seleções pendentes. Manter a técnica distinta das habilidades comuns.
 4. Cobrir os critérios com testes de domínio, interface e MSW, incluindo mesmo atributo em classes distintas, mapa seguido de combate, recusa por custo, atualização do ataque e renovação no turno seguinte. Validar na API real após alinhamento.
 
-- [ ] **T-387 — Novo jogo e leitura na escolha de classe** (REQ-288, REQ-290 e REQ-362).
+- [ ] **T-387 — Novo jogo: arranjo e espaços da escolha de classe** (REQ-288, REQ-290, REQ-324, REQ-331 e REQ-362, revista pelo item 21 da revisão de voz, coordenar com a T-413). Planejamento aprovado.
 
-O texto da técnica fica próximo demais das especializações. Preservar o tamanho do painel e o comportamento da seleção.
+A Técnica fica próxima demais das especializações, que têm pouco espaço, e o título "Novo jogo" fica grudado no quadro. Preservar o comportamento da seleção.
 
-- Dada a escolha de classe, quando o painel aparece, então exibir uma única linha discreta com mais espaço vertical entre **Técnica de classe** e **Especializações**. Manter intacta a separação após **Atributos principais**. Evitar sobreposição, redimensionamento e nova rolagem nas resoluções suportadas.
+#### Critérios da T-387
+
+- Dada a classe escolhida, então o lado esquerdo do quadro mostra, de cima para baixo: nome, texto, trava (T-413), **Atributos principais** e **Técnica de classe**.
+- Dado o lado direito do quadro, então as **Especializações** o ocupam inteiro, com as quatro distribuídas no espaço livre. A lista de classes continua à direita do quadro.
+- Dadas as três etapas do Novo jogo, então há mais espaço entre o título, os quadros e a navegação, com as mesmas medidas em todas. Nada fica encostado no quadro.
+- Dadas as resoluções 1280×720, 1920×1080 e 2560×1440, então a etapa Classe continua sem rolagem (REQ-324) com as 12 classes reais.
+
+- Dada a **Técnica de classe** embaixo de **Atributos principais**, então uma linha discreta, com espaço vertical folgado, separa as duas. Evitar sobreposição e mudança de tamanho do quadro ao trocar de classe.
 - Dadas várias técnicas, quando o jogador alterna a seleção, então manter apenas opções da classe, atualizar a descrição e preservar a ajuda. Com uma técnica, mostrar o nome sem seletor. Em ambos os casos, usar no título **Técnica de classe** o mesmo `HelpBadge` dos títulos vizinhos.
 - Quando a ajuda abrir por ponteiro ou teclado, conferir foco, legibilidade e ausência de cortes. O texto deve remeter ao custo exibido para respeitar configurações personalizadas.
 
@@ -3381,7 +3390,7 @@ Texto sugerido, sujeito à validação contra a regra entregue na T-386.
 
 > Uma vez por turno, cada classe ativa permite descartar cartas e gastar Vigor para buscar no seu deck uma carta básica do atributo indicado. O custo aparece abaixo. A carta vai direto para a mão e você não gasta uma ação. Se houver opções, escolha o atributo que mais faz falta nas suas jogadas. A escolha vale até o fim da partida.
 
-Na execução, revisar os três requisitos e incorporar os critérios. Ajustar `NewGameClass.tsx` e `NewGame.css`. Testar as duas variantes e conferir a tela em larguras distintas. Sem mudança de API.
+Na execução, revisar os três requisitos e incorporar os critérios. Em `NewGameClass.tsx`, a Técnica sai de `.new-game__class-paths` e vai para o bloco dos detalhes. Em `NewGame.css`, rever as colunas e os espaços de `.new-game`, do título e de `.new-game__form`, com `/visual`. Medir antes e depois em 1280×720, porque mais espaço disputa altura com o REQ-324. O MSW só tem duas classes: conferir também com o catálogo real. Testar uma e duas técnicas. Sem mudança de API: pode ser executada antes da T-413, com os textos atuais.
 
 - [ ] **T-388 — Alinhar equipamentos e mapa durante a exploração** (REQ-146, REQ-207, REQ-304 e REQ-336). Planejamento aprovado.
 
@@ -3854,6 +3863,111 @@ Sem dependência do backend: `classTechniques` e `useClassTechnique` já estão 
 
 Fora desta tarefa: uso em combate e limite por classe (T-386), regras da Técnica e novas ações de classe.
 
+As quatro tarefas seguintes tratam do combate (item 20 da revisão de voz). Ordem sugerida: T-409, T-410, T-411 e T-412. A T-410 só faz sentido com o Reforço funcionando. A T-411 é independente. A T-412 depende do backend.
+
+- [ ] **T-409 — Corrigir a recusa do Reforço de ataque** (item 20 da revisão de voz, FEAT-52, README 19.3 e REQ-361). Planejamento aprovado. Causa ainda desconhecida. O autor escolheu uma carta oferecida pela tela e recebeu "Esta ação não é permitida agora.". Segundo ele, acontece com qualquer carta.
+
+#### Critérios da T-409
+
+- Dado um ataque básico possível e uma carta oferecida em `boostableCards`, quando a escolho, então a prévia do bônus aparece, e "Atacar com reforço" conclui o ataque. Vale para as 12 classes, para cartas principais e secundárias e para qualquer posição na ordem de ataque, inclusive a primeira.
+- Dada uma recusa da prévia ou do ataque reforçado, então a tela mostra o motivo específico em pt-BR, no lugar da frase genérica. Motivo desconhecido mantém a mensagem do backend.
+- Dada uma recusa, então nenhuma carta sai da mão, o ataque não é gasto e "Atacar sem reforço" continua possível.
+
+#### Plano da T-409
+
+1. Partir dos devlogs 535 e 538. Os oito cenários da FEAT-52 passaram na API real com grupos temporários e solo. Reproduzir a falha numa partida comum, com o backend real, e registrar o pedido, a resposta com `details.reason` e o estado do combate.
+2. Comparar com os grupos validados: ajudantes de IA no combate, turno do primeiro ciclo, cartas da coleção `base`, classes diferentes do Guerreiro, efeito usado antes do ataque e versão do backend no ar. São hipóteses, não causas.
+3. Conferir se `combatId`, `turnId` e as cópias enviadas são os do estado mais recente. Se o pedido estiver certo e o backend recusar uma carta que ele mesmo ofereceu, a correção é do backend: parar e mostrar o Aviso de backend com a evidência.
+4. Em `AttackBoost.tsx`, a prévia recusada mostra só `error.message`, sem `details.reason`. Reaproveitar o texto por motivo que as outras recusas usam em `PartySession.tsx`. `boostCardNotInHand` e `boostCardNotEligible` não têm texto próprio identificado: conferir e propor.
+5. Escrever o teste de regressão da causa encontrada antes da correção. Validar na API real com mais de uma classe e com ajudantes.
+
+- [ ] **T-410 — Escolher o Reforço com as cartas da mão** (item 20 da revisão de voz, FEAT-52, REQ-340, REQ-361 e D-190, depois da T-409, coordenar com a T-403). Planejamento aprovado como proposta para o autor testar. Ele achou o quadro atual confuso, pouco intuitivo e com informação demais.
+
+#### Critérios da T-410
+
+- Dado o menu de um inimigo e cartas em `boostableCards`, então ele mostra "Atacar" primeiro e "Reforçar ataque" logo depois. "Atacar" ataca direto, sem reforço. Sem cartas válidas, "Reforçar ataque" não aparece.
+- Quando aciono "Reforçar ataque", então o menu fecha, o inimigo continua marcado como alvo e as cartas válidas da minha mão acendem. As outras ficam apagadas e não podem ser escolhidas.
+- Quando clico numa carta válida, ou uso Enter ou Espaço, então ela sobe e fica marcada. De novo, volta. O botão direito continua ampliando a carta.
+- Dada a escolha aberta, então uma faixa curta perto da mão mostra o Ataque antes e depois, por exemplo "Ataque 12 → 19", com "Atacar" e "Cancelar". Os valores vêm da prévia do backend.
+- Dada a faixa, então o bônus e as combinações ficam numa dica, por ponteiro ou foco, com a explicação do termo "Reforço". O papel da carta, principal ou secundária, aparece na dica da carta.
+- Dada nenhuma carta escolhida ou a prévia a caminho, então "Atacar" da faixa fica desabilitado. Numa prévia recusada, a faixa mostra o motivo da T-409 e as cartas continuam escolhidas.
+- Quando aciono "Cancelar" ou Esc, então as cartas voltam, nada é gasto e o foco volta ao inimigo.
+- Quando o ataque é aceito, então as cartas usadas vão da mão ao descarte, e a apresentação "Reforço +n%" do REQ-361 continua.
+- Quando o combate, o turno ou o alvo deixa de valer, então a escolha se desfaz sem enviar nada.
+- Dadas mão cheia e as resoluções 1280×720, 1920×1080 e 2560×1440, então toda carta válida pode ser escolhida, e a faixa não cobre as cartas, o alvo nem os comandos. A página não ganha rolagem.
+
+#### Plano da T-410
+
+1. Partir dos devlogs 519, 535 e 538. Levar a escolha de `BoostPicker`, em `AttackBoost.tsx`, para um estado compartilhado entre `CombatArena` e `MemberHand`. Manter `useAttackBoostPreview` como está.
+2. Preservar os outros usos da carta da mão: efeitos, pagamento e ampliação (REQ-297, REQ-306 e REQ-336).
+3. Usar `/visual` para o brilho das cartas, a subida e a faixa. Com movimento reduzido, a marcação aparece sem deslocamento.
+4. `CopyChoices` continua em uso pela Técnica (T-386 e T-408).
+5. Rever o REQ-340 e o REQ-361 e os testes do quadro atual. Cobrir mouse, teclado, uma e muitas cartas, recusa e troca de turno. Mostrar ao autor antes de fechar.
+
+- [ ] **T-411 — Brilho suave em quem está na vez no combate** (item 20 da revisão de voz, REQ-339 e D-190). Planejamento aprovado. O autor não gostou do amarelo sólido na linha do tempo.
+
+#### Critérios da T-411
+
+- Dada a minha vez no combate, então o meu número na linha do tempo e o meu avatar na arena têm o mesmo brilho, que pulsa de leve e no mesmo ritmo. O fundo amarelo sólido e o contorno fixo atuais saem.
+- Dada a vez de um inimigo ou de outro participante, então nada pulsa nem brilha. Na linha do tempo, quem age tem só um contorno discreto e parado. Na arena, não há marca.
+- Quando a minha vez começa ou termina, então o brilho entra ou sai com transição.
+- Dada a preferência por movimento reduzido, então o brilho fica parado.
+- Dada a linha do tempo, então `aria-current` continua em quem age, e a leitura não depende só da cor.
+
+#### Plano da T-411
+
+1. Em `CombatArena.css`, as regras são `.combat-order li[aria-current]` e `.fighter[aria-current] .fighter__orb`. Em `CombatArena.tsx`, distinguir a vez do host da vez dos demais.
+2. Usar `/visual`. O pulso deve ser lento e de baixo contraste, sem piscadas rápidas, e não pode mudar o tamanho nem a posição dos elementos.
+3. Conferir durante a apresentação dos golpes, em que quem age muda a cada quadro, com muitos participantes e com a linha do tempo rolada.
+
+- [ ] **T-412 — Inimigos que impedem o Reforço** (item 20 da revisão de voz, README 13.3, 17.5, 18.1 e 19.3, REQ-340, REQ-361 e D-190, depois da T-409 e coordenar com a T-410). Planejamento aprovado. **Bloqueada** até a regra, o contrato e o backend mudarem.
+
+#### Critérios da T-412
+
+- Dado um inimigo com este efeito, enquanto ele estiver vivo, então o jogador não pode descartar cartas da mão para reforçar o ataque contra ele. O ataque básico comum continua possível.
+- Dado um combate com outros inimigos, então o efeito vale só contra quem o tem. Os demais aceitam Reforço normalmente.
+- Dado o menu desse inimigo, então "Reforçar ataque" não aparece, e "Atacar" ataca direto. Nenhum aviso, dica ou opção desabilitada explica a falta. Descobrir a restrição é parte do desafio.
+- Dadas as informações do inimigo reveladas (REQ-344), então o efeito aparece junto das habilidades dele, como qualquer outro. Antes disso, segue a regra atual das informações ocultas.
+- Dada uma tentativa de reforçar o ataque contra ele por outro caminho, então o backend recusa sem gastar cartas nem o ataque.
+- Dado o Editor, então o efeito pode ser posto numa habilidade de inimigo, e nunca em equipamento ou carta de jogador.
+- Dado o conteúdo do jogo, então poucos inimigos têm o efeito: chefes e alguns de categoria Elite. Nenhum inimigo Comum o tem.
+
+#### Plano e dependência da T-412
+
+1. **Regra.** Propor nova revisão do Apêndice B: efeito de "Interação de regra" (13.3), em habilidade passiva da pool só de inimigos (17.5), com a exceção citada em 19.3. Propor o nome ao autor. Aprovar antes de seguir.
+2. **Contrato.** Criar a FEAT no `docs/ROADMAP.md` e chamar `/contrato`. Pontos a acordar: a entrada do efeito em `activation[]`, no modelo de `forbidTrade`; como o estado diz quais inimigos aceitam Reforço, porque `boostableCards` hoje vale para todos os alvos; o alvo na prévia, que hoje não o recebe; e o motivo da recusa. O cliente usa o que vier pronto e não lê o efeito da carta para decidir.
+3. **Conteúdo.** Propor ao backend uma lista curta de inimigos, com a razão de cada um, para aprovação do autor. Conferir com a calibragem da FEAT-54, para não somar dificuldade demais.
+4. **Aviso de backend.** Na execução, levar a regra, o contrato, a lista e os cenários: inimigo com o efeito sozinho, junto de outro sem ele, derrotado no meio do combate, tentativa recusada e efeito revelado.
+5. **Frontend.** Depois do acordo: cliente, MSW, menu do inimigo e Editor, com testes. Validar na API real.
+
+- [ ] **T-413 — Textos diretos e travas na etapa Classe** (item 21 da revisão de voz, REQ-288, REQ-289, REQ-290 e D-191, README 8.2 e 8.6 a 8.8, coordenar com a T-387). Planejamento aprovado. **Depende do backend**, que guarda os textos e os valores da trava. O autor achou os textos ruins: pediu informação útil, rápida e direta, sem exemplos nem texto de ambientação.
+
+#### Critérios da T-413
+
+- Dada qualquer uma das 12 classes, então o texto dela diz em uma ou duas frases curtas no que ela é melhor e no que é pior. Sem "Ex.:", sem ambientação e sem números de regra.
+- Dada qualquer uma das 48 especializações, então o texto dela diz em uma frase curta o que ela faz.
+- Dado um texto, então ele cita só o que já funciona na partida. Especialização sem efeito em funcionamento mostra só o nome, a trava e os ícones, sem frase vazia nem aviso.
+- Dada a classe, então uma linha própria mostra a trava, por exemplo "Trava: 10 Força e 10 Resistência". Dada cada especialização, então uma linha igual mostra a trava completa dela, com a da classe já somada, por exemplo "Trava: 14 Força, 14 Resistência e 6 Espírito".
+- Dada a trava, então os números vêm prontos do backend e acompanham os valores do laboratório. O cliente não soma nem guarda valores. Sem o dado, a linha não aparece.
+- Dada a trava, então uma ajuda explica que o deck pode não cumpri-la, mas sem ela os benefícios ficam desligados.
+- Dado um texto que o autor editou no Editor, então a troca do conteúdo de fábrica não o apaga.
+
+#### Exemplos para avaliação do autor
+
+- **Guerreiro:** "Tem a maior Defesa e um dos maiores Ataques, mas é a classe mais lenta."
+- **Bárbaro:** "Quanto menos vida, maior o Ataque.", só se o efeito já funcionar.
+
+#### Plano e dependência da T-413
+
+1. **Levantar com o backend** quais efeitos de classe e de especialização funcionam hoje. O contrato registra `effects: []` para as 48 especializações de fábrica (v1.125), o que pode ter mudado depois. Entregar ao autor a lista do que falta, para ele decidir se vira trabalho novo.
+2. **Contrato**, com `/contrato`: os mínimos da trava da classe e de cada especialização no catálogo de classes. Hoje `BuildCheck.lockMinimums` traz só a trava da classe, e só na etapa Build.
+3. **Textos.** Reescrever `docs/CONTEUDO-CLASSES.md` em nova versão, com as 60 descrições, e pedir a aprovação do autor antes de levar ao backend. Os da classe partem dos modificadores base e do conceito do README 8.7. Os da especialização partem do README 8.8, filtrados pelo passo 1.
+4. **Banco existente.** O backend hoje só preenche descrição vazia. Acordar como trocar os textos de fábrica antigos sem tocar nos editados.
+5. **Aviso de backend** com o contrato, os textos e os cenários. Depois do acordo: cliente, MSW, tela e testes, com validação na API real nas 12 classes.
+6. Rever o REQ-289, que hoje pede um exemplo em cada parágrafo.
+
+Fora desta tarefa: criar os efeitos que faltam.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -4276,3 +4390,5 @@ Fora desta tarefa: uso em combate e limite por classe (T-386), regras da Técnic
 | 2.217 | 2026-12-29 | T-404 aberta para assistir à vez dos outros pelo mapa e T-405 para os avisos de mercado, ferreiro e recuperação, bloqueada pelo backend. README 11.4 revisto (B.35, devlog 561). |
 | 2.218 | 2026-12-29 | T-406 aberta para reorganizar a tela de evento aleatório, com faixa de fases, área de pagamento e aviso de fuga, e T-407 para consultar as cartas listadas nos desfechos. D-188, com exceção à D-21 (devlog 562). |
 | 2.219 | 2026-12-29 | T-408 aberta para a barra da classe, sempre visível acima da mão no mapa e no evento. T-386 revista: fica com o combate e o limite por classe. D-189 (devlog 563). |
+| 2.220 | 2026-12-29 | Combate: T-409 aberta para a recusa do Reforço, T-410 para escolhê-lo com as cartas da mão, T-411 para o brilho de quem está na vez e T-412 para inimigos que o impedem, bloqueada pelo backend. D-190 (devlog 564). |
+| 2.221 | 2026-12-29 | T-387 revista com o arranjo novo da etapa Classe e mais espaço no Novo jogo. T-413 aberta para textos diretos e travas das classes e especializações, dependente do backend. D-191 (devlog 565). |

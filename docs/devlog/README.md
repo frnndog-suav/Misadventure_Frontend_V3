@@ -604,3 +604,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 561 | T-404 e T-405 | [Assistir à vez dos outros pelo mapa](561-t-404-t-405-plateia-no-mapa.md) | planejamento aprovado, implementação pendente (T-405 depende do backend) |
 | 562 | T-406 e T-407 | [Tela de evento aleatório e cartas dos desfechos](562-t-406-t-407-tela-de-evento.md) | planejamento aprovado, implementação pendente |
 | 563 | T-408 e T-386 | [Barra da classe sempre visível](563-t-408-barra-da-classe.md) | planejamento aprovado, implementação pendente |
+| 564 | T-409 a T-412 | [Reforço e brilho da vez no combate](564-t-409-t-412-reforco-no-combate.md) | planejamento aprovado, implementação pendente (T-412 depende do backend) |
+| 565 | T-387 e T-413 | [Etapa Classe: arranjo, textos e travas](565-t-387-t-413-etapa-classe.md) | planejamento aprovado, implementação pendente (T-413 depende do backend) |
