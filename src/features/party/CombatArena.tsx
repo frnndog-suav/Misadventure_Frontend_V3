@@ -15,7 +15,8 @@ import { DetailEventCard } from '../../ui/cards/DetailEventCard'
 import { HintTerm, type Hint } from '../../ui/HintTerm'
 import { Popover } from '../../ui/overlays/Popover'
 import { Tooltip } from '../../ui/overlays/Tooltip'
-import { AttackMenu } from './AttackBoost'
+import { BoostStrip } from './BoostStrip'
+import type { BoostChoice } from './boostChoice'
 import { nameOf } from './cardNames'
 import { ProjectedAction } from './CombatPanel'
 import {
@@ -146,6 +147,7 @@ function Fighter({
   down,
   acting,
   mine = false,
+  targeted = false,
   frame,
   menu,
   menuKey,
@@ -161,6 +163,8 @@ function Fighter({
   acting: boolean
   /** É o personagem do jogador (REQ-339). */
   mine?: boolean
+  /** Alvo do Reforço em escolha (REQ-361): fica marcado e sem menu. */
+  targeted?: boolean
   frame: CombatFrame | undefined
   menu: ReactNode
   /** O menu aberto vale para este estado do combate: outro o fecha. */
@@ -168,7 +172,8 @@ function Fighter({
 }) {
   const button = useRef<HTMLButtonElement>(null)
   const [openFor, setOpenFor] = useState<unknown>()
-  const canOpen = Boolean(menu)
+  if (targeted && openFor !== undefined) setOpenFor(undefined)
+  const canOpen = Boolean(menu) && !targeted
   const open = canOpen && openFor !== undefined && openFor === menuKey
   const hit = frame?.hits?.find((entry) => entry.id === id)
   const bubble = frame?.bubble?.id === id ? frame.bubble.text : undefined
@@ -182,6 +187,7 @@ function Fighter({
       data-hit={(hit && !hit.missed && !hit.healed) || undefined}
       aria-current={acting ? 'true' : undefined}
       data-my-turn={(acting && mine) || undefined}
+      data-boost-target={targeted || undefined}
     >
       <button
         ref={button}
@@ -352,6 +358,8 @@ export function CombatArena({
   playback,
   onFinishPlayback,
   onAction,
+  boost,
+  onBoost,
 }: {
   partyId: string
   /** O estado recebido; durante a apresentação, vale o do quadro. */
@@ -367,6 +375,9 @@ export function CombatArena({
   playback: CombatPlayback | null
   onFinishPlayback: () => void
   onAction: (action: PartyAction) => void
+  /** Escolha do Reforço em andamento; as cartas são marcadas na mão (REQ-361). */
+  boost: BoostChoice | null
+  onBoost: (targetId: string) => void
 }) {
   const title = useId()
   const section = useRef<HTMLElement>(null)
@@ -392,6 +403,20 @@ export function CombatArena({
     from.style.setProperty('--strike-x', `${(b.x - a.x) * 0.7}px`)
     from.style.setProperty('--strike-y', `${(b.y - a.y) * 0.7}px`)
   }, [strike])
+
+  // Cancelada a escolha do Reforço, o foco volta ao inimigo (REQ-361).
+  const boostTargetId = boost?.targetId
+  const boosted = useRef(boostTargetId)
+  const presenting = frame !== undefined
+  useEffect(() => {
+    const previous = boosted.current
+    boosted.current = boostTargetId
+    if (previous === undefined || boostTargetId !== undefined || presenting)
+      return
+    for (const el of section.current!.querySelectorAll<HTMLElement>('.fighter'))
+      if (el.dataset.fighter === previous)
+        el.querySelector('button')?.focus({ preventScroll: true })
+  }, [boostTargetId, presenting])
 
   const turn = combat?.turn
   const myTurn =
@@ -491,29 +516,37 @@ export function CombatArena({
       )
     }
     if (!enemy && options.length === 0) return null
-    if (enemy && !blockedAttack)
-      return (
-        <AttackMenu
-          partyId={partyId}
-          combat={combat}
-          host={host}
-          cards={cards}
-          pending={pending}
-          disabled={
-            !offer('combatAttack') || !combat.attackTargetIds.includes(id)
-          }
-          onAttack={(boostCopyIds) =>
-            onAction({
-              type: 'combatAttack',
-              ...ids,
-              targetId: id,
-              ...(boostCopyIds && { boostCopyIds }),
-            })
+    if (enemy && !blockedAttack) {
+      const attackable =
+        offer('combatAttack') && combat.attackTargetIds.includes(id)
+      // REQ-361: "Atacar" ataca direto; o Reforço é uma opção à parte.
+      options.unshift(
+        <button
+          key="attack"
+          type="button"
+          className="combat-menu__attack"
+          disabled={pending || !attackable}
+          onClick={() =>
+            onAction({ type: 'combatAttack', ...ids, targetId: id })
           }
         >
-          {options}
-        </AttackMenu>
+          Atacar
+        </button>,
       )
+      if (attackable && combat.boostableCards.length > 0)
+        options.splice(
+          1,
+          0,
+          <button
+            key="boost"
+            type="button"
+            disabled={pending}
+            onClick={() => onBoost(id)}
+          >
+            Reforçar ataque
+          </button>,
+        )
+    }
     return (
       <div className="combat-menu__options">
         {blockedAttack && (
@@ -606,6 +639,7 @@ export function CombatArena({
                 }
                 down={health === 0}
                 acting={id === view.actorId}
+                targeted={!frame && id === boostTargetId}
                 frame={frame}
                 menu={health > 0 ? menuFor(id, true) : null}
                 menuKey={combat}
@@ -614,15 +648,32 @@ export function CombatArena({
           </ul>
         </div>
         <footer className="combat-arena__footer">
-          <div>
-            <p className="combat-arena__cycle">
-              <HintTerm hint={cycleHint} /> {view.cycle}
-              {view.maxCycles !== null && `/${view.maxCycles}`}
-            </p>
-            {!frame && escape?.unavailableReason && (
-              <p>{escapeUnavailableText(escape.unavailableReason)}</p>
-            )}
-          </div>
+          {boost && combat && ids && !frame ? (
+            <BoostStrip
+              partyId={partyId}
+              combat={combat}
+              choice={boost}
+              pending={pending}
+              onAttack={(boostCopyIds) =>
+                onAction({
+                  type: 'combatAttack',
+                  ...ids,
+                  targetId: boost.targetId,
+                  boostCopyIds,
+                })
+              }
+            />
+          ) : (
+            <div>
+              <p className="combat-arena__cycle">
+                <HintTerm hint={cycleHint} /> {view.cycle}
+                {view.maxCycles !== null && `/${view.maxCycles}`}
+              </p>
+              {!frame && escape?.unavailableReason && (
+                <p>{escapeUnavailableText(escape.unavailableReason)}</p>
+              )}
+            </div>
+          )}
           <div className="combat-arena__actions">
             {frame && (
               <button

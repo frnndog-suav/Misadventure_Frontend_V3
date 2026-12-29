@@ -248,40 +248,58 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const)
 
 for (const viewport of [
   { width: 1280, height: 720 },
+  { width: 1920, height: 1080 },
   { width: 2560, height: 1440 },
 ])
-  test(`REQ-361: o Reforço cabe na tela em ${viewport.width}×${viewport.height}, mostra a prévia e gasta as cartas`, async ({
+  test(`REQ-361: o Reforço é escolhido na mão em ${viewport.width}×${viewport.height}, com a faixa e o alvo à vista`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport)
     await page.goto('/grupo/party-combat-boost')
-    await attackEnemy(page)
-    const menu = page.locator('.combat-menu')
-    await expect(
-      menu.locator('.combat-menu__options button').first(),
-    ).toHaveText('Atacar sem reforço')
-    const boost = menu.getByRole('button', { name: 'Atacar com reforço' })
-    await expect(boost).toBeDisabled()
-    // Só com o teclado: marca as duas de Força.
-    const strength = menu.getByRole('checkbox', { name: /^Força/ })
-    await strength.first().focus()
-    await page.keyboard.press('Space')
-    await strength.nth(1).focus()
-    await page.keyboard.press('Space')
-    await expect(menu.getByRole('status')).toContainText('+60%')
-    await expect(boost).toBeEnabled()
-    await expect(menu).toBeInViewport({ ratio: 1 })
-    // Tudo à vista: nem o menu nem a lista rolam para achar um botão ou uma carta.
-    for (const box of [menu, menu.locator('.copy-choices')])
+    const menu = await openEnemy(page)
+    await menu.getByRole('button', { name: 'Reforçar ataque' }).click()
+    await expect(menu).toHaveCount(0)
+    const strip = page.getByRole('group', { name: 'Reforçar ataque' })
+    const attack = strip.getByRole('button', { name: 'Atacar' })
+    await expect(attack).toBeDisabled()
+    const cards = page.locator('.table-hand__card')
+    // Todas as válidas respondem ao clique; a Sorte, não.
+    for (const index of [0, 1, 2, 3]) {
+      await cards.nth(index).click()
+      await expect(cards.nth(index)).toHaveAttribute('data-boost', 'picked')
+    }
+    await cards.nth(4).click()
+    await expect(cards.nth(4)).toHaveAttribute('data-boost', 'off')
+    // Desmarca com o mouse e com o teclado.
+    await cards.nth(3).click()
+    await cards.nth(2).locator('.detail-card').focus()
+    await page.keyboard.press('Enter')
+    await expect(strip.getByRole('status')).toHaveText('Ataque 6 → 10')
+    const stripBox = (await strip.boundingBox())!
+    for (const other of [
+      page.locator('[data-boost-target] .fighter__orb'),
+      page.getByRole('button', { name: 'Encerrar turno' }),
+      ...(await cards.locator('.detail-card').all()),
+    ]) {
+      const box = (await other.boundingBox())!
       expect(
-        await box.evaluate((el) => [
-          el.scrollWidth - el.clientWidth,
-          el.scrollHeight - el.clientHeight,
-        ]),
-      ).toEqual([0, 0])
-    await expect(boost).toBeInViewport({ ratio: 1 })
+        box.x >= stripBox.x + stripBox.width - 1 ||
+          box.x + box.width <= stripBox.x + 1 ||
+          box.y >= stripBox.y + stripBox.height - 1 ||
+          box.y + box.height <= stripBox.y + 1,
+      ).toBe(true)
+    }
+    await expect(strip).toBeInViewport({ ratio: 1 })
+    expect(await overflow(page)).toEqual({ page: 0, arena: 0 })
+    // O botão direito ainda amplia, e o Esc fecha só a ampliação.
+    await cards.nth(0).click({ button: 'right' })
+    const detail = page.getByRole('dialog', { name: /^Detalhe: / })
+    await expect(detail).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(detail).toHaveCount(0)
+    await expect(strip).toBeVisible()
     const request = page.waitForRequest((req) => req.url().endsWith('/actions'))
-    await boost.click()
+    await attack.click()
     expect((await request).postDataJSON()).toMatchObject({
       type: 'combatAttack',
       targetId: 'wolf-1',

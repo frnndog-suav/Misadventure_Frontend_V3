@@ -1,5 +1,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import {
@@ -23,6 +31,7 @@ import {
 } from '../../mocks/catalogFixtures'
 import { combatScenario } from '../../mocks/combatFixtures'
 import { handlers } from '../../mocks/handlers'
+import { useBoostChoice } from './boostChoice'
 import { CombatArena } from './CombatArena'
 import {
   arenaView,
@@ -51,22 +60,42 @@ function setup(
     defaultOptions: { queries: { retry: false } },
   })
   const combat = party.combat!
+  function Arena({ shown }: { shown: CombatPlayback | null }) {
+    const { choice, start } = useBoostChoice(shown ? null : combat)
+    return (
+      <>
+        {/* No lugar da mão, que é da partida. */}
+        {[...(choice?.roles ?? [])].map(([copyId]) => (
+          <button
+            key={copyId}
+            type="button"
+            onClick={() => choice?.toggle(copyId)}
+          >
+            {copyId}
+          </button>
+        ))}
+        <CombatArena
+          boost={choice}
+          onBoost={start}
+          partyId={party.id}
+          view={arenaView(combat, party.members)}
+          combat={combat}
+          host={party.members.find(({ isHost }) => isHost)}
+          members={party.members}
+          cards={cards}
+          names={combatantNames(combat, party.members)}
+          pending={false}
+          catalogPending={false}
+          playback={shown}
+          onFinishPlayback={onFinish}
+          onAction={onAction}
+        />
+      </>
+    )
+  }
   const ui = (shown: CombatPlayback | null) => (
     <QueryClientProvider client={client}>
-      <CombatArena
-        partyId={party.id}
-        view={arenaView(combat, party.members)}
-        combat={combat}
-        host={party.members.find(({ isHost }) => isHost)}
-        members={party.members}
-        cards={cards}
-        names={combatantNames(combat, party.members)}
-        pending={false}
-        catalogPending={false}
-        playback={shown}
-        onFinishPlayback={onFinish}
-        onAction={onAction}
-      />
+      <Arena shown={shown} />
     </QueryClientProvider>
   )
   const view = render(ui(playback))
@@ -466,36 +495,30 @@ describe('REQ-361: Reforço de ataque', () => {
 
   const previewUrl = '*/parties/:partyId/combat/attack-boost-preview'
   const button = (name: string) => screen.getByRole('button', { name })
-  const pick = (name: RegExp, index = 0) =>
-    fireEvent.click(screen.getAllByRole('checkbox', { name })[index]!)
-  function openBoost(change: Partial<NonNullable<Party['combat']>> = {}) {
+  const pick = (copyId: string) => fireEvent.click(button(copyId))
+  const strip = () => screen.getByRole('group', { name: 'Reforçar ataque' })
+  const attack = () => within(strip()).getByRole('button', { name: 'Atacar' })
+  function openMenu(change: Partial<NonNullable<Party['combat']>> = {}) {
     const { party } = combatScenario('party-combat-boost')!
     const view = setup({ ...party, combat: { ...party.combat!, ...change } })
     fireEvent.click(fighter(/Lobo Cinzento/))
-    fireEvent.click(button('Atacar'))
+    return view
+  }
+  function openBoost() {
+    const view = openMenu()
+    fireEvent.click(button('Reforçar ataque'))
     return view
   }
 
-  it('REQ-361: "Atacar" mostra só as cartas válidas, com o papel, e "Atacar sem reforço" primeiro', () => {
-    const { onAction, combat } = openBoost()
-    expect(onAction).not.toHaveBeenCalled()
-    const boxes = screen.getAllByRole('checkbox')
-    expect(boxes).toHaveLength(4)
-    for (const [i, name] of [
-      'Força principal',
-      'Força principal',
-      'Resistência principal',
-      'Sabedoria secundária',
-    ].entries())
-      expect(boxes[i]).toHaveAccessibleName(name)
+  it('REQ-361: "Atacar" ataca direto, e "Reforçar ataque" vem logo depois', () => {
+    const { onAction, combat } = openMenu()
     const menu = screen.getByRole('dialog', { name: 'Lobo Cinzento' })
-    const plain = button('Atacar sem reforço')
-    expect(menu.querySelector('.combat-menu__options button')).toBe(plain)
-    expect(plain).toHaveFocus()
-    expect(button('Atacar com reforço')).toBeDisabled()
-    // As outras opções do inimigo dão lugar à escolha.
-    expect(screen.queryByRole('button', { name: /^Usar / })).toBeNull()
-    fireEvent.click(plain)
+    expect(
+      [...menu.querySelectorAll('.combat-menu__options > button')]
+        .slice(0, 2)
+        .map((option) => option.textContent),
+    ).toEqual(['Atacar', 'Reforçar ataque'])
+    fireEvent.click(button('Atacar'))
     expect(onAction).toHaveBeenCalledExactlyOnceWith({
       type: 'combatAttack',
       ...ids(combat),
@@ -503,28 +526,31 @@ describe('REQ-361: Reforço de ataque', () => {
     })
   })
 
-  it('REQ-361: o exemplo da dica do Reforço cita as três partes do bônus', () => {
-    openBoost()
-    fireEvent.focus(screen.getByText('Reforço', { selector: '.term' }))
-    expect(screen.getByRole('tooltip')).toHaveTextContent(
-      'o bônus de cada carta, o da quantidade e o da dupla',
-    )
-  })
+  it.each([{ boostableCards: [] }, { attackTargetIds: [] }])(
+    'REQ-361: com %j, "Reforçar ataque" não aparece',
+    (change) => {
+      openMenu(change)
+      expect(button('Atacar')).toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: 'Reforçar ataque' }),
+      ).toBeNull()
+    },
+  )
 
-  it('REQ-361: a prévia recebida mostra ataque, bônus e combinações e libera "Atacar com reforço"', async () => {
+  it('REQ-361: a escolha fecha o menu, marca o alvo e só libera "Atacar" com a prévia', async () => {
     const { onAction, combat } = openBoost()
-    pick(/^Força/, 1)
-    pick(/^Força/, 0)
-    expect(button('Atacar com reforço')).toBeDisabled()
-    expect(await screen.findByText('+60%')).toBeInTheDocument()
-    const status = screen.getByRole('status')
-    expect(status).toHaveTextContent(/Ataque sem reforço\s*6/)
-    expect(status).toHaveTextContent(/Ataque com reforço\s*10/)
-    expect(
-      within(status).getByRole('list', { name: 'Combinações' }),
-    ).toHaveTextContent('+15% Dupla de Força')
-    expect(status).not.toHaveTextContent('limite')
-    fireEvent.click(button('Atacar com reforço'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.querySelector('[data-boost-target]')).toHaveAttribute(
+      'data-fighter',
+      'wolf-1',
+    )
+    expect(strip()).toHaveTextContent('Escolha cartas da mão')
+    expect(attack()).toBeDisabled()
+    pick('f2')
+    pick('f1')
+    expect(attack()).toBeDisabled()
+    await waitFor(() => expect(strip()).toHaveTextContent('Ataque 6 → 10'))
+    fireEvent.click(attack())
     // Na ordem da mão, e não na do clique.
     expect(onAction).toHaveBeenCalledExactlyOnceWith({
       type: 'combatAttack',
@@ -534,39 +560,48 @@ describe('REQ-361: Reforço de ataque', () => {
     })
   })
 
-  it('REQ-361: trocar as cartas trava o botão até a prévia da escolha nova chegar', async () => {
+  it('REQ-361: o bônus, as combinações e a explicação ficam na dica', async () => {
     openBoost()
-    pick(/^Força/)
-    expect(await screen.findByText('+20%', { selector: 'dd' })).toBeVisible()
-    expect(button('Atacar com reforço')).toBeEnabled()
-    pick(/^Resistência/)
-    expect(button('Atacar com reforço')).toBeDisabled()
-    expect(await screen.findByText('+60%')).toBeInTheDocument()
-    pick(/^Força/)
-    pick(/^Resistência/)
-    expect(button('Atacar com reforço')).toBeDisabled()
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Escolha as cartas para ver o bônus.',
-    )
+    pick('f1')
+    pick('f2')
+    await waitFor(() => expect(attack()).toBeEnabled())
+    expect(strip()).not.toHaveTextContent('Dupla')
+    fireEvent.focus(within(strip()).getByText('Reforço'))
+    const tip = screen.getByRole('tooltip')
+    for (const text of [
+      '+60%',
+      '+15% Dupla de Força',
+      'mesmo se o ataque errar',
+    ])
+      expect(tip).toHaveTextContent(text)
+    expect(tip).not.toHaveTextContent('limite')
   })
 
-  it('REQ-361: no teto, a prévia diz que o bônus chegou ao limite', async () => {
+  it('REQ-361: trocar as cartas trava "Atacar", e a mesma escolha pede a prévia de novo', async () => {
+    let base = 6
     server.use(
       http.post(previewUrl, () =>
         HttpResponse.json({
           bonusPercent: 300,
           capped: true,
-          attack: 6,
-          boostedAttack: 26,
+          attack: base++,
+          boostedAttack: 20,
           parts: [],
         }),
       ),
     )
     openBoost()
-    pick(/^Força/)
-    expect(await screen.findByText(/^\+300%/)).toHaveTextContent(
-      '+300% (limite)',
-    )
+    pick('f1')
+    await waitFor(() => expect(strip()).toHaveTextContent('Ataque 6 → 20'))
+    fireEvent.focus(within(strip()).getByText('Reforço'))
+    expect(screen.getByRole('tooltip')).toHaveTextContent('+300% (limite)')
+    pick('f1')
+    expect(attack()).toBeDisabled()
+    // A consulta sem uso sai do cache no próximo ciclo.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)))
+    pick('f1')
+    expect(strip()).toHaveTextContent('Calculando…')
+    await waitFor(() => expect(strip()).toHaveTextContent('Ataque 7 → 20'))
   })
 
   it.each([
@@ -578,7 +613,7 @@ describe('REQ-361: Reforço de ataque', () => {
     ['staleCombatTurn', 'O combate mudou. Escolha o ataque de novo.'],
     ['motivoNovo', 'Esta ação não é permitida agora.'],
   ])(
-    'REQ-361: prévia recusada por %s mostra o motivo, e só o ataque sem reforço segue possível',
+    'REQ-361: prévia recusada por %s mostra o motivo e trava "Atacar"',
     async (reason, text) => {
       server.use(
         http.post(previewUrl, () =>
@@ -595,65 +630,59 @@ describe('REQ-361: Reforço de ataque', () => {
         ),
       )
       openBoost()
-      pick(/^Força/)
+      pick('f1')
       expect((await screen.findByRole('alert')).textContent).toBe(text)
-      expect(button('Atacar com reforço')).toBeDisabled()
-      expect(button('Atacar sem reforço')).toBeEnabled()
+      expect(attack()).toBeDisabled()
     },
   )
 
-  it('REQ-361: sem resposta do backend, a prévia explica como tentar de novo', async () => {
+  it('REQ-361: sem resposta do backend, a faixa explica como tentar de novo', async () => {
     server.use(http.post(previewUrl, () => HttpResponse.error()))
     openBoost()
-    pick(/^Força/)
+    pick('f1')
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Não foi possível ver o bônus.',
     )
     server.resetHandlers()
-    pick(/^Força/)
-    pick(/^Força/)
-    expect(await screen.findByText('+20%', { selector: 'dd' })).toBeVisible()
+    pick('f1')
+    pick('f1')
+    await waitFor(() => expect(attack()).toBeEnabled())
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it('REQ-361: a mesma escolha pede a prévia de novo, sem reaproveitar a anterior', async () => {
-    let attack = 6
-    server.use(
-      http.post(previewUrl, () =>
-        HttpResponse.json({
-          bonusPercent: 20,
-          capped: false,
-          attack: attack++,
-          boostedAttack: 20,
-          parts: [],
-        }),
-      ),
+  it.each(['Cancelar', 'Escape'])(
+    'REQ-361: %s desfaz a escolha, não envia nada e devolve o foco ao inimigo',
+    (how) => {
+      const { onAction } = openBoost()
+      pick('f1')
+      if (how === 'Cancelar') fireEvent.click(button(how))
+      else fireEvent.keyDown(document.body, { key: how })
+      expect(
+        screen.queryByRole('group', { name: 'Reforçar ataque' }),
+      ).toBeNull()
+      expect(document.querySelector('[data-boost-target]')).toBeNull()
+      expect(fighter(/Lobo Cinzento/)).toHaveFocus()
+      expect(onAction).not.toHaveBeenCalled()
+    },
+  )
+})
+
+describe('REQ-361: escolha do Reforço', () => {
+  it('REQ-361: outro estado do combate desfaz a escolha', () => {
+    const { combat } = combatScenario('party-combat-boost')!.party
+    const { result, rerender } = renderHook(
+      ({ current }) => useBoostChoice(current),
+      { initialProps: { current: combat ?? null } },
     )
-    openBoost()
-    pick(/^Força/)
-    expect(await screen.findByText('6')).toBeVisible()
-    pick(/^Força/)
-    // A consulta sem uso sai do cache no próximo ciclo.
-    await act(() => new Promise((resolve) => setTimeout(resolve, 10)))
-    pick(/^Força/)
-    expect(screen.queryByText('6')).toBeNull()
-    expect(await screen.findByText('7')).toBeVisible()
-  })
-
-  it('REQ-361: "Voltar" devolve o menu do inimigo e o foco a "Atacar", sem enviar nada', () => {
-    const { onAction } = openBoost()
-    fireEvent.click(button('Voltar'))
-    expect(button('Atacar')).toHaveFocus()
-    expect(screen.queryByRole('checkbox')).toBeNull()
-    expect(onAction).not.toHaveBeenCalled()
-  })
-
-  it('REQ-361: sem cartas válidas, "Atacar" envia direto', () => {
-    const { onAction, combat } = openBoost({ boostableCards: [] })
-    expect(onAction).toHaveBeenCalledExactlyOnceWith({
-      type: 'combatAttack',
-      ...ids(combat),
+    act(() => result.current.start('wolf-1'))
+    act(() => result.current.choice!.toggle('f2'))
+    expect(result.current.choice).toMatchObject({
       targetId: 'wolf-1',
+      picked: ['f2'],
     })
+    rerender({ current: { ...combat! } })
+    expect(result.current.choice).toBeNull()
+    rerender({ current: combat! })
+    expect(result.current.choice).toBeNull()
   })
 })

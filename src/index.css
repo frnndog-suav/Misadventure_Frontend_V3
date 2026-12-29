@@ -866,6 +866,52 @@ h1 {
   }
 }
 
+/* REQ-361: escolha do Reforço. As cartas ficam do tamanho do leque, para a
+   faixa e o alvo continuarem à vista; o botão direito ainda amplia. */
+.table-hand[data-boosting] .table-hand__card > .detail-card {
+  z-index: 0;
+  transform: translate(-50%, 0) translateY(10rem) rotate(var(--hand-angle))
+    translateY(-10rem) scale(0.5);
+}
+
+.table-hand[data-boosting] .table-hand__card > .detail-card::before {
+  content: none;
+}
+
+.table-hand[data-boosting] .table-hand__card > .detail-card::after {
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  transform: scale(2) translateY(10rem) rotate(calc(-1 * var(--hand-angle)))
+    translateY(-10rem) translateX(-50%);
+}
+
+.table-hand__card[data-boost='off'] > .detail-card {
+  filter: brightness(0.4) saturate(0.4);
+}
+
+.table-hand__card[data-boost='picked'] > .detail-card {
+  outline: 6px solid var(--color-accent);
+}
+
+/* A parte de baixo da carta que subiu continua clicável. */
+.table-hand[data-boosting]
+  .table-hand__card[data-boost='picked']
+  > .detail-card::after {
+  block-size: 9.35rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .table-hand__card[data-boost='picked'] > .detail-card {
+    translate: 0 -0.6rem;
+  }
+
+  .table-hand__card > .detail-card {
+    transition:
+      translate 150ms ease-out,
+      filter 150ms ease-out;
+  }
+}
+
 /* Detalhe da carta (REQ-306): só a carta, ampliada pelo `zoom` para os textos
    crescerem junto, com os botões no canto da janela. */
 .card-detail {

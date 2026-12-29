@@ -133,6 +133,27 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: space-evenly;
+  container-type: inline-size;
+}
+
+/* Colunas estreitas: o nome vai para baixo do círculo, em vez de quebrar letra
+   por letra ao lado dele. */
+@container (max-width: 26rem) {
+  .combat-sides > ul:has(> :nth-child(4)) > .fighter {
+    --orb: clamp(3.4rem, 9vh, 8.5rem);
+  }
+  .combat-sides > ul:has(> :nth-child(4)) .fighter__button {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: var(--space-1);
+    text-align: center;
+  }
+  .combat-sides > ul:has(> :nth-child(4)) .fighter__info {
+    inline-size: 100%;
+  }
+  .combat-sides > ul:has(> :nth-child(4)) .fighter__name {
+    font-size: var(--text-sm);
+  }
 }
 
 .fighter {
@@ -374,55 +395,38 @@
   margin: 0;
 }
 
-/* REQ-361: escolha à esquerda, prévia e confirmação à direita, tudo à vista. */
-.combat-menu:has(.attack-boost) {
-  inline-size: min(44rem, calc(100vw - 2rem));
-  max-inline-size: none;
-}
-
-.attack-boost {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: var(--space-4);
-}
-
-.attack-boost > div {
+/* REQ-361: faixa do Reforço, no rodapé, sem cobrir a arena nem a mão. */
+.boost-strip {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: var(--space-2);
   min-inline-size: 0;
 }
 
-/* Altura fixa: a prévia chega e muda sem empurrar os botões. */
-.attack-boost__preview {
-  block-size: 11.5rem;
-  overflow-y: auto;
-  line-height: 1.35;
+.boost-strip__text {
+  min-inline-size: 0;
+  line-height: 1.15;
 }
 
-.attack-boost__preview :is(dl, ul, p) {
-  margin: 0;
-}
-
-.attack-boost__preview dl > div {
-  display: flex;
-  justify-content: space-between;
-}
-
-.attack-boost__preview dd {
-  margin: 0;
+.boost-strip__text strong {
   color: var(--color-accent);
 }
 
-.attack-boost__preview ul {
-  padding: var(--space-2) 0 0;
+.boost-strip__text [role='alert'] {
+  display: block;
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+.boost-strip__parts {
+  margin: var(--space-1) 0;
+  padding: 0;
   list-style: none;
 }
 
-.attack-boost__actions {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
+.fighter[data-boost-target] .fighter__orb {
+  outline: 3px dashed var(--color-interaction);
+  outline-offset: 3px;
 }
 
 .cycle-overlay {

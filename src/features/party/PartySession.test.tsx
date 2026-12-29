@@ -7221,6 +7221,46 @@ describe('REQ-304 e REQ-305: resultado do combate no palco', () => {
     expect(screen.queryByText(/Derrota/)).toBeNull()
   })
 
+  it('REQ-361: "Reforçar ataque" acende só as cartas válidas da mão e gasta as escolhidas', async () => {
+    renderParty('party-combat-boost')
+    fireEvent.click(
+      within(await openFighter()).getByRole('button', {
+        name: 'Reforçar ataque',
+      }),
+    )
+    const hand = screen.getByRole('region', { name: 'Mão (5)' })
+    const card = (name: string | RegExp) =>
+      within(hand).getAllByRole('group', { name })
+    expect(card(/do Reforço/)).toHaveLength(4)
+    expect(card('Sorte')[0]!.closest('[data-boost]')).toHaveAttribute(
+      'data-boost',
+      'off',
+    )
+    const ready = 'Força, carta principal do Reforço, não escolhida'
+    expect(card(ready)[0]).toHaveFocus()
+    expect(screen.getByRole('tooltip')).toHaveTextContent(
+      'Carta principal do Reforço',
+    )
+    fireEvent.click(card(ready)[0]!)
+    fireEvent.keyDown(card(ready)[0]!, { key: 'Enter' })
+    expect(card('Força, carta principal do Reforço, escolhida')).toHaveLength(2)
+    fireEvent.click(
+      card('Sabedoria, carta secundária do Reforço, não escolhida')[0]!,
+    )
+    fireEvent.keyDown(
+      card('Sabedoria, carta secundária do Reforço, escolhida')[0]!,
+      { key: ' ' },
+    )
+    const strip = screen.getByRole('group', { name: 'Reforçar ataque' })
+    await waitFor(() => expect(strip).toHaveTextContent('Ataque 6 → 10'))
+    fireEvent.click(within(strip).getByRole('button', { name: 'Atacar' }))
+    await skipCombat()
+    expect(
+      await screen.findByRole('region', { name: 'Mão (3)' }),
+    ).toBeInTheDocument()
+    expect(document.querySelector('[data-boost]')).toBeNull()
+  })
+
   it.each([
     [
       'boostCardNotInHand',
