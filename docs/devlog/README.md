@@ -615,3 +615,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 572 | T-427 a T-432 | [Modelos 3D pontuais](572-feat-55-modelos-3d.md) | FEAT-55 planejada para o futuro, implementação não autorizada |
 | 573 | CHORE | [Rodar só os testes afetados](573-chore-testes-afetados.md) | aguardando revisão |
 | 574 | CHORE | [Desenvolvimento mais rápido e reutilização primeiro](574-chore-instrucoes-ageis.md) | aguardando revisão |
+| 575 | CHORE | [Documentos compartilhados em texto neutro](575-chore-documentos-neutros.md) | aguardando revisão |
