@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.221 · **Data:** 2026-12-29
+> **Versão da spec:** 2.222 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2413,6 +2413,8 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 ## Decisões
 
+- **D-192 — Interação com a mão (2026-12-29, item 22 da revisão de voz).** T-414. Planejar leque responsivo com a identidade visual do jogo (devlog 566).
+
 - **D-191 — Textos e travas das classes (2026-12-29, item 21 da revisão de voz).** T-387 e T-413. Revê a D-160 quanto aos exemplos e ao tom dos textos. (1) Sem exemplos nem ambientação, por decisão do autor. (2) O texto cita só o que já funciona: vantagem, não promete o que não acontece; desvantagem, algumas especializações podem mostrar só a trava por enquanto. Rejeitado: descrever o efeito planejado. (3) A trava é uma linha à parte, com números do backend: vantagem, acompanha o laboratório; desvantagem, exige mudar o contrato. Rejeitado: escrever os números no texto. (4) A Técnica fica embaixo dos atributos principais, e as especializações ocupam o lado direito inteiro, por decisão do autor.
 - **D-190 — Reforço pela mão, brilho da vez e inimigo que o impede (2026-12-29, item 20 da revisão de voz).** T-409 a T-412. (1) O Reforço passa a ser escolhido nas cartas da mão, e não num quadro: vantagem, usa as cartas de verdade e mostra menos texto; desvantagem, dá mais trabalho e a mão ganha mais um modo. Proposta do agente, que o autor quer testar. Rejeitado: só rearrumar o quadro. (2) "Atacar" passa a atacar direto, e o Reforço ganha opção própria no menu. (3) O brilho pulsa só na vez do jogador, por decisão do autor. O contorno discreto dos demais na linha do tempo é proposta do agente, para a ordem continuar legível. (4) O inimigo que impede o Reforço não é avisado na tela, por decisão do autor: vantagem, premia quem observa e revela o inimigo; desvantagem, a falta da opção pode parecer defeito. É uma exceção ao REQ-344, que mostra as opções bloqueadas com o motivo. (5) O efeito vale só contra o inimigo que o tem e fica em chefes e alguns inimigos fortes.
 - **D-189 — Barra da classe (2026-12-29, item 19 da revisão de voz).** T-408. Propostas do agente aprovadas pelo autor. (1) A Técnica sai do resumo e vai para uma barra sempre visível: vantagem, um clique a menos e a ação à vista quando o jogador trava num evento; desvantagem, ocupa altura da tela. Rejeitado: um mini-avatar com gaveta, que custa um clique a mais. (2) A barra fica acima da mão, e não colada à área de pagamento, porque o mapa não tem essa área e a barra mudaria de lugar entre as telas. (3) No combate ela some, e a Técnica fica no menu do próprio avatar na arena (T-386): vantagem, um só caminho para a ação; desvantagem, o lugar muda no combate. (4) Tarefa separada da T-386, porque só a T-386 depende do backend. A barra substitui o atalho "Técnicas" que a T-386 previa junto ao contador da mão. Outras ações da classe podem entrar na barra no futuro, quando existirem nas regras.
@@ -3968,6 +3970,15 @@ As quatro tarefas seguintes tratam do combate (item 20 da revisão de voz). Orde
 
 Fora desta tarefa: criar os efeitos que faltam.
 
+### Item 22 da revisão de voz — Mão do jogador (D-192)
+
+- [ ] **T-414 — Adaptar o leque ao tamanho da mão e ao espaço disponível** (REQ-128 e REQ-325).
+
+#### Critérios da T-414
+
+- Dada uma carta, quando a mão entrar em repouso, então centralizá-la sem inclinação. Com várias, variar gradualmente altura, sobreposição e inclinação do centro às pontas. Evitar mudanças bruscas ao acrescentar uma carta ou redimensionar a janela.
+- Dada uma mão cheia, quando o jogador percorrer o leque, então cada carta, inclusive nas duas bordas, terá uma faixa acessível ao ponteiro e ao foco. Manter arte e sinais de identificação visíveis, sem cortes nas extremidades ou bloqueio dos controles da mesa.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -4392,3 +4403,4 @@ Fora desta tarefa: criar os efeitos que faltam.
 | 2.219 | 2026-12-29 | T-408 aberta para a barra da classe, sempre visível acima da mão no mapa e no evento. T-386 revista: fica com o combate e o limite por classe. D-189 (devlog 563). |
 | 2.220 | 2026-12-29 | Combate: T-409 aberta para a recusa do Reforço, T-410 para escolhê-lo com as cartas da mão, T-411 para o brilho de quem está na vez e T-412 para inimigos que o impedem, bloqueada pelo backend. D-190 (devlog 564). |
 | 2.221 | 2026-12-29 | T-387 revista com o arranjo novo da etapa Classe e mais espaço no Novo jogo. T-413 aberta para textos diretos e travas das classes e especializações, dependente do backend. D-191 (devlog 565). |
+| 2.222 | 2026-12-29 | Item 22 da revisão de voz. T-414 — leque responsivo. D-192 (devlog 566). |

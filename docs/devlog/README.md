@@ -606,3 +606,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 563 | T-408 e T-386 | [Barra da classe sempre visível](563-t-408-barra-da-classe.md) | planejamento aprovado, implementação pendente |
 | 564 | T-409 a T-412 | [Reforço e brilho da vez no combate](564-t-409-t-412-reforco-no-combate.md) | planejamento aprovado, implementação pendente (T-412 depende do backend) |
 | 565 | T-387 e T-413 | [Etapa Classe: arranjo, textos e travas](565-t-387-t-413-etapa-classe.md) | planejamento aprovado, implementação pendente (T-413 depende do backend) |
+| 566 | T-414 | [Movimento da mão](566-t-414-t-418-mao.md) | planejamento parcial, implementação pendente |
