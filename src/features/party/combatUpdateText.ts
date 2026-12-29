@@ -70,6 +70,8 @@ export function combatUpdateText(
       return `${name(update.targetId)} ${update.amount > 0 ? 'recuperou' : 'perdeu'} ${Math.abs(update.amount)} de vida · ${update.targetHealth} PV`
     case 'combatEnemyInfoRevealed':
       return `Revelado: ${update.info.map((info) => enemyInfoLabels[info]).join(', ')} · ${update.targetIds.map(name).join(', ')}`
+    case 'combatAttackBoosted':
+      return `${name(update.actorId)} reforçou o ataque em ${name(update.targetId)} com ${update.cards.length} ${update.cards.length === 1 ? 'carta' : 'cartas'} · +${update.bonusPercent}% de Ataque`
     case 'combatDamageResolved':
       return `${update.actorId === null ? 'Efeito' : name(update.actorId)} → ${name(update.targetId)} · ${update.hit === false ? 'errou' : `${update.damage} de dano`} · ${update.targetHealth} PV${update.reflectedDamage ? ` · Reflexão: ${update.reflectedDamage} de dano` : ''}`
     case 'combatEscapeAttempted':

@@ -38,6 +38,7 @@ import {
   questConfigLimits,
 } from '../api/labConfig'
 import type { GameConfigValues } from '../api/labConfig'
+import type { Party } from '../api/parties'
 import type { BuildCheck } from '../api/newGame'
 import type { z } from 'zod'
 import { delay, http, HttpResponse, type RequestHandler } from 'msw'
@@ -74,6 +75,7 @@ import {
 } from './blacksmithFixtures'
 import {
   acceptCombatResponse,
+  attackBoostPreviews,
   combatScenario,
   combatWithoutBadOutcomeCardFixture,
   executableCombatCardFixture,
@@ -122,6 +124,8 @@ import {
   respawnTownFixture,
   runeAxeFixture,
   strengthEnhancedFixture,
+  luckBasicFixture,
+  wisdomBasicFixture,
 } from './catalogFixtures'
 import { classesFixture } from './classFixtures'
 import type {
@@ -416,6 +420,34 @@ function partyCreationOptions() {
   return { minPlayers, maxPlayers }
 }
 
+const actionDenied = (reason: string) =>
+  HttpResponse.json(
+    { error: { ...actionNotAllowedFixture.error, details: { reason } } },
+    { status: 409 },
+  )
+
+/** Cópias escolhidas na ordem da mão: a chave das respostas prontas do Reforço. */
+const boostKey = (party: Party, copyIds: readonly unknown[]) =>
+  party.members[0]!.player.handCopies.map(({ copyId }) => copyId)
+    .filter((copyId) => copyIds.includes(copyId))
+    .join(',')
+
+/** FEAT-52: recusas do Reforço, conferidas só contra o estado do cenário. */
+function boostRefusal(party: Party, copyIds: readonly unknown[]) {
+  const repeated = copyIds.findIndex((id, i) => copyIds.indexOf(id) !== i)
+  if (repeated !== -1)
+    return HttpResponse.json(
+      marketInvalidFixture(`boostCopyIds.${repeated}`, 'duplicateCard'),
+      { status: 400 },
+    )
+  const among = (list: readonly { copyId: string }[] = []) =>
+    copyIds.every((id) => list.some(({ copyId }) => copyId === id))
+  if (!among(party.members[0]?.player.handCopies))
+    return actionDenied('boostCardNotInHand')
+  if (!among(party.combat?.boostableCards))
+    return actionDenied('boostCardNotEligible')
+}
+
 /**
  * POST /parties/:partyId/actions: tabela de cenários do contrato (D-55, D-56)
  * — escolhe a resposta pronta pelo grupo e pelo corpo, sem estado nem regra de
@@ -636,6 +668,12 @@ async function partyActionScenario(
       if (!activeCombat.attackTargetIds.includes(targetId))
         return deny('combatTargetUnavailable')
       key = type + ':' + targetId
+      const boost = field(body, 'boostCopyIds')
+      if (Array.isArray(boost) && boost.length > 0) {
+        const refusal = boostRefusal(combat.party, boost)
+        if (refusal) return refusal
+        key += ':' + boostKey(combat.party, boost)
+      }
     }
     if (type === 'resolveReward') {
       const rewardId = field(body, 'rewardId')
@@ -1295,6 +1333,8 @@ function catalogCardScenario(cardId: string): Response {
                 ...fixtureCardsFixture,
                 ...attributeBuildCards,
                 strengthEnhancedFixture,
+                wisdomBasicFixture,
+                luckBasicFixture,
                 bossDimensionFixture,
                 escapableBossDimensionFixture,
                 nextDimensionFixture,
@@ -2477,6 +2517,27 @@ export const handlers: RequestHandler[] = [
         params.partyId,
         () => new HttpResponse(null, { status: 204 }),
       ),
+  ),
+  // FEAT-52: prévias prontas por escolha de cartas; não muda o estado.
+  http.post(
+    '*/parties/:partyId/combat/attack-boost-preview',
+    async ({ params, request }) => {
+      const party = combatScenario(params.partyId)?.party
+      const body = await jsonBody(request)
+      const boost = field(body, 'boostCopyIds')
+      if (!party || !Array.isArray(boost) || boost.length === 0)
+        return HttpResponse.json(actionInvalidUnknownActionFixture, {
+          status: 400,
+        })
+      if (party.combat?.id !== field(body, 'combatId'))
+        return actionDenied('staleCombat')
+      if (party.combat?.turn.id !== field(body, 'turnId'))
+        return actionDenied('staleCombatTurn')
+      return (
+        boostRefusal(party, boost) ??
+        HttpResponse.json(attackBoostPreviews[boostKey(party, boost)])
+      )
+    },
   ),
   http.post('*/parties/:partyId/actions', async ({ params, request }) => {
     if (params.partyId === helperPresentationId) {

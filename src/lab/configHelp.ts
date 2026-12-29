@@ -63,6 +63,17 @@ export const valueGroups = [
       'channelInterruptDamagePercent',
       'elementAdvantageBonusPercent',
       'elementDisadvantagePenaltyPercent',
+      'boostMainPercent',
+      'boostSecondaryPercent',
+      'boostExtraMainPercent',
+      'boostExtraSecondaryPercent',
+      'boostQuantityPercent',
+      'boostPairPercent',
+      'boostTriplePercent',
+      'boostQuadPercent',
+      'boostQuintPercent',
+      'boostMixedPairPercent',
+      'boostMaxPercent',
     ],
   },
   {
@@ -283,6 +294,26 @@ export const fieldHelp: Record<NumericKey, string> = {
     'Bônus de dano quando o elemento do atacante tem vantagem sobre o do alvo.',
   elementDisadvantagePenaltyPercent:
     'Redução de dano quando o elemento do atacante tem desvantagem sobre o do alvo.',
+  // README 19.3 (Reforço)
+  boostMainPercent:
+    'Bônus no Ataque por carta principal descartada no Reforço, até a 5ª carta. Principal é a de um atributo essencial da classe.',
+  boostSecondaryPercent:
+    'Bônus no Ataque por carta secundária descartada no Reforço, até a 5ª carta. Secundária é a de um atributo adicional de uma especialização da classe.',
+  boostExtraMainPercent:
+    'Bônus por carta principal da 6ª em diante. Menor que o das primeiras, segura o ganho das mãos grandes.',
+  boostExtraSecondaryPercent:
+    'Bônus por carta secundária da 6ª em diante. Menor que o das primeiras, segura o ganho das mãos grandes.',
+  boostQuantityPercent:
+    'Bônus por carta além da 1ª no mesmo Reforço, até a 5ª.',
+  boostPairPercent: 'Bônus por um grupo de 2 cartas do mesmo atributo.',
+  boostTriplePercent: 'Bônus por um grupo de 3 cartas do mesmo atributo.',
+  boostQuadPercent: 'Bônus por um grupo de 4 cartas do mesmo atributo.',
+  boostQuintPercent:
+    'Bônus por um grupo de 5 ou mais cartas do mesmo atributo.',
+  boostMixedPairPercent:
+    'Bônus por exatamente 1 carta de cada atributo essencial da mesma classe.',
+  boostMaxPercent:
+    'Limite do bônus total de um Reforço. Pesa no dano máximo de um único ataque.',
   // README 12.5, 15, 20.1, 20.2
   recoverHealthPercent:
     'Vida restaurada pela ação Recuperar, em parte da vida máxima. Pesa no ritmo de cura fora de combate.',

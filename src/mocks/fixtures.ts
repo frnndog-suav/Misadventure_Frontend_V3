@@ -99,6 +99,18 @@ const defaultValues: LabConfig['values'] = {
   channelInterruptDamagePercent: 20,
   elementAdvantageBonusPercent: 25,
   elementDisadvantagePenaltyPercent: 25,
+  // FEAT-52 (CONTRATO v1.173)
+  boostMainPercent: 20,
+  boostSecondaryPercent: 10,
+  boostExtraMainPercent: 10,
+  boostExtraSecondaryPercent: 5,
+  boostQuantityPercent: 5,
+  boostPairPercent: 15,
+  boostTriplePercent: 40,
+  boostQuadPercent: 60,
+  boostQuintPercent: 75,
+  boostMixedPairPercent: 15,
+  boostMaxPercent: 300,
   enemyAbilityPriorities: {
     aggressive: ['highestPower'],
     hunter: ['highestPower'],
@@ -116,6 +128,7 @@ const defaultValues: LabConfig['values'] = {
 }
 
 const modifierDefaultLimit = { min: 0, max: 1000 }
+const boostLimit = { min: 0, max: 1000 }
 
 export const labConfigDefaultsFixture: LabConfig = {
   values: defaultValues,
@@ -169,6 +182,17 @@ export const labConfigDefaultsFixture: LabConfig = {
     channelInterruptDamagePercent: { min: 0, max: 100 },
     elementAdvantageBonusPercent: { min: 0, max: 100 },
     elementDisadvantagePenaltyPercent: { min: 0, max: 100 },
+    boostMainPercent: boostLimit,
+    boostSecondaryPercent: boostLimit,
+    boostExtraMainPercent: boostLimit,
+    boostExtraSecondaryPercent: boostLimit,
+    boostQuantityPercent: boostLimit,
+    boostPairPercent: boostLimit,
+    boostTriplePercent: boostLimit,
+    boostQuadPercent: boostLimit,
+    boostQuintPercent: boostLimit,
+    boostMixedPairPercent: boostLimit,
+    boostMaxPercent: boostLimit,
     escapeVigorPercent: { min: 0, max: 100 },
     reserveDeck: { minEntries: 1, minWeight: 1 },
     enemyTargetPriorities: { minEntries: 1 },

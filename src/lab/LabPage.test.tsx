@@ -237,6 +237,24 @@ const mountLabels = [
   ['mountFolderCapacity', 'Capacidade da pasta extra da montaria'],
 ] as const
 
+/** FEAT-52 (REQ-361): as 11 chaves, no fim do grupo "Combate". */
+const boostLabels = [
+  ['boostMainPercent', 'Reforço: carta principal, até a 5ª (%)'],
+  ['boostSecondaryPercent', 'Reforço: carta secundária, até a 5ª (%)'],
+  ['boostExtraMainPercent', 'Reforço: carta principal, da 6ª em diante (%)'],
+  [
+    'boostExtraSecondaryPercent',
+    'Reforço: carta secundária, da 6ª em diante (%)',
+  ],
+  ['boostQuantityPercent', 'Reforço: por carta além da 1ª, até a 5ª (%)'],
+  ['boostPairPercent', 'Reforço: dupla do mesmo atributo (%)'],
+  ['boostTriplePercent', 'Reforço: trinca do mesmo atributo (%)'],
+  ['boostQuadPercent', 'Reforço: quadra do mesmo atributo (%)'],
+  ['boostQuintPercent', 'Reforço: 5 ou mais do mesmo atributo (%)'],
+  ['boostMixedPairPercent', 'Reforço: dupla mista (%)'],
+  ['boostMaxPercent', 'Reforço: teto do bônus (%)'],
+] as const
+
 /** REQ-162: rótulos dos campos de um grupo, na ordem da tela. */
 function groupNames(title: string): (string | undefined)[] {
   return within(screen.getByRole('group', { name: title }))
@@ -1249,6 +1267,18 @@ describe('REQ-162: grupos, busca e ajuda dos valores', () => {
     expect(groupNames('Mercado e boosters')).toHaveLength(29)
   })
 
+  it('REQ-361: o grupo "Combate" termina com os 11 valores do Reforço, com padrão e limites', async () => {
+    renderLab()
+    await loaded()
+    expect(groupNames('Combate').slice(-boostLabels.length)).toEqual(
+      boostLabels.map(([, label]) => label),
+    )
+    for (const [key, label] of boostLabels)
+      expect(screen.getByLabelText(label)).toHaveAccessibleDescription(
+        `Padrão: ${labConfigDefaultsFixture.defaults[key]} · Mín. 0 · Máx. 1000`,
+      )
+  })
+
   it('REQ-162: campo cujo valor não veio do backend não aparece, e grupo sem campos some', async () => {
     const values: Record<string, unknown> = {
       ...labConfigDefaultsFixture.values,
@@ -1265,6 +1295,7 @@ describe('REQ-162: grupos, busca e ajuda dos valores', () => {
       'channelInterruptDamagePercent',
       'elementAdvantageBonusPercent',
       'elementDisadvantagePenaltyPercent',
+      ...boostLabels.map(([key]) => key),
     ])
       delete values[key]
     server.use(

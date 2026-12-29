@@ -1,4 +1,5 @@
 import type { Party, PartyActionResponse } from '../api/parties'
+import type { AttackBoostPreview } from '../api/combat'
 import type { CombatEventCard } from '../api/catalog'
 import { howlingWolvesFixture } from './catalogFixtures'
 import { partyAnticipationFixture } from './randomEventFixtures'
@@ -79,6 +80,7 @@ const combat: NonNullable<Party['combat']> = {
     },
   ],
   attackTargetIds: [],
+  boostableCards: [],
   abilities: [],
   effects: [],
   abilityStates: [],
@@ -798,6 +800,190 @@ function amplifyAfter(units: number): PartyActionResponse {
   }
 }
 
+/**
+ * FEAT-52 (CONTRATO v1.173): Guerreiro com Força, Força, Resistência, Sabedoria
+ * e Sorte. Prévias e respostas prontas para cada escolha possível de cartas.
+ */
+const boostHand = [
+  { copyId: 'f1', cardId: 'fixture.strength-basic' },
+  { copyId: 'f2', cardId: 'fixture.strength-basic' },
+  { copyId: 'r1', cardId: 'fixture.endurance-basic' },
+  { copyId: 's1', cardId: 'fixture.wisdom-basic' },
+  { copyId: 'l1', cardId: 'fixture.luck-basic' },
+]
+const boostPreview = (
+  bonusPercent: number,
+  boostedAttack: number,
+  ...parts: [percent: number, text: string][]
+): AttackBoostPreview => ({
+  bonusPercent,
+  capped: false,
+  attack: 6,
+  boostedAttack,
+  parts: parts.map(([percent, text]) => ({ percent, text })),
+})
+const oneStrength = boostPreview(20, 7, [20, '1 carta principal'])
+const strengthAndWisdom = boostPreview(
+  35,
+  8,
+  [20, '1 carta principal'],
+  [10, '1 carta secundária'],
+  [5, '2 cartas no mesmo ataque'],
+)
+const mixedPair = boostPreview(
+  60,
+  10,
+  [40, '2 cartas principais'],
+  [5, '2 cartas no mesmo ataque'],
+  [15, 'Dupla mista de Força e Resistência'],
+)
+const mixedPairAndWisdom = boostPreview(
+  75,
+  11,
+  [40, '2 cartas principais'],
+  [10, '1 carta secundária'],
+  [10, '3 cartas no mesmo ataque'],
+  [15, 'Dupla mista de Força e Resistência'],
+)
+/** Chave: cópias escolhidas, na ordem da mão. */
+export const attackBoostPreviews: Readonly<Record<string, AttackBoostPreview>> =
+  {
+    f1: oneStrength,
+    f2: oneStrength,
+    r1: oneStrength,
+    s1: boostPreview(10, 7, [10, '1 carta secundária']),
+    'f1,f2': boostPreview(
+      60,
+      10,
+      [40, '2 cartas principais'],
+      [5, '2 cartas no mesmo ataque'],
+      [15, 'Dupla de Força'],
+    ),
+    'f1,r1': mixedPair,
+    'f2,r1': mixedPair,
+    'f1,s1': strengthAndWisdom,
+    'f2,s1': strengthAndWisdom,
+    'r1,s1': strengthAndWisdom,
+    'f1,f2,r1': boostPreview(
+      85,
+      12,
+      [60, '3 cartas principais'],
+      [10, '3 cartas no mesmo ataque'],
+      [15, 'Dupla de Força'],
+    ),
+    'f1,f2,s1': boostPreview(
+      75,
+      11,
+      [40, '2 cartas principais'],
+      [10, '1 carta secundária'],
+      [10, '3 cartas no mesmo ataque'],
+      [15, 'Dupla de Força'],
+    ),
+    'f1,r1,s1': mixedPairAndWisdom,
+    'f2,r1,s1': mixedPairAndWisdom,
+    'f1,f2,r1,s1': boostPreview(
+      100,
+      13,
+      [60, '3 cartas principais'],
+      [10, '1 carta secundária'],
+      [15, '4 cartas no mesmo ataque'],
+      [15, 'Dupla de Força'],
+    ),
+  }
+const boostSnapshot: Party = {
+  ...soloSnapshot,
+  id: 'party-combat-boost',
+  combat: {
+    ...soloCombat,
+    boostableCards: [
+      { copyId: 'f1', role: 'main' },
+      { copyId: 'f2', role: 'main' },
+      { copyId: 'r1', role: 'main' },
+      { copyId: 's1', role: 'secondary' },
+    ],
+  },
+  members: [
+    {
+      ...member,
+      player: {
+        ...soloSnapshot.members[0]!.player,
+        hand: boostHand.map(({ cardId }) => cardId),
+        handCopies: boostHand,
+      },
+    },
+  ],
+}
+function boostAfter(
+  copyIds: readonly string[],
+  bonusPercent: number,
+): PartyActionResponse {
+  const { player } = boostSnapshot.members[0]!
+  const spent = boostHand.filter(({ copyId }) => copyIds.includes(copyId))
+  const kept = boostHand.filter(({ copyId }) => !copyIds.includes(copyId))
+  const boosted = spent.length > 0
+  const targetHealth = boosted ? 2 : 5
+  return {
+    ...boostSnapshot,
+    combat: {
+      ...soloCombat,
+      turn: { ...soloCombat.turn, phase: 'attack', attacksRemaining: 0 },
+      enemies: soloCombat.enemies.map((enemy) => ({
+        ...enemy,
+        health: targetHealth,
+      })),
+      attackTargetIds: [],
+      abilities: [],
+      effects: [],
+    },
+    members: [
+      {
+        ...member,
+        player: {
+          ...player,
+          hand: kept.map(({ cardId }) => cardId),
+          handCopies: kept,
+          attributeDiscardPileCount:
+            player.attributeDiscardPileCount + spent.length,
+          availableActions: ['escapeCombat', 'endCombatTurn'],
+        },
+      },
+    ],
+    combatUpdates: [
+      ...(boosted
+        ? [
+            {
+              type: 'combatAttackBoosted' as const,
+              combatId,
+              actorId: member.id,
+              targetId: enemyId,
+              cards: spent,
+              bonusPercent,
+            },
+          ]
+        : []),
+      {
+        type: 'combatDamageResolved',
+        combatId,
+        actorId: member.id,
+        targetId: enemyId,
+        source: 'attack',
+        hit: true,
+        damage: 8 - targetHealth,
+        reflectedDamage: 0,
+        targetHealth,
+        actorHealth: player.health,
+      },
+    ],
+  }
+}
+const boostActions = Object.fromEntries([
+  ['combatAttack:wolf-1', boostAfter([], 0)],
+  ...Object.entries(attackBoostPreviews).map(([key, { bonusPercent }]) => [
+    `combatAttack:wolf-1:${key}`,
+    boostAfter(key.split(','), bonusPercent),
+  ]),
+]) as Record<string, PartyActionResponse>
+
 /** FEAT-47 (CONTRATO v1.147): três respostas prontas, na ordem do cenário. */
 const phasesCard: CombatEventCard = {
   ...executableCombatCardFixture,
@@ -1050,6 +1236,7 @@ const scenarios: ReadonlyMap<unknown, Scenario> = new Map<unknown, Scenario>([
       },
     },
   ],
+  [boostSnapshot.id, { party: boostSnapshot, actions: boostActions }],
   [crowdSnapshot.id, { party: crowdSnapshot, actions: {} }],
   [phasesSnapshot.id, { party: phasesSnapshot, actions: phasesActions }],
   [announcedSnapshot.id, { party: announcedSnapshot, actions: phasesActions }],

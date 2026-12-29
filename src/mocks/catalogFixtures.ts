@@ -159,6 +159,20 @@ export const strengthBasicFixture: Card = {
   effects: [],
 }
 
+/** Só na mão do Reforço (FEAT-52): respondem por id, fora das listas do catálogo. */
+export const wisdomBasicFixture: Card = {
+  ...strengthBasicFixture,
+  id: 'fixture.wisdom-basic',
+  name: 'Sabedoria',
+  attributes: ['wisdom'],
+}
+export const luckBasicFixture: Card = {
+  ...strengthBasicFixture,
+  id: 'fixture.luck-basic',
+  name: 'Sorte',
+  attributes: ['luck'],
+}
+
 /** Cópia exata do backend (coleção `fixture`, CONTRATO v0.12). */
 export const whisperingGroveFixture: Card = {
   market: null,

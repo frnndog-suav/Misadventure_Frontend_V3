@@ -34,6 +34,7 @@ import {
   playerClassSchema,
 } from './catalog'
 import {
+  attackBoostPreviewSchema,
   combatActionTypes,
   combatAbilityOptionSchema,
   combatResultSchema,
@@ -43,6 +44,8 @@ import {
   triggeredEffectChoiceSchema,
   type AbilityAmplifyRequest,
   type AbilitySource,
+  type AttackBoostPreview,
+  type AttackBoostPreviewRequest,
   type CombatAction,
   type CombatDecisionAction,
   type ResolveTriggeredEffectAction,
@@ -1140,6 +1143,9 @@ const actionNotAllowedDetails = z.object({
     'notAmplifiable',
     'amplifyUnitsExceeded',
     'notEnoughAmplifyCost',
+    // FEAT-52
+    'boostCardNotInHand',
+    'boostCardNotEligible',
   ]),
   questId: z.string().optional(),
   questCardId: z.string().optional(),
@@ -1228,6 +1234,31 @@ export function usePartyAction(
       return reconcile ? reconcile(response) : response
     },
     retry: false,
+  })
+}
+
+/**
+ * Prévia do Reforço (FEAT-52); sem cartas, a consulta fica parada. Nada fica em
+ * cache: um efeito usado no mesmo turno muda o ataque.
+ */
+export function useAttackBoostPreview(
+  partyId: string,
+  request: AttackBoostPreviewRequest,
+): UseQueryResult<AttackBoostPreview, Error> {
+  return useQuery({
+    queryKey: ['attackBoostPreview', partyId, request],
+    queryFn: async () =>
+      attackBoostPreviewSchema.parse(
+        await requestJson(
+          'POST',
+          `${partyPath(partyId)}/combat/attack-boost-preview`,
+          request,
+        ),
+      ),
+    enabled: request.boostCopyIds.length > 0,
+    retry: false,
+    staleTime: 0,
+    gcTime: 0,
   })
 }
 

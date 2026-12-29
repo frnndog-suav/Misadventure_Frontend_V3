@@ -108,3 +108,25 @@ describe('REQ-344: textos das transições novas', () => {
     expect(combatUpdateText(update, name)).toBe(text)
   })
 })
+
+it.each([
+  [1, 'Lia reforçou o ataque em Lich com 1 carta · +60% de Ataque'],
+  [2, 'Lia reforçou o ataque em Lich com 2 cartas · +60% de Ataque'],
+])('REQ-361: texto do Reforço com %i carta(s)', (count, text) => {
+  expect(
+    combatUpdateText(
+      {
+        combatId: 'c',
+        type: 'combatAttackBoosted',
+        actorId: 'm1',
+        targetId: 'boss',
+        cards: Array.from({ length: count }, (_, i) => ({
+          copyId: `f${i}`,
+          cardId: 'fixture.strength-basic',
+        })),
+        bonusPercent: 60,
+      },
+      name,
+    ),
+  ).toBe(text)
+})

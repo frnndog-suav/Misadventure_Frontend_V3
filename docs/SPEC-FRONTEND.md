@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.194 · **Data:** 2026-12-28
+> **Versão da spec:** 2.195 · **Data:** 2026-12-28
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2404,7 +2404,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 - **REQ-358 — Grafo da build** (altera REQ-214 e REQ-293). Dado o grafo, então a quantidade de cartas de cada atributo usa uma fonte grande, legível de longe. Quando o ponteiro repousa num atributo, então o quadro de informações abre junto do ponteiro, sem cobri-lo, sem cobrir o contador do centro (REQ-321) e dentro da janela, com animação de entrada e de saída; com foco pelo teclado, ele abre junto do atributo.
 - **REQ-359 — Telas cheias da zona** (altera REQ-42, REQ-52, REQ-73 a REQ-81, REQ-87 e REQ-139). Quando aciono "Ir ao Mercado", "Ir ao Ferreiro", "Oficina do Artífice", "Usar cofre" ou "Ajustar deck", então a ação abre numa tela que cobre a partida inteira, com título, ouro e "Voltar ao mapa", que volta sem enviar nada. Dado que a ação só gasta pontos ao confirmar, então a tela diz isso junto do botão de confirmar. Dado o Mercado, então as ofertas ficam em grupos (Estoque, Boosters, Singles, Vender, Serviços e, quando houver, Estábulo), escolhidos por abas, em cartões com arte, nome e preço; a lista de operações, o total previsto e a confirmação ficam fixos ao lado. Trocar de aba não perde a lista. Preços, limites e intenções não mudam.
 - **REQ-360 — Só recuperar e dicas (FEAT-51).** Dado o modal do REQ-353, então há um quarto cartão, "Só recuperar": "Recupera vida e Vigor sem mexer nas cartas.".
-- **REQ-361 — Reforço de ataque (FEAT-52).** Dado `boostableCards` com cartas, quando aciono "Atacar", então o menu do inimigo mostra as cartas que posso descartar, e só elas podem ser escolhidas, com o papel (principal ou secundária). O ataque com e sem Reforço, o bônus e as combinações vêm da prévia do backend. "Atacar sem reforço" vem primeiro; "Atacar com reforço" só fica ativo com carta escolhida e prévia recebida. Sem cartas válidas, "Atacar" envia direto, como hoje.
+- **REQ-361 — Reforço de ataque (FEAT-52).** Dado `boostableCards` com cartas, quando aciono "Atacar", então o menu do inimigo mostra as cartas que posso descartar, e só elas podem ser escolhidas, com o papel (principal ou secundária). O ataque com e sem Reforço, o bônus e as combinações vêm da prévia do backend. "Atacar sem reforço" vem primeiro; "Atacar com reforço" só fica ativo com carta escolhida e prévia recebida. Sem cartas válidas, "Atacar" envia direto, como hoje. A escolha ocupa o lugar das outras opções do menu, e "Voltar" as devolve sem enviar nada. Quando troco as cartas, então o botão trava até a prévia da escolha nova chegar; prévia recusada mostra a mensagem do backend, e "Atacar sem reforço" continua possível. A prévia não fica guardada: a mesma escolha é pedida de novo, porque um efeito no mesmo turno muda o ataque. Dado um ataque reforçado, então a apresentação mostra "Reforço +n%" em quem ataca, antes do golpe. Dado o laboratório, então o grupo "Combate" termina com os 11 valores do Reforço.
 - **REQ-362 — Técnica de classe (FEAT-53).** Dada a etapa Classe do Novo jogo, então ela mostra a Técnica com nome, texto e custo; com mais de uma, uma lista suspensa escolhe qual. Dado o meu avatar no cabeçalho, quando clico nele, então abre um modal central com o resumo em seções separadas por divisórias (identidade e classe, energia, modificadores, Técnica, travas), e a Técnica pode ser usada dali: escolho as cartas a descartar e confirmo. Indisponível, mostra o motivo recebido.
 - **REQ-363 — Design system.** Dado `docs/DESIGN-SYSTEM.md`, então ele lista tokens, componentes, variantes e quando usar cada um. Dado o laboratório, então a vitrine (REQ-07) mostra todos eles. Dada uma tela nova, então ela usa esses componentes; um teste falha quando um componente de `src/ui` não está no catálogo.
 
@@ -3323,7 +3323,7 @@ Só frontend, em sequência autorizada pelo autor:
 Contrato acordado (v1.173); seguem com MSW até a entrega do backend:
 
 - [x] **T-380 — Só recuperar** (REQ-360, FEAT-51).
-- [ ] **T-381 — Reforço de ataque** (REQ-361, FEAT-52), com os valores no laboratório.
+- [x] **T-381 — Reforço de ataque** (REQ-361, FEAT-52), com os valores no laboratório.
 - [ ] **T-382 — Técnica de classe e resumo do jogador** (REQ-362, FEAT-53), com os valores no laboratório.
 
 Fechamento:
@@ -3728,3 +3728,4 @@ Fechamento:
 | 2.192 | 2026-12-28 | Segunda revisão do autor de 28/12 planejada (D-186): REQ-348 a REQ-363, T-373 a T-384. README B.34, CONTRATO v1.172. |
 | 2.193 | 2026-12-28 | T-373 a T-379 concluídas com MSW (devlog 533). REQ-348 (tempo dos avisos com detalhes, troca pelo da ação nova), REQ-350 (mão fora de cena, recompensa ao lado) e REQ-358 (dica não cobre o contador) detalhados. |
 | 2.194 | 2026-12-28 | FEAT-51 a FEAT-54 `acordado` (CONTRATO v1.173): T-381 e T-382 liberadas com MSW. T-380 concluída com MSW (REQ-360, devlog 534). |
+| 2.195 | 2026-12-28 | T-381 concluída com MSW (devlog 535). REQ-361 detalhado: "Voltar", troca de cartas, prévia recusada, apresentação do Reforço e valores no laboratório. |

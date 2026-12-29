@@ -1115,6 +1115,8 @@ function reasonText(error: ActionNotAllowedError, name: string): string {
     case 'notAmplifiable':
     case 'amplifyUnitsExceeded':
     case 'notEnoughAmplifyCost':
+    case 'boostCardNotInHand':
+    case 'boostCardNotEligible':
     case 'tradeTargetUnavailable':
     case 'tradeOfferUnavailable':
     case 'staleTrade':
@@ -1411,6 +1413,8 @@ function vaultReasonText(error: ActionNotAllowedError, name: string): string {
     case 'notAmplifiable':
     case 'amplifyUnitsExceeded':
     case 'notEnoughAmplifyCost':
+    case 'boostCardNotInHand':
+    case 'boostCardNotEligible':
     case 'tradeTargetUnavailable':
     case 'tradeOfferUnavailable':
     case 'staleTrade':
@@ -4188,6 +4192,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
             stagedView ? (
               <CombatArena
                 key={stagedCombatId}
+                partyId={party.id}
                 view={stagedView}
                 combat={stagedCombat}
                 host={host}

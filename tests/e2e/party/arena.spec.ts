@@ -220,3 +220,49 @@ test('REQ-346: o chefe final sem fuga explica em pt-BR, sem o código e sem rola
   await expect(page.getByRole('button', { name: 'Fugir' })).toHaveCount(0)
   expect(await overflow(page)).toEqual({ page: 0, arena: 0 })
 })
+
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 2560, height: 1440 },
+])
+  test(`REQ-361: o Reforço cabe na tela em ${viewport.width}×${viewport.height}, mostra a prévia e gasta as cartas`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await page.goto('/grupo/party-combat-boost')
+    await attackEnemy(page)
+    const menu = page.locator('.combat-menu')
+    await expect(
+      menu.locator('.combat-menu__options button').first(),
+    ).toHaveText('Atacar sem reforço')
+    const boost = menu.getByRole('button', { name: 'Atacar com reforço' })
+    await expect(boost).toBeDisabled()
+    // Só com o teclado: marca as duas de Força.
+    const strength = menu.getByRole('checkbox', { name: /^Força/ })
+    await strength.first().focus()
+    await page.keyboard.press('Space')
+    await strength.nth(1).focus()
+    await page.keyboard.press('Space')
+    await expect(menu.getByRole('status')).toContainText('+60%')
+    await expect(boost).toBeEnabled()
+    await expect(menu).toBeInViewport({ ratio: 1 })
+    // Tudo à vista: nem o menu nem a lista rolam para achar um botão ou uma carta.
+    for (const box of [menu, menu.locator('.attack-boost__cards')])
+      expect(
+        await box.evaluate((el) => [
+          el.scrollWidth - el.clientWidth,
+          el.scrollHeight - el.clientHeight,
+        ]),
+      ).toEqual([0, 0])
+    await expect(boost).toBeInViewport({ ratio: 1 })
+    const request = page.waitForRequest((req) => req.url().endsWith('/actions'))
+    await boost.click()
+    expect((await request).postDataJSON()).toMatchObject({
+      type: 'combatAttack',
+      targetId: 'wolf-1',
+      boostCopyIds: ['f1', 'f2'],
+    })
+    await expect(page.locator('.fighter__bubble')).toHaveText('Reforço +60%')
+    await skipCombat(page)
+    await expect(page.getByRole('region', { name: 'Mão (3)' })).toBeVisible()
+  })

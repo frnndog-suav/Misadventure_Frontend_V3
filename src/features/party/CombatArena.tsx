@@ -15,6 +15,7 @@ import { DetailEventCard } from '../../ui/cards/DetailEventCard'
 import { HintTerm, type Hint } from '../../ui/HintTerm'
 import { Popover } from '../../ui/overlays/Popover'
 import { Tooltip } from '../../ui/overlays/Tooltip'
+import { AttackMenu } from './AttackBoost'
 import { nameOf } from './cardNames'
 import { ProjectedAction } from './CombatPanel'
 import {
@@ -332,6 +333,7 @@ function usePlayback(playback: CombatPlayback | null, onFinish: () => void) {
  * aceita ação até acabar ou o jogador pular.
  */
 export function CombatArena({
+  partyId,
   view: settled,
   combat,
   host,
@@ -344,6 +346,7 @@ export function CombatArena({
   onFinishPlayback,
   onAction,
 }: {
+  partyId: string
   /** O estado recebido; durante a apresentação, vale o do quadro. */
   view: ArenaView
   /** `null` quando o combate acabou e só falta a apresentação. */
@@ -481,31 +484,38 @@ export function CombatArena({
       )
     }
     if (!enemy && options.length === 0) return null
+    if (enemy && !blockedAttack)
+      return (
+        <AttackMenu
+          partyId={partyId}
+          combat={combat}
+          host={host}
+          cards={cards}
+          pending={pending}
+          disabled={
+            !offer('combatAttack') || !combat.attackTargetIds.includes(id)
+          }
+          onAttack={(boostCopyIds) =>
+            onAction({
+              type: 'combatAttack',
+              ...ids,
+              targetId: id,
+              ...(boostCopyIds && { boostCopyIds }),
+            })
+          }
+        >
+          {options}
+        </AttackMenu>
+      )
     return (
       <div className="combat-menu__options">
-        {enemy &&
-          (blockedAttack ? (
-            <BlockedOption
-              label="Atacar"
-              reason={blockedAttack.reasonText}
-              className="combat-menu__attack"
-            />
-          ) : (
-            <button
-              type="button"
-              className="combat-menu__attack"
-              disabled={
-                pending ||
-                !offer('combatAttack') ||
-                !combat.attackTargetIds.includes(id)
-              }
-              onClick={() =>
-                onAction({ type: 'combatAttack', ...ids, targetId: id })
-              }
-            >
-              Atacar
-            </button>
-          ))}
+        {blockedAttack && (
+          <BlockedOption
+            label="Atacar"
+            reason={blockedAttack.reasonText}
+            className="combat-menu__attack"
+          />
+        )}
         {options}
       </div>
     )

@@ -552,6 +552,18 @@ export const gameConfigValuesSchema = numericGameConfigValuesSchema.extend({
   channelInterruptDamagePercent: gameConfigInt.optional(),
   elementAdvantageBonusPercent: gameConfigInt.optional(),
   elementDisadvantagePenaltyPercent: gameConfigInt.optional(),
+  // Uma API anterior à FEAT-52 omite os valores do Reforço.
+  boostMainPercent: gameConfigInt.optional(),
+  boostSecondaryPercent: gameConfigInt.optional(),
+  boostExtraMainPercent: gameConfigInt.optional(),
+  boostExtraSecondaryPercent: gameConfigInt.optional(),
+  boostQuantityPercent: gameConfigInt.optional(),
+  boostPairPercent: gameConfigInt.optional(),
+  boostTriplePercent: gameConfigInt.optional(),
+  boostQuadPercent: gameConfigInt.optional(),
+  boostQuintPercent: gameConfigInt.optional(),
+  boostMixedPairPercent: gameConfigInt.optional(),
+  boostMaxPercent: gameConfigInt.optional(),
   enemyAbilityPriorities: z
     .record(enemyBehaviorSchema, enemyAbilityPrioritiesSchema)
     .optional(),
@@ -851,6 +863,17 @@ export const labConfigSchema = z.object({
     channelInterruptDamagePercent: limitSchema.optional(),
     elementAdvantageBonusPercent: limitSchema.optional(),
     elementDisadvantagePenaltyPercent: limitSchema.optional(),
+    boostMainPercent: limitSchema.optional(),
+    boostSecondaryPercent: limitSchema.optional(),
+    boostExtraMainPercent: limitSchema.optional(),
+    boostExtraSecondaryPercent: limitSchema.optional(),
+    boostQuantityPercent: limitSchema.optional(),
+    boostPairPercent: limitSchema.optional(),
+    boostTriplePercent: limitSchema.optional(),
+    boostQuadPercent: limitSchema.optional(),
+    boostQuintPercent: limitSchema.optional(),
+    boostMixedPairPercent: limitSchema.optional(),
+    boostMaxPercent: limitSchema.optional(),
     escapeVigorPercent: limitSchema.optional(),
     reserveDeck: z
       .object({ minEntries: positiveInt, minWeight: positiveInt })

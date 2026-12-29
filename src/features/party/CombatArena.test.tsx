@@ -1,10 +1,28 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { http, HttpResponse } from 'msw'
+import { setupServer } from 'msw/node'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 import type { Card } from '../../api/catalog'
 import type { Party, PartyAction } from '../../api/parties'
-import { shortSwordFixture } from '../../mocks/catalogFixtures'
+import {
+  enduranceBasicFixture,
+  luckBasicFixture,
+  shortSwordFixture,
+  strengthBasicFixture,
+  wisdomBasicFixture,
+} from '../../mocks/catalogFixtures'
 import { combatScenario } from '../../mocks/combatFixtures'
+import { handlers } from '../../mocks/handlers'
 import { CombatArena } from './CombatArena'
 import {
   arenaView,
@@ -13,9 +31,15 @@ import {
   type CombatPlayback,
 } from './combatPlayback'
 
-const cards: ReadonlyMap<string, Card> = new Map([
-  [shortSwordFixture.id, shortSwordFixture],
-])
+const cards: ReadonlyMap<string, Card> = new Map(
+  [
+    shortSwordFixture,
+    strengthBasicFixture,
+    enduranceBasicFixture,
+    wisdomBasicFixture,
+    luckBasicFixture,
+  ].map((card) => [card.id, card]),
+)
 
 function setup(
   party: Party = combatScenario('party-combat-active')!.party,
@@ -30,6 +54,7 @@ function setup(
   const ui = (shown: CombatPlayback | null) => (
     <QueryClientProvider client={client}>
       <CombatArena
+        partyId={party.id}
         view={arenaView(combat, party.members)}
         combat={combat}
         host={party.members.find(({ isHost }) => isHost)}
@@ -402,5 +427,194 @@ describe('REQ-344: informações reveladas e opções bloqueadas', () => {
     )
     expect(card()).toHaveTextContent('Morde o oponente.')
     expect(card()).not.toHaveTextContent(hidden)
+  })
+})
+
+describe('REQ-361: Reforço de ataque', () => {
+  const server = setupServer(...handlers)
+  beforeAll(() => {
+    vi.stubEnv('VITE_API_URL', 'http://localhost:3000')
+    server.listen({ onUnhandledFrame: 'error' })
+  })
+  beforeEach(() => server.resetHandlers())
+  afterAll(() => {
+    server.close()
+    vi.unstubAllEnvs()
+  })
+
+  const previewUrl = '*/parties/:partyId/combat/attack-boost-preview'
+  const button = (name: string) => screen.getByRole('button', { name })
+  const pick = (name: RegExp, index = 0) =>
+    fireEvent.click(screen.getAllByRole('checkbox', { name })[index]!)
+  function openBoost(change: Partial<NonNullable<Party['combat']>> = {}) {
+    const { party } = combatScenario('party-combat-boost')!
+    const view = setup({ ...party, combat: { ...party.combat!, ...change } })
+    fireEvent.click(fighter(/Lobo Cinzento/))
+    fireEvent.click(button('Atacar'))
+    return view
+  }
+
+  it('REQ-361: "Atacar" mostra só as cartas válidas, com o papel, e "Atacar sem reforço" primeiro', () => {
+    const { onAction, combat } = openBoost()
+    expect(onAction).not.toHaveBeenCalled()
+    const boxes = screen.getAllByRole('checkbox')
+    expect(boxes).toHaveLength(4)
+    for (const [i, name] of [
+      'Força principal',
+      'Força principal',
+      'Resistência principal',
+      'Sabedoria secundária',
+    ].entries())
+      expect(boxes[i]).toHaveAccessibleName(name)
+    const menu = screen.getByRole('dialog', { name: 'Lobo Cinzento' })
+    const plain = button('Atacar sem reforço')
+    expect(menu.querySelector('.combat-menu__options button')).toBe(plain)
+    expect(plain).toHaveFocus()
+    expect(button('Atacar com reforço')).toBeDisabled()
+    // As outras opções do inimigo dão lugar à escolha.
+    expect(screen.queryByRole('button', { name: /^Usar / })).toBeNull()
+    fireEvent.click(plain)
+    expect(onAction).toHaveBeenCalledExactlyOnceWith({
+      type: 'combatAttack',
+      ...ids(combat),
+      targetId: 'wolf-1',
+    })
+  })
+
+  it('REQ-361: a prévia recebida mostra ataque, bônus e combinações e libera "Atacar com reforço"', async () => {
+    const { onAction, combat } = openBoost()
+    pick(/^Força/, 1)
+    pick(/^Força/, 0)
+    expect(button('Atacar com reforço')).toBeDisabled()
+    expect(await screen.findByText('+60%')).toBeInTheDocument()
+    const status = screen.getByRole('status')
+    expect(status).toHaveTextContent(/Ataque sem reforço\s*6/)
+    expect(status).toHaveTextContent(/Ataque com reforço\s*10/)
+    expect(
+      within(status).getByRole('list', { name: 'Combinações' }),
+    ).toHaveTextContent('+15% Dupla de Força')
+    expect(status).not.toHaveTextContent('limite')
+    fireEvent.click(button('Atacar com reforço'))
+    // Na ordem da mão, e não na do clique.
+    expect(onAction).toHaveBeenCalledExactlyOnceWith({
+      type: 'combatAttack',
+      ...ids(combat),
+      targetId: 'wolf-1',
+      boostCopyIds: ['f1', 'f2'],
+    })
+  })
+
+  it('REQ-361: trocar as cartas trava o botão até a prévia da escolha nova chegar', async () => {
+    openBoost()
+    pick(/^Força/)
+    expect(await screen.findByText('+20%', { selector: 'dd' })).toBeVisible()
+    expect(button('Atacar com reforço')).toBeEnabled()
+    pick(/^Resistência/)
+    expect(button('Atacar com reforço')).toBeDisabled()
+    expect(await screen.findByText('+60%')).toBeInTheDocument()
+    pick(/^Força/)
+    pick(/^Resistência/)
+    expect(button('Atacar com reforço')).toBeDisabled()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Escolha as cartas para ver o bônus.',
+    )
+  })
+
+  it('REQ-361: no teto, a prévia diz que o bônus chegou ao limite', async () => {
+    server.use(
+      http.post(previewUrl, () =>
+        HttpResponse.json({
+          bonusPercent: 300,
+          capped: true,
+          attack: 6,
+          boostedAttack: 26,
+          parts: [],
+        }),
+      ),
+    )
+    openBoost()
+    pick(/^Força/)
+    expect(await screen.findByText(/^\+300%/)).toHaveTextContent(
+      '+300% (limite)',
+    )
+  })
+
+  it('REQ-361: prévia recusada mostra a mensagem, e só o ataque sem reforço segue possível', async () => {
+    server.use(
+      http.post(previewUrl, () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'ACTION_NOT_ALLOWED',
+              message: 'Esta carta não pode ser usada no Reforço.',
+              details: { reason: 'boostCardNotEligible' },
+            },
+          },
+          { status: 409 },
+        ),
+      ),
+    )
+    openBoost()
+    pick(/^Força/)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Esta carta não pode ser usada no Reforço.',
+    )
+    expect(button('Atacar com reforço')).toBeDisabled()
+    expect(button('Atacar sem reforço')).toBeEnabled()
+  })
+
+  it('REQ-361: sem resposta do backend, a prévia explica como tentar de novo', async () => {
+    server.use(http.post(previewUrl, () => HttpResponse.error()))
+    openBoost()
+    pick(/^Força/)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível ver o bônus.',
+    )
+    server.resetHandlers()
+    pick(/^Força/)
+    pick(/^Força/)
+    expect(await screen.findByText('+20%', { selector: 'dd' })).toBeVisible()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('REQ-361: a mesma escolha pede a prévia de novo, sem reaproveitar a anterior', async () => {
+    let attack = 6
+    server.use(
+      http.post(previewUrl, () =>
+        HttpResponse.json({
+          bonusPercent: 20,
+          capped: false,
+          attack: attack++,
+          boostedAttack: 20,
+          parts: [],
+        }),
+      ),
+    )
+    openBoost()
+    pick(/^Força/)
+    expect(await screen.findByText('6')).toBeVisible()
+    pick(/^Força/)
+    // A consulta sem uso sai do cache no próximo ciclo.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)))
+    pick(/^Força/)
+    expect(screen.queryByText('6')).toBeNull()
+    expect(await screen.findByText('7')).toBeVisible()
+  })
+
+  it('REQ-361: "Voltar" devolve o menu do inimigo e o foco a "Atacar", sem enviar nada', () => {
+    const { onAction } = openBoost()
+    fireEvent.click(button('Voltar'))
+    expect(button('Atacar')).toHaveFocus()
+    expect(screen.queryByRole('checkbox')).toBeNull()
+    expect(onAction).not.toHaveBeenCalled()
+  })
+
+  it('REQ-361: sem cartas válidas, "Atacar" envia direto', () => {
+    const { onAction, combat } = openBoost({ boostableCards: [] })
+    expect(onAction).toHaveBeenCalledExactlyOnceWith({
+      type: 'combatAttack',
+      ...ids(combat),
+      targetId: 'wolf-1',
+    })
   })
 })

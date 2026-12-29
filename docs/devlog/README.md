@@ -575,3 +575,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 532 | T-362 / T-363 | [Ataque e tipografia das cartas de evento](532-ataque-cartas-evento.md) | correção visual |
 | 533 | T-373 a T-379 | [Segunda revisão da partida: avisos, tapete, telas cheias e inventário](533-t-373-t-379-revisao-da-partida.md) | aguardando revisão |
 | 534 | T-380 | [Contrato acordado e "Só recuperar"](534-t-380-so-recuperar.md) | aguardando revisão |
+| 535 | T-381 | [Reforço de ataque](535-t-381-reforco-de-ataque.md) | aguardando revisão |

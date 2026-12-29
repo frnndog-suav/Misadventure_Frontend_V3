@@ -212,6 +212,10 @@ export const combatStateSchema = z.object({
     }),
   ),
   attackTargetIds: z.array(id),
+  /** FEAT-52: cartas do Reforço, na ordem da mão; ausente (backend anterior) = nenhuma. */
+  boostableCards: z
+    .array(z.object({ copyId: id, role: z.enum(['main', 'secondary']) }))
+    .default([]),
   abilities: z.array(combatAbilityOptionSchema),
   effects: z.array(effectOptionSchema),
   abilityStates: z.array(
@@ -234,6 +238,20 @@ export const combatStateSchema = z.object({
     unavailableReason: z.string().nullable(),
   }),
 })
+
+/** FEAT-52: prévia do Reforço, pronta para exibir. */
+export const attackBoostPreviewSchema = z.object({
+  bonusPercent: count,
+  capped: z.boolean(),
+  attack: count,
+  boostedAttack: count,
+  parts: z.array(z.object({ percent: count, text: z.string() })),
+})
+export type AttackBoostPreview = z.infer<typeof attackBoostPreviewSchema>
+
+export type AttackBoostPreviewRequest = CombatTurnAction & {
+  boostCopyIds: string[]
+}
 
 export const combatResultSchema = z.object({
   finalBoss: z.boolean().default(false),
@@ -368,6 +386,13 @@ export const combatUpdateSchema = z.discriminatedUnion('type', [
     info: z.array(enemyInfoSchema),
   }),
   update.extend({
+    type: z.literal('combatAttackBoosted'),
+    actorId: id,
+    targetId: id,
+    cards: z.array(z.object({ copyId: id, cardId: id })),
+    bonusPercent: count,
+  }),
+  update.extend({
     type: z.literal('combatDamageResolved'),
     actorId: id.nullable(),
     targetId: id,
@@ -435,8 +460,9 @@ type PaidCombatAction = { targetId?: string; payment?: EventPayment }
 export type AbilityAmplifyRequest = { units: number; payment?: EventPayment }
 
 export type CombatAction = CombatTurnAction &
+  /** FEAT-52: `boostCopyIds` são cópias da mão; ausente = sem Reforço. */
   (
-    | { type: 'combatAttack'; targetId: string }
+    | { type: 'combatAttack'; targetId: string; boostCopyIds?: string[] }
     | { type: 'endCombatTurn' }
     | { type: 'escapeCombat' }
     | (PaidCombatAction & {

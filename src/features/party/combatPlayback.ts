@@ -374,6 +374,8 @@ function framesOf(
             : ` ${update.total} contra ${update.threshold}`),
         1400,
       )
+    case 'combatAttackBoosted':
+      return say(update.actorId, `Reforço +${update.bonusPercent}%`)
     case 'combatDamageResolved': {
       const { actorId, targetId, source, hit, damage, reflectedDamage } = update
       const missed = hit === false

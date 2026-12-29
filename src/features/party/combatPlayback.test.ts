@@ -116,6 +116,22 @@ describe('REQ-341: apresentação das transições', () => {
     expect(frames[1]!.view.enemies[0]!.announcement).toBeNull()
   })
 
+  it('REQ-361: o Reforço aparece no balão de quem ataca, antes do golpe', () => {
+    const frames = play([
+      {
+        ...base,
+        type: 'combatAttackBoosted',
+        actorId: host.id,
+        targetId: enemy.id,
+        cards: [{ copyId: 'f1', cardId: 'fixture.strength-basic' }],
+        bonusPercent: 20,
+      },
+      damage({ actorId: host.id, targetId: enemy.id }),
+    ])!.frames
+    expect(frames[0]!.bubble).toEqual({ id: host.id, text: 'Reforço +20%' })
+    expect(frames[1]!.strike).toMatchObject({ from: host.id, to: enemy.id })
+  })
+
   it('REQ-341: o efeito do host usa o texto recebido, não o id', () => {
     const effect = combat.effects[0]!
     const [frame] = play([
