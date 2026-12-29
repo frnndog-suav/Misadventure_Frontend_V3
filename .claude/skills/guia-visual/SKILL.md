@@ -9,7 +9,7 @@ description: Guia visual do Misadventures (referência, não fluxo) - direção 
 
 ## 1. Direção de arte
 
-- **O jogo é 2D.** Não há renderização 3D. O estilo PSX (fim dos anos 1990) aparece nas **imagens, ícones, animações e transições**; as artes podem retratar cenas com aparência de 3D de PS1 (README II.5).
+- **O jogo é 2D, com objetos 3D pontuais** (README B.36, FEAT-55 adiada; regras em `docs/GUIA-MODELOS-3D.md`). O estilo PSX (fim dos anos 1990) aparece nas **imagens, ícones, animações, transições e modelos 3D**; as artes podem retratar cenas com aparência de 3D de PS1 (README II.5).
 - **Imagens e ícones são do autor** (README II.4). SVG próprio só para testes (veja `/assets`).
 - O texto de referência para gerar arte é o de README II.5 (mantido em inglês de propósito). Não o reescreva.
 
@@ -20,7 +20,7 @@ description: Guia visual do Misadventures (referência, não fluxo) - direção 
 | Efeitos visuais contidos, sem pós-processamento excessivo | animações e transições **bonitas e simples** (README II.4)               |
 | Imperfeições do hardware original (jitter, aliasing)      | _a definir na FEAT-02_, só em transições e nunca em texto                |
 
-**Proibido** (README II.5 e decisões do projeto): fotorrealismo moderno; alta resolução e suavização "modernizante" nas artes; PBR, ray tracing, estética de Unreal Engine 5 ou CGI cinematográfico; pós-processamento excessivo; renderização 3D na interface; texto sobre textura sem contraste.
+**Proibido** (README II.5 e decisões do projeto): fotorrealismo moderno; alta resolução e suavização "modernizante" nas artes; PBR, ray tracing, estética de Unreal Engine 5 ou CGI cinematográfico; pós-processamento excessivo; renderização 3D na interface fora dos objetos pontuais aprovados pelo autor; texto sobre textura sem contraste.
 
 ## 2. Tipografia
 

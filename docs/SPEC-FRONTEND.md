@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.227 · **Data:** 2026-12-29
+> **Versão da spec:** 2.228 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -52,6 +52,7 @@ Em [`CONTRATO.md`](CONTRATO.md) §2, porque os identificadores são compartilhad
 | MSW ^3.0 (com o plugin `msw/vite`, D-15) | instalada (T-03) | mocks de rede no dev e nos testes |
 | Zod ^4.6 | instalada (T-03, D-14) | validação dos dados recebidos em `src/api/` |
 | marked ^18.4 | instalada (T-221, D-108) | a Parte I do README formatada na página de regras |
+| Three.js + React Three Fiber 9 | **autorizadas para a FEAT-55** (D-198), ainda não instaladas: só na T-430, após conferir versões, dependências pares, React Compiler e peso no build | prévia de modelos 3D no editor |
 | Tauri | **adiada** (D-72): não instalar nem preparar até o autor retomar a FEAT-29 | executável de PC |
 
 Qualquer outra **só com autorização**.
@@ -2411,7 +2412,17 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 - **REQ-362 — Técnica de classe (FEAT-53)** (altera REQ-145, REQ-155 e REQ-288; uso pelo resumo revisto pela T-408, implementação pendente). Dada a etapa Classe do Novo jogo, então ela mostra a Técnica com nome, texto e custo; com mais de uma, uma lista suspensa escolhe qual. Dado o meu avatar no cabeçalho, quando clico nele, então abre um modal central com o resumo em seções separadas por divisórias (identidade e classe, energia, modificadores, Técnica, travas), e a Técnica pode ser usada dali: escolho as cartas a descartar e confirmo. Indisponível, mostra o motivo recebido. Na etapa Classe, a Técnica fica no topo da coluna direita, e tudo continua cabendo sem rolar em 1280×720 (REQ-324). Só uma escolha feita vai no pedido de criação; sem ela, vale o primeiro atributo essencial, e trocar de classe a desfaz. Dada a recusa `notEssential`, então a tela volta à etapa Classe com o texto junto da lista. O meu avatar chama-se "Resumo de {nome}"; a minha ficha se abre pela lista do grupo, e o avatar de outro membro, na vez dele, abre a ficha dele. "Usar {Técnica}" só fica ativo com a quantidade exata de cartas; com ela completa, só dá para desmarcar. Depois do uso, o resumo fecha e o aviso diz "{Técnica} usada."; numa recusa, ele continua aberto com a escolha. A Técnica também pode ser usada durante o encontro de um evento. Backend sem técnicas: a seção não existe. Dado o laboratório, então o grupo "Build e deck" termina com os 3 valores da Técnica.
 - **REQ-363 — Design system.** Dado `docs/DESIGN-SYSTEM.md`, então ele lista tokens, componentes, variantes e quando usar cada um. Dado o laboratório, então a vitrine (REQ-07) mostra todos eles. Dada uma tela nova, então ela usa esses componentes; um teste falha quando um componente de `src/ui` não está no catálogo. A vitrine fica em `/lab/componentes`, no item "Componentes" do menu do laboratório. Cada componente e cada variante do documento tem uma demonstração, ou aponta para o componente que o mostra; as sobreposições abrem por botão. O teste também falha quando falta um componente ou um token no documento (D-187).
 
+### FEAT-55 — Modelos 3D pontuais (futura, D-198)
+
+- **REQ-364 — Catálogo de modelos 3D.** Dado o editor, então há a página "Modelos 3D", ao lado de "Imagens", com a lista paginada recebida do backend: miniatura (ou ícone neutro), nome, escopo (global ou coleção), triângulos, tamanho e versão. Autor e licença são opcionais. Dado o catálogo vazio, então aparece "Nenhum modelo ainda.". Dada a lista aberta, então nenhum GLB é baixado e nenhuma cena 3D é criada. Dado um modelo em uso, quando tento excluir, então a recusa do backend aparece e nada muda.
+- **REQ-365 — Importação de GLB.** Dado um arquivo `.glb` dentro das regras do [guia](GUIA-MODELOS-3D.md), quando o envio termina, então o modelo entra no catálogo com o escopo escolhido. Dado um arquivo fora das regras, então ele é recusado, nada é gravado e a mensagem do backend diz o que passou do limite e quanto. Dada uma versão nova de um modelo existente, então ela vale em todos os lugares, inclusive nos saves antigos; o editor avisa quando faltam peças, materiais ou animações da versão anterior e permite voltar a ela.
+- **REQ-366 — Prévia de modelo.** Dado um modelo escolhido, quando abro a prévia, então só ele é baixado e posso girar, aproximar, mudar escala, cor e luz e tocar as animações que o arquivo permitir. "Restaurar" volta ao início e "Copiar ajustes" copia os valores. Nada é gravado: o original, a partida e outras instâncias não mudam. "Gerar miniatura" grava só a miniatura. Sem suporte a 3D ou com falha no carregamento, então aparece um aviso e a lista continua funcionando.
+- **REQ-367 — Visual PSX dos modelos.** Dado qualquer modelo, então ele aparece com o tratamento do README II.5 (baixa resolução, textura sem suavização e deformada, luz por vértice, material fosco, poucas cores, pontilhado leve e tremor), sem PBR, bloom ou suavização de bordas. O editor pode mostrar o original para conferência; a partida, nunca. Com movimento reduzido, então o modelo não gira sozinho, não treme e não se desloca.
+- **REQ-368 — Custo zero sem 3D.** Dada a abertura do jogo ou do editor sem prévia, então a biblioteca 3D e os modelos não são baixados e não há cena nem ciclo de animação ativo. Dada a prévia parada ou a aba em segundo plano, então ela não redesenha. Quando troco de modelo ou saio, então a memória de vídeo é liberada.
+
 ## Decisões
+
+- **D-198 — Modelos 3D pontuais (2026-12-29, item 28 da revisão de voz).** FEAT-55, T-427 a T-432, para o futuro: nada é instalado nem implementado até o autor autorizar. O jogo é 2D com objetos 3D pontuais e nada depende só do 3D (README B.36). A primeira entrega vai até o editor (importação, catálogo e prévia), sem 3D na partida e sem modelo de exemplo; a camada da partida nasce com a primeira mecânica que usar um modelo. Formato GLB, global ou de uma coleção; fora das regras é recusado, com limites iniciais de 2.000 triângulos, texturas de 256 × 256 e 1 MB. Exportar coleção não leva os modelos, por enquanto. Three.js com React Three Fiber: atende à prévia e à partida; Three.js direto exige ciclo de vida manual, Babylon.js excede o necessário e Model Viewer criaria uma segunda solução. Navegadores: Chrome e Edge atualizados no Windows têm prioridade; Firefox com teste básico; Safari, celular e tablet ficam fora. Referência de desempenho: PC comum com vídeo integrado.
 
 - **D-197 — Resultado do evento aleatório (2026-12-29, item 27 da revisão de voz).** Complemento da T-406. Destacar Reposição e Variação de Pico no painel direito e eliminar da apresentação o histórico das cartas usadas para pagar requisitos. A consulta da T-407 permanece para as cartas do desfecho.
 
@@ -4124,6 +4135,48 @@ Na execução, revisar os critérios vigentes com o autor antes de mudar comport
 1. Retomar o devlog 570. Identificar o material pelos dados da carta no detalhe de `CardStage`. Avaliar o compartilhamento apenas da geometria e animação de fundo com o editor, sem depender dos estilos do laboratório na partida.
 2. Na execução, comparar Pedra Musgo e outro material no editor e na partida, com movimento permitido e reduzido. Conferir a cobertura em ângulo diagonal, a estabilidade do ícone e o fechamento e reabertura. Usar um consumível e uma montaria como controles de escopo.
 
+### Item 28 da revisão de voz — Modelos 3D pontuais (FEAT-55, D-198)
+
+Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
+
+- [ ] **T-427 — Retomar os detalhes e fechar o contrato** (REQ-364 a REQ-368). Primeira tarefa, sem código.
+
+#### Critérios da T-427
+
+- Conversar com o autor, uma pergunta por vez, sobre: identidade e versões do modelo, metadados em arquivo ou PostgreSQL, valores exatos do visual PSX, luzes e controles da prévia, backup e limites. Não reabrir a D-198.
+- Pelo `/contrato FEAT-55`, definir importação, lista, detalhe, exclusão, versões, miniatura e códigos de erro. O GLB sai por URL pronta do backend, com cache por conteúdo e CORS liberado no servidor de arquivos. Prever a troca futura por armazenamento de objetos sem mudar o catálogo. Emitir o Aviso de backend.
+
+- [ ] **T-428 — Cliente de modelos 3D** (REQ-364 e REQ-365, depende da T-427 e do contrato acordado).
+
+#### Critérios da T-428
+
+- Tipos, validação, consultas e envio em `src/api/`. O download do GLB também passa por ali e entrega os bytes prontos, sem rede no carregador 3D. Fixtures do MSW com catálogo vazio, metadados e recusas, sem modelo de demonstração.
+
+- [ ] **T-429 — Página "Modelos 3D" do editor** (REQ-364 e REQ-365, depende da T-425 e da T-428).
+
+#### Critérios da T-429
+
+- Importação, lista paginada, detalhe, exclusão, versões e mensagens de recusa. A tabela segue o comportamento estável definido na T-425. A página fica fora do build de release, conferida pelo `npm run test:build`.
+
+- [ ] **T-430 — Biblioteca 3D e visualizador PSX** (REQ-367 e REQ-368, depende da T-428).
+
+#### Critérios da T-430
+
+- Conferir versões e instalar Three.js e React Three Fiber, sem pacotes auxiliares desnecessários. Validar o local proposto, `src/ui/three/`, sem regra do jogo nele. Registrar no devlog o tamanho do pacote separado.
+- Carregamento tardio, redesenho sob demanda, isolamento por instância e liberação de memória. Testes com carregamento simulado.
+
+- [ ] **T-431 — Prévia com ajustes temporários** (REQ-366, depende da T-429 e da T-430).
+
+#### Critérios da T-431
+
+- Controles, "Restaurar", "Copiar ajustes", "Gerar miniatura", aviso sem suporte a 3D e movimento reduzido. Operável por teclado, em 1280 × 720 e 2560 × 1440.
+
+- [ ] **T-432 — Validar com o backend real e um modelo do autor** (REQ-364 a REQ-368, depende das anteriores e do backend).
+
+#### Critérios da T-432
+
+- Com um GLB fornecido pelo autor, importar, recusar um arquivo fora das regras, abrir a prévia e trocar de versão. Medir carregamento a frio e com cache, memória, tempo por quadro e aberturas repetidas em PC com vídeo integrado. Rever os limites com o autor. Não usar o `Carta-PSX.glb` do backend sem autorização.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -4554,3 +4607,4 @@ Na execução, revisar os critérios vigentes com o autor antes de mudar comport
 | 2.225 | 2026-12-29 | Item 25. T-420 a T-425 abertas para o fluxo inicial e a estabilidade das tabelas. D-195 (devlog 569). |
 | 2.226 | 2026-12-29 | Item 26. T-426 aberta para rotação do fundo no detalhe de materiais em partida. D-196 (devlog 570). |
 | 2.227 | 2026-12-29 | Item 27. T-406 complementada para o painel direito do resultado, com o escopo da T-407 preservado. D-197 (devlog 571). |
+| 2.228 | 2026-12-29 | Item 28. FEAT-55 planejada para o futuro: REQ-364 a REQ-368 e T-427 a T-432 para modelos 3D pontuais no editor. README B.36, D-198 (devlog 572). |

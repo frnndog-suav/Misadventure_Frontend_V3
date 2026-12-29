@@ -1,6 +1,6 @@
 # Misadventures
 
-> **Revisão do documento:** 2026-12-29, B.35 (assistir à vez dos outros pelo mapa, com avisos genéricos). Antes: 2026-12-28, B.34 (Reforço de ataque com cartas da mão; Técnica de classe; Recuperar sem mexer nas cartas; dicas dos objetivos mais diretas; calibragem dos inimigos). Antes: 2026-12-28, B.33 (informações ocultas do inimigo e como revelá-las; limite de 40 ciclos de combate; dicas dos itens de conclusão). Antes: 2026-12-26, B.32 (tempo da partida, contado por dimensão e temporário). Antes: 2026-12-24, B.31 (um inimigo por bloco na carta, sem quantidade; inimigos diferentes nos efeitos). Antes: 2026-12-23, B.30 (c) (fases por vida e ataque anunciado dos inimigos). Antes: 2026-12-23, B.30 (b) (critérios extras de alvo e de habilidade dos inimigos). Antes: 2026-12-23, B.30 (a) (tolerância nas prioridades da IA de jogador). Antes: 2026-12-19, B.29 (lista global de habilidades; slot de habilidade no encantamento; restrição de habilidade a equipamentos; especializações nas restrições de classe). Antes: 2026-12-17, B.28 (Amplificar: custo opcional por unidades nas habilidades de jogador; efeitos que olham a mão); 2026-12-17, B.27 (serviço Realinhar no ferreiro; refino de principal negativo; vulnerabilidade a elemento no jogador). Antes: 2026-12-16, B.26 (todo nocaute encerra os buffs temporários; coisa boa e coisa ruim opcionais no evento de combate); 2026-12-07, B.25 (renascer em outra zona conta como sair da zona); 2026-12-06, B.24 (durações «até receber dano» e «até errar um ataque» terminam com o combate); 2026-12-03, B.23. O Apêndice B registra a atualização das cartas de atributo, incluindo pré-pronto e decks guardados. A revisão de 2026-11-30 adia o executável Tauri (B.22), e a pausa obrigatória antes do multiplayer online (III.4) entrega a versão no navegador.
+> **Revisão do documento:** 2026-12-29, B.36 (objetos 3D pontuais num jogo 2D, implementação futura). Antes: 2026-12-29, B.35 (assistir à vez dos outros pelo mapa, com avisos genéricos). Antes: 2026-12-28, B.34 (Reforço de ataque com cartas da mão; Técnica de classe; Recuperar sem mexer nas cartas; dicas dos objetivos mais diretas; calibragem dos inimigos). Antes: 2026-12-28, B.33 (informações ocultas do inimigo e como revelá-las; limite de 40 ciclos de combate; dicas dos itens de conclusão). Antes: 2026-12-26, B.32 (tempo da partida, contado por dimensão e temporário). Antes: 2026-12-24, B.31 (um inimigo por bloco na carta, sem quantidade; inimigos diferentes nos efeitos). Antes: 2026-12-23, B.30 (c) (fases por vida e ataque anunciado dos inimigos). Antes: 2026-12-23, B.30 (b) (critérios extras de alvo e de habilidade dos inimigos). Antes: 2026-12-23, B.30 (a) (tolerância nas prioridades da IA de jogador). Antes: 2026-12-19, B.29 (lista global de habilidades; slot de habilidade no encantamento; restrição de habilidade a equipamentos; especializações nas restrições de classe). Antes: 2026-12-17, B.28 (Amplificar: custo opcional por unidades nas habilidades de jogador; efeitos que olham a mão); 2026-12-17, B.27 (serviço Realinhar no ferreiro; refino de principal negativo; vulnerabilidade a elemento no jogador). Antes: 2026-12-16, B.26 (todo nocaute encerra os buffs temporários; coisa boa e coisa ruim opcionais no evento de combate); 2026-12-07, B.25 (renascer em outra zona conta como sair da zona); 2026-12-06, B.24 (durações «até receber dano» e «até errar um ataque» terminam com o combate); 2026-12-03, B.23. O Apêndice B registra a atualização das cartas de atributo, incluindo pré-pronto e decks guardados. A revisão de 2026-11-30 adia o executável Tauri (B.22), e a pausa obrigatória antes do multiplayer online (III.4) entrega a versão no navegador.
 
 > *Working title.* Jogo de cartas colecionáveis (TCG) para web, com frontend e backend, que mistura **TCG**, **RPG**, **jogo de tabuleiro**, **grind** e **interatividade em tempo real**.
 
@@ -2579,7 +2579,7 @@ Valores padrão para teste ([7.2](#72-energia-pico-e-vigor)). Quando uma carta d
 
 - **Frontend:** TypeScript, Vite, React, TanStack Query (React Query) e React Router DOM, além de outras bibliotecas a decidir durante o desenvolvimento.
   - Primeiro roda localmente via web; depois será portado para executável de PC com **[Tauri](https://v2.tauri.app/start/)** (**adiado** por decisão do autor, [B.22](#b22-vigésima-segunda-revisão-30112026): não implementar nem preparar até o autor retomar). **Distribuição do executável (decidida):** **servidor remoto obrigatório**. O executável Tauri é só o cliente (frontend); o backend NestJS e o banco de dados rodam sempre num servidor remoto, o mesmo da versão web. Não há backend embutido nem banco local, e é preciso estar conectado para jogar, inclusive sozinho.
-  - **O jogo é inteiramente 2D.** Não há renderização 3D. O estilo PSX ([II.5](#ii5-estilo-gráfico-psx)) aparece nas **imagens, ícones, animações e transições**.
+  - **O jogo é 2D, com objetos 3D pontuais** ([B.36](#b36-trigésima-sexta-revisão-29122026), implementação futura). Nenhuma informação ou ação depende só do 3D: sempre há uma alternativa 2D. O estilo PSX ([II.5](#ii5-estilo-gráfico-psx)) aparece nas **imagens, ícones, animações, transições e modelos 3D**.
 - **Backend:** TypeScript, NestJS, ORM Drizzle, arquitetura hexagonal e Domain-Driven Design, além de WebSockets, Socket.IO, Aggregate Root, Domain Events & State Machine, Portas (interfaces) e Adaptadores (implementações), e outras tecnologias e arquiteturas que surgirem conforme a necessidade.
   - **Docker Compose** para o banco de dados e o backend, para implementar primeiro localmente antes do deploy (as plataformas de hospedagem são pagas).
 - **Não instalar bibliotecas de terceiros sem permissão.**
@@ -2599,7 +2599,7 @@ Valores padrão para teste ([7.2](#72-energia-pico-e-vigor)). Quando uma carta d
 
 ## II.5 Estilo gráfico PSX
 
-O jogo é **2D**. O estilo PSX vale para as **imagens, ícones, animações e transições** (as artes podem retratar cenas com aparência de 3D de PS1, mas a interface e o jogo não renderizam 3D).
+O jogo é **2D, com objetos 3D pontuais** ([B.36](#b36-trigésima-sexta-revisão-29122026)). O estilo PSX vale para as **imagens, ícones, animações e transições** e é obrigatório em **todos os modelos 3D** (as artes podem retratar cenas com aparência de 3D de PS1, mas a interface continua 2D).
 
 > Mantido em inglês de propósito: é o texto de referência para prompts de geração de arte.
 
@@ -3280,6 +3280,16 @@ Modificadores e habilidades **acumulam**. No comportamento e nas listas, vale a 
 | AI2 | Avisos de interação | São genéricos e só para quem assiste. Evento aleatório e combate geram um aviso no começo e outro com o resultado. Mercado, ferreiro e recuperação geram um aviso, sem dizer o que foi feito. | [11.4](#114-agir-fora-da-vez) |
 | AI3 | Agir fora da vez | Quem assiste só consulta. Aceitar ou recusar convites de negociação e de combate continua permitido. | [11.4](#114-agir-fora-da-vez) |
 | AI4 | Pular e acelerar | Só com 1 único humano no grupo, nas vezes dos ajudantes de IA. | [11.4](#114-agir-fora-da-vez) |
+
+### B.36 Trigésima sexta revisão (29/12/2026)
+
+> Mesma instrução de B.2: pontos **decididos pelo autor** e já aplicados no documento. **Não** sinalizar de novo como contradição, ambiguidade, ponto em aberto, bloqueio ou "estranho", e **não** propor alternativas, a menos que o autor peça.
+
+| # | Tema | Decisão | Onde |
+|---|---|---|---|
+| AJ1 | Objetos 3D pontuais | Substitui "o jogo é inteiramente 2D". O jogo continua 2D e pode ter objetos 3D selecionados. Nenhuma informação ou ação depende só do 3D. | [II.2](#ii2-stack) |
+| AJ2 | Estilo dos modelos | O visual PSX de II.5 vale à risca para todos os modelos 3D. | [II.5](#ii5-estilo-gráfico-psx) |
+| AJ3 | Quando | Implementação futura (FEAT-55). Nada é instalado nem preparado até o autor autorizar. | [II.2](#ii2-stack) |
 
 ### Melhorias para o futuro
 Essa sessão diz quais funcionalidades eu gostaria de ter no futuro. Elas não devem ser implementadas sem minha permissão. Você deve ignorar esta sessão na hora de implementar. Essa sessão é voltada apenas para o desenvolvedor.

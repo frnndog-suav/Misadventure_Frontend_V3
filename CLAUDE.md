@@ -12,6 +12,7 @@ Cliente web do Misadventures (executável Tauri adiado por decisão do autor: n�
 | [`docs/ROADMAP.md`](docs/ROADMAP.md)                   | **Fases e features** (FEAT-nn) dos dois lados e o protocolo entre os repositórios.                 | Compartilhado                             |
 | [`docs/CONTEUDO-CLASSES.md`](docs/CONTEUDO-CLASSES.md) | **Textos de fábrica** das classes e especializações da coleção `base` (D-160).                     | Compartilhado                             |
 | [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md)       | **Tokens e componentes** compartilhados, com variantes e quando usar (REQ-363).                    | Só no frontend                            |
+| [`docs/GUIA-MODELOS-3D.md`](docs/GUIA-MODELOS-3D.md)   | **Regras dos modelos 3D**: preparo, limites e importação (FEAT-55, futura).                        | Compartilhado                             |
 | [`docs/devlog/`](docs/devlog/README.md)                | Registro de cada etapa.                                                                            | Só no frontend                            |
 
 Toda mudança de comportamento começa na spec. Mudança de **regra do jogo** começa no README (Apêndice B). Mudança no que se troca com o backend começa no contrato.
@@ -27,7 +28,7 @@ Toda mudança de comportamento começa na spec. Mudança de **regra do jogo** co
 7. **Escopo fechado.** Só o que a tarefa pede. Ambiguidade real vira pergunta com uma opção recomendada, nunca invenção.
 8. **Regras do jogo: o README é a fonte.** Cite por seção (`README 19.2`), nunca copie. Antes de apontar contradição ou lacuna, leia o Apêndice B (as decisões ali não se reabrem). Só sinalize o que **impede a implementação**. Exemplos do autor são ilustrativos, não regras literais.
 9. **Idioma.** Identificadores e contrato em **inglês**; textos para o jogador em **pt-BR**. O glossário de `docs/CONTRATO.md` §2 faz a ponte e é a base dos termos com destaque e tooltip (README II.4).
-10. **Jogo 2D.** O estilo PSX vale para imagens, ícones, animações e transições (README II.5). Imagens e ícones são fornecidos pelo autor; SVG próprio só para testes.
+10. **Jogo 2D, com objetos 3D pontuais** (README B.36; FEAT-55 adiada: não instalar nem preparar até o autor autorizar). Nada depende só do 3D. O estilo PSX vale para imagens, ícones, animações, transições e modelos 3D (README II.5). Imagens e ícones são fornecidos pelo autor; SVG próprio só para testes.
 11. **PC primeiro.** Distâncias, tamanhos e margens se ajustam ao monitor do jogador (README II.1).
 12. **Dependências mínimas.** Autorizadas: as da stack abaixo. Qualquer outra lib, pergunte antes de instalar (README II.2).
 13. **Avanço autorizado.** Uma tarefa por vez. Ao terminar, pare, entregue o **roteiro de testes** e espere autorização explícita para a próxima.
