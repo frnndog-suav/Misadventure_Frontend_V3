@@ -94,3 +94,9 @@ O mapa é uma referência, não uma lista de leituras obrigatórias. Não copie 
 - Para comparar arquivos ignorando CRLF no PowerShell, use `git diff --no-index --ignore-cr-at-eol arquivo1 arquivo2`.
 - Use caminhos literais, sem variáveis como `$U` ou `$f`.
 - Faça uma chamada separada para cada arquivo e cada verificação.
+
+## Limites de autonomia do autor
+
+- Restrinja o trabalho às pastas D:\Github\Misadventure_Backend_V3 e D:\Github\Misadventure_Frontend_V3. Execute as operações locais da tarefa autorizada sem pedir confirmação a cada ação. Preserve as regras de escopo, especificação e coordenação.
+- Não faça commit nem push sem autorização explícita para a operação. Ao concluir uma alteração, lembre o autor de fazer o commit e o push.
+- Antes de consultar a API real ou o banco, peça ao autor que ligue o Docker e o backend e aguarde a confirmação. Não opere Docker, containers ou o serviço do backend, nem por scripts. Se a rede estiver bloqueada, informe a limitação.
