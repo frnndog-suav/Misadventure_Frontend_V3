@@ -73,6 +73,7 @@ import {
 } from './eventPayment'
 import { HelperPresentation } from './HelperPresentation'
 import { helperSummaries, namesAfter } from './helperEvents'
+import { attackRefusalText } from './attackRefusal'
 import { CombatArena } from './CombatArena'
 import {
   arenaView,
@@ -3708,7 +3709,9 @@ function PartySessionView({ partyId }: { partyId: string }) {
     ) {
       // REQ-86: os demais motivos do Movimentar mostram só a `message`.
       status = `${action.error.message} Você não tem montaria.`
-    } else status = errorText(action.error)
+    } else if (action.variables.type === 'combatAttack')
+      status = attackRefusalText(action.error) ?? errorText(action.error)
+    else status = errorText(action.error)
   } else if (
     action.isPending &&
     action.variables.type === 'completeDimension'

@@ -4723,7 +4723,11 @@ describe('REQ-61: combate solo', () => {
       ),
     )
     fireEvent.click(attack)
-    await waitFor(() => expect(status()).toHaveTextContent('Ação recusada.'))
+    await waitFor(() =>
+      expect(status()).toHaveTextContent(
+        'Este inimigo não pode ser atacado agora.',
+      ),
+    )
     expect(attack).toBeEnabled()
     fireEvent.click(attack)
     await skipCombat()
@@ -7216,6 +7220,41 @@ describe('REQ-304 e REQ-305: resultado do combate no palco', () => {
     expect(await screen.findByText(/Vitória.*caído/)).toBeInTheDocument()
     expect(screen.queryByText(/Derrota/)).toBeNull()
   })
+
+  it.each([
+    [
+      'boostCardNotInHand',
+      'Uma das cartas escolhidas não está mais na sua mão.',
+    ],
+    ['motivoNovo', 'Esta ação não é permitida agora.'],
+  ])(
+    'REQ-361: ataque recusado por %s mostra o motivo e não gasta a mão',
+    async (reason, text) => {
+      renderParty('party-combat-solo')
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'Revelar carta' }),
+      )
+      await skipCombat()
+      const attack = await openAttack()
+      server.use(
+        http.post('*/parties/:partyId/actions', () =>
+          HttpResponse.json(
+            {
+              error: {
+                code: 'ACTION_NOT_ALLOWED',
+                message: 'Esta ação não é permitida agora.',
+                details: { reason },
+              },
+            },
+            { status: 409 },
+          ),
+        ),
+      )
+      fireEvent.click(attack)
+      expect((await screen.findAllByText(text)).length).toBeGreaterThan(0)
+      expect(await openAttack()).toBeEnabled()
+    },
+  )
 
   it('REQ-305: chefe final vencido oferece "Ver conclusão da dimensão" e "Voltar ao mapa" também leva ao resumo', async () => {
     // jsdom não implementa showModal.

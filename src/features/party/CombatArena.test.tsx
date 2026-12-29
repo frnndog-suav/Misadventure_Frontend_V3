@@ -547,29 +547,38 @@ describe('REQ-361: Reforço de ataque', () => {
     )
   })
 
-  it('REQ-361: prévia recusada mostra a mensagem, e só o ataque sem reforço segue possível', async () => {
-    server.use(
-      http.post(previewUrl, () =>
-        HttpResponse.json(
-          {
-            error: {
-              code: 'ACTION_NOT_ALLOWED',
-              message: 'Esta carta não pode ser usada no Reforço.',
-              details: { reason: 'boostCardNotEligible' },
+  it.each([
+    [
+      'boostCardNotEligible',
+      'Uma das cartas escolhidas não pode ser usada no Reforço.',
+    ],
+    ['combatDecisionPending', 'O combate está esperando outra decisão.'],
+    ['staleCombatTurn', 'O combate mudou. Escolha o ataque de novo.'],
+    ['motivoNovo', 'Esta ação não é permitida agora.'],
+  ])(
+    'REQ-361: prévia recusada por %s mostra o motivo, e só o ataque sem reforço segue possível',
+    async (reason, text) => {
+      server.use(
+        http.post(previewUrl, () =>
+          HttpResponse.json(
+            {
+              error: {
+                code: 'ACTION_NOT_ALLOWED',
+                message: 'Esta ação não é permitida agora.',
+                details: { reason },
+              },
             },
-          },
-          { status: 409 },
+            { status: 409 },
+          ),
         ),
-      ),
-    )
-    openBoost()
-    pick(/^Força/)
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Esta carta não pode ser usada no Reforço.',
-    )
-    expect(button('Atacar com reforço')).toBeDisabled()
-    expect(button('Atacar sem reforço')).toBeEnabled()
-  })
+      )
+      openBoost()
+      pick(/^Força/)
+      expect((await screen.findByRole('alert')).textContent).toBe(text)
+      expect(button('Atacar com reforço')).toBeDisabled()
+      expect(button('Atacar sem reforço')).toBeEnabled()
+    },
+  )
 
   it('REQ-361: sem resposta do backend, a prévia explica como tentar de novo', async () => {
     server.use(http.post(previewUrl, () => HttpResponse.error()))

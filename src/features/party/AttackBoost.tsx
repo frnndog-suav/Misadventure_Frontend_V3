@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Card } from '../../api/catalog'
-import { ApiError } from '../../api/http'
 import {
   useAttackBoostPreview,
   type Party,
   type PartyMember,
 } from '../../api/parties'
 import { HintTerm, type Hint } from '../../ui/HintTerm'
+import { attackRefusalText } from './attackRefusal'
 import { CopyChoices } from './CopyChoices'
 
 type Combat = NonNullable<Party['combat']>
@@ -123,9 +123,8 @@ function BoostPicker({
           </div>
           {preview.isError && (
             <p role="alert">
-              {preview.error instanceof ApiError
-                ? preview.error.message
-                : 'Não foi possível ver o bônus. Desmarque e marque a carta para tentar de novo.'}
+              {attackRefusalText(preview.error) ??
+                'Não foi possível ver o bônus. Desmarque e marque a carta para tentar de novo.'}
             </p>
           )}
         </div>
