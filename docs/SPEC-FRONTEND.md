@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.233 · **Data:** 2026-12-29
+> **Versão da spec:** 2.234 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2340,7 +2340,7 @@ flowchart LR
 - **REQ-322 — Modo.** Dado o modo de jogo, então o fundo e o zoom suave são os de Novo jogo.
 - **REQ-323 — Campanha.** Dada a campanha, então usa o mesmo fundo e pagina conforme a altura sem rolagem. Quando clico em cabeçalho de dados, então alterno a ordem global mantendo filtros desde a primeira página. Ações fica de fora.
 - **REQ-324 — Classe.** Dada a classe selecionada, então habilidades, equipamentos, classes e navegação ficam acessíveis sem rolagem vertical.
-- **REQ-325 — Mão.** Dada a mão em leque, quando passo entre cartas, então a carta sob o ponteiro amplia imediatamente sem oscilação.
+- **REQ-325 — Mão.** Dada a mão em leque, quando passo entre cartas, então a carta sob o ponteiro começa a ampliar na hora, num movimento curto e sem oscilação, e a anterior volta devagar. Uma carta sozinha fica no centro, sem giro; com várias, o giro e a sobreposição crescem aos poucos até as pontas. Quando a mão ou a janela muda, então as cartas deslizam de onde estão até o novo lugar. Quando arrasto uma carta, então só ela acompanha o ponteiro, pelo ponto em que foi pega. Dentro do leque, abre-se o lugar em que ela entrará, e soltar ali reordena a mão, sem jogada nem custo. Fora do leque, o espaço fecha; soltar num destino que a aceita (REQ-336) o aciona uma vez, e soltar em outro lugar ou usar Esc devolve a carta. Shift + setas movem a carta em foco. A ordem é só visual: vale enquanto a partida está aberta, acompanha cada cópia pelo id recebido, e as cartas novas entram no fim. Durante a escolha do Reforço (REQ-361), a mão não é arrastada.
 - **REQ-326 — Objetivos.** Quando abro ou fecho objetivos, então há transição. O painel usa as fontes do projeto e mostra o objetivo atual, a contagem de cada membro e as dimensões concluídas, nesta ordem (revisto pela T-402, implementação pendente). Termos destacados mostram ao foco ou cursor apenas fontes e condições conhecidas, sem spoilers.
 - **REQ-327 — Mapa.** Dada a região visível, então setas ocupam intervalos entre zonas. Tiles de madeira têm espessura, sombra e elevação suave ao foco ou cursor, preservando conexões e destinos.
 - **REQ-328 — Encontro.** Dado o encontro, então equipamentos compactos e inventário paginado ladeiam arte à esquerda e ações à direita sobre fundo desfocado, sem rolagem. Na exploração o inventário permanece recolhível. O avatar escolhido persiste. Indicadores do painel de laboratório pulsam em amarelo na antecipação e encontro, verde no êxito e vermelho no revés.
@@ -4014,21 +4014,21 @@ Fora desta tarefa: criar os efeitos que faltam.
 
 ### Item 22 da revisão de voz — Mão do jogador (D-192)
 
-- [ ] **T-414 — Adaptar o leque ao tamanho da mão e ao espaço disponível** (REQ-128 e REQ-325).
+- [x] **T-414 — Adaptar o leque ao tamanho da mão e ao espaço disponível** (REQ-128 e REQ-325).
 
 #### Critérios da T-414
 
 - Dada uma carta, quando a mão entrar em repouso, então centralizá-la sem inclinação. Com várias, variar gradualmente altura, sobreposição e inclinação do centro às pontas. Evitar mudanças bruscas ao acrescentar uma carta ou redimensionar a janela.
 - Dada uma mão cheia, quando o jogador percorrer o leque, então cada carta, inclusive nas duas bordas, terá uma faixa acessível ao ponteiro e ao foco. Manter arte e sinais de identificação visíveis, sem cortes nas extremidades ou bloqueio dos controles da mesa.
 
-- [ ] **T-415 — Estabilizar o foco e a leitura das cartas** (REQ-325).
+- [x] **T-415 — Estabilizar o foco e a leitura das cartas** (REQ-325).
 
 #### Critérios da T-415
 
 - Quando o ponteiro entrar na faixa de uma carta ou ela receber foco pelo teclado, então iniciar imediatamente elevação, alinhamento vertical e ampliação suaves. Enquanto o ponteiro ficar parado, a carta permanece legível e estável, inclusive nas pontas. A ampliação não deve transferir o foco para uma vizinha.
 - Ao cruzar cartas lentamente, rapidamente ou em sentido inverso, transferir o destaque uma vez por mudança de alvo, sem piscar ou alternar involuntariamente. Ao sair, retornar suavemente à posição atual no leque. Preservar o acesso ao detalhe e a distinção entre foco e seleção.
 
-- [ ] **T-416 — Manter o arrasto contínuo até soltar ou cancelar** (D-192).
+- [x] **T-416 — Manter o arrasto contínuo até soltar ou cancelar** (D-192).
 
 #### Critérios da T-416
 
@@ -4036,14 +4036,14 @@ Fora desta tarefa: criar os efeitos que faltam.
 - Ao entrar ou sair de um destino, atualizar o destaque conforme sua validade. Soltar em destino permitido aciona a interação existente uma única vez. Fora de destino válido, ao pressionar Escape ou perder a captura sem conclusão, cancelar, limpar os destaques e devolver a carta sem custo, jogada ou seleção residual.
 - Preservar cliques, seleção múltipla, atalhos e restrições da ação corrente. Coordenar a soltura na área de pagamento com T-391 e a seleção de Reforço com T-410.
 
-- [ ] **T-417 — Recompor o leque em entradas e saídas** (REQ-349 e D-192).
+- [x] **T-417 — Recompor o leque em entradas e saídas** (REQ-349 e D-192).
 
 #### Critérios da T-417
 
 - Dada uma compra, uso, descarte ou devolução, quando mudar a composição da mão, então mover as cartas remanescentes de onde estão até seus novos lugares, sem teleporte, cópia visual ou troca de identidade. Ao sair uma carta, fechar gradualmente a lacuna. Ao entrar, abrir espaço em sincronia com sua chegada.
 - Quando outra atualização chegar durante o movimento, continuar a partir das posições visíveis. Preservar foco e seleção das ocorrências que continuam na mão. Coordenar com os voos do tapete e a resolução de eventos para evitar duas animações da mesma saída.
 
-- [ ] **T-418 — Reordenar livremente a própria mão** (funcionalidade solicitada pelo autor, D-192).
+- [x] **T-418 — Reordenar livremente a própria mão** (funcionalidade solicitada pelo autor, D-192).
 
 #### Critérios da T-418
 
@@ -4615,3 +4615,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.231 | 2026-12-29 | T-409 validada na API real, com ajudantes de IA e três classes, depois da correção do backend (devlog 578). |
 | 2.232 | 2026-12-29 | REQ-339: brilho suave só na vez do jogador, no número e no avatar. T-411 (devlog 579). |
 | 2.233 | 2026-12-29 | REQ-361 e REQ-340: Reforço escolhido nas cartas da mão, com a faixa no rodapé da arena. REQ-339: nomes legíveis com quatro ou mais aliados. T-410 aguarda o teste do autor (devlog 580). |
+| 2.234 | 2026-12-29 | REQ-325: leque que desliza, foco suave, arrasto contínuo e reordenação livre da mão. T-414 a T-418 (devlog 581). |

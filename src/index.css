@@ -746,9 +746,9 @@ h1 {
 }
 
 .table-hand__fan {
-  display: flex;
+  position: relative;
   flex: 1;
-  justify-content: center;
+  container-type: inline-size;
   min-inline-size: 0;
   padding-inline: 7rem;
   /* Altura da vaga já antes das cartas: o mapa não encolhe depois de
@@ -766,11 +766,19 @@ h1 {
     (var(--hand-index) - (var(--hand-size) - 1) / 2) *
       min(4deg, 24deg / max(var(--hand-size) - 1, 1))
   );
-  position: relative;
-  flex: 0 1 6rem;
+  /* A posição sai do índice: compra, saída, troca de lugar e janela nova só
+     mudam a conta, e a vaga desliza de onde estiver (REQ-325). */
+  --hand-pitch: min(6rem, 100cqi / var(--hand-size));
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
   container-type: inline-size;
-  min-inline-size: 0;
+  inline-size: var(--hand-pitch);
   block-size: 8.75rem;
+  translate: calc(
+      (var(--hand-index) - var(--hand-size) / 2) * var(--hand-pitch)
+    )
+    0;
   z-index: 0;
 }
 
@@ -847,14 +855,24 @@ h1 {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Só o retorno ao sair do leque é gradual. */
-  .table-hand__fan:not(:has(.table-hand__card:hover)) .detail-card {
-    transition: transform calc(var(--duration-screen) * 1.5) ease-out;
+  .table-hand__card {
+    transition: translate 240ms ease-out;
   }
 
-  .table-hand__fan:not(:has(.table-hand__card:hover))
-    .table-hand__card:not(:focus-within)
-    > .detail-card::after {
+  .table-hand__card > .detail-card {
+    transition:
+      transform calc(var(--duration-screen) * 1.5) ease-out,
+      translate 150ms ease-out,
+      filter 150ms ease-out;
+  }
+
+  /* Abre na hora e depressa; volta devagar. */
+  .table-hand__card:is(:hover, :focus-within) > .detail-card {
+    transition-duration: 120ms, 150ms, 150ms;
+  }
+
+  /* A que volta não disputa o ponteiro com a vizinha. */
+  .table-hand__card:not(:hover, :focus-within) > .detail-card::after {
     animation: hand-return calc(var(--duration-screen) * 1.5);
   }
 }
@@ -903,12 +921,6 @@ h1 {
 @media (prefers-reduced-motion: no-preference) {
   .table-hand__card[data-boost='picked'] > .detail-card {
     translate: 0 -0.6rem;
-  }
-
-  .table-hand__card > .detail-card {
-    transition:
-      translate 150ms ease-out,
-      filter 150ms ease-out;
   }
 }
 

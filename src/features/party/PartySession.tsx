@@ -1,15 +1,12 @@
 import {
   useCallback,
   useEffect,
-  type KeyboardEvent,
   useId,
   useMemo,
   useRef,
   useState,
   type ComponentProps,
-  type CSSProperties,
   type ReactNode,
-  type SyntheticEvent,
 } from 'react'
 import { animated, useReducedMotion, useSpring } from '@react-spring/web'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
@@ -49,7 +46,6 @@ import {
   randomEventActionTypes,
   type RandomEventAction,
 } from '../../api/randomEvents'
-import { DetailCard } from '../../ui/cards/DetailCard'
 import { AttributeCardPreview } from '../../ui/cards/AttributeCardPreview'
 import { CardBinder, type BinderSection } from './CardBinder'
 import { categoryCatalog } from '../../ui/categories'
@@ -67,15 +63,11 @@ import type { MemberActions } from './ZoneMembers'
 import type { ResourceId } from '../../ui/resourceIcons'
 import { PartyMap } from './PartyMap'
 import { TradeDecision, TradeOffer, type NegotiateAction } from './TradeOffer'
-import {
-  handPayCommands,
-  type HandCommand,
-  type PickedCopies,
-} from './eventPayment'
+import { handPayCommands, type PickedCopies } from './eventPayment'
 import { HelperPresentation } from './HelperPresentation'
 import { helperSummaries, namesAfter } from './helperEvents'
 import { attackRefusalText } from './attackRefusal'
-import { boostRoleLabel, useBoostChoice, type BoostChoice } from './boostChoice'
+import { useBoostChoice, type BoostChoice } from './boostChoice'
 import { CombatArena } from './CombatArena'
 import {
   arenaView,
@@ -125,8 +117,8 @@ import { usePlayTime } from './usePlayTime'
 import { homeReturnTo } from '../home/homeReturn'
 import { EquipmentViewer } from './EquipmentViewer'
 import { EncounterInventory, InventorySlots } from './InventorySlots'
+import { MemberHand } from './MemberHand'
 import { Playmat } from './Playmat'
-import { useHandFlights } from './handFlights'
 import {
   interactionSuffix,
   useInteractionMenu,
@@ -770,193 +762,6 @@ function MemberFolder({
           )}
         </>
       )}
-    </>
-  )
-}
-
-/** Distância mínima entre a carta ampliada da mão e a borda da tela. */
-const handScreenMargin = 8
-
-/**
- * A carta ampliada da mão (REQ-198) é centrada na vaga; perto de uma borda da
- * tela, desliza o que for preciso para aparecer inteira. A vaga não se move e
- * a largura é a do layout, então a transição em curso não afeta a conta.
- */
-function keepInScreen(event: SyntheticEvent<HTMLElement>): void {
-  const slot = event.currentTarget
-  const card = slot.firstElementChild
-  if (!(card instanceof HTMLElement)) return
-  const { left, width } = slot.getBoundingClientRect()
-  const center = left + width / 2
-  const half = card.offsetWidth / 2
-  const screen = document.documentElement.clientWidth
-  const shift =
-    Math.max(0, handScreenMargin + half - center) -
-    Math.max(0, center + half - (screen - handScreenMargin))
-  slot.style.setProperty('--hand-shift', `${shift}px`)
-}
-
-/** Mão em leque na borda inferior; a carta sob o ponteiro ou o foco aumenta (REQ-128). */
-function MemberHand({
-  payments,
-  boost = null,
-  member,
-  cards,
-  interactions,
-}: {
-  /** Escolha do Reforço em andamento: só as cartas dela respondem (REQ-361). */
-  boost?: BoostChoice | null
-  /** Pagamentos do evento por cópia da mão (REQ-336). */
-  payments?: ReadonlyMap<string, HandCommand[]> | undefined
-  member: PartyMember
-  cards: Cards
-  interactions: InteractionControls | null
-}) {
-  const { player } = member
-  const fan = useRef<HTMLDivElement>(null)
-  const deck = useRef<HTMLSpanElement>(null)
-  const discard = useRef<HTMLSpanElement>(null)
-  const { arriving, flights } = useHandFlights(player, fan, deck, discard)
-  const boostTargetId = boost?.targetId
-  useEffect(() => {
-    // O menu do inimigo fechou: o foco segue para a primeira carta válida.
-    if (boostTargetId !== undefined)
-      fan.current
-        ?.querySelector<HTMLElement>('[data-boost=ready] > .detail-card')
-        ?.focus({ preventScroll: true })
-  }, [boostTargetId])
-  return (
-    <section
-      className="table-hand"
-      aria-labelledby={`hand-${member.id}`}
-      data-boosting={boost ? '' : undefined}
-      style={{ '--hand-size': player.hand.length } as CSSProperties}
-    >
-      <h3 id={`hand-${member.id}`} tabIndex={-1}>
-        Mão ({player.hand.length})
-      </h3>
-      <Playmat player={player} deck={deck} discard={discard} />
-      {flights}
-      <div className="table-hand__fan" ref={fan}>
-        {player.hand.map((cardId, i) => {
-          const card = cards.get(cardId)
-          const copyId = player.handCopies[i]?.copyId
-          const commands =
-            copyId && player.handCopies[i]?.cardId === cardId
-              ? payments?.get(copyId)
-              : undefined
-          const draggable = commands !== undefined
-          const role = copyId ? boost?.roles.get(copyId) : undefined
-          const picked = Boolean(copyId && boost?.picked.includes(copyId))
-          return card === undefined ? null : (
-            <Tooltip
-              key={i}
-              text={role && `Carta ${boostRoleLabel[role]} do Reforço`}
-              nearPointer
-              avoid=".boost-strip"
-            >
-              {(trigger) => (
-                <div
-                  {...(role && trigger)}
-                  className="table-hand__card"
-                  data-boost={
-                    boost
-                      ? picked
-                        ? 'picked'
-                        : role
-                          ? 'ready'
-                          : 'off'
-                      : undefined
-                  }
-                  draggable={draggable}
-                  data-hand-copy={copyId}
-                  data-arriving={(copyId && arriving.has(copyId)) || undefined}
-                  data-payment-copy={draggable ? copyId : undefined}
-                  onDragStart={(e) => {
-                    if (!draggable || !copyId) return
-                    e.dataTransfer.setData('application/x-hand-copy', copyId)
-                    e.dataTransfer.effectAllowed = 'move'
-                  }}
-                  style={{ '--hand-index': i } as CSSProperties}
-                  onPointerEnter={keepInScreen}
-                  onFocus={(event) => {
-                    keepInScreen(event)
-                    if (role) trigger.onFocus()
-                  }}
-                >
-                  <HandCard
-                    card={card}
-                    cardId={cardId}
-                    interactions={interactions}
-                    payments={commands}
-                    choice={
-                      boost && role && copyId
-                        ? {
-                            label: `carta ${boostRoleLabel[role]} do Reforço, ${picked ? 'escolhida' : 'não escolhida'}`,
-                            toggle: () => boost.toggle(copyId),
-                          }
-                        : undefined
-                    }
-                  />
-                </div>
-              )}
-            </Tooltip>
-          )
-        })}
-      </div>
-    </section>
-  )
-}
-
-/** Carta da mão; com efeito `source: 'hand'` ou pagamento, ganha destaque e mini menu (REQ-297, REQ-336). */
-function HandCard({
-  card,
-  cardId,
-  interactions,
-  payments,
-  choice,
-}: {
-  /** Marca e desmarca a carta, no lugar do mini menu (REQ-361). */
-  choice: { label: string; toggle: () => void } | undefined
-  card: Card
-  cardId: string
-  interactions: InteractionControls | null
-  payments: HandCommand[] | undefined
-}) {
-  const anchor = useRef<HTMLElement>(null)
-  const name = nameOf(new Map([[cardId, card]]), cardId)
-  const { active, open, onKeyDown, menu } = useInteractionMenu(
-    anchor,
-    interactions,
-    name,
-    (a) => a.source === 'hand' && a.cardId === cardId,
-    () => false,
-    undefined,
-    payments,
-  )
-  return (
-    <>
-      <DetailCard
-        card={card}
-        framed
-        {...((choice || active) && {
-          interaction: {
-            anchorRef: (node: HTMLElement | null) => {
-              anchor.current = node
-            },
-            label: name + (choice ? `, ${choice.label}` : interactionSuffix),
-            open: choice?.toggle ?? open,
-            onKeyDown: choice
-              ? (event: KeyboardEvent<HTMLElement>) => {
-                  if (event.key !== 'Enter' && event.key !== ' ') return
-                  event.preventDefault()
-                  choice.toggle()
-                }
-              : onKeyDown,
-          },
-        })}
-      />
-      {menu}
     </>
   )
 }
@@ -2521,9 +2326,14 @@ function PreparedMatch({
   onClosePanel,
   combatStage,
   boost,
+  handOrder,
+  onHandOrder,
   decisions,
   drawer,
 }: {
+  /** Ordem que o jogador deu à própria mão (REQ-325). */
+  handOrder: readonly string[]
+  onHandOrder: (order: string[]) => void
   /** Escolha do Reforço com as cartas da mão (REQ-361). */
   boost: BoostChoice | null
   /** Combate em andamento ou o seu resultado, no lugar do mapa (REQ-141, REQ-305). */
@@ -2897,6 +2707,8 @@ function PreparedMatch({
         <MemberHand
           payments={payments}
           boost={boost}
+          order={handOrder}
+          onOrder={onHandOrder}
           member={host}
           cards={cards}
           interactions={interactionsOf(host, cards, hostPrepare)}
@@ -3536,6 +3348,11 @@ function PartySessionView({ partyId }: { partyId: string }) {
   const stagedCombat =
     party?.combat && party.combat.id === stagedCombatId ? party.combat : null
   const boost = useBoostChoice(playing ? null : stagedCombat)
+  // Aqui, e não na mão: a mesa remonta entre fases e a ordem continua (REQ-325).
+  const [handOrder, setHandOrder] = useState<{
+    partyId: string
+    order: string[]
+  }>()
   const classes = useClasses()
   const cards = useCatalogCards(
     completionParty === undefined
@@ -4267,6 +4084,8 @@ function PartySessionView({ partyId }: { partyId: string }) {
       <main className="campaign hud-main">
         <PreparedMatch
           boost={boost.choice}
+          handOrder={handOrder?.partyId === party.id ? handOrder.order : []}
+          onHandOrder={(order) => setHandOrder({ partyId: party.id, order })}
           combatStage={
             stagedView ? (
               <CombatArena

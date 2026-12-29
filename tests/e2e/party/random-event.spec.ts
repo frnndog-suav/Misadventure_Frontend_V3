@@ -1,4 +1,5 @@
 ﻿import { expect, test, type Page } from '@playwright/test'
+import { dragCard } from './hand'
 
 /** As ações do host ficam no popover da zona onde ele está (REQ-139). */
 async function openHere(page: Page) {
@@ -111,7 +112,7 @@ test('REQ-329, REQ-57 e REQ-58: revela, paga por cópia e encerra o evento', asy
   const drop = (await event.locator('.event-drop').boundingBox())!
   const panel = (await event.boundingBox())!
   expect(drop.height).toBeGreaterThan(panel.height * 0.3)
-  await copy.dragTo(event.getByText('Solte aqui para pagar'))
+  await dragCard(page, copy, event.getByText('Solte aqui para pagar'))
   await expect(event.getByText('Pagas: 1 · Restantes: 1')).toBeVisible()
   await expect(
     event.getByRole('list', { name: 'Recibos de pagamento' }),
@@ -288,8 +289,7 @@ test('REQ-329: recusa mantém a cópia disponível e o movimento reduzido deslig
   await page.goto('/grupo/party-evento-copia-recusada')
   const copy = page.locator('[data-payment-copy="h2"]')
   await expect(copy).toHaveCSS('animation-name', 'none')
-  await copy.dragTo(page.locator('.event-drop'))
+  await dragCard(page, copy, page.locator('.event-drop'))
   await expect(page.getByText('Vigor — mínimo 5, atual 4')).toBeVisible()
   await expect(copy).toBeVisible()
-  await expect(copy).toHaveAttribute('draggable', 'true')
 })

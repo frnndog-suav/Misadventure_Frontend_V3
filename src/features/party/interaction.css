@@ -19,12 +19,6 @@
   white-space: nowrap;
 }
 
-[data-payment-copy] {
-  cursor: grab;
-}
-[data-payment-copy] img {
-  -webkit-user-drag: none;
-}
 .event-drop {
   display: grid;
   place-content: center;
@@ -195,10 +189,6 @@
     transform: translateY(0.3rem);
     opacity: 0.45;
   }
-}
-
-.table-hand .table-hand__card[data-payment-copy]:active > .detail-card {
-  transform: translateX(-50%) scale(0.5);
 }
 
 .effect-confirm {

@@ -1,0 +1,64 @@
+/* REQ-325: arrastar as cartas da mão. */
+.table-hand__card {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.table-hand__card img {
+  -webkit-user-drag: none;
+}
+
+.table-hand__moved {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* O lugar da carta pega fica aberto no leque, à espera dela. */
+.table-hand__card[data-held] > .detail-card {
+  opacity: 0;
+}
+
+/* Durante o arrasto, só a carta pega responde. */
+.table-hand[data-dragging] .table-hand__card > .detail-card,
+.table-hand[data-dragging] .table-hand__card > .detail-card::before,
+.table-hand[data-dragging] .table-hand__card > .detail-card::after,
+.table-hand[data-dragging] .table-hand__card:not([data-held]) {
+  pointer-events: none;
+}
+
+/* `translate` acompanha o ponteiro; a origem é o ponto em que ela foi pega. */
+.held-card {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 70;
+  pointer-events: none;
+}
+
+.held-card__face {
+  translate: calc(-1 * var(--held-x)) calc(-1 * var(--held-y));
+  transform: scale(var(--held-scale));
+  transform-origin: var(--held-x) var(--held-y);
+  filter: drop-shadow(0 1rem 1rem rgb(0 0 0 / 0.6));
+}
+
+html:has(.held-card) {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .held-card__face {
+    animation: held-card 160ms ease-out;
+  }
+}
+
+/* Do tamanho em que estava para o de arrasto, sem salto. */
+@keyframes held-card {
+  from {
+    transform: scale(1);
+  }
+}

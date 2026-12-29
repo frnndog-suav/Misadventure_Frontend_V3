@@ -216,7 +216,7 @@ for (const viewport of [
       expect(await width()).toBeCloseTo(full, 0)
     })
 
-    test('REQ-325: troca imediata e estável na faixa de sobreposição', async ({
+    test('REQ-325: troca rápida e estável na faixa de sobreposição', async ({
       page,
     }) => {
       await page.goto('/grupo/party-os-teimosos')
@@ -249,7 +249,8 @@ for (const viewport of [
             box.x + (index - 2.5) * box.width,
             box.y + box.height / 4,
           )
-          expect(await expanded()).toEqual([index])
+          // Abre na hora, em um movimento curto (T-415).
+          await expect.poll(expanded, { intervals: [20] }).toEqual([index])
         }
         await page.waitForTimeout(450)
         expect(await expanded()).toEqual([3])
@@ -334,7 +335,7 @@ for (const viewport of [
           return [style.transitionDuration, style.transitionTimingFunction]
         })
       expect(parseFloat(motion[0]!)).toBeGreaterThan(0.3)
-      expect(motion[1]).toBe('ease-out')
+      expect(motion[1]).toMatch(/^ease-out/)
 
       // Mão grande: as cartas repetidas servem só para medir o leque.
       await hand.locator('.table-hand__fan').evaluate((fan) => {

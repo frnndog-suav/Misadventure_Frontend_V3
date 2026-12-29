@@ -72,6 +72,13 @@ export function useHandFlights(
   // depois do estado, e a saída parte de onde a carta estava por último.
   useLayoutEffect(() => {
     last.current = { player, slots: slotsOf(fan.current) }
+    // O leque ainda desliza: a posição de partida é a do fim do movimento.
+    const element = fan.current
+    const measure = () => {
+      if (last.current) last.current.slots = slotsOf(element)
+    }
+    element?.addEventListener('transitionend', measure)
+    return () => element?.removeEventListener('transitionend', measure)
   })
   return {
     arriving: new Set(

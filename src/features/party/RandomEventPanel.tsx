@@ -11,6 +11,7 @@ import { categoryCatalog } from '../../ui/categories'
 import { Term } from '../../ui/Term'
 import { ResourceIcon } from '../../ui/ResourceIcon'
 import { requirementResource } from '../../ui/resourceIcons'
+import { useHandDrop } from './handDrag'
 import { nameOf } from './cardNames'
 import { paymentChoices, pickKey, type PickedCopies } from './eventPayment'
 import { LeaveAction } from './LeaveAction'
@@ -168,7 +169,6 @@ function RequirementPayment({
   onPick: (copyIds: string[]) => void
   onPay: (payment: PayAction['payment']) => void
 }) {
-  const [over, setOver] = useState(false)
   const [slots, setSlots] = useState<EquipmentSlot[]>([])
   const [quantities, setQuantities] = useState<Record<string, number>>({})
   const { amountDue } = progress
@@ -213,33 +213,25 @@ function RequirementPayment({
     ...(resourcePayment.length > 0 && { resources: resourcePayment }),
   }
 
+  const { ref: dropRef, over } = useHandDrop({
+    accepts: (id) =>
+      !pending &&
+      hand.some(({ copyId }) => copyId === id) &&
+      (single || (!handCards.includes(id) && handCards.length < handCount)),
+    drop: (id) =>
+      single ? onPay({ handCards: [id] }) : onPick([...handCards, id]),
+  })
+
   return (
     <fieldset disabled={pending}>
       <legend>Pagamento</legend>
       {random && <p>O jogo sorteia uma carta da mão.</p>}
       {handCount > 0 && hand.length > 0 && (
         <div
+          ref={dropRef}
           className="event-drop"
-          onDragOver={(e) => {
-            if (
-              !pending &&
-              e.dataTransfer.types.includes('application/x-hand-copy')
-            ) {
-              e.preventDefault()
-              setOver(true)
-            }
-          }}
-          onDragLeave={() => setOver(false)}
+          data-hand-drop=""
           data-over={over || undefined}
-          onDrop={(e) => {
-            e.preventDefault()
-            setOver(false)
-            const id = e.dataTransfer.getData('application/x-hand-copy')
-            if (pending || !hand.some((c) => c.copyId === id)) return
-            if (single) onPay({ handCards: [id] })
-            else if (!handCards.includes(id) && handCards.length < handCount)
-              onPick([...handCards, id])
-          }}
         >
           <strong>
             {single ? 'Solte aqui para pagar' : 'Solte aqui para selecionar'}
