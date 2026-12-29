@@ -221,6 +221,9 @@ export function LabLayout() {
           <NavLink to="/lab/editor" onClick={closeMenu}>
             Editor de conteúdo
           </NavLink>
+          <NavLink to="/lab/componentes" onClick={closeMenu}>
+            Componentes
+          </NavLink>
           <h3>Ferramentas de teste</h3>
           <NavLink to="/lab/ferramentas/doacao" onClick={closeMenu}>
             Doação

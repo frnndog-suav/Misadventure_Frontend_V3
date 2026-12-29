@@ -11,6 +11,7 @@ Cliente web do Misadventures (executável Tauri adiado por decisão do autor: n�
 | [`docs/CONTRATO.md`](docs/CONTRATO.md)                 | **Contrato com o backend**: glossário termo → identificador, convenções, endpoints, eventos, DTOs. | Compartilhado                             |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md)                   | **Fases e features** (FEAT-nn) dos dois lados e o protocolo entre os repositórios.                 | Compartilhado                             |
 | [`docs/CONTEUDO-CLASSES.md`](docs/CONTEUDO-CLASSES.md) | **Textos de fábrica** das classes e especializações da coleção `base` (D-160).                     | Compartilhado                             |
+| [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md)       | **Tokens e componentes** compartilhados, com variantes e quando usar (REQ-363).                    | Só no frontend                            |
 | [`docs/devlog/`](docs/devlog/README.md)                | Registro de cada etapa.                                                                            | Só no frontend                            |
 
 Toda mudança de comportamento começa na spec. Mudança de **regra do jogo** começa no README (Apêndice B). Mudança no que se troca com o backend começa no contrato.

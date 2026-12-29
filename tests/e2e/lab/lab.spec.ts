@@ -598,3 +598,65 @@ test('REQ-60: prioridades de alvo dos inimigos: salvar, recusar e restaurar (MSW
   await page.getByRole('button', { name: 'Restaurar padrões' }).click()
   await expect(input).toHaveValue('lowestDefense')
 })
+
+test('REQ-363: o menu do laboratório leva à vitrine, e cada sobreposição abre e fecha', async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto('/lab')
+  await page.getByRole('button', { name: 'Menu do laboratório' }).click()
+  await page.getByRole('link', { name: 'Componentes' }).click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Componentes' }),
+  ).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Tokens' })).toBeVisible()
+
+  for (const name of [
+    'Abrir modal estreito',
+    'Abrir modal médio',
+    'Abrir modal largo',
+    'Abrir modal sem caixa',
+    'Abrir popover',
+    'Abrir popover ao lado',
+    'Abrir popover para o centro',
+    'Abrir etapas',
+    'Abrir etapas com avanço travado',
+    'Abrir regras',
+    'Abrir regras completas',
+    'Abrir carta em destaque',
+    'Abrir carta sem explicações',
+    'Abrir informações da carta',
+    'Abrir sem os desfechos',
+  ]) {
+    await page.getByRole('button', { name, exact: true }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+  }
+
+  await page
+    .getByRole('region', { name: 'Marquee (CardFrame.tsx)' })
+    .locator('.ds-marquee')
+    .hover()
+  await expect(page.locator('.ds-marquee .ma-marquee-track')).toHaveCSS(
+    'animation-name',
+    'ma-marquee-rtl',
+  )
+
+  // Sem "Fechar" nem Esc: só a escolha de dentro fecha.
+  await page
+    .getByRole('button', { name: 'Abrir modal que exige escolha' })
+    .click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.getByRole('button', { name: 'Concluir' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true)
+  expect(errors).toEqual([])
+})

@@ -24,27 +24,13 @@ description: Guia visual do Misadventures (referência, não fluxo) - direção 
 
 ## 2. Tipografia
 
-- **Títulos** (`--font-title`, Lora, licença OFL em `src/ui/fonts/Lora/OFL.txt`): **só títulos e rótulos curtos** (spec D-18). Arquivo variável servido com o app, sem CDN. A fonte pixelada foi descartada pelo autor; a identidade PSX fica nas imagens, ícones e animações.
-- **Legível** (`--font-body`, fonte do sistema): texto corrido, efeitos de carta, tooltips, valores.
-- **Escala:** `--text-sm` 0.875rem · `--text-md` 1rem · `--text-lg` 1.25rem · `--text-title` 2rem. A fonte raiz acompanha o monitor (`clamp(14px, 0.5rem + 0.5vw, 20px)`), então tudo em `rem` escala junto.
+Fontes, escala e tokens: `docs/DESIGN-SYSTEM.md` (spec D-18). Fonte nova só com autorização.
+
 - _A definir quando surgirem:_ rótulos de carta e números tabulares para valores que mudam (vida, Pico, Vigor, ouro).
-- Fonte nova só com autorização.
 
 ## 3. Cor e tema
 
-- A UI usa só **tokens semânticos**, nunca cores soltas (spec D-17):
-
-| Token                | Uso                                      |
-| -------------------- | ---------------------------------------- |
-| `--color-bg`         | fundo da página                          |
-| `--color-surface`    | painéis, cartas, tooltips                |
-| `--color-border`     | contornos decorativos (não informativos) |
-| `--color-text`       | texto principal                          |
-| `--color-text-muted` | texto secundário                         |
-| `--color-accent`     | destaque dos termos do jogo              |
-| `--color-danger`     | erros e perigo                           |
-| `--color-focus`      | contorno de foco                         |
-
+- A UI usa só **tokens semânticos**, nunca cores soltas (spec D-17). A lista, com o uso de cada um, está em `docs/DESIGN-SYSTEM.md`.
 - Todo token de texto passa 4.5:1 sobre `--color-bg` e `--color-surface`; `--color-focus` passa 3:1 (teste `src/ui/tokens.test.ts` — token de cor novo entra na lista do teste).
 - **Contraste inegociável:** WCAG AA (4.5:1 para texto; 3:1 para texto grande, ícones informativos e contorno de foco).
 - Opacidade não marca estado (derruba o contraste); use um token de "desligado".

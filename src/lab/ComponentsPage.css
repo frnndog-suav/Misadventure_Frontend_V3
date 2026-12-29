@@ -1,0 +1,93 @@
+/* Vitrine do design system (REQ-363). Só tokens (D-21). */
+.ds-page {
+  padding: var(--space-4);
+}
+
+.ds-tokens {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.ds-tokens li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ds-swatch {
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 1px solid var(--color-border);
+}
+
+.ds-space {
+  block-size: var(--space-3);
+  background: var(--color-accent);
+}
+
+.ds-token-value,
+.ds-file {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.ds-entry {
+  padding-block: var(--space-4);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.ds-entry h3,
+.ds-file {
+  margin: 0 0 var(--space-2);
+}
+
+.ds-demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-inline-size: 60rem;
+}
+
+/* Tamanho do "?" nos botões de ajuda (kit.css). */
+.ds-help-icon {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+/* A carta que abre o detalhe não tem largura própria: quem usa define. */
+.ds-demo > .detail-card {
+  inline-size: 16rem;
+}
+
+/* Largura fixa: o Marquee cresceria até o texto caber. */
+.ds-demo > .ds-marquee {
+  flex: none;
+  inline-size: 12rem;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ds-marquee__text {
+  display: inline-block;
+  padding-inline-end: var(--space-8);
+}
+
+/* A animação é de quem usa o Marquee; os quadros vêm de CardFrame.css. */
+.ds-marquee.is-sliding .ma-marquee-track {
+  animation: ma-marquee-rtl 8s linear infinite;
+}
+
+.ds-demo > .card-info,
+.ds-demo > .carousel {
+  inline-size: 100%;
+}
+
+.ds-demo > .carousel li {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+}

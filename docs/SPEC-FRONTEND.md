@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.197 · **Data:** 2026-12-29
+> **Versão da spec:** 2.198 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -105,7 +105,7 @@ Base comum (T-08): `requestJson(method, path, body?)` em `src/api/http.ts` faz t
 |---|---|---|---|
 | app | `/` | rota inicial: menu da campanha e "Seus jogos" em tabela paginada, ordenável e com filtros guardados na URL, com o abandono e o save congelado (REQ-14, REQ-17, REQ-96, REQ-281 a REQ-283) + área de status da ponte com o servidor (REQ-01); tema e tipografia da base visual (REQ-02) | FEAT-01, FEAT-02, FEAT-19 |
 | app | `/jogar`, `/jogar/campanha` | escolha do modo de jogo com a ordem da campanha (REQ-314, REQ-315); novo jogo ou continuar, com a tabela de jogos da campanha (REQ-316, REQ-317) | FEAT-48 |
-| lab | `/lab` (só dev, D-07) | laboratório: configuração ajustável do jogo e vitrine de componentes (REQ-05 a REQ-07); catálogo de cartas (REQ-08 a REQ-13); valores e cartas da FEAT-06 (REQ-27, REQ-28); valores da FEAT-09 (REQ-39); valores e doação da FEAT-10 (REQ-43, REQ-46); valores e cartas da FEAT-32 (REQ-47, REQ-48); valores e campos do mercado (REQ-71, REQ-72); valores e campos do ferreiro (REQ-77, REQ-78); valores e doação da montaria, carta de montaria (REQ-82, REQ-83); valores da conclusão, doação e carta de item de conclusão, conclusão na Carta de Dimensão (REQ-90, REQ-91); valores e métricas da IA (REQ-125 a REQ-127) | FEAT-03, FEAT-04, FEAT-06, FEAT-09, FEAT-10, FEAT-32, FEAT-16, FEAT-17, FEAT-18, FEAT-19, FEAT-24 |
+| lab | `/lab` (só dev, D-07) | laboratório: configuração ajustável do jogo (REQ-05, REQ-06); vitrine de componentes em `/lab/componentes` (REQ-07, REQ-363); catálogo de cartas (REQ-08 a REQ-13); valores e cartas da FEAT-06 (REQ-27, REQ-28); valores da FEAT-09 (REQ-39); valores e doação da FEAT-10 (REQ-43, REQ-46); valores e cartas da FEAT-32 (REQ-47, REQ-48); valores e campos do mercado (REQ-71, REQ-72); valores e campos do ferreiro (REQ-77, REQ-78); valores e doação da montaria, carta de montaria (REQ-82, REQ-83); valores da conclusão, doação e carta de item de conclusão, conclusão na Carta de Dimensão (REQ-90, REQ-91); valores e métricas da IA (REQ-125 a REQ-127) | FEAT-03, FEAT-04, FEAT-06, FEAT-09, FEAT-10, FEAT-32, FEAT-16, FEAT-17, FEAT-18, FEAT-19, FEAT-24 |
 | party | `/novo`, `/grupo/:partyId` | novo jogo (grupo de 1) com escolha de classe e grupo em sessão com a partida preparada, o mapa, o Movimentar, a vez, o deck de atributos, o inventário com Preparar, o cofre e o Vasculhar, Ir ao Mercado e abrir booster (REQ-15, REQ-16, REQ-29, REQ-30, REQ-34 a REQ-38, REQ-40 a REQ-42, REQ-44, REQ-45, REQ-50 a REQ-52, REQ-73 a REQ-76, REQ-79 a REQ-81), a montaria, Transferir, Movimentar até 2 zonas e o Estábulo (REQ-84 a REQ-89), itens de conclusão, Concluir dimensão, chefe final, painel de conclusão e nova dimensão (REQ-92 a REQ-95), save congelado ao abrir (REQ-96) | FEAT-05, FEAT-06, FEAT-07, FEAT-08, FEAT-09, FEAT-10, FEAT-32, FEAT-16, FEAT-17, FEAT-18, FEAT-19 |
 | editor | `/lab/editor` (só dev, D-07) | editor de conteúdo: coleções, cartas, classes, imagens e avatares (REQ-18 a REQ-26, REQ-31 a REQ-33, REQ-49, REQ-72, REQ-78, REQ-83, REQ-91, REQ-156 a REQ-159); abas, páginas de edição em `/lab/editor/colecoes/…`, mesa de cartas e visualizador (REQ-164 a REQ-169); cabeçalho compacto, ajudas, organizar e ações rápidas (REQ-170 a REQ-174) | FEAT-31, FEAT-06, FEAT-32, FEAT-16, FEAT-17, FEAT-18, FEAT-19, FEAT-35, FEAT-36 |
 
@@ -166,7 +166,7 @@ Valores, padrões e limites vêm prontos do backend (CONTRATO §3 FEAT-03); o fr
 
 ### REQ-07 — Vitrine dos componentes compartilhados no laboratório
 
-- **Dado** a tela do laboratório, **quando** ela é exibida, **então** há uma seção "Componentes" que mostra o termo do jogo (REQ-03) com os 9 atributos do catálogo e a categoria de carta (REQ-04) com os ids de teste, inclusive um com arte pendente; o comportamento de cada um é o do seu REQ.
+- **Dado** o laboratório, **quando** abro "Componentes" no menu (`/lab/componentes`, D-187), **então** a vitrine mostra, entre os componentes do REQ-363, o termo do jogo (REQ-03) com os 9 atributos do catálogo e a categoria de carta (REQ-04) com os ids de teste, inclusive um com arte pendente; o comportamento de cada um é o do seu REQ.
 
 ### REQ-08 — Catálogo de cartas no laboratório
 
@@ -2408,9 +2408,16 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 - **REQ-360 — Só recuperar e dicas (FEAT-51).** Dado o modal do REQ-353, então há um quarto cartão, "Só recuperar": "Recupera vida e Vigor sem mexer nas cartas.".
 - **REQ-361 — Reforço de ataque (FEAT-52).** Dado `boostableCards` com cartas, quando aciono "Atacar", então o menu do inimigo mostra as cartas que posso descartar, e só elas podem ser escolhidas, com o papel (principal ou secundária). O ataque com e sem Reforço, o bônus e as combinações vêm da prévia do backend. "Atacar sem reforço" vem primeiro; "Atacar com reforço" só fica ativo com carta escolhida e prévia recebida. Sem cartas válidas, "Atacar" envia direto, como hoje. A escolha ocupa o lugar das outras opções do menu, e "Voltar" as devolve sem enviar nada. Quando troco as cartas, então o botão trava até a prévia da escolha nova chegar; prévia recusada mostra a mensagem do backend, e "Atacar sem reforço" continua possível. A prévia não fica guardada: a mesma escolha é pedida de novo, porque um efeito no mesmo turno muda o ataque. Dado um ataque reforçado, então a apresentação mostra "Reforço +n%" em quem ataca, antes do golpe. Dado o laboratório, então o grupo "Combate" termina com os 11 valores do Reforço.
 - **REQ-362 — Técnica de classe (FEAT-53)** (altera REQ-145, REQ-155 e REQ-288). Dada a etapa Classe do Novo jogo, então ela mostra a Técnica com nome, texto e custo; com mais de uma, uma lista suspensa escolhe qual. Dado o meu avatar no cabeçalho, quando clico nele, então abre um modal central com o resumo em seções separadas por divisórias (identidade e classe, energia, modificadores, Técnica, travas), e a Técnica pode ser usada dali: escolho as cartas a descartar e confirmo. Indisponível, mostra o motivo recebido. Na etapa Classe, a Técnica fica no topo da coluna direita, e tudo continua cabendo sem rolar em 1280×720 (REQ-324). Só uma escolha feita vai no pedido de criação; sem ela, vale o primeiro atributo essencial, e trocar de classe a desfaz. Dada a recusa `notEssential`, então a tela volta à etapa Classe com o texto junto da lista. O meu avatar chama-se "Resumo de {nome}"; a minha ficha se abre pela lista do grupo, e o avatar de outro membro, na vez dele, abre a ficha dele. "Usar {Técnica}" só fica ativo com a quantidade exata de cartas; com ela completa, só dá para desmarcar. Depois do uso, o resumo fecha e o aviso diz "{Técnica} usada."; numa recusa, ele continua aberto com a escolha. A Técnica também pode ser usada durante o encontro de um evento. Backend sem técnicas: a seção não existe. Dado o laboratório, então o grupo "Build e deck" termina com os 3 valores da Técnica.
-- **REQ-363 — Design system.** Dado `docs/DESIGN-SYSTEM.md`, então ele lista tokens, componentes, variantes e quando usar cada um. Dado o laboratório, então a vitrine (REQ-07) mostra todos eles. Dada uma tela nova, então ela usa esses componentes; um teste falha quando um componente de `src/ui` não está no catálogo.
+- **REQ-363 — Design system.** Dado `docs/DESIGN-SYSTEM.md`, então ele lista tokens, componentes, variantes e quando usar cada um. Dado o laboratório, então a vitrine (REQ-07) mostra todos eles. Dada uma tela nova, então ela usa esses componentes; um teste falha quando um componente de `src/ui` não está no catálogo. A vitrine fica em `/lab/componentes`, no item "Componentes" do menu do laboratório. Cada componente e cada variante do documento tem uma demonstração, ou aponta para o componente que o mostra; as sobreposições abrem por botão. O teste também falha quando falta um componente ou um token no documento (D-187).
 
 ## Decisões
+
+- **D-187 — Design system (2026-12-29, T-383).** Escolhas do agente, sujeitas à revisão do autor.
+  1. **Página própria, `/lab/componentes`.** O REQ-07 pedia uma seção na tela única do laboratório, que hoje são várias telas; a seção tinha saído do código (D-127, item 3). Rejeitado: pôr na tela inicial do laboratório, que ficaria longa demais.
+  2. **Componente é toda exportação de `src/ui` que o React desenha**, mesmo as partes internas de carta. Vantagem: a regra não tem exceção a discutir. Desvantagem: o catálogo inclui peças que uma tela nova raramente usa; por isso o documento as separa em "Partes de carta".
+  3. **Componentes de `src/features` ficam fora**, porque o REQ fala só de `src/ui`.
+  4. **"Quando usar" e variantes ficam só no documento**, para não haver dois textos a manter. O teste confere que cada linha existe e está preenchida, não se o texto está certo.
+  5. **O `/guia-visual` aponta para o documento** nos tokens e na tipografia; o que estava lá citava fontes e tamanhos antigos.
 
 - **D-186 — Segunda revisão do autor de 28/12/2026 (quatorze pontos).** REQ-348 a REQ-363, T-373 a T-384, FEAT-51 a FEAT-54. **Respostas do autor:** (1) Reforço aprovado, com ganho decrescente para mãos grandes e trava nas cartas sem conexão com a classe; (2) sem compra de carta por turno de combate; (3) inimigos recalibrados no backend, com o jogo difícil de propósito; (4) Técnica de classe aprovada; (5) ajudantes de IA não usam nenhuma das duas; (6) tela cheia para Mercado, Ferreiro, Oficina, Cofre e Ajustar deck, modal para Recuperar e Vasculhar, ações sem escolha seguem diretas; (7) dicas citam o tipo da zona, nunca o nome; (8) `ponto1.mp4` ignorado por enquanto; (9) T-373 a T-379 em sequência, com um roteiro de testes único no fim. **Escolhas do agente, sujeitas à revisão do autor:** cartas secundárias valem no Reforço, porque o pedido original as inclui com bônus menor; "Vasculhar" com uma única ferramenta também abre o modal; a tela cheia é uma camada sobre a partida na mesma rota (rejeitada: rota própria, que desmontaria a partida, pausaria o tempo do REQ-318 e perderia a lista ao recarregar do mesmo jeito).
 
@@ -3330,7 +3337,7 @@ Contrato acordado (v1.173); seguem com MSW até a entrega do backend:
 
 Fechamento:
 
-- [ ] **T-383 — Design system** (REQ-363): documento, skill, vitrine e teste do catálogo.
+- [x] **T-383 — Design system** (REQ-363): documento, skill, vitrine e teste do catálogo.
 - [ ] **T-384 — Validação na API real** (FEAT-51 a FEAT-53) e revisão dos textos de ajuda. FEAT-52 validada (devlog 538).
 
 ## 8. Histórico
@@ -3733,3 +3740,4 @@ Fechamento:
 | 2.195 | 2026-12-28 | T-381 concluída com MSW (devlog 535). REQ-361 detalhado: "Voltar", troca de cartas, prévia recusada, apresentação do Reforço e valores no laboratório. |
 | 2.196 | 2026-12-29 | T-382 concluída com MSW (devlog 536). REQ-362 detalhado: lugar da Técnica na etapa Classe, escolha no pedido, avatar do host abre o resumo e a ficha dele fica na lista do grupo, uso e recusa, valores no laboratório. |
 | 2.197 | 2026-12-29 | FEAT-52 validada na API real, parte da T-384 (devlog 538). Requisitos sem mudança. |
+| 2.198 | 2026-12-29 | T-383 concluída (devlog 539): D-187. REQ-363 detalhado: lugar da vitrine, demonstrações e o que o teste confere. |
