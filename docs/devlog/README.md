@@ -590,3 +590,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 547 | T-389 | [Duplicação e intermitência de avisos](547-t-389-avisos.md) | investigação inicial, correção pendente |
 | 548 | T-390 | [Estabilidade do painel de equipamentos](548-t-390-painel-equipamentos.md) | planejamento aprovado, implementação pendente |
 | 549 | T-391 | [Dissolução das cartas na resolução de eventos](549-t-391-cartas-eventos.md) | planejamento aprovado, implementação pendente |
+| 550 | T-392, T-388 e T-390 | [Mapa e painéis laterais](550-t-392-inventario-evento.md) | planejamento revisado, três tarefas abertas |

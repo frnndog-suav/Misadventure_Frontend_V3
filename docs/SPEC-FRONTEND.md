@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.206 · **Data:** 2026-12-29
+> **Versão da spec:** 2.207 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3383,15 +3383,15 @@ Na execução, revisar os três requisitos e incorporar os critérios. Ajustar `
 - [ ] **T-388 — Alinhar equipamentos e mapa durante a exploração** (REQ-146, REQ-207, REQ-304 e REQ-336). Planejamento aprovado.
 
 - Dada a exploração com colunas lado a lado, quando a tela aparece, então as duas faixas de controles têm a mesma altura e alinhamento vertical. As bordas superior e inferior da área dos slots coincidem com as da área visível do mapa.
-- Mover **Inventário** e **Pasta TCG** do rodapé esquerdo para uma faixa acima dos slots. Usar botões compactos lado a lado, com nomes visíveis e ícones de mochila e fichário, respectivamente. Cada botão abre seu painel com um clique. A alternativa de menu flutuante foi descartada.
+- No mapa, manter sempre equipamentos à esquerda em painel um pouco mais estreito que o atual, mapa central com prioridade de espaço e inventário à direita mais compacto que os equipamentos. Remover o botão Inventário do mapa. Acima dos equipamentos, manter somente **Pasta TCG**, com ícone de fichário, nome visível e abertura em um clique. Sem menu flutuante.
 - Manter os controles de aproximar, afastar e centralizar no jogador acima do mapa e operacionais. Os atalhos continuam acessíveis por teclado, sem repetição no rodapé nem cobertura do mapa ou da mão.
-- Em eventos e combate, preservar as condições de visibilidade, inclusive quando o inventário já aparece à direita.
+- Fora do mapa, em telas atuais e futuras, avaliar cada lateral independentemente. Mostrar equipamentos ou inventário somente quando pertinentes à interação. Devolver ao centro o espaço de cada painel ausente, sem deslocar o painel que permanecer visível.
 
 #### Plano da T-388
 
 1. Reproduzir o desnível na partida e medir as duas colunas. O código confirma a posição atual dos botões. A causa exata ainda exige verificação visual.
 2. Revisar os quatro requisitos e incorporar os critérios.
-3. Reposicionar os atalhos em `PartySession.tsx` e reutilizar a abertura dos painéis. Alinhar as faixas e o espaço restante para equipamentos e mapa em `src/index.css`.
+3. Reposicionar Pasta TCG e integrar o inventário lateral em `PartySession.tsx`. Alinhar as faixas e dimensionar as três colunas em `src/index.css` conforme a proposta da T-392.
 4. Testar abertura e fechamento dos painéis, controles do mapa e navegação por teclado. Comparar capturas antes e depois nas resoluções suportadas. Verificar cortes, rolagem adicional e regressões em eventos e combate.
 
 - [ ] **T-389 — Evitar avisos duplicados ou intermitentes na partida** (REQ-348, item 4 da revisão de voz). Investigação inicial no devlog 547. Gatilho na partida ainda desconhecido. Correção pendente.
@@ -3409,19 +3409,19 @@ Na execução, revisar os três requisitos e incorporar os critérios. Ajustar `
 2. Confirmar o gatilho antes de escolher a correção em `PartySession.tsx` ou `src/ui/toast/ToastStack.tsx`. Após aprovação dos critérios, escrever testes de regressão do REQ-348 e confirmar a falha. Cobrir chaves repetidas, textos iguais com identidades distintas, fila cheia, fechamento durante saída, relógio simulado e remontagem.
 3. Validar no navegador com animações habilitadas, comparando quantidade e continuidade dos elementos, duração e aspecto visual com a versão anterior. Registrar evidências no devlog.
 
-- [ ] **T-390 — Manter o painel de equipamentos estável entre telas** (item 5 da revisão de voz, coordenar com T-388). Planejamento aprovado. O autor aprovou o tamanho atual do painel esquerdo na exploração e relatou que ele encolhe em eventos. Causa a investigar.
+- [ ] **T-390 — Manter o painel de equipamentos estável entre telas** (item 5 da revisão de voz, coordenar com T-388 e T-392). O autor relatou encolhimento em eventos. Causa a investigar. A nova referência é o painel ligeiramente mais estreito do mapa com três colunas.
 
 #### Critérios da T-390
 
 - Dada a exploração, quando o jogador entra ou sai de um evento aleatório, combate ou qualquer outra tela que exiba seus equipamentos, então, na mesma resolução, preservar a largura, a altura e a posição do painel e de cada slot, inclusive durante a transição. Manter o título e o estilo da exploração, sem saltos.
-- Dada a faixa da T-388 acima dos slots, quando Inventário ou Pasta TCG estiverem ocultos, então reservar a mesma altura da faixa mesmo com ambos ocultos. Respeitar as condições de visibilidade e manter os controles ocultos fora da navegação por teclado.
+- Quando os equipamentos estiverem presentes e a Pasta TCG estiver oculta, reservar a altura da faixa superior sem controle focável. Quando os equipamentos estiverem ausentes, liberar toda a coluna para o centro.
 - Dada uma mudança de resolução, quando o layout se adaptar, então usar a exploração nessa nova resolução como referência para as demais telas. Preservar a responsividade.
 
 #### Investigação futura da T-390
 
 1. Em `PartySession.tsx`, mapear os caminhos que exibem os equipamentos, os contêineres de cada tela e as condições de exibição dos atalhos da T-388.
 2. Comparar em `src/index.css` e nos estilos dos componentes as regras de dimensionamento, espaçamento e alinhamento em cada resolução. Conferir os estilos calculados antes de atribuir uma causa.
-3. Registrar medidas e capturas do painel, título, faixa e slots antes, durante e depois das transições nos dois sentidos. Repetir nas resoluções suportadas, incluindo o caso com inventário à direita e ambos os atalhos ocultos.
+3. Registrar medidas e capturas do painel, título, faixa e slots antes, durante e depois das transições nos dois sentidos. Repetir nas resoluções suportadas com cada combinação de laterais e com a Pasta TCG oculta.
 
 - [ ] **T-391 — Dissolver as cartas usadas na resolução de eventos** (item 6 da revisão de voz, REQ-354, T-374 e T-376). Planejamento aprovado. Em evento aleatório, o autor relatou que arrastar uma carta de atributo da mão para a área de resolução dispara um voo indevido até o descarte. Causa a investigar.
 
@@ -3437,6 +3437,38 @@ Na execução, revisar os três requisitos e incorporar os critérios. Ajustar `
 1. Retomar o devlog 533. Em `Playmat`, `handMoves` e `handFlights` (T-374), rastrear como os estados anterior e recebido são comparados ao soltar a carta e ao resolver o evento. Identificar em que momento o voo é solicitado e o contador muda.
 2. Seguir a apresentação das cartas na área de pagamento e em `src/ui/Carousel` (T-376, REQ-354). Identificar o sinal de resolução efetiva e quando os elementos saem da tela. Verificar como preservar suas posições durante a dissolução.
 3. Na execução, comparar uma carta, várias cartas e quantidade que exija o carrossel. Conferir a simultaneidade, a duração, a recusa de resolução e a contagem antes e depois. Incluir compra e descarte independente para verificar que seus voos continuam normais.
+
+- [ ] **T-392 — Padronizar o inventário do jogador em todas as telas** (item 7 da revisão de voz, REQ-210 como referência, coordenar com T-390). Planejamento aprovado para todos os locais que exibem o inventário do jogador, incluindo o modal, as telas atuais e eventos futuros como o desafio.
+
+#### Critérios da T-392
+
+- No mapa, manter o inventário sempre visível à direita. Nas demais telas, aplicar a visibilidade independente da T-388. Na mesma resolução e capacidade, conservar a posição da lateral direita, largura, altura e tamanho dos slots quando visível, mesmo se a esquerda desaparecer. Em modal pertinente, aplicar o mesmo padrão de dimensões dentro do espaço disponível.
+
+- Dado o inventário do jogador, quando ele aparecer, então distribuir os slots em duas colunas. Usar a capacidade total, incluindo os slots vazios. Com sete slots, exibir quatro linhas, com apenas um slot na última, sem criar uma oitava vaga.
+- Dada a mesma resolução de tela, quando o inventário aparecer em contextos diferentes, então usar a mesma largura e a mesma altura máxima de referência. Na tela de evento, posicionar o limite aproximadamente na borda inferior do painel que engloba a área de resolução. Nas demais telas com área de resolução, manter esse alinhamento. Sem essa área, inclusive no modal, usar as dimensões de referência da tela de evento, respeitando o espaço disponível.
+- Quando as linhas couberem, então o painel cresce naturalmente com o conteúdo até o limite, sem rolagem nem altura fixa.
+- Quando as linhas ultrapassarem esse limite, então permitir rolagem vertical somente dentro do inventário, mantendo o último slot acessível. O crescimento e a rolagem do painel preservam a posição da área de resolução e do restante da tela.
+- Quando equipamentos, área de resolução e inventário aparecerem juntos, então manter os três painéis alinhados e com espaço suficiente para identificar e usar seus controles, sem sobreposições ou saltos nas transições. Preservar a estabilidade dos equipamentos prevista na T-390.
+
+#### Proposta inicial para T-388, T-390 e T-392
+
+Medidas para avaliar na execução, sem valores finais aprovados. Exemplos em pixels CSS com 1 rem equivalente a 16 px. A referência de posição é a borda externa de cada lateral. A altura útil acompanha a área visível do mapa ou o limite equivalente da resolução do evento.
+
+| Elemento | Ponto de partida |
+| --- | --- |
+| Grade geral | Em 1280 px, experimentar 240 px à esquerda, 792 px no centro e 192 px à direita, com margens externas de 16 px e dois intervalos de 12 px. A lateral de equipamentos fica 16 px (6,25%) abaixo do mínimo atual de 16rem (256 px com raiz de 16 px). |
+| Equipamentos | Faixa de 40 px alinhada aos controles do mapa. Manter título e silhueta de 3 × 4. Na largura de 240 px cabem três slots de 66 × 80 px, dois intervalos de 8 px, 12 px de respiro por lado e duas bordas de 1 px. As medidas dos slots incluem suas bordas. Quatro linhas usam 344 px com intervalos, mais 24 px de respiro vertical, bordas do painel, título e faixa. |
+| Inventário | Duas colunas com slots quadrados de 72 × 72 px, intervalo de 8 px e 12 px de respiro por lado. Reservar os 16 px restantes da largura para bordas e rolagem. Quatro linhas usam 312 px, mais 24 px de respiro, contador e controles pertinentes. Crescer até o limite comum, com rolagem interna apenas no excesso. |
+| Arte e interação | Centralizar a arte inteira de cada equipamento ou item com ajuste proporcional (`contain`), deixando cerca de 4 px internos por lado. Usar a proporção intrínseca da imagem. Reservar espaço para rótulos, quantidades e ações sem cobrir a arte. |
+
+Se faltar altura, dimensionar os slots de equipamento pela menor restrição entre as três colunas e as quatro linhas após descontar título, faixa e espaços. Com sobra, distribuir o espaço dentro do painel sem esticar a arte. Ajustar as medidas em conjunto nas demais resoluções, preservando leitura dos nomes, alvos de interação e espaço para operar o mapa ou a resolução. No mapa, manter ambas as laterais mesmo em janelas menores.
+
+#### Investigação futura da T-392
+
+1. Retomar a T-207 e o REQ-210. Partir de `PartySession.tsx` e localizar todas as apresentações do inventário do jogador, incluindo o modal. Identificar componentes e estilos compartilhados para aplicar a mesma grade a slots ocupados e vazios e orientar eventos futuros.
+2. Examinar `src/index.css` e os estilos dos componentes. Medir a largura do inventário e a altura disponível até a borda inferior do painel de resolução do evento nas resoluções suportadas. Comparar com as telas sem área de resolução, incluindo o modal.
+3. Na execução, comparar capacidades pares e ímpares, incluindo sete slots com vagas vazias. Conferir conteúdo abaixo do limite, encaixe exato e uma linha excedente. Verificar o acesso ao último slot e a estabilidade da tela durante a rolagem e ao redimensionar a janela.
+4. Em conjunto com a T-390, comparar as transições entre telas na mesma resolução. Avaliar o espaçamento e o alinhamento dos três painéis durante a seleção e o uso de itens, verificando se os controles permanecem fáceis de localizar e alcançar.
 
 ## 8. Histórico
 
@@ -3847,3 +3879,4 @@ Na execução, revisar os três requisitos e incorporar os critérios. Ajustar `
 | 2.204 | 2026-12-29 | T-389 aberta após investigação dos avisos da partida (devlog 547). REQ-348 vigente preservado. |
 | 2.205 | 2026-12-29 | T-390 aberta para manter o painel de equipamentos estável entre telas, em conjunto com a faixa da T-388 (devlog 548). |
 | 2.206 | 2026-12-29 | T-391 aberta para planejar a dissolução das cartas na resolução de eventos (devlog 549). |
+| 2.207 | 2026-12-29 | T-392 aberta e T-388 e T-390 revistas para o mapa com duas laterais, visibilidade independente nas demais telas e dimensões comuns (devlog 550). |
