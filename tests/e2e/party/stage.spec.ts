@@ -40,13 +40,11 @@ for (const viewport of [
         .getByRole('button', { name: /^Calçado/ })
         .boundingBox())!
       expect(top.width).toBeGreaterThan(64)
-      // REQ-334: o que sobra abaixo é o lugar de Inventário e Pasta TCG.
-      const panels = (await drawer
-        .getByRole('group', { name: 'Painéis do host' })
+      // A silhueta não passa da altura da coluna nem encosta na faixa da pasta.
+      const folder = (await drawer
+        .getByRole('button', { name: 'Pasta TCG' })
         .boundingBox())!
-      expect(bottom.y + bottom.height - top.y).toBeGreaterThan(
-        (panels.y - side.y) * 0.9,
-      )
+      expect(top.y).toBeGreaterThanOrEqual(folder.y + folder.height)
       expect(bottom.y + bottom.height).toBeLessThanOrEqual(
         side.y + side.height + 1,
       )

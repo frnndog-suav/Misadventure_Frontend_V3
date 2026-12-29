@@ -72,6 +72,8 @@ export function MapCamera({
   const [view, setView] = useState<View>({ zoom: 100, x: 0, y: 0 })
   const viewport = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
+  /** Parte do mapa que a mão e o inventário não cobrem (REQ-295). */
+  const free = useRef<HTMLDivElement>(null)
   const drag = useRef<{
     id: number
     x: number
@@ -100,30 +102,26 @@ export function MapCamera({
 
   function zoomCenter(delta: number) {
     const element = viewport.current
-    const w = element?.clientWidth ?? 0
-    const h = element?.clientHeight ?? 0
-    setView((v) => zoomAt(v, delta, w / 2, h / 2))
+    const area = free.current
+    if (element === null || area === null) return
+    const box = element.getBoundingClientRect()
+    const clear = area.getBoundingClientRect()
+    const x = clear.left - box.left + area.clientWidth / 2
+    const y = clear.top - box.top + area.clientHeight / 2
+    setView((v) => zoomAt(v, delta, x, y))
   }
 
   function centerOnHost() {
-    const element = viewport.current
+    const element = free.current
     const here = content.current?.querySelector<HTMLElement>(
       '[aria-current="location"]',
     )
     if (element === null || here === null || here === undefined) return
-    // Desloca a câmera pela distância, na tela, entre a zona e o centro.
+    // Desloca a câmera pela distância, na tela, entre a zona e o centro livre.
     const box = element.getBoundingClientRect()
     const zone = here.getBoundingClientRect()
-    const dx =
-      box.left +
-      element.clientLeft +
-      element.clientWidth / 2 -
-      (zone.left + zone.width / 2)
-    const dy =
-      box.top +
-      element.clientTop +
-      element.clientHeight / 2 -
-      (zone.top + zone.height / 2)
+    const dx = box.left + element.clientWidth / 2 - (zone.left + zone.width / 2)
+    const dy = box.top + element.clientHeight / 2 - (zone.top + zone.height / 2)
     setView((v) => ({
       zoom: v.zoom,
       x: Math.round(v.x + dx),
@@ -146,7 +144,7 @@ export function MapCamera({
 
   // REQ-295: manter o centro vertical quando o HUD termina de carregar.
   useLayoutEffect(() => {
-    const element = viewport.current
+    const element = free.current
     if (!element || typeof ResizeObserver === 'undefined') return
     let height = element.clientHeight
     const observer = new ResizeObserver(() => {
@@ -238,6 +236,12 @@ export function MapCamera({
           {children}
         </div>
       </div>
+      <div
+        ref={free}
+        data-camera-free=""
+        className="map-camera-free"
+        aria-hidden="true"
+      />
       <div className="map-camera-controls">
         <CameraButton
           name="Aproximar"

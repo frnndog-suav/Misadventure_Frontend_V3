@@ -512,11 +512,18 @@ h1 {
 }
 
 /* Câmera do mapa (REQ-140): o conteúdo se move por transform, sem rolar. */
-/* REQ-334: discretos, no canto superior direito, fora do tabuleiro. */
+/* REQ-295: a área livre, sem o que fica por cima do mapa. */
+.map-camera-free {
+  position: absolute;
+  inset: 0 var(--map-free-end, 0px) var(--map-free-bottom, 0px) 0;
+  pointer-events: none;
+}
+
+/* REQ-334: discretos, no canto superior direito da área livre. */
 .map-camera-controls {
   position: absolute;
-  inset-block-end: calc(100% + var(--space-1));
-  inset-inline-end: 0;
+  inset-block-start: var(--space-2);
+  inset-inline-end: calc(var(--map-free-end, 0px) + var(--space-2));
   display: flex;
   align-items: center;
   gap: var(--space-1);
@@ -525,12 +532,11 @@ h1 {
 .campaign .map-camera-controls button {
   display: grid;
   place-items: center;
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
   padding: 0;
-  border-color: transparent;
-  background: transparent;
-  color: var(--color-text-muted);
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  color: var(--color-text);
   font-size: var(--text-lg);
   line-height: 1;
 }
@@ -543,7 +549,24 @@ h1 {
 }
 
 .campaign .map-camera-controls button:disabled {
-  opacity: 0.4;
+  color: var(--color-text-muted);
+}
+
+/* REQ-334: a resposta ao toque não muda a área de clique. */
+.campaign .map-camera-controls button:not(:disabled):active,
+.hud-header .hud-end-turn:not(:disabled):active {
+  box-shadow: inset 0 3px 6px rgb(0 0 0 / 0.6);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .campaign .map-camera-controls button,
+  .hud-header .hud-end-turn {
+    transition:
+      color 140ms ease-out,
+      border-color 140ms ease-out,
+      background-color 140ms ease-out,
+      box-shadow 140ms ease-out;
+  }
 }
 
 .map-camera-zoom {
@@ -555,7 +578,7 @@ h1 {
 }
 
 .hud-stage .campaign-map-layout > section {
-  padding: 2.25rem 0 0;
+  padding: 0;
   border: 0;
   background: none;
 }
@@ -1048,17 +1071,41 @@ h1 {
   inline-size: 100%;
   min-block-size: 0;
   padding: 0;
+  /* REQ-304: as mesmas laterais em toda fase. */
+  --side-start: 16.5rem;
+  --side-end: 13.5rem;
+  --side-gap: var(--space-3);
+  --hand-block: calc(8.75rem + var(--space-2));
+  position: relative;
 }
 
-/* REQ-334: Inventário e Pasta TCG no canto inferior esquerdo. */
-.hud-panels {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+/* REQ-146: Pasta TCG acima dos equipamentos, na linha dos controles do mapa. */
+.hud-folder {
+  block-size: 2.5rem;
+}
+
+.hud-folder button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   gap: var(--space-2);
-  margin-block-start: auto;
+  inline-size: 100%;
+  block-size: 100%;
 }
 
-/* REQ-336: inventário à vista durante o encontro. */
+.hud-folder button:is(:hover, :focus-visible) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.hud-folder__icon {
+  inline-size: 0.9em;
+  block-size: 1.1em;
+  border: 1px solid currentcolor;
+  border-inline-start-width: 4px;
+}
+
+/* REQ-336: inventário à vista em toda fase. */
 .hud-right {
   display: flex;
   flex-direction: column;
@@ -1116,17 +1163,84 @@ h1 {
 
 .hud-body {
   display: grid;
-  grid-template-columns: minmax(16rem, 1fr) minmax(0, 3.2fr);
-  gap: var(--space-4);
+  grid-template-columns: var(--side-start) minmax(0, 1fr) var(--side-end);
+  gap: var(--side-gap);
   min-block-size: 0;
   padding: var(--space-2) var(--space-4) 0;
+}
+
+/* REQ-304: na exploração o mapa é o tapete da mesa. Ele vai dos equipamentos à
+   borda da janela, e o resto fica por cima: decisões, inventário e mão. */
+.hud-body--map {
+  --map-start: calc(var(--space-4) + var(--side-start) + var(--side-gap));
+  --map-free-end: calc(var(--space-4) + var(--side-end));
+  --map-free-bottom: var(--hand-block);
+  pointer-events: none;
+}
+
+.hud-body--map
+  :is(
+    .hud-drawer,
+    .side-inventory,
+    .campaign-map-layout,
+    .hud-stage > :not(.campaign-map-layout)
+  ) {
+  pointer-events: auto;
+}
+
+.hud-body--map .campaign-map-layout {
+  position: absolute;
+  inset: 0 0 0 var(--map-start);
+}
+
+.hud-body--map .map-stage {
+  border-block: 0;
+  border-inline-end: 0;
+}
+
+/* As decisões ficam abaixo dos controles do mapa. */
+.hud-body--map .hud-stage {
+  padding-block-start: calc(2.5rem + var(--space-2));
+}
+
+.hud-body--map :is(.hud-right, .hud-stage > :not(.campaign-map-layout)) {
+  z-index: 1;
+}
+
+/* A mão ocupa só o tapete: a lateral vai até o fim da janela. */
+.hud-body--map .hud-drawer {
+  margin-block-end: calc(-1 * var(--hand-block));
+}
+
+.hud-body--map ~ .table-hand {
+  margin-inline-start: calc(
+    var(--space-4) + var(--side-start) + var(--side-gap)
+  );
+  background: none;
+}
+
+/* Só as cartas e as pilhas recebem o ponteiro; nos vazios, o mapa. */
+.hud-body--map ~ .table-hand > :is(.table-hand__fan, .playmat) {
+  pointer-events: none;
+}
+
+.hud-body--map ~ .table-hand :is(.table-hand__card, .playmat__pile) {
+  pointer-events: auto;
+}
+
+/* A altura dos equipamentos desconta a mão, também onde ela não aparece. */
+.hud-body--map,
+.hud:has(.combat-outcome) .hud-body {
+  --below-equipment: var(--hand-block);
 }
 
 /* REQ-207: silhueta dos equipamentos em uso (cabeça e capa no alto, armas
    nas laterais do tronco, inferior e calçado embaixo). */
 .equipment-viewer {
-  /* REQ-304: ocupa a altura livre da lateral; os espaços dividem a sobra. */
-  flex: 1 0 20rem;
+  /* REQ-304: a mesma altura em toda fase. Só cede, no encontro, quando há
+     habilidades ou avisos embaixo. */
+  flex: 0 1 calc(100% - 2.5rem - var(--space-3) - var(--below-equipment, 0px));
+  min-block-size: 16rem;
   container-type: size;
 }
 
@@ -1192,7 +1306,8 @@ h1 {
 .equipment-viewer__art {
   inline-size: 100%;
   block-size: 100%;
-  object-fit: cover;
+  padding: 0.25rem;
+  object-fit: contain;
   image-rendering: pixelated;
 }
 
@@ -1388,7 +1503,7 @@ h1 {
   overflow: auto;
 }
 
-.hud-drawer > * {
+.hud-drawer > :not(.equipment-viewer) {
   flex-shrink: 0;
   margin-block: 0;
 }
@@ -1418,14 +1533,6 @@ h1 {
 
 .hud-decisions > .campaign-encounter > :is(fieldset, [role='status']) {
   flex-basis: 100%;
-}
-
-@media (width < 1280px), (height < 720px) {
-  .hud-body:has(.campaign-map-grid) {
-    overflow: auto;
-    grid-template-columns: minmax(16rem, 1fr) minmax(22rem, 3fr);
-    grid-template-rows: minmax(20rem, 1fr);
-  }
 }
 
 .hud-stage > .campaign-map-layout {
@@ -1705,14 +1812,47 @@ h1 {
   font-size: var(--text-sm);
 }
 
-/* REQ-206: "Encerrar a vez" flutua no canto inferior direito. */
-.hud-end-turn {
-  position: fixed;
-  inset-block-end: var(--space-4);
-  inset-inline-end: var(--space-4);
-  z-index: 30;
-  padding: var(--space-3) var(--space-6);
-  font-size: var(--text-md);
+/* REQ-206: "Encerrar a vez" no cabeçalho, junto dos pontos de ação. */
+.hud-header .hud-end-turn {
+  white-space: nowrap;
+}
+
+.hud-header .hud-end-turn:not(:disabled) {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.hud-header .hud-end-turn:not(:disabled):is(:hover, :focus-visible) {
+  background: var(--color-text);
+}
+
+/* Sem largura para os três lado a lado, a rodada fica sobre "Encerrar a vez". */
+@media (width < 100rem) {
+  .hud-clock:has(.hud-end-turn) {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .hud-clock:has(.hud-end-turn) .hud-clock__info {
+    display: contents;
+  }
+
+  .hud-clock:has(.hud-end-turn) .hud-clock__points {
+    grid-row: span 2;
+  }
+
+  .hud-clock:has(.hud-end-turn) .hud-clock__round {
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .hud-header .hud-end-turn {
+    padding-block: var(--space-1);
+  }
 }
 
 /* Avatar do jogador da vez (REQ-145): glifo da classe até chegarem os ícones. */
@@ -2002,20 +2142,6 @@ h1 {
   background: color-mix(in srgb, var(--color-bg) 72%, transparent);
 }
 
-.hud-body:has(.event-inventory) {
-  grid-template-columns: clamp(11rem, 16vw, 16rem) minmax(0, 1fr) clamp(
-      10rem,
-      14vw,
-      15rem
-    );
-  gap: var(--space-3);
-}
-.hud-body:has(.event-inventory) .equipment-viewer {
-  flex: 1 1 auto;
-  min-block-size: 16rem;
-  display: grid;
-  align-items: start;
-}
 .hud-stage > .event-overlay {
   position: relative;
   flex: 1;
@@ -2140,9 +2266,9 @@ h1 {
   }
 }
 @media (max-width: 1100px), (max-height: 600px) {
-  .hud-body:has(.event-inventory) {
+  .hud-body:not(.hud-body--map) {
     overflow: auto;
-    grid-template-columns: 11rem minmax(35rem, 1fr) 10rem;
+    grid-template-columns: var(--side-start) minmax(35rem, 1fr) var(--side-end);
     grid-template-rows: minmax(26rem, 1fr);
   }
 }

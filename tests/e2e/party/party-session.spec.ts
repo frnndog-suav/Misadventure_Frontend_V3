@@ -1620,7 +1620,6 @@ test.describe('REQ-294 e REQ-295: peças legíveis e onde estou (MSW)', () => {
   }) => {
     await page.goto('/grupo/party-os-teimosos')
     const map = page.getByRole('region', { name: 'Mapa' })
-    const camera = map.getByRole('group', { name: 'Câmera do mapa' })
     const here = map.locator('[aria-current="location"]')
     await expect(here).toContainText('Você está aqui')
     await expect(map.getByText('Você está aqui')).toHaveCount(1)
@@ -1644,8 +1643,8 @@ test.describe('REQ-294 e REQ-295: peças legíveis e onde estou (MSW)', () => {
     expect(sizes[0][0]).toBeCloseTo(11 * rem, 0)
     await expect(here.locator('[data-zone-title]')).toBeVisible()
 
-    // REQ-295: a câmera abre com a zona do host no centro, sem clicar em nada.
-    const view = await camera.boundingBox()
+    // REQ-295: a câmera abre com a zona do host no centro da área livre, sem clicar em nada.
+    const view = await map.locator('[data-camera-free]').boundingBox()
     const box = await here.boundingBox()
     if (view === null || box === null) throw new Error('sem caixa')
     expect(box.x + box.width / 2).toBeCloseTo(view.x + view.width / 2, -1)
@@ -1692,9 +1691,9 @@ test.describe('REQ-140: câmera do mapa (MSW)', () => {
     await map.getByRole('button', { name: 'Afastar' }).click()
     await expect(map.getByText('190%', { exact: true })).toBeVisible()
 
-    // "Centralizar em mim" leva a zona do host ao centro da câmera.
+    // "Centralizar em mim" leva a zona do host ao centro da área livre.
     await map.getByRole('button', { name: 'Centralizar em mim' }).click()
-    const view = await camera.boundingBox()
+    const view = await map.locator('[data-camera-free]').boundingBox()
     const here = await map.locator('[aria-current="location"]').boundingBox()
     if (view === null || here === null) throw new Error('sem caixa')
     expect(here.x + here.width / 2).toBeCloseTo(view.x + view.width / 2, -1)
@@ -1768,13 +1767,11 @@ for (const viewport of [
       page,
     }) => {
       await page.goto('/grupo/party-os-teimosos')
-      const stage = page.getByRole('region', { name: 'Palco' })
       const map = page.getByRole('region', { name: 'Mapa' })
       const here = map.locator('[aria-current="location"]')
       const width = async () => (await map.boundingBox())!.width
       await expect(here).toBeVisible()
-      const full = (await stage.boundingBox())!.width
-      await expect.poll(width).toBeCloseTo(full, 0)
+      const full = await width()
 
       await map.getByRole('button', { name: 'Aproximar' }).click()
       // REQ-327: o foco eleva a madeira, mas as setas ficam na grade.

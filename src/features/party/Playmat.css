@@ -18,6 +18,24 @@
   box-shadow: inset 0 0 1.2rem rgb(0 0 0 / 0.7);
 }
 
+/* REQ-349: sobre o mapa, as pilhas ficam apoiadas na mesa, sem moldura. */
+.hud-body--map ~ .table-hand .playmat {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+.hud-body--map ~ .table-hand .playmat__pile {
+  background: rgb(0 0 0 / 0.35);
+  filter: drop-shadow(0 0.5rem 0.5rem rgb(0 0 0 / 0.75));
+}
+
+.hud-body--map ~ .table-hand .playmat__label {
+  padding: 0.1rem var(--space-1);
+  background: rgb(0 0 0 / 0.78);
+  color: var(--color-text);
+}
+
 .playmat__area {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;

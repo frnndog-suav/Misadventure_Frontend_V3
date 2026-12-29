@@ -3232,7 +3232,9 @@ describe('REQ-45: Preparar (equipar e guardar)', () => {
     })
     renderParty(partyGearInSessionFixture.id)
     await openInventory()
-    await screen.findByText('1× Escudo de Carvalho, Principal: Defesa')
+    await within(screen.getByRole('dialog', { name: 'Inventário' })).findByText(
+      '1× Escudo de Carvalho, Principal: Defesa',
+    )
     fireEvent.click(inUse(`Arma: ${bladeName}`))
     expect(
       screen.queryByRole('button', { name: /^(Equipar|Guardar) / }),
@@ -4856,7 +4858,9 @@ describe('REQ-75: abrir booster (Preparar e Usar cofre)', () => {
     })
     renderParty(partyWithBoosterFixture.id)
     await openInventory()
-    await screen.findByText(`1× ${boosterName}`)
+    await within(screen.getByRole('dialog', { name: 'Inventário' })).findByText(
+      `1× ${boosterName}`,
+    )
     expect(
       screen.queryByRole('button', { name: /^Abrir / }),
     ).not.toBeInTheDocument()
@@ -6258,7 +6262,7 @@ describe('T-137 — botões de painel', () => {
     )
   }
 
-  it('REQ-146: abaixo do cabeçalho há "Inventário" e "Pasta TCG", nesta ordem', async () => {
+  it('REQ-146: abaixo do cabeçalho, a Pasta TCG vem antes dos equipamentos e o inventário fica à vista', async () => {
     renderParty()
     const header = await screen.findByRole('banner')
     const inventory = await screen.findByRole('button', { name: 'Inventário' })
@@ -6268,10 +6272,17 @@ describe('T-137 — botões de painel', () => {
       header.compareDocumentPosition(inventory) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
-    expect(
-      inventory.compareDocumentPosition(folder) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
+    const equipment = screen.getByRole('complementary', {
+      name: 'Equipamentos em uso',
+    })
+    for (const later of [equipment, inventory])
+      expect(
+        folder.compareDocumentPosition(later) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    const side = screen.getByRole('region', { name: 'Inventário do jogador' })
+    expect(side).toContainElement(inventory)
+    expect(side.querySelectorAll('.inventory-grid__empty')).toHaveLength(10)
   })
 
   it('REQ-146: "Inventário" abre o modal com inventário (com Preparar) e montaria; Esc fecha e devolve o foco', async () => {
@@ -6883,18 +6894,15 @@ describe('T-204 — cabeçalho e controles da partida', () => {
     expect(attack.querySelector('img.modifier-icon__glyph')).not.toBeNull()
   })
 
-  it('REQ-206: Inventário e Pasta TCG ficam fora da faixa de status, num grupo abaixo dos equipamentos', async () => {
+  it('REQ-206 e REQ-304: a Pasta TCG fica na lateral dos equipamentos e o inventário, na outra', async () => {
     renderParty()
     const strip = await screen.findByRole('list', { name: 'Status' })
     const inventory = screen.getByRole('button', { name: 'Inventário' })
     const folder = screen.getByRole('button', { name: 'Pasta TCG' })
     expect(strip.parentElement).not.toContainElement(inventory)
-    const panels = screen.getByRole('group', { name: 'Painéis do host' })
-    expect(panels).toContainElement(inventory)
-    expect(panels).toContainElement(folder)
-    expect(
-      screen.getByRole('region', { name: 'Painéis provisórios' }),
-    ).toContainElement(panels)
+    const drawer = screen.getByRole('region', { name: 'Painéis provisórios' })
+    expect(drawer).toContainElement(folder)
+    expect(drawer).not.toContainElement(inventory)
   })
 })
 

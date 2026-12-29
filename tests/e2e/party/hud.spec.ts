@@ -73,7 +73,7 @@ for (const viewport of [
       await expect(page.getByRole('tooltip')).toHaveCount(0)
     })
 
-    test('REQ-146 — "Inventário" e "Pasta TCG" abaixo do cabeçalho abrem modais', async ({
+    test('REQ-146 — "Pasta TCG" à esquerda e "Inventário" à direita abrem modais', async ({
       page,
     }) => {
       await page.goto('/grupo/fixture.party-with-3-helpers-recovery')
@@ -89,7 +89,7 @@ for (const viewport of [
       expect(inventoryBox.y).toBeGreaterThanOrEqual(
         headerBox.y + headerBox.height,
       )
-      expect(folderBox.x).toBeGreaterThan(inventoryBox.x)
+      expect(folderBox.x).toBeLessThan(inventoryBox.x)
 
       await inventory.focus()
       await page.keyboard.press('Enter')
@@ -281,9 +281,7 @@ for (const viewport of [
     await expect(equipment.getByRole('button')).toHaveCount(8)
 
     const l = await left.boundingBox()
-    const stage = await page
-      .getByRole('region', { name: 'Palco' })
-      .boundingBox()
+    const stage = await page.getByRole('region', { name: 'Mapa' }).boundingBox()
     expect(l!.y + l!.height).toBeLessThanOrEqual(stage!.y)
     // REQ-334: equipamentos e mapa ocupam a largura da janela.
     const e = await equipment.boundingBox()
@@ -370,20 +368,19 @@ for (const viewport of [
     })
     await expect(modifiers.locator('.modifier-icon')).toHaveCount(7)
 
-    // REQ-334: Inventário e Pasta TCG abaixo dos equipamentos, à esquerda.
-    const panels = page.getByRole('group', { name: 'Painéis do host' })
-    const p = (await panels.boundingBox())!
+    // REQ-146: Pasta TCG acima dos equipamentos, à esquerda.
+    const folder = page.getByRole('button', { name: 'Pasta TCG' })
+    const p = (await folder.boundingBox())!
     const equipment = (await page
       .getByRole('complementary', { name: 'Equipamentos em uso' })
       .boundingBox())!
-    expect(p.y).toBeGreaterThanOrEqual(equipment.y + equipment.height)
+    expect(p.y + p.height).toBeLessThanOrEqual(equipment.y)
     expect(p.x + p.width).toBeLessThanOrEqual(viewport.width / 3)
 
-    // "Encerrar a vez" flutua no canto inferior direito.
-    const endTurn = page.getByRole('button', { name: 'Encerrar a vez' })
-    await expect(endTurn).toHaveCSS('position', 'fixed')
-    const e = (await endTurn.boundingBox())!
-    expect(viewport.width - (e.x + e.width)).toBeLessThan(64)
-    expect(viewport.height - (e.y + e.height)).toBeLessThan(64)
+    // "Encerrar a vez" fica no cabeçalho, inteiro.
+    const e = (await header
+      .getByRole('button', { name: 'Encerrar a vez' })
+      .boundingBox())!
+    expect(e.y + e.height).toBeLessThanOrEqual(headerBox!.y + headerBox!.height)
   })
 }

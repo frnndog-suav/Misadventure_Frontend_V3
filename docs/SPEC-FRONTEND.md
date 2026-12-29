@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.234 · **Data:** 2026-12-29
+> **Versão da spec:** 2.235 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1126,6 +1126,8 @@ Alinha o REQ-36 e a D-74. **Dado** `turnOrder` e `turn`, **então** o relógio m
 
 #### REQ-146 — Botões de painel
 
+> **Alterado pela D-200:** "Pasta TCG" fica acima dos equipamentos, na linha dos controles do mapa. O inventário fica à vista, à direita, e o seu título abre o modal "Inventário".
+
 Alinha o REQ-40 e o REQ-130. **Dado** o HUD, **então** abaixo do cabeçalho há, nesta ordem fixa, os botões "Inventário" e "Pasta TCG". **Quando** clicados, **então** abrem modais do REQ-137: "Inventário" com o conteúdo do REQ-309 (substitui o painel lateral do REQ-130); "Pasta TCG" com a build e a pasta de TCG (REQ-40 a REQ-42). A opção de lado do inventário sai de "Configurações" (D-71, D-77); sem outra opção, o botão "Configurações" sai do menu inicial e do "Menu" (D-77 item 18).
 
 #### REQ-147 — Modificadores
@@ -1508,6 +1510,8 @@ Pedido do autor em 2026-12-07, com protótipos que valem só pelo arranjo dos el
 - **Dado** o formulário de evento aleatório, **então** as regras executáveis ficam numa seção própria do formulário, com o mesmo arranjo das demais, em vez de um botão que troca o conteúdo da tela; os demais campos continuam visíveis. O formato gravado não muda (REQ-190).
 
 #### REQ-206 — Cabeçalho e controles da partida
+
+> **Alterado pela D-200:** "Encerrar a vez" fica no cabeçalho, junto dos pontos de ação.
 
 - **Dada** a tela da partida, **então** o centro do cabeçalho mostra os pontos de ação restantes num painel de números digitais e, ao lado, um painel menor com a rodada. "Vez de {nome}" sai, porque a roda da vez já mostra. Os membros saem do card e viram um acordeão compacto no cabeçalho (nome, host, ajudante de IA, de quem é a vez).
 - **Então** os modificadores ficam numa coluna centralizada na vertical à esquerda, separados de ouro, vida, vigor e Pico; Inventário e Pasta TCG ficam à direita, à mesma distância da borda que os modificadores; "Encerrar a vez" vira botão flutuante no canto inferior direito, visível sempre que a ação está disponível.
@@ -2104,6 +2108,8 @@ D-163. Altera o REQ-208 quanto ao tamanho e à composição da peça; o resto do
 
 ### REQ-295 — Mapa: onde estou
 
+> **Alterado pela D-200:** a câmera centra a zona na área livre, a parte do mapa que inventário, mão e pilhas não cobrem.
+
 D-163.
 
 - **Dada** a zona atual do host (`aria-current="location"`), **então** a peça tem moldura dourada que pulsa (fixa com movimento reduzido), a ficha do host é maior que as outras e aparece o selo visível "Você está aqui".
@@ -2176,6 +2182,8 @@ Base: README 18.1, 19.6 e B.30 (c); CONTRATO FEAT-47. O backend valida; o fronte
 ### Revisão da partida pela pasta FIXES (D-171)
 
 #### REQ-304 — Espaço da partida e cabeçalho (REQ-141, REQ-142, REQ-145, REQ-207 e REQ-210)
+
+> **Alterado pela D-200:** na exploração o mapa vai dos equipamentos à borda da janela, por baixo do inventário e da mão. As laterais têm as mesmas medidas em toda fase.
 
 - **Dada** a exploração, um evento ou um combate, **então** a lateral esquerda não mostra o registro do último combate, nem do host nem dos ajudantes: sem carta, sem "Transições de combate" e sem linha de resultado.
 - **Dado** o espaço liberado, **então** os equipamentos em uso ocupam a altura da lateral, com espaços maiores, e o nome de cada espaço vazio ("Acessório", "Inferior", "Calçado"...) aparece inteiro, sem quebrar no meio da palavra. O mapa continua com a maior parte da largura: a lateral não fica mais larga do que é hoje.
@@ -2421,6 +2429,14 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 - **REQ-368 — Custo zero sem 3D.** Dada a abertura do jogo ou do editor sem prévia, então a biblioteca 3D e os modelos não são baixados e não há cena nem ciclo de animação ativo. Dada a prévia parada ou a aba em segundo plano, então ela não redesenha. Quando troco de modelo ou saio, então a memória de vídeo é liberada.
 
 ## Decisões
+
+- **D-200 — Mesa da partida (2026-12-29).** T-388, T-390, T-392 e T-403. Altera os REQ-146, REQ-206, REQ-295, REQ-304, REQ-334, REQ-336, REQ-349 e REQ-355.
+  - Laterais de 16,5rem e 13,5rem no mapa, no evento e no combate. A faixa da Pasta TCG fica reservada mesmo sem o botão.
+  - Os equipamentos só cedem altura no encontro, quando há habilidades ou avisos abaixo deles, para nenhum botão ficar escondido.
+  - O inventário tem duas colunas de slots de 5rem em toda tela. No modal, os controles de cada item ficam ao lado da arte.
+  - O botão "Inventário" sai da lateral. O título do painel abre o modal, porque Equipar, abrir booster e a montaria só existem nele.
+  - Controles da câmera sobre o mapa, no canto superior direito da área livre. No mapa, as pilhas não têm moldura, e os vazios da mão deixam o ponteiro para o mapa.
+  - Abaixo de 100rem de largura, a rodada fica sobre "Encerrar a vez", para o cabeçalho caber em 1280.
 
 - **D-199 — Animação só quando a tarefa pede (2026-12-29, decisão do autor).** Altera o REQ-227 e o item 8 da D-108. Tarefas pequenas deixam de crescer com movimento que ninguém pediu. O que já está animado continua como está.
 
@@ -3417,7 +3433,7 @@ Texto sugerido, sujeito à validação contra a regra entregue na T-386.
 
 Na execução, revisar os três requisitos e incorporar os critérios. Em `NewGameClass.tsx`, a Técnica sai de `.new-game__class-paths` e vai para o bloco dos detalhes. Em `NewGame.css`, rever as colunas e os espaços de `.new-game`, do título e de `.new-game__form`, com `/visual`. Medir antes e depois em 1280×720, porque mais espaço disputa altura com o REQ-324. O MSW só tem duas classes: conferir também com o catálogo real. Testar uma e duas técnicas. Sem mudança de API: pode ser executada antes da T-413, com os textos atuais.
 
-- [ ] **T-388 — Alinhar equipamentos e mapa durante a exploração** (REQ-146, REQ-207, REQ-304 e REQ-336). Planejamento aprovado.
+- [x] **T-388 — Alinhar equipamentos e mapa durante a exploração** (REQ-146, REQ-207, REQ-304 e REQ-336). Planejamento aprovado.
 
 - Dada a exploração, quando a tela aparece, então o topo da coluna de equipamentos se alinha ao topo do mapa, e a faixa da Pasta TCG, aos controles da câmera. O mapa segue até o fim da tela (T-403).
 - No mapa, manter sempre equipamentos à esquerda em painel um pouco mais estreito que o atual, fora do mapa, e inventário à direita, sobre o mapa (T-403), mais compacto que os equipamentos. Remover o botão Inventário do mapa. Acima dos equipamentos, manter somente **Pasta TCG**, com ícone de fichário, nome visível e abertura em um clique. Sem menu flutuante.
@@ -3446,7 +3462,7 @@ Na execução, revisar os três requisitos e incorporar os critérios. Em `NewGa
 2. Confirmar o gatilho antes de escolher a correção em `PartySession.tsx` ou `src/ui/toast/ToastStack.tsx`. Após aprovação dos critérios, escrever testes de regressão do REQ-348 e confirmar a falha. Cobrir chaves repetidas, textos iguais com identidades distintas, fila cheia, fechamento durante saída, relógio simulado e remontagem.
 3. Validar no navegador com animações habilitadas, comparando quantidade e continuidade dos elementos, duração e aspecto visual com a versão anterior. Registrar evidências no devlog.
 
-- [ ] **T-390 — Manter o painel de equipamentos estável entre telas** (item 5 da revisão de voz, coordenar com T-388 e T-392). O autor relatou encolhimento em eventos. Causa a investigar. A nova referência é o painel ligeiramente mais estreito do mapa com três colunas.
+- [x] **T-390 — Manter o painel de equipamentos estável entre telas** (item 5 da revisão de voz, coordenar com T-388 e T-392). O autor relatou encolhimento em eventos. Causa a investigar. A nova referência é o painel ligeiramente mais estreito do mapa com três colunas.
 
 #### Critérios da T-390
 
@@ -3475,7 +3491,7 @@ Na execução, revisar os três requisitos e incorporar os critérios. Em `NewGa
 2. Seguir a apresentação das cartas na área de pagamento e em `src/ui/Carousel` (T-376, REQ-354). Identificar o sinal de resolução efetiva e quando os elementos saem da tela. Verificar como preservar suas posições durante a dissolução.
 3. Na execução, comparar uma carta, várias cartas e quantidade que exija o carrossel. Conferir a simultaneidade, a duração, a recusa de resolução e a contagem antes e depois. Incluir compra e descarte independente para verificar que seus voos continuam normais.
 
-- [ ] **T-392 — Padronizar o inventário do jogador em todas as telas** (item 7 da revisão de voz, REQ-210 como referência, coordenar com T-390). Planejamento aprovado para todos os locais que exibem o inventário do jogador, incluindo o modal, as telas atuais e eventos futuros como o desafio.
+- [x] **T-392 — Padronizar o inventário do jogador em todas as telas** (item 7 da revisão de voz, REQ-210 como referência, coordenar com T-390). Planejamento aprovado para todos os locais que exibem o inventário do jogador, incluindo o modal, as telas atuais e eventos futuros como o desafio.
 
 #### Critérios da T-392
 
@@ -3744,7 +3760,7 @@ Fora desta tarefa, por decisão do autor: uma seta na borda da tela quando a zon
 
 Fora desta tarefa: tipos novos de objetivo (ex.: falar com um NPC), regras de conclusão e o botão no cabeçalho.
 
-- [ ] **T-403 — Mapa como tapete da mesa** (item 16 da revisão de voz, REQ-140, REQ-206, REQ-295, REQ-300, REQ-304, REQ-334 e REQ-349, coordenar com T-388, T-390, T-392, T-393, T-394, T-400 e T-401). Planejamento aprovado. O autor quer o mapa no maior tamanho possível, como um playmat de TCG, com a mão e os controles por cima.
+- [x] **T-403 — Mapa como tapete da mesa** (item 16 da revisão de voz, REQ-140, REQ-206, REQ-295, REQ-300, REQ-304, REQ-334 e REQ-349, coordenar com T-388, T-390, T-392, T-393, T-394, T-400 e T-401). Planejamento aprovado. O autor quer o mapa no maior tamanho possível, como um playmat de TCG, com a mão e os controles por cima.
 
 #### Critérios da T-403
 
@@ -4616,3 +4632,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.232 | 2026-12-29 | REQ-339: brilho suave só na vez do jogador, no número e no avatar. T-411 (devlog 579). |
 | 2.233 | 2026-12-29 | REQ-361 e REQ-340: Reforço escolhido nas cartas da mão, com a faixa no rodapé da arena. REQ-339: nomes legíveis com quatro ou mais aliados. T-410 aguarda o teste do autor (devlog 580). |
 | 2.234 | 2026-12-29 | REQ-325: leque que desliza, foco suave, arrasto contínuo e reordenação livre da mão. T-414 a T-418 (devlog 581). |
+| 2.235 | 2026-12-29 | Mapa como tapete da mesa, inventário sempre à vista em duas colunas, laterais estáveis e "Encerrar a vez" no cabeçalho. T-388, T-390, T-392 e T-403. D-200 (devlog 583). |

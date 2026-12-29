@@ -163,7 +163,9 @@ for (const viewport of [
         .getByRole('region', { name: 'Mapa' })
         .boundingBox())!
       const top = (await hand.boundingBox())!.y
-      expect(map.y + map.height).toBeLessThanOrEqual(top + 1)
+      // REQ-304: o mapa segue por baixo da mão, até o fim da janela.
+      expect(map.y + map.height).toBeCloseTo(height, 0)
+      expect(top).toBeLessThan(height)
       const end = (await page
         .getByRole('button', { name: 'Encerrar a vez' })
         .boundingBox())!

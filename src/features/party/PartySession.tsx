@@ -116,7 +116,7 @@ import { formatPlayTime } from '../../ui/formatPlayTime'
 import { usePlayTime } from './usePlayTime'
 import { homeReturnTo } from '../home/homeReturn'
 import { EquipmentViewer } from './EquipmentViewer'
-import { EncounterInventory, InventorySlots } from './InventorySlots'
+import { InventorySlots, SideInventory } from './InventorySlots'
 import { MemberHand } from './MemberHand'
 import { Playmat } from './Playmat'
 import {
@@ -2618,8 +2618,19 @@ function PreparedMatch({
       : undefined
   return (
     <>
-      <div className="hud-body">
+      <div className={encounter ? 'hud-body' : 'hud-body hud-body--map'}>
         <section className="hud-drawer" aria-label="Painéis provisórios">
+          {/* REQ-146: a faixa da pasta fica reservada em toda fase, para os
+              equipamentos não mudarem de lugar. */}
+          <div className="hud-folder">
+            {host && !encounter && (
+              <button type="button" onClick={() => onOpenPanel('folder')}>
+                {/* Arte pendente do autor: moldura neutra com o rótulo visível. */}
+                <span className="hud-folder__icon" aria-hidden="true" />
+                Pasta TCG
+              </button>
+            )}
+          </div>
           {/* REQ-207 e REQ-304: os equipamentos ocupam a lateral em toda fase. */}
           {host && (
             <EquipmentViewer
@@ -2629,21 +2640,6 @@ function PreparedMatch({
             />
           )}
           {drawer}
-          {/* REQ-336: em encontro o inventário já está à vista, à direita. */}
-          {host && !encounter && (
-            <div
-              className="hud-panels"
-              role="group"
-              aria-label="Painéis do host"
-            >
-              <button type="button" onClick={() => onOpenPanel('inventory')}>
-                Inventário
-              </button>
-              <button type="button" onClick={() => onOpenPanel('folder')}>
-                Pasta TCG
-              </button>
-            </div>
-          )}
         </section>
         <section className="hud-stage" aria-label="Palco">
           <div className="hud-decisions">{decisions}</div>
@@ -2693,12 +2689,13 @@ function PreparedMatch({
             />
           )}
         </section>
-        {host && encounter && (
+        {host && (
           <div className="hud-right">
-            <EncounterInventory
+            <SideInventory
               player={host.player}
               cards={cards}
               interactions={interactionsOf(host, cards, hostPrepare)}
+              onOpen={encounter ? undefined : () => onOpenPanel('inventory')}
             />
           </div>
         )}

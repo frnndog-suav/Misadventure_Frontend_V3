@@ -2,8 +2,12 @@
 .campaign ul.inventory-grid,
 .inventory-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  /* REQ-355: duas colunas e o mesmo slot em toda tela. A coluna só cresce para
+     os controles do Preparar, no modal. */
+  grid-template-columns: repeat(2, max-content);
   align-items: start;
+  inline-size: fit-content;
+  max-inline-size: 100%;
   gap: var(--space-2);
   margin: 0;
   padding: var(--space-3);
@@ -23,15 +27,26 @@
 
 .inventory-grid > li {
   display: flex;
-  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-2);
   min-inline-size: 0;
+}
+
+.inventory-grid__controls {
+  display: grid;
+  gap: var(--space-2);
+  inline-size: 11rem;
+}
+
+.inventory-grid__controls:empty {
+  display: none;
 }
 
 .inventory-grid__frame {
   position: relative;
   display: block;
-  inline-size: 100%;
+  flex: none;
+  inline-size: 5rem;
   aspect-ratio: 1;
   overflow: hidden;
   border: 1px solid #000;
@@ -68,7 +83,8 @@
   display: block;
   inline-size: 100%;
   block-size: 100%;
-  object-fit: cover;
+  padding: 0.25rem;
+  object-fit: contain;
   image-rendering: pixelated;
 }
 
@@ -150,19 +166,38 @@
   font-weight: 700;
 }
 
-.event-inventory {
-  box-sizing: border-box;
+.side-inventory {
   max-block-size: 100%;
   inline-size: 100%;
+  padding: var(--space-2);
   overflow: auto;
+  scrollbar-width: thin;
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
 }
 
-.event-inventory__count {
+.side-inventory__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  block-size: 2.25rem;
+}
+
+.side-inventory__title button {
+  block-size: 100%;
+  padding-block: 0;
+}
+
+.side-inventory__title button:is(:hover, :focus-visible) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.side-inventory__count {
   color: var(--color-text-muted);
 }
 
-.campaign .event-inventory > ul.inventory-grid {
-  grid-template-columns: repeat(auto-fill, minmax(3.75rem, 1fr));
-  margin-block-start: var(--space-2);
-  padding: var(--space-2);
+.campaign .side-inventory > ul.inventory-grid {
+  margin: var(--space-2) auto 0;
+  padding: var(--space-1);
 }

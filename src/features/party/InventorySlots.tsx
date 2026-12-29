@@ -106,7 +106,9 @@ function InventorySlot({
             <CardArt card={card} className="inventory-grid__art" />
           </span>
           <span className="inventory-grid__name">{label}</span>
-          {children}
+          {children && (
+            <div className="inventory-grid__controls">{children}</div>
+          )}
           {modal}
           {menu}
         </li>
@@ -167,21 +169,33 @@ export function InventorySlots({
   )
 }
 
-/** O inventário à vista, ao lado do evento e do combate (REQ-336, REQ-355). */
-export function EncounterInventory({
+/** O inventário à vista, à direita, em toda fase (REQ-336, REQ-355). */
+export function SideInventory({
   player,
   cards,
   interactions,
+  onOpen,
 }: {
   player: PartyMember['player']
   cards: Cards
   interactions: InteractionControls | null
+  /** No mapa, o título abre o modal com Preparar e a montaria (REQ-146). */
+  onOpen?: (() => void) | undefined
 }) {
   return (
-    <section className="event-inventory" aria-label="Inventário do encontro">
-      <strong>
-        Inventário{' '}
-        <span className="event-inventory__count">
+    <section
+      className="side-inventory"
+      aria-label={onOpen ? 'Inventário do jogador' : 'Inventário do encontro'}
+    >
+      <strong className="side-inventory__title">
+        {onOpen ? (
+          <button type="button" onClick={onOpen}>
+            Inventário
+          </button>
+        ) : (
+          'Inventário'
+        )}{' '}
+        <span className="side-inventory__count">
           {player.inventory.length}/{player.inventoryCapacity}
         </span>
       </strong>

@@ -623,3 +623,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 580 | T-410 | [Reforço pelas cartas da mão](580-t-410-reforco-pela-mao.md) | aguardando o teste do autor |
 | 581 | T-414 a T-418 | [Movimento e ordem da mão](581-t-414-t-418-mao.md) | aguardando o teste do autor |
 | 582 | CHORE | [Planejamento e verificação por escopo](582-chore-fluxo.md) | aguardando revisão |
+| 583 | T-388, T-390, T-392 e T-403 | [Mesa da partida](583-t-388-t-403-mesa.md) | aguardando o teste do autor |

@@ -101,10 +101,14 @@ describe('MapCamera', () => {
     expect(content.style.transform).toBe('translate(-40px, -40px) scale(0.9)')
   })
 
-  it('REQ-140: "Centralizar em mim" leva a zona do host ao centro', () => {
+  it('REQ-140 e REQ-295: "Centralizar em mim" leva a zona do host ao centro da área livre', () => {
     const { camera, content } = setup()
-    vi.spyOn(camera, 'clientWidth', 'get').mockReturnValue(400)
-    vi.spyOn(camera, 'clientHeight', 'get').mockReturnValue(200)
+    // Só a área livre conta: o mapa vai além dela, por baixo da mão.
+    const free =
+      camera.parentElement!.querySelector<HTMLElement>('[data-camera-free]')!
+    vi.spyOn(camera, 'clientWidth', 'get').mockReturnValue(900)
+    vi.spyOn(free, 'clientWidth', 'get').mockReturnValue(400)
+    vi.spyOn(free, 'clientHeight', 'get').mockReturnValue(200)
     const here = screen.getByRole('button', { name: 'Zona B' })
     vi.spyOn(here, 'getBoundingClientRect').mockReturnValue(
       new DOMRect(300, 100, 100, 40),
