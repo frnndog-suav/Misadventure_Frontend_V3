@@ -77,6 +77,7 @@ Mostre o aviso quando:
 | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | Implementar uma tarefa                                                    | `/tarefa T-xx`                                                                            |
 | Mudar um comportamento, ou planejar uma FEAT do roadmap em REQs e tarefas | `/mudar-spec <descrição>`                                                                 |
+| Passar ajustes, bugs ou melhorias por voz (dinâmica padrão)               | `/ajustes-voz`, sempre, mesmo sem o autor citar a skill                                   |
 | Criar ou mudar o que se troca com o backend                               | `/contrato <FEAT-nn ou descrição>`                                                        |
 | Aplicar o que o backend respondeu ou validar contra o backend real        | `/retorno-backend <resposta colada>`                                                      |
 | Conferir a definição de pronto                                            | `/checar`                                                                                 |
@@ -106,7 +107,7 @@ TypeScript 6 (spec D-11), Vite 8, React 19 (com React Compiler), TanStack Query,
 - **Erros do backend:** chegam no formato de `docs/CONTRATO.md` §1.4; a UI mostra a mensagem em pt-BR e nunca lança exceção por erro esperado.
 - **Estilo:** Prettier (a partir da T-01). Rode `npm run format` antes de terminar.
 - **Verificação:** cada tarefa é verificada pelos testes, pelo próprio produto e pelo roteiro de testes. Nenhuma tarefa cria painel de desenvolvimento fora do laboratório.
-- **Commits:** o agente principal faz os commits locais ao fim de cada etapa, com os checks verdes e só com os arquivos dela. Mensagem no formato `type/short description in lowercase`, **em inglês** (ex.: `chore/updating rules and doc`). Push só com aprovação do autor. Esta regra vale sobre as skills e os agentes que dizem que o autor faz o commit; subagentes continuam só sugerindo a mensagem. O commit do agente não conta como revisão: no índice do devlog, a entrada só vira `concluída` quando o autor confirmar.
+- **Commits:** o agente principal faz os commits locais ao fim de cada etapa, com os checks verdes e só com os arquivos dela. Mensagem no formato `type/short description in lowercase`, **em inglês** (ex.: `chore/updating rules and doc`). Push só com aprovação do autor. Exceção: na `/ajustes-voz`, o agente entrega a mensagem e só commita se o autor pedir. Esta regra vale sobre as skills e os agentes que dizem que o autor faz o commit; subagentes continuam só sugerindo a mensagem. O commit do agente não conta como revisão: no índice do devlog, a entrada só vira `concluída` quando o autor confirmar.
 - **Datas** absolutas (AAAA-MM-DD) em tudo o que é registrado.
 
 ## Guardas automáticas (a partir da T-02)
