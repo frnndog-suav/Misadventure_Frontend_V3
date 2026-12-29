@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.226 · **Data:** 2026-12-29
+> **Versão da spec:** 2.227 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2413,6 +2413,8 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 ## Decisões
 
+- **D-197 — Resultado do evento aleatório (2026-12-29, item 27 da revisão de voz).** Complemento da T-406. Destacar Reposição e Variação de Pico no painel direito e eliminar da apresentação o histórico das cartas usadas para pagar requisitos. A consulta da T-407 permanece para as cartas do desfecho.
+
 - **D-196 — Fundo do material no detalhe em partida (2026-12-29, item 26 da revisão de voz).** T-426. Reproduzir a rotação do fundo do editor somente no detalhe ampliado de materiais durante a partida. Preservar o ícone, os demais efeitos e a preferência por movimento reduzido.
 
 - **D-195 — Entrada do jogo e estabilidade das tabelas (2026-12-29, item 25 da revisão de voz).** T-420 a T-425. Dar prioridade ao jogo e à criação de grupo, mantendo as rotas, permissões, regras e operações existentes. Rótulos, composição e uso de modal são propostas a avaliar. A investigação das tabelas abrange todas as telas e antecede a mudança de contêiner dos saves. Diagnóstico inicial no devlog 569.
@@ -3801,7 +3803,7 @@ A regra vale também para outros humanos. A implementação com humanos pertence
 
 `domainEvents` não traz essas ações. Propor pela `/contrato` acontecimentos sem detalhes, só com o tipo da ação, e criar a feature no ROADMAP nesse momento. Um cliente que não conhece o tipo novo recusa a resposta inteira, então o frontend precisa estar pronto antes de o backend passar a enviá-lo.
 
-- [ ] **T-406 — Reorganizar a tela de evento aleatório** (item 18 da revisão de voz, REQ-210, REQ-299, REQ-328, REQ-336, REQ-342, REQ-354 e D-188, coordenar com T-390, T-391 e T-392). Planejamento aprovado. O autor achou a tela confusa e o painel de fases feio e mal posicionado.
+- [ ] **T-406 — Reorganizar a tela de evento aleatório** (itens 18 e 27 da revisão de voz, REQ-210, REQ-299, REQ-328, REQ-336, REQ-342, REQ-354, D-188 e D-197, coordenar com T-390, T-391 e T-392). Planejamento aprovado. O autor achou a tela confusa e o painel de fases feio e mal posicionado.
 
 #### Critérios da T-406
 
@@ -3818,13 +3820,21 @@ A regra vale também para outros humanos. A implementação com humanos pertence
 - Dada qualquer animação desta tela, então ela não atrasa o estado nem trava os comandos. Com movimento reduzido, tudo aparece sem deslocamento, inclusive o aviso de fuga.
 - Dadas as resoluções 1280×720, 1920×1080 e 2560×1440, então o encontro e o resultado cabem no quadro sem rolar, com um requisito de cartas.
 
+#### Complemento da T-406 — painel direito do resultado
+
+- Dado o Êxito da Clareira do Musgo Fosforescente como referência, preservar esquerda e centro. No painel direito, aumentar as fontes e separar os ganhos e perdas dos indicadores. Destacar **Reposição** e **Variação de Pico** com rótulos, valores alinhados e espaçamento suficiente para distinguir os grupos. Preservar escolhas e acesso a Voltar ao mapa.
+- Exibir Reposição como `replacement.drawn` de `replacement.requested`, nessa ordem, inclusive se a compra for parcial ou zero. Exemplo de ajuda para **2 de 2** conforme README §14.4. “Você comprou 2 das 2 cartas previstas. Ao fim do evento, você compra uma carta do deck de atributos por carta da mão usada nos requisitos, mesmo se desistir após pagar parte deles. Cartas gastas em efeitos não contam.” Adaptar números e concordância ao resultado.
+- Exibir a variação recebida em `peakDelta` com ganho, perda ou zero distinguíveis sem depender de cor. Ajuda conforme README §7.2. “O Pico é sua energia máxima. Ele limita o Vigor e influencia todos os modificadores. Este valor mostra quanto o evento aumentou ou diminuiu seu Pico. Aumentar o limite não recarrega o Vigor por si só.”
+- Cada indicador tem sua própria ajuda, acessível por ponteiro, foco de teclado e toque, dispensável com Escape ou toque fora. Se houver referência às regras, abrir a seção correspondente em modal ou nova aba, preservar a partida e o foco de retorno e nunca navegar para Markdown na aba da partida.
+- No resultado, remover integralmente linhas, marcadores, títulos e agrupamentos das cartas usadas na resolução, inclusive da árvore de acessibilidade. Não listar requisito, atributo, nome ou cópia da carta paga, nem entradas como “hand 6” e “hand 4”. Em pagamentos mistos, preservar informações pertinentes dos outros recursos sem linha vazia. Manter a área de pagamento do encontro, o processamento, o descarte, a reposição e as cartas do desfecho.
+
 #### Plano da T-406
 
 1. Partir dos devlogs 294, 503, 517 e 533. Medidas atuais em 1280×720: quadro de 846 × 507 px e painel de fases de 306 × 40 px no canto inferior esquerdo, sobre a borda do painel interno.
 2. Em `RandomEventPanel.tsx`, levar `PhaseTimeline` para o topo e trocar as quatro fases por três etapas. A fase e o desfecho vêm do backend; o cliente só escolhe rótulo e cor.
 3. Reunir "Pagas", "Restantes", "Cópias restantes" e "Restam" numa linha por requisito e tirar as molduras repetidas, como o `fieldset` "Pagamento". Preservar o nome acessível do grupo e o anúncio do progresso.
 4. O texto torto vem de `interaction.css`: `.event-drop:has(.carousel)` abre uma coluna para o texto e outra para as cartas. Deixar uma só coluna e mostrar o texto apenas sem cartas.
-5. Trocar `Receipts`, que imprime `requirementId` e `copyId`, por uma lista legível. Manter reposição, variação de Pico, rolagem, Vigor gasto, pontos de ação perdidos e dívida no resultado.
+5. Em `RandomEventPanel.tsx`, separar os usos de `Receipts` no encontro e no resultado. Eliminar a listagem textual de cartas pagas sem criar uma lista substituta. Preservar os dados de pagamento e as informações de reposição, variação de Pico, rolagem, Vigor gasto, pontos de ação perdidos e dívida. Conferir pagamento só com cartas e misto, desistência parcial, compra incompleta, variação positiva, negativa e nula e ambas as ajudas.
 6. Criar o aviso de fuga como componente compartilhado com `@react-spring/web`, usado pelo evento e pelo combate com `escapeSucceeded`. Anunciar o texto a leitores de tela e levar o foco ao resultado. Registrar no `docs/DESIGN-SYSTEM.md`.
 7. Usar `/visual` para estilo e movimento, com animações e transições ricas no estilo do jogo, a pedido do autor. Alinhar os REQs citados e os testes que esperam quatro fases, recibos com `h2` e a carta central no resultado.
 8. Conferir vários requisitos, equipamentos, recursos, sorteio, lote, recusa por mínimo, recompensa pendente, as cinco causas de resultado, mouse, teclado e movimento reduzido.
@@ -3834,6 +3844,8 @@ Fora desta tarefa: painéis de equipamentos e inventário (T-390 e T-392), disso
 - [ ] **T-407 — Consultar as cartas listadas nos desfechos** (item 18 da revisão de voz, REQ-137, REQ-244, REQ-245, REQ-260, REQ-263 e REQ-306, depois da T-406). Planejamento aprovado. Na partida, a miniatura de um item ganho não responde ao mouse, e o jogador não tem como saber o que é a carta.
 
 #### Critérios da T-407
+
+- A consulta abrange as cartas apresentadas pelo desfecho e os materiais de refino. Os recibos de cartas consumidas no pagamento do evento ficam excluídos conforme D-197.
 
 - Dada a partida, quando uma carta aparece em miniatura em "Coisa boa" ou "Coisa ruim", de evento aleatório ou de combate, ou nos materiais de refino, então ela pode ser consultada.
 - Quando o ponteiro ou o foco do teclado está na miniatura, então ela se eleva com transição, borda dourada e sombra. Com movimento reduzido, a borda e a sombra aparecem sem deslocamento.
@@ -4541,3 +4553,4 @@ Na execução, revisar os critérios vigentes com o autor antes de mudar comport
 | 2.224 | 2026-12-29 | Item 24 incorporado à T-393. Indicadores de pontos restantes e rodada no cabeçalho, com ajuda contextual. D-194 (devlog 568). |
 | 2.225 | 2026-12-29 | Item 25. T-420 a T-425 abertas para o fluxo inicial e a estabilidade das tabelas. D-195 (devlog 569). |
 | 2.226 | 2026-12-29 | Item 26. T-426 aberta para rotação do fundo no detalhe de materiais em partida. D-196 (devlog 570). |
+| 2.227 | 2026-12-29 | Item 27. T-406 complementada para o painel direito do resultado, com o escopo da T-407 preservado. D-197 (devlog 571). |
