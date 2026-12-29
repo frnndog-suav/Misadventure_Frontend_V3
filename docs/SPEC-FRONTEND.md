@@ -2413,7 +2413,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 ## Decisões
 
-- **D-192 — Interação com a mão (2026-12-29, item 22 da revisão de voz).** T-414. Planejar leque responsivo com a identidade visual do jogo (devlog 566).
+- **D-192 — Interação com a mão (2026-12-29, item 22 da revisão de voz).** T-414 a T-415. Planejar leque responsivo, foco estável com a identidade visual do jogo (devlog 566).
 
 - **D-191 — Textos e travas das classes (2026-12-29, item 21 da revisão de voz).** T-387 e T-413. Revê a D-160 quanto aos exemplos e ao tom dos textos. (1) Sem exemplos nem ambientação, por decisão do autor. (2) O texto cita só o que já funciona: vantagem, não promete o que não acontece; desvantagem, algumas especializações podem mostrar só a trava por enquanto. Rejeitado: descrever o efeito planejado. (3) A trava é uma linha à parte, com números do backend: vantagem, acompanha o laboratório; desvantagem, exige mudar o contrato. Rejeitado: escrever os números no texto. (4) A Técnica fica embaixo dos atributos principais, e as especializações ocupam o lado direito inteiro, por decisão do autor.
 - **D-190 — Reforço pela mão, brilho da vez e inimigo que o impede (2026-12-29, item 20 da revisão de voz).** T-409 a T-412. (1) O Reforço passa a ser escolhido nas cartas da mão, e não num quadro: vantagem, usa as cartas de verdade e mostra menos texto; desvantagem, dá mais trabalho e a mão ganha mais um modo. Proposta do agente, que o autor quer testar. Rejeitado: só rearrumar o quadro. (2) "Atacar" passa a atacar direto, e o Reforço ganha opção própria no menu. (3) O brilho pulsa só na vez do jogador, por decisão do autor. O contorno discreto dos demais na linha do tempo é proposta do agente, para a ordem continuar legível. (4) O inimigo que impede o Reforço não é avisado na tela, por decisão do autor: vantagem, premia quem observa e revela o inimigo; desvantagem, a falta da opção pode parecer defeito. É uma exceção ao REQ-344, que mostra as opções bloqueadas com o motivo. (5) O efeito vale só contra o inimigo que o tem e fica em chefes e alguns inimigos fortes.
@@ -3979,6 +3979,13 @@ Fora desta tarefa: criar os efeitos que faltam.
 - Dada uma carta, quando a mão entrar em repouso, então centralizá-la sem inclinação. Com várias, variar gradualmente altura, sobreposição e inclinação do centro às pontas. Evitar mudanças bruscas ao acrescentar uma carta ou redimensionar a janela.
 - Dada uma mão cheia, quando o jogador percorrer o leque, então cada carta, inclusive nas duas bordas, terá uma faixa acessível ao ponteiro e ao foco. Manter arte e sinais de identificação visíveis, sem cortes nas extremidades ou bloqueio dos controles da mesa.
 
+- [ ] **T-415 — Estabilizar o foco e a leitura das cartas** (REQ-325).
+
+#### Critérios da T-415
+
+- Quando o ponteiro entrar na faixa de uma carta ou ela receber foco pelo teclado, então iniciar imediatamente elevação, alinhamento vertical e ampliação suaves. Enquanto o ponteiro ficar parado, a carta permanece legível e estável, inclusive nas pontas. A ampliação não deve transferir o foco para uma vizinha.
+- Ao cruzar cartas lentamente, rapidamente ou em sentido inverso, transferir o destaque uma vez por mudança de alvo, sem piscar ou alternar involuntariamente. Ao sair, retornar suavemente à posição atual no leque. Preservar o acesso ao detalhe e a distinção entre foco e seleção.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -4403,4 +4410,4 @@ Fora desta tarefa: criar os efeitos que faltam.
 | 2.219 | 2026-12-29 | T-408 aberta para a barra da classe, sempre visível acima da mão no mapa e no evento. T-386 revista: fica com o combate e o limite por classe. D-189 (devlog 563). |
 | 2.220 | 2026-12-29 | Combate: T-409 aberta para a recusa do Reforço, T-410 para escolhê-lo com as cartas da mão, T-411 para o brilho de quem está na vez e T-412 para inimigos que o impedem, bloqueada pelo backend. D-190 (devlog 564). |
 | 2.221 | 2026-12-29 | T-387 revista com o arranjo novo da etapa Classe e mais espaço no Novo jogo. T-413 aberta para textos diretos e travas das classes e especializações, dependente do backend. D-191 (devlog 565). |
-| 2.222 | 2026-12-29 | Item 22 da revisão de voz. T-414 — leque responsivo. D-192 (devlog 566). |
+| 2.222 | 2026-12-29 | Item 22 da revisão de voz. T-414 a T-415 — leque responsivo, foco estável. D-192 (devlog 566). |
