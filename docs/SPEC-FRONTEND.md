@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.218 · **Data:** 2026-12-29
+> **Versão da spec:** 2.219 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2408,11 +2408,12 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 - **REQ-359 — Telas cheias da zona** (altera REQ-42, REQ-52, REQ-73 a REQ-81, REQ-87 e REQ-139). Quando aciono "Ir ao Mercado", "Ir ao Ferreiro", "Oficina do Artífice", "Usar cofre" ou "Ajustar deck", então a ação abre numa tela que cobre a partida inteira, com título, ouro e "Voltar ao mapa", que volta sem enviar nada. Dado que a ação só gasta pontos ao confirmar, então a tela diz isso junto do botão de confirmar. Dado o Mercado, então as ofertas ficam em grupos (Estoque, Boosters, Singles, Vender, Serviços e, quando houver, Estábulo), escolhidos por abas, em cartões com arte, nome e preço; a lista de operações, o total previsto e a confirmação ficam fixos ao lado. Trocar de aba não perde a lista. Preços, limites e intenções não mudam.
 - **REQ-360 — Só recuperar e dicas (FEAT-51).** Dado o modal do REQ-353, então há um quarto cartão, "Só recuperar": "Recupera vida e Vigor sem mexer nas cartas.".
 - **REQ-361 — Reforço de ataque (FEAT-52).** Dado `boostableCards` com cartas, quando aciono "Atacar", então o menu do inimigo mostra as cartas que posso descartar, e só elas podem ser escolhidas, com o papel (principal ou secundária). O ataque com e sem Reforço, o bônus e as combinações vêm da prévia do backend. "Atacar sem reforço" vem primeiro; "Atacar com reforço" só fica ativo com carta escolhida e prévia recebida. Sem cartas válidas, "Atacar" envia direto, como hoje. A escolha ocupa o lugar das outras opções do menu, e "Voltar" as devolve sem enviar nada. Quando troco as cartas, então o botão trava até a prévia da escolha nova chegar; prévia recusada mostra a mensagem do backend, e "Atacar sem reforço" continua possível. A prévia não fica guardada: a mesma escolha é pedida de novo, porque um efeito no mesmo turno muda o ataque. Dado um ataque reforçado, então a apresentação mostra "Reforço +n%" em quem ataca, antes do golpe. Dado o laboratório, então o grupo "Combate" termina com os 11 valores do Reforço.
-- **REQ-362 — Técnica de classe (FEAT-53)** (altera REQ-145, REQ-155 e REQ-288). Dada a etapa Classe do Novo jogo, então ela mostra a Técnica com nome, texto e custo; com mais de uma, uma lista suspensa escolhe qual. Dado o meu avatar no cabeçalho, quando clico nele, então abre um modal central com o resumo em seções separadas por divisórias (identidade e classe, energia, modificadores, Técnica, travas), e a Técnica pode ser usada dali: escolho as cartas a descartar e confirmo. Indisponível, mostra o motivo recebido. Na etapa Classe, a Técnica fica no topo da coluna direita, e tudo continua cabendo sem rolar em 1280×720 (REQ-324). Só uma escolha feita vai no pedido de criação; sem ela, vale o primeiro atributo essencial, e trocar de classe a desfaz. Dada a recusa `notEssential`, então a tela volta à etapa Classe com o texto junto da lista. O meu avatar chama-se "Resumo de {nome}"; a minha ficha se abre pela lista do grupo, e o avatar de outro membro, na vez dele, abre a ficha dele. "Usar {Técnica}" só fica ativo com a quantidade exata de cartas; com ela completa, só dá para desmarcar. Depois do uso, o resumo fecha e o aviso diz "{Técnica} usada."; numa recusa, ele continua aberto com a escolha. A Técnica também pode ser usada durante o encontro de um evento. Backend sem técnicas: a seção não existe. Dado o laboratório, então o grupo "Build e deck" termina com os 3 valores da Técnica.
+- **REQ-362 — Técnica de classe (FEAT-53)** (altera REQ-145, REQ-155 e REQ-288; uso pelo resumo revisto pela T-408, implementação pendente). Dada a etapa Classe do Novo jogo, então ela mostra a Técnica com nome, texto e custo; com mais de uma, uma lista suspensa escolhe qual. Dado o meu avatar no cabeçalho, quando clico nele, então abre um modal central com o resumo em seções separadas por divisórias (identidade e classe, energia, modificadores, Técnica, travas), e a Técnica pode ser usada dali: escolho as cartas a descartar e confirmo. Indisponível, mostra o motivo recebido. Na etapa Classe, a Técnica fica no topo da coluna direita, e tudo continua cabendo sem rolar em 1280×720 (REQ-324). Só uma escolha feita vai no pedido de criação; sem ela, vale o primeiro atributo essencial, e trocar de classe a desfaz. Dada a recusa `notEssential`, então a tela volta à etapa Classe com o texto junto da lista. O meu avatar chama-se "Resumo de {nome}"; a minha ficha se abre pela lista do grupo, e o avatar de outro membro, na vez dele, abre a ficha dele. "Usar {Técnica}" só fica ativo com a quantidade exata de cartas; com ela completa, só dá para desmarcar. Depois do uso, o resumo fecha e o aviso diz "{Técnica} usada."; numa recusa, ele continua aberto com a escolha. A Técnica também pode ser usada durante o encontro de um evento. Backend sem técnicas: a seção não existe. Dado o laboratório, então o grupo "Build e deck" termina com os 3 valores da Técnica.
 - **REQ-363 — Design system.** Dado `docs/DESIGN-SYSTEM.md`, então ele lista tokens, componentes, variantes e quando usar cada um. Dado o laboratório, então a vitrine (REQ-07) mostra todos eles. Dada uma tela nova, então ela usa esses componentes; um teste falha quando um componente de `src/ui` não está no catálogo. A vitrine fica em `/lab/componentes`, no item "Componentes" do menu do laboratório. Cada componente e cada variante do documento tem uma demonstração, ou aponta para o componente que o mostra; as sobreposições abrem por botão. O teste também falha quando falta um componente ou um token no documento (D-187).
 
 ## Decisões
 
+- **D-189 — Barra da classe (2026-12-29, item 19 da revisão de voz).** T-408. Propostas do agente aprovadas pelo autor. (1) A Técnica sai do resumo e vai para uma barra sempre visível: vantagem, um clique a menos e a ação à vista quando o jogador trava num evento; desvantagem, ocupa altura da tela. Rejeitado: um mini-avatar com gaveta, que custa um clique a mais. (2) A barra fica acima da mão, e não colada à área de pagamento, porque o mapa não tem essa área e a barra mudaria de lugar entre as telas. (3) No combate ela some, e a Técnica fica no menu do próprio avatar na arena (T-386): vantagem, um só caminho para a ação; desvantagem, o lugar muda no combate. (4) Tarefa separada da T-386, porque só a T-386 depende do backend. A barra substitui o atalho "Técnicas" que a T-386 previa junto ao contador da mão. Outras ações da classe podem entrar na barra no futuro, quando existirem nas regras.
 - **D-188 — Tela do evento aleatório (2026-12-29, item 18 da revisão de voz).** T-406 e T-407. Propostas do agente aprovadas pelo autor. (1) A faixa tem três etapas, com "Desfecho" virando Êxito, Revés ou Fuga: vantagem, não sugere que os dois finais acontecem em sequência; desvantagem, não mostra de início os finais possíveis. (2) O painel metálico com luzes continua, por combinar com as molduras. (3) A carta fica à esquerda também no resultado: não muda de lugar, mas perde o centro. (4) **Exceção à D-21:** o aviso "Fuga!" dura cerca de 1,5 s, acima do teto de 500 ms, e pode ser dispensado: vantagem, impacto; desvantagem, uma pequena espera a cada fuga. A ideia do aviso animado é do autor. Vale para evento e combate. (5) A consulta das miniaturas vale para todos os desfechos e para os materiais de refino, com um só gesto para aprender.
 
 - **D-187 — Design system (2026-12-29, T-383).** Escolhas do agente, sujeitas à revisão do autor.
@@ -3351,22 +3352,22 @@ Achado da validação da FEAT-53 (devlog 541):
 
 Os critérios abaixo orientam a execução posterior. Permanecem vigentes os requisitos atuais e o contrato validado. Registrar cada etapa no devlog durante a execução.
 
-- [ ] **T-386 — Técnicas de classe na exploração e no combate** (FEAT-53, REQ-362 e REQ-340). Planejamento aprovado.
+- [ ] **T-386 — Técnicas de classe no combate e limite por classe** (FEAT-53, REQ-362 e REQ-340, coordenar com a T-408). Planejamento aprovado. O uso no mapa e no evento, com a barra e o resumo só informativo, passou para a T-408.
 
 #### Critérios da T-386
 
 - Dadas várias classes ativas, quando o jogador usa uma técnica, então só a classe usada fica bloqueada até a próxima vez do jogador. Duas classes com o mesmo atributo têm usos independentes. O limite é fixo de um uso por classe, sem ajuste no laboratório. Entrar ou sair de evento e mudar de rodada de combate preservam os usos já gastos.
-- Dado o mapa ou um encontro aleatório, quando o jogador abre **Técnicas** junto ao contador da mão, então vê custos, motivos de indisponibilidade e o seletor de descarte existente. Prototipar o atalho para avaliação do autor apenas se a mudança for localizada. Evitar refazer as cartas em leque.
-- Dado o combate, quando é a vez do personagem e ele ainda não confirmou a ação, então somente o menu do próprio avatar na arena oferece as técnicas disponíveis. Ocultar o atalho da mão. Exibir “Usar Técnica de Força”, por exemplo, distinguindo nomes iguais pela classe. Nunca oferecer em aliados ou inimigos.
+- Dado o mapa ou um encontro aleatório, então o uso é pela barra da T-408, que passa a refletir o limite por classe.
+- Dado o combate, quando é a vez do personagem e ele ainda não confirmou a ação, então somente o menu do próprio avatar na arena oferece as técnicas disponíveis. A barra da T-408 não aparece. Exibir “Usar Técnica de Força”, por exemplo, distinguindo nomes iguais pela classe. Nunca oferecer em aliados ou inimigos.
 - Dado um uso válido, quando confirmado, então cobrar uma vez, buscar a básica do atributo e embaralhar o deck. Atualizar mão e Vigor imediatamente. Permitir usar a carta no ataque seguinte sem a técnica consumir ação de combate ou ponto de ação. Preservar custos configuráveis (por padrão, duas cartas e 10% do Pico em Vigor, arredondado para baixo, mínimo 1) e requisitos de classe, deck, pagamento e estado do jogador. Cancelamento ou recusa preserva recursos e uso.
-- Dado qualquer contexto, quando o jogador abre o retrato superior esquerdo, então o modal mostra apenas informações, sem ações de jogo.
+- Dado qualquer contexto, quando o jogador abre o retrato superior esquerdo, então o modal mostra apenas informações, sem ações de jogo (entregue pela T-408).
 
 #### Plano da T-386 e aviso ao backend para a execução
 
 1. Atualizar `docs/README.md` §8.9, REQ-362, REQ-340 e `docs/ROADMAP.md`. Propor revisão de `docs/CONTRATO.md` §2.26 e FEAT-53, preservando o histórico da versão validada.
 2. Acordar com o backend a disponibilidade por classe, a validação do participante ativo na arena, a operação antes da ação de combate sem consumi-la e a retirada da frequência configurável. Fixar um uso por classe por turno do jogador. Verificar persistência e planejar compatibilidade com saves cujo contador agregado não identifica a classe usada. Solicitar ao backend a conferência dos testes de técnica e combate e o retorno com proposta de contrato, recusas, exemplos de estado e resultados da validação. A implementação depende desse acordo.
-3. Extrair o seletor de `HostSummary`, integrar em `PartySession`, `MemberHand` e `CombatArena` e revisar o laboratório. Evitar reutilizar cartas descartadas em seleções pendentes. Manter a técnica distinta das habilidades comuns.
-4. Cobrir os critérios com testes de domínio, interface e MSW, incluindo mesmo atributo em classes distintas, mapa seguido de combate, recusa por custo, atualização do ataque e renovação no turno seguinte. Validar na API real após alinhamento e submeter o atalho ao autor.
+3. Reaproveitar em `CombatArena` a escolha de cartas extraída pela T-408 e revisar o laboratório. Evitar reutilizar cartas descartadas em seleções pendentes. Manter a técnica distinta das habilidades comuns.
+4. Cobrir os critérios com testes de domínio, interface e MSW, incluindo mesmo atributo em classes distintas, mapa seguido de combate, recusa por custo, atualização do ataque e renovação no turno seguinte. Validar na API real após alinhamento.
 
 - [ ] **T-387 — Novo jogo e leitura na escolha de classe** (REQ-288, REQ-290 e REQ-362).
 
@@ -3477,7 +3478,7 @@ Se faltar altura, dimensionar os slots de equipamento pela menor restrição ent
 #### Critérios da T-393
 
 - Dada uma troca de vez, quando outro participante assumir, então atualizar o avatar no canto superior esquerdo para representar quem joga. Manter essa posição em todas as telas da partida. Não centralizar o avatar nem fixar o retrato local.
-- Quando o jogador acionar o avatar, então abrir o resumo próprio se o retrato for o seu ou a ficha da T-399 se for de um ajudante de IA. Preservar o caráter informativo previsto na T-386.
+- Quando o jogador acionar o avatar, então abrir o resumo próprio se o retrato for o seu ou a ficha da T-399 se for de um ajudante de IA. Preservar o caráter informativo previsto na T-408.
 - Dada a exploração, então o centro do cabeçalho traz um **tambor** com três nomes: quem jogou antes, quem joga agora e quem joga depois, na ordem circular de `turnOrder`. O nome de quem joga fica maior, iluminado e em cor forte. Os vizinhos ficam menores, inclinados e com menos destaque. Só nomes, sem avatares.
 - Quando a vez passar, então o tambor gira em profundidade, como o de um revólver, até o próximo nome parar no centro. As animações são marcantes, mas não atrasam a vez nem bloqueiam comandos. Com movimento reduzido, o nome troca sem giro.
 - Dado um grupo com mais de três participantes, quando o jogador usar a roda do mouse sobre o tambor ou as setas do teclado com foco nele, então ele gira para mostrar os demais e volta sozinho a quem joga. O giro manual não altera a vez nem o destaque de quem joga.
@@ -3822,6 +3823,36 @@ Fora desta tarefa: painéis de equipamentos e inventário (T-390 e T-392), disso
 2. Reaproveitar `CardInfoPopover` e `useCardDetail`. `DetailEventCard` e `DetailCard` recebem o mesmo botão direito: parar a propagação na miniatura, inclusive a dos portais do React, que sobe até a carta de origem.
 3. `RewardCard` também serve aos materiais em `CardFrame.tsx`. Listar onde a carta aparece reduzida, compacta ou com `inert`, como na mão e na área de pagamento, e não criar ali controles focáveis.
 4. Conferir miniatura dentro do detalhe já aberto, lista com rolagem horizontal, Esc fechando uma camada por vez, mouse, teclado e movimento reduzido, em 1280×720 e 1920×1080.
+
+- [ ] **T-408 — Barra da classe sempre visível no mapa e no evento** (item 19 da revisão de voz, FEAT-53, README 8.9, REQ-362 e D-189, coordenar com T-386, T-400, T-403, T-404 e T-406). Planejamento aprovado. Hoje a Técnica de classe só pode ser usada dentro do resumo aberto pelo avatar. O autor precisou dela num evento aleatório e achou o lugar escondido.
+
+#### Critérios da T-408
+
+- Dado o mapa ou o encontro de um evento aleatório, então uma barra com as Técnicas do jogador fica logo acima da mão, visível sem abrir nada. Ela ocupa a mesma posição na tela nos dois casos.
+- Dada cada Técnica recebida em `classTechniques`, então a barra tem um botão com ícone, nome e custo em cartas e Vigor. Com duas Técnicas de mesmo nome, o botão mostra também a classe.
+- Dada uma Técnica disponível, quando aciono o botão, então abre a escolha das cartas a descartar que hoje fica no resumo, com o texto da Técnica, a contagem e "Usar {Técnica}". O botão da barra sozinho não gasta nada.
+- Dada uma Técnica indisponível, então o botão aparece apagado e não abre a escolha. Com o ponteiro ou o foco do teclado, mostra o motivo recebido do backend. O cliente não calcula a disponibilidade.
+- Quando o uso é aceito, então a escolha fecha, a mão e o Vigor se atualizam e aparece o aviso "{Técnica} usada.". Numa recusa, a escolha continua aberta com as cartas marcadas e a mensagem recebida. Cancelar não gasta nada.
+- Dado um evento com cartas escolhidas para pagar e ainda não pagas, quando a Técnica descarta uma delas, então ela sai da área de pagamento e as outras escolhas ficam.
+- Dado o resumo do jogador, aberto pelo avatar ou pela moeda da T-400, então a Técnica aparece só como informação, com texto, custo e situação, sem escolha de cartas nem botão de uso.
+- Dado o combate, então a barra não aparece. O uso em combate é da T-386.
+- Dada a vez de outro jogador, então a barra continua visível, sem permitir uso.
+- Dado um jogador sem Técnicas ou um backend que não as envia, então a barra não existe e não deixa espaço vazio.
+- Dada a barra, então ela não cobre as cartas da mão, nem ampliadas, nem a área de pagamento ou os comandos do evento. Em 1280×720, 1920×1080 e 2560×1440 a tela não ganha rolagem.
+- Dada a barra sobre o mapa, então só os botões recebem o ponteiro. Os vazios em volta deles continuam agindo no mapa, como na T-403.
+
+#### Plano da T-408
+
+1. Partir dos devlogs 536 e 562. Extrair de `HostSummary.tsx` a escolha de cartas e o envio (`Technique`) para um componente próprio, reaproveitando `CopyChoices`. Deixar no resumo só a parte informativa.
+2. Criar a barra em `src/features/party/` e mostrá-la junto de `MemberHand`, em `PartySession.tsx`, no mapa e no evento. A lista de botões aceita novos itens lado a lado. Não criar ações futuras, dados nem espaço reservado para elas.
+3. Em `RandomEventPanel.tsx`, conferir as escolhas de pagamento quando a mão muda durante o encontro.
+4. Coordenar a posição com a mão sobre o mapa (T-403) e com o quadro do evento (T-406). Medir a altura ocupada em 1280×720, que é o risco principal. O autor avalia a posição na tela.
+5. Usar `/visual` para estilo e movimento, no padrão do jogo. Sem arte do autor para o ícone, seguir `/assets`.
+6. Rever o REQ-362 e os testes que usam a Técnica pelo resumo. Cobrir mapa, evento, uma e várias Técnicas, indisponível com motivo, recusa, cancelamento, carta já escolhida para pagar, mouse, teclado e movimento reduzido.
+
+Sem dependência do backend: `classTechniques` e `useClassTechnique` já estão validados (FEAT-53). Pode ser executada antes da T-386.
+
+Fora desta tarefa: uso em combate e limite por classe (T-386), regras da Técnica e novas ações de classe.
 
 ## 8. Histórico
 
@@ -4244,3 +4275,4 @@ Fora desta tarefa: painéis de equipamentos e inventário (T-390 e T-392), disso
 | 2.216 | 2026-12-29 | T-403 aberta para o mapa como tapete da mesa, com mão, inventário e controles por cima. T-388, T-392 e T-393 revistas para acompanhar (devlog 560). |
 | 2.217 | 2026-12-29 | T-404 aberta para assistir à vez dos outros pelo mapa e T-405 para os avisos de mercado, ferreiro e recuperação, bloqueada pelo backend. README 11.4 revisto (B.35, devlog 561). |
 | 2.218 | 2026-12-29 | T-406 aberta para reorganizar a tela de evento aleatório, com faixa de fases, área de pagamento e aviso de fuga, e T-407 para consultar as cartas listadas nos desfechos. D-188, com exceção à D-21 (devlog 562). |
+| 2.219 | 2026-12-29 | T-408 aberta para a barra da classe, sempre visível acima da mão no mapa e no evento. T-386 revista: fica com o combate e o limite por classe. D-189 (devlog 563). |

@@ -603,3 +603,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 560 | T-403 | [Mapa como tapete da mesa](560-t-403-mapa-como-tapete.md) | planejamento aprovado, implementação pendente |
 | 561 | T-404 e T-405 | [Assistir à vez dos outros pelo mapa](561-t-404-t-405-plateia-no-mapa.md) | planejamento aprovado, implementação pendente (T-405 depende do backend) |
 | 562 | T-406 e T-407 | [Tela de evento aleatório e cartas dos desfechos](562-t-406-t-407-tela-de-evento.md) | planejamento aprovado, implementação pendente |
+| 563 | T-408 e T-386 | [Barra da classe sempre visível](563-t-408-barra-da-classe.md) | planejamento aprovado, implementação pendente |
