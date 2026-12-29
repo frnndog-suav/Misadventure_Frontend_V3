@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.182 · **Data:** 2026-12-29
+> **Versão do contrato:** 1.183 · **Data:** 2026-12-29
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -405,6 +405,15 @@ Base dos nomes no código dos dois lados e dos termos com destaque e tooltip (RE
 | Reforço (de ataque) | `attackBoost` / `boostCopyIds` | só no ataque básico |
 | Carta principal / secundária | `role` (`main`, `secondary`) | em `boostableCards` |
 | Técnica de classe | `classTechnique` / `useClassTechnique` | não é `ability` |
+
+### 2.27 Pedidos da revisão de voz (README 8.2, 8.9, 11.4, 19.3) — FEAT-56 a FEAT-59 — `proposto (FE)`
+
+| Termo | Identificador | Observação |
+|---|---|---|
+| Cartas do descarte, em ordem de entrada | `attributeDiscardPile` | FEAT-57 |
+| Foi ao mercado / ao ferreiro / recuperou | `marketVisited` / `blacksmithVisited` / `recovered` | acontecimentos, FEAT-58 |
+| Impedir o Reforço / alvos que aceitam Reforço | `forbidAttackBoost` / `boostTargetIds` | FEAT-59 |
+| Trava da classe e da especialização | `lockMinimums` | aditivo FEAT-39 |
 
 ## 3. Features
 
@@ -5092,6 +5101,57 @@ Regras (do backend):
 - `rogue.specializations` com id `assassin` traz `additionalAttributes: ["intelligence", "luck"]`.
 - Num banco em que o autor gravou `description` no Editor para `mage`, depois de subir a versão nova, a `description` de `mage` continua a do autor.
 
+### Aditivo FEAT-39 — Grupo sem a trava cumprida — `proposto (FE)`
+
+SPEC-FRONTEND T-396. O README 8.2 já permite. A recusa atual contradiz a regra.
+
+- `deckLockNotMet` sai de `BuildCheck.issues` e das recusas de `build` no `POST /parties`.
+- `BuildCheck.deckLockMet` e `lockMinimums` continuam iguais.
+- O grupo começa com a classe inativa: sem os efeitos, os modificadores base, a Técnica e as habilidades restritas a ela.
+
+#### Cenários de validação
+
+1. Guerreiro com 60 cartas e nenhuma Força nem Resistência: `build-check` → `issues: []`, `deckLockMet: false`.
+2. `POST /parties` com essa build → `201`, `playerClasses[0].deckLockMet: false`, `boostableCards: []` em combate e Técnica com `available: false`.
+3. Fechar e reabrir a sessão → igual.
+4. Com 59 cartas → continua `deckTooSmall`.
+
+### Aditivo FEAT-39 — Travas e textos diretos das classes — `proposto (FE)`
+
+README 8.2, 8.7 e 8.8; SPEC-FRONTEND T-413.
+
+#### Formato
+
+```ts
+interface ClassDefinition {
+  // … atuais …
+  /** Trava da classe, com os valores da configuração em vigor. */
+  lockMinimums: Partial<Record<Attribute, number>>
+}
+interface SpecializationDefinition {
+  // … atuais …
+  /** Trava completa: a da classe, o reforço e os adicionais, já somados. */
+  lockMinimums: Partial<Record<Attribute, number>>
+}
+```
+
+#### Cenários de validação
+
+1. Guerreiro → `{ strength: 10, endurance: 10 }`. Ladino → `{ dexterity: 18 }`.
+2. Bárbaro → `{ strength: 14, endurance: 14, spirit: 6 }`.
+3. Assassino → `{ dexterity: 22, intelligence: 6, luck: 6 }`.
+4. Mudar no laboratório o mínimo de dois essenciais para 12 → Guerreiro com 12 e 12, e Bárbaro com 16 e 16.
+
+#### Conteúdo
+
+1. **Levantamento primeiro:** o backend informa quais efeitos de classe e das 48 especializações funcionam hoje. No último registro do contrato, todas as especializações de fábrica têm `effects: []`.
+2. Especialização sem efeito em funcionamento fica com `description: null`. A tela mostra só o nome, a trava e os ícones. O texto do CONTEUDO-CLASSES fica guardado para quando o efeito existir.
+3. **Banco existente:** trocar a `description` só quando ela for idêntica ao texto de fábrica anterior. Texto editado pelo autor fica como está.
+
+**Cenário:** `mage` editada no Editor e `warrior` com o texto de fábrica → depois da atualização, só `warrior` muda.
+
+**Textos:** [`CONTEUDO-CLASSES.md`](CONTEUDO-CLASSES.md) v1.2, aprovados pelo autor.
+
 ### FEAT-40 — Miniaturas de imagens — `validado`
 
 Origem: spec FE REQ-217 (revisão do autor de 2026-12-07). Muitas artes por tela pesam no navegador; a ampliação precisa da original, as listas não.
@@ -6296,6 +6356,130 @@ README 18.1, 28.1 e B.34 (AH6). **Sem mudança de formato, tela ou MSW.** A prim
 2. Com cada classe, Pico 10 e sem equipamento, o ataque básico fere todo inimigo comum.
 3. Rodar o ajuste duas vezes dá o mesmo resultado que uma.
 
+### FEAT-56 — Técnica de classe no combate — `proposto (FE)`
+
+README 8.9 e B.38 (AL1); SPEC-FRONTEND T-386. **Altera** a FEAT-53, a FEAT-13 (`CombatAction`) e a FEAT-03. **Ordem de entrega:** o frontend precisa aceitar a ausência de `usesPerTurn` antes de o backend atualizado entrar em uso.
+
+#### Formato
+
+```ts
+type CombatAction =
+  // … atuais …
+  | { type: 'useClassTechnique'; combatId: string; turnId: string
+      playerClass: PlayerClass; discardCopyIds: string[] }
+```
+
+- `classTechniques[]` não muda de forma. `available` e `unavailableReason` passam a valer por classe e também no combate.
+- Fora do combate, continua a operação `useClassTechnique` do Preparar.
+- Saem `techniqueUsesPerTurn` da configuração do laboratório e `usesPerTurn` de `ClassDefinition.techniques`: o limite é fixo. O frontend passa a aceitar a ausência antes da troca.
+- Depois do uso, a resposta traz mão, Vigor e `boostableCards` atualizados. O turno e a fase de preparação continuam. `combatUpdates` vem vazio.
+- **Recusas:** as da FEAT-53, precedidas por `staleCombat` e `staleCombatTurn`. Depois do primeiro ataque, `techniqueUnavailable` com o motivo "A preparação deste turno já acabou.".
+- **Saves antigos:** o contador atual não diz qual classe usou a Técnica. Se ele indicar uso, todas as classes ficam usadas até a próxima vez do jogador.
+
+#### Cenários de validação
+
+1. Duas classes ativas com o mesmo atributo: usar a primeira → ela fica com `available: false`, e a segunda continua `true`.
+2. Usar no mapa e entrar em combate → a mesma classe continua indisponível no combate.
+3. Turno do jogador, Pico 10, Vigor 10, mão de 7: usar → mão com 6, descarte +2, Vigor 9, mesmo `turnId`, e o ataque continua disponível.
+4. Se a carta buscada servir para o Reforço, ela aparece em `boostableCards` na mesma resposta.
+5. Depois do primeiro ataque → `409` `techniqueUnavailable`, sem gastar nada.
+6. Mudar de ciclo não renova. Na próxima vez do jogador, volta a `true`.
+7. Combate na vez de outro participante: vale o uso que restou desde a última vez do jogador.
+
+### FEAT-57 — Cartas do descarte — `proposto (FE)`
+
+README 6.5; SPEC-FRONTEND T-394. **Altera** `PlayerState` (FEAT-09).
+
+```ts
+interface PlayerState {
+  // … campos atuais …
+  /** Da carta que entrou primeiro à que entrou por último. `null` nos demais membros. */
+  attributeDiscardPile: { copyId: string; cardId: string }[] | null
+}
+```
+
+- Só o jogador local recebe a lista. Ajudantes de IA recebem `null`. O conteúdo e a ordem do **deck** continuam sem trafegar.
+- O tamanho da lista é sempre igual a `attributeDiscardPileCount`.
+- Cartas descartadas juntas entram na ordem em que foram gastas.
+- Cópias iguais aparecem uma vez por cópia, com `copyId` distinto.
+- Se o save não guarda a ordem de entrada, usar a ordem gravada, sem inventar outra.
+
+#### Cenários de validação
+
+1. Descartar Força e depois Destreza → a lista termina em Destreza.
+2. Duas Forças iguais → duas entradas com `copyId` diferentes.
+3. Recuperar com `shuffleDiscard` → lista `[]` e contagem 0.
+4. Um efeito que tira uma carta do meio → as outras mantêm a ordem.
+5. Encerrar e reabrir a sessão → mesma lista, na mesma ordem.
+
+### FEAT-58 — Avisos de mercado, ferreiro e recuperação — `proposto (FE)`
+
+README 11.4 e B.35 (AI2); SPEC-FRONTEND T-405. **Altera** a FEAT-21 (`DomainEvent`). **Ordem de entrega:** o frontend precisa conhecer os três tipos antes de o backend enviá-los, porque um tipo desconhecido faz o cliente recusar a resposta inteira.
+
+```ts
+type DomainEvent = /* cabeçalho atual */ & (
+  // … atuais …
+  | { type: 'marketVisited'; payload: { zoneId: string } }
+  | { type: 'blacksmithVisited'; payload: { zoneId: string } }
+  | { type: 'recovered'; payload: { zoneId: string; healed: boolean } }
+)
+```
+
+- Um acontecimento por ação concluída, na ordem em que ela ocorreu na vez. Ação recusada não gera nenhum.
+- Sem compras, vendas, refinos, quantidades nem preços.
+- `healed` diz se a vida aumentou.
+- **A confirmar pelo backend:** quais dessas três ações os ajudantes de IA fazem hoje.
+
+**Textos na tela:** "{jogador} entrou no mercado", "{jogador} entrou no ferreiro" e "{jogador} recuperou vida". Com `healed: false`, o texto é "{jogador} usou Recuperar" (aprovado pelo autor).
+
+#### Cenários de validação
+
+1. Ajudante compra duas cartas numa ida ao mercado → um `marketVisited`.
+2. Ajudante ferido usa Recuperar → `recovered` com `healed: true`. Com a vida cheia → `false`.
+3. Reenviar o pedido com a mesma chave → os mesmos acontecimentos, com os mesmos `id`.
+
+### FEAT-59 — Inimigos que impedem o Reforço — `proposto (FE)`
+
+README 13.3, 17.5, 19.3 e B.38 (AL2); SPEC-FRONTEND T-412. **Altera** a FEAT-52, a FEAT-11 (`Activation`) e a FEAT-43.
+
+**Nome da habilidade:** "Presença Opressora". **Texto:** "Enquanto este inimigo estiver vivo, os ataques contra ele não podem receber Reforço."
+
+#### Formato
+
+```ts
+// Activation ganha. Só em habilidade passiva com `holder: 'enemy'`.
+  | { kind: 'forbidAttackBoost' }
+
+interface CombatState {
+  // … atuais …
+  /** Alvos de `attackTargetIds` que aceitam Reforço agora. */
+  boostTargetIds: string[]
+}
+
+interface AttackBoostPreviewRequest {
+  // … atuais …
+  /** Ausente = como hoje. */
+  targetId?: string
+}
+```
+
+- Recusa nova: `409` `ACTION_NOT_ALLOWED` com `boostForbidden`, no ataque e na prévia, sem gastar carta nem ataque.
+- O efeito é oculto como as outras habilidades, até ser revelado (README 18.1). `unavailableOptions` **não** cita a restrição: descobri-la faz parte do desafio.
+- Usar o efeito fora de uma habilidade passiva de inimigo → `400` `CONTENT_INVALID`.
+
+#### Conteúdo
+
+Só chefes e alguns inimigos da categoria Elite. **Nenhum Comum.** O frontend não tem acesso ao catálogo real agora, então o backend propõe uma lista de quatro a seis inimigos, com nome, categoria e motivo, conferida com a calibragem da FEAT-54. O autor aprova antes da gravação.
+
+#### Cenários de validação
+
+1. `E1` com o efeito e `E2` sem → `boostTargetIds: [E2]`.
+2. Atacar `E1` sem Reforço → `200`.
+3. Atacar `E1` com `boostCopyIds` → `409` `boostForbidden`; mão, ataque e turno iguais.
+4. Só `E1` vivo → `boostTargetIds: []`.
+5. Revelar as habilidades de `E1` → `revealedInfo` traz `abilities`, e a carta mostra o efeito.
+6. Pôr o efeito numa habilidade de jogador ou num equipamento → `400` `CONTENT_INVALID`.
+
 ## 4. Códigos de erro
 
 | Código | Quando acontece | FEAT |
@@ -6676,3 +6860,4 @@ interface ActivatableEffect {
 | 1.180 | 2026-12-29 | BE | FEAT-54 `implementado (BE)` (T-258). Simulação de elites e chefes concluída antes da gravação (D-241). Três cenários aprovados no backend. Pendente validação integrada. |
 | 1.181 | 2026-12-29 | FE | FEAT-54 `validado` na API real (devlog 543). Combate novo e catálogo conferidos com as evidências da T-258. |
 | 1.182 | 2026-12-29 | FE | Introdução da §3 em texto neutro. Sem mudança de formato. |
+| 1.183 | 2026-12-29 | FE | FEAT-56 (Técnica no combate), FEAT-57 (cartas do descarte), FEAT-58 (avisos da vez dos outros), FEAT-59 (inimigos que impedem o Reforço) e dois aditivos da FEAT-39 (grupo sem a trava cumprida; travas e textos das classes) `proposto (FE)`. README B.38, CONTEUDO-CLASSES v1.2. |

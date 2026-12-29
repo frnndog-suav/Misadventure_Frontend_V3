@@ -1,15 +1,19 @@
 # 576 — Pacote de pedidos ao backend da revisão de voz
 
-2026-12-29 · T-409 (diagnóstico) · T-386, T-394, T-396, T-405, T-412 e T-413 (propostas) · Sem mudança no produto · status: aguardando revisão
+2026-12-29 · T-409 (diagnóstico) · T-386, T-394, T-396, T-405, T-412 e T-413 (contrato proposto) · README B.38 · CONTRATO v1.183 · ROADMAP v1.156 · CONTEUDO-CLASSES v1.2 · Sem mudança no produto · status: aguardando revisão
 
 ## Objetivo
 
-Primeira etapa da execução em lote das tarefas T-386 a T-426: investigar a recusa do Reforço e juntar num só documento tudo o que depende do backend.
+Primeira etapa da execução em lote das tarefas T-386 a T-426: investigar a recusa do Reforço e levar ao backend, de uma vez, tudo o que depende dele.
 
 ## O que foi feito
 
-- [Pacote de pedidos](../propostas/2026-12-29-pacote-backend.md), em rascunho: sete pedidos com formato e cenários, uma regra nova e uma alterada, e os 60 textos das classes e especializações.
-- README, CONTRATO, ROADMAP e CONTEUDO-CLASSES não mudaram. Só recebem o conteúdo depois da aprovação do autor.
+- **Regras (B.38):** Técnica de classe em combate, com um uso por classe, e inimigos que impedem o Reforço ("Presença Opressora").
+- **Contrato:** FEAT-56 a FEAT-59 e dois aditivos da FEAT-39, todos `proposto (FE)`, com cenários.
+- **Conteúdo:** 60 textos novos em `CONTEUDO-CLASSES.md`. O de uma especialização só entra no jogo quando o efeito dela funcionar.
+- O rascunho que o autor leu está no commit `02187bb`. Foi apagado depois de passar para os documentos oficiais.
+
+O autor aprovou as duas regras, os 60 textos e o aviso "{jogador} usou Recuperar" em 2026-12-29. A lista de inimigos vem do backend e ainda precisa da aprovação dele. Os REQs da spec mudam na execução de cada tarefa.
 
 ## Diagnóstico da T-409 (causa ainda não confirmada)
 
@@ -20,7 +24,7 @@ Primeira etapa da execução em lote das tarefas T-386 a T-426: investigar a rec
 ## Decisões
 
 - **Execução por grupos de tela**, com os testes de cada tarefa antes do commit, os e2e uma vez por grupo e a suíte inteira no fim. Vantagem: menos repetição. Desvantagem: uma falha de e2e pode aparecer algumas tarefas depois.
-- **Proposta em arquivo separado**, para o autor aprovar antes de mudar os documentos oficiais. Custa uma passagem a mais.
+- **Ordem de entrega:** nas FEAT-56 e FEAT-58, o frontend precisa ficar pronto antes de o backend atualizado entrar em uso.
 
 ## Checks
 
@@ -28,8 +32,8 @@ Só documentação: nenhum teste foi necessário.
 
 ## Backend
 
-Nenhum aviso dado ainda: depende da aprovação do pacote. A T-409 precisa da API no ar, com o save em que a falha acontece.
+Aviso dado: levar os quatro documentos, ligar a versão atual da API com o conteúdo real e revisar as seções propostas.
 
 ## Commit sugerido
 
-`docs/backend request package for voice review`
+`docs/propose feat-56 to feat-59 contract`
