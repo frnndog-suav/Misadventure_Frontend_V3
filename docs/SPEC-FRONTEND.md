@@ -2413,7 +2413,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 ## Decisões
 
-- **D-192 — Interação com a mão (2026-12-29, item 22 da revisão de voz).** T-414 a T-417. Planejar leque responsivo, foco estável, arrasto contínuo, recomposição suave com a identidade visual do jogo (devlog 566).
+- **D-192 — Interação com a mão (2026-12-29, item 22 da revisão de voz).** T-414 a T-418. O autor quer movimentos naturais, contínuos e confortáveis e liberdade para ordenar a própria mão. A causa da sensação de colisão durante o arrasto está em aberto. As seis gravações referenciadas no devlog 566 orientam a leitura do movimento. Preservar a identidade visual do jogo. A reordenação é um pedido independente do autor. A inserção com prévia é uma proposta para avaliação. A ordem visual local preserva as regras e a identificação das cartas usadas nas ações.
 
 - **D-191 — Textos e travas das classes (2026-12-29, item 21 da revisão de voz).** T-387 e T-413. Revê a D-160 quanto aos exemplos e ao tom dos textos. (1) Sem exemplos nem ambientação, por decisão do autor. (2) O texto cita só o que já funciona: vantagem, não promete o que não acontece; desvantagem, algumas especializações podem mostrar só a trava por enquanto. Rejeitado: descrever o efeito planejado. (3) A trava é uma linha à parte, com números do backend: vantagem, acompanha o laboratório; desvantagem, exige mudar o contrato. Rejeitado: escrever os números no texto. (4) A Técnica fica embaixo dos atributos principais, e as especializações ocupam o lado direito inteiro, por decisão do autor.
 - **D-190 — Reforço pela mão, brilho da vez e inimigo que o impede (2026-12-29, item 20 da revisão de voz).** T-409 a T-412. (1) O Reforço passa a ser escolhido nas cartas da mão, e não num quadro: vantagem, usa as cartas de verdade e mostra menos texto; desvantagem, dá mais trabalho e a mão ganha mais um modo. Proposta do agente, que o autor quer testar. Rejeitado: só rearrumar o quadro. (2) "Atacar" passa a atacar direto, e o Reforço ganha opção própria no menu. (3) O brilho pulsa só na vez do jogador, por decisão do autor. O contorno discreto dos demais na linha do tempo é proposta do agente, para a ordem continuar legível. (4) O inimigo que impede o Reforço não é avisado na tela, por decisão do autor: vantagem, premia quem observa e revela o inimigo; desvantagem, a falta da opção pode parecer defeito. É uma exceção ao REQ-344, que mostra as opções bloqueadas com o motivo. (5) O efeito vale só contra o inimigo que o tem e fica em chefes e alguns inimigos fortes.
@@ -4001,6 +4001,21 @@ Fora desta tarefa: criar os efeitos que faltam.
 - Dada uma compra, uso, descarte ou devolução, quando mudar a composição da mão, então mover as cartas remanescentes de onde estão até seus novos lugares, sem teleporte, cópia visual ou troca de identidade. Ao sair uma carta, fechar gradualmente a lacuna. Ao entrar, abrir espaço em sincronia com sua chegada.
 - Quando outra atualização chegar durante o movimento, continuar a partir das posições visíveis. Preservar foco e seleção das ocorrências que continuam na mão. Coordenar com os voos do tapete e a resolução de eventos para evitar duas animações da mesma saída.
 
+- [ ] **T-418 — Reordenar livremente a própria mão** (funcionalidade solicitada pelo autor, D-192).
+
+#### Critérios da T-418
+
+- Proposta para avaliação. Ao arrastar lateralmente dentro da mão, abrir uma prévia de espaço na posição de inserção, inclusive antes da primeira e depois da última carta. Ao soltar ali, inserir a carta e preservar a ordem relativa das demais. Repetir para obter qualquer ordem, sem gastar recursos ou enviar uma jogada.
+- Ao sair da faixa de ordenação em direção a um alvo de jogo, remover a prévia e aplicar as regras da T-416. Uma soltura produz no máximo um resultado. Cancelar restaura a ordem anterior das cartas ainda presentes. Soltar na posição original mantém a mão intacta.
+- Dadas duas cópias iguais, quando uma for movida, selecionada ou usada, então acompanhar a ocorrência correta. Em atualizações da mesma mão, manter a ordem local das remanescentes, retirar somente as que saíram e integrar novas cartas sem reordenar as anteriores. Resolver ações pela identidade ou índice vigente no estado da partida, independentemente da posição visual. Não alterar deck, descarte, custos ou regras de compra.
+
+#### Plano de execução das T-414 a T-418
+
+1. Mapear em `MemberHand`, `PartySession`, `Playmat`, `handMoves` e `handFlights` as posições, áreas de ponteiro, captura, seleção e identidade das cartas. Reproduzir a sensação de colisão antes de atribuir causa. Comparar trajetórias com o registro 566.
+2. Antes da T-418, conferir no contrato e no estado local como distinguir ocorrências e reconciliar atualizações, inclusive se uma cópia sair durante o gesto. Se houver ambiguidade, registrar a limitação antes de definir a estratégia. Avaliar uma alternativa de reordenação pelo teclado.
+3. Na execução, cobrir mãos vazia, unitária, pequena e cheia, duplicatas, bordas, cancelamento, atualizações rápidas e transição entre reordenar e jogar. Conferir pagamento, Reforço, detalhe, compras e descartes nas resoluções suportadas.
+4. Comparar gravações e tempos de quadro antes e depois nos mesmos cenários de mão cheia. Verificar resposta contínua ao ponteiro, ausência de travamentos e de animações acumuladas após gestos sucessivos. Com movimento reduzido, manter foco, prévia, destino e resultado identificáveis.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -4425,4 +4440,4 @@ Fora desta tarefa: criar os efeitos que faltam.
 | 2.219 | 2026-12-29 | T-408 aberta para a barra da classe, sempre visível acima da mão no mapa e no evento. T-386 revista: fica com o combate e o limite por classe. D-189 (devlog 563). |
 | 2.220 | 2026-12-29 | Combate: T-409 aberta para a recusa do Reforço, T-410 para escolhê-lo com as cartas da mão, T-411 para o brilho de quem está na vez e T-412 para inimigos que o impedem, bloqueada pelo backend. D-190 (devlog 564). |
 | 2.221 | 2026-12-29 | T-387 revista com o arranjo novo da etapa Classe e mais espaço no Novo jogo. T-413 aberta para textos diretos e travas das classes e especializações, dependente do backend. D-191 (devlog 565). |
-| 2.222 | 2026-12-29 | Item 22 da revisão de voz. T-414 a T-417 — leque responsivo, foco estável, arrasto contínuo, recomposição suave. D-192 (devlog 566). |
+| 2.222 | 2026-12-29 | Item 22 da revisão de voz. T-414 a T-418 abertas para leque, foco, arrasto, recomposição e reordenação local da mão. D-192 (devlog 566). |
