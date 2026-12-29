@@ -596,3 +596,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 553 | PROC | [Skill `/ajustes-voz`: dinâmica dos ajustes por voz](553-ajustes-voz.md) | concluída |
 | 554 | T-395 a T-397 | [Revisão da etapa Build do Novo jogo](554-t-395-t-397-build.md) | planejamento aprovado, implementação pendente |
 | 555 | T-398 | [Avisos da partida mais curtos e com flutuação suave](555-t-398-avisos-flutuantes.md) | planejamento aprovado, implementação pendente |
+| 556 | T-393 e T-399 | [Tambor de quem joga e ficha do ajudante de IA](556-t-393-t-399-tambor-e-ficha.md) | planejamento aprovado, implementação pendente |

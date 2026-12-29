@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.211 · **Data:** 2026-12-29
+> **Versão da spec:** 2.212 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3475,13 +3475,19 @@ Se faltar altura, dimensionar os slots de equipamento pela menor restrição ent
 #### Critérios da T-393
 
 - Dada uma troca de vez, quando outro participante assumir, então atualizar o avatar no canto superior esquerdo para representar quem joga. Manter essa posição em todas as telas da partida. Não centralizar o avatar nem fixar o retrato local.
-- Quando o jogador acionar o avatar, então abrir o resumo próprio se o retrato for o seu ou a ficha do outro participante se for o dele. Preservar o caráter informativo previsto na T-386.
+- Quando o jogador acionar o avatar, então abrir o resumo próprio se o retrato for o seu ou a ficha da T-399 se for de um ajudante de IA. Preservar o caráter informativo previsto na T-386.
+- Dada a exploração, então o centro do cabeçalho traz um **tambor** com três nomes: quem jogou antes, quem joga agora e quem joga depois, na ordem circular de `turnOrder`. O nome de quem joga fica maior, iluminado e em cor forte. Os vizinhos ficam menores, inclinados e com menos destaque. Só nomes, sem avatares.
+- Quando a vez passar, então o tambor gira em profundidade, como o de um revólver, até o próximo nome parar no centro. As animações são marcantes, mas não atrasam a vez nem bloqueiam comandos. Com movimento reduzido, o nome troca sem giro.
+- Dado um grupo com mais de três participantes, quando o jogador usar a roda do mouse sobre o tambor ou as setas do teclado com foco nele, então ele gira para mostrar os demais e volta sozinho a quem joga. O giro manual não altera a vez nem o destaque de quem joga.
+- Dado o nome do grupo, então ele aparece como um título pequeno logo acima do tambor. O botão com o nome do grupo e a lista de membros (REQ-333) deixam de existir.
+- Quando o jogador clicar no nome de um ajudante de IA, então abre a ficha da T-399. No próprio nome, abre a sua ficha completa atual, com missões e ativação de efeitos. O nome de outro jogador humano não abre nada até o autor decidir o que pode ser visto.
+- Dado o combate, então o tambor não aparece, porque a arena já mostra a ordem de ataque. O autor aceitou não haver acesso à ficha de ajudantes durante o combate.
 - Dada a vez de qualquer participante, quando o cabeçalho exibir recursos e modificadores, então mostrar sempre os do jogador local. Identificar explicitamente a quem pertencem e separar visualmente esse grupo do retrato e da identidade de quem joga. A troca de vez por si só não troca a origem desses dados.
 - Ao entrar ou sair de combate, preservar as regras vigentes de visibilidade e disponibilidade dos indicadores e comandos, inclusive pontos de ação e encerramento da vez. Manter os painéis laterais e a área central utilizáveis, sem cortes, sobreposições ou saltos.
 
 #### Proposta visual da T-393 para avaliação
 
-- À esquerda, manter o avatar no canto e agrupar os dados locais sob rótulos como **Seus recursos** e **Seus modificadores**. Ao centro, acima do mapa, destacar **Vez de** com o nome, os pontos de ação e **Encerrar a vez** quando aplicáveis. Dar menor destaque à rodada. À direita, agrupar **Grupo**, **Objetivos** e **Menu**.
+- À esquerda, manter o avatar no canto e agrupar os dados locais sob rótulos como **Seus recursos** e **Seus modificadores**. Ao centro, acima do mapa, destacar o tambor, no lugar do texto **Vez de**, com o nome do grupo acima e os pontos de ação e **Encerrar a vez** quando aplicáveis. Dar menor destaque à rodada. À direita, agrupar **Objetivos** e **Menu**.
 - Experimentar uma redução de cerca de 8% na altura total em relação à medida atual na mesma resolução, ajustando primeiro margens e espaços verticais. Preservar legibilidade, áreas de interação e foco visível. Avaliar degradê discreto, borda com iluminação concentrada no centro e sombra curta, seguindo o estilo do jogo.
 
 #### Plano da T-393
@@ -3489,6 +3495,9 @@ Se faltar altura, dimensionar os slots de equipamento pela menor restrição ent
 1. Retomar a T-204 no devlog 291. Em `PartySession.tsx` e nos componentes do cabeçalho, rastrear separadamente a seleção do participante da vez, os dados locais e os destinos do clique no retrato. Levantar as condições dos controles dentro e fora de combate.
 2. Examinar a grade e os estilos do HUD em `src/index.css`. Coordenar com T-388, T-390 e T-392 o alinhamento do bloco da vez ao centro do mapa e a distribuição do espaço quando uma ou ambas as laterais estiverem ausentes.
 3. Na execução, comparar medidas e capturas antes e depois nas resoluções suportadas. Alternar a vez entre jogador e ajudante com recursos e modificadores diferentes. Conferir nomes longos, vários modificadores, acesso às duas fichas, navegação por teclado, comandos à direita e transições de combate. Registrar a avaliação visual e a redução de altura obtida.
+4. Para o tambor, partir da esteira do REQ-144, retirada na T-359 (REQ-333, D-183). O código anterior está no pai do commit `3c66af6`, em `TurnClock` de `PartySession.tsx` e nas regras `hud-clock__belt` de `src/index.css`. Ela só subia uma linha em 200 ms, então o giro em profundidade é novo. Usar `@react-spring/web` ou CSS, dentro do teto de 500 ms da D-21. Avaliar o tambor contra a meta de reduzir a altura do cabeçalho: se conflitarem, mostrar ao autor.
+5. Ao remover `GroupMembers`, conferir que a ficha do host continua acessível pelo próprio nome no tambor. Hoje a lista do grupo é o único caminho até ela, e é onde ficam as missões e a ativação de efeitos fora do combate. O encontro de um evento pertence à exploração e mantém o tambor.
+6. Cobrir grupos de um, dois, três e seis participantes, trocas rápidas de vez, giro manual interrompido pela troca de vez, nomes longos, teclado, leitor de tela com quem joga marcado por `aria-current`, e movimento reduzido.
 
 - [ ] **T-394 — Consultar a pilha de descarte do jogador em carrossel** (item 9 da revisão de voz, REQ-128, REQ-137 e REQ-349). Planejamento aprovado. A exibição das cartas depende da confirmação dos dados ordenados no backend e no contrato.
 
@@ -3603,6 +3612,27 @@ Hoje a tela exige `deckLockMet` para habilitar "Criar grupo" (item 3 da D-105), 
 2. Em `src/ui/toast/toast.css`, substituir `toast-in` e `toast-out`, que hoje deslizam em 250 ms, e rever a animação do ícone, que gira e encolhe ao entrar. Propor entrada e saída de até 500 ms, dentro do teto da D-21. A flutuação é um ciclo contínuo e passa desse teto: registrar a exceção.
 3. `ToastStack.tsx` espera o fim das animações do elemento antes de remover o aviso. Uma flutuação infinita ainda ativa nesse momento impediria a remoção. Garantir que ela pare na saída e cobrir isso com teste.
 4. Se a T-389 vier depois, usar os tempos novos nos testes dela. Conferir no navegador os três avisos juntos, a leitura do resumo de um ajudante em 6 segundos, o botão de fechar durante a flutuação e o movimento reduzido.
+
+- [ ] **T-399 — Ficha do ajudante de IA em modal grande** (item 12 da revisão de voz, REQ-137, REQ-145 e REQ-352, coordenar com T-393 e T-394). Planejamento aprovado. Hoje a ficha é uma sequência de textos e listas.
+
+#### Critérios da T-399
+
+- Dado um ajudante de IA, quando o jogador clicar no nome dele no tambor (T-393), no retrato dele no cabeçalho ou em "Ver ficha" no mapa, então abre o mesmo modal grande e centralizado, com a animação e o fundo escurecido compartilhados da T-394.
+- Dado o modal, então as informações aparecem agrupadas e com títulos claros. No alto: retrato, nome, classe com a situação da trava, especialização, vida, Vigor, Pico e ouro com a capacidade da bolsa. Abaixo: equipamentos e inventário, com montaria; mão, build e pasta de TCG; modificadores, status e efeitos; localização, com zona atual e ponto de respawn.
+- Dadas as cartas do ajudante, então elas aparecem como cartas ou ícones com a arte, e não como lista de texto, com o detalhe da carta acessível como no restante da partida.
+- Preservar as demais informações que a ficha atual mostra, como itens de conclusão, último nocaute, perda da próxima vez e expansões. O cofre continua fora da ficha.
+- Dado o modal, então ele é só para consulta, sem ações sobre o ajudante. "Negociar" continua no mapa.
+- Dado outro jogador humano, então esta ficha não abre por nenhum caminho até o autor decidir quais informações podem ser vistas. A ficha do próprio jogador não muda nesta tarefa.
+- Dadas as resoluções suportadas, a partir de 1280×720, então o modal cabe na janela e, se o conteúdo passar da altura, rola por dentro, com o resumo do alto sempre visível.
+
+#### Plano da T-399
+
+1. Em `PartySession.tsx`, a ficha usa `MemberState`, compartilhado com a do host. Separar a apresentação do ajudante sem alterar a do host. Os dados já chegam em `PartyMember.player`: sem mudança de contrato.
+2. Reaproveitar as apresentações existentes de equipamentos, inventário, mão, pasta e modificadores. Coordenar a grade do inventário com a T-392 e o fundo do modal com a T-394.
+3. Propor ao autor a disposição em colunas ou abas antes de finalizar. Manter vida, recursos e equipamentos visíveis sem rolar.
+4. Conferir ajudante sem equipamentos, sem montaria, com mão vazia, inventário cheio, várias classes e efeitos longos. Verificar foco, Esc, teclado e movimento reduzido. Hoje só há um humano por grupo, então a restrição a outros humanos se testa com dados de exemplo.
+
+**Pendência para o multiplayer online:** decidir o que um jogador pode ver de outro jogador humano. O autor não considera justo mostrar tudo. Hoje o estado de cada membro chega completo, então esconder só na tela não protegeria a informação: o backend precisaria deixar de enviá-la.
 
 ## 8. Histórico
 
@@ -4018,3 +4048,4 @@ Hoje a tela exige `deckLockMet` para habilitar "Criar grupo" (item 3 da D-105), 
 | 2.209 | 2026-12-29 | T-394 aberta para consulta do descarte em carrossel e fundo compartilhado dos modais grandes centralizados (devlog 552). |
 | 2.210 | 2026-12-29 | T-395 a T-397 abertas para a etapa Build do Novo jogo: quadro do atributo, atributos em linha horizontal e pilha visual do deck (devlog 554). |
 | 2.211 | 2026-12-29 | T-398 aberta para avisos da partida mais curtos e com flutuação suave. T-389 deixa de fixar os prazos e as animações atuais (devlog 555). |
+| 2.212 | 2026-12-29 | T-393 revista com o tambor de quem joga, o nome do grupo acima dele e a saída da lista de membros. T-399 aberta para a ficha do ajudante de IA (devlog 556). |
