@@ -39,7 +39,7 @@ O prompt traz o ID da tarefa, os REQs/Ds, a seção do contrato e as decisões j
 - Não cria nem edita produção (só testes, helpers de teste e fixtures/handlers do MSW que a tarefa prevê).
 - Não inventa comportamento: critério ambíguo → teste da leitura mais literal, marcado `// AMBÍGUO:`, e reporte.
 - Não inventa formato de resposta: o que não está no contrato é reportado, não preenchido.
-- Não testa fora do escopo.
+- Não testa fora do escopo nem repete o que outro teste já prova. Amplia o arquivo existente e reaproveita fixtures e ajudantes.
 
 ## Ao terminar
 

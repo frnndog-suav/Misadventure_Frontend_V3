@@ -17,7 +17,7 @@ Escopo: **$ARGUMENTS** (vazio = o diff atual, incluindo arquivos novos). Não ed
 5. **Foco e clique:** `focus-visible` visível; área de clique dentro do guia.
 6. **Resoluções:** nada quebra na faixa suportada (guia §6); texto longo quebra; sem rolagem horizontal.
 7. **Movimento:** reduced motion respeitado; duração dentro do guia; só `transform`/`opacity` (exceções justificadas); não atrasa cliques, atalhos nem foco; sem aleatório; nenhum teste espera o fim de uma animação.
-8. **Estética:** nada da lista proibida do guia (inclusive aparência moderna demais nas artes e renderização 3D).
+8. **Estética:** nada da lista proibida do guia (inclusive aparência moderna demais nas artes e renderização 3D fora dos objetos aprovados pelo autor).
 9. **Cartas e termos:** categoria com ícone, imagem e label; termos do jogo com destaque e tooltip (README II.4).
 10. **Ícones e imagens:** rótulo acessível ou decorativo marcado; nome e id na convenção de `/assets`; nenhum placeholder `test-` fora de testes.
 11. **Rastreabilidade:** decisão durável na spec e no guia; entrada no devlog.

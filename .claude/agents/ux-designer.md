@@ -24,7 +24,7 @@ Devlog da tela e `git log`/`git show --stat`. Muita coisa existe por um motivo r
 - Escala tipográfica e espaçamento; fontes servidas junto com o app, com licença junto (fonte nova só com autorização).
 - Cartas com categoria visível (ícone, imagem e label) e termos do jogo com destaque (README II.4).
 - Ícones e imagens na convenção de `/assets`; artes do autor exibidas no estilo PSX do guia (README II.5).
-- Componentes visuais pequenos e reutilizáveis em `src/ui/` quando algo se repete.
+- Reutiliza primeiro, na ordem da **/design-system**: tokens, classes e componentes que já existem. Componente novo em `src/ui/` só quando algo se repete e nada serve.
 
 ## Não faz
 

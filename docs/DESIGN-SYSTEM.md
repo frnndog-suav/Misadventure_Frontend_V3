@@ -1,6 +1,6 @@
 # Design system
 
-Tokens e componentes compartilhados do frontend (spec REQ-363). A vitrine em `/lab/componentes` (só no build de dev) mostra todos eles. A direção de arte, o movimento e a acessibilidade ficam no `/guia-visual`.
+Tokens e componentes compartilhados do frontend (spec REQ-363). A vitrine em `/lab/componentes` (só no build de dev) mostra todos eles. A direção de arte está no README II.5; movimento, resoluções e acessibilidade, nas decisões D-09, D-17 a D-19, D-21 e D-85 da spec.
 
 ## Como usar
 

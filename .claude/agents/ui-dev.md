@@ -16,6 +16,7 @@ Instruções obrigatórias:
 
 ## Regras
 
+- **Reutilize primeiro.** Antes de criar, siga a **/design-system**: usar, ampliar, mover e só então criar. Na resposta, diga o que reutilizou e justifique o que criou.
 - **Nenhuma regra do jogo na UI.** A tela mostra o que o backend mandou (valores, ações disponíveis, custos, alvos) e envia a intenção. Se a tela precisa decidir algo que depende de regra, falta um campo no contrato: **pare** e reporte.
 - Consuma só a API pública de `src/api/`; nunca `fetch`, socket nem resposta crua.
 - **Histórico antes de mudar:** devlog da área e `git log --oneline -- <arquivo>`. Muita coisa existe por um motivo registrado; se o motivo não estiver claro, pergunte em vez de remover.
@@ -23,7 +24,7 @@ Instruções obrigatórias:
 - Cartas mostram a categoria com ícone, imagem e label (README II.4).
 - **PC primeiro** (spec D-09); controles reais operáveis por teclado, com `focus-visible`; resultados dinâmicos em `aria-live="polite"`.
 - Tokens do tema, nunca cores soltas. A aparência fina é do `ux-designer`; o movimento, do `motion-dev`.
-- **Movimento por partes (REQ-227):** se a área que a tarefa toca ainda não tem movimento, acrescente nela (e só nela) entradas, saídas e transições com `@react-spring/web`, nas regras do `motion-dev`.
+- **Animação só se a tarefa pedir** (REQ-227, D-199), nas regras do `motion-dev`. Preserve a que já existe.
 - `src/lab/` só existe no dev (spec D-07); nada do laboratório fora dele.
 - Sem `any`, sem `Math.random`.
 

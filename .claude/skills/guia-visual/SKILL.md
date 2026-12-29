@@ -5,7 +5,7 @@ description: Guia visual do Misadventures (referência, não fluxo) - direção 
 
 # /guia-visual
 
-> **Estado (2026-11-14, T-05):** tipografia, paleta, tema, faixa de resoluções e movimento definidos (spec D-17 a D-19, D-21). Valores de verdade: `src/ui/tokens.css` (fonte única; a UI só usa esses tokens). Itens ainda marcados _a definir_ não podem ser inventados numa tarefa: pergunte. **Layout e acabamento ficam para a FEAT-30 (§8).**
+> **Estado (2026-11-14, T-05):** tipografia, paleta, tema, faixa de resoluções e movimento definidos (spec D-17 a D-19, D-21). Valores de verdade: `src/ui/tokens.css` (fonte única; a UI só usa esses tokens). Itens ainda marcados _a definir_ não podem ser inventados numa tarefa: pergunte. A FEAT-30 (acabamento visual) está validada: antes de perguntar sobre um item _a definir_, veja como as telas atuais e `docs/DESIGN-SYSTEM.md` o resolvem e siga o mesmo padrão.
 
 ## 1. Direção de arte
 
@@ -15,10 +15,10 @@ description: Guia visual do Misadventures (referência, não fluxo) - direção 
 
 | Característica da referência (README II.5)                | Tradução na interface                                                    |
 | --------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Texturas de baixa resolução, pixelização visível          | _a definir na FEAT-02_ (ex.: escalar as artes do autor sem suavização)   |
-| Profundidade de cor baixa, dithering sutil                | _a definir na FEAT-02_ (paleta contida; textura nunca sob texto corrido) |
+| Texturas de baixa resolução, pixelização visível          | _a definir_ (ex.: escalar as artes do autor sem suavização)   |
+| Profundidade de cor baixa, dithering sutil                | _a definir_ (paleta contida; textura nunca sob texto corrido) |
 | Efeitos visuais contidos, sem pós-processamento excessivo | animações e transições **bonitas e simples** (README II.4)               |
-| Imperfeições do hardware original (jitter, aliasing)      | _a definir na FEAT-02_, só em transições e nunca em texto                |
+| Imperfeições do hardware original (jitter, aliasing)      | _a definir_, só em transições e nunca em texto                |
 
 **Proibido** (README II.5 e decisões do projeto): fotorrealismo moderno; alta resolução e suavização "modernizante" nas artes; PBR, ray tracing, estética de Unreal Engine 5 ou CGI cinematográfico; pós-processamento excessivo; renderização 3D na interface fora dos objetos pontuais aprovados pelo autor; texto sobre textura sem contraste.
 
@@ -66,28 +66,11 @@ Fontes, escala e tokens: `docs/DESIGN-SYSTEM.md` (spec D-18). Fonte nova só com
 - Decisões da spec que regem as telas afetadas.
 - Decisão de design durável (paleta, fonte, tokens, padrão de animação, convenção de ícones) vira `D-xx` na spec e atualiza este guia.
 
-## 8. FEAT-30 — Acabamento visual (pendente)
+## 8. Diretrizes de layout
 
-**Até a FEAT-30, nenhuma tarefa faz passada de layout** (decisão do autor, 2026-11-15; ROADMAP v0.22). As telas usam só os tokens e a estrutura semântica; layout, componentes e tratamento PSX ficam para a FEAT-30, que vem depois de todas as FEATs funcionais. A revisão visual dos fluxos com IA (spec REQ-128 a REQ-136) segue o mesmo guia. Os itens "a definir" deste guia são resolvidos nela. Fluxo: `/mudar-spec` para planejar a FEAT-30, depois uma `/visual` por tela.
-
-**Diretrizes pesquisadas (2026-11-15), a transformar em regras deste guia:**
+Pesquisadas em 2026-11-15, como referência. A FEAT-30 já foi validada: mantenha o layout das telas atuais, salvo pedido do autor.
 
 - **Zonas de tela:** informação persistente nas bordas e cantos, centro livre para a ação, informação de contexto só quando necessária. Cada elemento fica sempre no mesmo lugar. HUD mínimo: inventário, mapa e diário ficam sob demanda. PC permite mais densidade que console, sem poluir. Fontes: [Abratabia, HUD](https://abratabia.com/game-ui-design/hud-design.php), [RocketBrush](https://rocketbrush.com/blog/designing-practical-and-pretty-hud-in-video-games), [7 erros de HUD](https://bootcamp.uxdesign.cc/7-obvious-beginner-mistakes-with-your-games-hud-from-a-ui-ux-art-director-d852e255184a).
 - **Jogo de cartas:** mão em leque na borda de baixo; contadores de mão e deck sempre visíveis; o mais importante primeiro na carta; cartas jogadas com o mesmo formato das da mão; controles refletem só as ações disponíveis (vindas do backend); nada importante só na visão periférica. Fontes: [Gwent](https://www.gamepressure.com/gwent-the-witcher-card-game/user-interface/z79e5d), [CrowdControl](https://crowdcontrol-network.gitbook.io/crowdcontrol-learn/design-guidelines/game-board), [contraste em CCG](https://gamedeveloper.com/design/contrast-and-user-focus-in-ui-design-for-an-online-ccg).
 - **Menus:** menus densos podem ser lidos com calma; o HUD tem que ser entendido num olhar. Abas para 3–7 seções equivalentes, barra lateral para muitas. Fonte: [Unity, UI/UX basics](https://unity.com/blog/video-game-ui-ux-basics).
 - **Acessibilidade de jogo:** texto nunca embutido em imagem (exceto o logo); 4.5:1 e 3:1 de contraste (já valem aqui); "texto grande" a partir de ~36 px em 1080p; considerar um modo de alto contraste (7:1) e o ajuste do tamanho do texto. Fontes: [Xbox Accessibility Guidelines](https://learn.microsoft.com/en-us/gaming/accessibility/guidelines), [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/basic/).
-
-**Perguntas ao autor no início da FEAT-30** (com a recomendação):
-
-1. Clima e tom (recomendação: fantasia com humor, aventura desastrada, pelo nome do jogo).
-2. Dois ou três jogos de referência de interface.
-3. Material das molduras e painéis (pergaminho, madeira, pedra, metal, couro…).
-4. Paleta: manter o tema escuro? Cor de destaque desejada ou proibida?
-5. Menu inicial (recomendação: ilustração em tela cheia, logo e menu em coluna à esquerda, "Seus jogos" num painel ao lado).
-6. Pixelização das artes (recomendação: pixel visível, escala inteira sem suavização).
-
-**Artes e ícones a pedir ao autor** (PNG com transparência, tamanho nativo baixo; molduras com a largura da borda fixa do 9-slice). A lista cresce com as telas das FEATs até lá:
-
-- Estrutura: logo; fundo do menu inicial (16:9); fundo das telas secundárias; moldura e textura de painel (9-slice); botão em 4 estados (normal, hover, pressionado, desabilitado) ou só a moldura; moldura de diálogo.
-- Ícones da interface (24–32 px): novo jogo, continuar, abandonar, encerrar sessão, voltar; host, em sessão, pausado, salvo; aviso, erro, sucesso; carregando (4–8 quadros); retrato padrão de personagem.
-- Cartas: moldura por tipo e verso; ícones dos 8 `slot` e das 8 `itemCategory` (hoje em arte pendente); raridade, elemento e atributos (vida, Pico, Vigor, ouro, pontos de ação).

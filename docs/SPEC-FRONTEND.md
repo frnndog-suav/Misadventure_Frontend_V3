@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.228 · **Data:** 2026-12-29
+> **Versão da spec:** 2.229 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1634,7 +1634,7 @@ Altera o REQ-201 e o REQ-202.
 
 #### REQ-227 — Movimento por partes
 
-- **Dado** uma tarefa que toca uma área da UI ainda sem movimento, **então** ela acrescenta, só nessa área, entradas, saídas e transições com `@react-spring/web` (D-85), respeitando o movimento reduzido.
+- **Dada** uma tarefa que pede animação ou transição, **então** ela a acrescenta só na área citada, com `@react-spring/web` (D-85), respeitando o movimento reduzido. **Dada** uma tarefa que não pede, **então** nenhuma animação nova entra, e a que já existe é preservada (D-199).
 
 #### REQ-228 — Frame e ícones de ajuda no Editor
 
@@ -2422,6 +2422,8 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 ## Decisões
 
+- **D-199 — Animação só quando a tarefa pede (2026-12-29, decisão do autor).** Altera o REQ-227 e o item 8 da D-108. Tarefas pequenas deixam de crescer com movimento que ninguém pediu. O que já está animado continua como está.
+
 - **D-198 — Modelos 3D pontuais (2026-12-29, item 28 da revisão de voz).** FEAT-55, T-427 a T-432, para o futuro: nada é instalado nem implementado até o autor autorizar. O jogo é 2D com objetos 3D pontuais e nada depende só do 3D (README B.36). A primeira entrega vai até o editor (importação, catálogo e prévia), sem 3D na partida e sem modelo de exemplo; a camada da partida nasce com a primeira mecânica que usar um modelo. Formato GLB, global ou de uma coleção; fora das regras é recusado, com limites iniciais de 2.000 triângulos, texturas de 256 × 256 e 1 MB. Exportar coleção não leva os modelos, por enquanto. Three.js com React Three Fiber: atende à prévia e à partida; Three.js direto exige ciclo de vida manual, Babylon.js excede o necessário e Model Viewer criaria uma segunda solução. Navegadores: Chrome e Edge atualizados no Windows têm prioridade; Firefox com teste básico; Safari, celular e tablet ficam fora. Referência de desempenho: PC comum com vídeo integrado.
 
 - **D-197 — Resultado do evento aleatório (2026-12-29, item 27 da revisão de voz).** Complemento da T-406. Destacar Reposição e Variação de Pico no painel direito e eliminar da apresentação o histórico das cartas usadas para pagar requisitos. A consulta da T-407 permanece para as cartas do desfecho.
@@ -2548,7 +2550,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 - **D-06 — Vocabulário de tempo no código:** vez = `turn`, rodada = `round`, turno de combate = `combatTurn`, ciclo de combate = `combatCycle`. Fora do combate o código nunca usa `combatTurn`/`combatCycle`; dentro do combate, "turno" sozinho é sempre `combatTurn` (README 2.1).
 - **D-07 — Laboratório só no dev:** `src/lab/` e suas rotas entram só quando o build é de dev; o build de release não contém o código (verificado por teste de build na FEAT-03). O controle de admin entra na FEAT-25, com a autenticação.
 - **D-08 — Guarda de `src/`:** proibidos em `src/`: `Math.random` (sorteio é do backend; animações são determinísticas); `any`; `fetch`, `XMLHttpRequest`, `WebSocket` e `io(` fora de `src/api/`; importar `src/mocks/` fora do ponto de entrada de dev e dos testes; importar `src/lab/` fora da rota de dev. Aplicada pelo ESLint (T-02). Ponto de entrada de dev: `src/main.tsx` (passa a ser a rota de dev na T-03); testes podem importar `src/mocks/`, não `src/lab/` (os testes do próprio laboratório ficam em `src/lab/` e seguem a regra de dentro dele, T-10); dentro de `src/mocks/` e `src/lab/` (ambos só de dev) os imports entre si são livres.
-- **D-09 — PC primeiro:** o layout se ajusta à resolução do monitor (README II.1). A faixa de resoluções suportada é definida no `/guia-visual` (FEAT-02).
+- **D-09 — PC primeiro:** o layout se ajusta à resolução do monitor (README II.1). A faixa de resoluções suportada é definida na D-19 (FEAT-02).
 - **D-10 — Variáveis de ambiente (confirmada na T-03):** `VITE_API_URL` (endereço do backend) e `VITE_USE_MOCKS` (`true` liga o MSW no dev; qualquer outro valor desliga). `.env.development` (commitado) traz `VITE_USE_MOCKS=true` — o mock fica ligado por padrão no dev; `.env.example` documenta as duas; `.env.development.local` (gitignored pelo `*.local`) sobrescreve localmente no dev — `.env.local` não serve, porque no Vite o arquivo do modo (`.env.development`) tem prioridade sobre ele. *(Autor, 2026-11-13; corrigida em 2026-11-14, roteiro da T-10.)*
 - **D-11 — TypeScript 6.0 em vez do 7.0:** o template veio com TS ~7.0.2, mas o typescript-eslint só suporta até `<6.1` (o `npm run lint` falhava com "typescript-eslint does not support TS 7.0" e o npm recusava instalar libs novas por conflito de peer). Voltou para ~6.0.3. *(Autor, 2026-11-13. Volta para o 7 quando o typescript-eslint suportar.)*
 - **D-12 — Testes de componentes e estilo de formatação:** autorizados `@testing-library/react`, `@testing-library/jest-dom` e `jsdom` (Vitest roda em `jsdom`, setup em `vitest.setup.ts`). Prettier sem ponto e vírgula e com aspas simples (o estilo que o código do template já usava). O Prettier também formata os Markdown do projeto fora de `docs/`; `docs/` fica fora para não reformatar o README compartilhado. `test:e2e` usa `--pass-with-no-tests` enquanto não houver e2e. *(Autor, 2026-11-13.)*
@@ -2693,7 +2695,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 ## 4. Tarefas
 
-Cada tarefa pertence a uma FEAT do [`ROADMAP.md`](ROADMAP.md). As tarefas de uma FEAT nascem quando ela é planejada (`/mudar-spec planejar FEAT-nn`).
+Cada tarefa pertence a uma FEAT do [`ROADMAP.md`](ROADMAP.md). As tarefas de uma FEAT nascem quando ela é planejada.
 
 **FEAT-01 — Esqueleto técnico (lado frontend)**
 
@@ -2703,7 +2705,7 @@ Cada tarefa pertence a uma FEAT do [`ROADMAP.md`](ROADMAP.md). As tarefas de uma
 
 - [x] **T-04 — Consumo do `GET /health` na rota inicial** (REQ-01; CONTRATO v0.4 §3 FEAT-01; D-01, D-10, D-14). Em `src/api/`: tipo `HealthResponse` + schema Zod, chamada HTTP com base em `VITE_API_URL` que valida a resposta (dado entra como `unknown`) e converte o envelope de erro §1.4, e a consulta `useHealth` (TanStack Query). Em `src/mocks/`: handler de `GET /health` com a fixture dos cenários do contrato. Na rota inicial: a área de status do REQ-01. Como verificar: `npm run dev` (mocks ligados) mostra "Servidor conectado · contrato v0.4"; unitários do REQ-01 e e2e da área `app` passam.
 
-A T-04 fecha o lado FE da FEAT-01: depois dela a coluna FE vai a `pronto`, aguardando a validação contra o backend real (`/retorno-backend`) para `validado`.
+A T-04 fecha o lado FE da FEAT-01: depois dela a coluna FE vai a `pronto`, aguardando a validação contra o backend real para `validado`.
 
 **FEAT-02 — Base visual** (só frontend; sem contrato, sem backend)
 
@@ -3619,7 +3621,7 @@ O autor confirmou em 2026-12-29 o que diz o README 8.2: o jogador pode montar o 
 
 Hoje a tela exige `deckLockMet` para habilitar "Criar grupo" (item 3 da D-105), e o contrato da FEAT-39 lista `deckLockNotMet` entre as recusas do `build-check` e do `POST /parties`. Na execução:
 
-1. Acordar com o backend, pela `/contrato`, que a trava não cumprida deixa de ser recusa e continua informada por `deckLockMet`. Pedir a conferência de que o grupo criado assim começa com a classe inativa, sem a Técnica nem os outros benefícios, inclusive ao reabrir o save.
+1. Acordar com o backend, no contrato, que a trava não cumprida deixa de ser recusa e continua informada por `deckLockMet`. Pedir a conferência de que o grupo criado assim começa com a classe inativa, sem a Técnica nem os outros benefícios, inclusive ao reabrir o save.
 2. Só depois, retirar `deckLockMet` da condição de "Criar grupo". Sem o acordo, o botão habilitaria um envio que o contrato prevê recusar. As outras partes da T-396 não dependem disso.
 
 - [ ] **T-397 — Pilha visual do deck na Build** (item 10 da revisão de voz, depende da T-396). Planejamento aprovado como tarefa separada. O restante da tela não depende dela.
@@ -3812,7 +3814,7 @@ A regra vale também para outros humanos. A implementação com humanos pertence
 
 #### Dependência da T-405
 
-`domainEvents` não traz essas ações. Propor pela `/contrato` acontecimentos sem detalhes, só com o tipo da ação, e criar a feature no ROADMAP nesse momento. Um cliente que não conhece o tipo novo recusa a resposta inteira, então o frontend precisa estar pronto antes de o backend passar a enviá-lo.
+`domainEvents` não traz essas ações. Propor no contrato acontecimentos sem detalhes, só com o tipo da ação, e criar a feature no ROADMAP nesse momento. Um cliente que não conhece o tipo novo recusa a resposta inteira, então o frontend precisa estar pronto antes de o backend passar a enviá-lo.
 
 - [ ] **T-406 — Reorganizar a tela de evento aleatório** (itens 18 e 27 da revisão de voz, REQ-210, REQ-299, REQ-328, REQ-336, REQ-342, REQ-354, D-188 e D-197, coordenar com T-390, T-391 e T-392). Planejamento aprovado. O autor achou a tela confusa e o painel de fases feio e mal posicionado.
 
@@ -3847,7 +3849,7 @@ A regra vale também para outros humanos. A implementação com humanos pertence
 4. O texto torto vem de `interaction.css`: `.event-drop:has(.carousel)` abre uma coluna para o texto e outra para as cartas. Deixar uma só coluna e mostrar o texto apenas sem cartas.
 5. Em `RandomEventPanel.tsx`, separar os usos de `Receipts` no encontro e no resultado. Eliminar a listagem textual de cartas pagas sem criar uma lista substituta. Preservar os dados de pagamento e as informações de reposição, variação de Pico, rolagem, Vigor gasto, pontos de ação perdidos e dívida. Conferir pagamento só com cartas e misto, desistência parcial, compra incompleta, variação positiva, negativa e nula e ambas as ajudas.
 6. Criar o aviso de fuga como componente compartilhado com `@react-spring/web`, usado pelo evento e pelo combate com `escapeSucceeded`. Anunciar o texto a leitores de tela e levar o foco ao resultado. Registrar no `docs/DESIGN-SYSTEM.md`.
-7. Usar `/visual` para estilo e movimento, com animações e transições ricas no estilo do jogo, a pedido do autor. Alinhar os REQs citados e os testes que esperam quatro fases, recibos com `h2` e a carta central no resultado.
+7. Tratar como mudança visual o estilo e o movimento, com animações e transições ricas no estilo do jogo, a pedido do autor. Alinhar os REQs citados e os testes que esperam quatro fases, recibos com `h2` e a carta central no resultado.
 8. Conferir vários requisitos, equipamentos, recursos, sorteio, lote, recusa por mínimo, recompensa pendente, as cinco causas de resultado, mouse, teclado e movimento reduzido.
 
 Fora desta tarefa: painéis de equipamentos e inventário (T-390 e T-392), dissolução das cartas pagas (T-391), arranjo do resultado do combate (REQ-350) e regras do jogo.
@@ -3898,7 +3900,7 @@ Fora desta tarefa: painéis de equipamentos e inventário (T-390 e T-392), disso
 2. Criar a barra em `src/features/party/` e mostrá-la junto de `MemberHand`, em `PartySession.tsx`, no mapa e no evento. A lista de botões aceita novos itens lado a lado. Não criar ações futuras, dados nem espaço reservado para elas.
 3. Em `RandomEventPanel.tsx`, conferir as escolhas de pagamento quando a mão muda durante o encontro.
 4. Coordenar a posição com a mão sobre o mapa (T-403) e com o quadro do evento (T-406). Medir a altura ocupada em 1280×720, que é o risco principal. O autor avalia a posição na tela.
-5. Usar `/visual` para estilo e movimento, no padrão do jogo. Sem arte do autor para o ícone, seguir `/assets`.
+5. Tratar como mudança visual o estilo e o movimento, no padrão do jogo. Sem arte do autor para o ícone, seguir a convenção de imagens do projeto.
 6. Rever o REQ-362 e os testes que usam a Técnica pelo resumo. Cobrir mapa, evento, uma e várias Técnicas, indisponível com motivo, recusa, cancelamento, carta já escolhida para pagar, mouse, teclado e movimento reduzido.
 
 Sem dependência do backend: `classTechniques` e `useClassTechnique` já estão validados (FEAT-53). Pode ser executada antes da T-386.
@@ -3942,7 +3944,7 @@ As quatro tarefas seguintes tratam do combate (item 20 da revisão de voz). Orde
 
 1. Partir dos devlogs 519, 535 e 538. Levar a escolha de `BoostPicker`, em `AttackBoost.tsx`, para um estado compartilhado entre `CombatArena` e `MemberHand`. Manter `useAttackBoostPreview` como está.
 2. Preservar os outros usos da carta da mão: efeitos, pagamento e ampliação (REQ-297, REQ-306 e REQ-336).
-3. Usar `/visual` para o brilho das cartas, a subida e a faixa. Com movimento reduzido, a marcação aparece sem deslocamento.
+3. Tratar como mudança visual o brilho das cartas, a subida e a faixa. Com movimento reduzido, a marcação aparece sem deslocamento.
 4. `CopyChoices` continua em uso pela Técnica (T-386 e T-408).
 5. Rever o REQ-340 e o REQ-361 e os testes do quadro atual. Cobrir mouse, teclado, uma e muitas cartas, recusa e troca de turno. Mostrar ao autor antes de fechar.
 
@@ -3959,7 +3961,7 @@ As quatro tarefas seguintes tratam do combate (item 20 da revisão de voz). Orde
 #### Plano da T-411
 
 1. Em `CombatArena.css`, as regras são `.combat-order li[aria-current]` e `.fighter[aria-current] .fighter__orb`. Em `CombatArena.tsx`, distinguir a vez do host da vez dos demais.
-2. Usar `/visual`. O pulso deve ser lento e de baixo contraste, sem piscadas rápidas, e não pode mudar o tamanho nem a posição dos elementos.
+2. Tratar como mudança visual. O pulso deve ser lento e de baixo contraste, sem piscadas rápidas, e não pode mudar o tamanho nem a posição dos elementos.
 3. Conferir durante a apresentação dos golpes, em que quem age muda a cada quadro, com muitos participantes e com a linha do tempo rolada.
 
 - [ ] **T-412 — Inimigos que impedem o Reforço** (item 20 da revisão de voz, README 13.3, 17.5, 18.1 e 19.3, REQ-340, REQ-361 e D-190, depois da T-409 e coordenar com a T-410). Planejamento aprovado. **Bloqueada** até a regra, o contrato e o backend mudarem.
@@ -3977,7 +3979,7 @@ As quatro tarefas seguintes tratam do combate (item 20 da revisão de voz). Orde
 #### Plano e dependência da T-412
 
 1. **Regra.** Propor nova revisão do Apêndice B: efeito de "Interação de regra" (13.3), em habilidade passiva da pool só de inimigos (17.5), com a exceção citada em 19.3. Propor o nome ao autor. Aprovar antes de seguir.
-2. **Contrato.** Criar a FEAT no `docs/ROADMAP.md` e chamar `/contrato`. Pontos a acordar: a entrada do efeito em `activation[]`, no modelo de `forbidTrade`; como o estado diz quais inimigos aceitam Reforço, porque `boostableCards` hoje vale para todos os alvos; o alvo na prévia, que hoje não o recebe; e o motivo da recusa. O cliente usa o que vier pronto e não lê o efeito da carta para decidir.
+2. **Contrato.** Criar a FEAT no `docs/ROADMAP.md` e propor a seção no contrato. Pontos a acordar: a entrada do efeito em `activation[]`, no modelo de `forbidTrade`; como o estado diz quais inimigos aceitam Reforço, porque `boostableCards` hoje vale para todos os alvos; o alvo na prévia, que hoje não o recebe; e o motivo da recusa. O cliente usa o que vier pronto e não lê o efeito da carta para decidir.
 3. **Conteúdo.** Propor ao backend uma lista curta de inimigos, com a razão de cada um, para aprovação do autor. Conferir com a calibragem da FEAT-54, para não somar dificuldade demais.
 4. **Aviso de backend.** Na execução, levar a regra, o contrato, a lista e os cenários: inimigo com o efeito sozinho, junto de outro sem ele, derrotado no meio do combate, tentativa recusada e efeito revelado.
 5. **Frontend.** Depois do acordo: cliente, MSW, menu do inimigo e Editor, com testes. Validar na API real.
@@ -4002,7 +4004,7 @@ As quatro tarefas seguintes tratam do combate (item 20 da revisão de voz). Orde
 #### Plano e dependência da T-413
 
 1. **Levantar com o backend** quais efeitos de classe e de especialização funcionam hoje. O contrato registra `effects: []` para as 48 especializações de fábrica (v1.125), o que pode ter mudado depois. Entregar ao autor a lista do que falta, para ele decidir se vira trabalho novo.
-2. **Contrato**, com `/contrato`: os mínimos da trava da classe e de cada especialização no catálogo de classes. Hoje `BuildCheck.lockMinimums` traz só a trava da classe, e só na etapa Build.
+2. **Contrato**, a propor: os mínimos da trava da classe e de cada especialização no catálogo de classes. Hoje `BuildCheck.lockMinimums` traz só a trava da classe, e só na etapa Build.
 3. **Textos.** Reescrever `docs/CONTEUDO-CLASSES.md` em nova versão, com as 60 descrições, e pedir a aprovação do autor antes de levar ao backend. Os da classe partem dos modificadores base e do conceito do README 8.7. Os da especialização partem do README 8.8, filtrados pelo passo 1.
 4. **Banco existente.** O backend hoje só preenche descrição vazia. Acordar como trocar os textos de fábrica antigos sem tocar nos editados.
 5. **Aviso de backend** com o contrato, os textos e os cenários. Depois do acordo: cliente, MSW, tela e testes, com validação na API real nas 12 classes.
@@ -4144,7 +4146,7 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 #### Critérios da T-427
 
 - Conversar com o autor, uma pergunta por vez, sobre: identidade e versões do modelo, metadados em arquivo ou PostgreSQL, valores exatos do visual PSX, luzes e controles da prévia, backup e limites. Não reabrir a D-198.
-- Pelo `/contrato FEAT-55`, definir importação, lista, detalhe, exclusão, versões, miniatura e códigos de erro. O GLB sai por URL pronta do backend, com cache por conteúdo e CORS liberado no servidor de arquivos. Prever a troca futura por armazenamento de objetos sem mudar o catálogo. Emitir o Aviso de backend.
+- No contrato, propor a seção da FEAT-55 com importação, lista, detalhe, exclusão, versões, miniatura e códigos de erro. O GLB sai por URL pronta do backend, com cache por conteúdo e CORS liberado no servidor de arquivos. Prever a troca futura por armazenamento de objetos sem mudar o catálogo. Emitir o Aviso de backend.
 
 - [ ] **T-428 — Cliente de modelos 3D** (REQ-364 e REQ-365, depende da T-427 e do contrato acordado).
 
@@ -4608,3 +4610,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.226 | 2026-12-29 | Item 26. T-426 aberta para rotação do fundo no detalhe de materiais em partida. D-196 (devlog 570). |
 | 2.227 | 2026-12-29 | Item 27. T-406 complementada para o painel direito do resultado, com o escopo da T-407 preservado. D-197 (devlog 571). |
 | 2.228 | 2026-12-29 | Item 28. FEAT-55 planejada para o futuro: REQ-364 a REQ-368 e T-427 a T-432 para modelos 3D pontuais no editor. README B.36, D-198 (devlog 572). |
+| 2.229 | 2026-12-29 | REQ-227 revisto: animação só quando a tarefa pede. D-199 (devlog 574). |

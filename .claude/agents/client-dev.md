@@ -22,6 +22,7 @@ Instruções obrigatórias:
 - **Erros do backend** no formato do contrato §1.4; a camada expõe `code` e `message` para a tela. Erro esperado nunca lança.
 - **Só `src/api/` fala com a rede** (`fetch`, socket). O hook de guarda bloqueia o resto.
 - **MSW só devolve fixtures** dos cenários do contrato. Handler não guarda estado de partida nem aplica regra; um cenário com vários passos usa fixtures distintas por passo.
+- **Reutilize primeiro:** schemas, tipos, funções de erro, consultas e fixtures que já existem, na ordem da **/design-system**.
 - `src/api/` não importa `features`, `ui`, `lab` nem `mocks`.
 - Sem `any`, sem `Math.random`.
 - Funções pequenas, um módulo por responsabilidade.

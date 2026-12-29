@@ -8,14 +8,14 @@ O autor percebeu testes demais para mudanças pequenas. Pediu só os testes afet
 
 ## Causas encontradas
 
-- A tabela de áreas da `/testar` só tinha `app`, e a regra mandava rodar **todas** as áreas e2e para arquivo fora da tabela. Quase toda mudança caía nela. Existem seis áreas.
+- O mapa de áreas usado para escolher os testes só tinha `app`, e a regra mandava rodar **todas** as áreas e2e para arquivo fora da tabela. Quase toda mudança caía nela. Existem seis áreas.
 - `vitest related` num módulo compartilhado puxa quase a suíte inteira.
-- `/tarefa`, `/checar`, a revisão e os subagentes podiam repetir os mesmos testes.
+- Implementação, conferência final e revisão podiam repetir os mesmos testes.
 - `src/lab/LabPage.test.tsx` levava minutos: 67 testes de 5 a 9 segundos. Parecia travado (devlog 572), mas era lentidão.
 
 ## Decisões
 
-- As regras vivem em `.claude/skills/testar/SKILL.md`: só o afetado, uma vez, sem repetir, em segundo plano, saída curta, e suíte inteira só a pedido do autor. As outras skills, os agentes, `CLAUDE.md` e `AGENTS.md` apontam para lá.
+- Rodar só o afetado, uma vez, sem repetir, em segundo plano e com saída curta. A suíte inteira só roda a pedido do autor.
 - E2E é escolhido por **arquivo** do fluxo tocado, não por área inteira.
 - Segundo plano não dispensa o resultado: sem ele, nada de `[x]`, "verde" ou commit. Também não autoriza a próxima tarefa.
 - Risco aceito: um efeito distante pode escapar dos testes afetados. O `typecheck` cobre parte disso, e a suíte inteira continua disponível a pedido.
@@ -26,7 +26,7 @@ O perfil mostrou que a página carrega em 0,2 s e que uma busca por rótulo leva
 
 ## Arquivos
 
-`.claude/skills/` (testar, checar, tarefa, visual), `.claude/agents/` (client-dev, ui-dev, test-writer, spec-reviewer), `CLAUDE.md`, `AGENTS.md`, `src/lab/LabPage.test.tsx`.
+Orientações de desenvolvimento e `src/lab/LabPage.test.tsx`.
 
 ## Backend
 

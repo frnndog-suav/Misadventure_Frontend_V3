@@ -2,6 +2,15 @@
 
 Cliente web do Misadventures (executável Tauri adiado por decisão do autor: não implementar nem preparar, spec D-72), um TCG/RPG cooperativo jogado em vezes alternadas. O frontend **exibe o estado** que vem do backend autoritativo e **envia as intenções** do jogador. Não existe motor de regras aqui.
 
+## Para quem valem estas instruções
+
+Este arquivo e a pasta `.claude/` valem **só para o Claude**. Mais de uma IA trabalha neste projeto, cada uma com as próprias instruções e o próprio jeito de trabalhar (decisão do autor, 2026-12-29).
+
+- Não leia, não siga e não altere instruções ou configurações de outra IA. Se o autor pedir uma mudança nelas, escreva só o que ele pediu, sem citar o Claude nem apontar para arquivos dele.
+- Não cite outra IA nas instruções do Claude.
+- O que é comum a todas fica em `docs/`: regras, spec, contrato, roadmap, design system e devlog. É a única documentação que as IAs compartilham.
+- **`docs/` é neutra:** não cite nome de IA, arquivo de instruções, skill, comando com barra nem agente. Escreva o que o projeto precisa, de um jeito que qualquer IA entenda; como fazer é escolha de cada uma. Registros antigos do devlog ficam como estão.
+
 ## Fontes da verdade
 
 | Documento                                              | O que guarda                                                                                       | Onde vive                                 |
@@ -17,6 +26,8 @@ Cliente web do Misadventures (executável Tauri adiado por decisão do autor: n�
 
 Toda mudança de comportamento começa na spec. Mudança de **regra do jogo** começa no README (Apêndice B). Mudança no que se troca com o backend começa no contrato.
 
+**README, spec, contrato e índice do devlog são enormes: nunca os leia inteiros.** Ache o trecho com Grep (`T-xx`, `REQ-xx`, `D-xx`, título da seção) e leia só ele. Não releia o que já está na conversa.
+
 ## Constituição (princípios inegociáveis)
 
 1. **O backend decide, o frontend mostra.** Sorteios, cálculos (dano, acerto, preços, custos), validação de ações, ações disponíveis, relógio da vez e estado da partida vêm prontos do backend (README II.1). Se a tela precisa de um valor que depende de regra, o backend manda o valor pronto. O frontend nunca reimplementa uma regra do README.
@@ -25,7 +36,7 @@ Toda mudança de comportamento começa na spec. Mudança de **regra do jogo** co
 4. **O laboratório só existe no build de dev.** O código de `src/lab/` e suas rotas ficam fora do bundle de release (o build confere isso). O controle de admin entra junto com a autenticação (FEAT-25).
 5. **Tipagem estrita.** Sem `any` (use `unknown` + validação). Uniões discriminadas para mensagens, eventos e variantes do servidor, com `switch` exaustivo (`const _exhaustive: never = x`).
 6. **TDD.** Todo REQ tem testes escritos a partir dos critérios Dado/Quando/Então antes da implementação. Uma tarefa que mexe numa área da UI também cobre essa área com e2e. Rodam **só os testes afetados pela mudança**, uma vez, ao fim da tarefa, em segundo plano e em paralelo, sem repetir o que já passou. A suíte inteira só roda quando o autor pede (`/testar`).
-7. **Escopo fechado.** Só o que a tarefa pede. Ambiguidade real vira pergunta com uma opção recomendada, nunca invenção.
+7. **Escopo fechado e reutilização primeiro.** Só o que a tarefa pede, sem animação, opção, abstração ou refatoração que ela não cite. Antes de criar componente, função, estilo, tipo ou fixture, procure o que já existe e siga a ordem da `/design-system`: **usar → ampliar → criar**. Ambiguidade real vira pergunta com uma opção recomendada, nunca invenção.
 8. **Regras do jogo: o README é a fonte.** Cite por seção (`README 19.2`), nunca copie. Antes de apontar contradição ou lacuna, leia o Apêndice B (as decisões ali não se reabrem). Só sinalize o que **impede a implementação**. Exemplos do autor são ilustrativos, não regras literais.
 9. **Idioma.** Identificadores e contrato em **inglês**; textos para o jogador em **pt-BR**. O glossário de `docs/CONTRATO.md` §2 faz a ponte e é a base dos termos com destaque e tooltip (README II.4).
 10. **Jogo 2D, com objetos 3D pontuais** (README B.36; FEAT-55 adiada: não instalar nem preparar até o autor autorizar). Nada depende só do 3D. O estilo PSX vale para imagens, ícones, animações, transições e modelos 3D (README II.5). Imagens e ícones são fornecidos pelo autor; SVG próprio só para testes.
@@ -84,9 +95,19 @@ Mostre o aviso quando:
 | Conferir a definição de pronto                                            | `/checar`                                                                                 |
 | Rodar os testes afetados (ou `tudo`)                                      | `/testar`                                                                                 |
 | Registrar uma etapa no devlog                                             | `/registrar-etapa` (a `/tarefa` já chama)                                                 |
+| Ver o que já existe antes de criar algo                                   | `/design-system`                                                                          |
 | Mudar visual, animação, ícone                                             | `/visual <descrição>` (referência: `/guia-visual`, `/assets`; revisão: `/revisar-visual`) |
 
 **Antes de alterar qualquer funcionalidade ou visual**, consulte o índice do devlog e as entradas da área, e rode `git log --oneline -- <arquivos>`, para entender por que o código está como está.
+
+### Trabalhar rápido
+
+- **Paralelo por padrão.** Leituras, buscas e checagens que não dependem uma da outra vão na mesma resposta, cada uma na sua chamada. Só espere quando o próximo passo usa o resultado.
+- **Não espere parado.** Testes, build e checagens demoradas rodam em segundo plano enquanto você adianta outra parte da mesma tarefa.
+- **Não repita comandos.** Um resultado vale até mudar um arquivo que ele cobre.
+- **Subagente só quando compensa.** Cada um começa sem contexto e relê o projeto. Faça você mesmo, salvo em partes grandes e independentes, ou quando uma skill pedir.
+- **Causa antes da tentativa.** Se a segunda correção falhar, meça ou reproduza o problema antes da terceira.
+- **Pergunte só o que muda o resultado.** O que os documentos, o código ou um padrão existente respondem não vira pergunta.
 
 Agentes (`.claude/agents/`):
 
@@ -99,19 +120,19 @@ Agentes (`.claude/agents/`):
 
 ## Stack (autorizada)
 
-TypeScript 6 (spec D-11), Vite 8, React 19 (com React Compiler), TanStack Query, React Router DOM, Vitest (+ jsdom e Testing Library, D-12), Playwright, MSW, Prettier, ESLint, `@react-spring/web` (animações e transições, D-85) e `@dnd-kit/*` (arrastar e soltar em listas, D-86). Tauri: **adiado** (spec D-72, README B.22); não instalar. Ainda não instaladas: TanStack Query, React Router DOM e MSW (T-03), Tauri (veja a spec 3.2). Qualquer outra lib: pergunte.
+TypeScript 6 (spec D-11), Vite 8, React 19 (com React Compiler), TanStack Query, React Router DOM, Vitest (+ jsdom e Testing Library, D-12), Playwright, MSW, Prettier, ESLint, `@react-spring/web` (animações e transições, D-85) e `@dnd-kit/*` (arrastar e soltar em listas, D-86). Também instaladas: Zod e `marked` (spec 3.2). Tauri: **adiado** (spec D-72, README B.22); não instalar. Qualquer outra lib: pergunte.
 
 ## Convenções
 
-- **Pastas** (criadas na T-03): `src/api/` (contrato em código, cliente, validação), `src/mocks/` (MSW e fixtures), `src/features/<área>/` (telas por área), `src/ui/` (componentes compartilhados), `src/lab/` (laboratório, só dev).
+- **Pastas:** `src/api/` (contrato em código, cliente, validação), `src/mocks/` (MSW e fixtures), `src/features/<área>/` (telas por área), `src/ui/` (componentes compartilhados), `src/lab/` (laboratório, só dev).
 - **Testes:** ao lado do código (`x.ts` → `x.test.ts`). O nome de cada teste cita o requisito: `it('REQ-12: …')`. E2E em `tests/e2e/<área>/`, localizando por papel e nome acessível.
 - **Erros do backend:** chegam no formato de `docs/CONTRATO.md` §1.4; a UI mostra a mensagem em pt-BR e nunca lança exceção por erro esperado.
-- **Estilo:** Prettier (a partir da T-01). Rode `npm run format` antes de terminar.
+- **Estilo:** Prettier. Rode `npm run format` antes de terminar.
 - **Verificação:** cada tarefa é verificada pelos testes, pelo próprio produto e pelo roteiro de testes. Nenhuma tarefa cria painel de desenvolvimento fora do laboratório.
 - **Commits:** o agente principal faz os commits locais ao fim de cada etapa, com os checks verdes e só com os arquivos dela. Mensagem no formato `type/short description in lowercase`, **em inglês** (ex.: `chore/updating rules and doc`). Push só com aprovação do autor. Exceção: na `/ajustes-voz`, o agente entrega a mensagem e só commita se o autor pedir. Esta regra vale sobre as skills e os agentes que dizem que o autor faz o commit; subagentes continuam só sugerindo a mensagem. O commit do agente não conta como revisão: no índice do devlog, a entrada só vira `concluída` quando o autor confirmar.
 - **Datas** absolutas (AAAA-MM-DD) em tudo o que é registrado.
 
-## Guardas automáticas (a partir da T-02)
+## Guardas automáticas
 
 - Hook `.claude/hooks/client-guard.mjs` (após cada edição em `src/`) e as mesmas regras no ESLint. Proíbem em `src/`: `Math.random`; `any`; `fetch`, `XMLHttpRequest`, `WebSocket` e `io(` fora de `src/api/`; importar `src/mocks/` ou `src/lab/` fora dos pontos de entrada de dev (spec D-08).
 
@@ -122,22 +143,23 @@ npm run dev
 npm run build
 npm run test:build         # build de release + laboratório ausente do dist/ (T-09)
 npm run lint
-npm run typecheck          # a partir da T-01
+npm run typecheck
 npx vitest run <arquivos> --reporter=dot              # só os afetados (/testar)
 npx playwright test <arquivo.spec.ts> --reporter=line # só os afetados (/testar)
 npm test                   # suíte inteira: só a pedido do autor
 npm run test:e2e           # suíte inteira: só a pedido do autor
-npm run format             # a partir da T-01
-npm run format:check       # a partir da T-01
-node .claude/hooks/client-guard.mjs --all   # a partir da T-02
+npm run format
+npm run format:check
+node .claude/hooks/client-guard.mjs --all
 ```
 
 ## Comandos no terminal
 
-- Execute um comando simples por vez, sem encadear com `;` ou `&&`.
+- Cada chamada leva um comando simples, sem encadear com `;` ou `&&`: comandos simples já estão autorizados, e os encadeados podem parar à espera do autor.
 - Não use variáveis, laços `for` nem `<(...)`. Exceção: `VITE_*` antes do comando (ex.: `VITE_USE_MOCKS=true npm run dev`).
 - Não faça `cd` para a raiz do projeto; você já está nela.
 - Não use redirecionamento de entrada (`<`).
 - Para comparar arquivos ignorando CRLF, use `diff --strip-trailing-cr arquivo1 arquivo2`.
 - Use caminhos literais, sem variáveis como `$U` ou `$f`.
-- Faça uma chamada separada para cada arquivo e cada verificação.
+- Verificações independentes vão em chamadas separadas **na mesma resposta**, em paralelo.
+- Para ler, buscar e editar, prefira as ferramentas próprias ao terminal.

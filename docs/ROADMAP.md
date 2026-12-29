@@ -1,6 +1,6 @@
 # Misadventures — Roadmap de desenvolvimento
 
-> **Versão:** 1.153 · **Data:** 2026-12-29
+> **Versão:** 1.154 · **Data:** 2026-12-29
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend; o autor copia o arquivo inteiro quando ele muda. Base: README Parte III (III.2 e III.4). As regras estão em [`README.md`](README.md); o que trafega entre os lados, em [`CONTRATO.md`](CONTRATO.md).
 
@@ -33,7 +33,7 @@ flowchart LR
 
 **Situação de cada seção do contrato:** `proposto (FE)` / `proposto (BE)` → `acordado` → `implementado (BE)` → `validado` (CONTRATO §0).
 
-**Avisos:** sempre que um lado depender do outro, o agente para e mostra um aviso com o que levar, o que rodar lá e o que trazer de volta. No frontend, o formato é o **Aviso de backend** do `CLAUDE.md`. O backend deve ter o equivalente (**Aviso de frontend**) e uma forma de receber o contrato (confirmar, pedir mudança, marcar `implementado (BE)`).
+**Avisos:** sempre que um lado depender do outro, o agente para e mostra um aviso com o que levar, o que rodar lá e o que trazer de volta. O frontend usa o **Aviso de backend**, com: motivo, arquivos e versões a levar, o que rodar no outro lado, o que trazer de volta e o que pode seguir enquanto isso. O backend usa o equivalente (**Aviso de frontend**) e uma forma de receber o contrato (confirmar, pedir mudança, marcar `implementado (BE)`).
 
 **Conflitos:** só um lado altera o contrato por vez. Se os dois mexerem na mesma seção, vale a versão maior e o autor decide o que juntar.
 
@@ -410,3 +410,4 @@ O Momento 1 fecha com uma campanha solo jogável no navegador. Após o acabament
 | 1.151 | 2026-12-29 | FEAT-54 pronta no backend (T-258, CONTRATO v1.180). Pendente validação integrada. |
 | 1.152 | 2026-12-29 | FEAT-54 validada (CONTRATO v1.181, devlog 543). Três cenários aprovados. |
 | 1.153 | 2026-12-29 | FEAT-55 (modelos 3D pontuais) criada e adiada para o futuro por decisão do autor (README B.36, SPEC-FRONTEND v2.228). Contrato ainda não proposto. |
+| 1.154 | 2026-12-29 | Protocolo de avisos descrito em texto neutro, sem depender das instruções de uma IA. Sem mudança no processo. |

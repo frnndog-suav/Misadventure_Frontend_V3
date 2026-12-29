@@ -4,3 +4,6 @@ playwright-report/
 test-results/
 package-lock.json
 .claude/
+
+AGENTS.md
+.codex/

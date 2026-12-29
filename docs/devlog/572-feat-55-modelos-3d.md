@@ -6,7 +6,7 @@ O autor quer objetos 3D selecionados sem converter o jogo. A discussão fechou o
 
 ## Evidências por leitura
 
-- O README (II.2 e II.5), o `CLAUDE.md` e o guia visual proibiam renderização 3D. Os quatro trechos foram alinhados à B.36.
+- O README (II.2 e II.5) e as orientações de desenvolvimento proibiam renderização 3D. Os trechos foram alinhados à B.36.
 - `Asset` (CONTRATO, FEAT-35) já usa o hash do conteúdo como id, URL pronta e cache imutável. O tipo aceita só imagens; modelos precisam de contrato próprio.
 - O carregador de GLB baixa por `fetch`, que exige CORS no servidor de arquivos. A constituição só permite rede em `src/api/`.
 - As rotas `/lab` não existem no release. A partida precisará de uma rota de catálogo própria quando usar modelos.

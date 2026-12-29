@@ -90,6 +90,10 @@
       "PowerShell(docker *)"
     ],
     "deny": [
+      "Read(/AGENTS.md)",
+      "Edit(/AGENTS.md)",
+      "Read(/.codex/**)",
+      "Edit(/.codex/**)",
       "Read(*.env)",
       "Read(.env.*)",
       "Read(!.env.example)",

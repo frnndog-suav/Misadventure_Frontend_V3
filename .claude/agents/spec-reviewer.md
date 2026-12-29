@@ -16,7 +16,7 @@ Entrada: o ID da tarefa. Leia `CLAUDE.md`, as partes da spec que a tarefa cita, 
 3. **Contrato:** tipos, rotas, campos e códigos de erro batem com a seção (nomes do glossário §2); a seção está `acordado` ou adiante; fixtures do MSW iguais aos cenários.
 4. **Nenhuma regra do jogo no frontend:** cálculo, sorteio, validação de ação, filtro de "o que é permitido" feito na UI, na camada de cliente ou num handler do MSW é **bloqueante**. O valor deveria vir do backend.
 5. **Comportamento fora da spec:** tela, campo, texto ou fluxo que não está na spec é **bloqueante**, salvo se a spec mudou no mesmo diff.
-6. **Escopo:** arquivos ou funcionalidades de outras tarefas.
+6. **Escopo e reutilização:** arquivos ou funcionalidades de outras tarefas; animação, opção ou abstração que a tarefa não pede. Procure com Grep se o que foi criado já existia: duplicata sem justificativa é **bloqueante**.
 7. **Constituição:** só `src/api/` fala com a rede; dado recebido validado; sem `any`/`@ts-ignore`/`!` abusivo; `switch` exaustivo; erro esperado não lança; `src/lab/` e `src/mocks/` fora do release; nenhuma dependência nova.
 8. **Testes frágeis:** localizadores por classe CSS, espera do fim de animação, dependência de relógio real.
 9. **Spec viva:** decisões tomadas no código que deveriam virar `D-xx`, critério ou mudança de contrato.

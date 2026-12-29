@@ -17,7 +17,7 @@ Registro de cada etapa do frontend, escrito para que **outra IA consiga replicar
 
 ## Registro de tempo
 
-O tempo gasto no desenvolvimento fica em [`tempo.html`](tempo.html): um arquivo só, com os dados (array `SESSOES` no topo) e a visualização (abrir no navegador — totais, dias, período e horas por etapa). Uma linha por sessão de trabalho: `{ data, horas, etapa, nota }`; `horas: null` enquanto não souber. O Codex registra a data, a etapa e a nota em `tempo.html`. Sem medição, deixe `horas` como `null`. O autor fecha as horas da sessão.
+O tempo gasto no desenvolvimento fica em [`tempo.html`](tempo.html): um arquivo só, com os dados (array `SESSOES` no topo) e a visualização (abrir no navegador — totais, dias, período e horas por etapa). Uma linha por sessão de trabalho: `{ data, horas, etapa, nota }`; `horas: null` enquanto não souber. Quem fecha a etapa registra a data, a etapa e a nota em `tempo.html`. Sem medição, deixe `horas` como `null`. O autor fecha as horas da sessão.
 
 ## Marcos jogáveis
 
@@ -614,3 +614,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 571 | T-406 e T-407 | [Painel direito do resultado do evento](571-t-406-resultado-evento.md) | complemento do item 27, implementação pendente |
 | 572 | T-427 a T-432 | [Modelos 3D pontuais](572-feat-55-modelos-3d.md) | FEAT-55 planejada para o futuro, implementação não autorizada |
 | 573 | CHORE | [Rodar só os testes afetados](573-chore-testes-afetados.md) | aguardando revisão |
+| 574 | CHORE | [Desenvolvimento mais rápido e reutilização primeiro](574-chore-instrucoes-ageis.md) | aguardando revisão |

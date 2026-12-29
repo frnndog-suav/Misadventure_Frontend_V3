@@ -28,11 +28,15 @@ Nenhuma lib nova sem autorização.
 
 ## 3. Implementar
 
+Reutilize primeiro (**/design-system**): token, componente ou animação que já existe.
+
+**Mudança pequena** (um componente ou poucos arquivos): faça você mesmo, seguindo as regras do agente correspondente. **Mudança grande** (tela inteira ou várias telas): delegue.
+
 - Estilo, tokens, tipografia, superfícies, ícones → **ux-designer**.
-- Animações e transições → **motion-dev**.
+- Animações e transições, só se o pedido as incluir → **motion-dev**.
 - Os dois → ux-designer primeiro (define os tokens), depois motion-dev.
 
-O prompt de cada agente leva: a mudança, os arquivos e telas, as decisões anteriores do passo 1, o que **não** pode mudar (textos e papéis testados) e manda ler a própria definição em `.claude/agents/`.
+Ao delegar, o prompt de cada agente leva: a mudança, os arquivos e telas, as decisões anteriores do passo 1, o que **não** pode mudar (textos e papéis testados) e manda ler a própria definição em `.claude/agents/`.
 
 ## 4. Verificar
 

@@ -16,6 +16,7 @@ Instruções obrigatórias:
 
 ## Regras
 
+- **Só o movimento pedido.** Reutilize a transição que já existe antes de criar outra.
 - **Histórico antes de mudar;** liste os padrões de movimento já decididos e mantenha a coerência (ou proponha trocar explicitamente).
 - **Animações bonitas e simples** (README II.4), no estilo PSX do guia (README II.5).
 - **Fontes de animação:** `@react-spring/web` por padrão (spec D-85, autorizada em 2026-12-07) para entradas, saídas, listas, sobreposições, painéis, paralaxe e sequências; CSS só para efeitos contínuos simples. Use `useReducedMotion` da lib.
