@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.207 · **Data:** 2026-12-29
+> **Versão da spec:** 2.208 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3470,6 +3470,26 @@ Se faltar altura, dimensionar os slots de equipamento pela menor restrição ent
 3. Na execução, comparar capacidades pares e ímpares, incluindo sete slots com vagas vazias. Conferir conteúdo abaixo do limite, encaixe exato e uma linha excedente. Verificar o acesso ao último slot e a estabilidade da tela durante a rolagem e ao redimensionar a janela.
 4. Em conjunto com a T-390, comparar as transições entre telas na mesma resolução. Avaliar o espaçamento e o alinhamento dos três painéis durante a seleção e o uso de itens, verificando se os controles permanecem fáceis de localizar e alcançar.
 
+- [ ] **T-393 — Organizar e compactar o cabeçalho da partida** (item 8 da revisão de voz, REQ-141 a REQ-144, REQ-206, REQ-215 e D-100). Planejamento aprovado. O cabeçalho dispersa informações, ocupa altura excessiva e tem pouca profundidade visual.
+
+#### Critérios da T-393
+
+- Dada uma troca de vez, quando outro participante assumir, então atualizar o avatar no canto superior esquerdo para representar quem joga. Manter essa posição em todas as telas da partida. Não centralizar o avatar nem fixar o retrato local.
+- Quando o jogador acionar o avatar, então abrir o resumo próprio se o retrato for o seu ou a ficha do outro participante se for o dele. Preservar o caráter informativo previsto na T-386.
+- Dada a vez de qualquer participante, quando o cabeçalho exibir recursos e modificadores, então mostrar sempre os do jogador local. Identificar explicitamente a quem pertencem e separar visualmente esse grupo do retrato e da identidade de quem joga. A troca de vez por si só não troca a origem desses dados.
+- Ao entrar ou sair de combate, preservar as regras vigentes de visibilidade e disponibilidade dos indicadores e comandos, inclusive pontos de ação e encerramento da vez. Manter os painéis laterais e a área central utilizáveis, sem cortes, sobreposições ou saltos.
+
+#### Proposta visual da T-393 para avaliação
+
+- À esquerda, manter o avatar no canto e agrupar os dados locais sob rótulos como **Seus recursos** e **Seus modificadores**. Ao centro, acima do mapa, destacar **Vez de** com o nome, os pontos de ação e **Encerrar a vez** quando aplicáveis. Dar menor destaque à rodada. À direita, agrupar **Grupo**, **Objetivos** e **Menu**.
+- Experimentar uma redução de cerca de 8% na altura total em relação à medida atual na mesma resolução, ajustando primeiro margens e espaços verticais. Preservar legibilidade, áreas de interação e foco visível. Avaliar degradê discreto, borda com iluminação concentrada no centro e sombra curta, seguindo o estilo do jogo.
+
+#### Plano da T-393
+
+1. Retomar a T-204 no devlog 291. Em `PartySession.tsx` e nos componentes do cabeçalho, rastrear separadamente a seleção do participante da vez, os dados locais e os destinos do clique no retrato. Levantar as condições dos controles dentro e fora de combate.
+2. Examinar a grade e os estilos do HUD em `src/index.css`. Coordenar com T-388, T-390 e T-392 o alinhamento do bloco da vez ao centro do mapa e a distribuição do espaço quando uma ou ambas as laterais estiverem ausentes.
+3. Na execução, comparar medidas e capturas antes e depois nas resoluções suportadas. Alternar a vez entre jogador e ajudante com recursos e modificadores diferentes. Conferir nomes longos, vários modificadores, acesso às duas fichas, navegação por teclado, comandos à direita e transições de combate. Registrar a avaliação visual e a redução de altura obtida.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3880,3 +3900,4 @@ Se faltar altura, dimensionar os slots de equipamento pela menor restrição ent
 | 2.205 | 2026-12-29 | T-390 aberta para manter o painel de equipamentos estável entre telas, em conjunto com a faixa da T-388 (devlog 548). |
 | 2.206 | 2026-12-29 | T-391 aberta para planejar a dissolução das cartas na resolução de eventos (devlog 549). |
 | 2.207 | 2026-12-29 | T-392 aberta e T-388 e T-390 revistas para o mapa com duas laterais, visibilidade independente nas demais telas e dimensões comuns (devlog 550). |
+| 2.208 | 2026-12-29 | T-393 aberta para distinguir o participante da vez dos dados locais e avaliar um cabeçalho mais compacto (devlog 551). |

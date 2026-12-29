@@ -591,3 +591,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 548 | T-390 | [Estabilidade do painel de equipamentos](548-t-390-painel-equipamentos.md) | planejamento aprovado, implementação pendente |
 | 549 | T-391 | [Dissolução das cartas na resolução de eventos](549-t-391-cartas-eventos.md) | planejamento aprovado, implementação pendente |
 | 550 | T-392, T-388 e T-390 | [Mapa e painéis laterais](550-t-392-inventario-evento.md) | planejamento revisado, três tarefas abertas |
+| 551 | T-393 | [Cabeçalho da partida e identidade do participante da vez](551-t-393-cabecalho-partida.md) | planejamento aprovado, implementação pendente |
