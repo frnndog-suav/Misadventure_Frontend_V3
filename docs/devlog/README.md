@@ -593,4 +593,6 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 550 | T-392, T-388 e T-390 | [Mapa e painéis laterais](550-t-392-inventario-evento.md) | planejamento revisado, três tarefas abertas |
 | 551 | T-393 | [Cabeçalho da partida e identidade do participante da vez](551-t-393-cabecalho-partida.md) | planejamento aprovado, implementação pendente |
 | 552 | T-394 | [Carrossel da pilha de descarte](552-t-394-carrossel-descarte.md) | aberta, dados ordenados a confirmar |
-| 553 | PROC | [Skill `/ajustes-voz`: dinâmica dos ajustes por voz](553-ajustes-voz.md) | aguardando revisão |
+| 553 | PROC | [Skill `/ajustes-voz`: dinâmica dos ajustes por voz](553-ajustes-voz.md) | concluída |
+| 554 | T-395 a T-397 | [Revisão da etapa Build do Novo jogo](554-t-395-t-397-build.md) | planejamento aprovado, implementação pendente |
+| 555 | T-398 | [Avisos da partida mais curtos e com flutuação suave](555-t-398-avisos-flutuantes.md) | planejamento aprovado, implementação pendente |

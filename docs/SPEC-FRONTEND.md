@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.209 · **Data:** 2026-12-29
+> **Versão da spec:** 2.211 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3401,7 +3401,7 @@ Na execução, revisar os três requisitos e incorporar os critérios. Ajustar `
 - Dada uma interação, quando o mesmo aviso for reapresentado por atualização de estado, então manter uma única instância visível, sem piscar, repetir a entrada, reiniciar o prazo ou anunciar novamente. Preservar os avisos complementares da interação.
 - Dadas interações distintas com texto idêntico, quando chegarem seus resultados, então cada um deve ser elegível para exibição conforme o REQ-348, inclusive após fechar o anterior. Não deduplicar por texto.
 - Dado um aviso fechado, expirado ou descartado por limite, quando a pilha mudar ou remontar na mesma partida, então ele não deve ressurgir. Preservar a troca por ação nova e a limpeza ao entrar em evento ou combate.
-- Preservar animações, layout, formatação, destaques, ícones, acessibilidade, fechamento, limite de três, prazos de 5 e 9 segundos e pausa por foco ou ponteiro. Manter a transição legítima de processamento para resultado.
+- Preservar layout, formatação, destaques, ícones, acessibilidade, fechamento, limite de três e pausa por foco ou ponteiro. Preservar também as animações e os prazos vigentes: os do REQ-348 ou, se já executada, os da T-398. Manter a transição legítima de processamento para resultado.
 
 #### Plano da T-389
 
@@ -3506,6 +3506,103 @@ Se faltar altura, dimensionar os slots de equipamento pela menor restrição ent
 2. Se faltar suporte, acordar a revisão do contrato antes da integração. Solicitar apenas os dados do descarte do jogador. Não expor conteúdo ou ordem do deck, inferir a sequência por diferenças da mão, animações ou histórico local, nem deduplicar pelo ID da carta. Manter o contrato vigente nesta etapa.
 3. Na execução, avaliar o reaproveitamento de `src/ui/Carousel`, da apresentação de cartas e do modal compartilhado. Prever identificação por ocorrência, posicionamento inicial sem salto e transições de entrada, navegação e saída. Coordenar com a T-391 para preservar a contabilização e as animações do descarte.
 4. Conferir pilhas vazia, unitária, longa e com cópias iguais consecutivas. Navegar até a mais antiga, fechar e reabrir com e sem novo descarte. Confirmar centralização da última ocorrência, ordem e contagem após recarregar. Verificar teclado, retorno de foco, movimento reduzido e fundo dos demais modais grandes. Validar os dados com a API real após alinhamento.
+
+As três tarefas seguintes tratam da etapa Build do Novo jogo (item 10 da revisão de voz). Ordem sugerida: T-396, T-395 e T-397. O layout em linha define onde o quadro de informações e a pilha cabem. Só a liberação de "Criar grupo" sem a trava cumprida, na T-396, depende do backend.
+
+- [ ] **T-395 — Quadro de informações do atributo na Build** (item 10 da revisão de voz, REQ-03, REQ-291, REQ-293, REQ-321 e REQ-358). Planejamento aprovado. O autor aprova o comportamento do quadro, mas o considera seco, estático e com texto repetido.
+
+#### Critérios da T-395
+
+- Dado um atributo da Build, quando receber o ponteiro ou o foco, então o quadro continua abrindo como hoje, com aparência mais viva: entrada e saída animadas, sombra, profundidade e contraste melhores. Respeitar a preferência por movimento reduzido.
+- Dado o quadro de qualquer atributo, então ele mostra o nome e a linha "Afinidade: {nível}". O parágrafo sobre somar com o botão esquerdo e tirar com o direito sai do quadro, porque já está em "Como montar". O nível não recebe destaque próprio.
+- Dada a palavra "Afinidade", então ela aparece como termo do jogo, no destaque já usado no projeto, e o ponteiro ou o foco nela abre a explicação.
+- Dado um atributo **essencial** da classe, então o quadro mostra também "Trava: mínimo {N}", com N vindo de `lockMinimums`, e a linha de química. Os demais atributos não mostram nenhuma das duas, mesmo que apareçam em especializações. Exemplo do autor: Resistência no Guerreiro.
+- Dada a palavra "Trava", então ela também é um termo do jogo com explicação, que diz por que existe um mínimo.
+- Dada a linha de química, então o texto é "Química com" seguido das especializações, sem negrito e sem frase corrida. Cada nome usa a fonte e a cor da sua especialização na etapa Classe (REQ-291).
+- Dado o quadro aberto, quando o jogador levar o ponteiro até um termo dentro dele, então o quadro permanece aberto e a explicação aparece sem ser cortada. Os termos também são alcançáveis pelo teclado. Somar e tirar continuam funcionando no ícone.
+
+#### Textos propostos para a T-395, para avaliação do autor
+
+- **Afinidade:** "O quanto um atributo combina com a classe. Essencial: é a base da classe e faz parte da trava dela. Alta: combina muito bem. Média: ajuda em algumas jogadas. Baixa: combina pouco, mas você ainda pode usar as cartas dele."
+- **Trava:** "Quantidade mínima de cartas de certos atributos que o deck precisa ter para ativar a classe. Você pode jogar sem cumprir a trava, mas fica sem os benefícios da classe: efeitos, modificadores base, Técnica de classe e habilidades restritas a ela. As outras cartas do deck são livres."
+
+#### Plano da T-395
+
+1. Em `NewGameBuild.tsx`, o quadro é o `Tooltip` com `nearPointer`: segue o ponteiro e fecha quando ele sai do ícone. Assim, um termo dentro dele nunca seria alcançado. Fixar a posição ao abrir e manter o quadro aberto enquanto o ponteiro estiver nele ou no caminho até ele, sem alterar os demais usos do `Tooltip`. Isso altera o REQ-358. Conteúdo interativo também pede papel acessível diferente de `tooltip`. Avaliar o `Popover` compartilhado antes de criar algo novo.
+2. Acrescentar Afinidade e Trava a `src/ui/terms.ts`. O `TermText` destaca termos do catálogo em outros textos: conferir se a inclusão cria destaques indesejados no restante do jogo.
+3. Usar `specializationStyle` de `src/ui/classTypography.ts` nos nomes. Hoje a lista inclui a própria classe. O autor pediu as especializações, então a classe sai da linha. O brilho dos ícones com química (REQ-293) não muda.
+4. Atualizar os testes do REQ-293 que esperam "Tem química com…" e os do REQ-321 sobre a posição do quadro. Conferir contraste das cores das especializações sobre o novo fundo, atributos essenciais e não essenciais, e classes com um e com dois essenciais.
+
+- [ ] **T-396 — Build com os atributos em linha horizontal** (item 10 da revisão de voz, REQ-214, REQ-286, REQ-293, REQ-321 e REQ-358). Planejamento aprovado. O círculo sai: o autor prefere uma linha, mais intuitiva e mais integrada à tela.
+
+#### Critérios da T-396
+
+- Dada a etapa Build, então os atributos ficam numa única linha horizontal, centralizada no espaço entre "Como montar" e a navegação das etapas. Os ícones ficam maiores do que os atuais. Preservar clique, teclado, quantidade por atributo, brilho de química e anel da trava.
+- Dado o total de cartas, então ele aparece em destaque, com número bem grande e o rótulo "Cartas no deck". O mínimo recebido do backend passa para o parágrafo de "Como montar" e deixa de ser um rótulo separado.
+- Dado "Como montar", então o texto descreve a linha, sem citar círculo, grafo ou número no centro, e informa o mínimo de cartas.
+- Quando o jogador somar ou tirar uma carta, então "+1 {atributo}" em verde ou "−1 {atributo}" em vermelho aparece perto do ícone, com a animação atual, sempre inteiro e visível. O quadro da T-395 abre de um lado do ícone e a mensagem aparece do lado oposto. Se faltar espaço, os lados se ajustam. Vale também para ações em sequência e pelo teclado.
+- Dada uma build recusada, por exemplo com 59 cartas, então as mensagens de `issues` do backend aparecem em destaque junto ao total de cartas, e não mais sob as builds salvas. O motivo de "Criar grupo" estar desabilitado também fica visível junto ao botão. Ao corrigir a build, os avisos somem. O frontend não confere o mínimo.
+- Dada uma build aceita que não cumpre a trava (`deckLockMet` falso), então "Criar grupo" fica habilitado e um aviso, distinto dos erros, informa: "A trava da classe não foi cumprida. Você pode criar o grupo, mas fica sem os benefícios da classe, como a Técnica de classe, até cumpri-la." O texto é proposta para avaliação do autor.
+- Dadas as resoluções suportadas, a partir de 1280×720, então a etapa cabe sem rolagem, cortes ou sobreposição, inclusive com avisos visíveis.
+
+#### Proposta de disposição da T-396, para avaliação
+
+De cima para baixo: "Como montar", linha de atributos, total grande com os avisos e navegação das etapas. O quadro abre acima do ícone e a mensagem de soma aparece abaixo, sem cobrir o total nem os avisos. Colocar o total acima da linha foi preterido, porque o quadro o cobriria.
+
+Texto proposto para "Como montar", com {N} vindo de `minDeckSize`:
+
+> A build é o deck de cartas de atributo que você leva para a partida. Ela precisa de pelo menos {N} cartas para criar o grupo. Cada ícone da linha é um atributo: clique com o botão esquerdo para somar uma carta dele e com o botão direito para tirar uma. No teclado, Enter soma e Delete tira. Os atributos com anel formam a trava da classe: a quantidade mínima de cartas deles que ativa a classe. Você pode criar o grupo sem cumprir a trava, mas fica sem os benefícios da classe até cumpri-la. Os atributos em destaque têm química com a sua classe e as especializações dela. As outras cartas são livres. Comece pelo deck padrão da classe e salve as suas builds neste navegador.
+
+#### Plano da T-396
+
+1. Substituir em `NewGame.css` o posicionamento circular e seus tamanhos, inclusive a regra de telas a partir de 64rem, em que o ícone é limitado pela altura da janela. Pela leitura dos estilos, em 1280×720 cada ícone tem cerca de 54 px e a linha oferece cerca de 100 px por atributo. Confirmar medindo na tela.
+2. Em `NewGameBuild.tsx`, levar a mensagem de soma para junto do ícone acionado e coordenar o lado com a posição do quadro. Hoje ela fica no contador central.
+3. Mover os avisos e o erro do envio para junto do total. Um botão desabilitado não recebe foco, então o motivo precisa ser texto visível e associado ao botão, não apenas tooltip.
+4. Atualizar os testes do REQ-293 e do REQ-321 que dependem do círculo e do contador. Cobrir os atributos das pontas da linha, ações em sequência com o quadro aberto e o aviso com 59 cartas. Comparar capturas em 1280×720 e 1920×1080.
+
+#### Decisão do autor sobre a trava e dependência da T-396
+
+O autor confirmou em 2026-12-29 o que diz o README 8.2: o jogador pode montar o deck e criar o grupo sem cumprir a trava. Ele só fica sem os benefícios da classe, como a Técnica de classe, até cumpri-la. O mesmo vale para benefícios que a classe ganhar no futuro.
+
+Hoje a tela exige `deckLockMet` para habilitar "Criar grupo" (item 3 da D-105), e o contrato da FEAT-39 lista `deckLockNotMet` entre as recusas do `build-check` e do `POST /parties`. Na execução:
+
+1. Acordar com o backend, pela `/contrato`, que a trava não cumprida deixa de ser recusa e continua informada por `deckLockMet`. Pedir a conferência de que o grupo criado assim começa com a classe inativa, sem a Técnica nem os outros benefícios, inclusive ao reabrir o save.
+2. Só depois, retirar `deckLockMet` da condição de "Criar grupo". Sem o acordo, o botão habilitaria um envio que o contrato prevê recusar. As outras partes da T-396 não dependem disso.
+
+- [ ] **T-397 — Pilha visual do deck na Build** (item 10 da revisão de voz, depende da T-396). Planejamento aprovado como tarefa separada. O restante da tela não depende dela.
+
+#### Critérios da T-397
+
+- Dada a etapa Build, então uma pilha de cartas representa o deck em montagem, junto do total. Quando o jogador somar ou tirar uma carta, carregar uma build salva ou restaurar o padrão, então a pilha se atualiza na hora e mostra qual carta entrou ou saiu.
+- Dadas cartas do mesmo atributo, então elas ficam sempre agrupadas num bloco, qualquer que seja a ordem em que entraram. Atributos sem cartas não formam bloco.
+- Dado cada bloco, então a porcentagem que ele representa do **total atual** de cartas aparece de forma discreta na lateral da pilha. Ela se recalcula a cada mudança. Com o deck vazio, não há porcentagens.
+- Dado o mínimo de cartas recebido do backend, então a pilha indica visualmente quanto falta para alcançá-lo.
+- Dado um deck grande, então a pilha permanece dentro do seu espaço, sem rolagem da página. Respeitar a preferência por movimento reduzido. A informação da pilha também fica disponível para leitores de tela, sem anunciar todos os blocos a cada clique.
+
+#### Plano da T-397
+
+1. Prototipar em camadas simples com CSS e `@react-spring/web`, já autorizada. Impacto estimado como médio e sem dependência do backend: a pilha usa as cópias já mantidas na tela e o `minDeckSize` recebido. A porcentagem é só apresentação, não regra do jogo.
+2. Propor ao autor a posição, a ordem dos blocos (sugestão: a mesma da linha) e a identificação de cada um por ícone, não só por cor. Avaliar porcentagens inteiras: com o arredondamento, a soma pode diferir de 100%.
+3. Limitar a altura por escala ou sobreposição das cartas. Conferir deck vazio, um único atributo, blocos de uma carta, os nove atributos, 60 cartas e muito acima disso, e cliques rápidos em sequência.
+
+- [ ] **T-398 — Avisos da partida mais curtos e com flutuação suave** (item 11 da revisão de voz, REQ-348 e D-21, coordenar com a T-389). Planejamento aprovado. O autor considera que os avisos ficam tempo demais na tela e que a animação é brusca.
+
+#### Critérios da T-398
+
+- Dado qualquer aviso no topo da partida, do jogador, de um ajudante ou de erro, então valem os mesmos tempos e a mesma animação. Os avisos do laboratório (REQ-186) não mudam.
+- Dado um aviso comum, então ele some sozinho em 3,5 segundos. Dado um aviso com detalhes ou de atenção, então ele some em 6 segundos. Os que hoje não somem sozinhos, como uma ação em andamento, continuam assim.
+- Quando um aviso surgir, então ele aparece no próprio lugar, com fade e um leve crescimento, como um balão, sem descer do topo.
+- Enquanto estiver visível, então ele flutua continuamente, subindo e descendo poucos pixels, com cerca de 3 segundos por ciclo e sem trancos entre a entrada, a flutuação e a saída.
+- Quando o tempo acabar ou o jogador fechar o aviso, então ele some em fade no próprio lugar, sem deslizar.
+- Preservar texto, cores, ícones, destaques, limite de três, anúncio na área de status, botão "Fechar aviso" e a pausa do tempo com o ponteiro ou o foco. Com vários avisos à vista, a flutuação não os sobrepõe.
+- Dada a preferência por movimento reduzido, então não há flutuação nem crescimento.
+
+#### Plano da T-398
+
+1. Atualizar no REQ-348 os prazos de 5 e 9 segundos e a descrição da animação. Trocar os valores em `src/ui/toast/toastDuration.ts`.
+2. Em `src/ui/toast/toast.css`, substituir `toast-in` e `toast-out`, que hoje deslizam em 250 ms, e rever a animação do ícone, que gira e encolhe ao entrar. Propor entrada e saída de até 500 ms, dentro do teto da D-21. A flutuação é um ciclo contínuo e passa desse teto: registrar a exceção.
+3. `ToastStack.tsx` espera o fim das animações do elemento antes de remover o aviso. Uma flutuação infinita ainda ativa nesse momento impediria a remoção. Garantir que ela pare na saída e cobrir isso com teste.
+4. Se a T-389 vier depois, usar os tempos novos nos testes dela. Conferir no navegador os três avisos juntos, a leitura do resumo de um ajudante em 6 segundos, o botão de fechar durante a flutuação e o movimento reduzido.
 
 ## 8. Histórico
 
@@ -3919,3 +4016,5 @@ Se faltar altura, dimensionar os slots de equipamento pela menor restrição ent
 | 2.207 | 2026-12-29 | T-392 aberta e T-388 e T-390 revistas para o mapa com duas laterais, visibilidade independente nas demais telas e dimensões comuns (devlog 550). |
 | 2.208 | 2026-12-29 | T-393 aberta para distinguir o participante da vez dos dados locais e avaliar um cabeçalho mais compacto (devlog 551). |
 | 2.209 | 2026-12-29 | T-394 aberta para consulta do descarte em carrossel e fundo compartilhado dos modais grandes centralizados (devlog 552). |
+| 2.210 | 2026-12-29 | T-395 a T-397 abertas para a etapa Build do Novo jogo: quadro do atributo, atributos em linha horizontal e pilha visual do deck (devlog 554). |
+| 2.211 | 2026-12-29 | T-398 aberta para avisos da partida mais curtos e com flutuação suave. T-389 deixa de fixar os prazos e as animações atuais (devlog 555). |
