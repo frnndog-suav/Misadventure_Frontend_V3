@@ -577,3 +577,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 534 | T-380 | [Contrato acordado e "Só recuperar"](534-t-380-so-recuperar.md) | concluída |
 | 535 | T-381 | [Reforço de ataque](535-t-381-reforco-de-ataque.md) | concluída |
 | 536 | T-382 | [Técnica de classe e resumo do jogador](536-t-382-tecnica-de-classe.md) | aguardando revisão |
+| 537 | T-384 | [Preparo da validação da FEAT-52 na API real](537-t-384-preparo-feat-52.md) | aguardando backend |
