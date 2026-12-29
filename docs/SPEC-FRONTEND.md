@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.217 · **Data:** 2026-12-29
+> **Versão da spec:** 2.218 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2413,6 +2413,8 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 ## Decisões
 
+- **D-188 — Tela do evento aleatório (2026-12-29, item 18 da revisão de voz).** T-406 e T-407. Propostas do agente aprovadas pelo autor. (1) A faixa tem três etapas, com "Desfecho" virando Êxito, Revés ou Fuga: vantagem, não sugere que os dois finais acontecem em sequência; desvantagem, não mostra de início os finais possíveis. (2) O painel metálico com luzes continua, por combinar com as molduras. (3) A carta fica à esquerda também no resultado: não muda de lugar, mas perde o centro. (4) **Exceção à D-21:** o aviso "Fuga!" dura cerca de 1,5 s, acima do teto de 500 ms, e pode ser dispensado: vantagem, impacto; desvantagem, uma pequena espera a cada fuga. A ideia do aviso animado é do autor. Vale para evento e combate. (5) A consulta das miniaturas vale para todos os desfechos e para os materiais de refino, com um só gesto para aprender.
+
 - **D-187 — Design system (2026-12-29, T-383).** Escolhas do agente, sujeitas à revisão do autor.
   1. **Página própria, `/lab/componentes`.** O REQ-07 pedia uma seção na tela única do laboratório, que hoje são várias telas; a seção tinha saído do código (D-127, item 3). Rejeitado: pôr na tela inicial do laboratório, que ficaria longa demais.
   2. **Componente é toda exportação de `src/ui` que o React desenha**, mesmo as partes internas de carta. Vantagem: a regra não tem exceção a discutir. Desvantagem: o catálogo inclui peças que uma tela nova raramente usa; por isso o documento as separa em "Partes de carta".
@@ -3770,6 +3772,57 @@ A regra vale também para outros humanos. A implementação com humanos pertence
 
 `domainEvents` não traz essas ações. Propor pela `/contrato` acontecimentos sem detalhes, só com o tipo da ação, e criar a feature no ROADMAP nesse momento. Um cliente que não conhece o tipo novo recusa a resposta inteira, então o frontend precisa estar pronto antes de o backend passar a enviá-lo.
 
+- [ ] **T-406 — Reorganizar a tela de evento aleatório** (item 18 da revisão de voz, REQ-210, REQ-299, REQ-328, REQ-336, REQ-342, REQ-354 e D-188, coordenar com T-390, T-391 e T-392). Planejamento aprovado. O autor achou a tela confusa e o painel de fases feio e mal posicionado.
+
+#### Critérios da T-406
+
+- Dado um evento aleatório, então as fases ficam numa faixa larga no topo do quadro, no centro, sem cobrir borda nem conteúdo. Ela tem três etapas: "Antecipação", "Encontro" e "Desfecho". A atual aparece maior e acesa.
+- Dado o desfecho recebido do backend, então a terceira etapa troca "Desfecho" por "Êxito", em verde, "Revés", em vermelho, ou "Fuga", em cor neutra. A faixa também aparece na fuga bem-sucedida, em que hoje some.
+- Dada a faixa, então ela mantém o painel metálico com luzes, com acabamento melhor. Quando a fase muda, a luz corre de uma etapa para a outra.
+- Dado o encontro, então a carta fica à esquerda, com o nome inteiro, e o título genérico "Evento aleatório" sai. À direita, cada requisito tem uma só linha com o que falta pagar, seguida da área de pagamento quando houver.
+- Dado o encontro, então "Desistir" e "Fugir" ficam juntos no rodapé do quadro. O custo de Vigor e o limiar da fuga, ou "automática", aparecem dentro do botão "Fugir". As explicações e a confirmação do REQ-337 não mudam.
+- Dada a área de pagamento vazia, então ela mostra o texto que ensina a pagar. Quando há ao menos uma carta, paga ou escolhida, então o texto some e as cartas ficam centralizadas. Se todas as escolhidas saírem e nenhuma estiver paga, o texto volta.
+- Dada a área com cartas, então ela continua aceitando as que faltam e se destaca durante o arrasto. O carrossel do REQ-354 não muda.
+- Dado qualquer pagamento, então a tela não mostra identificador de requisito nem de cópia, como "attrs" ou "h2". As cartas pagas aparecem só na área de pagamento, e os demais pagamentos, com nome e ícone.
+- Dado o resultado, então a carta fica à esquerda, no lugar que ocupava no encontro, e os ganhos ou perdas ficam à direita e entram um por um. O desfecho não é cortado. "Voltar ao mapa" fica embaixo, no centro e à vista sem rolar. As escolhas obrigatórias continuam acessíveis.
+- Dada uma fuga bem-sucedida do próprio jogador, em evento aleatório ou combate, então um aviso grande com "Fuga!" em movimento cobre a tela por cerca de 1,5 s e dá lugar ao resultado. Ele some antes com clique ou tecla. Fuga que falhou não mostra o aviso, e recarregar a página não o repete.
+- Dada qualquer animação desta tela, então ela não atrasa o estado nem trava os comandos. Com movimento reduzido, tudo aparece sem deslocamento, inclusive o aviso de fuga.
+- Dadas as resoluções 1280×720, 1920×1080 e 2560×1440, então o encontro e o resultado cabem no quadro sem rolar, com um requisito de cartas.
+
+#### Plano da T-406
+
+1. Partir dos devlogs 294, 503, 517 e 533. Medidas atuais em 1280×720: quadro de 846 × 507 px e painel de fases de 306 × 40 px no canto inferior esquerdo, sobre a borda do painel interno.
+2. Em `RandomEventPanel.tsx`, levar `PhaseTimeline` para o topo e trocar as quatro fases por três etapas. A fase e o desfecho vêm do backend; o cliente só escolhe rótulo e cor.
+3. Reunir "Pagas", "Restantes", "Cópias restantes" e "Restam" numa linha por requisito e tirar as molduras repetidas, como o `fieldset` "Pagamento". Preservar o nome acessível do grupo e o anúncio do progresso.
+4. O texto torto vem de `interaction.css`: `.event-drop:has(.carousel)` abre uma coluna para o texto e outra para as cartas. Deixar uma só coluna e mostrar o texto apenas sem cartas.
+5. Trocar `Receipts`, que imprime `requirementId` e `copyId`, por uma lista legível. Manter reposição, variação de Pico, rolagem, Vigor gasto, pontos de ação perdidos e dívida no resultado.
+6. Criar o aviso de fuga como componente compartilhado com `@react-spring/web`, usado pelo evento e pelo combate com `escapeSucceeded`. Anunciar o texto a leitores de tela e levar o foco ao resultado. Registrar no `docs/DESIGN-SYSTEM.md`.
+7. Usar `/visual` para estilo e movimento, com animações e transições ricas no estilo do jogo, a pedido do autor. Alinhar os REQs citados e os testes que esperam quatro fases, recibos com `h2` e a carta central no resultado.
+8. Conferir vários requisitos, equipamentos, recursos, sorteio, lote, recusa por mínimo, recompensa pendente, as cinco causas de resultado, mouse, teclado e movimento reduzido.
+
+Fora desta tarefa: painéis de equipamentos e inventário (T-390 e T-392), dissolução das cartas pagas (T-391), arranjo do resultado do combate (REQ-350) e regras do jogo.
+
+- [ ] **T-407 — Consultar as cartas listadas nos desfechos** (item 18 da revisão de voz, REQ-137, REQ-244, REQ-245, REQ-260, REQ-263 e REQ-306, depois da T-406). Planejamento aprovado. Na partida, a miniatura de um item ganho não responde ao mouse, e o jogador não tem como saber o que é a carta.
+
+#### Critérios da T-407
+
+- Dada a partida, quando uma carta aparece em miniatura em "Coisa boa" ou "Coisa ruim", de evento aleatório ou de combate, ou nos materiais de refino, então ela pode ser consultada.
+- Quando o ponteiro ou o foco do teclado está na miniatura, então ela se eleva com transição, borda dourada e sombra. Com movimento reduzido, a borda e a sombra aparecem sem deslocamento.
+- Quando clico com o botão esquerdo, ou uso Enter ou Espaço, então abre o popover de informações da carta listada, como no Editor.
+- Quando clico com o botão direito, ou uso a tecla de menu ou Shift+F10, então a carta listada abre no detalhe do REQ-306. Só ela abre. No resto da carta, o botão direito continua ampliando o evento, o combate ou o equipamento.
+- Quando fecho o popover ou o detalhe, então o foco volta à miniatura. Se ela estava dentro de um detalhe aberto, ele continua aberto.
+- Dada uma carta de atributo, então o popover segue o REQ-244 e o REQ-306: sem efeitos, só o detalhe abre.
+- Dada uma compra do deck de recompensas, sem carta definida, então não há consulta. Dada uma carta ainda carregando ou não encontrada, então a miniatura não aceita clique.
+- Dado um desfecho ainda não decidido pelo backend, então ele continua oculto.
+- Dado o Editor, então o comportamento atual não muda.
+
+#### Plano da T-407
+
+1. Partir dos devlogs 339, 381 e 474. Em `RandomEventFace.tsx`, `RewardThumbnail` só usa `RewardInfo` com o contexto `EditorRewards`. Por isso a partida mostra a imagem sem ação.
+2. Reaproveitar `CardInfoPopover` e `useCardDetail`. `DetailEventCard` e `DetailCard` recebem o mesmo botão direito: parar a propagação na miniatura, inclusive a dos portais do React, que sobe até a carta de origem.
+3. `RewardCard` também serve aos materiais em `CardFrame.tsx`. Listar onde a carta aparece reduzida, compacta ou com `inert`, como na mão e na área de pagamento, e não criar ali controles focáveis.
+4. Conferir miniatura dentro do detalhe já aberto, lista com rolagem horizontal, Esc fechando uma camada por vez, mouse, teclado e movimento reduzido, em 1280×720 e 1920×1080.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -4190,3 +4243,4 @@ A regra vale também para outros humanos. A implementação com humanos pertence
 | 2.215 | 2026-12-29 | T-402 aberta para o visual, a ordem e a animação do painel de Objetivos. REQ-326 revisto: sai a fonte monoespaçada (devlog 559). |
 | 2.216 | 2026-12-29 | T-403 aberta para o mapa como tapete da mesa, com mão, inventário e controles por cima. T-388, T-392 e T-393 revistas para acompanhar (devlog 560). |
 | 2.217 | 2026-12-29 | T-404 aberta para assistir à vez dos outros pelo mapa e T-405 para os avisos de mercado, ferreiro e recuperação, bloqueada pelo backend. README 11.4 revisto (B.35, devlog 561). |
+| 2.218 | 2026-12-29 | T-406 aberta para reorganizar a tela de evento aleatório, com faixa de fases, área de pagamento e aviso de fuga, e T-407 para consultar as cartas listadas nos desfechos. D-188, com exceção à D-21 (devlog 562). |

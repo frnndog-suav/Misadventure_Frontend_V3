@@ -602,3 +602,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 559 | T-402 | [Painel de Objetivos com o visual do jogo](559-t-402-painel-de-objetivos.md) | planejamento aprovado, implementação pendente |
 | 560 | T-403 | [Mapa como tapete da mesa](560-t-403-mapa-como-tapete.md) | planejamento aprovado, implementação pendente |
 | 561 | T-404 e T-405 | [Assistir à vez dos outros pelo mapa](561-t-404-t-405-plateia-no-mapa.md) | planejamento aprovado, implementação pendente (T-405 depende do backend) |
+| 562 | T-406 e T-407 | [Tela de evento aleatório e cartas dos desfechos](562-t-406-t-407-tela-de-evento.md) | planejamento aprovado, implementação pendente |
