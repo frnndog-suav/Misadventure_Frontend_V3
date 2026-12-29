@@ -105,6 +105,7 @@ function TechniqueChoice({
   const shown =
     techniques.find(({ attribute }) => attribute === chosen) ?? techniques[0]
   if (!shown) return null
+  const uses = shown.usesPerTurn ?? 1
   return (
     <div className="new-game__technique">
       <div className="new-game__technique-title">
@@ -135,7 +136,7 @@ function TechniqueChoice({
       </p>
       <p>
         <TermText
-          text={`Custo: ${cardCount(shown.discardCount)} da mão e ${shown.vigorPercent}% do Pico em Vigor · ${shown.usesPerTurn} ${shown.usesPerTurn === 1 ? 'uso' : 'usos'} por vez`}
+          text={`Custo: ${cardCount(shown.discardCount)} da mão e ${shown.vigorPercent}% do Pico em Vigor · ${uses} ${uses === 1 ? 'uso' : 'usos'} por vez`}
         />
       </p>
     </div>

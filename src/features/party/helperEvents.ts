@@ -18,6 +18,12 @@ export function eventText(event: DomainEvent, name: (id: string) => string) {
       return event.payload.phase === 'success' ? 'Êxito' : 'Revés'
     case 'randomEventEnded':
       return 'Evento aleatório encerrado'
+    case 'marketVisited':
+      return `${name(event.memberId)} entrou no mercado`
+    case 'blacksmithVisited':
+      return `${name(event.memberId)} entrou no ferreiro`
+    case 'recovered':
+      return `${name(event.memberId)} ${event.payload.healed ? 'recuperou vida' : 'usou Recuperar'}`
     case 'tradeOpened':
       return `${name(event.payload.initiatorMemberId)} abriu uma oferta para ${name(event.payload.inviteeMemberId)}.`
     case 'tradeResolved': {

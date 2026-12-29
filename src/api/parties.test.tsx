@@ -725,6 +725,25 @@ describe('T-105 / REQ-107 a REQ-109', () => {
       type: 'combatUpdated',
       payload: { update, combatUpdateIndex: 1 },
     },
+    // FEAT-58
+    {
+      ...event,
+      id: 'e7a',
+      type: 'marketVisited',
+      payload: { zoneId: 'forest' },
+    },
+    {
+      ...event,
+      id: 'e7b',
+      type: 'blacksmithVisited',
+      payload: { zoneId: 'forest' },
+    },
+    {
+      ...event,
+      id: 'e7c',
+      type: 'recovered',
+      payload: { zoneId: 'forest', healed: true },
+    },
     { ...event, id: 'e8', type: 'turnEnded', payload: { reason: 'passed' } },
   ]
   const party = {
@@ -830,9 +849,9 @@ describe('T-105 / REQ-107 a REQ-109', () => {
   it('3. lê ajudantes consecutivos atravessando a virada de rodada', async () => {
     const batch = [
       events[0],
-      events[7],
+      events.at(-1)!,
       { ...events[0], id: 'e9', memberId: group.members[2].id, round: 2 },
-      { ...events[7], id: 'e10', memberId: group.members[2].id, round: 2 },
+      { ...events.at(-1)!, id: 'e10', memberId: group.members[2].id, round: 2 },
     ]
     server.use(
       http.get(route, () => HttpResponse.json({ ...party, revision: 1 })),
@@ -925,7 +944,7 @@ describe('T-105 / REQ-107 a REQ-109', () => {
 
   it('6. preserva o contexto da sucessora e permite ler o recibo congelado', async () => {
     const successor = [
-      { ...events[7], payload: { reason: 'dimensionChanged' } },
+      { ...events.at(-1)!, payload: { reason: 'dimensionChanged' } },
       { ...events[0], dimensionId: 'successor' },
     ]
     const frozen = {
@@ -935,7 +954,7 @@ describe('T-105 / REQ-107 a REQ-109', () => {
         ...member,
         player: { ...member.player, availableActions: [] },
       })),
-      domainEvents: [{ ...events[7], payload: { reason: 'frozen' } }],
+      domainEvents: [{ ...events.at(-1)!, payload: { reason: 'frozen' } }],
     }
     server.use(
       http.post(route + '/actions', () =>

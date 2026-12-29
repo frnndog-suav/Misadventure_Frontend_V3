@@ -302,6 +302,11 @@ describe('REQ-195: validação de listas na autoria', () => {
   )
 })
 
+it('REQ-361: aceita a ativação forbidAttackBoost (FEAT-59)', () => {
+  const activation = { kind: 'forbidAttackBoost' }
+  expect(activationSchema.parse(activation)).toEqual(activation)
+})
+
 describe('REQ-345: revelar informação do inimigo (FEAT-50)', () => {
   it('REQ-345: aceita a ativação revealEnemyInfo', () => {
     const activation = {

@@ -147,6 +147,7 @@ const labels: Record<string, string> = {
   allyInZone: 'Aliado na zona',
   enemy: 'Inimigo',
   revealEnemyInfo: 'Revelar informação do inimigo',
+  forbidAttackBoost: 'Impedir Reforço',
   info: 'Informação revelada',
   allEnemies: 'Todos os inimigos',
   modifiers: 'Modificadores',

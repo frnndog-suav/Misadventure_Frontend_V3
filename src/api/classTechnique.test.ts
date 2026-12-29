@@ -68,6 +68,16 @@ describe('REQ-362: Técnica de classe no contrato (FEAT-53, v1.173)', () => {
     ).toEqual([])
   })
 
+  it('REQ-362: aceita a técnica sem usesPerTurn (FEAT-56)', () => {
+    const [definition] = classesFixture
+    const techniques = classDefinitionSchema
+      .parse(definition)
+      .techniques.map((technique) => ({ ...technique, usesPerTurn: undefined }))
+    expect(
+      classDefinitionSchema.parse({ ...definition, techniques }).techniques,
+    ).toHaveLength(techniques.length)
+  })
+
   it('REQ-362: usar com 2 cartas devolve a mão com 6, descarte +2, deck −1, Vigor 9 e a Técnica já usada', async () => {
     const before = await get()
     const after = await send('h2', 'h5')

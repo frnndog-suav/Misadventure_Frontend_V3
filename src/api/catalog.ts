@@ -636,7 +636,8 @@ export const classDefinitionSchema = z.object({
         text: z.string(),
         discardCount: z.number().int(),
         vigorPercent: z.number().int(),
-        usesPerTurn: z.number().int(),
+        /** Sai na FEAT-56 (limite fixo de 1); só um backend anterior envia. */
+        usesPerTurn: z.number().int().optional(),
       }),
     )
     .default([]),

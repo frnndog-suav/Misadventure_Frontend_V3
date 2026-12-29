@@ -649,6 +649,8 @@ export const activationSchema = z.discriminatedUnion('kind', [
     info: z.array(enemyInfoSchema),
     target: z.enum(['enemy', 'allEnemies']),
   }),
+  /** FEAT-59; só em passiva de inimigo, quem confere é o backend. */
+  z.object({ kind: z.literal('forbidAttackBoost') }),
 ])
 export type Activation = z.infer<typeof activationSchema>
 

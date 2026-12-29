@@ -538,6 +538,15 @@ const domainEventSchema = z.discriminatedUnion('type', [
       cause: true,
     }),
   }),
+  /** FEAT-58: sem compras, serviços nem preços. */
+  domainEvent.extend({
+    type: z.enum(['marketVisited', 'blacksmithVisited']),
+    payload: z.object({ zoneId: z.string() }),
+  }),
+  domainEvent.extend({
+    type: z.literal('recovered'),
+    payload: z.object({ zoneId: z.string(), healed: z.boolean() }),
+  }),
   domainEvent.extend({
     type: z.literal('tradeOpened'),
     payload: tradeReferenceSchema,
