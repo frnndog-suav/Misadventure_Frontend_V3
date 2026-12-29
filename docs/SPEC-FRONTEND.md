@@ -2413,7 +2413,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 ## Decisões
 
-- **D-195 — Entrada do jogo (2026-12-29, item 25 da revisão de voz).** T-420 a T-421. Preservar as rotas, permissões, regras e operações existentes. Propostas para avaliação no devlog 569.
+- **D-195 — Entrada do jogo (2026-12-29, item 25 da revisão de voz).** T-420 a T-422. Preservar as rotas, permissões, regras e operações existentes. Propostas para avaliação no devlog 569.
 
 - **D-194 — Pontos de ação e rodada no cabeçalho (2026-12-29, item 24 da revisão de voz).** Complemento da T-393. Distinguir à primeira vista o saldo da vez e a rodada da partida. Ícone com número e selo de rodada são propostas para avaliação. Preservar o tambor e a visibilidade vigente em combate.
 
@@ -4064,6 +4064,13 @@ Fora desta tarefa: criar os efeitos que faltam.
 - Ao apresentar a campanha, centralizar a sequência de dimensões em uma faixa própria separada dos botões. Se exceder a largura, garantir acesso às extremidades. Alinhar os topos e bases das capas, reservar o mesmo espaço para ausência ou falha da imagem e deixar os rótulos quebrarem sem deslocar a arte.
 - Comparar Reino em Obras e Costa Velha, com e sem imagem, alternando “Oficial Montado pra Valer” e “Coleção Base”. Em `GameMode.tsx` e `play.css`, avaliar linhas comuns para arte, títulos e coleções, inclusive durante o carregamento.
 
+- [ ] **T-422 — Organizar as configurações do fundo do mapa**.
+
+#### Critérios da T-422
+
+- Em `Settings.tsx` e `Settings.css`, propor cabeçalho com Voltar, prévia do fundo selecionado e galeria de miniaturas uniformes. Identificar a opção ativa por marca e texto, inclusive o padrão vinculado à capa da coleção mais recente. Empilhar prévia e galeria em larguras menores.
+- Manter seleção por rádio e teclado, aplicação atual da preferência e retorno à origem. Juntar Enviar imagem às orientações de formato e limite existentes. Exibir carregamento, operação em curso, falha e confirmação junto ao controle correspondente. Conferir imagem indisponível, galeria vazia e envio recusado sem indicar sucesso indevido.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -4491,4 +4498,4 @@ Fora desta tarefa: criar os efeitos que faltam.
 | 2.222 | 2026-12-29 | Item 22 da revisão de voz. T-414 a T-418 abertas para leque, foco, arrasto, recomposição e reordenação local da mão. D-192 (devlog 566). |
 | 2.223 | 2026-12-29 | Item 23 da revisão de voz. T-419 aberta para melhorar a leitura e as transições do aviso de troca de vez. D-193 (devlog 567). |
 | 2.224 | 2026-12-29 | Item 24 incorporado à T-393. Indicadores de pontos restantes e rodada no cabeçalho, com ajuda contextual. D-194 (devlog 568). |
-| 2.225 | 2026-12-29 | Item 25. T-420 a T-421 — menu inicial, modo de jogo. D-195 (devlog 569). |
+| 2.225 | 2026-12-29 | Item 25. T-420 a T-422 — menu inicial, modo de jogo, configurações. D-195 (devlog 569). |
