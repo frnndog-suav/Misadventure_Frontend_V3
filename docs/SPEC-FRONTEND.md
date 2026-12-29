@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.199 · **Data:** 2026-12-29
+> **Versão da spec:** 2.200 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3338,7 +3338,7 @@ Contrato acordado (v1.173); seguem com MSW até a entrega do backend:
 Fechamento:
 
 - [x] **T-383 — Design system** (REQ-363): documento, skill, vitrine e teste do catálogo.
-- [ ] **T-384 — Validação na API real** (FEAT-51 a FEAT-53) e revisão dos textos de ajuda. FEAT-52 validada (devlog 538); FEAT-51 validada (devlog 540).
+- [ ] **T-384 — Validação na API real** (FEAT-51 a FEAT-53) e revisão dos textos de ajuda. FEAT-52 validada (devlog 538); FEAT-51 validada (devlog 540); FEAT-53 validada (devlog 541).
 
 ## 8. Histórico
 
@@ -3742,3 +3742,4 @@ Fechamento:
 | 2.197 | 2026-12-29 | FEAT-52 validada na API real, parte da T-384 (devlog 538). Requisitos sem mudança. |
 | 2.198 | 2026-12-29 | T-383 concluída (devlog 539): D-187. REQ-363 detalhado: lugar da vitrine, demonstrações e o que o teste confere. |
 | 2.199 | 2026-12-29 | FEAT-51 validada na API real, parte da T-384 (devlog 540). Requisitos sem mudança. |
+| 2.200 | 2026-12-29 | FEAT-53 validada na API real, parte da T-384 (devlog 541). Requisitos sem mudança. |

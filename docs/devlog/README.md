@@ -579,5 +579,6 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 536 | T-382 | [Técnica de classe e resumo do jogador](536-t-382-tecnica-de-classe.md) | concluída |
 | 537 | T-384 | [Preparo da validação da FEAT-52 na API real](537-t-384-preparo-feat-52.md) | concluída |
 | 538 | T-384 | [FEAT-52 contra a API real](538-t-384-feat-52-api-real.md) | concluída |
-| 539 | T-383 | [Design system](539-t-383-design-system.md) | aguardando revisão |
+| 539 | T-383 | [Design system](539-t-383-design-system.md) | concluída |
 | 540 | T-384 | [FEAT-51 contra a API real](540-t-384-feat-51-api-real.md) | concluída |
+| 541 | T-384 | [FEAT-53 contra a API real](541-t-384-feat-53-api-real.md) | aguardando revisão |
