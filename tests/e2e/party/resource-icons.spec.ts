@@ -48,19 +48,19 @@ for (const viewport of [
       await expect(progress).toBeVisible()
       await expect(
         progress
-          .getByRole('listitem')
+          .locator(':scope > li')
           .nth(1)
           .getByRole('img', { name: 'Ouro' }),
       ).toBeVisible()
       await expect(
         progress
-          .getByRole('listitem')
+          .locator(':scope > li')
           .nth(2)
           .getByRole('img', { name: 'Vigor' }),
       ).toBeVisible()
       await expect(
         progress
-          .getByRole('listitem')
+          .locator(':scope > li')
           .nth(3)
           .getByRole('img', { name: 'Vigor' }),
       ).toBeVisible()

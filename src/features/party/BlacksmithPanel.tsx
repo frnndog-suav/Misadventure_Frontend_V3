@@ -11,6 +11,7 @@ import type {
 import type { Card, MaterialRequirement } from '../../api/catalog'
 import { ActionNotAllowedError, type PartyMember } from '../../api/parties'
 import { categoryCatalog } from '../../ui/categories'
+import { NothingSpentYet } from './ZoneScreen'
 import { nameOf } from './cardNames'
 import { equipmentStateSuffix } from './equipmentState'
 import { receiveSpaceText } from './receiveSpace'
@@ -322,7 +323,6 @@ export function BlacksmithPanel({
   actionPoints,
   cards,
   onConfirm,
-  onCancel,
   pending,
   failureText,
 }: {
@@ -334,7 +334,6 @@ export function BlacksmithPanel({
     operations: BlacksmithOperation[],
     onError: (error: Error) => void,
   ) => void
-  onCancel: () => void
   pending: boolean
   /** Texto da recusa na seção; '' quando ela vai para a área de status. */
   failureText: (error: Error, refusedCardId: string) => string
@@ -364,9 +363,6 @@ export function BlacksmithPanel({
       <section aria-labelledby={titleId}>
         <h2 id={titleId}>{title[source]}</h2>
         <p>Servidor indisponível. Tente novamente.</p>
-        <button type="button" onClick={onCancel} disabled={pending}>
-          Cancelar
-        </button>
       </section>
     )
   }
@@ -390,165 +386,181 @@ export function BlacksmithPanel({
   return (
     <section aria-labelledby={titleId}>
       <h2 id={titleId}>{title[source]}</h2>
-      <p>{`Ouro na bolsa ${player.gold}`}</p>
-      <p>
-        {source === 'blacksmith'
-          ? `Gasta todos os pontos de ação restantes (${actionPoints}).`
-          : 'Gasta 1 ponto de ação.'}
-      </p>
-      <h3 id={`${source}-operations-title`}>Operações</h3>
-      {operations.length === 0 && <p>Nenhuma operação.</p>}
-      <ol aria-labelledby={`${source}-operations-title`}>
-        {operations.map((_, i) => (
-          <li key={i}>
-            <span>
-              {i + 1}. {describeOperation(operations, i, view, service, cards)}
-            </span>
-            {failure !== null && refusedIndex === i && (
-              <strong>Recusada</strong>
-            )}
-            <button
-              type="button"
-              onClick={() => edit(operations.filter((_, j) => j !== i))}
-              disabled={pending}
-            >
-              Remover
-            </button>
-            <button
-              type="button"
-              onClick={() => swap(i, i - 1)}
-              disabled={pending || i === 0}
-            >
-              Subir
-            </button>
-            <button
-              type="button"
-              onClick={() => swap(i, i + 1)}
-              disabled={pending || i === operations.length - 1}
-            >
-              Descer
-            </button>
-          </li>
-        ))}
-      </ol>
-      <p>{`Total previsto: ${forecast(operations, view, service)} de ouro`}</p>
-      {failureMessage !== '' && <p>{failureMessage}</p>}
-      <button
-        type="button"
-        onClick={() =>
-          onConfirm(operations, (error) => setFailure({ error, operations }))
-        }
-        disabled={pending || operations.length === 0}
-      >
-        {source === 'blacksmith'
-          ? 'Confirmar (todos os pontos de ação)'
-          : 'Confirmar (1 ponto de ação)'}
-      </button>
-      <button type="button" onClick={onCancel} disabled={pending}>
-        Cancelar
-      </button>
-
-      <div>
-        <h3 id={`${source}-equipment-title`}>Equipamentos</h3>
-        <ul aria-labelledby={`${source}-equipment-title`}>
-          {service.equipment.map((entry) => {
-            const name = nameOf(cards, entry.cardId)
-            const k = operations.filter(
-              (o) =>
-                o.operation === 'refine' && sameTarget(o.target, entry.target),
-            ).length
-            const step = entry.refineSteps[k]
-            const key =
-              entry.target.location === 'equipment'
-                ? entry.target.slot
-                : `inventory-${entry.target.inventorySlotIndex}`
-            return (
-              <li key={key}>
-                <span>{`${name}${equipmentStateSuffix(entry.state, cards.get(entry.cardId))} — ${targetLabel(entry.target)}`}</span>
-                <ul>
-                  {entry.repair !== null && (
-                    <li>
-                      <span>{`Consertar — ${entry.repair.gold} de ouro`}</span>
-                      <button
-                        type="button"
-                        disabled={addDisabled}
-                        onClick={() =>
-                          append({ operation: 'repair', target: entry.target })
-                        }
-                      >
-                        {`Consertar ${name}`}
-                      </button>
-                    </li>
-                  )}
-                  {entry.refineSteps.length > 0 && (
-                    <li>
-                      {step !== undefined && (
-                        <span>{`Refinar para +${step.targetLevel} — ${materialsText(step.materials, cards)}, ${step.gold} de ouro, ${testText(step.threshold, step.d20Bonus)}${step.breaksOnFailure ? '; quebra se falhar' : ''}`}</span>
-                      )}
-                      <button
-                        type="button"
-                        disabled={addDisabled || step === undefined}
-                        onClick={() =>
-                          append({ operation: 'refine', target: entry.target })
-                        }
-                      >
-                        {`Refinar ${name}`}
-                      </button>
-                    </li>
-                  )}
-                  {source === 'blacksmith' && entry.realign !== null && (
-                    <RealignEntry
-                      entry={entry}
-                      offer={entry.realign}
-                      cards={cards}
-                      disabled={addDisabled}
-                      onAdd={append}
-                    />
-                  )}
-                  {source === 'blacksmith' &&
-                    entry.enchantOptions.map((option) => (
-                      <EnchantEntry
-                        key={option.enchantmentId}
+      <div className="zone-screen__offers">
+        <div>
+          <h3 id={`${source}-equipment-title`}>Equipamentos</h3>
+          <ul
+            className="offer-grid"
+            aria-labelledby={`${source}-equipment-title`}
+          >
+            {service.equipment.map((entry) => {
+              const name = nameOf(cards, entry.cardId)
+              const k = operations.filter(
+                (o) =>
+                  o.operation === 'refine' &&
+                  sameTarget(o.target, entry.target),
+              ).length
+              const step = entry.refineSteps[k]
+              const key =
+                entry.target.location === 'equipment'
+                  ? entry.target.slot
+                  : `inventory-${entry.target.inventorySlotIndex}`
+              return (
+                <li key={key}>
+                  <span>{`${name}${equipmentStateSuffix(entry.state, cards.get(entry.cardId))} — ${targetLabel(entry.target)}`}</span>
+                  <ul>
+                    {entry.repair !== null && (
+                      <li>
+                        <span>{`Consertar — ${entry.repair.gold} de ouro`}</span>
+                        <button
+                          type="button"
+                          disabled={addDisabled}
+                          onClick={() =>
+                            append({
+                              operation: 'repair',
+                              target: entry.target,
+                            })
+                          }
+                        >
+                          {`Consertar ${name}`}
+                        </button>
+                      </li>
+                    )}
+                    {entry.refineSteps.length > 0 && (
+                      <li>
+                        {step !== undefined && (
+                          <span>{`Refinar para +${step.targetLevel} — ${materialsText(step.materials, cards)}, ${step.gold} de ouro, ${testText(step.threshold, step.d20Bonus)}${step.breaksOnFailure ? '; quebra se falhar' : ''}`}</span>
+                        )}
+                        <button
+                          type="button"
+                          disabled={addDisabled || step === undefined}
+                          onClick={() =>
+                            append({
+                              operation: 'refine',
+                              target: entry.target,
+                            })
+                          }
+                        >
+                          {`Refinar ${name}`}
+                        </button>
+                      </li>
+                    )}
+                    {source === 'blacksmith' && entry.realign !== null && (
+                      <RealignEntry
                         entry={entry}
-                        option={option}
-                        view={view}
+                        offer={entry.realign}
                         cards={cards}
                         disabled={addDisabled}
                         onAdd={append}
                       />
-                    ))}
-                </ul>
-              </li>
-            )
-          })}
-        </ul>
-      </div>
+                    )}
+                    {source === 'blacksmith' &&
+                      entry.enchantOptions.map((option) => (
+                        <EnchantEntry
+                          key={option.enchantmentId}
+                          entry={entry}
+                          option={option}
+                          view={view}
+                          cards={cards}
+                          disabled={addDisabled}
+                          onAdd={append}
+                        />
+                      ))}
+                  </ul>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
 
-      <div>
-        <h3 id={`${source}-recipes-title`}>Receitas</h3>
-        {view.recipes.length === 0 && <p>Nenhuma receita no inventário.</p>}
-        <ul aria-labelledby={`${source}-recipes-title`}>
-          {view.recipes.map((recipe) => {
-            const equipment = nameOf(cards, recipe.equipmentId)
-            return (
-              <li key={recipe.inventorySlotIndex}>
-                <span>{`${nameOf(cards, recipe.cardId)}: cria ${equipment} — ${materialsText(recipe.materials, cards)}, ${recipe.gold} de ouro${recipe.consumed ? ', consumida' : ''}${recipe.canCraft ? '' : ' (faltam materiais ou ouro)'}`}</span>
-                <button
-                  type="button"
-                  disabled={addDisabled}
-                  onClick={() =>
-                    append({
-                      operation: 'craft',
-                      inventorySlotIndex: recipe.inventorySlotIndex,
-                    })
-                  }
-                >
-                  {`Criar ${equipment}`}
-                </button>
-              </li>
-            )
-          })}
-        </ul>
+        <div>
+          <h3 id={`${source}-recipes-title`}>Receitas</h3>
+          {view.recipes.length === 0 && <p>Nenhuma receita no inventário.</p>}
+          <ul
+            className="offer-grid"
+            aria-labelledby={`${source}-recipes-title`}
+          >
+            {view.recipes.map((recipe) => {
+              const equipment = nameOf(cards, recipe.equipmentId)
+              return (
+                <li key={recipe.inventorySlotIndex}>
+                  <span>{`${nameOf(cards, recipe.cardId)}: cria ${equipment} — ${materialsText(recipe.materials, cards)}, ${recipe.gold} de ouro${recipe.consumed ? ', consumida' : ''}${recipe.canCraft ? '' : ' (faltam materiais ou ouro)'}`}</span>
+                  <button
+                    type="button"
+                    disabled={addDisabled}
+                    onClick={() =>
+                      append({
+                        operation: 'craft',
+                        inventorySlotIndex: recipe.inventorySlotIndex,
+                      })
+                    }
+                  >
+                    {`Criar ${equipment}`}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      </div>
+      <div className="zone-screen__list">
+        <p>{`Ouro na bolsa ${player.gold}`}</p>
+        <p>
+          {source === 'blacksmith'
+            ? `Gasta todos os pontos de ação restantes (${actionPoints}).`
+            : 'Gasta 1 ponto de ação.'}
+        </p>
+        <h3 id={`${source}-operations-title`}>Operações</h3>
+        {operations.length === 0 && <p>Nenhuma operação.</p>}
+        <ol aria-labelledby={`${source}-operations-title`}>
+          {operations.map((_, i) => (
+            <li key={i}>
+              <span>
+                {i + 1}.{' '}
+                {describeOperation(operations, i, view, service, cards)}
+              </span>
+              {failure !== null && refusedIndex === i && (
+                <strong>Recusada</strong>
+              )}
+              <button
+                type="button"
+                onClick={() => edit(operations.filter((_, j) => j !== i))}
+                disabled={pending}
+              >
+                Remover
+              </button>
+              <button
+                type="button"
+                onClick={() => swap(i, i - 1)}
+                disabled={pending || i === 0}
+              >
+                Subir
+              </button>
+              <button
+                type="button"
+                onClick={() => swap(i, i + 1)}
+                disabled={pending || i === operations.length - 1}
+              >
+                Descer
+              </button>
+            </li>
+          ))}
+        </ol>
+        <p>{`Total previsto: ${forecast(operations, view, service)} de ouro`}</p>
+        {failureMessage !== '' && <p>{failureMessage}</p>}
+        <NothingSpentYet />
+        <button
+          type="button"
+          className="campaign-primary zone-screen__confirm"
+          onClick={() =>
+            onConfirm(operations, (error) => setFailure({ error, operations }))
+          }
+          disabled={pending || operations.length === 0}
+        >
+          {source === 'blacksmith'
+            ? 'Confirmar (todos os pontos de ação)'
+            : 'Confirmar (1 ponto de ação)'}
+        </button>
       </div>
     </section>
   )

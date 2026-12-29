@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useState } from 'react'
 import type { Card } from '../../api/catalog'
 import type { Party } from '../../api/parties'
 import type { ResolveRewardAction } from '../../api/randomEvents'
@@ -24,7 +24,6 @@ export function RewardChoice({
   rotationPosition,
   cards,
   disabled,
-  status,
   onResolve,
 }: {
   reward: Party['pendingRewards'][number]
@@ -32,7 +31,6 @@ export function RewardChoice({
   rotationPosition?: number
   cards: ReadonlyMap<string, Card>
   disabled: boolean
-  status?: ReactNode
   onResolve: (action: ResolveRewardAction) => void
 }) {
   const title = useId()
@@ -131,7 +129,6 @@ export function RewardChoice({
           Deixar
         </button>
       </fieldset>
-      {status}
     </section>
   )
 }

@@ -98,7 +98,7 @@ describe('REQ-320: overlay de início da vez', () => {
     renderParty(useEndTurnTo(lia.id).id)
     fireEvent.click(await findEndTurn())
     await screen.findByTestId('turn-overlay')
-    expect(screen.getByText(/^Rodada 2: vez de Lia\.$/)).toBeInTheDocument()
+    expect(screen.getByRole('status').textContent).toBe('Rodada 2: vez de Lia.')
     expect(announcement()).toBeEmptyDOMElement()
   })
 

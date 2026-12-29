@@ -27,6 +27,16 @@ import {
   tradeSession,
 } from '../../mocks/tradeFixtures'
 
+/** Texto inteiro de um aviso (REQ-348): os destaques o dividem em partes. */
+const findToast = (text: string | RegExp) =>
+  screen.findByText((_, element) => {
+    const content = element?.textContent ?? ''
+    return (
+      element?.className === 'toast__text' &&
+      (typeof text === 'string' ? content === text : text.test(content))
+    )
+  })
+
 const server = setupServer(...handlers)
 beforeAll(() => {
   vi.stubEnv('VITE_API_URL', 'http://localhost:3000')
@@ -66,12 +76,20 @@ async function openHere(): Promise<HTMLElement> {
   return dialogs[dialogs.length - 1]
 }
 
-async function compose() {
+/** "Nesta zona": abre o menu do primeiro membro (REQ-352). */
+async function openMember(): Promise<void> {
   const here = await openHere()
+  const list = within(here).getByRole('list', { name: 'Nesta zona' })
+  fireEvent.click(within(list).getAllByRole('button')[0])
+}
+
+async function compose() {
+  await openMember()
   fireEvent.click(await screen.findByRole('button', { name: 'Negociar' }))
-  fireEvent.click(within(here).getByRole('button', { name: 'Fechar' }))
-  const recipient = screen.getByLabelText<HTMLSelectElement>('Destinatário')
-  fireEvent.change(recipient, { target: { value: recipient.options[1].value } })
+  // REQ-352: já abre com o membro escolhido no mapa.
+  expect(
+    screen.getByLabelText<HTMLSelectElement>('Destinatário'),
+  ).not.toHaveValue('')
   return {
     offered: within(screen.getByRole('group', { name: 'Você oferece' })),
     requested: within(screen.getByRole('group', { name: 'Você pede' })),
@@ -94,7 +112,7 @@ function confirm() {
 
 it('REQ-150: o foco em "Negociar" mostra a descrição do catálogo', async () => {
   open('accept')
-  await openHere()
+  await openMember()
   const button = await screen.findByRole('button', { name: 'Ajuda: Negociar' })
   fireEvent.focus(button)
   expect(screen.getByRole('tooltip')).toHaveTextContent(actionCatalog.negotiate)
@@ -105,6 +123,15 @@ it.each(['combat', 'choice', 'ai-turn', 'blocked-zone', 'no-target'])(
   async (scenario) => {
     open(scenario)
     await screen.findByRole('list', { name: 'Membros', hidden: true })
+    // REQ-352: "Negociar" fica no menu de cada membro da zona.
+    const map = screen.queryByRole('region', { name: 'Mapa' })
+    const zone =
+      map && within(map).queryByRole('button', { current: 'location' })
+    if (zone) {
+      fireEvent.click(zone)
+      const list = screen.queryByRole('list', { name: 'Nesta zona' })
+      if (list) fireEvent.click(within(list).getAllByRole('button')[0])
+    }
     expect(screen.queryByRole('button', { name: 'Negociar' })).toBeNull()
   },
 )
@@ -233,7 +260,7 @@ it('REQ-122: explica a recusa de capacidade e identifica o membro', async () => 
   review()
   confirm()
   expect(
-    await screen.findByText(/Ajudante 1: a bolsa não comporta o ouro/i),
+    await findToast(/Ajudante 1: a bolsa não comporta o ouro/i),
   ).toBeVisible()
 })
 
@@ -291,15 +318,33 @@ it('REQ-123/124: apresenta as ofertas consecutivas e retoma após cada resposta'
   expect(screen.getByRole('button', { name: 'Encerrar a vez' })).toBeEnabled()
 })
 
+it('REQ-352: "Nesta zona" traz os outros membros, com "Ver ficha" e "Negociar"', async () => {
+  open('accept')
+  await openMember()
+  const menu = screen.getByRole('group', { name: /^Ações com / })
+  expect(within(menu).getByRole('button', { name: 'Negociar' })).toBeEnabled()
+  fireEvent.click(within(menu).getByRole('button', { name: 'Ver ficha' }))
+  expect(await screen.findByText(/^Zona atual:/)).toBeInTheDocument()
+})
+
+it('REQ-356: a oferta recebida só sai com Aceitar ou Recusar', async () => {
+  open('revalidation')
+  const offer = await screen.findByRole('region', {
+    name: 'Oferta de negociação',
+  })
+  const dialog = offer.closest<HTMLElement>('[role="dialog"]')!
+  fireEvent.keyDown(offer, { key: 'Escape' })
+  expect(offer).toBeVisible()
+  expect(within(dialog).queryByRole('button', { name: 'Fechar' })).toBeNull()
+})
+
 it('REQ-123: recupera a decisão na abertura e preserva a oferta após aceite recusado', async () => {
   open('revalidation')
   const first = await screen.findByRole('region', {
     name: 'Oferta de negociação',
   })
   fireEvent.click(within(first).getByRole('button', { name: 'Aceitar' }))
-  expect(
-    await screen.findByText(/Lia: a bolsa não comporta o ouro/),
-  ).toBeVisible()
+  expect(await findToast(/Lia: a bolsa não comporta o ouro/)).toBeVisible()
   fireEvent.click(within(first).getByRole('button', { name: 'Recusar' }))
   expect(
     await screen.findByText('Lia recusou a oferta de Ajudante 1.'),
@@ -336,9 +381,7 @@ it('REQ-124: reenvia o recibo recuperado sem reapresentar os acontecimentos ou t
   expect(
     screen.getByRole('region', { name: 'Oferta de negociação' }),
   ).toHaveTextContent('Ajudante 2 oferece a Lia')
-  expect(
-    screen.queryAllByText('Oferta de Ajudante 1 aceita por Lia.'),
-  ).toHaveLength(1)
+  expect(await findToast('Oferta de Ajudante 1 aceita por Lia.')).toBeVisible()
 })
 
 it.each([
@@ -377,7 +420,7 @@ it('REQ-124: recupera o recibo legado e mantém as opções da projeção atual'
   )
   open('historical')
   fireEvent.click(await screen.findByRole('button', { name: 'Reenviar ação' }))
-  await openHere()
+  await openMember()
   await waitFor(() =>
     expect(screen.getByRole('button', { name: 'Negociar' })).toBeEnabled(),
   )
@@ -397,7 +440,7 @@ it('REQ-120: habilita Negociar a 0 PA com ações projetadas no jogador', async 
     ),
   )
   open('accept')
-  await openHere()
+  await openMember()
   expect(await screen.findByRole('button', { name: 'Negociar' })).toBeEnabled()
 })
 
@@ -412,8 +455,7 @@ it.each([
     gold(offered, '1')
     review()
     confirm()
-    await screen.findByText(/Oferta (aceita|recusada) por/)
-    expect(screen.getByText(/Oferta (aceita|recusada) por/)).toHaveAttribute(
+    expect(await findToast(/Oferta (aceita|recusada) por/)).toHaveAttribute(
       'data-trade-outcome',
       outcome,
     )
@@ -452,7 +494,7 @@ it('REQ-134: a recusa mantém a oferta revisada visível', async () => {
   gold(offered, '5')
   review()
   confirm()
-  await screen.findByText(/Ajudante 1: a bolsa não comporta o ouro/i)
+  await findToast(/Ajudante 1: a bolsa não comporta o ouro/i)
   expect(
     screen.getByRole('heading', { name: 'Revisão da oferta' }),
   ).toBeVisible()

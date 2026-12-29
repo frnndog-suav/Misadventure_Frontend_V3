@@ -1,0 +1,58 @@
+/* Carrossel horizontal sem barra (REQ-354). */
+.carousel {
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.carousel > ul {
+  display: flex;
+  gap: var(--space-2);
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: auto hidden;
+  list-style: none;
+  scrollbar-width: none;
+  user-select: none;
+}
+
+/* Centraliza sem cortar o começo quando a lista transborda. */
+.carousel > ul::before,
+.carousel > ul::after {
+  content: '';
+  margin: auto;
+}
+
+.carousel > ul > li {
+  flex: none;
+}
+
+.carousel__button.carousel__button {
+  position: absolute;
+  z-index: 2;
+  inset-block: 0;
+  inline-size: 2.25rem;
+  padding: 0;
+  border: 0;
+  color: var(--color-interaction);
+  font-size: var(--text-title);
+  cursor: pointer;
+}
+
+.carousel__button--before.carousel__button--before {
+  inset-inline-start: 0;
+  background: linear-gradient(90deg, var(--color-bg) 35%, transparent);
+}
+
+.carousel__button--after.carousel__button--after {
+  inset-inline-end: 0;
+  background: linear-gradient(-90deg, var(--color-bg) 35%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .carousel > ul {
+    scroll-behavior: smooth;
+  }
+}

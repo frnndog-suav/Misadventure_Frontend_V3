@@ -143,6 +143,14 @@ for (const viewport of [
       )
       await page.keyboard.press('Enter')
       const market = page.getByRole('region', { name: 'Mercado' })
+      // REQ-359: as abas andam com as setas.
+      await tabTo(page, market.getByRole('tab', { selected: true }))
+      const services = market.getByRole('tab', { name: 'Serviços' })
+      for (let i = 0; i < 8; i++) {
+        if ((await services.getAttribute('aria-selected')) === 'true') break
+        await page.keyboard.press('ArrowRight')
+      }
+      await expect(services).toBeFocused()
       await tabTo(
         page,
         market.getByRole('button', { name: 'Comprar Expansão do cofre' }),

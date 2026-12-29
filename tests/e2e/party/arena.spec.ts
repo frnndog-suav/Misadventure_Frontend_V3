@@ -74,7 +74,7 @@ for (const viewport of [
       await expect(menu).toHaveCount(0)
     })
 
-    test('REQ-342: "Voltar ao mapa" fica centralizado no painel do resultado e longe da mão', async ({
+    test('REQ-342: "Voltar ao mapa" fica centralizado no painel do resultado, sem a mão por perto', async ({
       page,
     }) => {
       await page.goto('/grupo/party-combat-solo')
@@ -90,10 +90,8 @@ for (const viewport of [
       const middle = (box: { x: number; width: number }) =>
         box.x + box.width / 2
       expect(Math.abs(middle(button) - middle(panel))).toBeLessThan(3)
-      const hand = (await page
-        .getByRole('region', { name: /^Mão \(/ })
-        .boundingBox())!
-      expect(button.y + button.height).toBeLessThan(hand.y)
+      // REQ-350: a mão sai de cena enquanto o resultado está no palco.
+      await expect(page.getByRole('region', { name: /^Mão \(/ })).toHaveCount(0)
     })
   })
 }

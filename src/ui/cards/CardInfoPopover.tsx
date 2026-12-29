@@ -1,11 +1,11 @@
-import type { RefObject } from 'react'
+import { useState, type RefObject } from 'react'
 import type { Card } from '../../api/catalog'
 import { Popover } from '../overlays/Popover'
 import { CardInfoContext, HideOutcomesContext } from './cardInfoContext'
 import { FullCard } from './FullCard'
 
 export function CardInfoPopover({
-  card,
+  card: current,
   anchor,
   returnFocusRef,
   hideOutcomes = false,
@@ -18,11 +18,14 @@ export function CardInfoPopover({
   hideOutcomes?: boolean
   onClose: () => void
 }) {
+  // A última carta continua à vista enquanto o popover fecha (REQ-351).
+  const [card, setCard] = useState(current)
+  if (current !== null && current !== card) setCard(current)
   if (card === null) return null
   const title = 'name' in card ? card.name : card.title
   return (
     <Popover
-      open
+      open={current !== null}
       preferSide
       anchor={anchor}
       returnFocusRef={returnFocusRef}

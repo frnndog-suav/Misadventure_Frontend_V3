@@ -346,16 +346,21 @@
   pointer-events: none;
 }
 
+/* REQ-358: a quantidade se lê de longe. */
 .new-game__attribute-count {
   position: absolute;
-  inset-block-end: -0.25rem;
-  inset-inline-end: -0.25rem;
-  min-inline-size: 1.5rem;
-  padding-inline: var(--space-1);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-bg);
-  font-size: var(--text-sm);
+  inset-block-end: -0.9rem;
+  inset-inline-end: -1.1rem;
+  color: var(--color-text);
+  font-size: clamp(2.5rem, 11cqi, 3.75rem);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow:
+    0 0 0.35rem #000,
+    2px 2px 0 #000,
+    -2px 2px 0 #000,
+    2px -2px 0 #000,
+    -2px -2px 0 #000;
 }
 
 .new-game__build > [role='alert'],

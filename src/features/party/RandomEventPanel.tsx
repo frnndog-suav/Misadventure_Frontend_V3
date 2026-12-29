@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Card, EquipmentSlot } from '../../api/catalog'
 import {
   ActionNotAllowedError,
@@ -14,6 +14,8 @@ import { requirementResource } from '../../ui/resourceIcons'
 import { nameOf } from './cardNames'
 import { paymentChoices, pickKey, type PickedCopies } from './eventPayment'
 import { LeaveAction } from './LeaveAction'
+import { Carousel } from '../../ui/Carousel'
+import { FramedCard } from '../../ui/cards/FramedCard'
 
 type Encounter = NonNullable<Party['randomEventEncounter']>
 type Player = PartyMember['player']
@@ -91,6 +93,57 @@ function Receipts({ payments, cards }: { payments: Receipt[]; cards: Cards }) {
   )
 }
 
+type HandCopy = NonNullable<Receipt['handCards']>[number]
+
+/**
+ * Cartas pagas e escolhidas, inteiras, dentro da área de soltar (REQ-354).
+ * A paga é só leitura; a escolhida sai do pagamento ao clicar.
+ */
+function PaymentCards({
+  paid,
+  chosen,
+  cards,
+  onRemove,
+}: {
+  paid: readonly HandCopy[]
+  chosen: readonly HandCopy[]
+  cards: Cards
+  onRemove?: (copyId: string) => void
+}) {
+  if (paid.length + chosen.length === 0) return null
+  const face = (cardId: string) => {
+    const card = cards.get(cardId)
+    return (
+      <span className="payment-card__face" aria-hidden="true" inert>
+        {card && <FramedCard card={card} eventView="inGame" />}
+      </span>
+    )
+  }
+  return (
+    <Carousel label={chosen.length ? 'Cartas escolhidas' : 'Cartas pagas'}>
+      {paid.map(({ copyId, cardId }) => (
+        <li key={copyId} className="payment-card" data-paid="">
+          <span className="payment-card__name">
+            Paga: {nameOf(cards, cardId, cardId)}
+          </span>
+          {face(cardId)}
+        </li>
+      ))}
+      {chosen.map(({ copyId, cardId }) => (
+        <li key={copyId} className="payment-card">
+          <button
+            type="button"
+            aria-label={`Tirar ${nameOf(cards, cardId, cardId)} (${copyId}) do pagamento`}
+            onClick={() => onRemove?.(copyId)}
+          >
+            {face(cardId)}
+          </button>
+        </li>
+      ))}
+    </Carousel>
+  )
+}
+
 function RequirementPayment({
   progress,
   requirement,
@@ -98,9 +151,12 @@ function RequirementPayment({
   cards,
   pending,
   copyIds,
+  paid,
   onPick,
   onPay,
 }: {
+  /** Cartas da mão já pagas neste requisito (REQ-354). */
+  paid: readonly HandCopy[]
   progress: Encounter['requirements'][number]
   requirement:
     NonNullable<Encounter['card']>['requirements'][number] | undefined
@@ -193,26 +249,16 @@ function RequirementPayment({
               ? 'Arraste uma carta destacada da mão ou clique nela.'
               : `Escolha ${handCount} da mão: arraste ou clique na carta.`}
           </span>
-          {!single && handCards.length > 0 && (
-            <ul aria-label="Cartas escolhidas">
-              {hand
-                .filter(({ copyId }) => handCards.includes(copyId))
-                .map(({ copyId, cardId }) => (
-                  <li key={copyId}>
-                    <button
-                      type="button"
-                      aria-label={`Tirar ${nameOf(cards, cardId, cardId)} (${copyId}) do pagamento`}
-                      onClick={() =>
-                        onPick(handCards.filter((id) => id !== copyId))
-                      }
-                    >
-                      {nameOf(cards, cardId, cardId)}{' '}
-                      <span aria-hidden="true">✕</span>
-                    </button>
-                  </li>
-                ))}
-            </ul>
-          )}
+          <PaymentCards
+            paid={paid}
+            chosen={
+              single ? [] : hand.filter((c) => handCards.includes(c.copyId))
+            }
+            cards={cards}
+            onRemove={(copyId) =>
+              onPick(handCards.filter((id) => id !== copyId))
+            }
+          />
         </div>
       )}
       {slotCount > 0 && <p>Escolha {slotCount} entre os equipamentos.</p>}
@@ -290,7 +336,6 @@ function EncounterControls({
   pending,
   onAction,
   error,
-  status,
   picked,
   onPick,
 }: PickProps & {
@@ -301,7 +346,6 @@ function EncounterControls({
   pending: boolean
   onAction: (action: RandomEventAction) => void
   error: Error | null
-  status?: ReactNode
 }) {
   const { card, id, escape } = encounter
   const allowed = (type: RandomEventAction['type']) =>
@@ -353,9 +397,11 @@ function EncounterControls({
               const requirement = card.requirements.find(
                 ({ id }) => id === requirementId,
               )
-              const paid = encounter.payments
+              const paidCards = encounter.payments
                 .filter((p) => p.requirementId === requirementId)
-                .reduce((sum, p) => sum + (p.handCards?.length ?? 0), 0)
+                .flatMap((p) => p.handCards ?? [])
+              const paid = paidCards.length
+              const paying = allowed('payEventRequirement') && progress.payable
               const left =
                 remaining &&
                 ('copies' in remaining
@@ -403,13 +449,23 @@ function EncounterControls({
                       </p>
                     ))}
                   {amountDue !== null && <p>Quantidade devida: {amountDue}</p>}
-                  {allowed('payEventRequirement') && progress.payable && (
+                  {!paying && paid > 0 && (
+                    <div className="event-drop" data-paid="">
+                      <PaymentCards
+                        paid={paidCards}
+                        chosen={[]}
+                        cards={cards}
+                      />
+                    </div>
+                  )}
+                  {paying && (
                     <RequirementPayment
                       progress={progress}
                       requirement={requirement}
                       player={player}
                       cards={cards}
                       pending={pending}
+                      paid={paidCards}
                       copyIds={picked[pickKey(id, requirementId)] ?? []}
                       onPick={(copyIds) =>
                         onPick(pickKey(id, requirementId), copyIds)
@@ -490,7 +546,6 @@ function EncounterControls({
             )}
         </>
       )}
-      {status}
     </section>
   )
 }
@@ -527,7 +582,6 @@ export function RandomEventEncounter({
   pending,
   onAction,
   error,
-  status,
   picked,
   onPick,
 }: PickProps & {
@@ -537,7 +591,6 @@ export function RandomEventEncounter({
   pending: boolean
   onAction: (action: RandomEventAction) => void
   error: Error | null
-  status?: ReactNode
 }) {
   const encounter = party.randomEventEncounter
   const owner = party.members.find(({ id }) => id === encounter?.memberId)
@@ -553,7 +606,6 @@ export function RandomEventEncounter({
         pending={pending}
         onAction={onAction}
         error={error}
-        status={status}
         picked={picked}
         onPick={onPick}
       />

@@ -146,6 +146,7 @@ test('REQ-87: "Comprar" no Estábulo envia buyMount e mostra o resultado', async
   await openHere(page)
   await page.getByRole('button', { name: 'Ir ao Mercado', exact: true }).click()
   const market = page.getByRole('region', { name: 'Mercado' })
+  await market.getByRole('tab', { name: 'Estábulo' }).click()
   await expect(market.getByRole('list', { name: 'Estábulo' })).toContainText(
     'Cavalo de Arado — 322 de ouro',
   )

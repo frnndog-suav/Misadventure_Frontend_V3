@@ -1,0 +1,269 @@
+/* Telas cheias da zona (REQ-359): barra em cima, ofertas à esquerda e a lista
+   com a confirmação fixa à direita. */
+.zone-screen.campaign {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100dvh;
+  margin: 0;
+  padding: 0;
+  background:
+    radial-gradient(ellipse at 20% 0, #58463366, transparent 60%),
+    radial-gradient(ellipse at 85% 100%, #2a4a5a55, transparent 55%),
+    var(--color-bg);
+}
+
+.zone-screen__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-3) var(--space-6);
+  border-block-end: 2px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.zone-screen__bar > p {
+  margin: 0;
+}
+
+.zone-screen__title {
+  flex: 1;
+  color: var(--color-accent);
+  font-family: var(--font-title);
+  font-size: var(--text-title);
+  line-height: 1.1;
+}
+
+.zone-screen__gold {
+  font-size: var(--text-lg);
+}
+
+.zone-screen__content {
+  min-block-size: 0;
+  padding: var(--space-4) var(--space-6);
+}
+
+.zone-screen__content > section {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(19rem, 26vw, 28rem);
+  gap: var(--space-6);
+  block-size: 100%;
+}
+
+/* O título já está na barra. */
+.zone-screen__content > section > h2 {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.zone-screen__offers,
+.zone-screen__list {
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.zone-screen__offers {
+  padding: var(--space-1);
+}
+
+.zone-screen__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.zone-screen__list > :is(h3, p) {
+  margin: 0;
+}
+
+/* A lista rola; o total e a confirmação ficam sempre à vista. */
+.zone-screen__list > ol {
+  flex: 1;
+  min-block-size: 4rem;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.zone-screen__list > ol > li {
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.zone-screen__list > ol > li > span {
+  display: block;
+  margin-block-end: var(--space-1);
+}
+
+.zone-screen .zone-screen__confirm {
+  padding: var(--space-3);
+  font-size: var(--text-md);
+}
+
+.zone-screen__note {
+  color: var(--color-text-muted);
+}
+
+.zone-screen__offers :is(ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cartões das ofertas. */
+.offer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--space-3);
+}
+
+.offer-grid > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+/* Serviços do ferreiro: o cartão traz várias ofertas em texto. */
+.offer-grid:has(> li > ul) {
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+}
+
+.offer-grid > li > ul > li + li {
+  margin-block-start: var(--space-3);
+}
+
+.offer-grid > li > p {
+  margin: 0;
+}
+
+.offer-grid > li:is(:hover, :focus-within) {
+  border-color: var(--color-accent);
+}
+
+.offer-grid > li > span:not(.offer-art) {
+  flex: 1;
+}
+
+.offer-grid :is(button, input) {
+  box-sizing: border-box;
+  inline-size: 100%;
+}
+
+.offer-grid .detail-card {
+  inline-size: 100%;
+}
+
+.offer-art {
+  display: grid;
+  place-items: center;
+  block-size: 9rem;
+  background: #0a0910;
+  box-shadow: inset 0 0 1rem rgb(0 0 0 / 0.8);
+}
+
+.offer-art > img {
+  inline-size: 100%;
+  block-size: 9rem;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* Abas do Mercado. */
+.market-tabs {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-end: var(--space-4);
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.zone-screen .market-tabs > button[aria-selected='true'] {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 18%, var(--color-surface));
+  color: var(--color-accent);
+}
+
+.market-group > h3 {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* O cofre tem o que está guardado, as operações e a lista. */
+.zone-screen--vault {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(14rem, 1fr) minmax(0, 3fr);
+  gap: var(--space-6);
+  block-size: 100%;
+}
+
+.zone-screen--vault > * {
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.zone-screen--vault > section {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(17rem, 24vw, 26rem);
+  gap: var(--space-6);
+}
+
+.zone-screen--vault > section > h2 {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.zone-screen--vault .zone-screen__offers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  align-content: start;
+  gap: var(--space-3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zone-screen {
+    animation: zone-screen-in var(--duration-screen) var(--easing-standard);
+  }
+
+  .market-group:not([hidden]) > .offer-grid > li {
+    animation: offer-in var(--duration-screen) var(--easing-standard) backwards;
+    animation-delay: calc(min(sibling-index(), 10) * 30ms);
+  }
+}
+
+@keyframes zone-screen-in {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes offer-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}

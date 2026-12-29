@@ -105,7 +105,8 @@ function AttributeButton({
   const { name } = termCatalog[attribute]
   return (
     <Tooltip
-      sideOf=".new-game__circle"
+      nearPointer
+      avoid=".new-game__counter > *, .new-game__footer"
       text={
         <>
           <strong>{name}</strong>

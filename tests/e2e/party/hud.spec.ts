@@ -104,11 +104,10 @@ for (const viewport of [
       const rem = await page.evaluate(() =>
         parseFloat(getComputedStyle(document.documentElement).fontSize),
       )
-      const modalBox = (await inventoryModal.boundingBox())!
-      expect(modalBox.width).toBeCloseTo(
-        Math.min(72 * rem, viewport.width * 0.92),
-        0,
-      )
+      // A entrada do modal é animada: espera o tamanho final.
+      await expect
+        .poll(async () => (await inventoryModal.boundingBox())!.width)
+        .toBeCloseTo(Math.min(72 * rem, viewport.width * 0.92), 0)
       expect(
         await inventoryModal
           .locator('.overlay-modal__body')

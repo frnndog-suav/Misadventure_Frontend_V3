@@ -47,14 +47,68 @@
 .event-drop > span {
   color: var(--color-text-muted);
 }
-.event-drop ul {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
-  margin: 0;
+/* REQ-354: as cartas ocupam a altura que sobra dentro da área de soltar. */
+.event-drop:has(.carousel) {
+  grid-template: auto auto / minmax(8rem, 12rem) minmax(0, 1fr);
+  align-content: center;
+  place-content: stretch;
+  gap: var(--space-1) var(--space-3);
+  min-block-size: 9rem;
+  padding: var(--space-2);
+}
+.event-drop:has(.carousel) > strong {
+  align-self: end;
+}
+.event-drop[data-paid] {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.event-drop:not([data-paid]) > .carousel {
+  grid-area: 1 / 2 / span 2;
+}
+.event-drop .carousel {
+  justify-self: stretch;
+}
+.payment-card {
+  container-type: size;
+  position: relative;
+  block-size: 100%;
+  aspect-ratio: 848 / 1264;
+}
+.event-drop .payment-card > button {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
   padding: 0;
-  list-style: none;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+/* A carta é montada na largura em que se lê e reduzida até a altura da área. */
+.payment-card__face {
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: 16rem;
+  text-align: start;
+  transform: scale(tan(atan2(100cqi, 16rem)));
+  transform-origin: 0 0;
+}
+.payment-card[data-paid] .payment-card__face {
+  filter: saturate(0.55);
+}
+.payment-card__name {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.payment-card > button::after {
+  content: '✕';
+  position: absolute;
+  inset: 0 0 auto auto;
+  padding-inline: var(--space-1);
+  background: var(--color-bg);
+  color: var(--color-danger);
 }
 /* Os popovers ficam fora de `.campaign`: os controles repetem o visual da mesa. */
 .game-menu :is(button, input, select):not(.overlay-close) {

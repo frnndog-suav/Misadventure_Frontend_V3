@@ -111,6 +111,7 @@ const here = () => {
   const dialogs = screen.getAllByRole('dialog')
   return dialogs[dialogs.length - 1]
 }
+const backToMap = () => screen.getByRole('button', { name: 'Voltar ao mapa' })
 const section = (name = 'Ferreiro') => screen.getByRole('region', { name })
 const inSection = (name: string | RegExp, region = 'Ferreiro') =>
   within(section(region)).getByRole('button', { name })
@@ -660,7 +661,7 @@ describe('REQ-81: lote, confirmação e resultado', () => {
     await openSection()
     expect(section()).toHaveTextContent('Nenhuma operação.')
     expect(inSection('Confirmar (todos os pontos de ação)')).toBeDisabled()
-    fireEvent.click(inSection('Cancelar'))
+    fireEvent.click(backToMap())
     expect(screen.queryByRole('region', { name: 'Ferreiro' })).toBeNull()
     expect(box.sent).toEqual([])
   })
@@ -817,7 +818,7 @@ describe('REQ-81: lote, confirmação e resultado', () => {
     await openSection()
     fireEvent.click(inSection('Criar Espada Curta'))
     fireEvent.click(inSection('Confirmar (todos os pontos de ação)'))
-    await waitFor(() => expect(inSection('Cancelar')).toBeDisabled())
+    await waitFor(() => expect(backToMap()).toBeDisabled())
     expect(inSection('Criar Espada Curta')).toBeDisabled()
     expect(inSection('Remover')).toBeDisabled()
     expect(

@@ -1,5 +1,5 @@
-/* Camadas sobrepostas (REQ-137). Só tokens (D-21). Sem animação: abrem e
-   fecham iguais com e sem movimento reduzido. */
+/* Camadas sobrepostas (REQ-137). Só tokens (D-21). Com movimento reduzido,
+   abrem e fecham na hora (REQ-351). */
 
 .overlay-backdrop {
   position: fixed;
@@ -215,5 +215,54 @@
 @media (prefers-reduced-motion: reduce) {
   .overlay-popover--card {
     animation: none;
+  }
+}
+
+/* REQ-358: dica junto do ponteiro. */
+@media (prefers-reduced-motion: no-preference) {
+  .overlay-tooltip[data-animate='in'] {
+    animation: tooltip-in var(--duration-micro) var(--easing-standard);
+  }
+
+  .overlay-tooltip[data-animate='out'] {
+    animation: tooltip-in var(--duration-micro) var(--easing-standard) reverse
+      forwards;
+  }
+}
+
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(0.4rem);
+  }
+}
+
+/* REQ-351: todo popover abre e fecha com animação. */
+@media (prefers-reduced-motion: no-preference) {
+  .overlay-popover {
+    animation: overlay-popover-in 160ms var(--easing-standard);
+  }
+
+  .overlay-popover[data-closing] {
+    animation: overlay-popover-out var(--duration-micro) var(--easing-standard)
+      forwards;
+  }
+
+  .overlay-modal:not(.overlay-modal--bare) {
+    animation: overlay-popover-in 160ms var(--easing-standard);
+  }
+}
+
+@keyframes overlay-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.97);
+  }
+}
+
+@keyframes overlay-popover-out {
+  to {
+    opacity: 0;
+    transform: translateY(0.25rem) scale(0.98);
   }
 }

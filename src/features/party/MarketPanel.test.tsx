@@ -94,12 +94,17 @@ const turnRegion = () => screen.getByRole('region', { name: 'A vez' })
 const marketButton = () =>
   screen.queryByRole('button', { name: 'Ir ao Mercado' })
 const section = () => screen.getByRole('region', { name: 'Mercado' })
-const group = (name: string) =>
-  within(
-    within(section()).getByRole('list', { name }).closest('div') ?? section(),
-  ).getByRole('list', { name })
+/** Escolhe a aba do grupo (REQ-359) e devolve a lista dele. */
+const group = (name: string) => {
+  fireEvent.click(within(section()).getByRole('tab', { name }))
+  return within(section()).getByRole('list', { name })
+}
+const backToMap = () => screen.getByRole('button', { name: 'Voltar ao mapa' })
 const entry = (list: string, text: RegExp | string) =>
   within(group(list)).getByText(text).closest('li')!
+/** O texto do cartão, depois da arte (REQ-359). */
+const offerText = (li: HTMLElement) =>
+  li.querySelector(':scope > span:not(.offer-art)')?.textContent
 const opTexts = () =>
   within(within(section()).getByRole('list', { name: 'Operações' }))
     .queryAllByRole('listitem')
@@ -153,10 +158,11 @@ describe('REQ-73: Ir ao Mercado, o que o mercado oferece', () => {
 
   it('REQ-73: abre a seção abaixo de "A vez", desabilita o botão e mostra ouro e fator', async () => {
     await openSection()
-    // REQ-141: a seção abre no palco, ao lado do mapa.
-    expect(screen.getByRole('region', { name: 'Palco' })).toContainElement(
+    // REQ-359: tela cheia, por cima da partida.
+    expect(screen.getByRole('dialog', { name: 'Mercado' })).toContainElement(
       section(),
     )
+    expect(section()).toHaveTextContent('Nada é gasto até você confirmar.')
 
     expect(section()).toHaveTextContent(
       `Ouro na bolsa ${base.player.gold} (capacidade ${base.player.purseCapacity})`,
@@ -170,12 +176,9 @@ describe('REQ-73: Ir ao Mercado, o que o mercado oferece', () => {
 
   it('REQ-73: os grupos vêm na ordem Estoque, Boosters, Singles, Vender, Serviços', async () => {
     await openSection()
-    const names = within(section())
-      .getAllByRole('heading', { level: 3 })
-      .filter((heading) => heading.closest('article') === null)
-      .map((h) => h.textContent)
-    expect(names).toEqual([
-      'Operações',
+    const tabs = within(section()).getAllByRole('tab')
+    expect(tabs[0]).toHaveAttribute('aria-selected', 'true')
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
       'Estoque',
       'Boosters',
       'Singles',
@@ -187,19 +190,33 @@ describe('REQ-73: Ir ao Mercado, o que o mercado oferece', () => {
   it('REQ-73: estoque e boosters mostram nome, preço e unidades por compra', async () => {
     await openSection()
     expect(
-      within(group('Estoque'))
-        .getAllByRole('listitem')
-        .map((li) => li.firstChild?.textContent),
+      within(group('Estoque')).getAllByRole('listitem').map(offerText),
     ).toEqual([
       'Poção de Cura — 7 de ouro',
       'Flechas (10 unidades) — 4 de ouro',
       'Vara de Pesca — 23 de ouro',
     ])
     expect(
-      within(group('Boosters'))
-        .getAllByRole('listitem')
-        .map((li) => li.firstChild?.textContent),
+      within(group('Boosters')).getAllByRole('listitem').map(offerText),
     ).toEqual(['Booster de Teste — 30 de ouro'])
+  })
+
+  it('REQ-359: trocar de aba, com clique ou setas, não perde a lista nem a quantidade digitada', async () => {
+    await openSection()
+    addTo('Estoque', /^Flechas/, '2')
+    const tablist = within(section()).getByRole('tablist')
+    fireEvent.keyDown(tablist, { key: 'ArrowRight' })
+    expect(
+      within(section()).getByRole('tab', { selected: true }),
+    ).toHaveTextContent('Boosters')
+    expect(within(section()).getByRole('tab', { selected: true })).toHaveFocus()
+    expect(
+      within(section()).queryByRole('list', { name: 'Estoque' }),
+    ).toBeNull()
+    expect(opTexts()).toEqual(['1. Comprar 2× Flechas'])
+    expect(
+      within(entry('Estoque', /^Flechas/)).getByLabelText('Compras de Flechas'),
+    ).toHaveValue(2)
   })
 
   it('REQ-73: "Acrescentar" no estoque e no booster monta a descrição da operação', async () => {
@@ -236,9 +253,7 @@ describe('REQ-73: Ir ao Mercado, o que o mercado oferece', () => {
   it('REQ-73: singles mostram destino, slot vazio sem botão e um slot só uma vez no lote', async () => {
     await openSection()
     expect(
-      within(group('Singles'))
-        .getAllByRole('listitem')
-        .map((li) => li.firstChild?.textContent),
+      within(group('Singles')).getAllByRole('listitem').map(offerText),
     ).toEqual([
       'Slot 1: Força — 6 de ouro (vai para a pasta de TCG)',
       'Slot 2: Espada Curta — 7 de ouro (vai para o inventário)',
@@ -272,9 +287,7 @@ describe('REQ-73: Ir ao Mercado, o que o mercado oferece', () => {
     await openSection()
     expect(section()).toHaveTextContent('Nada para vender.')
     expect(
-      within(group('Serviços'))
-        .getAllByRole('listitem')
-        .map((li) => li.firstChild?.textContent),
+      within(group('Serviços')).getAllByRole('listitem').map(offerText),
     ).toEqual([
       'Expansão do cofre — 50 de ouro (capacidade passa a 35)',
       'Slot de deck — 100 de ouro (capacidade passa a 11)',
@@ -314,9 +327,7 @@ describe('REQ-73: Ir ao Mercado, o que o mercado oferece', () => {
     })
     await openSection()
     expect(
-      within(group('Vender'))
-        .getAllByRole('listitem')
-        .map((li) => li.firstChild?.textContent),
+      within(group('Vender')).getAllByRole('listitem').map(offerText),
     ).toEqual([
       'Flechas (Inventário, 20 unidades) — 1 de ouro por lote de 10',
       'Força (Pasta de TCG, 3 unidades) — 2 de ouro por unidade',
@@ -464,7 +475,7 @@ describe('REQ-74: Ir ao Mercado, lote, confirmação e resultado', () => {
     await openSection()
     addTo('Estoque', /^Flechas/)
     fireEvent.click(inSection('Confirmar (1 ponto de ação)'))
-    await waitFor(() => expect(inSection('Cancelar')).toBeDisabled())
+    await waitFor(() => expect(backToMap()).toBeDisabled())
     expect(inSection('Confirmar (1 ponto de ação)')).toBeDisabled()
     expect(
       within(entry('Estoque', /^Flechas/)).getByRole('button', {
@@ -490,7 +501,7 @@ describe('REQ-74: Ir ao Mercado, lote, confirmação e resultado', () => {
     )
     await openSection()
     addTo('Estoque', /^Flechas/)
-    fireEvent.click(inSection('Cancelar'))
+    fireEvent.click(backToMap())
     expect(screen.queryByRole('region', { name: 'Mercado' })).toBeNull()
     expect(calls).toBe(0)
     await openHere()
@@ -701,11 +712,11 @@ describe('REQ-87: Estábulo no Ir ao Mercado', () => {
   it('REQ-87: com stable, o grupo "Estábulo" vem depois de "Serviços" com a oferta e "Comprar"', async () => {
     sessionWith({ market: stableMarket(null) })
     await openSection()
-    const services = within(section()).getByRole('list', { name: 'Serviços' })
-    expect(
-      services.compareDocumentPosition(stableGroup()) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
+    const tabs = within(section()).getAllByRole('tab')
+    expect(tabs.slice(-2).map((tab) => tab.textContent)).toEqual([
+      'Serviços',
+      'Estábulo',
+    ])
     expect(
       within(stableGroup()).getByText('Cavalo de Arado — 322 de ouro'),
     ).toBeInTheDocument()
@@ -761,6 +772,7 @@ describe('REQ-87: Estábulo no Ir ao Mercado', () => {
       market: stableMarket({ cardId: WP, price: 140, sellable: true }),
     })
     await openSection()
+    group('Estábulo')
     fireEvent.click(inSection('Vender Pônei de Guerra'))
     fireEvent.click(inSection('Comprar Cavalo de Arado'))
     expect(
@@ -799,6 +811,7 @@ describe('REQ-87: Estábulo no Ir ao Mercado', () => {
     )
     sessionWith({ market: stableMarket(null) })
     await openSection()
+    group('Estábulo')
     fireEvent.click(inSection('Comprar Cavalo de Arado'))
     fireEvent.click(inSection('Confirmar (1 ponto de ação)'))
     await within(section()).findByText(

@@ -340,7 +340,6 @@ export function CombatArena({
   names,
   pending,
   catalogPending,
-  status,
   playback,
   onFinishPlayback,
   onAction,
@@ -355,7 +354,6 @@ export function CombatArena({
   names: ReadonlyMap<string, string>
   pending: boolean
   catalogPending: boolean
-  status?: ReactNode
   playback: CombatPlayback | null
   onFinishPlayback: () => void
   onAction: (action: PartyAction) => void
@@ -603,17 +601,9 @@ export function CombatArena({
               <HintTerm hint={cycleHint} /> {view.cycle}
               {view.maxCycles !== null && `/${view.maxCycles}`}
             </p>
-            {!frame && turn && (
-              <p>
-                Turno de {name(turn.actorId)} ·{' '}
-                {turn.phase === 'prepare' ? 'Preparar' : 'Atacar'} · Ataques
-                restantes: {turn.attacksRemaining}
-              </p>
-            )}
             {!frame && escape?.unavailableReason && (
               <p>{escapeUnavailableText(escape.unavailableReason)}</p>
             )}
-            {!frame && status}
           </div>
           <div className="combat-arena__actions">
             {frame && (

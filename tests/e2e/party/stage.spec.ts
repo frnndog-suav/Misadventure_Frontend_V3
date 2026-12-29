@@ -27,8 +27,6 @@ for (const viewport of [
         name: 'Equipamentos em uso',
       })
       await expect(viewer.getByRole('button')).toHaveCount(8)
-      // O aviso de carregamento ocupa parte da lateral: medir só sem ele.
-      await expect(drawer.getByRole('status')).toBeEmpty()
       const side = (await drawer.boundingBox())!
       const stage = (await page
         .getByRole('region', { name: 'Palco' })
@@ -133,11 +131,16 @@ for (const viewport of [
       await expect(report).toBeVisible()
       await expect(reward).toBeVisible()
       await expect(back).toBeInViewport({ ratio: 1 })
-      const hand = (await page
-        .getByRole('region', { name: /^Mão \(/ })
-        .boundingBox())!
-      const button = (await back.boundingBox())!
-      expect(button.y + button.height).toBeLessThanOrEqual(hand.y + 1)
+      // REQ-350: carta no centro, texto acima, retorno abaixo.
+      const box = async (l: ReturnType<typeof page.locator>) =>
+        (await l.boundingBox())!
+      const card = await box(report.locator('.detail-card').first())
+      const panel = await box(report)
+      const button = await box(back)
+      expect(
+        Math.abs(card.x + card.width / 2 - (panel.x + panel.width / 2)),
+      ).toBeLessThan(3)
+      expect(button.y).toBeGreaterThanOrEqual(card.y + card.height)
 
       await reward.getByRole('button', { name: 'Deixar' }).click()
       await expect(reward).toHaveCount(0)

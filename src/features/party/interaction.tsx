@@ -68,9 +68,9 @@ export function useInteractionMenu(
     (controls !== null && effects.length + abilities.length > 0)
   const hasMenu = active || (controls !== null && command !== undefined)
   const close = () => setOpen(false)
-  const menu = hasMenu && open && (
+  const menu = hasMenu && (
     <Popover
-      open
+      open={open}
       anchor={anchor}
       title={title}
       className="game-menu"

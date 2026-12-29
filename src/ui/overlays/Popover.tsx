@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { focusables } from './focus'
-import { placeBelowOrAbove } from './place'
+import { placeBelowOrAbove, placeTowardCenter } from './place'
 import { CloseButton } from './CloseButton'
 import './overlays.css'
 
@@ -19,30 +19,31 @@ import './overlays.css'
  */
 export function Popover({
   open,
-  animateExit = false,
   anchor,
   returnFocusRef,
   title,
   onClose,
   restoreFocusOnOutsidePress = false,
   preferSide = false,
+  towardCenter = false,
   className,
   children,
 }: {
   open: boolean
-  animateExit?: boolean
   anchor: RefObject<HTMLElement | null>
   returnFocusRef?: RefObject<HTMLElement | null>
   title: string
   onClose: () => void
   restoreFocusOnOutsidePress?: boolean
   preferSide?: boolean
+  /** Abre do lado da âncora mais perto do centro da janela (REQ-351). */
+  towardCenter?: boolean
   /** Variante de layout, somada à classe do popover. */
   className?: string
   children: ReactNode
 }) {
   const [visible, setVisible] = useState(open)
-  if (open && animateExit && !visible) setVisible(true)
+  if (open && !visible) setVisible(true)
   const closing = !open && visible
   if (!open && !closing) return null
   return (
@@ -55,6 +56,7 @@ export function Popover({
       onClose={onClose}
       restoreFocusOnOutsidePress={restoreFocusOnOutsidePress}
       preferSide={preferSide}
+      towardCenter={towardCenter}
       className={className}
     >
       {children}
@@ -71,9 +73,11 @@ function PopoverContent({
   onClose,
   restoreFocusOnOutsidePress = false,
   preferSide,
+  towardCenter,
   className,
   children,
 }: {
+  towardCenter: boolean
   closing: boolean
   onExited: () => void
   anchor: RefObject<HTMLElement | null>
@@ -121,13 +125,15 @@ function PopoverContent({
       if (target === null || self === null) return
       const own = self.getBoundingClientRect()
       setPosition(
-        placeBelowOrAbove(
+        (towardCenter ? placeTowardCenter : placeBelowOrAbove)(
           target.getBoundingClientRect(),
+          // `offset`: a entrada animada encolhe o retângulo, não o tamanho.
           // Altura natural: com `maxHeight` o retângulo fica menor que o conteúdo.
           {
-            width: own.width,
+            width: Math.max(own.width, self.offsetWidth),
             height: Math.max(
               own.height,
+              self.offsetHeight,
               self.scrollHeight + self.offsetHeight - self.clientHeight,
             ),
           },
@@ -150,7 +156,7 @@ function PopoverContent({
       window.removeEventListener('resize', place)
       window.removeEventListener('scroll', place, true)
     }
-  }, [anchor, preferSide])
+  }, [anchor, preferSide, towardCenter])
 
   useEffect(() => {
     if (closing) return
@@ -194,6 +200,7 @@ function PopoverContent({
         .filter(Boolean)
         .join(' ')}
       inert={closing}
+      data-closing={closing || undefined}
       aria-hidden={closing || undefined}
       role="dialog"
       aria-labelledby={titleId}

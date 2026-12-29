@@ -26,6 +26,7 @@ export function Modal({
   open,
   title,
   onClose,
+  dismissible = true,
   backdropClassName,
   returnFocusRef,
   inert,
@@ -36,7 +37,9 @@ export function Modal({
 }: {
   open: boolean
   title: string
-  onClose: () => void
+  onClose?: () => void
+  /** `false`: exige uma escolha de dentro; sem "Fechar" nem Esc (REQ-356). */
+  dismissible?: boolean
   backdropClassName?: string
   returnFocusRef?: RefObject<HTMLElement | null>
   inert?: boolean
@@ -50,7 +53,7 @@ export function Modal({
   return (
     <ModalContent
       title={title}
-      onClose={onClose}
+      onClose={dismissible ? onClose : undefined}
       backdropClassName={backdropClassName}
       returnFocusRef={returnFocusRef}
       inert={inert}
@@ -75,7 +78,7 @@ function ModalContent({
   children,
 }: {
   title: string
-  onClose: () => void
+  onClose: (() => void) | undefined
   backdropClassName?: string
   returnFocusRef?: RefObject<HTMLElement | null>
   inert?: boolean
@@ -123,7 +126,7 @@ function ModalContent({
         onKeyDown={(event) => {
           if (event.key === 'Escape') {
             event.stopPropagation()
-            onClose()
+            onClose?.()
           } else if (event.key === 'Tab' && ref.current !== null) {
             // Aberto de dentro de outro modal, o Tab não volta para o de baixo.
             event.stopPropagation()
@@ -137,7 +140,7 @@ function ModalContent({
           <>
             <div className="overlay-modal__header">
               <h2 id={titleId}>{title}</h2>
-              <CloseButton onClose={onClose} />
+              {onClose && <CloseButton onClose={onClose} />}
             </div>
             <div className="overlay-modal__body">{children}</div>
           </>

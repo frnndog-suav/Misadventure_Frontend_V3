@@ -7,7 +7,6 @@ import {
   useState,
   type ComponentProps,
   type CSSProperties,
-  type MouseEvent,
   type ReactNode,
   type SyntheticEvent,
 } from 'react'
@@ -35,6 +34,7 @@ import {
   usePartyAction,
   useStartSession,
   type CardCopies,
+  type DomainEvent,
   type Party,
   type PartyAction,
   type PartyActionRequest,
@@ -50,7 +50,6 @@ import {
 } from '../../api/randomEvents'
 import { DetailCard } from '../../ui/cards/DetailCard'
 import { AttributeCardPreview } from '../../ui/cards/AttributeCardPreview'
-import { useCardDetail } from '../../ui/cards/cardDetail'
 import { CardBinder, type BinderSection } from './CardBinder'
 import { categoryCatalog } from '../../ui/categories'
 import { actionCatalog } from '../../ui/terms'
@@ -62,6 +61,9 @@ import { ModifierIcon } from '../../ui/ModifierIcon'
 import { Tooltip } from '../../ui/overlays/Tooltip'
 import { ResourceIcon } from '../../ui/ResourceIcon'
 import { ZoneAction } from '../../ui/ZoneAction'
+import { NothingSpentYet, ZoneScreen } from './ZoneScreen'
+import { ZoneChoice } from './ZoneChoice'
+import type { MemberActions } from './ZoneMembers'
 import type { ResourceId } from '../../ui/resourceIcons'
 import { PartyMap } from './PartyMap'
 import { TradeDecision, TradeOffer, type NegotiateAction } from './TradeOffer'
@@ -71,6 +73,7 @@ import {
   type PickedCopies,
 } from './eventPayment'
 import { HelperPresentation } from './HelperPresentation'
+import { helperSummaries, namesAfter } from './helperEvents'
 import { CombatArena } from './CombatArena'
 import {
   arenaView,
@@ -90,6 +93,10 @@ import {
 import { receiveSpaceText } from './receiveSpace'
 import { RewardChoice } from './RewardChoice'
 import { CombatQuestProgress, QuestPanel } from './QuestPanel'
+import { actionIconCatalog } from '../../ui/actionIcons'
+import { resourceCatalog } from '../../ui/resourceIcons'
+import { HighlightedText } from '../../ui/toast/HighlightedText'
+import { ToastStack, type ToastItem } from '../../ui/toast/ToastStack'
 import { BoosterResult } from './BoosterResult'
 import { MarketPanel, MarketResult } from './MarketPanel'
 import {
@@ -114,8 +121,9 @@ import { formatPlayTime } from '../../ui/formatPlayTime'
 import { usePlayTime } from './usePlayTime'
 import { homeReturnTo } from '../home/homeReturn'
 import { EquipmentViewer } from './EquipmentViewer'
-import { cardTypeIcons } from '../../ui/cardTypeIcons'
-import { RemoteImage } from '../../ui/RemoteImage'
+import { EncounterInventory, InventorySlots } from './InventorySlots'
+import { Playmat } from './Playmat'
+import { useHandFlights } from './handFlights'
 import {
   interactionSuffix,
   useInteractionMenu,
@@ -471,7 +479,7 @@ function MemberState({
       />
       <p>Zona atual: {nameOf(cards, player.zoneId)}</p>
       <p>Ponto de respawn: {nameOf(cards, player.respawnZoneId)}</p>
-      {hand && <PileCounters player={player} />}
+      {hand && <Playmat player={player} />}
       {!panels && (
         <MemberInventory member={member} cards={cards} prepare={prepare} />
       )}
@@ -488,36 +496,6 @@ function MemberState({
       )}
     </section>
   )
-}
-
-/** Arte do bloco do inventário; sem imagem, o ícone do tipo da carta (REQ-309). */
-function TileArt({ card }: { card: Card | undefined }) {
-  if (card === undefined) return <span className="inventory-grid__art" />
-  return (
-    <RemoteImage
-      src={card.imageUrl}
-      className="inventory-grid__art"
-      fallback={
-        <img
-          className="inventory-grid__art inventory-grid__art--icon"
-          src={cardTypeIcons[card.type]}
-          alt=""
-          draggable={false}
-        />
-      }
-    />
-  )
-}
-
-/** Blocos vazios até a capacidade recebida (REQ-309). */
-function emptyTiles(count: number): ReactNode {
-  return Array.from({ length: Math.max(0, count) }, (_, i) => (
-    <li
-      key={`empty-${i}`}
-      className="inventory-grid__empty"
-      aria-hidden="true"
-    />
-  ))
 }
 
 /**
@@ -541,8 +519,6 @@ function MemberInventory({
   const mountInventoryId = `mount-inventory-${member.id}`
   const interactions = interactionsOf(member, cards, prepare)
   const grid = member.isHost
-  const listClass = grid ? 'inventory-grid' : undefined
-  const art = (cardId: string) => grid && <TileArt card={cards.get(cardId)} />
   return (
     <>
       {!grid && (
@@ -572,65 +548,55 @@ function MemberInventory({
         slots)
       </h3>
       {player.inventory.length === 0 && <p>Inventário vazio.</p>}
-      {(grid || player.inventory.length > 0) && (
-        <ul aria-labelledby={inventoryId} className={listClass}>
-          {player.inventory.map(({ cardId, quantity, equipmentState }, i) => (
-            <InventoryRow
-              key={i}
-              card={cards.get(cardId)}
-              cardId={cardId}
-              label={`${quantity}× ${nameOf(cards, cardId)}${equipmentStateSuffix(equipmentState, cards.get(cardId))}`}
-              interactions={interactions}
-            >
-              {art(cardId)}
-              <span className="inventory-grid__name">
-                {quantity}× {nameOf(cards, cardId)}
-                {equipmentStateSuffix(equipmentState, cards.get(cardId))}
-              </span>
-              {/* Tipo da carta do catálogo: dado de exibição, não regra (D-58). */}
-              {prepare?.onEquip && cards.get(cardId)?.type === 'equipment' && (
-                <button
-                  type="button"
-                  onClick={() => prepare.onEquip?.(cardId)}
-                  disabled={prepare.pending}
-                >
-                  Equipar {nameOf(cards, cardId)}
-                </button>
-              )}
-              {/* Categoria do item do catálogo: dado de exibição, não regra (D-58, D-62 item 4). */}
-              {prepare?.onOpenBooster && isBooster(cards.get(cardId)) && (
-                <button
-                  type="button"
-                  onClick={() => prepare.onOpenBooster?.(cardId)}
-                  disabled={prepare.pending}
-                >
-                  Abrir {nameOf(cards, cardId)}
-                </button>
-              )}
-              {prepare && player.mount !== null && (
-                <TransferControl
-                  key={`${cardId}-${quantity}`}
-                  name={nameOf(cards, cardId)}
-                  total={quantity}
-                  equipment={equipmentState !== undefined}
-                  request={{
-                    direction: 'toMount',
-                    space: 'inventory',
-                    cardId,
-                    ...(equipmentState !== undefined && {
-                      inventorySlotIndex: i,
-                    }),
-                  }}
-                  onTransfer={prepare.onTransfer}
-                  pending={prepare.pending}
-                />
-              )}
-            </InventoryRow>
-          ))}
-          {grid &&
-            emptyTiles(player.inventoryCapacity - player.inventory.length)}
-        </ul>
-      )}
+      <InventorySlots
+        labelledBy={inventoryId}
+        entries={player.inventory}
+        capacity={player.inventoryCapacity}
+        cards={cards}
+        interactions={interactions}
+        controls={({ cardId, quantity, equipmentState }, i) => (
+          <>
+            {/* Tipo da carta do catálogo: dado de exibição, não regra (D-58). */}
+            {prepare?.onEquip && cards.get(cardId)?.type === 'equipment' && (
+              <button
+                type="button"
+                onClick={() => prepare.onEquip?.(cardId)}
+                disabled={prepare.pending}
+              >
+                Equipar {nameOf(cards, cardId)}
+              </button>
+            )}
+            {/* Categoria do item do catálogo: dado de exibição, não regra (D-58, D-62 item 4). */}
+            {prepare?.onOpenBooster && isBooster(cards.get(cardId)) && (
+              <button
+                type="button"
+                onClick={() => prepare.onOpenBooster?.(cardId)}
+                disabled={prepare.pending}
+              >
+                Abrir {nameOf(cards, cardId)}
+              </button>
+            )}
+            {prepare && player.mount !== null && (
+              <TransferControl
+                key={`${cardId}-${quantity}`}
+                name={nameOf(cards, cardId)}
+                total={quantity}
+                equipment={equipmentState !== undefined}
+                request={{
+                  direction: 'toMount',
+                  space: 'inventory',
+                  cardId,
+                  ...(equipmentState !== undefined && {
+                    inventorySlotIndex: i,
+                  }),
+                }}
+                onTransfer={prepare.onTransfer}
+                pending={prepare.pending}
+              />
+            )}
+          </>
+        )}
+      />
       {player.mount === null ? (
         <p>Sem montaria.</p>
       ) : (
@@ -648,50 +614,33 @@ function MemberInventory({
           {player.mount.inventory.length === 0 && (
             <p>Inventário extra vazio.</p>
           )}
-          {(grid || player.mount.inventory.length > 0) && (
-            <ul aria-labelledby={mountInventoryId} className={listClass}>
-              {player.mount.inventory.map(
-                ({ cardId, quantity, equipmentState }, i) => (
-                  <InventoryRow
-                    key={i}
-                    card={cards.get(cardId)}
-                    cardId={cardId}
-                    label={`${quantity}× ${nameOf(cards, cardId)}`}
-                    interactions={null}
-                  >
-                    {art(cardId)}
-                    <span className="inventory-grid__name">
-                      {quantity}× {nameOf(cards, cardId)}
-                      {equipmentStateSuffix(equipmentState, cards.get(cardId))}
-                    </span>
-                    {prepare && (
-                      <TransferControl
-                        key={`${cardId}-${quantity}`}
-                        name={nameOf(cards, cardId)}
-                        total={quantity}
-                        equipment={equipmentState !== undefined}
-                        request={{
-                          direction: 'fromMount',
-                          space: 'inventory',
-                          cardId,
-                          ...(equipmentState !== undefined && {
-                            inventorySlotIndex: i,
-                          }),
-                        }}
-                        onTransfer={prepare.onTransfer}
-                        pending={prepare.pending}
-                      />
-                    )}
-                  </InventoryRow>
-                ),
-              )}
-              {grid &&
-                emptyTiles(
-                  player.mount.inventoryCapacity -
-                    player.mount.inventory.length,
-                )}
-            </ul>
-          )}
+          <InventorySlots
+            labelledBy={mountInventoryId}
+            entries={player.mount.inventory}
+            capacity={player.mount.inventoryCapacity}
+            cards={cards}
+            interactions={null}
+            controls={({ cardId, quantity, equipmentState }, i) =>
+              prepare && (
+                <TransferControl
+                  key={`${cardId}-${quantity}`}
+                  name={nameOf(cards, cardId)}
+                  total={quantity}
+                  equipment={equipmentState !== undefined}
+                  request={{
+                    direction: 'fromMount',
+                    space: 'inventory',
+                    cardId,
+                    ...(equipmentState !== undefined && {
+                      inventorySlotIndex: i,
+                    }),
+                  }}
+                  onTransfer={prepare.onTransfer}
+                  pending={prepare.pending}
+                />
+              )
+            }
+          />
         </div>
       )}
     </>
@@ -822,23 +771,6 @@ function MemberFolder({
   )
 }
 
-/** Contadores discretos do deck e do descarte de atributos (REQ-128). */
-function PileCounters({ player }: { player: PartyMember['player'] }) {
-  return (
-    <div className="pile-counters">
-      <span role="img" aria-label={`Deck: ${player.attributeDeckCount} cartas`}>
-        ▤ {player.attributeDeckCount}
-      </span>
-      <span
-        role="img"
-        aria-label={`Descarte: ${player.attributeDiscardPileCount} cartas`}
-      >
-        ▥ {player.attributeDiscardPileCount}
-      </span>
-    </div>
-  )
-}
-
 /** Distância mínima entre a carta ampliada da mão e a borda da tela. */
 const handScreenMargin = 8
 
@@ -875,6 +807,10 @@ function MemberHand({
   interactions: InteractionControls | null
 }) {
   const { player } = member
+  const fan = useRef<HTMLDivElement>(null)
+  const deck = useRef<HTMLSpanElement>(null)
+  const discard = useRef<HTMLSpanElement>(null)
+  const { arriving, flights } = useHandFlights(player, fan, deck, discard)
   return (
     <section
       className="table-hand"
@@ -884,8 +820,9 @@ function MemberHand({
       <h3 id={`hand-${member.id}`} tabIndex={-1}>
         Mão ({player.hand.length})
       </h3>
-      <PileCounters player={player} />
-      <div className="table-hand__fan">
+      <Playmat player={player} deck={deck} discard={discard} />
+      {flights}
+      <div className="table-hand__fan" ref={fan}>
         {player.hand.map((cardId, i) => {
           const card = cards.get(cardId)
           const copyId = player.handCopies[i]?.copyId
@@ -899,6 +836,8 @@ function MemberHand({
               key={i}
               className="table-hand__card"
               draggable={draggable}
+              data-hand-copy={copyId}
+              data-arriving={(copyId && arriving.has(copyId)) || undefined}
               data-payment-copy={draggable ? copyId : undefined}
               onDragStart={(e) => {
                 if (!draggable || !copyId) return
@@ -967,58 +906,6 @@ function HandCard({
   )
 }
 
-function InventoryRow({
-  card,
-  cardId,
-  label,
-  interactions,
-  children,
-}: {
-  card: Card | undefined
-  cardId: string
-  /** Texto da linha, base do nome acessível com destaque (REQ-296). */
-  label: string
-  interactions: InteractionControls | null
-  children: ReactNode
-}) {
-  const { ref, handlers, modal } = useCardDetail<HTMLLIElement>(card)
-  const { active, open, onKeyDown, menu } = useInteractionMenu(
-    ref,
-    interactions,
-    nameOf(interactions?.cards ?? new Map<string, Card>(), cardId),
-    (a) => a.source === 'inventory' && a.cardId === cardId,
-    () => false,
-  )
-  return (
-    <li
-      ref={ref}
-      {...handlers}
-      tabIndex={card === undefined && !active ? undefined : 0}
-      {...(active && {
-        'aria-label': label + interactionSuffix,
-        'data-interaction': '',
-        // Os controles da linha (Equipar, Levar…) continuam valendo.
-        onClick: (event: MouseEvent<HTMLLIElement>) => {
-          if (
-            event.target instanceof Element &&
-            event.target.closest('button, input, label, select, a')
-          )
-            return
-          open()
-        },
-      })}
-      onKeyDown={(event) => {
-        handlers.onKeyDown(event)
-        onKeyDown(event)
-      }}
-    >
-      {children}
-      {modal}
-      {menu}
-    </li>
-  )
-}
-
 /** Título da montaria; com efeito ou habilidade, vira a carta com destaque e mini menu (REQ-296). */
 function MountHeading({
   id,
@@ -1061,10 +948,26 @@ function MountHeading({
   )
 }
 
-const recoverOptions: { option: RecoverAction['option']; label: string }[] = [
-  { option: 'drawToHand', label: 'Comprar cartas' },
-  { option: 'shuffleHand', label: 'Mão no deck' },
-  { option: 'shuffleDiscard', label: 'Descarte no deck' },
+const recoverOptions: {
+  option: RecoverAction['option']
+  label: string
+  icon: string
+}[] = [
+  {
+    option: 'drawToHand',
+    label: 'Comprar cartas',
+    icon: actionIconCatalog.attributeSelect.icon,
+  },
+  {
+    option: 'shuffleHand',
+    label: 'Mão no deck',
+    icon: resourceCatalog.attributeDeck.icon,
+  },
+  {
+    option: 'shuffleDiscard',
+    label: 'Descarte no deck',
+    icon: actionIconCatalog.discard.icon,
+  },
 ]
 
 /** Botão de ação da partida com a descrição do catálogo em tooltip (REQ-150). */
@@ -1272,14 +1175,12 @@ function AdjustDeck({
   player,
   cards,
   onSave,
-  onCancel,
   pending,
   error,
 }: {
   player: PartyMember['player']
   cards: Cards
   onSave: (build: CardCopies[]) => void
-  onCancel: () => void
   pending: boolean
   error: string
 }) {
@@ -1314,54 +1215,62 @@ function AdjustDeck({
   return (
     <section aria-labelledby="adjust-deck-title">
       <h2 id="adjust-deck-title">Ajustar deck</h2>
-      <ul>
-        {cardIds.map((cardId) => {
-          const name = nameOf(cards, cardId)
-          const fieldId = `adjust-${cardId}`
-          const errorId = `${fieldId}-error`
-          const isInvalid = invalid.includes(cardId)
-          return (
-            <li key={cardId}>
-              <p>{name}</p>
-              <AttributeCardPreview card={cards.get(cardId)} />
-              <p>Na build: {copiesIn(player.build, cardId)}</p>
-              {availabilityText(
-                availability?.find((entry) => entry.cardId === cardId)
-                  ?.maxCopies,
-              ).map((line) => (
-                <p key={line}>{line}</p>
-              ))}
-              <p>Na pasta: {copiesIn(player.tcgFolder, cardId)}</p>
-              {player.mount !== null && (
-                <p>
-                  Na pasta extra: {copiesIn(player.mount.tcgFolder, cardId)}
-                </p>
-              )}
-              <label htmlFor={fieldId}>Cópias na build de {name}</label>
-              <input
-                id={fieldId}
-                type="number"
-                min={0}
-                disabled={pending}
-                value={valueOf(cardId)}
-                onChange={(e) =>
-                  setDraft({ ...draft, [cardId]: e.target.value })
-                }
-                aria-invalid={isInvalid}
-                aria-describedby={isInvalid ? errorId : undefined}
-              />
-              {isInvalid && <p id={errorId}>{invalidCopies}</p>}
-            </li>
-          )
-        })}
-      </ul>
-      {error !== '' && <p>{error}</p>}
-      <button type="button" onClick={save} disabled={pending}>
-        Salvar build
-      </button>
-      <button type="button" onClick={onCancel} disabled={pending}>
-        Cancelar
-      </button>
+      <div className="zone-screen__offers">
+        <ul className="offer-grid">
+          {cardIds.map((cardId) => {
+            const name = nameOf(cards, cardId)
+            const fieldId = `adjust-${cardId}`
+            const errorId = `${fieldId}-error`
+            const isInvalid = invalid.includes(cardId)
+            return (
+              <li key={cardId}>
+                <p>{name}</p>
+                <AttributeCardPreview card={cards.get(cardId)} />
+                <p>Na build: {copiesIn(player.build, cardId)}</p>
+                {availabilityText(
+                  availability?.find((entry) => entry.cardId === cardId)
+                    ?.maxCopies,
+                ).map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+                <p>Na pasta: {copiesIn(player.tcgFolder, cardId)}</p>
+                {player.mount !== null && (
+                  <p>
+                    Na pasta extra: {copiesIn(player.mount.tcgFolder, cardId)}
+                  </p>
+                )}
+                <label htmlFor={fieldId}>Cópias na build de {name}</label>
+                <input
+                  id={fieldId}
+                  type="number"
+                  min={0}
+                  disabled={pending}
+                  value={valueOf(cardId)}
+                  onChange={(e) =>
+                    setDraft({ ...draft, [cardId]: e.target.value })
+                  }
+                  aria-invalid={isInvalid}
+                  aria-describedby={isInvalid ? errorId : undefined}
+                />
+                {isInvalid && <p id={errorId}>{invalidCopies}</p>}
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+      <div className="zone-screen__list">
+        <p>Escolha quantas cópias de cada carta vão para a build.</p>
+        {error !== '' && <p>{error}</p>}
+        <NothingSpentYet />
+        <button
+          type="button"
+          className="campaign-primary zone-screen__confirm"
+          onClick={save}
+          disabled={pending}
+        >
+          Salvar build
+        </button>
+      </div>
     </section>
   )
 }
@@ -1943,7 +1852,6 @@ function UseVault({
   player,
   cards,
   onConfirm,
-  onCancel,
   pending,
 }: {
   player: PartyMember['player']
@@ -1952,7 +1860,6 @@ function UseVault({
     operations: VaultOperation[],
     onError: (error: Error) => void,
   ) => void
-  onCancel: () => void
   pending: boolean
 }) {
   const [operations, setOperations] = useState<VaultOperation[]>([])
@@ -2036,132 +1943,135 @@ function UseVault({
   return (
     <section aria-labelledby="use-vault-title">
       <h2 id="use-vault-title">Usar cofre</h2>
-      <h3 id="vault-operations-title">Operações</h3>
-      {operations.length === 0 && <p>Nenhuma operação.</p>}
-      <ol aria-labelledby="vault-operations-title">
-        {operations.map((op, i) => (
-          <li key={i}>
-            <span>
-              {i + 1}. {describeOperation(op, cards)}
-            </span>
-            {failure !== null && refusedIndex === i && (
-              <strong>Recusada</strong>
-            )}
+      <div className="zone-screen__offers">
+        <CardOperationForm
+          legend="Guardar no cofre"
+          cardIds={storable}
+          cards={cards}
+          onAdd={(cardId, quantity) =>
+            append({ operation: 'store', cardId, quantity })
+          }
+          pending={pending}
+        />
+        <CardOperationForm
+          legend="Retirar do cofre"
+          cardIds={vaultCardIds}
+          cards={cards}
+          onAdd={(cardId, quantity) =>
+            append({ operation: 'take', cardId, quantity })
+          }
+          pending={pending}
+        />
+        <CardOperationForm
+          legend="Descartar do cofre"
+          cardIds={vaultCardIds}
+          cards={cards}
+          warning="A carta descartada vai para o limbo e não volta."
+          onAdd={(cardId, quantity) =>
+            append({ operation: 'discard', cardId, quantity })
+          }
+          pending={pending}
+        />
+        <BoosterForm
+          cardIds={vaultBoosters}
+          cards={cards}
+          onAdd={(cardId) => append({ operation: 'openBooster', cardId })}
+          pending={pending}
+        />
+        <GoldForm onAdd={append} pending={pending} />
+        <CopiesForm
+          legend="Guardar deck"
+          rows={saveDeckRows}
+          cards={cards}
+          fieldLabel={(cardId) => `Cópias de ${nameOf(cards, cardId)}`}
+          initial={() => 0}
+          onAdd={(list) => append({ operation: 'saveDeck', cards: list })}
+          pending={pending}
+        />
+        {player.vault.decks.map((_, i) => (
+          <div key={i}>
             <button
               type="button"
-              onClick={() => edit(operations.filter((_, j) => j !== i))}
+              onClick={() => append({ operation: 'unpackDeck', deckIndex: i })}
               disabled={pending}
             >
-              Remover
+              Desmontar deck {i + 1}
             </button>
             <button
               type="button"
-              onClick={() => swap(i, i - 1)}
-              disabled={pending || i === 0}
+              onClick={() => append({ operation: 'swapBuild', deckIndex: i })}
+              disabled={pending}
             >
-              Subir
+              Usar deck {i + 1} como build
             </button>
-            <button
-              type="button"
-              onClick={() => swap(i, i + 1)}
-              disabled={pending || i === operations.length - 1}
-            >
-              Descer
-            </button>
-          </li>
+          </div>
         ))}
-      </ol>
-      {failureText !== '' && <p>{failureText}</p>}
-      <button
-        type="button"
-        onClick={() =>
-          onConfirm(operations, (error) => setFailure({ error, operations }))
-        }
-        disabled={pending || operations.length === 0}
-      >
-        Confirmar (1 ponto de ação)
-      </button>
-      <button type="button" onClick={onCancel} disabled={pending}>
-        Cancelar
-      </button>
-      <CardOperationForm
-        legend="Guardar no cofre"
-        cardIds={storable}
-        cards={cards}
-        onAdd={(cardId, quantity) =>
-          append({ operation: 'store', cardId, quantity })
-        }
-        pending={pending}
-      />
-      <CardOperationForm
-        legend="Retirar do cofre"
-        cardIds={vaultCardIds}
-        cards={cards}
-        onAdd={(cardId, quantity) =>
-          append({ operation: 'take', cardId, quantity })
-        }
-        pending={pending}
-      />
-      <CardOperationForm
-        legend="Descartar do cofre"
-        cardIds={vaultCardIds}
-        cards={cards}
-        warning="A carta descartada vai para o limbo e não volta."
-        onAdd={(cardId, quantity) =>
-          append({ operation: 'discard', cardId, quantity })
-        }
-        pending={pending}
-      />
-      <BoosterForm
-        cardIds={vaultBoosters}
-        cards={cards}
-        onAdd={(cardId) => append({ operation: 'openBooster', cardId })}
-        pending={pending}
-      />
-      <GoldForm onAdd={append} pending={pending} />
-      <CopiesForm
-        legend="Guardar deck"
-        rows={saveDeckRows}
-        cards={cards}
-        fieldLabel={(cardId) => `Cópias de ${nameOf(cards, cardId)}`}
-        initial={() => 0}
-        onAdd={(list) => append({ operation: 'saveDeck', cards: list })}
-        pending={pending}
-      />
-      {player.vault.decks.map((_, i) => (
-        <div key={i}>
-          <button
-            type="button"
-            onClick={() => append({ operation: 'unpackDeck', deckIndex: i })}
-            disabled={pending}
-          >
-            Desmontar deck {i + 1}
-          </button>
-          <button
-            type="button"
-            onClick={() => append({ operation: 'swapBuild', deckIndex: i })}
-            disabled={pending}
-          >
-            Usar deck {i + 1} como build
-          </button>
-        </div>
-      ))}
-      <CopiesForm
-        legend="Editar build"
-        rows={buildRows}
-        cards={cards}
-        fieldLabel={(cardId) => `Cópias na build de ${nameOf(cards, cardId)}`}
-        details={(cardId) => [
-          `Na build: ${inBuild(cardId)}`,
-          `No cofre: ${inVault(cardId)}`,
-          ...availabilityText(
-            availability?.find((entry) => entry.cardId === cardId)?.maxCopies,
-          ),
-        ]}
-        initial={inBuild}
-        onAdd={(build) => append({ operation: 'editBuild', build })}
-        pending={pending}
-      />
+        <CopiesForm
+          legend="Editar build"
+          rows={buildRows}
+          cards={cards}
+          fieldLabel={(cardId) => `Cópias na build de ${nameOf(cards, cardId)}`}
+          details={(cardId) => [
+            `Na build: ${inBuild(cardId)}`,
+            `No cofre: ${inVault(cardId)}`,
+            ...availabilityText(
+              availability?.find((entry) => entry.cardId === cardId)?.maxCopies,
+            ),
+          ]}
+          initial={inBuild}
+          onAdd={(build) => append({ operation: 'editBuild', build })}
+          pending={pending}
+        />
+      </div>
+      <div className="zone-screen__list">
+        <h3 id="vault-operations-title">Operações</h3>
+        {operations.length === 0 && <p>Nenhuma operação.</p>}
+        <ol aria-labelledby="vault-operations-title">
+          {operations.map((op, i) => (
+            <li key={i}>
+              <span>
+                {i + 1}. {describeOperation(op, cards)}
+              </span>
+              {failure !== null && refusedIndex === i && (
+                <strong>Recusada</strong>
+              )}
+              <button
+                type="button"
+                onClick={() => edit(operations.filter((_, j) => j !== i))}
+                disabled={pending}
+              >
+                Remover
+              </button>
+              <button
+                type="button"
+                onClick={() => swap(i, i - 1)}
+                disabled={pending || i === 0}
+              >
+                Subir
+              </button>
+              <button
+                type="button"
+                onClick={() => swap(i, i + 1)}
+                disabled={pending || i === operations.length - 1}
+              >
+                Descer
+              </button>
+            </li>
+          ))}
+        </ol>
+        {failureText !== '' && <p>{failureText}</p>}
+        <NothingSpentYet />
+        <button
+          type="button"
+          className="campaign-primary zone-screen__confirm"
+          onClick={() =>
+            onConfirm(operations, (error) => setFailure({ error, operations }))
+          }
+          disabled={pending || operations.length === 0}
+        >
+          Confirmar (1 ponto de ação)
+        </button>
+      </div>
     </section>
   )
 }
@@ -2287,13 +2197,11 @@ function hasHereActions(party: Party, host: PartyMember): boolean {
 
 function HereActions({
   party,
-  cards,
   onStartEvent,
   onCompleteDimension,
   onSaveRespawnPoint,
-  onRecover,
+  onChoose,
   onAdjust,
-  onScavenge,
   onVault,
   onMarket,
   onBlacksmith,
@@ -2302,16 +2210,14 @@ function HereActions({
   marketing,
   smithing,
   pending,
-  tradeControl,
 }: {
   party: Party
-  cards: Cards
   onStartEvent: () => void
   onCompleteDimension: () => void
   onSaveRespawnPoint: () => void
-  onRecover: (option: RecoverAction['option']) => void
+  /** Abre o modal da escolha (REQ-353). */
+  onChoose: (kind: 'recover' | 'scavenge') => void
   onAdjust: () => void
-  onScavenge: (cardId: string) => void
   onVault: () => void
   onMarket: () => void
   onBlacksmith: (source: BlacksmithSource) => void
@@ -2320,9 +2226,7 @@ function HereActions({
   marketing: boolean
   smithing: BlacksmithSource | null
   pending: boolean
-  tradeControl: ReactNode
 }) {
-  const [recovering, setRecovering] = useState(false)
   const host = party.members.find((m) => m.isHost)
   if (host === undefined) return null
   const actions = host.player.availableActions
@@ -2339,28 +2243,12 @@ function HereActions({
           />
         )}
       {actions.includes('recover') && (
-        <>
-          <ZoneAction
-            action="recover"
-            aria-expanded={recovering}
-            onClick={() => setRecovering(!recovering)}
-            disabled={pending}
-            label="Recuperar"
-          />
-          {recovering && (
-            <div role="group" aria-label="Recuperar">
-              {recoverOptions.map(({ option, label }) => (
-                <ZoneAction
-                  key={option}
-                  action={option}
-                  onClick={() => onRecover(option)}
-                  disabled={pending}
-                  label={label}
-                />
-              ))}
-            </div>
-          )}
-        </>
+        <ZoneAction
+          action="recover"
+          onClick={() => onChoose('recover')}
+          disabled={pending}
+          label="Recuperar"
+        />
       )}
       {actions.includes('adjustDeck') && (
         <ZoneAction
@@ -2370,19 +2258,15 @@ function HereActions({
           label="Ajustar deck"
         />
       )}
-      {actions.includes('scavenge') && (
-        <div role="group" aria-label="Vasculhar">
-          {host.player.scavengeTargets.map((cardId) => (
-            <ZoneAction
-              key={cardId}
-              action="scavenge"
-              onClick={() => onScavenge(cardId)}
-              disabled={pending}
-              label={`Vasculhar ${nameOf(cards, cardId)}`}
-            />
-          ))}
-        </div>
-      )}
+      {actions.includes('scavenge') &&
+        host.player.scavengeTargets.length > 0 && (
+          <ZoneAction
+            action="scavenge"
+            onClick={() => onChoose('scavenge')}
+            disabled={pending}
+            label="Vasculhar"
+          />
+        )}
       {actions.includes('useVault') && (
         <ZoneAction
           action="useVault"
@@ -2438,7 +2322,6 @@ function HereActions({
           label="Concluir dimensão (1 PA)"
         />
       )}
-      {tradeControl}
     </div>
   )
 }
@@ -2522,66 +2405,6 @@ function DimensionCompletionDialog({
   )
 }
 
-function EncounterInventory({
-  player,
-  cards,
-  interactions,
-}: {
-  player: PartyMember['player']
-  cards: Cards
-  interactions: InteractionControls | null
-}) {
-  const [index, setIndex] = useState(0)
-  const size = 4
-  const pages = Math.max(1, Math.ceil(player.inventory.length / size))
-  const page = Math.min(index, pages - 1)
-  return (
-    <section className="event-inventory" aria-label="Inventário do encontro">
-      <strong>Inventário</strong>
-      {!player.inventory.length && <p>Inventário vazio.</p>}
-      <ul>
-        {player.inventory
-          .slice(page * size, (page + 1) * size)
-          .map(({ cardId, quantity, equipmentState }, i) => {
-            const label = `${quantity}× ${nameOf(cards, cardId)}${equipmentStateSuffix(equipmentState, cards.get(cardId))}`
-            return (
-              <InventoryRow
-                key={page * size + i}
-                card={cards.get(cardId)}
-                cardId={cardId}
-                label={label}
-                interactions={interactions}
-              >
-                {label}
-              </InventoryRow>
-            )
-          })}
-      </ul>
-      {pages > 1 && (
-        <div>
-          <button
-            aria-label="Página anterior do inventário"
-            disabled={!page}
-            onClick={() => setIndex(page - 1)}
-          >
-            ‹
-          </button>{' '}
-          <span aria-live="polite">
-            {page + 1}/{pages}
-          </span>{' '}
-          <button
-            aria-label="Próxima página do inventário"
-            disabled={page === pages - 1}
-            onClick={() => setIndex(page + 1)}
-          >
-            ›
-          </button>
-        </div>
-      )}
-    </section>
-  )
-}
-
 type HudPanel = 'inventory' | 'folder'
 
 function PreparedMatch({
@@ -2605,7 +2428,6 @@ function PreparedMatch({
   onUseAbility,
   onEvent,
   eventError,
-  eventStatus,
   outcome,
   onLeaveOutcome,
   adjustError,
@@ -2619,7 +2441,8 @@ function PreparedMatch({
   setSmithing,
   moving,
   quests,
-  tradeControl,
+  memberActions,
+  unresolved,
   tradeEditor,
   sheetMemberId,
   onCloseSheet,
@@ -2647,7 +2470,9 @@ function PreparedMatch({
   classes: ClassDefinition[]
   cards: Cards
   quests: ReactNode
-  tradeControl: ReactNode
+  memberActions: MemberActions
+  /** Ação sem resposta, a reenviar ou retomar (REQ-124). */
+  unresolved: boolean
   tradeEditor: ReactNode
   onMove: (zoneId: string, viaZoneId?: string) => void
   onCompleteDimension: () => void
@@ -2676,7 +2501,6 @@ function PreparedMatch({
   onUseAbility: PrepareControls['onUseAbility']
   onEvent: (action: RandomEventAction) => void
   eventError: Error | null
-  eventStatus?: ReactNode
   /** Desfecho do encontro visto nesta sessão, até o retorno ao mapa (REQ-299). */
   outcome: RandomEventOutcome | null
   onLeaveOutcome: () => void
@@ -2753,26 +2577,120 @@ function PreparedMatch({
       )}
     </Modal>
   )
-  const vaultModal = !party.triggeredEffectChoice &&
-    vaulting &&
-    host !== undefined && (
-      <Modal
-        open
-        title="Cofre"
-        size="wide"
-        onClose={() => {
-          if (!moving) setVaulting(false)
-        }}
-      >
-        <VaultContents member={host} cards={cards} />
+  /* REQ-359: uma ação sem resposta se retoma pelos botões da partida, então a
+     tela sai da frente deles até lá. */
+  const canShowScreen =
+    host !== undefined &&
+    !party.triggeredEffectChoice &&
+    !party.randomEventEncounter &&
+    !outcome &&
+    !combatStage &&
+    !unresolved
+  const screen = !canShowScreen ? null : adjusting ? (
+    <ZoneScreen
+      title="Ajustar deck"
+      gold={host.player.gold}
+      busy={moving}
+      onBack={() => setAdjusting(false)}
+    >
+      <AdjustDeck
+        player={host.player}
+        cards={cards}
+        onSave={onSaveBuild}
+        pending={moving}
+        error={adjustError}
+      />
+    </ZoneScreen>
+  ) : vaulting ? (
+    <ZoneScreen
+      title="Cofre"
+      gold={host.player.gold}
+      busy={moving}
+      onBack={() => setVaulting(false)}
+    >
+      <div className="zone-screen--vault">
+        <div>
+          <VaultContents member={host} cards={cards} />
+        </div>
         <UseVault
           player={host.player}
           cards={cards}
           onConfirm={onUseVault}
-          onCancel={() => setVaulting(false)}
           pending={moving}
         />
-      </Modal>
+      </div>
+    </ZoneScreen>
+  ) : marketing ? (
+    <ZoneScreen
+      title="Mercado"
+      gold={host.player.gold}
+      busy={moving}
+      onBack={() => setMarketing(false)}
+    >
+      <MarketPanel
+        player={host.player}
+        cards={cards}
+        onConfirm={onVisitMarket}
+        pending={moving}
+        failureText={(error, refused) =>
+          marketFailureText(error, refused, cards)
+        }
+      />
+    </ZoneScreen>
+  ) : smithing !== null ? (
+    <ZoneScreen
+      title={smithing === 'blacksmith' ? 'Ferreiro' : 'Oficina do Artífice'}
+      gold={host.player.gold}
+      busy={moving}
+      onBack={() => setSmithing(null)}
+    >
+      <BlacksmithPanel
+        key={smithing}
+        source={smithing}
+        player={host.player}
+        actionPoints={party.turn.actionPoints}
+        cards={cards}
+        onConfirm={(operations, onError) =>
+          onBlacksmith(smithing, operations, onError)
+        }
+        pending={moving}
+        failureText={(error, refusedCardId) =>
+          blacksmithFailureText(error, refusedCardId, cards)
+        }
+      />
+    </ZoneScreen>
+  ) : null
+  /* REQ-353: Recuperar e Vasculhar pedem a escolha num modal. */
+  const [choosing, setChoosing] = useState<'recover' | 'scavenge' | null>(null)
+  const choiceModal = host &&
+    choosing !== null &&
+    host.player.availableActions.includes(choosing) && (
+      <ZoneChoice
+        title={choosing === 'recover' ? 'Recuperar' : 'Vasculhar'}
+        options={
+          choosing === 'recover'
+            ? recoverOptions.map(({ option, label, icon }) => ({
+                id: option,
+                label,
+                description: actionCatalog[option],
+                icon,
+              }))
+            : host.player.scavengeTargets.map((cardId) => ({
+                id: cardId,
+                label: `Vasculhar ${nameOf(cards, cardId)}`,
+                description: 'Usa esta ferramenta nesta zona.',
+                icon: cards.get(cardId)?.imageUrl ?? undefined,
+              }))
+        }
+        pending={moving}
+        onChoose={(id) => {
+          setChoosing(null)
+          const recover = recoverOptions.find(({ option }) => option === id)
+          if (choosing === 'scavenge') onScavenge(id)
+          else if (recover) onRecover(recover.option)
+        }}
+        onClose={() => setChoosing(null)}
+      />
     )
   /* REQ-210 e REQ-299: o evento e o seu desfecho ocupam o palco no lugar do mapa. */
   const event = (party.randomEventEncounter || outcome) && (
@@ -2792,7 +2710,6 @@ function PreparedMatch({
             pending={moving}
             onAction={onEvent}
             error={eventError}
-            status={eventStatus}
             picked={picked}
             onPick={pick}
           />
@@ -2855,19 +2772,21 @@ function PreparedMatch({
               onMove={onMove}
               moving={moving}
               hereHasActions={host !== undefined && hasHereActions(party, host)}
+              memberActions={memberActions}
               hereActions={(close) => (
                 <HereActions
                   party={party}
-                  cards={cards}
                   onStartEvent={() => onEvent({ type: 'startEvent' })}
                   onCompleteDimension={onCompleteDimension}
                   onSaveRespawnPoint={onSaveRespawnPoint}
-                  onRecover={onRecover}
+                  onChoose={(kind) => {
+                    close()
+                    setChoosing(kind)
+                  }}
                   onAdjust={() => {
                     close()
                     setAdjusting(true)
                   }}
-                  onScavenge={onScavenge}
                   onVault={() => {
                     close()
                     setVaulting(true)
@@ -2885,56 +2804,9 @@ function PreparedMatch({
                   marketing={marketing}
                   smithing={smithing}
                   pending={moving}
-                  tradeControl={tradeControl}
                 />
               )}
-            >
-              {!party.triggeredEffectChoice &&
-                adjusting &&
-                host !== undefined && (
-                  <AdjustDeck
-                    player={host.player}
-                    cards={cards}
-                    onSave={onSaveBuild}
-                    onCancel={() => setAdjusting(false)}
-                    pending={moving}
-                    error={adjustError}
-                  />
-                )}
-              {!party.triggeredEffectChoice &&
-                marketing &&
-                host !== undefined && (
-                  <MarketPanel
-                    player={host.player}
-                    cards={cards}
-                    onConfirm={onVisitMarket}
-                    onCancel={() => setMarketing(false)}
-                    pending={moving}
-                    failureText={(error, refused) =>
-                      marketFailureText(error, refused, cards)
-                    }
-                  />
-                )}
-              {!party.triggeredEffectChoice &&
-                smithing !== null &&
-                host !== undefined && (
-                  <BlacksmithPanel
-                    key={smithing}
-                    source={smithing}
-                    player={host.player}
-                    actionPoints={party.turn.actionPoints}
-                    cards={cards}
-                    onConfirm={(operations, onError) =>
-                      onBlacksmith(smithing, operations, onError)
-                    }
-                    onCancel={() => setSmithing(null)}
-                    pending={moving}
-                    failureText={(error, refusedCardId) =>
-                      blacksmithFailureText(error, refusedCardId, cards)
-                    }
-                  />
-                )}
-            </PartyMap>
+            />
           )}
         </section>
         {host && encounter && (
@@ -2957,7 +2829,8 @@ function PreparedMatch({
       )}
       {sheet}
       {panelModal}
-      {vaultModal}
+      {screen}
+      {choiceModal}
     </>
   )
 }
@@ -3090,6 +2963,42 @@ function actionWasRefused(error: Error): boolean {
     error.status < 500 &&
     ![408, 425, 429].includes(error.status)
   )
+}
+
+function deliveryText(
+  delivery: NonNullable<PartyMember['player']['lastRewardDelivery']>,
+  cards: Cards,
+): string {
+  const { cardId, disposition, space } = delivery
+  const end =
+    disposition === 'kept' && space !== null
+      ? `foi para ${receiveSpaceText[space]}.`
+      : {
+          kept: 'foi mantido.',
+          returnedToDeck: 'voltou ao deck de recompensas.',
+          removed: 'saiu da reserva.',
+          sentToLimbo: 'foi enviado ao limbo.',
+        }[disposition]
+  return `${nameOf(cards, cardId)} ${end}`
+}
+
+/** Imagem do autor que combina com a ação (REQ-348); sem uma, o símbolo do nível. */
+function toastIcon(type: PartyAction['type'] | undefined): string | undefined {
+  switch (type) {
+    case 'recover':
+      return resourceCatalog.health.icon
+    case 'visitMarket':
+    case 'negotiate':
+    case 'respondToTrade':
+      return resourceCatalog.gold.icon
+    case 'adjustDeck':
+      return resourceCatalog.attributeDeck.icon
+    case 'move':
+    case 'endTurn':
+      return resourceCatalog.actionPoints.icon
+    default:
+      return undefined
+  }
 }
 
 /** Tela do grupo em sessão (REQ-16): Continuar ao abrir, "Encerrar sessão". */
@@ -3347,7 +3256,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
     [events],
   )
   const combatUpdates = ownCombatUpdates(confirmed?.response)
-  const [tradeOpen, setTradeOpen] = useState(false)
+  const [tradeWith, setTradeWith] = useState<string | null>(null)
   const [tradeRefresh, setTradeRefresh] = useState<
     'loading' | 'failed' | 'updated'
   >()
@@ -3364,6 +3273,9 @@ function PartySessionView({ partyId }: { partyId: string }) {
       ? party.tradeOptions
       : null
 
+  /* Ação sem resposta: os modais saem da frente de "Reenviar ação" e
+     "Retomar sessão" (REQ-124). */
+  const stalled = Boolean(unresolvedAction) && !busy
   const sessionBlocked =
     presenting ||
     playing ||
@@ -3455,7 +3367,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
           .find((member) => member.isHost)
           ?.player.availableActions.includes('negotiate')
       )
-        setTradeOpen(false)
+        setTradeWith(null)
       setTradeDraftVersion((version) => version + 1)
       action.reset()
       setTradeRefresh('updated')
@@ -3467,7 +3379,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
   function confirmTrade(intent: NegotiateAction): void {
     setTradeRefresh(undefined)
     sendAction(intent, {
-      onSuccess: () => setTradeOpen(false),
+      onSuccess: () => setTradeWith(null),
       onError: (error) => {
         if (
           error instanceof ActionNotAllowedError &&
@@ -3643,6 +3555,24 @@ function PartySessionView({ partyId }: { partyId: string }) {
   ])
 
   const delivery = host?.player.lastRewardDelivery
+  const [seenBooster, setSeenBooster] = useState<string>()
+  /* REQ-348: o que os ajudantes fizeram, avisado quando a apresentação acaba. */
+  const [helperLog, setHelperLog] = useState<{
+    events: readonly DomainEvent[]
+    submittedAt: number
+  }>()
+  /* REQ-348: só uma entrega nova vira aviso; ela pode vir de uma ação ou do
+     prazo da escolha (REQ-59), que chega na consulta seguinte. */
+  const deliveryKey = party && JSON.stringify(delivery ?? null)
+  const [seenDelivery, setSeenDelivery] = useState<{
+    key: string
+    submittedAt?: number
+  }>()
+  if (deliveryKey !== undefined && deliveryKey !== seenDelivery?.key)
+    setSeenDelivery({
+      key: deliveryKey,
+      submittedAt: seenDelivery && action.submittedAt,
+    })
   const [adjusting, setAdjusting] = useState(false)
   // Carta do último Preparar: {nome} das mensagens do REQ-45 (no "Guardar", a
   // carta sai do slot, então o nome vem do clique, não do `Party` devolvido).
@@ -3858,30 +3788,144 @@ function PartySessionView({ partyId }: { partyId: string }) {
     status = 'Carregando a partida…'
   }
 
-  const combatStatus = combatAction && !rewardAction && !!party?.combat
-  const rewardStatus = rewardAction && !!reward
-  const eventStatus =
-    eventAction && !!party?.randomEventEncounter && !party.combat
-  const feedback = (
-    <p
-      role="status"
-      className="campaign-feedback"
-      data-trade-outcome={tradeOutcome}
-      data-state={
-        action.isError
-          ? actionWasRefused(action.error)
-            ? 'refused'
-            : 'error'
-          : action.isPending
-            ? 'pending'
-            : action.isSuccess
-              ? 'confirmed'
-              : undefined
-      }
-    >
-      {status}
-    </p>
-  )
+  /* REQ-348: o resultado da ação atual num aviso; uma ação nova o troca, então
+     nada de antes continua na tela. */
+  const inProgress =
+    busy || unresolvedAction || tradeRefresh === 'loading' || !start.isSuccess
+  const failed =
+    action.isError ||
+    end.isError ||
+    start.isError ||
+    cards.error !== null ||
+    classes.isError ||
+    tradeRefresh === 'failed'
+  const actionKey = [
+    action.submittedAt,
+    action.status,
+    start.submittedAt,
+    end.submittedAt,
+    end.status,
+    tradeRefresh,
+    tradeDraftVersion,
+  ].join(':')
+  const toastNames = [
+    ...(party?.members.map(({ characterName }) => characterName) ?? []),
+    ...[...cards.cards.keys()].map((id) => nameOf(cards.cards, id)),
+  ]
+  const mainToast: ToastItem | null =
+    status === ''
+      ? null
+      : {
+          key: actionKey,
+          level:
+            !busy && (failed || tradeOutcome === 'declined')
+              ? 'attention'
+              : 'normal',
+          text: <HighlightedText text={status} names={toastNames} />,
+          tradeOutcome: busy ? undefined : tradeOutcome,
+          icon: failed ? undefined : toastIcon(action.variables?.type),
+          sticky:
+            inProgress ||
+            start.isError ||
+            tradeRefresh === 'failed' ||
+            classes.isPending ||
+            cards.isPending,
+        }
+  const visit =
+    action.isSuccess && action.variables.type === 'visitMarket'
+      ? host?.player.lastMarketVisit
+      : null
+  const smithVisit =
+    action.isSuccess && smithAction ? host?.player.lastBlacksmithVisit : null
+  const helperNames =
+    party && helperLog
+      ? namesAfter(helperLog.events, party.members, combatNames)
+      : new Map<string, string>()
+  const helperName = (id: string) =>
+    helperNames.get(id) ?? nameOf(cards.cards, id, id)
+  const helperToasts: ToastItem[] =
+    helperLog?.submittedAt === action.submittedAt
+      ? helperSummaries(helperLog.events, helperName).map(
+          ({ memberId, alarming, lines }) => ({
+            key: `helper:${helperLog.events[0]?.id}:${memberId}`,
+            level: alarming ? 'attention' : 'normal',
+            text: (
+              <HighlightedText
+                text={`${helperName(memberId)} terminou a vez.`}
+                names={toastNames}
+              />
+            ),
+            detail: lines.length > 0 && (
+              <ul>
+                {lines.slice(-4).map((line, i) => (
+                  <li key={i}>
+                    <HighlightedText text={line} names={toastNames} />
+                  </li>
+                ))}
+              </ul>
+            ),
+          }),
+        )
+      : []
+  const otherToasts: ToastItem[] = [
+    ...helperToasts,
+    ...(visit
+      ? [
+          {
+            key: `market:${actionKey}`,
+            level: 'normal' as const,
+            icon: resourceCatalog.gold.icon,
+            text: 'Compras e vendas concluídas.',
+            detail: <MarketResult visit={visit} cards={cards.cards} />,
+          },
+        ]
+      : []),
+    ...(smithVisit
+      ? [
+          {
+            key: `blacksmith:${actionKey}`,
+            level: 'normal' as const,
+            text: 'O trabalho terminou.',
+            detail: (
+              <BlacksmithResult
+                visit={smithVisit}
+                view={host?.player.blacksmith ?? null}
+                cards={cards.cards}
+              />
+            ),
+          },
+        ]
+      : []),
+    ...(delivery && seenDelivery?.submittedAt === action.submittedAt && !playing
+      ? [
+          {
+            key: `delivery:${actionKey}`,
+            level:
+              delivery.disposition === 'sentToLimbo'
+                ? ('attention' as const)
+                : ('normal' as const),
+            text: (
+              <HighlightedText
+                text={deliveryText(delivery, cards.cards)}
+                names={toastNames}
+              />
+            ),
+          },
+        ]
+      : []),
+  ]
+  const boosterKey = `booster:${actionKey}`
+  const boosterOpening =
+    action.isSuccess &&
+    (action.variables.type === 'prepare'
+      ? action.variables.operation === 'openBooster'
+      : action.variables.type === 'useVault' &&
+        action.variables.operations.some(
+          ({ operation }) => operation === 'openBooster',
+        )) &&
+    seenBooster !== boosterKey
+      ? host?.player.lastBoosterOpening
+      : null
 
   const canReturnHome =
     frozenSession ||
@@ -3899,7 +3943,10 @@ function PartySessionView({ partyId }: { partyId: string }) {
           combatNames={
             party.combat ? combatNames : (confirmed?.combatNames ?? combatNames)
           }
-          onFinish={finishPresentation}
+          onFinish={() => {
+            setHelperLog({ events, submittedAt: action.submittedAt })
+            finishPresentation()
+          }}
         />
       </main>
     )
@@ -3907,7 +3954,6 @@ function PartySessionView({ partyId }: { partyId: string }) {
 
   const tail = (
     <>
-      {!combatStatus && !rewardStatus && !eventStatus && feedback}
       {/* REQ-343: em andamento a ação ainda não falhou, então nada a retomar. */}
       {unresolvedAction && !busy && (
         <button
@@ -3927,37 +3973,16 @@ function PartySessionView({ partyId }: { partyId: string }) {
             Retomar sessão
           </button>
         )}
-      {action.isSuccess &&
-        action.variables.type === 'visitMarket' &&
-        host?.player.lastMarketVisit != null && (
-          <MarketResult
-            visit={host.player.lastMarketVisit}
-            cards={cards.cards}
-          />
-        )}
-      {action.isSuccess &&
-        (action.variables.type === 'visitBlacksmith' ||
-          action.variables.type === 'artificerWorkshop') &&
-        host?.player.lastBlacksmithVisit != null && (
-          <BlacksmithResult
-            visit={host.player.lastBlacksmithVisit}
-            view={host.player.blacksmith}
-            cards={cards.cards}
-          />
-        )}
-      {action.isSuccess &&
-        (action.variables.type === 'prepare'
-          ? action.variables.operation === 'openBooster'
-          : action.variables.type === 'useVault' &&
-            action.variables.operations.some(
-              ({ operation }) => operation === 'openBooster',
-            )) &&
-        host?.player.lastBoosterOpening != null && (
-          <BoosterResult
-            opening={host.player.lastBoosterOpening}
-            cards={cards.cards}
-          />
-        )}
+      {boosterOpening && (
+        <Modal
+          open
+          title="Booster aberto"
+          size="wide"
+          onClose={() => setSeenBooster(boosterKey)}
+        >
+          <BoosterResult opening={boosterOpening} cards={cards.cards} />
+        </Modal>
+      )}
       {canReturnHome && (
         <Link to={homeReturnTo(location.state).to}>Voltar ao início</Link>
       )}
@@ -3984,7 +4009,15 @@ function PartySessionView({ partyId }: { partyId: string }) {
     </>
   )
 
-  if (!party) return <main className="campaign campaign--session">{tail}</main>
+  if (!party)
+    return (
+      <main className="campaign campaign--session">
+        <p role="status" className="campaign-feedback">
+          {status}
+        </p>
+        {tail}
+      </main>
+    )
   const current = party.members.find(({ id }) => id === party.turn.memberId)
   const recruitment =
     ownedDecision &&
@@ -4027,6 +4060,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
 
   return (
     <div className="hud">
+      <ToastStack main={mainToast} others={otherToasts} />
       <p
         className="turn-announcement"
         data-testid="turn-announcement"
@@ -4104,7 +4138,6 @@ function PartySessionView({ partyId }: { partyId: string }) {
         anchor={objectivesButton}
         title="Objetivos"
         className="objectives-panel"
-        animateExit
         onClose={() => setHudModal(null)}
       >
         <p className="objectives__dimension">
@@ -4156,7 +4189,6 @@ function PartySessionView({ partyId }: { partyId: string }) {
                 cards={cards.cards}
                 names={combatNames}
                 catalogPending={cards.isPending}
-                status={combatStatus && feedback}
                 playback={playback}
                 onFinishPlayback={finishPlayback}
                 pending={canPlayCombatTurn ? sessionBlocked : actionsBlocked}
@@ -4201,7 +4233,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
           decisions={
             !playing && (
               <>
-                {ownedTrade && (
+                {ownedTrade && !stalled && (
                   <TradeDecision
                     key={ownedTrade.id}
                     trade={ownedTrade}
@@ -4246,7 +4278,6 @@ function PartySessionView({ partyId }: { partyId: string }) {
                         : undefined
                     }
                     cards={cards.cards}
-                    status={rewardStatus ? feedback : undefined}
                     disabled={
                       reward.memberId !== host?.id ||
                       !host.player.availableActions.includes('resolveReward') ||
@@ -4369,7 +4400,6 @@ function PartySessionView({ partyId }: { partyId: string }) {
           onUseAbility={(intent) => sendAction(intent)}
           onEvent={(event) => sendAction(event)}
           eventError={eventAction ? action.error : null}
-          eventStatus={eventStatus ? feedback : undefined}
           outcome={outcome}
           onLeaveOutcome={() => setSeenEncounterId(undefined)}
           adjustError={
@@ -4393,19 +4423,17 @@ function PartySessionView({ partyId }: { partyId: string }) {
           setMarketing={setMarketing}
           smithing={smithing}
           setSmithing={setSmithing}
-          tradeControl={
-            tradeOptions && (
-              <ZoneAction
-                action="negotiate"
-                label="Negociar"
-                disabled={actionsBlocked || tradeOpen}
-                onClick={() => {
-                  setTradeRefresh(undefined)
-                  setTradeOpen(true)
-                }}
-              />
-            )
-          }
+          unresolved={stalled}
+          memberActions={{
+            onOpenSheet: setSheetMemberId,
+            tradeTargets:
+              tradeOptions?.targets.map(({ memberId }) => memberId) ?? [],
+            onNegotiate: (memberId) => {
+              setTradeRefresh(undefined)
+              setTradeWith(memberId)
+            },
+            pending: actionsBlocked,
+          }}
           tradeEditor={
             tradeRefresh === 'failed' ? (
               <button
@@ -4417,18 +4445,20 @@ function PartySessionView({ partyId }: { partyId: string }) {
               </button>
             ) : (
               tradeOptions &&
-              tradeOpen &&
+              tradeWith !== null &&
+              !stalled &&
               party.revision !== undefined && (
                 <TradeOffer
                   revision={party.revision}
                   draftVersion={tradeDraftVersion}
                   options={tradeOptions}
+                  initialRecipient={tradeWith}
                   members={party.members}
                   cards={cards.cards}
                   pending={actionsBlocked}
                   onConfirm={confirmTrade}
                   onClose={() => {
-                    setTradeOpen(false)
+                    setTradeWith(null)
                     setTradeRefresh(undefined)
                   }}
                 />
@@ -4445,22 +4475,6 @@ function PartySessionView({ partyId }: { partyId: string }) {
                   pending={actionsBlocked}
                   onAction={(intent) => sendAction(intent)}
                 />
-              )}
-              {delivery && (
-                <p
-                  className="campaign-panel campaign-outcome"
-                  aria-live="polite"
-                >
-                  {nameOf(cards.cards, delivery.cardId)}{' '}
-                  {delivery.disposition === 'kept' && delivery.space !== null
-                    ? `foi para ${receiveSpaceText[delivery.space]}.`
-                    : {
-                        kept: 'foi mantido.',
-                        returnedToDeck: 'voltou ao deck de recompensas.',
-                        removed: 'saiu da reserva.',
-                        sentToLimbo: 'foi enviado ao limbo.',
-                      }[delivery.disposition]}
-                </p>
               )}
               {tail}
             </>

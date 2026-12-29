@@ -12,6 +12,19 @@ async function openHere(page: Page) {
   return here
 }
 
+/** "Nesta zona" → menu do primeiro membro → "Negociar" (REQ-352). */
+async function negotiate(page: Page) {
+  const here = await openHere(page)
+  await here
+    .getByRole('list', { name: 'Nesta zona' })
+    .getByRole('button')
+    .first()
+    .click()
+  await here.getByRole('button', { name: 'Negociar', exact: true }).click()
+  await expect(page.getByRole('list', { name: 'Nesta zona' })).toHaveCount(0)
+  await expect(page.getByLabel('Destinatário')).not.toHaveValue('')
+}
+
 const sizes = [
   { width: 1280, height: 720 },
   { width: 2560, height: 1440 },
@@ -31,15 +44,16 @@ for (const size of sizes) {
   }) => {
     await page.setViewportSize(size)
     await page.goto('/grupo/fixture.trade-capacity')
-    const here = await openHere(page)
-    await page.getByRole('button', { name: 'Negociar', exact: true }).click()
-    // O popover da zona continua aberto e pode cobrir o editor (REQ-139).
-    await here.getByRole('button', { name: 'Fechar' }).click()
-    await page.getByLabel('Destinatário').selectOption({ index: 1 })
+    await negotiate(page)
     const offered = page.getByRole('group', { name: 'Você oferece' })
     const requested = page.getByRole('group', { name: 'Você pede' })
-    const [a, b] = [await offered.boundingBox(), await requested.boundingBox()]
-    expect(a && b && Math.abs(a.y - b.y) < 1 && a.x < b.x).toBe(true)
+    // A entrada do modal é animada: espera ele assentar.
+    await expect(async () => {
+      const a = (await offered.boundingBox())!
+      const b = (await requested.boundingBox())!
+      expect(Math.abs(a.y - b.y)).toBeLessThan(1)
+      expect(a.x).toBeLessThan(b.x)
+    }).toPass()
     await noHorizontalScroll(page)
 
     const sword = requested.locator('.trade-item', { hasText: 'Espada Curta' })
@@ -73,10 +87,7 @@ test('REQ-134: aceite e recusa têm marcadores distintos', async ({ page }) => {
     ['decline', '✕ '],
   ] as const) {
     await page.goto('/grupo/fixture.trade-' + scenario)
-    const here = await openHere(page)
-    await page.getByRole('button', { name: 'Negociar', exact: true }).click()
-    await here.getByRole('button', { name: 'Fechar' }).click()
-    await page.getByLabel('Destinatário').selectOption({ index: 1 })
+    await negotiate(page)
     await page
       .getByRole('group', { name: 'Você oferece' })
       .getByRole('spinbutton', { name: /Ouro/ })

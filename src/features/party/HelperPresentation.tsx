@@ -1,40 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { Card } from '../../api/catalog'
 import type { DomainEvent, Party } from '../../api/parties'
-import { combatUpdateText, participantNames } from './combatUpdateText'
+import { eventText, namesAfter } from './helperEvents'
 import { PartyMap } from './PartyMap'
 import { nameOf } from './cardNames'
 import { TurnOverlay } from './TurnOverlay'
-
-function eventText(event: DomainEvent, name: (id: string) => string) {
-  switch (event.type) {
-    case 'turnStarted':
-      return `Início da vez em ${name(event.payload.zoneId)}`
-    case 'turnEnded':
-      return 'Fim da vez'
-    case 'moved':
-      return `Movimento · ${[event.payload.fromZoneId, ...event.payload.traversedZoneIds].map(name).join(' → ')}`
-    case 'randomEventStarted':
-      return `Evento aleatório · Antecipação em ${name(event.payload.zoneId)}`
-    case 'randomEventRevealed':
-      return `Evento aleatório · ${event.payload.cardTitle}`
-    case 'randomEventPhaseChanged':
-      return event.payload.phase === 'success' ? 'Êxito' : 'Revés'
-    case 'randomEventEnded':
-      return 'Evento aleatório encerrado'
-    case 'tradeOpened':
-      return `${name(event.payload.initiatorMemberId)} abriu uma oferta para ${name(event.payload.inviteeMemberId)}.`
-    case 'tradeResolved': {
-      const { initiatorMemberId, inviteeMemberId, outcome } = event.payload
-      if (outcome === 'cancelled')
-        return `${name(initiatorMemberId)} cancelou a oferta para ${name(inviteeMemberId)}.`
-      const decision = outcome === 'accepted' ? 'aceitou' : 'recusou'
-      return `${name(inviteeMemberId)} ${decision} a oferta de ${name(initiatorMemberId)}.`
-    }
-    case 'combatUpdated':
-      return combatUpdateText(event.payload.update, name)
-  }
-}
 
 export function HelperPresentation({
   party,
@@ -60,23 +30,11 @@ export function HelperPresentation({
   }, [events, index, onFinish])
 
   const event = events[index]
-  const names = new Map([
-    ...combatNames,
-    ...party.members.map(
-      ({ id, characterName }) => [id, characterName] as const,
-    ),
-  ])
-  for (const entry of events.slice(0, index + 1)) {
-    if (
-      entry.type === 'combatUpdated' &&
-      entry.payload.update.type === 'combatStarted'
-    ) {
-      for (const [id, name] of participantNames(
-        entry.payload.update.participants,
-      ))
-        names.set(id, name)
-    }
-  }
+  const names = namesAfter(
+    events.slice(0, index + 1),
+    party.members,
+    combatNames,
+  )
   const titleOf = (id: string) => names.get(id) ?? nameOf(cards, id, id)
   // REQ-320: dentro do tempo do passo, cujo texto já o anuncia.
   const starting =

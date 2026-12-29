@@ -17,6 +17,7 @@ import { ZoneAction } from '../../ui/ZoneAction'
 import { MapCamera } from './MapCamera'
 import { MapStage } from './MapStage'
 import { MemberAvatar } from './MemberAvatar'
+import { ZoneMembers, type MemberActions } from './ZoneMembers'
 import { interactionSuffix } from './interaction'
 import { zoneLocationHint, zoneTypeHint } from './zoneHints'
 
@@ -102,7 +103,7 @@ export function PartyMap({
   movement,
   hereActions,
   hereHasActions = false,
-  children,
+  memberActions,
 }: {
   party: Party
   cards: ReadonlyMap<string, Card>
@@ -114,7 +115,8 @@ export function PartyMap({
   hereActions?: (close: () => void) => ReactNode
   /** O popover da zona do host tem ações (REQ-139): a zona ganha o destaque (REQ-296). */
   hereHasActions?: boolean
-  children?: ReactNode
+  /** Ver ficha e negociar com quem está na zona (REQ-352). */
+  memberActions?: MemberActions
 }) {
   const host = party.members.find((m) => m.isHost)
   // REQ-139: a zona escolhida vale só no mapa da dimensão em que foi clicada.
@@ -296,6 +298,7 @@ export function PartyMap({
       {onMove && chosenId !== null && (
         <Popover
           className="zone-popover"
+          towardCenter
           open={popoverOpen}
           anchor={anchor}
           title={titleOf(chosenId)}
@@ -349,6 +352,15 @@ export function PartyMap({
                   <p>Sem pontos de ação para Movimentar.</p>
                 )
               ))}
+            {memberActions && (
+              <ZoneMembers
+                members={party.members.filter(
+                  (m) => !m.isHost && m.player.zoneId === chosenId,
+                )}
+                actions={memberActions}
+                onClose={() => setPopoverOpen(false)}
+              />
+            )}
             <section className="zone-popover__crossings">
               <h3 id={crossingsId}>Travessias</h3>
               {chosenLinks.length === 0 ? (
@@ -372,7 +384,6 @@ export function PartyMap({
           </ZonePopoverBody>
         </Popover>
       )}
-      {onMove && <div className="campaign-panel campaign-zone">{children}</div>}
     </div>
   )
 }

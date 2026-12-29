@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { Card } from '../../api/catalog'
 import type { PartyMember } from '../../api/parties'
@@ -11,6 +11,7 @@ import {
   type TradeSideView,
 } from '../../api/trade'
 import { useCardDetail } from '../../ui/cards/cardDetail'
+import { Modal } from '../../ui/overlays/Modal'
 import { nameOf } from './cardNames'
 import { equipmentStateSuffix } from './equipmentState'
 
@@ -81,57 +82,61 @@ export function TradeDecision({
   pending: boolean
   onRespond: (accept: boolean) => void
 }) {
-  const titleId = useId()
   const name = (id: string) =>
     members.find((member) => member.id === id)?.characterName ?? id
   const sender = name(trade.initiatorMemberId)
   const recipient = name(trade.inviteeMemberId)
 
   return (
-    <section className="campaign-panel" aria-labelledby={titleId}>
-      <h2 id={titleId}>Oferta de negociação</h2>
-      <div className="trade-sides">
-        {[
-          { label: `${sender} oferece a ${recipient}`, side: trade.offered },
-          { label: `Em troca, ${recipient} oferece`, side: trade.requested },
-        ].map(({ label, side }) => (
-          <fieldset key={label}>
-            <legend>{label}</legend>
-            {side.gold === 0 && side.items.length === 0 ? (
-              <p>Nenhuma transferência.</p>
-            ) : (
-              <ul>
-                {side.gold > 0 && <li>{side.gold} × Ouro</li>}
-                {side.items.map((item) => (
-                  <li key={origin(item)}>
-                    {item.copies} ×{' '}
-                    <TradeItem cardId={item.cardId} cards={cards}>
-                      {itemLabel(item, cards)}
-                    </TradeItem>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </fieldset>
-        ))}
-      </div>
-      <div className="campaign-controls">
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => onRespond(true)}
-        >
-          Aceitar
-        </button>
-        <button
-          type="button"
-          disabled={pending}
-          onClick={() => onRespond(false)}
-        >
-          Recusar
-        </button>
-      </div>
-    </section>
+    // REQ-356: sem saída por Esc ou clique fora; só respondendo.
+    <Modal open size="wide" title="Oferta de negociação" dismissible={false}>
+      <section
+        className="campaign trade-modal"
+        aria-label="Oferta de negociação"
+      >
+        <div className="trade-sides">
+          {[
+            { label: `${sender} oferece a ${recipient}`, side: trade.offered },
+            { label: `Em troca, ${recipient} oferece`, side: trade.requested },
+          ].map(({ label, side }) => (
+            <fieldset key={label}>
+              <legend>{label}</legend>
+              {side.gold === 0 && side.items.length === 0 ? (
+                <p>Nenhuma transferência.</p>
+              ) : (
+                <ul>
+                  {side.gold > 0 && <li>{side.gold} × Ouro</li>}
+                  {side.items.map((item) => (
+                    <li key={origin(item)}>
+                      {item.copies} ×{' '}
+                      <TradeItem cardId={item.cardId} cards={cards}>
+                        {itemLabel(item, cards)}
+                      </TradeItem>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </fieldset>
+          ))}
+        </div>
+        <div className="campaign-controls">
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => onRespond(true)}
+          >
+            Aceitar
+          </button>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => onRespond(false)}
+          >
+            Recusar
+          </button>
+        </div>
+      </section>
+    </Modal>
   )
 }
 
@@ -306,12 +311,15 @@ export function TradeOffer({
   revision,
   options,
   draftVersion,
+  initialRecipient,
   members,
   cards,
   pending,
   onConfirm,
   onClose,
 }: {
+  /** Membro escolhido no mapa (REQ-352); dá para trocar. */
+  initialRecipient: string
   revision: number
   draftVersion: number
   options: TradeOptions
@@ -321,42 +329,49 @@ export function TradeOffer({
   onConfirm: (action: NegotiateAction) => void
   onClose: () => void
 }) {
-  const titleId = useId()
-  const [recipient, setRecipient] = useState('')
+  const [recipient, setRecipient] = useState(initialRecipient)
   const target = options.targets.find(({ memberId }) => memberId === recipient)
   return (
-    <section className="campaign-panel" aria-labelledby={titleId}>
-      <h3 id={titleId}>Negociação</h3>
-      <label>
-        Destinatário{' '}
-        <select
-          disabled={pending}
-          value={target?.memberId ?? ''}
-          onChange={(event) => setRecipient(event.target.value)}
-        >
-          <option value="">Selecione</option>
-          {options.targets.map(({ memberId }) => (
-            <option key={memberId} value={memberId}>
-              {members.find(({ id }) => id === memberId)?.characterName ??
-                memberId}
-            </option>
-          ))}
-        </select>
-      </label>
-      {target && (
-        <TradeDraft
-          key={JSON.stringify([revision, draftVersion, recipient])}
-          revision={revision}
-          initiator={options.initiator}
-          target={target}
-          cards={cards}
-          pending={pending}
-          onConfirm={onConfirm}
-        />
-      )}
-      <button type="button" disabled={pending} onClick={onClose}>
-        Fechar negociação
-      </button>
-    </section>
+    <Modal
+      open
+      size="wide"
+      title="Negociação"
+      onClose={() => {
+        if (!pending) onClose()
+      }}
+    >
+      <section className="campaign trade-modal" aria-label="Negociação">
+        <label>
+          Destinatário{' '}
+          <select
+            disabled={pending}
+            value={target?.memberId ?? ''}
+            onChange={(event) => setRecipient(event.target.value)}
+          >
+            <option value="">Selecione</option>
+            {options.targets.map(({ memberId }) => (
+              <option key={memberId} value={memberId}>
+                {members.find(({ id }) => id === memberId)?.characterName ??
+                  memberId}
+              </option>
+            ))}
+          </select>
+        </label>
+        {target && (
+          <TradeDraft
+            key={JSON.stringify([revision, draftVersion, recipient])}
+            revision={revision}
+            initiator={options.initiator}
+            target={target}
+            cards={cards}
+            pending={pending}
+            onConfirm={onConfirm}
+          />
+        )}
+        <button type="button" disabled={pending} onClick={onClose}>
+          Fechar negociação
+        </button>
+      </section>
+    </Modal>
   )
 }

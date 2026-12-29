@@ -42,7 +42,7 @@ test('REQ-59, REQ-117, REQ-118 e REQ-299: consulta a recompensa sem arte e retom
   await expect(card.locator('.card-category-frame')).toBeVisible()
   await expect(card.getByRole('img')).toHaveCount(0)
   await reward.getByRole('button', { name: 'Manter' }).click()
-  await expect(reward.getByRole('status')).toHaveText(
+  await expect(page.getByRole('status')).toHaveText(
     'O lote não libera espaço para a recompensa.',
   )
   await reward
@@ -241,20 +241,13 @@ test('REQ-306: o detalhe da carta do evento não mostra os desfechos antes da de
   await expect(card).toBeFocused()
 })
 
-test('REQ-328: inventário paginado e indicador sem movimento', async ({
+test('REQ-328: inventário inteiro à vista e indicador sem movimento', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/grupo/party-evento-inventario')
   const inventory = page.getByRole('region', { name: 'Inventário do encontro' })
-  await expect(inventory.getByRole('listitem')).toHaveCount(4)
-  await inventory.getByRole('button', { name: /Próxima/ }).click()
-  await expect(inventory.getByRole('listitem')).toHaveCount(1)
-  await expect(
-    inventory.getByRole('button', { name: /Próxima/ }),
-  ).toBeDisabled()
-  await inventory.getByRole('button', { name: /anterior/ }).click()
-  await expect(inventory.getByRole('listitem')).toHaveCount(4)
+  await expect(inventory.getByRole('listitem')).toHaveCount(5)
   const light = page.locator('.event-timeline [aria-current]')
   expect(
     await light.evaluate(

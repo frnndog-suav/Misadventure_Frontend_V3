@@ -1,0 +1,63 @@
+/* Cartões de escolha das ações da zona (REQ-353). */
+.zone-choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-3);
+}
+
+.zone-choice__card {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  text-align: center;
+}
+
+.zone-choice__card > img {
+  inline-size: 4rem;
+  block-size: 4rem;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.zone-choice__card > strong {
+  color: var(--color-accent);
+  font-size: var(--text-lg);
+}
+
+.zone-choice__card > span {
+  color: var(--color-text-muted);
+}
+
+.zone-choice__card:enabled {
+  cursor: pointer;
+}
+
+.zone-choice__card:enabled:is(:hover, :focus-visible) {
+  border-color: var(--color-interaction);
+  background: color-mix(in srgb, var(--color-interaction) 10%, var(--color-bg));
+}
+
+.zone-choice__card:disabled {
+  opacity: 0.6;
+}
+
+.zone-choice__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: var(--space-4);
+}
+
+.zone-choice__actions > button {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}

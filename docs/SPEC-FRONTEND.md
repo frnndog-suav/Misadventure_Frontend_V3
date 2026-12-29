@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.191 · **Data:** 2026-12-28
+> **Versão da spec:** 2.193 · **Data:** 2026-12-28
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2387,7 +2387,30 @@ Complementa o REQ-229. Vale para o detalhe do toast e para a lista de erros da p
 - **Dado** qualquer campo dos esquemas de carta, habilidade e classe do contrato, **então** ele tem nome em pt-BR; se for uma lista, também tem o nome do item no singular (D-185). Um campo novo sem nome faz o teste falhar.
 - **Dado** um caminho fora desses esquemas, **então** continua valendo o texto legível do REQ-229.
 
+### Segunda revisão do autor de 2026-12-28 (FIXES, D-186)
+
+Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arranjo dos elementos. REQ-360 a REQ-362 dependem das FEAT-51 a FEAT-53 (CONTRATO v1.172, `proposto (FE)`).
+
+- **REQ-348 — Avisos em toast** (altera REQ-16, REQ-304 e REQ-343). Dado o resultado de uma ação na partida (do host ou de um ajudante, quando a apresentação dele termina), então ele aparece num toast centralizado no topo, com ícone, animação de entrada e saída e os termos importantes em destaque. Há dois níveis: **normal**, que some sozinho em 5 s (9 s quando traz detalhes), e **atenção** (recusas, erros, nocaute, perda), com cor e ícone próprios, que some em 9 s. O tempo para enquanto o ponteiro ou o foco está no toast, e há um botão "Fechar aviso". No máximo três ficam à vista; o mais antigo sai primeiro. Uma ação nova troca o aviso da anterior. Dado um toast novo, então ele é anunciado na área de status e não tira o foco nem bloqueia a tela. Dado um evento ou combate novo, então nenhum aviso de antes continua na tela. Nenhum resultado de ação fica escrito na lateral.
+- **REQ-349 — Playmat: deck e descarte** (altera REQ-40). Dada a partida, então à esquerda da mão há um tapete com duas áreas marcadas, "Deck" e "Descarte", cada uma com a sua pilha e a quantidade recebida; pilha vazia mostra só a área. O tapete não aumenta a altura da página. Quando chegam cartas novas à mão, então cada uma sai do deck até a mão; quando cartas saem da mão, então cada uma é arremessada, girando, para o descarte (ou volta ao deck, se foi para lá). Com movimento reduzido, nada se desloca. A entrada nunca é bloqueada, e o que se anima vem só da comparação entre o estado anterior e o recebido.
+- **REQ-350 — Resultado do combate** (altera REQ-305 e REQ-342). Dado o fim de um combate, então a carta fica no centro do painel, maior que durante a luta, com o texto do resultado acima e "Voltar ao mapa" abaixo, sem rolar em 1280×720. A mão sai de cena até eu voltar ao mapa. Havendo recompensa a decidir, a escolha fica ao lado da carta.
+- **REQ-351 — Popovers** (altera REQ-137 e REQ-307). Dado qualquer popover, então ele abre e fecha com animação. Dado o popover da zona, então ele abre do lado da zona que fica mais perto do centro da janela e sempre inteiro dentro dela, sem cobrir a zona quando houver espaço.
+- **REQ-352 — Quem está na zona.** Dada uma zona com outros membros do grupo, então o popover tem a seção "Nesta zona", com o avatar de cada um e o nome embaixo; sem outros membros, a seção não existe. Quando clico num avatar, então abre um menu com "Ver ficha" e, quando o backend permite negociar com ele, "Negociar", que já abre a negociação com esse membro escolhido. "Negociar" sai da lista de ações da zona.
+- **REQ-353 — Recuperar e Vasculhar em modal** (altera REQ-41, REQ-51 e REQ-139). Quando aciono "Recuperar", então abre um modal com um cartão por opção, com título e explicação, e "Cancelar". Quando aciono "Vasculhar", então o modal lista as ferramentas utilizáveis recebidas. Só escolher um cartão envia a ação.
+- **REQ-354 — Cartas na área de pagamento** (altera REQ-58 e REQ-334). Dado um evento em que paguei com cartas, então cada carta paga aparece inteira dentro da área de soltar, na altura dela. Quando elas não cabem, então a área vira um carrossel horizontal sem barra visível, com um botão de cada lado que só aparece quando há mais cartas naquele lado; também se percorre por arrasto e pelas setas do teclado.
+- **REQ-355 — Inventário em slots** (altera REQ-304, REQ-309 e REQ-334). Dado o inventário em qualquer lugar (lateral do evento e do combate, modal e ficha), então ele tem o mesmo desenho: um recipiente com aparência de fundo e um slot por espaço, com a arte da carta dentro. Na lateral, ele começa no topo. Quando passo o ponteiro ou o foco num slot ocupado, então vejo o nome da carta e, em destaque, o efeito que pode ser ativado. Dado um item que o backend permite usar agora, então o slot tem um brilho difuso pulsante, parado com movimento reduzido.
+- **REQ-356 — Negociação em modal** (altera REQ-121 a REQ-127). Dada a montagem de uma oferta ou uma oferta a responder, então ela aparece num modal grande sobre a tela, com um lado para cada jogador. A oferta a responder não fecha com Esc nem com clique fora: exige "Aceitar" ou "Recusar".
+- **REQ-357 — Rodapé do combate** (altera REQ-339). Dado um combate, então a linha "Turno de … · … · Ataques restantes: …" não aparece. "Ciclo n/máximo", os avisos e os botões continuam.
+- **REQ-358 — Grafo da build** (altera REQ-214 e REQ-293). Dado o grafo, então a quantidade de cartas de cada atributo usa uma fonte grande, legível de longe. Quando o ponteiro repousa num atributo, então o quadro de informações abre junto do ponteiro, sem cobri-lo, sem cobrir o contador do centro (REQ-321) e dentro da janela, com animação de entrada e de saída; com foco pelo teclado, ele abre junto do atributo.
+- **REQ-359 — Telas cheias da zona** (altera REQ-42, REQ-52, REQ-73 a REQ-81, REQ-87 e REQ-139). Quando aciono "Ir ao Mercado", "Ir ao Ferreiro", "Oficina do Artífice", "Usar cofre" ou "Ajustar deck", então a ação abre numa tela que cobre a partida inteira, com título, ouro e "Voltar ao mapa", que volta sem enviar nada. Dado que a ação só gasta pontos ao confirmar, então a tela diz isso junto do botão de confirmar. Dado o Mercado, então as ofertas ficam em grupos (Estoque, Boosters, Singles, Vender, Serviços e, quando houver, Estábulo), escolhidos por abas, em cartões com arte, nome e preço; a lista de operações, o total previsto e a confirmação ficam fixos ao lado. Trocar de aba não perde a lista. Preços, limites e intenções não mudam.
+- **REQ-360 — Só recuperar e dicas (FEAT-51).** Dado o modal do REQ-353, então há um quarto cartão, "Só recuperar": "Recupera vida e Vigor sem mexer nas cartas.".
+- **REQ-361 — Reforço de ataque (FEAT-52).** Dado `boostableCards` com cartas, quando aciono "Atacar", então o menu do inimigo mostra as cartas que posso descartar, e só elas podem ser escolhidas, com o papel (principal ou secundária). O ataque com e sem Reforço, o bônus e as combinações vêm da prévia do backend. "Atacar sem reforço" vem primeiro; "Atacar com reforço" só fica ativo com carta escolhida e prévia recebida. Sem cartas válidas, "Atacar" envia direto, como hoje.
+- **REQ-362 — Técnica de classe (FEAT-53).** Dada a etapa Classe do Novo jogo, então ela mostra a Técnica com nome, texto e custo; com mais de uma, uma lista suspensa escolhe qual. Dado o meu avatar no cabeçalho, quando clico nele, então abre um modal central com o resumo em seções separadas por divisórias (identidade e classe, energia, modificadores, Técnica, travas), e a Técnica pode ser usada dali: escolho as cartas a descartar e confirmo. Indisponível, mostra o motivo recebido.
+- **REQ-363 — Design system.** Dado `docs/DESIGN-SYSTEM.md`, então ele lista tokens, componentes, variantes e quando usar cada um. Dado o laboratório, então a vitrine (REQ-07) mostra todos eles. Dada uma tela nova, então ela usa esses componentes; um teste falha quando um componente de `src/ui` não está no catálogo.
+
 ## Decisões
+
+- **D-186 — Segunda revisão do autor de 28/12/2026 (quatorze pontos).** REQ-348 a REQ-363, T-373 a T-384, FEAT-51 a FEAT-54. **Respostas do autor:** (1) Reforço aprovado, com ganho decrescente para mãos grandes e trava nas cartas sem conexão com a classe; (2) sem compra de carta por turno de combate; (3) inimigos recalibrados no backend, com o jogo difícil de propósito; (4) Técnica de classe aprovada; (5) ajudantes de IA não usam nenhuma das duas; (6) tela cheia para Mercado, Ferreiro, Oficina, Cofre e Ajustar deck, modal para Recuperar e Vasculhar, ações sem escolha seguem diretas; (7) dicas citam o tipo da zona, nunca o nome; (8) `ponto1.mp4` ignorado por enquanto; (9) T-373 a T-379 em sequência, com um roteiro de testes único no fim. **Escolhas do agente, sujeitas à revisão do autor:** cartas secundárias valem no Reforço, porque o pedido original as inclui com bônus menor; "Vasculhar" com uma única ferramenta também abre o modal; a tela cheia é uma camada sobre a partida na mesma rota (rejeitada: rota própria, que desmontaria a partida, pausaria o tempo do REQ-318 e perderia a lista ao recarregar do mesmo jeito).
 
 - **D-185 — Textos crus da fuga e do Editor (2026-12-28, T-369 e T-370).** Escolhas do agente, sujeitas à revisão do autor.
   1. **`escapeForbidden` tem texto neutro.** O contrato usa o mesmo código para "Sem fuga" e para Pico zero. Dizer "esta carta não permite fuga" seria falso no segundo caso, e deduzir a causa na tela seria regra no frontend.
@@ -3285,6 +3308,29 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 - [x] **T-369 — Motivo da fuga indisponível em pt-BR** (REQ-346). O rodapé da arena troca o código pelo texto. A fixture do chefe final passa a usar `escapeForbidden`, porque `noEscape` não é um motivo do contrato. Testes unitários da arena e e2e da área `party`.
 - [x] **T-370 — Nome em pt-BR para todo campo do Editor** (REQ-347). Nomes e itens da D-185 em `fieldPaths.ts`, com o teste que percorre os esquemas. Testes unitários e e2e da área `editor` com um erro em efeito e outro na dica do requisito.
 
+### Segunda revisão do autor de 2026-12-28 (D-186)
+
+Só frontend, em sequência autorizada pelo autor:
+
+- [x] **T-373 — Avisos em toast** (REQ-348).
+- [x] **T-374 — Playmat e animações das cartas** (REQ-349).
+- [x] **T-375 — Resultado, rodapé do combate e grafo da build** (REQ-350, REQ-357, REQ-358).
+- [x] **T-376 — Cartas na área de pagamento** (REQ-354).
+- [x] **T-377 — Inventário em slots** (REQ-355).
+- [x] **T-378 — Telas cheias e Mercado** (REQ-359).
+- [x] **T-379 — Zona, Recuperar, Vasculhar e negociação** (REQ-351, REQ-352, REQ-353, REQ-356).
+
+Esperam o acordo do contrato v1.172:
+
+- [ ] **T-380 — Só recuperar** (REQ-360, FEAT-51).
+- [ ] **T-381 — Reforço de ataque** (REQ-361, FEAT-52), com os valores no laboratório.
+- [ ] **T-382 — Técnica de classe e resumo do jogador** (REQ-362, FEAT-53), com os valores no laboratório.
+
+Fechamento:
+
+- [ ] **T-383 — Design system** (REQ-363): documento, skill, vitrine e teste do catálogo.
+- [ ] **T-384 — Validação na API real** (FEAT-51 a FEAT-53) e revisão dos textos de ajuda.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3679,3 +3725,5 @@ CONTRATO v1.106, `validado`. P-03 a P-06 aprovadas em 2026-12-17.
 | 2.189 | 2026-12-28 | T-371 concluída: e2e do REQ-306, do REQ-338 e do REQ-138 estáveis, com correção só nos testes (devlog 530). Requisitos sem mudança. |
 | 2.190 | 2026-12-28 | T-372 criada: investigar o e2e instável do REQ-304. Requisitos sem mudança. |
 | 2.191 | 2026-12-28 | T-372 concluída: o e2e do REQ-304 media com "Carregando a partida…" ainda na lateral; correção só no teste (devlog 531). Requisitos sem mudança. |
+| 2.192 | 2026-12-28 | Segunda revisão do autor de 28/12 planejada (D-186): REQ-348 a REQ-363, T-373 a T-384. README B.34, CONTRATO v1.172. |
+| 2.193 | 2026-12-28 | T-373 a T-379 concluídas com MSW (devlog 533). REQ-348 (tempo dos avisos com detalhes, troca pelo da ação nova), REQ-350 (mão fora de cena, recompensa ao lado) e REQ-358 (dica não cobre o contador) detalhados. |

@@ -286,10 +286,10 @@ test('REQ-117: recusa preserva o combate confirmado e libera nova tentativa', as
   })
   await attack.click()
   await expect(attack).toBeDisabled()
-  await expect(combat.getByRole('status')).toBeEmpty()
+  await expect(page.getByRole('status')).toBeEmpty()
   await expect(participants.getByRole('listitem')).toHaveText(confirmed)
   refusal.resolve()
-  await expect(combat.getByRole('status')).toHaveText('Ataque recusado.')
+  await expect(page.getByRole('status')).toHaveText('Ataque recusado.')
   await expect(participants.getByRole('listitem')).toHaveText(confirmed)
   await expect(attack).toBeEnabled()
 })
@@ -894,6 +894,8 @@ test.describe('REQ-35: Movimentar (MSW)', () => {
         exact: true,
       }),
     ).toHaveCount(0)
+    // REQ-351: aberto para o centro, o popover pode cobrir a zona vizinha.
+    await page.keyboard.press('Escape')
 
     await zone('Curva de Pedra').click()
     await page
@@ -1004,14 +1006,48 @@ test.describe('REQ-41: Recuperar (MSW)', () => {
       await page.getByRole('button', { name: 'Recuperar', exact: true }).click()
       await expect(
         page
-          .getByRole('group', { name: 'Recuperar' })
-          .getByRole('button')
-          .filter({ hasText: /./ }),
-      ).toHaveText(['Comprar cartas', 'Mão no deck', 'Descarte no deck'])
+          .getByRole('dialog', { name: 'Recuperar' })
+          .getByRole('button', { name: label, exact: true }),
+      ).toBeVisible()
 
       await page.getByRole('button', { name: label, exact: true }).click()
       await expect(status).toHaveText('Recuperou: vida 22/22, Vigor 10.')
       await expect(turn).toContainText('2 pontos de ação')
+    })
+  }
+})
+
+test.describe('REQ-349: cartas entre a mão e as pilhas (MSW)', () => {
+  for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    test(`REQ-349: a mão volta ao deck (movimento: ${reducedMotion})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion })
+      await page.goto('/grupo/party-os-teimosos')
+      await openHere(page)
+      await page.getByRole('button', { name: 'Recuperar', exact: true }).click()
+      // Conta as cartas que chegaram a voar, sem depender do instante.
+      await page.evaluate(() => {
+        const seen = new Set<Node>()
+        new MutationObserver((records) => {
+          for (const { addedNodes } of records)
+            for (const node of addedNodes)
+              if (node instanceof Element && node.matches('.hand-flight'))
+                seen.add(node)
+          document.documentElement.dataset.flights = String(seen.size)
+        }).observe(document.body, { childList: true, subtree: true })
+      })
+      await page
+        .getByRole('button', { name: 'Mão no deck', exact: true })
+        .click()
+      await expect(
+        page.getByRole('button', { name: 'Encerrar a vez' }),
+      ).toBeEnabled()
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-flights',
+        reducedMotion === 'reduce' ? '0' : '7',
+      )
+      await expect(page.locator('.hand-flight')).toHaveCount(0)
     })
   }
 })
@@ -1034,16 +1070,8 @@ test.describe('REQ-42: Ajustar deck (MSW)', () => {
     })
 
     await adjust.click()
-    // Abrir a seção fecha o popover (D-77 item 12); reabre para ver o botão.
-    await openHere(page)
-    await expect(adjust).toBeDisabled()
     await expect(section.getByRole('listitem')).toHaveCount(2)
     await expect(strength).toHaveValue('30')
-    // O popover da zona cobre o fim da seção: fecha antes de salvar (T-320).
-    await page
-      .getByRole('dialog')
-      .getByRole('button', { name: 'Fechar' })
-      .click()
 
     // Abaixo do mínimo (cenário do contrato).
     await strength.fill('29')
@@ -1076,14 +1104,14 @@ test.describe('REQ-42: Ajustar deck (MSW)', () => {
     await expect(adjust).toBeEnabled()
   })
 
-  test('REQ-42: Cancelar fecha a seção', async ({ page }) => {
+  test('REQ-42 e REQ-359: "Voltar ao mapa" fecha a seção', async ({ page }) => {
     await page.goto('/grupo/party-os-teimosos')
     await openHere(page)
     await page
       .getByRole('button', { name: 'Ajustar deck', exact: true })
       .click()
     const section = page.getByRole('region', { name: 'Ajustar deck' })
-    await section.getByRole('button', { name: 'Cancelar' }).click()
+    await page.getByRole('button', { name: 'Voltar ao mapa' }).click()
     await expect(section).toHaveCount(0)
     await expect(page.getByRole('status')).toHaveText('')
   })
@@ -1141,7 +1169,7 @@ test.describe('REQ-45: Preparar (MSW)', () => {
 })
 
 test.describe('REQ-50/REQ-51: cofre e Vasculhar (MSW)', () => {
-  test('REQ-149: a ficha não mostra o cofre; REQ-50: cofre vazio no modal "Cofre"; REQ-51: sem scavenge não há "Vasculhar"', async ({
+  test('REQ-149: a ficha não mostra o cofre; REQ-50: cofre vazio na tela "Cofre"; REQ-51: sem scavenge não há "Vasculhar"', async ({
     page,
   }) => {
     await page.goto('/grupo/party-os-teimosos')
@@ -1153,7 +1181,9 @@ test.describe('REQ-50/REQ-51: cofre e Vasculhar (MSW)', () => {
     await expect(
       page.getByRole('button', { name: 'Ajustar deck', exact: true }),
     ).toBeVisible()
-    await expect(page.getByRole('group', { name: 'Vasculhar' })).toHaveCount(0)
+    await expect(
+      page.getByRole('button', { name: 'Vasculhar', exact: true }),
+    ).toHaveCount(0)
     await page.getByRole('button', { name: 'Usar cofre', exact: true }).click()
     const modal = page.getByRole('dialog', { name: 'Cofre' })
     await expect(
@@ -1172,7 +1202,7 @@ test.describe('REQ-50/REQ-51: cofre e Vasculhar (MSW)', () => {
     await expect(
       modal.getByRole('region', { name: 'Usar cofre' }),
     ).toBeVisible()
-    await modal.getByRole('button', { name: 'Fechar' }).click()
+    await modal.getByRole('button', { name: 'Voltar ao mapa' }).click()
     await expect(modal).toHaveCount(0)
   })
 
@@ -1182,11 +1212,9 @@ test.describe('REQ-50/REQ-51: cofre e Vasculhar (MSW)', () => {
     await page.goto('/grupo/party-com-vara')
     await openHere(page)
     const turn = page.getByRole('region', { name: 'A vez' })
-    const group = page.getByRole('group', { name: 'Vasculhar' })
-    await expect(group.getByRole('button').filter({ hasText: /./ })).toHaveText(
-      ['Vasculhar Peixe Prateado'],
-    )
-    await group
+    await page.getByRole('button', { name: 'Vasculhar', exact: true }).click()
+    await page
+      .getByRole('dialog', { name: 'Vasculhar' })
       .getByRole('button', { name: 'Vasculhar Peixe Prateado', exact: true })
       .click()
     await expect(page.getByRole('status')).toHaveText(
@@ -1272,6 +1300,7 @@ test.describe('REQ-73 e REQ-74: Ir ao Mercado (MSW)', () => {
     await expect(market).toContainText('Nenhuma operação.')
 
     const operations = market.getByRole('list', { name: 'Operações' })
+    await market.getByRole('tab', { name: 'Serviços' }).click()
     const service = market
       .getByRole('list', { name: 'Serviços' })
       .getByRole('button', { name: 'Comprar Expansão do cofre' })
@@ -1299,6 +1328,7 @@ test.describe('REQ-73 e REQ-74: Ir ao Mercado (MSW)', () => {
       .first()
       .getByRole('button', { name: 'Remover' })
       .click()
+    await market.getByRole('tab', { name: 'Estoque' }).click()
     const stock = market.getByRole('list', { name: 'Estoque' })
     await stock
       .getByRole('listitem')
@@ -1371,6 +1401,7 @@ test.describe('REQ-79: estado do equipamento e venda por cópia (MSW)', () => {
       .getByRole('button', { name: 'Ir ao Mercado', exact: true })
       .click()
     const market = page.getByRole('region', { name: 'Mercado' })
+    await market.getByRole('tab', { name: 'Vender' }).click()
     const offer = market
       .getByRole('list', { name: 'Vender' })
       .getByRole('listitem')
@@ -1717,7 +1748,7 @@ for (const viewport of [
       expect(await selected()).toContain('Lia')
     })
 
-    test('o mapa ocupa o palco sem painel e recupera o espaço ao fechar', async ({
+    test('REQ-359: a ação cobre a tela e o mapa volta como estava ao fechar', async ({
       page,
     }) => {
       await page.goto('/grupo/party-os-teimosos')
@@ -1744,12 +1775,15 @@ for (const viewport of [
           .getByRole('dialog')
           .getByRole('button', { name: open, exact: true })
           .click()
-        const region = stage.getByRole('region', { name: panel })
+        const region = page.getByRole('region', { name: panel, exact: true })
         await expect(region).toBeVisible()
-        expect(await width()).toBeLessThan(full * 0.75)
-        // O palco não muda de largura com o painel aberto.
-        expect((await stage.boundingBox())!.width).toBeCloseTo(full, 0)
-        await region.getByRole('button', { name: 'Cancelar' }).click()
+        const screen = page.locator('.zone-screen')
+        const view = page.viewportSize()!
+        await expect
+          .poll(async () => (await screen.boundingBox())!.width)
+          .toBeCloseTo(view.width, 0)
+        expect((await screen.boundingBox())!.height).toBeCloseTo(view.height, 0)
+        await page.getByRole('button', { name: 'Voltar ao mapa' }).click()
         await expect.poll(width).toBeCloseTo(full, 0)
         await expect(map.getByText('110%', { exact: true })).toBeVisible()
         const after = (await fixed.boundingBox())!
