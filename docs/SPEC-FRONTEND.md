@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.224 · **Data:** 2026-12-29
+> **Versão da spec:** 2.225 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2413,6 +2413,8 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 ## Decisões
 
+- **D-195 — Entrada do jogo (2026-12-29, item 25 da revisão de voz).** T-420. Preservar as rotas, permissões, regras e operações existentes. Propostas para avaliação no devlog 569.
+
 - **D-194 — Pontos de ação e rodada no cabeçalho (2026-12-29, item 24 da revisão de voz).** Complemento da T-393. Distinguir à primeira vista o saldo da vez e a rodada da partida. Ícone com número e selo de rodada são propostas para avaliação. Preservar o tambor e a visibilidade vigente em combate.
 
 - **D-193 — Leitura da troca de vez (2026-12-29, item 23 da revisão de voz).** T-419. O autor percebe a aparição do avatar como rápida e estranha. Priorizar o reconhecimento de quem recebe a vez e a continuidade do movimento. Causa, ritmo e tratamento visual a avaliar. Preservar REQ-320, D-177 e D-178.
@@ -4045,6 +4047,15 @@ Fora desta tarefa: criar os efeitos que faltam.
 2. Comparar alternativas de transição e contraste em gravações antes e depois, com nomes longos, cenários claros e escuros, vez própria, ajudantes consecutivos e apresentação pulada. Submeter a leitura visual ao autor sem fixar novos tempos ou efeitos nesta etapa.
 3. Integrar ao fluxo previsto na T-404 sem criar outro aviso. Manter separados os escopos de toasts (T-389), cabeçalho (T-393) e destaque persistente na arena (T-411).
 
+### Item 25 da revisão de voz — Entrada do jogo (D-195)
+
+- [ ] **T-420 — Menu inicial com identidade do jogo** (REQ-15, REQ-281 a REQ-283).
+
+#### Critérios da T-420
+
+- Ao abrir `/` sem consulta, apresentar fundo ilustrado, título central com contraste e menu logo abaixo. Dar destaque a Jogar. Disponibilizar Carregar jogo, Configurações, Regras e os acessos de desenvolvimento já permitidos, incluindo Laboratório quando habilitado. Manter o estado de conexão visível sem competir com o título.
+- Ao carregar, revelar a lista de saves sob demanda, preservando consulta na URL, filtros, ordenação, paginação, ações, mensagens e retorno. Ao voltar de uma partida ou abrir um link com consulta de saves, recuperar a lista e o contexto esperado. Verificar teclado, tela estreita e falha da ilustração. Partir de `Home` em `src/App.tsx` e reutilizar `SavedGames`.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -4472,3 +4483,4 @@ Fora desta tarefa: criar os efeitos que faltam.
 | 2.222 | 2026-12-29 | Item 22 da revisão de voz. T-414 a T-418 abertas para leque, foco, arrasto, recomposição e reordenação local da mão. D-192 (devlog 566). |
 | 2.223 | 2026-12-29 | Item 23 da revisão de voz. T-419 aberta para melhorar a leitura e as transições do aviso de troca de vez. D-193 (devlog 567). |
 | 2.224 | 2026-12-29 | Item 24 incorporado à T-393. Indicadores de pontos restantes e rodada no cabeçalho, com ajuda contextual. D-194 (devlog 568). |
+| 2.225 | 2026-12-29 | Item 25. T-420 — menu inicial. D-195 (devlog 569). |
