@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.223 · **Data:** 2026-12-29
+> **Versão da spec:** 2.224 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2413,6 +2413,8 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 ## Decisões
 
+- **D-194 — Pontos de ação e rodada no cabeçalho (2026-12-29, item 24 da revisão de voz).** Complemento da T-393. Distinguir à primeira vista o saldo da vez e a rodada da partida. Ícone com número e selo de rodada são propostas para avaliação. Preservar o tambor e a visibilidade vigente em combate.
+
 - **D-193 — Leitura da troca de vez (2026-12-29, item 23 da revisão de voz).** T-419. O autor percebe a aparição do avatar como rápida e estranha. Priorizar o reconhecimento de quem recebe a vez e a continuidade do movimento. Causa, ritmo e tratamento visual a avaliar. Preservar REQ-320, D-177 e D-178.
 
 - **D-192 — Interação com a mão (2026-12-29, item 22 da revisão de voz).** T-414 a T-418. O autor quer movimentos naturais, contínuos e confortáveis e liberdade para ordenar a própria mão. A causa da sensação de colisão durante o arrasto está em aberto. As seis gravações referenciadas no devlog 566 orientam a leitura do movimento. Preservar a identidade visual do jogo. A reordenação é um pedido independente do autor. A inserção com prévia é uma proposta para avaliação. A ordem visual local preserva as regras e a identificação das cartas usadas nas ações.
@@ -3486,7 +3488,7 @@ Se faltar altura, dimensionar os slots de equipamento pela menor restrição ent
 3. Na execução, comparar capacidades pares e ímpares, incluindo sete slots com vagas vazias. Conferir conteúdo abaixo do limite, encaixe exato e uma linha excedente. Verificar o acesso ao último slot e a estabilidade da tela durante a rolagem e ao redimensionar a janela.
 4. Em conjunto com a T-390, comparar as transições entre telas na mesma resolução. Avaliar o espaçamento e o alinhamento dos três painéis durante a seleção e o uso de itens, verificando se os controles permanecem fáceis de localizar e alcançar.
 
-- [ ] **T-393 — Organizar e compactar o cabeçalho da partida** (item 8 da revisão de voz, REQ-141 a REQ-144, REQ-206, REQ-215 e D-100). Planejamento aprovado. O cabeçalho dispersa informações, ocupa altura excessiva e tem pouca profundidade visual.
+- [ ] **T-393 — Organizar e compactar o cabeçalho da partida** (itens 8 e 24 da revisão de voz, REQ-141 a REQ-144, REQ-206, REQ-215, D-100 e D-194). Planejamento aprovado. O cabeçalho dispersa informações, ocupa altura excessiva e tem pouca profundidade visual.
 
 #### Critérios da T-393
 
@@ -3501,12 +3503,21 @@ Se faltar altura, dimensionar os slots de equipamento pela menor restrição ent
 - Dada a vez de qualquer participante, quando o cabeçalho exibir recursos e modificadores, então mostrar sempre os do jogador local. Identificar explicitamente a quem pertencem e separar visualmente esse grupo do retrato e da identidade de quem joga. A troca de vez por si só não troca a origem desses dados.
 - Ao entrar ou sair de combate, preservar as regras vigentes de visibilidade e disponibilidade dos indicadores e comandos, inclusive pontos de ação e encerramento da vez. Manter os painéis laterais e a área central utilizáveis, sem cortes, sobreposições ou saltos.
 
+- Fora do combate, mostrar o saldo da vez em `party.turn.actionPoints`, inclusive zero, e a rodada em `party.turn.round`. Ao gastar pontos, atualizar o saldo sem avançar a rodada. Na troca de vez, acompanhar o participante ativo mesmo durante a consulta manual do tambor. Distinguir esses indicadores dos recursos locais. Em combate, manter ambos ocultos.
+- Quando o jogador passar o ponteiro sobre o ícone ou o número de pontos, focar o conjunto pelo teclado ou tocar nele, então abrir a mesma ajuda. Usar um único alvo com foco visível e nome acessível que informe o saldo por extenso. Permitir dispensar com Escape ou toque fora, sem girar o tambor nem encerrar a vez. Anunciar a rodada com seu número.
+
 #### Proposta visual da T-393 para avaliação
+
+- Item 24. Flanquear o tambor com dois indicadores fixos ao centro do cabeçalho. À esquerda, um selo octogonal de metal escuro com aro segmentado decorativo, legenda pequena **Rodada** e numeral central em relevo. À direita, junto a **Encerrar a vez**, um visor horizontal rebaixado com o ícone de pontos de ação existente e apenas o saldo em algarismos digitais de alto contraste. Usar contornos pixelados do HUD e diferenciar por silhueta e hierarquia, inclusive sem cor. Manter o nome de quem joga como destaque principal.
+- Reservar espaço para números com mais de um dígito sem deslocar o tambor. Em larguras menores, reduzir primeiro os espaços laterais e ornamentos. Preservar legibilidade, área de toque, nome do grupo e acesso aos comandos. O selo e o visor ficam fora da área que gira.
+- Ajuda proposta conforme README §11.1 e §12. “Os pontos de ação pagam ações de zona, como Movimentar. O número mostra quantos ainda restam nesta vez. Cada participante começa sua vez com 3 pontos por padrão e pode ganhar pontos extras por efeitos. Mudar de zona não renova os pontos. Com zero, ainda é possível usar ações gratuitas disponíveis, como Preparar, antes de encerrar a vez.”
 
 - À esquerda, manter o avatar no canto e agrupar os dados locais sob rótulos como **Seus recursos** e **Seus modificadores**. Ao centro, acima do mapa, destacar o tambor, no lugar do texto **Vez de**, com o nome do grupo acima e os pontos de ação e **Encerrar a vez** quando aplicáveis. O autor aprovou testar esse botão no cabeçalho, no lugar do canto inferior direito, e avalia o resultado na tela (T-403). Dar menor destaque à rodada. À direita, agrupar **Objetivos** e **Menu**.
 - Experimentar uma redução de cerca de 8% na altura total em relação à medida atual na mesma resolução, ajustando primeiro margens e espaços verticais. Preservar legibilidade, áreas de interação e foco visível. Avaliar degradê discreto, borda com iluminação concentrada no centro e sombra curta, seguindo o estilo do jogo.
 
 #### Plano da T-393
+
+Para o item 24, revisar `.hud-clock__info`, `ResourceIcon` e `Term` em `PartySession.tsx`. Comparar a leitura de saldo e rodada com valores iguais e diferentes, saldo zero e bônus. Conferir a passagem do último participante ao primeiro, o giro manual, nomes longos, foco, toque, telas estreitas e entrada e saída de combate.
 
 1. Retomar a T-204 no devlog 291. Em `PartySession.tsx` e nos componentes do cabeçalho, rastrear separadamente a seleção do participante da vez, os dados locais e os destinos do clique no retrato. Levantar as condições dos controles dentro e fora de combate.
 2. Examinar a grade e os estilos do HUD em `src/index.css`. Coordenar com T-388, T-390 e T-392 o alinhamento do bloco da vez ao centro do mapa e a distribuição do espaço quando uma ou ambas as laterais estiverem ausentes.
@@ -4460,3 +4471,4 @@ Fora desta tarefa: criar os efeitos que faltam.
 | 2.221 | 2026-12-29 | T-387 revista com o arranjo novo da etapa Classe e mais espaço no Novo jogo. T-413 aberta para textos diretos e travas das classes e especializações, dependente do backend. D-191 (devlog 565). |
 | 2.222 | 2026-12-29 | Item 22 da revisão de voz. T-414 a T-418 abertas para leque, foco, arrasto, recomposição e reordenação local da mão. D-192 (devlog 566). |
 | 2.223 | 2026-12-29 | Item 23 da revisão de voz. T-419 aberta para melhorar a leitura e as transições do aviso de troca de vez. D-193 (devlog 567). |
+| 2.224 | 2026-12-29 | Item 24 incorporado à T-393. Indicadores de pontos restantes e rodada no cabeçalho, com ajuda contextual. D-194 (devlog 568). |
