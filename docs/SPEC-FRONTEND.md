@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.214 · **Data:** 2026-12-29
+> **Versão da spec:** 2.216 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2340,7 +2340,7 @@ flowchart LR
 - **REQ-323 — Campanha.** Dada a campanha, então usa o mesmo fundo e pagina conforme a altura sem rolagem. Quando clico em cabeçalho de dados, então alterno a ordem global mantendo filtros desde a primeira página. Ações fica de fora.
 - **REQ-324 — Classe.** Dada a classe selecionada, então habilidades, equipamentos, classes e navegação ficam acessíveis sem rolagem vertical.
 - **REQ-325 — Mão.** Dada a mão em leque, quando passo entre cartas, então a carta sob o ponteiro amplia imediatamente sem oscilação.
-- **REQ-326 — Objetivos.** Quando abro ou fecho objetivos, então há transição. O painel monoespaçado separa cada membro e termina com o progresso oficial do grupo. Termos destacados mostram ao foco ou cursor apenas fontes e condições conhecidas, sem spoilers.
+- **REQ-326 — Objetivos.** Quando abro ou fecho objetivos, então há transição. O painel usa as fontes do projeto e mostra o objetivo atual, a contagem de cada membro e as dimensões concluídas, nesta ordem (revisto pela T-402, implementação pendente). Termos destacados mostram ao foco ou cursor apenas fontes e condições conhecidas, sem spoilers.
 - **REQ-327 — Mapa.** Dada a região visível, então setas ocupam intervalos entre zonas. Tiles de madeira têm espessura, sombra e elevação suave ao foco ou cursor, preservando conexões e destinos.
 - **REQ-328 — Encontro.** Dado o encontro, então equipamentos compactos e inventário paginado ladeiam arte à esquerda e ações à direita sobre fundo desfocado, sem rolagem. Na exploração o inventário permanece recolhível. O avatar escolhido persiste. Indicadores do painel de laboratório pulsam em amarelo na antecipação e encontro, verde no êxito e vermelho no revés.
 - **REQ-329 — Ativação e pagamento.** Dada uma carta autorizada, então pulsa e oferece confirmação Sim/Não com nome, escolha de efeito e custos aplicáveis. Quando solto uma cópia da mão em requisito compatível, então envio imediatamente se permitido. Recusa devolve a cópia, aceite é irreversível e atualiza contadores animados pagos e restantes. Preservar pagamentos em lote, aleatórios e por teclado.
@@ -3382,9 +3382,9 @@ Na execução, revisar os três requisitos e incorporar os critérios. Ajustar `
 
 - [ ] **T-388 — Alinhar equipamentos e mapa durante a exploração** (REQ-146, REQ-207, REQ-304 e REQ-336). Planejamento aprovado.
 
-- Dada a exploração com colunas lado a lado, quando a tela aparece, então as duas faixas de controles têm a mesma altura e alinhamento vertical. As bordas superior e inferior da área dos slots coincidem com as da área visível do mapa.
-- No mapa, manter sempre equipamentos à esquerda em painel um pouco mais estreito que o atual, mapa central com prioridade de espaço e inventário à direita mais compacto que os equipamentos. Remover o botão Inventário do mapa. Acima dos equipamentos, manter somente **Pasta TCG**, com ícone de fichário, nome visível e abertura em um clique. Sem menu flutuante.
-- Manter os controles de aproximar, afastar e centralizar no jogador acima do mapa e operacionais. Os atalhos continuam acessíveis por teclado, sem repetição no rodapé nem cobertura do mapa ou da mão.
+- Dada a exploração, quando a tela aparece, então o topo da coluna de equipamentos se alinha ao topo do mapa, e a faixa da Pasta TCG, aos controles da câmera. O mapa segue até o fim da tela (T-403).
+- No mapa, manter sempre equipamentos à esquerda em painel um pouco mais estreito que o atual, fora do mapa, e inventário à direita, sobre o mapa (T-403), mais compacto que os equipamentos. Remover o botão Inventário do mapa. Acima dos equipamentos, manter somente **Pasta TCG**, com ícone de fichário, nome visível e abertura em um clique. Sem menu flutuante.
+- Manter os controles de aproximar, afastar e centralizar no jogador operacionais, sobre o mapa, na posição definida na T-403. Os atalhos continuam acessíveis por teclado, sem repetição no rodapé nem cobertura da mão.
 - Fora do mapa, em telas atuais e futuras, avaliar cada lateral independentemente. Mostrar equipamentos ou inventário somente quando pertinentes à interação. Devolver ao centro o espaço de cada painel ausente, sem deslocar o painel que permanecer visível.
 
 #### Plano da T-388
@@ -3442,7 +3442,7 @@ Na execução, revisar os três requisitos e incorporar os critérios. Ajustar `
 
 #### Critérios da T-392
 
-- No mapa, manter o inventário sempre visível à direita. Nas demais telas, aplicar a visibilidade independente da T-388. Na mesma resolução e capacidade, conservar a posição da lateral direita, largura, altura e tamanho dos slots quando visível, mesmo se a esquerda desaparecer. Em modal pertinente, aplicar o mesmo padrão de dimensões dentro do espaço disponível.
+- No mapa, manter o inventário sempre visível à direita, sobre o tapete da T-403. Nas demais telas, aplicar a visibilidade independente da T-388. Na mesma resolução e capacidade, conservar a posição da lateral direita, largura, altura e tamanho dos slots quando visível, mesmo se a esquerda desaparecer. Em modal pertinente, aplicar o mesmo padrão de dimensões dentro do espaço disponível.
 
 - Dado o inventário do jogador, quando ele aparecer, então distribuir os slots em duas colunas. Usar a capacidade total, incluindo os slots vazios. Com sete slots, exibir quatro linhas, com apenas um slot na última, sem criar uma oitava vaga.
 - Dada a mesma resolução de tela, quando o inventário aparecer em contextos diferentes, então usar a mesma largura e a mesma altura máxima de referência. Na tela de evento, posicionar o limite aproximadamente na borda inferior do painel que engloba a área de resolução. Nas demais telas com área de resolução, manter esse alinhamento. Sem essa área, inclusive no modal, usar as dimensões de referência da tela de evento, respeitando o espaço disponível.
@@ -3456,7 +3456,7 @@ Medidas para avaliar na execução, sem valores finais aprovados. Exemplos em pi
 
 | Elemento | Ponto de partida |
 | --- | --- |
-| Grade geral | Em 1280 px, experimentar 240 px à esquerda, 792 px no centro e 192 px à direita, com margens externas de 16 px e dois intervalos de 12 px. A lateral de equipamentos fica 16 px (6,25%) abaixo do mínimo atual de 16rem (256 px com raiz de 16 px). |
+| Grade geral | Em 1280 px, experimentar 240 px à esquerda, 792 px no centro e 192 px à direita, com margens externas de 16 px e dois intervalos de 12 px. Na exploração, os 792 px são a área livre: o tapete da T-403 continua por baixo do inventário até a borda direita. A lateral de equipamentos fica 16 px (6,25%) abaixo do mínimo atual de 16rem (256 px com raiz de 16 px). |
 | Equipamentos | Faixa de 40 px alinhada aos controles do mapa. Manter título e silhueta de 3 × 4. Na largura de 240 px cabem três slots de 66 × 80 px, dois intervalos de 8 px, 12 px de respiro por lado e duas bordas de 1 px. As medidas dos slots incluem suas bordas. Quatro linhas usam 344 px com intervalos, mais 24 px de respiro vertical, bordas do painel, título e faixa. |
 | Inventário | Duas colunas com slots quadrados de 72 × 72 px, intervalo de 8 px e 12 px de respiro por lado. Reservar os 16 px restantes da largura para bordas e rolagem. Quatro linhas usam 312 px, mais 24 px de respiro, contador e controles pertinentes. Crescer até o limite comum, com rolagem interna apenas no excesso. |
 | Arte e interação | Centralizar a arte inteira de cada equipamento ou item com ajuste proporcional (`contain`), deixando cerca de 4 px internos por lado. Usar a proporção intrínseca da imagem. Reservar espaço para rótulos, quantidades e ações sem cobrir a arte. |
@@ -3487,7 +3487,7 @@ Se faltar altura, dimensionar os slots de equipamento pela menor restrição ent
 
 #### Proposta visual da T-393 para avaliação
 
-- À esquerda, manter o avatar no canto e agrupar os dados locais sob rótulos como **Seus recursos** e **Seus modificadores**. Ao centro, acima do mapa, destacar o tambor, no lugar do texto **Vez de**, com o nome do grupo acima e os pontos de ação e **Encerrar a vez** quando aplicáveis. Dar menor destaque à rodada. À direita, agrupar **Objetivos** e **Menu**.
+- À esquerda, manter o avatar no canto e agrupar os dados locais sob rótulos como **Seus recursos** e **Seus modificadores**. Ao centro, acima do mapa, destacar o tambor, no lugar do texto **Vez de**, com o nome do grupo acima e os pontos de ação e **Encerrar a vez** quando aplicáveis. O autor aprovou testar esse botão no cabeçalho, no lugar do canto inferior direito, e avalia o resultado na tela (T-403). Dar menor destaque à rodada. À direita, agrupar **Objetivos** e **Menu**.
 - Experimentar uma redução de cerca de 8% na altura total em relação à medida atual na mesma resolução, ajustando primeiro margens e espaços verticais. Preservar legibilidade, áreas de interação e foco visível. Avaliar degradê discreto, borda com iluminação concentrada no centro e sombra curta, seguindo o estilo do jogo.
 
 #### Plano da T-393
@@ -3675,6 +3675,55 @@ Trocar o texto pequeno por uma etiqueta na cor de interação, com fundo escuro,
 3. Conferir com um a seis participantes, zoom de 50%, 100% e 200%, zona no topo do mapa, vários destinos vizinhos e artes claras e escuras, em 1280×720 e 1920×1080. Comparar capturas antes e depois e atualizar os testes que citam os textos atuais.
 
 Fora desta tarefa, por decisão do autor: uma seta na borda da tela quando a zona atual sai da vista. O botão "Centralizar em mim" já atende.
+
+- [ ] **T-402 — Painel de Objetivos com o visual do jogo** (item 15 da revisão de voz, REQ-301, REQ-326, REQ-343 e D-167, coordenar com a T-393). Planejamento aprovado. O autor achou o painel simples e com uma fonte diferente do resto do projeto.
+
+#### Critérios da T-402
+
+- Dado o painel "Objetivos", então títulos e nomes usam `--font-title`, e textos, contagens e dicas usam `--font-body`. Nenhum texto do painel usa fonte monoespaçada.
+- Dado o painel aberto, então ele tem sombra em camadas, brilho na borda e cabeçalho destacado, no mesmo estilo do popover de informações da carta (REQ-257).
+- Dado o conteúdo, então a ordem é: o objetivo atual, a contagem de cada membro e, por último, as dimensões concluídas. Uma parte sem dados não aparece. As mensagens da D-167 continuam.
+- Dado um objetivo de contagem, como "Reunir os itens", então cada contagem de membro mostra o texto atual ("tem", "falta") e uma barra de progresso. Quando não falta nada, aparece um sinal de concluído, que não depende só da cor.
+- Dado um objetivo que se cumpre de uma vez, como concluir na zona ou vencer o chefe, então não há barra: ele mantém a estrutura atual, com "Atual" ou "Concluído" em texto.
+- Quando o jogador aciona "Objetivos", então o painel surge a partir do botão e as linhas entram em sequência rápida. Depois disso, nada se move. Ao fechar, a saída é suave. As animações não bloqueiam a leitura, o foco nem o fechamento e respeitam o teto da D-21.
+- Dada a preferência por movimento reduzido, então o painel abre e fecha sem animação.
+- Dados o teclado, as dicas dos requisitos e o sigilo da zona e do chefe, então tudo continua como nos REQ-301 e REQ-343: Escape fecha e devolve o foco, e a dica não muda a altura do painel.
+
+#### Plano da T-402
+
+1. Partir dos devlogs 458, 501 e 518. Em `src/index.css`, a regra `.overlay-popover.objectives-panel` força a fonte monoespaçada e os títulos a herdam. Trocar pelos tokens e reaproveitar o estilo de `.overlay-popover--card`, sem herdar a largura dele nem mudar os outros popovers.
+2. Em `Objectives.tsx`, reordenar as partes. A barra usa `required` do item e `quantity` e `missing` do membro, como chegam em `Party.objectives`. O sinal de concluído vem de `missing` igual a zero. Escolher a barra pelo tipo do passo, para que um tipo futuro sem contagem não a receba.
+3. Procurar uma barra já existente no design system antes de criar outra. Se for criada, registrá-la em `DESIGN-SYSTEM.md`.
+4. Conferir um a seis membros, vários itens, nomes longos, quantidade acima do necessário, passo de concluir com e sem chefe, save sem objetivos, teclado e movimento reduzido, em 1280×720 e 1920×1080. Atualizar os testes que dependem da ordem atual. Mostrar a animação ao autor antes de finalizar.
+
+Fora desta tarefa: tipos novos de objetivo (ex.: falar com um NPC), regras de conclusão e o botão no cabeçalho.
+
+- [ ] **T-403 — Mapa como tapete da mesa** (item 16 da revisão de voz, REQ-140, REQ-206, REQ-295, REQ-300, REQ-304, REQ-334 e REQ-349, coordenar com T-388, T-390, T-392, T-393, T-394, T-400 e T-401). Planejamento aprovado. O autor quer o mapa no maior tamanho possível, como um playmat de TCG, com a mão e os controles por cima.
+
+#### Critérios da T-403
+
+- Dada a exploração, então o mapa vai da coluna de equipamentos até a borda direita da janela e do cabeçalho até a borda inferior. A página não ganha rolagem.
+- Dados os equipamentos, então eles ficam em coluna própria à esquerda, fora do mapa. O inventário da T-392 fica à direita, sobre o mapa.
+- Dada a mão, então ela fica sobre a parte de baixo do mapa, sem faixa nem degradê que o esconda. O deck e o descarte ficam ao lado dela, também sobre o mapa, sem moldura própria e com sombra que os faz parecer apoiados na mesa. Contadores e rótulos continuam legíveis sobre artes claras e escuras.
+- Dados "Aproximar", "Afastar" e "Centralizar em mim", então eles ficam sobre o mapa, no canto superior direito da área livre, sem cobrir o inventário nem ser cobertos por ele.
+- Dada a "área livre", então ela é a parte do mapa não coberta por inventário, mão e pilhas. Ao abrir a tela, ao receber a vez e em "Centralizar em mim", a zona do jogador vai para o centro dela. Toda zona pode ser trazida para a área livre pelo arrasto.
+- Dado "Encerrar a vez", então ele fica no cabeçalho, conforme a T-393, e sai do canto inferior direito. O autor avalia a posição na tela.
+- Dado um clique num controle, numa carta, numa pilha ou no inventário, então só esse elemento responde, uma única vez. O mapa não abre zona, não arrasta nem muda o zoom. As áreas de clique dos controles não se sobrepõem.
+- Dado um ponto sem carta, pilha ou controle, inclusive nos vazios em volta das cartas da mão, então o clique, o arrasto e a roda do mouse agem no mapa.
+- Dado um arrasto que começa no mapa e passa por cima de um controle ou carta, então soltar o botão não aciona esse elemento.
+- Dados os controles da câmera e "Encerrar a vez", quando recebem o ponteiro, o foco ou o clique, então mostram destaque, transição suave e resposta ao pressionar. A área de clique não muda de tamanho nem de lugar durante a animação. Com movimento reduzido, o destaque aparece sem movimento.
+- Dados eventos aleatórios e combate, então o layout deles não muda por esta tarefa.
+
+#### Plano da T-403
+
+1. Partir dos devlogs 171, 293, 455, 473 e 516. Hoje `.hud-main` reserva uma linha para a mão, e `.hud-body` tem margens e colunas. Rever a grade em `src/index.css` só para a exploração e definir uma ordem única de camadas entre mapa, controles, mão, inventário, popovers e avisos.
+2. Em `.table-hand`, todos os filhos diretos recebem o ponteiro, e o leque ocupa a largura livre. Limitar o ponteiro às vagas das cartas e às pilhas. Preservar a ampliação, os menus e o arrasto das cartas (REQ-300, REQ-308 e REQ-325).
+3. Em `MapCamera.tsx`, manter os controles fora da área de arrasto. `centerOnHost` e o zoom pelos botões e pelo teclado passam a usar o centro da área livre. Rever o ajuste de altura do REQ-295 e o popover da zona junto das bordas.
+4. Em `Playmat.tsx` e `Playmat.css`, tirar moldura e fundo só na exploração, porque o combate usa o mesmo componente. Preservar as referências usadas nos voos das cartas (T-374).
+5. Executar junto da T-388 e da T-392 ou logo depois, porque as três mexem na mesma grade. A transição para eventos segue a T-390: a coluna de equipamentos não muda de tamanho. Se a T-393 ainda não estiver pronta, mover "Encerrar a vez" para o cabeçalho atual.
+6. Cobrir com e2e o clique em cada controle com uma zona atrás, os vazios entre as cartas, o arrasto que termina sobre um controle e o clique rápido repetido. Conferir mão vazia e cheia, zoom de 50%, 100% e 200%, zonas nas bordas e um a seis participantes, em 1280×720, 1920×1080 e 2560×1440. Revisar os REQs citados e comparar capturas antes e depois.
+
+Fora desta tarefa: o layout de eventos e combate e as regras do jogo.
 
 ## 8. Histórico
 
@@ -4093,3 +4142,5 @@ Fora desta tarefa, por decisão do autor: uma seta na borda da tela quando a zon
 | 2.212 | 2026-12-29 | T-393 revista com o tambor de quem joga, o nome do grupo acima dele e a saída da lista de membros. T-399 aberta para a ficha do ajudante de IA (devlog 556). |
 | 2.213 | 2026-12-29 | T-400 aberta para abrir o resumo do jogador pela moeda dele no mapa (devlog 557). |
 | 2.214 | 2026-12-29 | T-401 aberta para indicar melhor a zona atual e os destinos no mapa (devlog 558). |
+| 2.215 | 2026-12-29 | T-402 aberta para o visual, a ordem e a animação do painel de Objetivos. REQ-326 revisto: sai a fonte monoespaçada (devlog 559). |
+| 2.216 | 2026-12-29 | T-403 aberta para o mapa como tapete da mesa, com mão, inventário e controles por cima. T-388, T-392 e T-393 revistas para acompanhar (devlog 560). |

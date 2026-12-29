@@ -599,3 +599,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 556 | T-393 e T-399 | [Tambor de quem joga e ficha do ajudante de IA](556-t-393-t-399-tambor-e-ficha.md) | planejamento aprovado, implementação pendente |
 | 557 | T-400 | [Abrir o resumo pela moeda no mapa](557-t-400-moeda-no-mapa.md) | planejamento aprovado, implementação pendente |
 | 558 | T-401 | [Onde estou e para onde posso ir no mapa](558-t-401-onde-estou-no-mapa.md) | planejamento aprovado, implementação pendente |
+| 559 | T-402 | [Painel de Objetivos com o visual do jogo](559-t-402-painel-de-objetivos.md) | planejamento aprovado, implementação pendente |
+| 560 | T-403 | [Mapa como tapete da mesa](560-t-403-mapa-como-tapete.md) | planejamento aprovado, implementação pendente |
