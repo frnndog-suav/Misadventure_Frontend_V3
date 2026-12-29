@@ -589,3 +589,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 546 | T-386 a T-388 | [Revisão de voz e planejamento do lote](546-revisao-de-voz.md) | três tarefas abertas |
 | 547 | T-389 | [Duplicação e intermitência de avisos](547-t-389-avisos.md) | investigação inicial, correção pendente |
 | 548 | T-390 | [Estabilidade do painel de equipamentos](548-t-390-painel-equipamentos.md) | planejamento aprovado, implementação pendente |
+| 549 | T-391 | [Dissolução das cartas na resolução de eventos](549-t-391-cartas-eventos.md) | planejamento aprovado, implementação pendente |

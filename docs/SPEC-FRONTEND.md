@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.205 · **Data:** 2026-12-29
+> **Versão da spec:** 2.206 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3423,6 +3423,21 @@ Na execução, revisar os três requisitos e incorporar os critérios. Ajustar `
 2. Comparar em `src/index.css` e nos estilos dos componentes as regras de dimensionamento, espaçamento e alinhamento em cada resolução. Conferir os estilos calculados antes de atribuir uma causa.
 3. Registrar medidas e capturas do painel, título, faixa e slots antes, durante e depois das transições nos dois sentidos. Repetir nas resoluções suportadas, incluindo o caso com inventário à direita e ambos os atalhos ocultos.
 
+- [ ] **T-391 — Dissolver as cartas usadas na resolução de eventos** (item 6 da revisão de voz, REQ-354, T-374 e T-376). Planejamento aprovado. Em evento aleatório, o autor relatou que arrastar uma carta de atributo da mão para a área de resolução dispara um voo indevido até o descarte. Causa a investigar.
+
+#### Critérios da T-391
+
+- Dado qualquer evento que use a área de pagamento, quando o jogador soltar nela uma carta de atributo da mão, então a carta permanece visível e inteira nessa área, sem voo para o descarte. Preservar o carrossel do REQ-354.
+- Dado que o evento ainda não foi resolvido, quando houver cartas na área, então elas permanecem ali sem iniciar a dissolução. Uma tentativa de resolução recusada não dispara a animação.
+- Quando o evento for resolvido, então todas as cartas usadas se dissolvem simultaneamente no próprio lugar, de baixo para cima, como névoa. A borda se desfaz e a imagem desaparece em cerca de um terço de segundo, sem espalhar partículas nem voar até a pilha.
+- Dada a resolução, quando o estado da partida for atualizado, então a contabilização das cartas e o contador de descarte refletem o descarte real uma única vez. A animação não altera a contagem. Preservar os voos normais de compra e de descartes alheios a esse pagamento.
+
+#### Investigação futura da T-391
+
+1. Retomar o devlog 533. Em `Playmat`, `handMoves` e `handFlights` (T-374), rastrear como os estados anterior e recebido são comparados ao soltar a carta e ao resolver o evento. Identificar em que momento o voo é solicitado e o contador muda.
+2. Seguir a apresentação das cartas na área de pagamento e em `src/ui/Carousel` (T-376, REQ-354). Identificar o sinal de resolução efetiva e quando os elementos saem da tela. Verificar como preservar suas posições durante a dissolução.
+3. Na execução, comparar uma carta, várias cartas e quantidade que exija o carrossel. Conferir a simultaneidade, a duração, a recusa de resolução e a contagem antes e depois. Incluir compra e descarte independente para verificar que seus voos continuam normais.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3831,3 +3846,4 @@ Na execução, revisar os três requisitos e incorporar os critérios. Ajustar `
 | 2.203 | 2026-12-29 | Revisão de voz registrada para execução em lote (T-386 a T-388). Requisitos vigentes e contrato preservados. |
 | 2.204 | 2026-12-29 | T-389 aberta após investigação dos avisos da partida (devlog 547). REQ-348 vigente preservado. |
 | 2.205 | 2026-12-29 | T-390 aberta para manter o painel de equipamentos estável entre telas, em conjunto com a faixa da T-388 (devlog 548). |
+| 2.206 | 2026-12-29 | T-391 aberta para planejar a dissolução das cartas na resolução de eventos (devlog 549). |
