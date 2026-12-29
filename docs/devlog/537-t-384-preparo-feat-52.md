@@ -1,6 +1,6 @@
 # 537 — Preparo da validação da FEAT-52 na API real
 
-2026-12-29 · T-384 (parte da FEAT-52) · REQ-361 · SPEC-FRONTEND v2.196 · CONTRATO v1.174 · ROADMAP v1.145 · status: aguardando backend
+2026-12-29 · T-384 (parte da FEAT-52) · REQ-361 · SPEC-FRONTEND v2.196 · CONTRATO v1.174 · ROADMAP v1.145 · status: concluída (devlog 538)
 
 ## Objetivo
 

@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.196 · **Data:** 2026-12-29
+> **Versão da spec:** 2.197 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3331,7 +3331,7 @@ Contrato acordado (v1.173); seguem com MSW até a entrega do backend:
 Fechamento:
 
 - [ ] **T-383 — Design system** (REQ-363): documento, skill, vitrine e teste do catálogo.
-- [ ] **T-384 — Validação na API real** (FEAT-51 a FEAT-53) e revisão dos textos de ajuda.
+- [ ] **T-384 — Validação na API real** (FEAT-51 a FEAT-53) e revisão dos textos de ajuda. FEAT-52 validada (devlog 538).
 
 ## 8. Histórico
 
@@ -3732,3 +3732,4 @@ Fechamento:
 | 2.194 | 2026-12-28 | FEAT-51 a FEAT-54 `acordado` (CONTRATO v1.173): T-381 e T-382 liberadas com MSW. T-380 concluída com MSW (REQ-360, devlog 534). |
 | 2.195 | 2026-12-28 | T-381 concluída com MSW (devlog 535). REQ-361 detalhado: "Voltar", troca de cartas, prévia recusada, apresentação do Reforço e valores no laboratório. |
 | 2.196 | 2026-12-29 | T-382 concluída com MSW (devlog 536). REQ-362 detalhado: lugar da Técnica na etapa Classe, escolha no pedido, avatar do host abre o resumo e a ficha dele fica na lista do grupo, uso e recusa, valores no laboratório. |
+| 2.197 | 2026-12-29 | FEAT-52 validada na API real, parte da T-384 (devlog 538). Requisitos sem mudança. |
