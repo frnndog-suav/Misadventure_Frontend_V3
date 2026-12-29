@@ -571,8 +571,9 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 528 | T-369 | [Motivo da fuga indisponível em pt-BR](528-t-369-motivo-da-fuga.md) | concluída |
 | 529 | T-370 | [Nome em pt-BR para todo campo do Editor](529-t-370-nomes-dos-campos.md) | concluída |
 | 530 | T-371 | [E2E do REQ-306, do REQ-338 e do REQ-138 estáveis](530-t-371-e2e-instaveis.md) | concluída |
-| 531 | T-372 | [E2E do REQ-304 estável](531-t-372-e2e-req-304.md) | aguardando revisão |
+| 531 | T-372 | [E2E do REQ-304 estável](531-t-372-e2e-req-304.md) | concluída |
 | 532 | T-362 / T-363 | [Ataque e tipografia das cartas de evento](532-ataque-cartas-evento.md) | correção visual |
-| 533 | T-373 a T-379 | [Segunda revisão da partida: avisos, tapete, telas cheias e inventário](533-t-373-t-379-revisao-da-partida.md) | aguardando revisão |
-| 534 | T-380 | [Contrato acordado e "Só recuperar"](534-t-380-so-recuperar.md) | aguardando revisão |
-| 535 | T-381 | [Reforço de ataque](535-t-381-reforco-de-ataque.md) | aguardando revisão |
+| 533 | T-373 a T-379 | [Segunda revisão da partida: avisos, tapete, telas cheias e inventário](533-t-373-t-379-revisao-da-partida.md) | concluída |
+| 534 | T-380 | [Contrato acordado e "Só recuperar"](534-t-380-so-recuperar.md) | concluída |
+| 535 | T-381 | [Reforço de ataque](535-t-381-reforco-de-ataque.md) | concluída |
+| 536 | T-382 | [Técnica de classe e resumo do jogador](536-t-382-tecnica-de-classe.md) | aguardando revisão |

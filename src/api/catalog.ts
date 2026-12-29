@@ -627,6 +627,19 @@ export const classDefinitionSchema = z.object({
   /** Aditivo FEAT-39 (REQ-285): frases do autor; conteúdo antigo: `[]`. Limites ficam com o backend. */
   strengths: z.array(z.string()).default([]),
   weaknesses: z.array(z.string()).default([]),
+  /** FEAT-53: uma por atributo essencial, na ordem dele; backend anterior: `[]`. */
+  techniques: z
+    .array(
+      z.object({
+        attribute: attributeSchema,
+        name: z.string(),
+        text: z.string(),
+        discardCount: z.number().int(),
+        vigorPercent: z.number().int(),
+        usesPerTurn: z.number().int(),
+      }),
+    )
+    .default([]),
 })
 export type ClassDefinition = z.infer<typeof classDefinitionSchema>
 

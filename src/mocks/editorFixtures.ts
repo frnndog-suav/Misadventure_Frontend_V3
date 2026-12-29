@@ -374,6 +374,7 @@ export const mageDraftFixture: EditorClass = {
     imageUrl: null,
     strengths: [],
     weaknesses: [],
+    techniques: [],
   },
 }
 

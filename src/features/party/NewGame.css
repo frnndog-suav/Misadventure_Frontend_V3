@@ -201,6 +201,18 @@
   list-style: none;
 }
 
+/* Técnica de classe (REQ-362): nome ou lista ao lado do título. */
+.new-game__technique-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+  margin-block-end: var(--space-2);
+}
+.new-game__class-details .new-game__technique-title h3 {
+  margin-block: 0;
+}
+
 .new-game__specialization h4,
 .new-game__specialization p {
   margin: 0 0 var(--space-1);
@@ -518,8 +530,11 @@
     line-height: 1.3;
   }
   .new-game__class-paths {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
+  }
+  .new-game__class-paths > .new-game__specializations {
+    flex: 1;
   }
   .new-game__class-details :is(h2, h3, p, ul),
   .new-game__class-list p {

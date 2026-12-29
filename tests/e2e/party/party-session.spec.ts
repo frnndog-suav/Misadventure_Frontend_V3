@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { openSheetFromGroup } from './sheet'
 import { attackEnemy, openEnemy, skipCombat } from './combat'
 
 /** Área visível da seta: a imagem do autor tem margem transparente. */
@@ -61,18 +62,13 @@ async function openInventory(page: Page) {
   return openPanel(page, 'Inventário')
 }
 
-/** Abre a ficha do membro pelo avatar ou pelo nome na esteira (REQ-144, REQ-145). */
+/** Abre a ficha do membro pelo avatar ou pela lista do grupo (REQ-145). */
 async function openSheet(page: Page, name: string) {
   const sheet = page.getByRole('dialog', { name, exact: true })
   if (!(await sheet.isVisible())) {
     const avatar = page.getByRole('button', { name: `Ficha de ${name}` })
     if (await avatar.isVisible()) await avatar.click()
-    else {
-      const group = page.locator('.hud-members')
-      if ((await group.getAttribute('open')) === null)
-        await group.locator('summary').click()
-      await group.getByRole('button', { name, exact: true }).click()
-    }
+    else await openSheetFromGroup(page, name)
   }
   const section = sheet.getByRole('region', { name, exact: true })
   await expect(section).toBeVisible()

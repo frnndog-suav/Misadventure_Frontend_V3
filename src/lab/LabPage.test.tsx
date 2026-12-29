@@ -255,6 +255,25 @@ const boostLabels = [
   ['boostMaxPercent', 'Reforço: teto do bônus (%)'],
 ] as const
 
+/** FEAT-53 (REQ-362): as 3 chaves, no fim do grupo "Build e deck". */
+const techniqueLabels = [
+  [
+    'techniqueDiscardCount',
+    'Técnica de classe: cartas descartadas',
+    'Mín. 1 · Máx. 10',
+  ],
+  [
+    'techniqueVigorPercent',
+    'Técnica de classe: custo (% do Pico em Vigor)',
+    'Mín. 0 · Máx. 100',
+  ],
+  [
+    'techniqueUsesPerTurn',
+    'Técnica de classe: usos por vez',
+    'Mín. 0 · Máx. 10',
+  ],
+] as const
+
 /** REQ-162: rótulos dos campos de um grupo, na ordem da tela. */
 function groupNames(title: string): (string | undefined)[] {
   return within(screen.getByRole('group', { name: title }))
@@ -308,7 +327,7 @@ describe('REQ-06: configuração ajustável do jogo', () => {
     renderLab()
     await loaded()
     // REQ-162: a ordem é a dos grupos (D-80), não a de chegada das FEATs.
-    expect(groupNames('Build e deck')).toEqual([
+    expect(groupNames('Build e deck').slice(0, 6)).toEqual([
       'Tamanho mínimo da build',
       'Trava (classe com 1 essencial)',
       'Trava (classe com 2 essenciais)',
@@ -1276,6 +1295,18 @@ describe('REQ-162: grupos, busca e ajuda dos valores', () => {
     for (const [key, label] of boostLabels)
       expect(screen.getByLabelText(label)).toHaveAccessibleDescription(
         `Padrão: ${labConfigDefaultsFixture.defaults[key]} · Mín. 0 · Máx. 1000`,
+      )
+  })
+
+  it('REQ-362: o grupo "Build e deck" termina com os 3 valores da Técnica de classe, com padrão e limites', async () => {
+    renderLab()
+    await loaded()
+    expect(groupNames('Build e deck').slice(-techniqueLabels.length)).toEqual(
+      techniqueLabels.map(([, label]) => label),
+    )
+    for (const [key, label, range] of techniqueLabels)
+      expect(screen.getByLabelText(label)).toHaveAccessibleDescription(
+        `Padrão: ${labConfigDefaultsFixture.defaults[key]} · ${range}`,
       )
   })
 

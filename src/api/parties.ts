@@ -58,7 +58,11 @@ import {
   type PlayerClass,
 } from './catalog'
 import { ApiError, requestJson } from './http'
-import { receiveSpaceSchema } from './vocabulary'
+import {
+  attributeSchema,
+  receiveSpaceSchema,
+  type Attribute,
+} from './vocabulary'
 import { activatableEffectSchema, playerStatusSchema } from './effects'
 import {
   encounterSchema,
@@ -95,6 +99,8 @@ export interface CreatePartyRequest {
   avatarId?: string
   /** FEAT-39: ausente = `starterDeck` da classe. Só básicas padrão. */
   build?: { cardId: string; copies: number }[]
+  /** FEAT-53: ausente = o primeiro atributo essencial da classe. */
+  techniqueAttribute?: Attribute
 }
 
 const nonNegativeInt = z.number().int().min(0)
@@ -239,6 +245,19 @@ const buildAvailabilityEntrySchema = z.object({
   maxCopies: nonNegativeInt.nullable(),
 })
 
+/** FEAT-53: Técnica de classe do jogador, com custo e motivo prontos (REQ-362). */
+const classTechniqueSchema = z.object({
+  playerClass: playerClassSchema,
+  attribute: attributeSchema,
+  name: z.string(),
+  text: z.string(),
+  discardCount: nonNegativeInt,
+  vigorCost: nonNegativeInt,
+  available: z.boolean(),
+  unavailableReason: z.string().nullable(),
+})
+export type ClassTechnique = z.infer<typeof classTechniqueSchema>
+
 export const playerStateSchema = z.object({
   completionItems: z
     .array(z.object({ cardId: z.string(), quantity: z.number().int().min(1) }))
@@ -247,6 +266,8 @@ export const playerStateSchema = z.object({
   playerClasses: z.array(
     z.object({ playerClass: playerClassSchema, deckLockMet: z.boolean() }),
   ),
+  /** Uma por classe primária, na ordem em que foram obtidas; backend anterior: `[]`. */
+  classTechniques: z.array(classTechniqueSchema).default([]),
   gold: nonNegativeInt,
   baseHealth: nonNegativeInt,
   maxHealth: nonNegativeInt,
@@ -621,6 +642,7 @@ export const partyInvalidDetailsSchema = z.object({
           'build',
           'members',
           'aiHelperCount',
+          'techniqueAttribute',
         ])
         .nullable(),
       reason: z.enum([
@@ -644,6 +666,7 @@ export const partyInvalidDetailsSchema = z.object({
         'notNonNegativeInteger',
         'duplicateCard',
         'unknownKey',
+        'notEssential',
       ]),
     }),
   ),
@@ -992,6 +1015,13 @@ export type PrepareAction =
       quantity: number
       inventorySlotIndex?: number
     }
+  /** FEAT-53 (README 8.9): `discardCopyIds` são cópias da mão. */
+  | {
+      type: 'prepare'
+      operation: 'useClassTechnique'
+      playerClass: PlayerClass
+      discardCopyIds: string[]
+    }
 
 /** Usar cofre (README 6.4, 12.2): lote aplicado em ordem pelo backend (D-59). */
 export interface UseVaultAction {
@@ -1146,6 +1176,9 @@ const actionNotAllowedDetails = z.object({
     // FEAT-52
     'boostCardNotInHand',
     'boostCardNotEligible',
+    // FEAT-53
+    'techniqueUnavailable',
+    'notInHand',
   ]),
   questId: z.string().optional(),
   questCardId: z.string().optional(),

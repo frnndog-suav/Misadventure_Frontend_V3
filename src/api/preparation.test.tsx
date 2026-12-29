@@ -469,6 +469,7 @@ describe('REQ-30: Party preparado (dimension, turnOrder, player)', () => {
     const { hand, handCopies, ...player } = party.members[0].player
     expect(handCopies.map(({ cardId }) => cardId)).toEqual(hand)
     expect(player).toEqual({
+      classTechniques: [],
       completionItems: [],
       questBoard: [],
       openQuests: [],

@@ -111,6 +111,10 @@ const defaultValues: LabConfig['values'] = {
   boostQuintPercent: 75,
   boostMixedPairPercent: 15,
   boostMaxPercent: 300,
+  // FEAT-53 (CONTRATO v1.173)
+  techniqueDiscardCount: 2,
+  techniqueVigorPercent: 10,
+  techniqueUsesPerTurn: 1,
   enemyAbilityPriorities: {
     aggressive: ['highestPower'],
     hunter: ['highestPower'],
@@ -193,6 +197,9 @@ export const labConfigDefaultsFixture: LabConfig = {
     boostQuintPercent: boostLimit,
     boostMixedPairPercent: boostLimit,
     boostMaxPercent: boostLimit,
+    techniqueDiscardCount: { min: 1, max: 10 },
+    techniqueVigorPercent: { min: 0, max: 100 },
+    techniqueUsesPerTurn: { min: 0, max: 10 },
     escapeVigorPercent: { min: 0, max: 100 },
     reserveDeck: { minEntries: 1, minWeight: 1 },
     enemyTargetPriorities: { minEntries: 1 },

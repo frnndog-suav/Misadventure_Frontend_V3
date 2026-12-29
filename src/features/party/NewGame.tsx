@@ -2,7 +2,12 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { animated, useReducedMotion, useSpring } from '@react-spring/web'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError } from '../../api/http'
-import { useAvatars, useClasses, type PlayerClass } from '../../api/catalog'
+import {
+  useAvatars,
+  useClasses,
+  type Attribute,
+  type PlayerClass,
+} from '../../api/catalog'
 import { useBuildCheck, type BuildEntry } from '../../api/newGame'
 import {
   DimensionInvalidError,
@@ -59,6 +64,9 @@ const avatarText: Partial<Record<Reason, string>> = {
   unknownAvatar: 'Este avatar não está mais disponível.',
 }
 
+const techniqueText =
+  'Esta Técnica não está disponível para a classe. Escolha outra.'
+
 const unavailableText = 'Servidor indisponível. Tente novamente.'
 
 const steps = ['Identidade', 'Classe', 'Build'] as const
@@ -73,6 +81,7 @@ export interface Feedback {
   playerClass?: string
   avatarId?: string
   aiHelperCount?: string
+  techniqueAttribute?: string
   /** Mensagem do backend para a etapa Build (REQ-214). */
   build?: string
   problems?: string[]
@@ -112,6 +121,9 @@ function feedbackFor(error: Error): Feedback {
     } else if (field === 'aiHelperCount') {
       feedback.aiHelperCount = helperCountText[reason] ?? error.message
       errorSteps.add(identityStep)
+    } else if (field === 'techniqueAttribute') {
+      feedback.techniqueAttribute = techniqueText
+      errorSteps.add(classStep)
     } else if (field === 'build') {
       feedback.build = error.message
       errorSteps.add(buildStep)
@@ -177,6 +189,8 @@ export function NewGame() {
   const [name, setName] = useState('')
   const [characterName, setCharacterName] = useState('')
   const [playerClass, setPlayerClass] = useState<PlayerClass | null>(null)
+  /** Técnica escolhida (REQ-362); vale só para a classe em que foi escolhida. */
+  const [technique, setTechnique] = useState<Attribute | null>(null)
   const [avatarId, setAvatarId] = useState<string | null>(null)
   const [selectedHelpers, setSelectedHelpers] = useState<number | null>(null)
   const [edited, setEdited] = useState<{
@@ -255,6 +269,7 @@ export function NewGame() {
         ...(playerClass === null ? {} : { playerClass }),
         aiHelperCount,
         ...(avatarId === null ? {} : { avatarId }),
+        ...(technique === null ? {} : { techniqueAttribute: technique }),
         build: build.filter((entry) => entry.copies > 0),
       },
       {
@@ -328,8 +343,15 @@ export function NewGame() {
                 onClass={(value) => {
                   touch()
                   setPlayerClass(value)
+                  setTechnique(null)
                 }}
                 error={feedback.playerClass}
+                technique={technique}
+                onTechnique={(value) => {
+                  touch()
+                  setTechnique(value)
+                }}
+                techniqueError={feedback.techniqueAttribute}
               />
             )}
             {step === buildStep && chosen !== undefined && (

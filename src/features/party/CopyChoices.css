@@ -1,0 +1,50 @@
+/* Cartas da mão a descartar (REQ-361, REQ-362). */
+ul.copy-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  max-block-size: 8.5rem;
+  margin: 0;
+  padding: 2px;
+  overflow: hidden auto;
+  list-style: none;
+}
+
+.copy-choices__card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.copy-choices__card:has(:checked) {
+  border-color: var(--color-accent);
+}
+
+.copy-choices__card:has(:disabled) {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.copy-choices__card input {
+  flex: none;
+}
+
+.copy-choices__card small {
+  display: block;
+  opacity: 0.8;
+}
+
+.copy-choices__icons {
+  display: flex;
+  flex: none;
+}
+
+.copy-choices__icons img {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  object-fit: contain;
+}

@@ -128,6 +128,11 @@ import {
   wisdomBasicFixture,
 } from './catalogFixtures'
 import { classesFixture } from './classFixtures'
+import {
+  techniquePartyFixture,
+  techniqueUsedFixture,
+  withTechniqueFixture,
+} from './techniqueFixtures'
 import type {
   EditorCard,
   EditorClass,
@@ -248,6 +253,7 @@ import {
   partyNoPointsFixture,
   partyNotFoundFixture,
   partySessionNotActiveFixture,
+  partyNotEssentialFixture,
   partyUnknownClassFixture,
   partyUnknownAvatarFixture,
   avatarsFixture,
@@ -349,6 +355,16 @@ async function createPartyScenario(request: Request): Promise<Response> {
       }
     }
   }
+  // FEAT-53: atributo fora das técnicas da classe → notEssential.
+  const technique = field(body, 'techniqueAttribute')
+  if (
+    technique !== undefined &&
+    !classesFixture
+      .find(({ playerClass }) => playerClass === field(body, 'playerClass'))
+      ?.techniques.some(({ attribute }) => attribute === technique)
+  ) {
+    return HttpResponse.json(partyNotEssentialFixture, { status: 400 })
+  }
   // FEAT-34: avatar fora da galeria → unknownAvatar; da galeria → volta no membro.
   const avatarId = field(body, 'avatarId')
   if (avatarId !== undefined) {
@@ -389,7 +405,13 @@ async function createPartyScenario(request: Request): Promise<Response> {
   if (typeof avatarId === 'string')
     globalThis.sessionStorage?.setItem(key, avatarId)
   else globalThis.sessionStorage?.removeItem(key)
-  return HttpResponse.json(withAvatar(party), { status: 201 })
+  const created = withAvatar(party)
+  return HttpResponse.json(
+    technique === 'strength' || technique === 'endurance'
+      ? withTechniqueFixture(created, technique)
+      : created,
+    { status: 201 },
+  )
 }
 
 const helperRecoveryId = 'fixture.party-with-3-helpers-recovery'
@@ -881,6 +903,12 @@ async function partyActionScenario(
     }
   }
   if (
+    partyId === techniquePartyFixture.id &&
+    type === 'prepare' &&
+    field(body, 'operation') === 'useClassTechnique'
+  )
+    return techniqueScenario(field(body, 'discardCopyIds'))
+  if (
     type === 'prepare' &&
     partyId === partyBlacksmithFixture.id &&
     field(body, 'operation') === 'unequip'
@@ -921,6 +949,22 @@ async function partyActionScenario(
         status: 400,
       })
   }
+}
+
+/** FEAT-53: recusas de formato e de mão do contrato; duas cartas da mão → a resposta pronta. */
+function techniqueScenario(copyIds: unknown): Response {
+  const ids: unknown[] = Array.isArray(copyIds) ? copyIds : []
+  const { player } = techniquePartyFixture.members[0]!
+  const invalid = (at: string, reason: string) =>
+    HttpResponse.json(marketInvalidFixture(at, reason), { status: 400 })
+  const repeated = ids.findIndex((id, i) => ids.indexOf(id) !== i)
+  if (repeated !== -1)
+    return invalid(`discardCopyIds.${repeated}`, 'duplicateCard')
+  if (ids.length !== player.classTechniques[0]!.discardCount)
+    return invalid('discardCopyIds', 'wrongCardCount')
+  if (!ids.every((id) => player.handCopies.some(({ copyId }) => copyId === id)))
+    return actionDenied('notInHand')
+  return HttpResponse.json(techniqueUsedFixture(ids))
 }
 
 /**
@@ -1366,6 +1410,7 @@ function knownParty(
     partyId === partyArtificerFixture.id ||
     partyId === partyFishingRodInSessionFixture.id ||
     partyId === partyEffectsReadyFixture.id ||
+    partyId === techniquePartyFixture.id ||
     partyId === partyHandEffectReadyFixture.id ||
     partyId === partyRandomEventReadyFixture.id ||
     partyId === partyScavengeWithoutSpaceFixture.id ||
@@ -2434,6 +2479,7 @@ export const handlers: RequestHandler[] = [
             partyEventConsumableFixture,
             partyEventRandomDiscardFixture,
             partyEventRandomDiscardPartialFixture,
+            techniquePartyFixture,
           ].find((party) => party.id === params.partyId) ??
           withAvatar(partyCreatedFixture),
       ),
@@ -2484,6 +2530,7 @@ export const handlers: RequestHandler[] = [
             partyEventConsumableFixture,
             partyEventRandomDiscardFixture,
             partyEventRandomDiscardPartialFixture,
+            techniquePartyFixture,
           ].find((party) => party.id === params.partyId) ??
           withAvatar(partyInSessionFixture),
       ),

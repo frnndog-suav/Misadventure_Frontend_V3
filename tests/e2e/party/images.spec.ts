@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openSheetFromGroup } from './sheet'
 import { testImageUrl, withImages } from '../images'
 
 test.describe('REQ-155: arte e avatar pela URL do backend (MSW)', () => {
@@ -84,9 +85,9 @@ test.describe('REQ-155: arte e avatar pela URL do backend (MSW)', () => {
     await page.goto('/grupo/party-os-teimosos')
     const avatar = page
       .getByRole('banner')
-      .getByRole('button', { name: 'Ficha de Lia' })
+      .getByRole('button', { name: 'Resumo de Lia' })
     await expect(avatar.locator('img')).toHaveAttribute('src', testImageUrl)
-    await avatar.click()
+    await openSheetFromGroup(page, 'Lia')
     await expect(
       page
         .getByRole('dialog', { name: 'Lia' })

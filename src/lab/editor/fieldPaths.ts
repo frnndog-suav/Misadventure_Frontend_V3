@@ -203,6 +203,9 @@ const fieldNames: Record<string, string> = {
   additionalAttributes: 'Atributos adicionais',
   reinforcedAttributes: 'Atributos reforçados',
   strengths: 'Pontos fortes',
+  techniques: 'Técnicas de classe',
+  discardCount: 'Cartas descartadas',
+  vigorPercent: 'Vigor (% do Pico)',
   weaknesses: 'Pontos fracos',
   // Modificadores e atributos usados como campo: o nome do catálogo (D-185).
   ...Object.fromEntries(
@@ -274,6 +277,7 @@ const itemNames: Record<string, string> = {
   extendedCollectionIds: 'Coleção',
   reprintCollectionIds: 'Coleção',
   strengths: 'Ponto forte',
+  techniques: 'Técnica de classe',
   weaknesses: 'Ponto fraco',
 }
 

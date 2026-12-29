@@ -1,0 +1,100 @@
+/* Resumo do jogador (REQ-362). */
+.host-summary {
+  display: grid;
+  gap: var(--space-3);
+  line-height: 1.35;
+}
+
+.host-summary hr {
+  inline-size: 100%;
+  margin: 0;
+  border: 0;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.host-summary :is(h3, h4, p, ul) {
+  margin: 0;
+}
+
+.host-summary h3 {
+  margin-block-end: var(--space-2);
+  color: var(--color-accent);
+  font-family: var(--font-title);
+  font-size: var(--text-md);
+}
+
+.host-summary ul:not(.copy-choices) {
+  padding: 0;
+  list-style: none;
+}
+
+.host-summary__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.host-summary__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  border: 1px solid var(--color-border);
+}
+
+.host-summary__avatar img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+/* No cabeçalho, a lista tem uma linha à esquerda; aqui a divisória é a da seção. */
+.host-summary .hud-modifiers {
+  padding: 0;
+  border: 0;
+}
+
+.host-summary__technique {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.host-summary__technique + .host-summary__technique {
+  margin-block-start: var(--space-4);
+}
+
+.host-summary__technique fieldset {
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.host-summary__technique ul.copy-choices {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.host-summary__technique > button {
+  justify-self: end;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.host-summary__technique > button:enabled {
+  cursor: pointer;
+}
+
+.host-summary__technique > button:enabled:is(:hover, :focus-visible) {
+  border-color: var(--color-interaction);
+}
+
+.host-summary__technique > button:disabled {
+  opacity: 0.6;
+}
+
+.host-summary__reason {
+  color: var(--color-text-muted);
+}

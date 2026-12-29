@@ -477,6 +477,7 @@ describe('REQ-213: classe', () => {
       'Atributos principais',
       'Pontos fortes',
       'Pontos fracos',
+      'Técnica de classe',
       'Especializações',
     ])
     expect(within(details).queryByText('Outras afinidades')).toBeNull()
@@ -1316,5 +1317,79 @@ describe('REQ-102: ajudantes de IA na Identidade', () => {
       { aiHelperCount: 3, playerClass: 'rogue' },
       { aiHelperCount: 2, playerClass: 'rogue' },
     ])
+  })
+})
+
+describe('REQ-362: Técnica de classe na etapa Classe', () => {
+  const details = () =>
+    screen.getByRole('region', { name: 'Detalhes da classe' })
+  const picker = () =>
+    within(details()).getByRole('combobox', { name: 'Técnica escolhida' })
+
+  /** Guarda os corpos enviados; recusa com `fields` ou cria o grupo. */
+  function captureBodies(fields?: { field: string; reason: string }[]) {
+    const bodies: unknown[] = []
+    server.use(
+      http.post('*/parties', async ({ request }) => {
+        bodies.push(await request.json())
+        return fields
+          ? invalid(fields)
+          : HttpResponse.json(partyCreatedFixture, { status: 201 })
+      }),
+    )
+    return bodies
+  }
+
+  it('REQ-362: classe com uma Técnica mostra nome, texto e custo, sem lista', async () => {
+    await goToClass()
+    await pickClass(/^Ladino/)
+    expect(details()).toHaveTextContent('Técnica de Destreza')
+    expect(details()).toHaveTextContent(/busque 1 carta básica de Destreza/)
+    expect(details()).toHaveTextContent(
+      'Custo: 2 cartas da mão e 10% do Pico em Vigor · 1 uso por vez',
+    )
+    expect(within(details()).queryByRole('combobox')).toBeNull()
+  })
+
+  it('REQ-362: com mais de uma, a lista escolhe qual, e a escolha vai no pedido', async () => {
+    const bodies = captureBodies()
+    await goToClass()
+    await pickClass(/^Guerreiro/)
+    expect(
+      within(picker())
+        .getAllByRole('option')
+        .map(({ textContent }) => textContent),
+    ).toEqual(['Técnica de Força', 'Técnica de Resistência'])
+    fireEvent.change(picker(), { target: { value: 'endurance' } })
+    expect(details()).toHaveTextContent(/busque 1 carta básica de Resistência/)
+    fireEvent.click(nextButton())
+    await submitParty()
+    await waitFor(() => expect(bodies).toHaveLength(1))
+    expect(bodies[0]).toMatchObject({ techniqueAttribute: 'endurance' })
+  })
+
+  it('REQ-362: sem escolher, o pedido vai sem o campo; trocar de classe desfaz a escolha', async () => {
+    const bodies = captureBodies()
+    await goToClass()
+    await pickClass(/^Guerreiro/)
+    fireEvent.change(picker(), { target: { value: 'endurance' } })
+    await pickClass(/^Ladino/)
+    fireEvent.click(nextButton())
+    await submitParty()
+    await waitFor(() => expect(bodies).toHaveLength(1))
+    expect(bodies[0]).not.toHaveProperty('techniqueAttribute')
+  })
+
+  it('REQ-362: notEssential volta à etapa Classe com o erro na lista', async () => {
+    captureBodies([{ field: 'techniqueAttribute', reason: 'notEssential' }])
+    await goToBuild()
+    await submitParty()
+    await screen.findByRole('radiogroup', { name: 'Classe' })
+    expect(picker()).toHaveAccessibleDescription(
+      'Esta Técnica não está disponível para a classe. Escolha outra.',
+    )
+    expect(nextButton()).toBeDisabled()
+    fireEvent.change(picker(), { target: { value: 'endurance' } })
+    expect(nextButton()).toBeEnabled()
   })
 })

@@ -48,6 +48,9 @@ export const valueGroups = [
       'maxCopiesPerCard',
       'lockSpecializationAdditional',
       'lockSpecializationReinforcement',
+      'techniqueDiscardCount',
+      'techniqueVigorPercent',
+      'techniqueUsesPerTurn',
     ],
   },
   {
@@ -273,6 +276,13 @@ export const fieldHelp: Record<NumericKey, string> = {
     'Mínimo de cartas de cada atributo adicional para habilitar a especialização.',
   lockSpecializationReinforcement:
     'Cartas a mais de cada atributo de reforço, somadas à trava da classe, para habilitar a especialização.',
+  // README 8.9
+  techniqueDiscardCount:
+    'Cartas da mão que o jogador descarta para usar a Técnica de classe.',
+  techniqueVigorPercent:
+    'Vigor que a Técnica de classe custa, em parte do Pico.',
+  techniqueUsesPerTurn:
+    'Quantas vezes o jogador pode usar a Técnica de classe em cada vez dele, somando todas as classes. Com 0, ninguém usa.',
   // README 19.1, 7.3, 16.1, 17.4, 19.2, 15
   maxCombatCycles:
     'Limite de ciclos de um combate. Ao chegar nele, o combate termina sem esperar a vitória.',

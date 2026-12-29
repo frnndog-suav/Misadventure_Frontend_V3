@@ -99,16 +99,32 @@ for (const viewport of [
       await page.keyboard.press('Enter')
       await expect(page.getByText('Rodada 1')).toBeVisible()
 
-      // REQ-145: a seção do membro fica na ficha, aberta pelo avatar.
-      const character = page.getByRole('region', { name: 'Lia', exact: true })
-      const avatar = page.getByRole('button', { name: 'Ficha de Lia' })
+      // REQ-362: o avatar do host abre o resumo.
+      const avatar = page.getByRole('button', { name: 'Resumo de Lia' })
       await tabTo(page, avatar)
+      await page.keyboard.press('Enter')
+      const summary = page.getByRole('dialog', { name: 'Resumo de Lia' })
+      await expect(summary).toBeVisible()
+      await expectNoOverflow(page)
+      await page.keyboard.press('Escape')
+      await expect(summary).toHaveCount(0)
+      await expect(avatar).toBeFocused()
+
+      // REQ-145: a seção do membro fica na ficha, aberta pela lista do grupo.
+      const character = page.getByRole('region', { name: 'Lia', exact: true })
+      const roster = page.locator('.hud-members')
+      await tabTo(page, roster.locator('summary'))
+      await page.keyboard.press('Enter')
+      await tabTo(
+        page,
+        roster.getByRole('button', { name: 'Lia', exact: true }),
+      )
       await page.keyboard.press('Enter')
       await expect(character.getByText(/^Zona atual: /)).toBeVisible()
       await expectNoOverflow(page)
       await page.keyboard.press('Escape')
       await expect(character).toHaveCount(0)
-      await expect(avatar).toBeFocused()
+      await roster.locator('summary').press('Enter')
 
       const map = page.getByRole('region', { name: 'Mapa' })
       const destination = map.getByRole('button', { name: /Curva de Pedra/ })

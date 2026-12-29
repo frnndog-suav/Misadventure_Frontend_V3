@@ -57,7 +57,6 @@ import { formatSavedAt } from '../../ui/formatSavedAt'
 import { Term } from '../../ui/Term'
 import { Modal } from '../../ui/overlays/Modal'
 import { Popover } from '../../ui/overlays/Popover'
-import { ModifierIcon } from '../../ui/ModifierIcon'
 import { Tooltip } from '../../ui/overlays/Tooltip'
 import { ResourceIcon } from '../../ui/ResourceIcon'
 import { ZoneAction } from '../../ui/ZoneAction'
@@ -113,7 +112,8 @@ import {
   TriggeredEffectPanel,
 } from './CombatPanel'
 import { CombatRecruitment, CombatRecruitmentStage } from './CombatRecruitment'
-import { formatComponent } from './modifierBreakdown'
+import { ModifierList } from './ModifierList'
+import { HostSummary, type UseTechnique } from './HostSummary'
 import { MemberAvatar } from './MemberAvatar'
 import { classGlyph, turnTitle } from './memberLabels'
 import { TurnOverlay } from './TurnOverlay'
@@ -1117,6 +1117,8 @@ function reasonText(error: ActionNotAllowedError, name: string): string {
     case 'notEnoughAmplifyCost':
     case 'boostCardNotInHand':
     case 'boostCardNotEligible':
+    case 'techniqueUnavailable':
+    case 'notInHand':
     case 'tradeTargetUnavailable':
     case 'tradeOfferUnavailable':
     case 'staleTrade':
@@ -1415,6 +1417,8 @@ function vaultReasonText(error: ActionNotAllowedError, name: string): string {
     case 'notEnoughAmplifyCost':
     case 'boostCardNotInHand':
     case 'boostCardNotEligible':
+    case 'techniqueUnavailable':
+    case 'notInHand':
     case 'tradeTargetUnavailable':
     case 'tradeOfferUnavailable':
     case 'staleTrade':
@@ -2849,31 +2853,7 @@ function PreparedMatch({
 function ModifiersRail({ player }: { player: PartyMember['player'] }) {
   return (
     <aside className="hud-modifiers" aria-label="Modificadores do host">
-      <ul>
-        {modifierSchema.options.map((m) => (
-          <li key={m}>
-            <ModifierIcon
-              modifier={m}
-              value={player.effectiveModifiers[m]}
-              detail={
-                <>
-                  {/* Parcelas como vieram do backend; o frontend não soma (REQ-151). */}
-                  <ul className="hud-rail__text">
-                    {player.modifierBreakdown[m].map((c, i) => (
-                      <li key={i}>
-                        {c.label} {formatComponent(c)}
-                      </li>
-                    ))}
-                  </ul>
-                  <span className="hud-rail__text">
-                    Valor final: {player.effectiveModifiers[m]}
-                  </span>
-                </>
-              }
-            />
-          </li>
-        ))}
-      </ul>
+      <ModifierList player={player} />
     </aside>
   )
 }
@@ -2992,6 +2972,17 @@ function deliveryText(
   return `${nameOf(cards, cardId)} ${end}`
 }
 
+/** Aviso da Técnica de classe usada (REQ-362), com o nome recebido. */
+function techniqueUsedText(
+  { classTechniques }: PartyMember['player'],
+  { playerClass }: UseTechnique,
+): string {
+  const name = classTechniques.find(
+    (technique) => technique.playerClass === playerClass,
+  )?.name
+  return `${name ?? 'Técnica de classe'} usada.`
+}
+
 /** Imagem do autor que combina com a ação (REQ-348); sem uma, o símbolo do nível. */
 function toastIcon(type: PartyAction['type'] | undefined): string | undefined {
   switch (type) {
@@ -3026,7 +3017,9 @@ function PartySessionView({ partyId }: { partyId: string }) {
     navigate(back.to, { state: back.state })
   }
   const [sheetMemberId, setSheetMemberId] = useState<string | null>(null)
-  const [hudModal, setHudModal] = useState<'menu' | 'objectives' | null>(null)
+  const [hudModal, setHudModal] = useState<
+    'menu' | 'objectives' | 'summary' | null
+  >(null)
   const objectivesButton = useRef<HTMLButtonElement>(null)
   const [hudPanel, setHudPanel] = useState<HudPanel | null>(null)
   const storageScope = `${import.meta.env.VITE_API_URL ?? ''}:${partyId}`
@@ -3684,7 +3677,9 @@ function PartySessionView({ partyId }: { partyId: string }) {
         action.error instanceof ActionNotAllowedError &&
         action.error.reason === 'noMount'
           ? `${action.error.message} Você não tem montaria.` // REQ-89
-          : ['activate', 'useAbility'].includes(action.variables.operation)
+          : ['activate', 'useAbility', 'useClassTechnique'].includes(
+                action.variables.operation,
+              )
             ? errorText(action.error)
             : action.variables.operation === 'transferMount'
               ? transferRefusalText(
@@ -3769,7 +3764,9 @@ function PartySessionView({ partyId }: { partyId: string }) {
                   : `Trouxe ${action.variables.quantity}× ${preparedName} da montaria.`
                 : action.variables.operation === 'useAbility'
                   ? 'Habilidade usada.'
-                  : 'Efeito ativado.'
+                  : action.variables.operation === 'useClassTechnique'
+                    ? techniqueUsedText(host.player, action.variables)
+                    : 'Efeito ativado.'
     } else if (action.variables.type === 'adjustDeck') {
       status = `Build salva: ${host.player.buildSize} cartas.`
     } else if (action.variables.type === 'endTurn') {
@@ -4092,8 +4089,13 @@ function PartySessionView({ partyId }: { partyId: string }) {
             <button
               type="button"
               className="hud-avatar"
-              aria-label={`Ficha de ${current.characterName}`}
-              onClick={() => setSheetMemberId(current.id)}
+              // REQ-362: o meu avatar abre o resumo; o de outro membro, a ficha.
+              aria-label={`${current.isHost ? 'Resumo' : 'Ficha'} de ${current.characterName}`}
+              onClick={() =>
+                current.isHost
+                  ? setHudModal('summary')
+                  : setSheetMemberId(current.id)
+              }
             >
               {/* Avatar escolhido (REQ-155); sem imagem, o glifo da classe primária (REQ-145, D-77 item 17). */}
               <MemberAvatar
@@ -4159,6 +4161,18 @@ function PartySessionView({ partyId }: { partyId: string }) {
           members={party.members}
         />
       </Popover>
+      {hudModal === 'summary' && shownHost && !stalled && (
+        <HostSummary
+          member={shownHost}
+          classes={classes.data ?? []}
+          cards={cards.cards}
+          pending={actionsBlocked}
+          onUse={(intent) =>
+            sendAction(intent, { onSuccess: () => setHudModal(null) })
+          }
+          onClose={() => setHudModal(null)}
+        />
+      )}
       <Modal
         open={hudModal === 'menu'}
         title="Menu"

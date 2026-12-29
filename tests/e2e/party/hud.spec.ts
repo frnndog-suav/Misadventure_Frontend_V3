@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { openSheetFromGroup } from './sheet'
 
 for (const viewport of [
   { width: 1280, height: 720 },
@@ -134,7 +135,7 @@ for (const viewport of [
       await expect(folderModal).toHaveCount(0)
 
       // A ficha do host não repete o que está nos modais.
-      await header.getByRole('button', { name: 'Ficha de Lia' }).click()
+      await openSheetFromGroup(page, 'Lia')
       const sheet = page.getByRole('dialog', { name: 'Lia' })
       await expect(sheet.getByText(/^Zona atual: /)).toBeVisible()
       await expect(
@@ -226,12 +227,12 @@ test('REQ-144 e REQ-333 — relógio e grupo no cabeçalho', async ({ page }) =>
   await expect(clock).toContainText('Rodada 2')
 })
 
-test('REQ-145 — avatar e nome na lista do grupo abrem a ficha do membro', async ({
+test('REQ-145 e REQ-362 — o avatar do host abre o resumo; o nome na lista do grupo, a ficha do membro', async ({
   page,
 }) => {
   await page.goto('/grupo/fixture.party-with-3-helpers-recovery')
   const header = page.getByRole('banner')
-  const avatar = header.getByRole('button', { name: 'Ficha de Lia' })
+  const avatar = header.getByRole('button', { name: 'Resumo de Lia' })
   await expect(avatar).toBeVisible()
   // O avatar fica no canto superior esquerdo.
   const box = await avatar.boundingBox()
@@ -239,14 +240,19 @@ test('REQ-145 — avatar e nome na lista do grupo abrem a ficha do membro', asyn
   expect(box!.y).toBeLessThan(40)
 
   await avatar.click()
-  const sheet = page.getByRole('dialog', { name: 'Lia' })
+  const summary = page.getByRole('dialog', { name: 'Resumo de Lia' })
+  await expect(summary).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(summary).toHaveCount(0)
+  await expect(avatar).toBeFocused()
+
+  await openSheetFromGroup(page, 'Lia')
+  const sheet = page.getByRole('dialog', { name: 'Lia', exact: true })
   await expect(sheet.getByText(/^Classe: /).first()).toBeVisible()
   await expect(sheet.getByText(/^Zona atual: /)).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(sheet).toHaveCount(0)
-  await expect(avatar).toBeFocused()
 
-  await header.locator('.hud-members summary').click()
   const members = header.getByRole('list', { name: 'Membros' })
   await members.getByRole('button', { name: 'Ajudante 1' }).click()
   await expect(

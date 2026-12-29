@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { openSheetFromGroup } from './sheet'
 
 /** As ações do host ficam no popover da zona onde ele está (REQ-139). */
 async function openHere(page: Page) {
@@ -192,7 +193,7 @@ test('REQ-89: efeito e habilidade da montaria no Preparar', async ({
 }) => {
   await page.goto('/grupo/party-montaria')
   // REQ-145: a seção do membro fica na ficha.
-  await page.getByRole('button', { name: /^Ficha de / }).click()
+  await openSheetFromGroup(page, 'Lia')
   const effects = page.getByRole('region', { name: 'Ativar efeitos' })
   await expect(effects).toContainText('Montaria · Pônei de Guerra')
   await expect(

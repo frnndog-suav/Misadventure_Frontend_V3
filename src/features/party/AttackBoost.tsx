@@ -6,9 +6,8 @@ import {
   type Party,
   type PartyMember,
 } from '../../api/parties'
-import { attributeIcons } from '../../ui/attributeIcons'
 import { HintTerm, type Hint } from '../../ui/HintTerm'
-import { nameOf } from './cardNames'
+import { CopyChoices } from './CopyChoices'
 
 type Combat = NonNullable<Party['combat']>
 type BoostRole = Combat['boostableCards'][number]['role']
@@ -75,44 +74,18 @@ function BoostPicker({
           <legend>
             <HintTerm hint={boostHint} />: cartas para descartar
           </legend>
-          <ul className="attack-boost__cards">
-            {combat.boostableCards.map(({ copyId, role }) => {
-              const cardId = host.player.handCopies.find(
+          <CopyChoices
+            copies={combat.boostableCards.map(({ copyId, role }) => ({
+              copyId,
+              cardId: host.player.handCopies.find(
                 (copy) => copy.copyId === copyId,
-              )?.cardId
-              const card = cardId === undefined ? undefined : cards.get(cardId)
-              return (
-                <li key={copyId}>
-                  <label className="attack-boost__card">
-                    <input
-                      type="checkbox"
-                      checked={picked.has(copyId)}
-                      onChange={(event) => {
-                        const next = new Set(picked)
-                        if (event.target.checked) next.add(copyId)
-                        else next.delete(copyId)
-                        setPicked(next)
-                      }}
-                    />
-                    <span className="attack-boost__icons">
-                      {card?.type === 'attribute' &&
-                        card.attributes.map((attribute) => (
-                          <img
-                            key={attribute}
-                            src={attributeIcons[attribute]}
-                            alt=""
-                          />
-                        ))}
-                    </span>
-                    <span>
-                      {nameOf(cards, cardId ?? '', cardId)}{' '}
-                      <small>{roleLabel[role]}</small>
-                    </span>
-                  </label>
-                </li>
-              )
-            })}
-          </ul>
+              )?.cardId,
+              note: roleLabel[role],
+            }))}
+            cards={cards}
+            picked={picked}
+            onChange={setPicked}
+          />
         </fieldset>
       </div>
       <div>

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { termCatalog } from '../../ui/terms'
 import {
   attributeSchema,
@@ -9,7 +10,9 @@ import {
 import { AttributeIcon } from '../../ui/AttributeIcon'
 import { HelpBadge } from '../../ui/HelpBadge'
 import { RemoteImage } from '../../ui/RemoteImage'
+import { TermText } from '../../ui/TermText'
 import { specializationStyle } from '../../ui/classTypography'
+import { cardCount } from './techniqueText'
 
 /** Tooltip do "?" de "Atributos principais" (REQ-288, README 8.5). */
 const mainAttributesHelp =
@@ -86,8 +89,67 @@ function ClassPoints({ title, items }: { title: string; items: string[] }) {
   )
 }
 
+/** Técnica de classe (REQ-362): com mais de uma, a lista escolhe qual. */
+function TechniqueChoice({
+  techniques,
+  chosen,
+  onChoose,
+  error,
+}: {
+  techniques: ClassDefinition['techniques']
+  /** `null`: nenhuma escolha feita; vale a primeira. */
+  chosen: Attribute | null
+  onChoose: (value: Attribute) => void
+  error: string | undefined
+}) {
+  const shown =
+    techniques.find(({ attribute }) => attribute === chosen) ?? techniques[0]
+  if (!shown) return null
+  return (
+    <div className="new-game__technique">
+      <div className="new-game__technique-title">
+        <h3>Técnica de classe</h3>
+        {techniques.length > 1 ? (
+          <select
+            aria-label="Técnica escolhida"
+            value={shown.attribute}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? 'technique-error' : undefined}
+            onChange={(event) =>
+              onChoose(attributeSchema.parse(event.target.value))
+            }
+          >
+            {techniques.map(({ attribute, name }) => (
+              <option key={attribute} value={attribute}>
+                {name}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <strong>{shown.name}</strong>
+        )}
+      </div>
+      {error && <p id="technique-error">{error}</p>}
+      <p>
+        <TermText text={shown.text} />
+      </p>
+      <p>
+        <TermText
+          text={`Custo: ${cardCount(shown.discardCount)} da mão e ${shown.vigorPercent}% do Pico em Vigor · ${shown.usesPerTurn} ${shown.usesPerTurn === 1 ? 'uso' : 'usos'} por vez`}
+        />
+      </p>
+    </div>
+  )
+}
+
 /** Coluna esquerda: a classe selecionada (REQ-288). */
-function ClassDetails({ definition }: { definition: ClassDefinition }) {
+function ClassDetails({
+  definition,
+  technique,
+}: {
+  definition: ClassDefinition
+  technique: ReactNode
+}) {
   const headline = [
     ...attributesAt(definition, 'essential'),
     ...attributesAt(definition, 'high'),
@@ -126,27 +188,32 @@ function ClassDetails({ definition }: { definition: ClassDefinition }) {
           <p className="new-game__flavor">{definition.flavorText}</p>
         )}
       </div>
-      {definition.specializations.length > 0 && (
-        <div className="new-game__class-paths">
-          <h3>
-            Especializações
-            <HelpBadge label="Especializações">{specializationsHelp}</HelpBadge>
-          </h3>
-          <ul
-            aria-label="Especializações"
-            className="new-game__specializations"
-          >
-            {definition.specializations.map((s, index) => (
-              <SpecializationEntry
-                key={s.id}
-                playerClass={definition.playerClass}
-                specialization={s}
-                divider={index > 0}
-              />
-            ))}
-          </ul>
-        </div>
-      )}
+      <div className="new-game__class-paths">
+        {technique}
+        {definition.specializations.length > 0 && (
+          <>
+            <h3>
+              Especializações
+              <HelpBadge label="Especializações">
+                {specializationsHelp}
+              </HelpBadge>
+            </h3>
+            <ul
+              aria-label="Especializações"
+              className="new-game__specializations"
+            >
+              {definition.specializations.map((s, index) => (
+                <SpecializationEntry
+                  key={s.id}
+                  playerClass={definition.playerClass}
+                  specialization={s}
+                  divider={index > 0}
+                />
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
     </>
   )
 }
@@ -157,11 +224,17 @@ export function NewGameClass({
   playerClass,
   onClass,
   error,
+  technique,
+  onTechnique,
+  techniqueError,
 }: {
   classes: ClassDefinition[] | undefined
   playerClass: PlayerClass | null
   onClass: (value: PlayerClass) => void
   error: string | undefined
+  technique: Attribute | null
+  onTechnique: (value: Attribute) => void
+  techniqueError: string | undefined
 }) {
   const chosen = classes?.find((c) => c.playerClass === playerClass)
   // REQ-291: ordem alfabética do nome exibido, qualquer que seja a recebida.
@@ -176,7 +249,17 @@ export function NewGameClass({
         data-main-scroll=""
       >
         {chosen ? (
-          <ClassDetails definition={chosen} />
+          <ClassDetails
+            definition={chosen}
+            technique={
+              <TechniqueChoice
+                techniques={chosen.techniques}
+                chosen={technique}
+                onChoose={onTechnique}
+                error={techniqueError}
+              />
+            }
+          />
         ) : (
           <p>Escolha uma classe para ver os detalhes.</p>
         )}

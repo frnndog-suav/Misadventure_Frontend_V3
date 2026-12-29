@@ -601,9 +601,11 @@ describe('REQ-74: Ir ao Mercado, lote, confirmação e resultado', () => {
 })
 
 describe('REQ-76: capacidades e expansões na tela do grupo', () => {
-  /** A seção do membro fica na ficha (REQ-145), aberta pelo avatar. */
+  /** A seção do membro fica na ficha (REQ-145), aberta pela lista do grupo. */
   const member = async () => {
-    fireEvent.click(await screen.findByRole('button', { name: /^Ficha de / }))
+    fireEvent.click(
+      await screen.findByRole('button', { name: base.characterName }),
+    )
     return screen.findByRole('region', { name: base.characterName })
   }
 
@@ -928,7 +930,11 @@ describe('FEAT-33: mercado e abertura de boosters', () => {
     await openSection(circulationId)
     addSingle()
     addTo('Boosters', 'Booster fora de oferta — 28 de ouro')
-    fireEvent.click(screen.getByRole('button', { name: /^Ficha de / }))
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: circulationMarket.members[0].characterName,
+      }),
+    )
     const member = screen.getByRole('region', {
       name: circulationMarket.members[0].characterName,
     })

@@ -770,3 +770,27 @@ test.describe('REQ-293: grafo da Build em destaque (MSW)', () => {
     )
   })
 })
+
+test('REQ-362: a Técnica escolhida na etapa Classe vai no pedido de criação', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/novo')
+  await identity(page)
+  await next(page).click()
+  await page.getByRole('radio', { name: /^Guerreiro/ }).check()
+  const details = page.getByRole('region', { name: 'Detalhes da classe' })
+  const technique = details.getByRole('combobox', { name: 'Técnica escolhida' })
+  await expect(technique).toBeInViewport({ ratio: 1 })
+  await technique.selectOption('Técnica de Resistência')
+  await expect(details).toContainText('busque 1 carta básica de Resistência')
+  await next(page).click()
+  const request = page.waitForRequest(
+    (r) => r.method() === 'POST' && /\/parties$/.test(r.url()),
+  )
+  await page.getByRole('button', { name: 'Criar grupo' }).click()
+  expect((await request).postDataJSON()).toMatchObject({
+    techniqueAttribute: 'endurance',
+  })
+  await expect(page).toHaveURL(/\/grupo\/party-os-teimosos$/)
+})

@@ -65,6 +65,7 @@ const member: Party['members'][number] = {
     questChoices: [],
     specializations: [],
     playerClasses: [{ playerClass: 'warrior', deckLockMet: true }],
+    classTechniques: [],
     gold: 10,
     baseHealth: 20,
     maxHealth: 22,
@@ -802,6 +803,17 @@ export const partyUnknownAvatarFixture: PartyInvalidEnvelope = {
     code: 'PARTY_INVALID',
     message: 'Dados do grupo inválidos.',
     details: { fields: [{ field: 'avatarId', reason: 'unknownAvatar' }] },
+  },
+}
+
+/** FEAT-53: `techniqueAttribute` fora dos atributos essenciais da classe. */
+export const partyNotEssentialFixture: PartyInvalidEnvelope = {
+  error: {
+    code: 'PARTY_INVALID',
+    message: 'Dados do grupo inválidos.',
+    details: {
+      fields: [{ field: 'techniqueAttribute', reason: 'notEssential' }],
+    },
   },
 }
 

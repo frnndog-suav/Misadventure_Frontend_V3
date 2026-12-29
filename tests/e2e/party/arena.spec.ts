@@ -247,7 +247,7 @@ for (const viewport of [
     await expect(boost).toBeEnabled()
     await expect(menu).toBeInViewport({ ratio: 1 })
     // Tudo à vista: nem o menu nem a lista rolam para achar um botão ou uma carta.
-    for (const box of [menu, menu.locator('.attack-boost__cards')])
+    for (const box of [menu, menu.locator('.copy-choices')])
       expect(
         await box.evaluate((el) => [
           el.scrollWidth - el.clientWidth,

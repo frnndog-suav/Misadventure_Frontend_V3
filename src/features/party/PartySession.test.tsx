@@ -132,12 +132,16 @@ function renderParty(id: string = partyId) {
   )
 }
 
-/** As seções dos membros ficam na ficha (REQ-145): abre a do jogador da vez pelo avatar. */
+/** As seções dos membros ficam na ficha (REQ-145): abre a do jogador da vez pela lista do grupo. */
 async function openHostSheet(): Promise<void> {
   const dialogs = screen.queryAllByRole('dialog')
   if (dialogs.some((d) => d.querySelector('[aria-labelledby^="member-"]')))
     return
-  fireEvent.click(await screen.findByRole('button', { name: /^Ficha de / }))
+  const members = await screen.findByRole('list', { name: 'Membros' })
+  const current = within(members)
+    .getAllByRole('listitem')
+    .find((row) => row.hasAttribute('aria-current'))!
+  fireEvent.click(within(current).getByRole('button'))
 }
 
 /** Abre o modal de um botão de painel do HUD (REQ-146), se ainda não estiver aberto. */
@@ -2494,8 +2498,10 @@ describe('REQ-144: relógio da vez', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Rui' }),
     ).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Ficha de Rui' })).toBeVisible()
     expect(rows()[2]).toHaveAttribute('aria-current', 'true')
+    // REQ-362: só o avatar do host abre o resumo.
+    fireEvent.click(screen.getByRole('button', { name: 'Ficha de Rui' }))
+    expect(screen.getByRole('dialog', { name: 'Rui' })).toBeVisible()
   })
 
   it('REQ-333: com um só membro, a lista tem uma linha', async () => {
@@ -6371,7 +6377,7 @@ describe('REQ-309: largura dos modais', () => {
       expect(dialog).toHaveClass('overlay-modal--wide')
       fireEvent.keyDown(dialog, { key: 'Escape' })
     }
-    fireEvent.click(await screen.findByRole('button', { name: /^Ficha de / }))
+    await openHostSheet()
     const sheet = screen.getByRole('dialog')
     expect(sheet).toHaveClass('overlay-modal--wide')
     fireEvent.keyDown(sheet, { key: 'Escape' })
@@ -6392,13 +6398,16 @@ describe('REQ-309: largura dos modais', () => {
 })
 
 describe('T-136 — ficha do jogador', () => {
-  it('REQ-145: o avatar do jogador da vez é o botão "Ficha de {nome}" com o glifo da classe e abre o modal "{nome}"', async () => {
+  it('REQ-145 e REQ-362: o avatar mostra o glifo da classe; o nome do host na lista do grupo abre a ficha "{nome}"', async () => {
     renderParty()
-    const avatar = await screen.findByRole('button', { name: 'Ficha de Lia' })
-    avatar.focus()
+    const avatar = await screen.findByRole('button', { name: 'Resumo de Lia' })
     await waitFor(() => expect(avatar).toHaveTextContent('G'))
     expect(screen.queryByRole('region', { name: 'Lia' })).toBeNull()
-    fireEvent.click(avatar)
+    const opener = within(
+      screen.getByRole('list', { name: 'Membros' }),
+    ).getByRole('button', { name: 'Lia' })
+    opener.focus()
+    fireEvent.click(opener)
     const dialog = screen.getByRole('dialog', { name: 'Lia' })
     const section = within(dialog).getByRole('region', { name: 'Lia' })
     await within(section).findByText('Zona atual: Porto Cinzento')
@@ -6410,7 +6419,7 @@ describe('T-136 — ficha do jogador', () => {
     ).toBeVisible()
     fireEvent.keyDown(dialog, { key: 'Escape' })
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(avatar).toHaveFocus()
+    expect(opener).toHaveFocus()
   })
 
   it('REQ-144 e REQ-145: o nome de um membro na lista do grupo abre a ficha desse membro', async () => {
@@ -6434,7 +6443,7 @@ describe('T-136 — ficha do jogador', () => {
     const drawer = await screen.findByRole('region', {
       name: 'Painéis provisórios',
     })
-    await screen.findByRole('button', { name: 'Ficha de Lia' })
+    await screen.findByRole('button', { name: 'Resumo de Lia' })
     expect(
       within(drawer).queryByRole('heading', { name: 'Lia', level: 2 }),
     ).toBeNull()
@@ -6730,7 +6739,7 @@ describe('T-142 — composição e avatar', () => {
   it('REQ-155: membro com avatar → o cabeçalho e a ficha mostram a imageUrl', async () => {
     sessionWithAvatar('test-avatar-a')
     renderParty()
-    const avatar = await screen.findByRole('button', { name: 'Ficha de Lia' })
+    const avatar = await screen.findByRole('button', { name: 'Resumo de Lia' })
     await waitFor(() =>
       expect(avatar.querySelector('img')).toHaveAttribute(
         'src',
@@ -6738,7 +6747,7 @@ describe('T-142 — composição e avatar', () => {
       ),
     )
     expect(avatar).not.toHaveTextContent('G')
-    fireEvent.click(avatar)
+    await openHostSheet()
     const dialog = screen.getByRole('dialog', { name: 'Lia' })
     expect(dialog.querySelector('img[src="/avatar-a.webp"]')).not.toBeNull()
   })
@@ -6746,7 +6755,7 @@ describe('T-142 — composição e avatar', () => {
   it('REQ-155: avatar com imageUrl null → o glifo da classe (REQ-145)', async () => {
     sessionWithAvatar('test-avatar-b')
     renderParty()
-    const avatar = await screen.findByRole('button', { name: 'Ficha de Lia' })
+    const avatar = await screen.findByRole('button', { name: 'Resumo de Lia' })
     await waitFor(() => expect(avatar).toHaveTextContent('G'))
     expect(avatar.querySelector('img')).toBeNull()
   })
@@ -6754,7 +6763,7 @@ describe('T-142 — composição e avatar', () => {
   it('REQ-155: imagem do avatar que não carrega → o glifo da classe', async () => {
     sessionWithAvatar('test-avatar-a')
     renderParty()
-    const avatar = await screen.findByRole('button', { name: 'Ficha de Lia' })
+    const avatar = await screen.findByRole('button', { name: 'Resumo de Lia' })
     await waitFor(() => expect(avatar.querySelector('img')).not.toBeNull())
     fireEvent.error(avatar.querySelector('img')!)
     expect(avatar).toHaveTextContent('G')
@@ -7129,6 +7138,30 @@ describe('REQ-304 e REQ-305: resultado do combate no palco', () => {
       await screen.findByRole('region', { name: 'Mapa' }),
     ).toBeInTheDocument()
     expect(report()).toBeNull()
+  })
+
+  it('REQ-362: aberto durante a apresentação do combate, o resumo mostra a vida do cabeçalho, sem adiantar o resultado', async () => {
+    renderParty('party-combat-solo')
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Revelar carta' }),
+    )
+    await skipCombat()
+    const life = () =>
+      within(screen.getByRole('list', { name: 'Status' }))
+        .getByRole('img', { name: /^Vida/ })
+        .getAttribute('aria-label')!
+    const before = life()
+    fireEvent.click(await openAttack())
+    await screen.findByRole('button', { name: 'Pular' })
+    fireEvent.click(screen.getByRole('button', { name: /^Resumo de / }))
+    const shown = () =>
+      within(screen.getByRole('dialog', { name: /^Resumo de / }))
+        .getByRole('img', { name: /^Vida/ })
+        .getAttribute('aria-label')
+    expect(shown()).toBe(before)
+    await skipCombat()
+    await waitFor(() => expect(life()).not.toBe(before))
+    expect(shown()).toBe(life())
   })
 
   it('REQ-305: o combate de um ajudante no mesmo lote não apaga o resultado do host', async () => {

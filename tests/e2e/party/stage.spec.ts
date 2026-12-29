@@ -75,7 +75,7 @@ for (const viewport of [
       page,
     }) => {
       await page.goto('/grupo/party-os-teimosos')
-      const avatar = page.getByRole('button', { name: 'Ficha de Lia' })
+      const avatar = page.getByRole('button', { name: 'Resumo de Lia' })
       expect((await avatar.boundingBox())!.width).toBeGreaterThanOrEqual(56)
       const icons = page
         .getByRole('list', { name: 'Status' })
