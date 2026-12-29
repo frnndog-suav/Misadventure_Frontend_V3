@@ -584,4 +584,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 541 | T-384 | [FEAT-53 contra a API real](541-t-384-feat-53-api-real.md) | concluída |
 | 542 | T-384 | [Revisão dos textos de ajuda](542-t-384-textos-de-ajuda.md) | concluída |
 | 543 | FEAT-54 | [Calibragem na API real](543-feat-54-api-real.md) | concluída |
-| 544 | T-385 | [Recusa por pagamento restringido](544-t-385-pagamento-restringido.md) | aguardando revisão |
+| 544 | T-385 | [Recusa por pagamento restringido](544-t-385-pagamento-restringido.md) | concluída |
+| 545 | CONFIG | [Permissões e escopo do Claude Code](545-config-permissoes-claude-code.md) | aguardando revisão |

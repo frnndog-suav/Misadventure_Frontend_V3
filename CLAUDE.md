@@ -64,6 +64,13 @@ Mostre o aviso quando:
 3. o README (regras) ou o ROADMAP mudar (o backend precisa da cópia nova);
 4. uma tarefa precisar de algo que o contrato ainda não oferece (não contorne: pare e avise).
 
+## Escopo da sessão
+
+- Trabalhe somente dentro desta pasta. O repositório do backend também fica fora.
+- Se uma tarefa exigir algo fora dela (ler, gravar ou executar), pare e peça ao autor. Não contorne o bloqueio.
+- Arquivos temporários vão em `test-results/`, ignorada pelo git, e saem ao fim da tarefa.
+- O hook `.claude/hooks/scope-guard.mjs` e as permissões de `.claude/settings.json` reforçam a regra.
+
 ## Fluxo de trabalho
 
 | Quero…                                                                    | Use                                                                                       |
@@ -99,7 +106,7 @@ TypeScript 6 (spec D-11), Vite 8, React 19 (com React Compiler), TanStack Query,
 - **Erros do backend:** chegam no formato de `docs/CONTRATO.md` §1.4; a UI mostra a mensagem em pt-BR e nunca lança exceção por erro esperado.
 - **Estilo:** Prettier (a partir da T-01). Rode `npm run format` antes de terminar.
 - **Verificação:** cada tarefa é verificada pelos testes, pelo próprio produto e pelo roteiro de testes. Nenhuma tarefa cria painel de desenvolvimento fora do laboratório.
-- **Commits:** o autor faz. O agente só sugere a mensagem, no formato `type/short description in lowercase`, **em inglês** (ex.: `chore/updating rules and doc`).
+- **Commits:** o agente principal faz os commits locais ao fim de cada etapa, com os checks verdes e só com os arquivos dela. Mensagem no formato `type/short description in lowercase`, **em inglês** (ex.: `chore/updating rules and doc`). Push só com aprovação do autor. Esta regra vale sobre as skills e os agentes que dizem que o autor faz o commit; subagentes continuam só sugerindo a mensagem. O commit do agente não conta como revisão: no índice do devlog, a entrada só vira `concluída` quando o autor confirmar.
 - **Datas** absolutas (AAAA-MM-DD) em tudo o que é registrado.
 
 ## Guardas automáticas (a partir da T-02)
