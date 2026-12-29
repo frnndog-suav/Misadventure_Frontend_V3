@@ -121,3 +121,13 @@ npm run format             # a partir da T-01
 npm run format:check       # a partir da T-01
 node .claude/hooks/client-guard.mjs --all   # a partir da T-02
 ```
+
+## Comandos no terminal
+
+- Execute um comando simples por vez, sem encadear com `;` ou `&&`.
+- Não use variáveis, laços `for` nem `<(...)`. Exceção: `VITE_*` antes do comando (ex.: `VITE_USE_MOCKS=true npm run dev`).
+- Não faça `cd` para a raiz do projeto; você já está nela.
+- Não use redirecionamento de entrada (`<`).
+- Para comparar arquivos ignorando CRLF, use `diff --strip-trailing-cr arquivo1 arquivo2`.
+- Use caminhos literais, sem variáveis como `$U` ou `$f`.
+- Faça uma chamada separada para cada arquivo e cada verificação.
