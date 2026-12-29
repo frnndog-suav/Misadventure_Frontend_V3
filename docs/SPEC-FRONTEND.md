@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.203 · **Data:** 2026-12-29
+> **Versão da spec:** 2.204 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3394,6 +3394,21 @@ Na execução, revisar os três requisitos e incorporar os critérios. Ajustar `
 3. Reposicionar os atalhos em `PartySession.tsx` e reutilizar a abertura dos painéis. Alinhar as faixas e o espaço restante para equipamentos e mapa em `src/index.css`.
 4. Testar abertura e fechamento dos painéis, controles do mapa e navegação por teclado. Comparar capturas antes e depois nas resoluções suportadas. Verificar cortes, rolagem adicional e regressões em eventos e combate.
 
+- [ ] **T-389 — Evitar avisos duplicados ou intermitentes na partida** (REQ-348, item 4 da revisão de voz). Investigação inicial no devlog 547. Gatilho na partida ainda desconhecido. Correção pendente.
+
+#### Critérios propostos para a T-389
+
+- Dada uma interação, quando o mesmo aviso for reapresentado por atualização de estado, então manter uma única instância visível, sem piscar, repetir a entrada, reiniciar o prazo ou anunciar novamente. Preservar os avisos complementares da interação.
+- Dadas interações distintas com texto idêntico, quando chegarem seus resultados, então cada um deve ser elegível para exibição conforme o REQ-348, inclusive após fechar o anterior. Não deduplicar por texto.
+- Dado um aviso fechado, expirado ou descartado por limite, quando a pilha mudar ou remontar na mesma partida, então ele não deve ressurgir. Preservar a troca por ação nova e a limpeza ao entrar em evento ou combate.
+- Preservar animações, layout, formatação, destaques, ícones, acessibilidade, fechamento, limite de três, prazos de 5 e 9 segundos e pausa por foco ou ponteiro. Manter a transição legítima de processamento para resultado.
+
+#### Plano da T-389
+
+1. Reproduzir em `PartySession.tsx` com MSW e registrar origem, interação, fase, chave, montagem, saída e expiração. Comparar ações rápidas, negociação, entrega e apresentação de ajudantes com e sem remontagem. Conferir agrupamento em `helperEvents.ts`.
+2. Confirmar o gatilho antes de escolher a correção em `PartySession.tsx` ou `src/ui/toast/ToastStack.tsx`. Após aprovação dos critérios, escrever testes de regressão do REQ-348 e confirmar a falha. Cobrir chaves repetidas, textos iguais com identidades distintas, fila cheia, fechamento durante saída, relógio simulado e remontagem.
+3. Validar no navegador com animações habilitadas, comparando quantidade e continuidade dos elementos, duração e aspecto visual com a versão anterior. Registrar evidências no devlog.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3800,3 +3815,4 @@ Na execução, revisar os três requisitos e incorporar os critérios. Ajustar `
 | 2.201 | 2026-12-29 | T-384 concluída (devlog 542): textos de ajuda de Recuperar, Dica, Reforço, Vigor e deck de atributos de acordo com o README B.34. REQ-262 e REQ-345 alinhados. |
 | 2.202 | 2026-12-29 | T-385 criada e concluída (devlog 544): recusa `paymentRestricted` reconhecida, com a mensagem do backend na tela. REQ-195 ganhou o critério da recusa. |
 | 2.203 | 2026-12-29 | Revisão de voz registrada para execução em lote (T-386 a T-388). Requisitos vigentes e contrato preservados. |
+| 2.204 | 2026-12-29 | T-389 aberta após investigação dos avisos da partida (devlog 547). REQ-348 vigente preservado. |
