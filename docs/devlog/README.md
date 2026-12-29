@@ -607,3 +607,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 564 | T-409 a T-412 | [Reforço e brilho da vez no combate](564-t-409-t-412-reforco-no-combate.md) | planejamento aprovado, implementação pendente (T-412 depende do backend) |
 | 565 | T-387 e T-413 | [Etapa Classe: arranjo, textos e travas](565-t-387-t-413-etapa-classe.md) | planejamento aprovado, implementação pendente (T-413 depende do backend) |
 | 566 | T-414 a T-418 | [Movimento e reordenação da mão](566-t-414-t-418-mao.md) | cinco tarefas abertas, implementação pendente |
+| 567 | T-419 | [Leitura do aviso de troca de vez](567-t-419-aviso-vez.md) | planejamento registrado, implementação pendente |

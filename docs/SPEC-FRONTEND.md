@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.222 · **Data:** 2026-12-29
+> **Versão da spec:** 2.223 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2413,6 +2413,8 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 ## Decisões
 
+- **D-193 — Leitura da troca de vez (2026-12-29, item 23 da revisão de voz).** T-419. O autor percebe a aparição do avatar como rápida e estranha. Priorizar o reconhecimento de quem recebe a vez e a continuidade do movimento. Causa, ritmo e tratamento visual a avaliar. Preservar REQ-320, D-177 e D-178.
+
 - **D-192 — Interação com a mão (2026-12-29, item 22 da revisão de voz).** T-414 a T-418. O autor quer movimentos naturais, contínuos e confortáveis e liberdade para ordenar a própria mão. A causa da sensação de colisão durante o arrasto está em aberto. As seis gravações referenciadas no devlog 566 orientam a leitura do movimento. Preservar a identidade visual do jogo. A reordenação é um pedido independente do autor. A inserção com prévia é uma proposta para avaliação. A ordem visual local preserva as regras e a identificação das cartas usadas nas ações.
 
 - **D-191 — Textos e travas das classes (2026-12-29, item 21 da revisão de voz).** T-387 e T-413. Revê a D-160 quanto aos exemplos e ao tom dos textos. (1) Sem exemplos nem ambientação, por decisão do autor. (2) O texto cita só o que já funciona: vantagem, não promete o que não acontece; desvantagem, algumas especializações podem mostrar só a trava por enquanto. Rejeitado: descrever o efeito planejado. (3) A trava é uma linha à parte, com números do backend: vantagem, acompanha o laboratório; desvantagem, exige mudar o contrato. Rejeitado: escrever os números no texto. (4) A Técnica fica embaixo dos atributos principais, e as especializações ocupam o lado direito inteiro, por decisão do autor.
@@ -4016,6 +4018,22 @@ Fora desta tarefa: criar os efeitos que faltam.
 3. Na execução, cobrir mãos vazia, unitária, pequena e cheia, duplicatas, bordas, cancelamento, atualizações rápidas e transição entre reordenar e jogar. Conferir pagamento, Reforço, detalhe, compras e descartes nas resoluções suportadas.
 4. Comparar gravações e tempos de quadro antes e depois nos mesmos cenários de mão cheia. Verificar resposta contínua ao ponteiro, ausência de travamentos e de animações acumuladas após gestos sucessivos. Com movimento reduzido, manter foco, prévia, destino e resultado identificáveis.
 
+### Item 23 da revisão de voz — Aviso de troca de vez (D-193)
+
+- [ ] **T-419 — Dar clareza e fluidez ao aviso de troca de vez** (REQ-320, D-193). Implementação pendente. Escopo visual do `TurnOverlay` da T-342.
+
+#### Critérios da T-419
+
+- Dado um início de vez previsto no REQ-320, quando o aviso entrar, então o avatar e a identificação de quem recebe a vez devem ser reconhecíveis juntos. Manter “Sua vez” ou “Vez de {personagem}” conforme o participante e a rodada legível em segundo plano.
+- Durante a entrada, a leitura e a saída, coordenar o movimento do avatar e da mensagem, sem aparição brusca, piscada, salto ou corte perceptível. Em fundos claros e escuros, distinguir retrato e texto do cenário sem depender apenas de cor. Avaliar sombra, contraste e efeitos discretos sem encobrir a identificação.
+- Quando outra vez começar durante o aviso, substituir o conjunto sem misturar o retrato anterior com o novo texto. Preservar os gatilhos, a duração máxima vigente, o tempo da apresentação dos ajudantes, a opção de pular, o anúncio único e a passagem de cliques e teclado. Com movimento reduzido, manter a mesma clareza.
+
+#### Plano da T-419
+
+1. Retomar o devlog 487. Observar `TurnOverlay.tsx` e `TurnOverlay.css` nos fluxos de `PartySession` e `HelperPresentation`. Comparar a entrada do retrato, a leitura conjunta e a saída antes de atribuir causa à sensação de rapidez.
+2. Comparar alternativas de transição e contraste em gravações antes e depois, com nomes longos, cenários claros e escuros, vez própria, ajudantes consecutivos e apresentação pulada. Submeter a leitura visual ao autor sem fixar novos tempos ou efeitos nesta etapa.
+3. Integrar ao fluxo previsto na T-404 sem criar outro aviso. Manter separados os escopos de toasts (T-389), cabeçalho (T-393) e destaque persistente na arena (T-411).
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -4441,3 +4459,4 @@ Fora desta tarefa: criar os efeitos que faltam.
 | 2.220 | 2026-12-29 | Combate: T-409 aberta para a recusa do Reforço, T-410 para escolhê-lo com as cartas da mão, T-411 para o brilho de quem está na vez e T-412 para inimigos que o impedem, bloqueada pelo backend. D-190 (devlog 564). |
 | 2.221 | 2026-12-29 | T-387 revista com o arranjo novo da etapa Classe e mais espaço no Novo jogo. T-413 aberta para textos diretos e travas das classes e especializações, dependente do backend. D-191 (devlog 565). |
 | 2.222 | 2026-12-29 | Item 22 da revisão de voz. T-414 a T-418 abertas para leque, foco, arrasto, recomposição e reordenação local da mão. D-192 (devlog 566). |
+| 2.223 | 2026-12-29 | Item 23 da revisão de voz. T-419 aberta para melhorar a leitura e as transições do aviso de troca de vez. D-193 (devlog 567). |
