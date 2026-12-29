@@ -1,6 +1,6 @@
 # 538 — FEAT-52 contra a API real
 
-2026-12-29 · T-384 (parte da FEAT-52) · REQ-361 · SPEC-FRONTEND v2.197 · CONTRATO v1.175 · ROADMAP v1.146 · status: aguardando revisão
+2026-12-29 · T-384 (parte da FEAT-52) · REQ-361 · SPEC-FRONTEND v2.197 · CONTRATO v1.175 · ROADMAP v1.146 · status: concluída
 
 ## Objetivo
 
@@ -23,7 +23,7 @@ Também conferido: carta repetida dá `400` `duplicateCard` em `boostCopyIds.1`,
 
 ## Achados fora dos cenários
 
-- **Conteúdo do backend:** a carta `fixture.wisdom-basic` chama-se "wisdom", e a tela mostra o nome recebido. As de Força e Resistência estão em pt-BR.
+- **Conteúdo do backend:** a carta `fixture.wisdom-basic` chama-se "wisdom", e a tela mostra o nome recebido. As de Força e Resistência estão em pt-BR. O backend respondeu que o nome é só da fixture temporária e que a carta do catálogo real se chama "Sabedoria": nada a mudar. Não conferido daqui: a API no ar não tem a coleção `base`.
 - **Tela:** em 1280×720, com cinco combinações (cenário 3), a lista de combinações fica 16 px mais alta que a área e rola; a última linha aparece cortada.
 
 Nada foi corrigido.
@@ -43,7 +43,7 @@ Testes, lint e build não rodaram: só documentos mudaram.
 
 ## Backend
 
-Levar o CONTRATO v1.175 e o ROADMAP v1.146. A T-384 continua aberta pela FEAT-51, pela FEAT-53 e pela revisão dos textos de ajuda.
+FEAT-52 encerrada nos dois lados: o backend copiou o CONTRATO v1.175 e o ROADMAP v1.146 e o health responde 1.175. A T-384 continua aberta pela FEAT-51, pela FEAT-53 e pela revisão dos textos de ajuda.
 
 ## Commit sugerido
 

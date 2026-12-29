@@ -578,4 +578,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 535 | T-381 | [Reforço de ataque](535-t-381-reforco-de-ataque.md) | concluída |
 | 536 | T-382 | [Técnica de classe e resumo do jogador](536-t-382-tecnica-de-classe.md) | aguardando revisão |
 | 537 | T-384 | [Preparo da validação da FEAT-52 na API real](537-t-384-preparo-feat-52.md) | concluída |
-| 538 | T-384 | [FEAT-52 contra a API real](538-t-384-feat-52-api-real.md) | aguardando revisão |
+| 538 | T-384 | [FEAT-52 contra a API real](538-t-384-feat-52-api-real.md) | concluída |
