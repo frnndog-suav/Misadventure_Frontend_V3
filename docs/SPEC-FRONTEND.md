@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.212 · **Data:** 2026-12-29
+> **Versão da spec:** 2.214 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3634,6 +3634,48 @@ Hoje a tela exige `deckLockMet` para habilitar "Criar grupo" (item 3 da D-105), 
 
 **Pendência para o multiplayer online:** decidir o que um jogador pode ver de outro jogador humano. O autor não considera justo mostrar tudo. Hoje o estado de cada membro chega completo, então esconder só na tela não protegeria a informação: o backend precisaria deixar de enviá-la.
 
+- [ ] **T-400 — Abrir o meu resumo pela minha moeda no mapa** (item 13 da revisão de voz, REQ-208, REQ-294, REQ-295 e REQ-362, coordenar com a T-386). Planejamento aprovado. Hoje a moeda é só um desenho dentro do botão da zona, e clicar nela abre o quadro da zona.
+
+#### Critérios da T-400
+
+- Dada a minha moeda no mapa, quando eu clicar nela ou acioná-la pelo teclado, então abre o mesmo resumo do meu avatar no cabeçalho, inclusive na vez de outro participante. O quadro da zona não abre junto.
+- Dado o resto da zona, quando eu clicar nele, então o quadro com as ações continua abrindo como hoje.
+- Dada a minha moeda com o ponteiro ou o foco, então só ela se eleva e brilha, com a dica "Ver meu resumo". A zona não mostra o destaque dela ao mesmo tempo.
+- Dadas várias moedas na mesma zona, então a minha fica na frente e inteira, sem ser coberta pelas outras.
+- Dadas as moedas dos ajudantes, então elas não são clicáveis por si: o clique vale para a zona. A ficha deles abre pelo tambor (T-393) e pelo quadro da zona (T-399).
+- Quando o arrasto do mapa começar sobre a minha moeda, então o mapa se move e o resumo não abre. O clique direito nela continua mostrando a carta da zona.
+
+#### Plano da T-400
+
+1. Em `PartyMap.tsx`, a moeda fica dentro do `button` da zona, e um botão não pode conter outro. Colocar a moeda do host como botão irmão, sobreposto à peça na mesma célula da grade, acompanhando a elevação da zona e a inclinação da mesa.
+2. Preservar o nome acessível da zona, o limiar de arrasto de `MapCamera.tsx` e a ordem de foco do teclado.
+3. Verificar a precisão do clique no navegador, com um a seis participantes na zona e zoom de 50%, 100% e 200%, em 1280×720 e 1920×1080. Pelos estilos, a moeda tem 4rem numa peça de 11rem, e com cinco ou mais as moedas vizinhas se sobrepõem em 1,9rem. Se as ações da zona ficarem difíceis de acertar, mostrar alternativas ao autor.
+4. Conferir a zona atual com o selo e o destaque, a troca de zona e o movimento reduzido.
+
+- [ ] **T-401 — Indicar melhor onde estou e para onde posso ir no mapa** (item 14 da revisão de voz, REQ-294, REQ-295, REQ-296 e REQ-327, coordenar com a T-400). Planejamento aprovado. O autor achou os textos "Você está aqui" e "Destino disponível" pequenos e pouco visíveis, mesmo com as luzes em volta das zonas.
+
+#### Critérios da T-401
+
+- Dada a zona atual do jogador, então um estandarte com "Você está aqui", em letra maior, e uma seta para baixo flutuam suavemente acima dela. O texto fica sempre visível. O estandarte substitui o selo dentro da peça.
+- Dada a zona atual, então ela aparece um pouco mais elevada, com um foco de luz dourado, e não usa o contorno dos destinos, mesmo quando há ações nela. O dourado significa "estou aqui". Continua claro que a zona pode ser clicada, e o nome acessível mantém ", tem ação".
+- Dadas as zonas para onde o jogador pode ir, então elas mantêm a cor de interação, com brilho mais discreto que o da zona atual.
+- Dado um destino, então a indicação que hoje é o texto "Destino disponível" fica legível de longe e fácil de reconhecer, com menos destaque que o estandarte da zona atual.
+- Dado o mapa, então o estandarte não cobre as setas de direção, o título, a arte nem a zona vizinha, inclusive na primeira linha do mapa, e não recebe cliques.
+- Quando a vez, a posição ou os destinos mudarem, então as indicações acompanham o estado recebido. O frontend não calcula destinos.
+- Dada a preferência por movimento reduzido, então nada flutua nem pulsa, e as diferenças continuam visíveis. A distinção entre "estou aqui" e "posso ir" não depende só da cor.
+
+#### Proposta para o destino na T-401, para avaliação do autor
+
+Trocar o texto pequeno por uma etiqueta na cor de interação, com fundo escuro, ícone de caminhada e o texto curto "Pode ir", em letra maior, no espaço acima do título. Com o ponteiro ou o foco, a etiqueta se acende. O texto curto permite uma letra maior sem cobrir a arte, e o ícone distingue o destino do estandarte. O autor pediu a melhoria sem definir a forma: mostrar na tela antes de finalizar. O ícone definitivo é do autor (README II.5).
+
+#### Plano da T-401
+
+1. Em `PartyMap.tsx`, hoje as duas indicações usam `--text-sm` dentro da peça, junto das moedas. Em `src/index.css` e `interaction.css`, a zona atual com ações recebe também o contorno de `[data-interaction]`, o mesmo dos destinos. Separar os dois estilos e rever os REQ-295 e REQ-296.
+2. O intervalo entre as peças é pequeno e já abriga as setas de direção. Experimentar a posição do estandarte com a inclinação da mesa e, se faltar espaço, avaliar com o autor aumentar o intervalo.
+3. Conferir com um a seis participantes, zoom de 50%, 100% e 200%, zona no topo do mapa, vários destinos vizinhos e artes claras e escuras, em 1280×720 e 1920×1080. Comparar capturas antes e depois e atualizar os testes que citam os textos atuais.
+
+Fora desta tarefa, por decisão do autor: uma seta na borda da tela quando a zona atual sai da vista. O botão "Centralizar em mim" já atende.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -4049,3 +4091,5 @@ Hoje a tela exige `deckLockMet` para habilitar "Criar grupo" (item 3 da D-105), 
 | 2.210 | 2026-12-29 | T-395 a T-397 abertas para a etapa Build do Novo jogo: quadro do atributo, atributos em linha horizontal e pilha visual do deck (devlog 554). |
 | 2.211 | 2026-12-29 | T-398 aberta para avisos da partida mais curtos e com flutuação suave. T-389 deixa de fixar os prazos e as animações atuais (devlog 555). |
 | 2.212 | 2026-12-29 | T-393 revista com o tambor de quem joga, o nome do grupo acima dele e a saída da lista de membros. T-399 aberta para a ficha do ajudante de IA (devlog 556). |
+| 2.213 | 2026-12-29 | T-400 aberta para abrir o resumo do jogador pela moeda dele no mapa (devlog 557). |
+| 2.214 | 2026-12-29 | T-401 aberta para indicar melhor a zona atual e os destinos no mapa (devlog 558). |

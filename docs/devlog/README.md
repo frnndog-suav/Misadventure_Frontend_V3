@@ -597,3 +597,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 554 | T-395 a T-397 | [Revisão da etapa Build do Novo jogo](554-t-395-t-397-build.md) | planejamento aprovado, implementação pendente |
 | 555 | T-398 | [Avisos da partida mais curtos e com flutuação suave](555-t-398-avisos-flutuantes.md) | planejamento aprovado, implementação pendente |
 | 556 | T-393 e T-399 | [Tambor de quem joga e ficha do ajudante de IA](556-t-393-t-399-tambor-e-ficha.md) | planejamento aprovado, implementação pendente |
+| 557 | T-400 | [Abrir o resumo pela moeda no mapa](557-t-400-moeda-no-mapa.md) | planejamento aprovado, implementação pendente |
+| 558 | T-401 | [Onde estou e para onde posso ir no mapa](558-t-401-onde-estou-no-mapa.md) | planejamento aprovado, implementação pendente |
