@@ -965,13 +965,13 @@ test('REQ-150: passar o mouse ou focar uma ação mostra a descrição; Esc fech
   const recover = here.getByRole('button', { name: 'Ajuda: Recuperar' })
   await recover.hover()
   await expect(page.getByRole('tooltip')).toHaveText(
-    'Recupera vida e Vigor e deixa escolher entre comprar cartas, devolver a mão ou o descarte ao deck.',
+    'Recupera vida e Vigor e deixa escolher entre comprar cartas, devolver a mão ou o descarte ao deck, ou não mexer nas cartas.',
   )
   await page.mouse.move(0, 0)
   await expect(page.getByRole('tooltip')).toHaveCount(0)
   await recover.focus()
   await expect(recover).toHaveAccessibleDescription(
-    'Recupera vida e Vigor e deixa escolher entre comprar cartas, devolver a mão ou o descarte ao deck.',
+    'Recupera vida e Vigor e deixa escolher entre comprar cartas, devolver a mão ou o descarte ao deck, ou não mexer nas cartas.',
   )
   await page.keyboard.press('Escape')
   await expect(page.getByRole('tooltip')).toHaveCount(0)

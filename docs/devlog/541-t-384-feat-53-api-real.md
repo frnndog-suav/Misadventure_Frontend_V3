@@ -1,6 +1,6 @@
 # 541 — FEAT-53 contra a API real
 
-2026-12-29 · T-384 (parte da FEAT-53) · REQ-362 · SPEC-FRONTEND v2.200 · CONTRATO v1.179 · ROADMAP v1.150 · status: aguardando revisão
+2026-12-29 · T-384 (parte da FEAT-53) · REQ-362 · SPEC-FRONTEND v2.200 · CONTRATO v1.179 · ROADMAP v1.150 · status: concluída
 
 ## Objetivo
 

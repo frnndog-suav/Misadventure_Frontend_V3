@@ -22,4 +22,8 @@ describe('REQ-162: tabela de grupos e textos de ajuda', () => {
     for (const [key, text] of Object.entries(fieldHelp))
       expect(text.trim(), key).not.toBe('')
   })
+
+  it('REQ-362: a ajuda do Vigor inicial cita a Técnica de classe', () => {
+    expect(fieldHelp.initialVigor).toContain('Técnica de classe')
+  })
 })

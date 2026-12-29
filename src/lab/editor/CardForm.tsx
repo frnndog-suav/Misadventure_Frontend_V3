@@ -2480,7 +2480,7 @@ function CompletionFields({
                 />
                 <TextField
                   label={`Dica ${index + 1}`}
-                  help="Texto vago mostrado ao jogador nos Objetivos; não cite a zona, o evento ou o inimigo que entrega o item. Vazio usa a dica padrão."
+                  help="Texto mostrado ao jogador nos Objetivos: diga em que tipo de zona, ou perto de quê, procurar. Não cite o nome da zona, do evento nem do inimigo. Exemplo: “Procure em uma zona florestal ou religiosa.” Vazio usa a dica padrão."
                   path={`completion.requirement.${index}.hint`}
                   value={item.hint}
                   onChange={(hint) => update({ ...item, hint })}

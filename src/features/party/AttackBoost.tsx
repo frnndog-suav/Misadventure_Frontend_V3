@@ -24,7 +24,7 @@ const boostHint: Hint = {
   howItWorks:
     'Só valem as cartas ligadas à sua classe. As principais dão mais bônus que as secundárias, e cartas do mesmo atributo juntas somam mais. As cartas são gastas mesmo se o ataque errar.',
   example:
-    'Com duas cartas de Força, um Guerreiro ganha o bônus de cada carta e mais o da dupla.',
+    'Com duas cartas de Força, um Guerreiro ganha o bônus de cada carta, o da quantidade e o da dupla.',
 }
 
 /** Cartas do Reforço e a prévia recebida do backend (REQ-361). */

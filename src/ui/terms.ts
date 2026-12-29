@@ -156,7 +156,7 @@ export const termCatalog = {
   vigor: {
     name: 'Vigor',
     description:
-      'A energia atual: é gasta em habilidades, efeitos e recursos, e nunca passa do Pico.',
+      'A energia atual: é gasta em habilidades, efeitos, recursos e na Técnica de classe, e nunca passa do Pico.',
   },
   power: {
     name: 'Poder',
@@ -209,7 +209,7 @@ export const termCatalog = {
   attributeDeck: {
     name: 'Deck de atributos',
     description:
-      'Deck de cada jogador com as cartas de atributo. Você compra dele para a mão, e as cartas da mão pagam requisitos e custos.',
+      'Deck de cada jogador com as cartas de atributo. Você compra dele para a mão, e as cartas da mão pagam requisitos e custos e reforçam ataques.',
     forms: ['deck de atributos'],
   },
   escapeThreshold: {
@@ -415,7 +415,7 @@ export const actionCatalog = {
   startEvent:
     'Revela um evento na zona; resolvê-lo dá recompensas, falhar traz penalidades.',
   recover:
-    'Recupera vida e Vigor e deixa escolher entre comprar cartas, devolver a mão ou o descarte ao deck.',
+    'Recupera vida e Vigor e deixa escolher entre comprar cartas, devolver a mão ou o descarte ao deck, ou não mexer nas cartas.',
   drawToHand: 'Compra cartas até completar a mão.',
   shuffleHand: 'Reembaralha a mão no deck de atributos.',
   shuffleDiscard: 'Reembaralha a pilha de descarte no deck de atributos.',

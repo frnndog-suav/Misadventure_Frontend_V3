@@ -581,4 +581,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 538 | T-384 | [FEAT-52 contra a API real](538-t-384-feat-52-api-real.md) | concluída |
 | 539 | T-383 | [Design system](539-t-383-design-system.md) | concluída |
 | 540 | T-384 | [FEAT-51 contra a API real](540-t-384-feat-51-api-real.md) | concluída |
-| 541 | T-384 | [FEAT-53 contra a API real](541-t-384-feat-53-api-real.md) | aguardando revisão |
+| 541 | T-384 | [FEAT-53 contra a API real](541-t-384-feat-53-api-real.md) | concluída |
+| 542 | T-384 | [Revisão dos textos de ajuda](542-t-384-textos-de-ajuda.md) | aguardando revisão |

@@ -241,7 +241,7 @@ export const fieldHelp: Record<NumericKey, string> = {
   initialPeak:
     'Pico com que o personagem começa. A vida máxima e os modificadores crescem com ele.',
   initialVigor:
-    'Vigor com que o personagem começa. É a energia gasta em habilidades e na fuga.',
+    'Vigor com que o personagem começa. É a energia gasta em habilidades, na fuga e na Técnica de classe.',
   baseHealth:
     'Vida base do personagem, antes do efeito do Pico. A vida máxima parte dela.',
   initialGold:

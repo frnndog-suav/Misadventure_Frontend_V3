@@ -83,7 +83,7 @@ export const resourceCatalog = {
     help: {
       whatIs: 'A sua energia atual, que nunca passa do Pico.',
       whatItDoes:
-        'É o custo padrão das habilidades e também pode pagar efeitos e recursos.',
+        'É o custo padrão das habilidades e também pode pagar efeitos, recursos e a Técnica de classe.',
       example:
         'Com 55 de Vigor, uma habilidade que custa 20 deixa você com 35.',
       inGame:
@@ -123,7 +123,7 @@ export const resourceCatalog = {
       whatIs:
         'O seu deck pessoal de cartas de atributo, montado a partir da sua build.',
       whatItDoes:
-        'É com ele que você compra cartas para a mão, resolve desafios e paga custos.',
+        'É com ele que você compra cartas para a mão, resolve desafios, paga custos e reforça ataques.',
       example: 'Você começa a aventura com 7 cartas compradas do deck.',
       inGame:
         'Precisa ter pelo menos 60 cartas. Se acabar, você não perde a partida, mas fica difícil continuar sem recuperá-lo.',

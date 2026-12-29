@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.200 · **Data:** 2026-12-29
+> **Versão da spec:** 2.201 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1827,7 +1827,7 @@ Altera o REQ-225.
 - **REQ-262 — Ajustes do evento de combate e dos desfechos.** Atualiza o REQ-254, o REQ-257 e o REQ-260 (D-142).
   - **Dado** o popover de informações de uma carta `combatEvent`, **então** no bloco de cada inimigo o campo "Comportamento" aparece logo depois de "Elemento" (ou de "Categoria", sem elemento), antes de "Vida".
   - **Dado** um texto de desfecho com "recompensa da zona" ou "recompensas da zona", **então** o trecho tem destaque de termo com o tooltip de `rewardDeck` (REQ-260).
-  - **Dado** um texto com "deck de atributos", **então** o trecho tem destaque de termo (`attributeDeck`) com o tooltip "Deck de cada jogador com as cartas de atributo. Você compra dele para a mão, e as cartas da mão pagam requisitos e custos." (README 2; CONTRATO §2).
+  - **Dado** um texto com "deck de atributos", **então** o trecho tem destaque de termo (`attributeDeck`) com o tooltip "Deck de cada jogador com as cartas de atributo. Você compra dele para a mão, e as cartas da mão pagam requisitos e custos e reforçam ataques." (README 2 e 19.3; CONTRATO §2).
   - **Dado** o bloco "Coisa ruim" (ou "Coisa boa") por último no corpo com rolagem, **então** a borda tracejada de baixo aparece inteira.
   - **Dados** os ícones da linha do inimigo, **então** cada rótulo (tooltip e nome acessível) segue "Propriedade: valor": "Vida: N", "Tipo: X", "Comportamento: X", "Elemento: X", sem o nome do inimigo; o nome fica no rótulo da fileira. Tipo e elemento de mesmo nome (ex.: Dracônico) continuam como dois ícones.
   - **Dada** uma carta `combatEvent` com mais de um inimigo, **então** na face o nome de cada inimigo vem precedido do índice "#n" (1 a N, na ordem do backend), ex.: "#1 Galinha de Estopim"; com um inimigo, sem índice. O popover não muda.
@@ -2363,7 +2363,7 @@ Onze pontos do autor, com imagens de referência. Das imagens vale só o arranjo
 - **REQ-342 — Voltar ao mapa** (altera REQ-299 e REQ-305). Dado o resultado de um evento ou combate, então "Voltar ao mapa" fica centralizado dentro do painel do resultado, longe da mão e à vista sem rolar.
 - **REQ-343 — Objetivos e retomada** (altera REQ-301, REQ-326 e REQ-105). Dado o popover "Objetivos", quando passo o ponteiro ou foco num requisito, então ele ganha destaque e a dica aparece flutuando, sem mudar a altura do popover. Dada uma ação em andamento, então "Reenviar ação" e "Retomar sessão" não aparecem; surgem só se a resposta falhar.
 - **REQ-344 — Informações reveladas e opções bloqueadas (FEAT-50).** Dado `revealedInfo` de um inimigo, então a carta mostra as informações reveladas dele, e a linha de oculto some quando não resta nenhuma. Dadas `unavailableOptions`, então o menu do inimigo as mostra desabilitadas, com `reasonText` no tooltip, alcançável pelo teclado. Dadas as transições novas, então o balão usa o texto recebido, a cura sobe a barra e a revelação tem aviso próprio.
-- **REQ-345 — Dicas, avatar dos ajudantes e 40 ciclos (FEAT-50).** Dado um item com `hint`, então a dica do requisito é esse texto; com `null`, a genérica atual. Dada a Carta de Dimensão no Editor, então cada item exigido tem o campo "Dica". Dado um efeito no Editor, então "Revelar informação do inimigo" está entre as ativações. Dado um ajudante com `avatarId`, então a ficha dele no mapa mostra o retrato.
+- **REQ-345 — Dicas, avatar dos ajudantes e 40 ciclos (FEAT-50).** Dado um item com `hint`, então a dica do requisito é esse texto; com `null`, a genérica atual. Dada a Carta de Dimensão no Editor, então cada item exigido tem o campo "Dica", cuja ajuda pede o tipo de zona ou perto de quê procurar, sem os nomes da zona, do evento e do inimigo (README B.34, AH4). Dado um efeito no Editor, então "Revelar informação do inimigo" está entre as ativações. Dado um ajudante com `avatarId`, então a ficha dele no mapa mostra o retrato.
 
 ### Textos crus (2026-12-28, D-185)
 
@@ -3338,7 +3338,7 @@ Contrato acordado (v1.173); seguem com MSW até a entrega do backend:
 Fechamento:
 
 - [x] **T-383 — Design system** (REQ-363): documento, skill, vitrine e teste do catálogo.
-- [ ] **T-384 — Validação na API real** (FEAT-51 a FEAT-53) e revisão dos textos de ajuda. FEAT-52 validada (devlog 538); FEAT-51 validada (devlog 540); FEAT-53 validada (devlog 541).
+- [x] **T-384 — Validação na API real** (FEAT-51 a FEAT-53) e revisão dos textos de ajuda. FEAT-52 validada (devlog 538); FEAT-51 validada (devlog 540); FEAT-53 validada (devlog 541); textos revisados (devlog 542).
 
 ## 8. Histórico
 
@@ -3743,3 +3743,4 @@ Fechamento:
 | 2.198 | 2026-12-29 | T-383 concluída (devlog 539): D-187. REQ-363 detalhado: lugar da vitrine, demonstrações e o que o teste confere. |
 | 2.199 | 2026-12-29 | FEAT-51 validada na API real, parte da T-384 (devlog 540). Requisitos sem mudança. |
 | 2.200 | 2026-12-29 | FEAT-53 validada na API real, parte da T-384 (devlog 541). Requisitos sem mudança. |
+| 2.201 | 2026-12-29 | T-384 concluída (devlog 542): textos de ajuda de Recuperar, Dica, Reforço, Vigor e deck de atributos de acordo com o README B.34. REQ-262 e REQ-345 alinhados. |

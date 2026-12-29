@@ -481,6 +481,14 @@ describe('REQ-361: Reforço de ataque', () => {
     })
   })
 
+  it('REQ-361: o exemplo da dica do Reforço cita as três partes do bônus', () => {
+    openBoost()
+    fireEvent.focus(screen.getByText('Reforço', { selector: '.term' }))
+    expect(screen.getByRole('tooltip')).toHaveTextContent(
+      'o bônus de cada carta, o da quantidade e o da dupla',
+    )
+  })
+
   it('REQ-361: a prévia recebida mostra ataque, bônus e combinações e libera "Atacar com reforço"', async () => {
     const { onAction, combat } = openBoost()
     pick(/^Força/, 1)

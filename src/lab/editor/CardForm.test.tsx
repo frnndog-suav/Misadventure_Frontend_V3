@@ -7701,6 +7701,15 @@ describe('REQ-345: Editor (FEAT-50)', () => {
     })
   })
 
+  it('REQ-345: a ajuda da "Dica" pede o tipo de zona ou perto de quê, sem os nomes', async () => {
+    renderEditor()
+    await openCard('Dimensão de Teste · Dimensão · Publicada')
+    expect(field('Dica 1')).toHaveAccessibleDescription(
+      /tipo de zona, ou perto de quê.*Não cite o nome da zona, do evento nem do inimigo/,
+    )
+    expect(field('Dica 1')).not.toHaveAccessibleDescription(/vago/i)
+  })
+
   it('REQ-345: "Revelar informação do inimigo" está entre as ativações e nasce completa', async () => {
     renderEditor()
     await newCard('Item')
