@@ -62,9 +62,11 @@ function escapeUnavailableText(reason: string): string {
 function OrderTimeline({
   view,
   name,
+  hostId,
 }: {
   view: ArenaView
   name: (id: string) => string
+  hostId: string | undefined
 }) {
   const list = useRef<HTMLOListElement>(null)
   const grabbed = useRef<number | null>(null)
@@ -100,6 +102,7 @@ function OrderTimeline({
         <li
           key={id}
           aria-current={id === view.actorId ? 'step' : undefined}
+          data-my-turn={(id === view.actorId && id === hostId) || undefined}
           data-side={
             view.allies.some((ally) => ally.id === id) ? 'ally' : 'enemy'
           }
@@ -142,6 +145,7 @@ function Fighter({
   note,
   down,
   acting,
+  mine = false,
   frame,
   menu,
   menuKey,
@@ -155,6 +159,8 @@ function Fighter({
   note?: string | undefined
   down: boolean
   acting: boolean
+  /** É o personagem do jogador (REQ-339). */
+  mine?: boolean
   frame: CombatFrame | undefined
   menu: ReactNode
   /** O menu aberto vale para este estado do combate: outro o fecha. */
@@ -175,6 +181,7 @@ function Fighter({
       data-striking={frame?.strike?.from === id || undefined}
       data-hit={(hit && !hit.missed && !hit.healed) || undefined}
       aria-current={acting ? 'true' : undefined}
+      data-my-turn={(acting && mine) || undefined}
     >
       <button
         ref={button}
@@ -543,7 +550,7 @@ export function CombatArena({
           {view.finalBoss && 'Chefe final · '}
           {view.card.title}
         </h2>
-        <OrderTimeline view={view} name={name} />
+        <OrderTimeline view={view} name={name} hostId={host?.id} />
         <div className="combat-sides" role="group" aria-label="Participantes">
           <ul aria-label="Aliados">
             {view.allies.map(({ id, health, maxHealth, condition }) => {
@@ -575,6 +582,7 @@ export function CombatArena({
                   }
                   down={condition !== 'standing'}
                   acting={id === view.actorId}
+                  mine={id === host?.id}
                   frame={frame}
                   menu={menuFor(id, false)}
                   menuKey={combat}

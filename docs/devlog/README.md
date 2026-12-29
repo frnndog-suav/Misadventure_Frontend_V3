@@ -619,3 +619,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 576 | T-409 e propostas | [Pacote de pedidos ao backend da revisão de voz](576-pacote-backend-revisao-voz.md) | aguardando revisão |
 | 577 | T-386, T-405 e T-412 | [Acordo das FEAT-56 a 59 e alinhamento do cliente](577-feat-56-58-59-alinhamento.md) | aguardando revisão |
 | 578 | T-409 | [Motivo da recusa do Reforço](578-t-409-motivo-da-recusa.md) | aguardando revisão |
+| 579 | T-411 | [Brilho da vez no combate](579-t-411-brilho-da-vez.md) | aguardando revisão |

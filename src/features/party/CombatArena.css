@@ -1,3 +1,14 @@
+/* REQ-339: brilho da vez do jogador, o mesmo no número e no avatar. */
+@property --turn-glow {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+[data-my-turn] {
+  --turn-glow: 85%;
+}
+
 /* REQ-339: linha do tempo no alto, participantes no meio e ciclo e ações embaixo. */
 .combat-arena {
   position: relative;
@@ -22,6 +33,8 @@
   display: flex;
   margin: 0;
   padding: var(--space-1);
+  /* Folga para o brilho do número não ser cortado. */
+  padding-block-end: var(--space-4);
   overflow-x: auto;
   scrollbar-width: thin;
   list-style: none;
@@ -60,6 +73,8 @@
   border: 2px solid var(--color-border);
   border-radius: 50%;
   background: var(--color-bg);
+  box-shadow: 0 0 0.9rem 0.15rem
+    color-mix(in srgb, var(--color-accent) var(--turn-glow), transparent);
 }
 
 /* Seta de um número ao próximo. */
@@ -86,11 +101,10 @@
   color: var(--color-text);
 }
 
-.combat-order li[aria-current] .combat-order__number {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-bg);
-  box-shadow: 0 0 0.8rem var(--color-accent);
+/* Na vez dos outros, só um contorno parado; na do jogador, o brilho. */
+.combat-order li[aria-current]:not([data-my-turn]) .combat-order__number {
+  outline: 1px solid var(--color-text-muted);
+  outline-offset: 2px;
 }
 
 .combat-sides {
@@ -98,7 +112,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   gap: var(--space-4);
   min-block-size: 0;
-  /* Folga para o contorno de quem age não ser cortado. */
+  /* Folga para o contorno e o brilho não serem cortados. */
   padding: var(--space-2);
   overflow: auto;
 }
@@ -126,7 +140,7 @@
   position: relative;
 }
 
-/* Quem age já tem o contorno; a seta das listas não entra aqui. */
+/* A seta das listas não entra aqui. */
 .campaign li.fighter[aria-current='true']::before {
   content: none;
 }
@@ -173,6 +187,8 @@
   box-shadow:
     inset -0.35rem -0.5rem 0.9rem rgb(0 0 0 / 0.7),
     inset 0.2rem 0.3rem 0.5rem rgb(255 255 255 / 0.25),
+    0 0 1.4rem 0.3rem
+      color-mix(in srgb, var(--color-accent) var(--turn-glow), transparent),
     0 0.6rem 0.7rem -0.2rem rgb(0 0 0 / 0.8);
 }
 
@@ -249,12 +265,7 @@
   background: var(--color-bg);
 }
 
-/* Quem age, quem pode ser escolhido e quem caiu. */
-.fighter[aria-current] .fighter__orb {
-  outline: 3px solid var(--color-accent);
-  outline-offset: 3px;
-}
-
+/* Quem pode ser escolhido e quem caiu. */
 .fighter__button[aria-haspopup]:is(
     :hover,
     :focus-visible,
@@ -433,6 +444,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .combat-order li,
+  .fighter {
+    transition: --turn-glow 400ms ease;
+  }
+  /* Começa depois da entrada, no mesmo instante nos dois lugares. */
+  .combat-arena [data-my-turn] {
+    animation: turn-glow 1600ms ease-in-out 400ms infinite alternate;
+  }
   .fighter .combat-health > span {
     transition: inline-size 500ms ease-out;
   }
@@ -456,6 +475,14 @@
   }
 }
 
+@keyframes turn-glow {
+  from {
+    --turn-glow: 85%;
+  }
+  to {
+    --turn-glow: 40%;
+  }
+}
 @keyframes fighter-strike {
   35% {
     translate: -0.6rem 0;

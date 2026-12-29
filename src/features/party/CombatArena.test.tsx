@@ -107,6 +107,28 @@ describe('REQ-339: arena', () => {
     ).not.toHaveTextContent(/Vigor|Fase/)
   })
 
+  it.each([true, false])(
+    'REQ-339: o brilho da vez fica só no jogador, no número e no avatar (vez dele: %s)',
+    (mine) => {
+      const { party } = combatScenario('party-combat-active')!
+      const combat = party.combat!
+      const actorId = mine ? combat.turn.actorId : combat.enemies[0]!.id
+      setup({
+        ...party,
+        combat: { ...combat, turn: { ...combat.turn, actorId } },
+      })
+      const order = screen.getByRole('list', { name: 'Ordem de combate' })
+      const current = order.querySelector('[aria-current="step"]')
+      expect(current).toHaveTextContent(mine ? 'Lia' : 'Lobo Cinzento')
+      const glowing = [...document.querySelectorAll('[data-my-turn]')]
+      expect(glowing).toEqual(
+        mine
+          ? [current, document.querySelector('[data-side=ally].fighter')]
+          : [],
+      )
+    },
+  )
+
   it('REQ-339: "Ciclo" é um termo com o que é, como funciona e exemplo', () => {
     setup()
     fireEvent.focus(screen.getByText('Ciclo'))

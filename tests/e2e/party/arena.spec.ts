@@ -221,6 +221,31 @@ test('REQ-346: o chefe final sem fuga explica em pt-BR, sem o código e sem rola
   expect(await overflow(page)).toEqual({ page: 0, arena: 0 })
 })
 
+for (const reducedMotion of ['no-preference', 'reduce'] as const)
+  test(`REQ-339: o brilho da minha vez é o mesmo no número e no avatar (${reducedMotion})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion })
+    await page.goto('/grupo/party-combat-active')
+    const mine = page.locator('.combat-arena [data-my-turn]')
+    await expect(mine).toHaveCount(2)
+    const glow = () =>
+      mine.evaluateAll((els) =>
+        els.map((el) => {
+          const { animationName, getPropertyValue } = getComputedStyle(el)
+          return [
+            animationName,
+            getPropertyValue.call(getComputedStyle(el), '--turn-glow'),
+          ]
+        }),
+      )
+    const [number, avatar] = await glow()
+    expect(number).toEqual(avatar)
+    expect(number![0]).toBe(reducedMotion === 'reduce' ? 'none' : 'turn-glow')
+    if (reducedMotion === 'reduce') expect(number![1]).toBe('85%')
+    else await expect.poll(async () => (await glow())[0]![1]).not.toBe('85%')
+  })
+
 for (const viewport of [
   { width: 1280, height: 720 },
   { width: 2560, height: 1440 },
