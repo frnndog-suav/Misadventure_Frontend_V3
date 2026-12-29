@@ -36,7 +36,7 @@ O prompt de cada agente leva: a mudança, os arquivos e telas, as decisões ante
 
 ## 4. Verificar
 
-1. `npm run format` e **/checar**. Testes existentes não podem ser alterados para acomodar estilo; se algum quebrou, a mudança alterou comportamento: volte ao passo 2.
+1. `npm run format` e **/checar** (só os testes afetados, em segundo plano). Testes existentes não podem ser alterados para acomodar estilo; se algum quebrou, a mudança alterou comportamento: volte ao passo 2.
 2. **/revisar-visual** sobre o diff. Corrija os bloqueantes.
 3. `npm run dev` e confira as telas nas resoluções da faixa suportada (guia §6), com e sem _reduced motion_ (DevTools → Rendering).
 

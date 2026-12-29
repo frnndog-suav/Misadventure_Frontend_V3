@@ -613,3 +613,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 570 | T-426 | [Fundo do material no detalhe em partida](570-t-426-fundo-material.md) | planejamento registrado, implementação pendente |
 | 571 | T-406 e T-407 | [Painel direito do resultado do evento](571-t-406-resultado-evento.md) | complemento do item 27, implementação pendente |
 | 572 | T-427 a T-432 | [Modelos 3D pontuais](572-feat-55-modelos-3d.md) | FEAT-55 planejada para o futuro, implementação não autorizada |
+| 573 | CHORE | [Rodar só os testes afetados](573-chore-testes-afetados.md) | aguardando revisão |

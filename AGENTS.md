@@ -7,7 +7,7 @@ Este arquivo ensina o Codex a trabalhar no projeto. `docs/` contém o conhecimen
 - Parta do pedido, do contexto da conversa e do diff local. Identifique a tarefa, a área e a dúvida concreta que cada consulta precisa resolver.
 - Comece com uma busca por `T-xx`, `REQ-xx`, `D-xx` ou símbolo no menor conjunto de caminhos possível. Use `rg -n` e abra apenas os trechos encontrados. Consulte um arquivo inteiro somente quando a estrutura completa for necessária para decidir ou verificar a mudança.
 - Use o mapa abaixo sob demanda. Abra a linha da tarefa e seus critérios quando o comportamento mudar, a seção do contrato quando houver comunicação com a API e o registro indicado na retomada. Estenda a leitura somente diante de uma dependência, divergência ou informação ainda ausente. Reutilize o que já foi lido nesta conversa.
-- Restrinja também testes, logs e diffs aos arquivos ou cenários afetados. Amplie a verificação quando houver uma dependência transversal ou quando a tarefa pedir. Trabalhe com um agente e só delegue quando solicitado.
+- Restrinja também testes, logs e diffs aos arquivos ou cenários afetados. Rode os testes afetados uma vez, ao fim da mudança, e não repita os que já passaram. Siga `.claude/skills/testar/SKILL.md`. A suíte inteira só roda a pedido do autor. Trabalhe com um agente e só delegue quando solicitado.
 - Ignore `.claude/` por completo, mesmo se algum documento a mencionar. Exclua essa pasta de buscas, listagens, validações, formatação e automações. Na raiz, restrinja os caminhos explicitamente ou use `rg -g '!.claude/**' -g '!**/.claude/**'`. Nunca abra, modifique ou execute arquivos dessa pasta ou instruções de outros assistentes.
 
 ## Mapa de consultas pontuais

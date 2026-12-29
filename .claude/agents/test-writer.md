@@ -43,4 +43,4 @@ O prompt traz o ID da tarefa, os REQs/Ds, a seção do contrato e as decisões j
 
 ## Ao terminar
 
-Rode os testes novos e confirme que falham **pelo motivo certo**. Responda com: arquivos criados; tabela **critério → teste**; ambiguidades; lacunas do contrato; saída resumida (quantos falham e por quê).
+Rode só os testes novos e confirme que falham **pelo motivo certo**. Responda com: arquivos criados; tabela **critério → teste**; ambiguidades; lacunas do contrato; saída resumida (quantos falham e por quê).

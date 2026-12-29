@@ -5,14 +5,14 @@ description: Roda a definição de pronto do frontend - guarda de src/, tipos, l
 
 # /checar — definição de pronto
 
-Rode nesta ordem e **não pare no primeiro erro** (colete tudo). Comando que ainda não existe (antes da T-01/T-02) entra na tabela como "não configurado (T-xx)".
+Rode nesta ordem e **não pare no primeiro erro** (colete tudo). Mudança só em `docs/`, `*.md` ou `.claude/`: rode só o passo 4 e as conferências manuais. Comando que ainda não existe (antes da T-01/T-02) entra na tabela como "não configurado (T-xx)".
 
 1. `node .claude/hooks/client-guard.mjs --all`
 2. `npm run typecheck`
 3. `npm run lint`
 4. `npm run format:check`
-5. **/testar** (só os afetados; a suíte inteira só quando o autor pedir ou for infraestrutura)
-6. `npm run test:build` (build de release + busca do laboratório no `dist/`, REQ-05; apague `dist/` depois)
+5. **/testar** (só os afetados, em segundo plano, junto com os passos 1 a 4; a suíte inteira só quando o autor pedir). Se eles já passaram e nada mudou desde então, reaproveite o resultado
+6. `npm run test:build`, só se a mudança tocou `src/`, dependências ou configuração (build de release + busca do laboratório no `dist/`, REQ-05; apague `dist/` depois)
 
 Confira manualmente:
 

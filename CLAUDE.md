@@ -24,7 +24,7 @@ Toda mudança de comportamento começa na spec. Mudança de **regra do jogo** co
 3. **O MSW só devolve fixtures.** Os handlers de `src/mocks/` respondem com estados de exemplo prontos do contrato; não decidem nada nem simulam regras. Uma feature só fecha quando o **backend real** passa no mesmo cenário (README III.2).
 4. **O laboratório só existe no build de dev.** O código de `src/lab/` e suas rotas ficam fora do bundle de release (o build confere isso). O controle de admin entra junto com a autenticação (FEAT-25).
 5. **Tipagem estrita.** Sem `any` (use `unknown` + validação). Uniões discriminadas para mensagens, eventos e variantes do servidor, com `switch` exaustivo (`const _exhaustive: never = x`).
-6. **TDD.** Todo REQ tem testes escritos a partir dos critérios Dado/Quando/Então antes da implementação. Uma tarefa que mexe numa área da UI também cobre essa área com e2e. Ao fim de uma tarefa, rodam só os testes afetados.
+6. **TDD.** Todo REQ tem testes escritos a partir dos critérios Dado/Quando/Então antes da implementação. Uma tarefa que mexe numa área da UI também cobre essa área com e2e. Rodam **só os testes afetados pela mudança**, uma vez, ao fim da tarefa, em segundo plano e em paralelo, sem repetir o que já passou. A suíte inteira só roda quando o autor pede (`/testar`).
 7. **Escopo fechado.** Só o que a tarefa pede. Ambiguidade real vira pergunta com uma opção recomendada, nunca invenção.
 8. **Regras do jogo: o README é a fonte.** Cite por seção (`README 19.2`), nunca copie. Antes de apontar contradição ou lacuna, leia o Apêndice B (as decisões ali não se reabrem). Só sinalize o que **impede a implementação**. Exemplos do autor são ilustrativos, não regras literais.
 9. **Idioma.** Identificadores e contrato em **inglês**; textos para o jogador em **pt-BR**. O glossário de `docs/CONTRATO.md` §2 faz a ponte e é a base dos termos com destaque e tooltip (README II.4).
@@ -123,9 +123,10 @@ npm run build
 npm run test:build         # build de release + laboratório ausente do dist/ (T-09)
 npm run lint
 npm run typecheck          # a partir da T-01
-npm test                   # a partir da T-01
-npx vitest related --run <arquivos>
-npm run test:e2e           # a partir da T-01
+npx vitest run <arquivos> --reporter=dot              # só os afetados (/testar)
+npx playwright test <arquivo.spec.ts> --reporter=line # só os afetados (/testar)
+npm test                   # suíte inteira: só a pedido do autor
+npm run test:e2e           # suíte inteira: só a pedido do autor
 npm run format             # a partir da T-01
 npm run format:check       # a partir da T-01
 node .claude/hooks/client-guard.mjs --all   # a partir da T-02

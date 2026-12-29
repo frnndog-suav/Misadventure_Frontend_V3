@@ -46,7 +46,7 @@ Releia os critérios e procure lacunas: bordas não descritas, ordem do que apar
 
 **Quem escreve:** você mesmo, por padrão. O agente **test-writer** só entra quando a tarefa muda a camada de cliente (`src/api/`, `src/mocks/`) ou tem testes em várias áreas ao mesmo tempo. (Cada subagente começa sem contexto e relê o projeto, o que custa caro.) Quando ele entra, o prompt traz o ID da tarefa, os REQs, a seção do contrato, as decisões do passo 3 e manda ler `.claude/agents/test-writer.md`.
 
-Rode os testes novos e confirme que **falham pelo motivo certo** (implementação ausente), não por erro no teste.
+Rode **só os testes novos** e confirme que **falham pelo motivo certo** (implementação ausente), não por erro no teste.
 
 **E2E:** se a tarefa mexe numa área da UI (tabela da `/testar`), escreva ou amplie os e2e dessa área, com o MSW. Áreas não tocadas não ganham e2e.
 
@@ -54,7 +54,7 @@ Rode os testes novos e confirme que **falham pelo motivo certo** (implementaçã
 
 Implemente você mesmo; siga as regras de `.claude/agents/client-dev.md` e `.claude/agents/ui-dev.md` nas partes que a tarefa tocar.
 
-- O mínimo para os testes passarem.
+- O mínimo para os testes passarem. Enquanto implementa, rode só o teste novo; os afetados rodam uma vez, no passo 7.
 - **Nunca altere um teste para fazê-lo passar.** Se o teste contradiz a spec, pare e pergunte.
 - Nenhuma regra do jogo no frontend; nenhuma regra nos handlers do MSW.
 - Nada fora do escopo.
@@ -66,13 +66,13 @@ Não crie painéis de desenvolvimento fora do laboratório. A tarefa é verifica
 
 ## 7. Definição de pronto
 
-`npm run format` e depois **/checar** (que roda só os testes afetados pela **/testar**). Tudo verde.
+`npm run format` e depois **/checar** (que roda só os testes afetados pela **/testar**, em segundo plano). Adiante o devlog e a revisão enquanto rodam; só feche a tarefa com tudo verde.
 
 ## 8. Revisão
 
 - Tarefa que muda um REQ, a camada de cliente ou o contrato em código → agente **spec-reviewer** com o ID.
 - Tarefa só de tela ou docs → revise você mesmo o `git diff` contra a decisão: o código faz o que ela diz? Cada critério tem teste?
-  Corrija os bloqueantes; rode `/checar` de novo se algo mudou.
+  Corrija os bloqueantes; se algo mudou, repita só os checks e os testes que a correção afeta.
 
 ## 9. Fechar e PARAR
 

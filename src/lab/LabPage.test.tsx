@@ -35,6 +35,30 @@ import { behaviorHelp, fieldHelp } from './configHelp'
 import LabPage from './LabPage'
 import { labRoute } from './labRoute'
 
+// Para achar o rótulo de cada campo e botão, o jsdom percorre a página inteira, e
+// repete tudo a cada mudança: nesta página, uma busca por rótulo levava segundos.
+// Esta versão olha só os rótulos e dá o mesmo resultado (`for` ou rótulo em volta).
+const labelsByField = {
+  configurable: true,
+  get(this: HTMLElement) {
+    return [...document.querySelectorAll('label')].filter((label) =>
+      label.htmlFor ? label.htmlFor === this.id : label.contains(this),
+    )
+  },
+}
+const labelable = [HTMLInputElement, HTMLSelectElement, HTMLButtonElement].map(
+  ({ prototype }) =>
+    [prototype, Object.getOwnPropertyDescriptor(prototype, 'labels')!] as const,
+)
+beforeAll(() => {
+  for (const [prototype] of labelable)
+    Object.defineProperty(prototype, 'labels', labelsByField)
+})
+afterAll(() => {
+  for (const [prototype, original] of labelable)
+    Object.defineProperty(prototype, 'labels', original)
+})
+
 const server = setupServer(...handlers)
 
 beforeAll(() => {
