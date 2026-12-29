@@ -39,7 +39,7 @@ Testes, lint e build não rodaram: só documentos mudaram.
 
 ## Backend
 
-Levar o CONTRATO v1.177 e o ROADMAP v1.148. A T-384 continua aberta pela FEAT-53 e pela revisão dos textos de ajuda.
+FEAT-51 encerrada nos dois lados: o backend copiou o CONTRATO v1.177 e o ROADMAP v1.148 e o health responde 1.177. A T-384 continua aberta pela FEAT-53 e pela revisão dos textos de ajuda.
 
 ## Commit sugerido
 
