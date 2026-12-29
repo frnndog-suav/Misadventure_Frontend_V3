@@ -17,6 +17,7 @@ import {
 import { ApiError } from './http'
 import { useAvatars } from './catalog'
 import {
+  ActionNotAllowedError,
   PartyInvalidError,
   PartyQueryInvalidError,
   partiesKey,
@@ -484,6 +485,37 @@ describe('REQ-15: useCreateParty (POST /parties)', () => {
     })
     await waitFor(() => expect(result.current.isError).toBe(true))
     expect(result.current.error).not.toBeInstanceOf(ApiError)
+  })
+})
+
+describe('REQ-195: recusa por pagamento restringido', () => {
+  it('REQ-195: paymentRestricted vira ActionNotAllowedError com a message do backend', async () => {
+    server.use(
+      http.post('*/parties/:partyId/actions', () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'ACTION_NOT_ALLOWED',
+              message: 'Um efeito impede gastar pontos de ação.',
+              details: {
+                reason: 'paymentRestricted',
+                costKinds: ['actionPoints'],
+                attributes: [],
+              },
+            },
+          },
+          { status: 409 },
+        ),
+      ),
+    )
+    const { result } = renderHook(() => usePartyAction(partyId), { wrapper })
+    act(() => result.current.mutate({ type: 'endTurn' }))
+    await waitFor(() => expect(result.current.isError).toBe(true))
+    expect(result.current.error).toBeInstanceOf(ActionNotAllowedError)
+    expect(result.current.error).toMatchObject({
+      reason: 'paymentRestricted',
+      message: 'Um efeito impede gastar pontos de ação.',
+    })
   })
 })
 

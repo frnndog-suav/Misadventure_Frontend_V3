@@ -51,3 +51,39 @@ for (const viewport of [
     await expect(modal).toContainText('Já usada nesta vez.')
     await expect(modal.getByRole('checkbox')).toHaveCount(0)
   })
+
+test('REQ-195: recusa por pagamento restringido mostra a mensagem do backend e mantém o resumo', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const fetch = window.fetch
+    window.fetch = async (input, init) =>
+      String(input).endsWith('/parties/party-technique/actions')
+        ? Response.json(
+            {
+              error: {
+                code: 'ACTION_NOT_ALLOWED',
+                message: 'Um efeito impede gastar Vigor.',
+                details: {
+                  reason: 'paymentRestricted',
+                  costKinds: ['spendVigor'],
+                  attributes: [],
+                },
+              },
+            },
+            { status: 409 },
+          )
+        : fetch(input, init)
+  })
+  await page.goto('/grupo/party-technique')
+  await page.getByRole('button', { name: 'Resumo de Lia' }).click()
+  const modal = page.getByRole('dialog', { name: 'Resumo de Lia' })
+  await modal.getByRole('checkbox').nth(0).click()
+  await modal.getByRole('checkbox').nth(1).click()
+  await modal.getByRole('button', { name: 'Usar Técnica de Força' }).click()
+  await expect(page.locator('.toast__text')).toHaveText(
+    'Um efeito impede gastar Vigor.',
+  )
+  await expect(modal).toBeVisible()
+  await expect(modal).toContainText('2 de 2 escolhidas')
+})

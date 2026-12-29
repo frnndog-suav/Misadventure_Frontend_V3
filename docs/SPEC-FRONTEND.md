@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.201 · **Data:** 2026-12-29
+> **Versão da spec:** 2.202 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1446,6 +1446,7 @@ Critérios aprovados pelo autor em 2026-12-04. Conforme cada etapa é entregue, 
 - **Dado** um efeito ativo que bloqueia um ou mais custos ou atributos, **quando** o jogador tenta pagar em qualquer contexto aplicável, inclusive evento, missão, combate, efeito ou habilidade, **então** o backend impede o uso dos custos bloqueados. Uma carta que contenha qualquer atributo bloqueado fica inelegível para o pagamento inteiro, inclusive se também contiver um atributo permitido.
 - **Dado** um efeito com essa restrição cuja duração é “Enquanto estiver nesta zona”, **então** a restrição vale durante a permanência e deixa de se aplicar ao sair. Depois de acordado o contrato, o editor oferece seleção de múltiplos custos ou atributos e explica a duração. Na partida, a interface apresenta a elegibilidade e as recusas conforme a API.
 - A forma dos dados, a classificação dos custos, a elegibilidade por contexto e os retornos da API serão definidos no acordo com o backend antes da implementação.
+- **Dada** uma ação recusada com `ACTION_NOT_ALLOWED` e motivo `paymentRestricted`, **então** a tela mostra a `message` do backend uma única vez, sem texto próprio do frontend, e nada muda na partida (T-385).
 
 ### Revisão do autor de 2026-12-07 (FIXES)
 
@@ -3340,6 +3341,10 @@ Fechamento:
 - [x] **T-383 — Design system** (REQ-363): documento, skill, vitrine e teste do catálogo.
 - [x] **T-384 — Validação na API real** (FEAT-51 a FEAT-53) e revisão dos textos de ajuda. FEAT-52 validada (devlog 538); FEAT-51 validada (devlog 540); FEAT-53 validada (devlog 541); textos revisados (devlog 542).
 
+Achado da validação da FEAT-53 (devlog 541):
+
+- [x] **T-385 — Recusa por pagamento restringido** (REQ-195). O motivo `paymentRestricted` passa a ser reconhecido, e a tela mostra a mensagem do backend no lugar de "Servidor indisponível. Tente novamente.". Devlog 544.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3744,3 +3749,4 @@ Fechamento:
 | 2.199 | 2026-12-29 | FEAT-51 validada na API real, parte da T-384 (devlog 540). Requisitos sem mudança. |
 | 2.200 | 2026-12-29 | FEAT-53 validada na API real, parte da T-384 (devlog 541). Requisitos sem mudança. |
 | 2.201 | 2026-12-29 | T-384 concluída (devlog 542): textos de ajuda de Recuperar, Dica, Reforço, Vigor e deck de atributos de acordo com o README B.34. REQ-262 e REQ-345 alinhados. |
+| 2.202 | 2026-12-29 | T-385 criada e concluída (devlog 544): recusa `paymentRestricted` reconhecida, com a mensagem do backend na tela. REQ-195 ganhou o critério da recusa. |

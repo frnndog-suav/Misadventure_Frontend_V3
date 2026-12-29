@@ -3100,6 +3100,18 @@ describe('REQ-42: Ajustar deck', () => {
     expect(section()).not.toHaveTextContent('mínimo')
   })
 
+  it('REQ-195: 409 paymentRestricted no Ajustar deck mostra a message uma vez', async () => {
+    rejectWith({ reason: 'paymentRestricted' })
+    await openSection()
+    fireEvent.click(inSection('Salvar build'))
+    await waitFor(() =>
+      expect(section()).toHaveTextContent('Esta ação não é permitida agora.'),
+    )
+    expect(
+      section()!.textContent!.split('Esta ação não é permitida agora.'),
+    ).toHaveLength(2)
+  })
+
   it('REQ-42: pelo MSW, a build com 29 de Força é recusada com buildBelowMinimum', async () => {
     await openSection()
     await waitFor(() => copiesField('Força'))
@@ -4225,6 +4237,19 @@ describe('REQ-52: Usar cofre', () => {
     )
     expect(opsList()).not.toHaveTextContent('Recusada')
     expect(opTexts()).toEqual(['1. Guardar 1 de ouro'])
+  })
+
+  it('REQ-195: 409 paymentRestricted no cofre mostra a message uma vez', async () => {
+    rejectWith({ reason: 'paymentRestricted' })
+    await openSection()
+    addGold('Guardar ouro', '1')
+    fireEvent.click(inSection('Confirmar (1 ponto de ação)'))
+    await waitFor(() =>
+      expect(section()).toHaveTextContent('Esta ação não é permitida agora.'),
+    )
+    expect(
+      section()!.textContent!.split('Esta ação não é permitida agora.'),
+    ).toHaveLength(2)
   })
 
   it('REQ-52: editar a lista depois da recusa tira a marca e o texto', async () => {

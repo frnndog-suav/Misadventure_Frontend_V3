@@ -235,6 +235,39 @@ describe('REQ-362: resumo do jogador', () => {
     expect(cards[0]).toBeChecked()
   })
 
+  it('REQ-195: Técnica recusada por paymentRestricted mostra a mensagem do backend', async () => {
+    server.use(
+      http.post('*/parties/:partyId/actions', () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'ACTION_NOT_ALLOWED',
+              message: 'Um efeito impede gastar Vigor.',
+              details: {
+                reason: 'paymentRestricted',
+                costKinds: ['spendVigor'],
+                attributes: [],
+              },
+            },
+          },
+          { status: 409 },
+        ),
+      ),
+    )
+    const dialog = await openSummary()
+    const cards = await within(dialog).findAllByRole('checkbox')
+    fireEvent.click(cards[0]!)
+    fireEvent.click(cards[1]!)
+    fireEvent.click(useButton(dialog))
+    await waitFor(() =>
+      expect(document.querySelector('.toast__text')?.textContent).toBe(
+        'Um efeito impede gastar Vigor.',
+      ),
+    )
+    expect(screen.getByRole('dialog')).toBe(dialog)
+    expect(cards[0]).toBeChecked()
+  })
+
   it('REQ-362: durante o encontro de um evento, a Técnica continua à mão', async () => {
     serve(
       {

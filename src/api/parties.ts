@@ -1088,6 +1088,7 @@ const actionNotAllowedDetails = z.object({
     'notEnoughLife',
     'notEnoughPeak',
     'paymentInvalid',
+    'paymentRestricted', // REQ-195
     'minimumNotMet',
     'choicePending',
     'eventDeckEmpty',

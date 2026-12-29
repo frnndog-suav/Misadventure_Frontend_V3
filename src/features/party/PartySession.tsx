@@ -1038,6 +1038,7 @@ function reasonText(error: ActionNotAllowedError, name: string): string {
     case 'notEnoughLife':
     case 'notEnoughPeak':
     case 'paymentInvalid':
+    case 'paymentRestricted':
     case 'minimumNotMet':
     case 'choicePending':
     case 'eventDeckEmpty':
@@ -1338,6 +1339,7 @@ function vaultReasonText(error: ActionNotAllowedError, name: string): string {
     case 'notEnoughLife':
     case 'notEnoughPeak':
     case 'paymentInvalid':
+    case 'paymentRestricted':
     case 'minimumNotMet':
     case 'choicePending':
     case 'eventDeckEmpty':
