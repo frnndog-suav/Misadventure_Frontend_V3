@@ -84,3 +84,13 @@ O mapa é uma referência, não uma lista de leituras obrigatórias. Não copie 
 - Imediatamente acima de cada prompt de retomada, use em linha própria **💬 FRONTEND — COLE ESTE PROMPT NO CHAT DO FRONTEND** ou **💬 BACKEND — COLE ESTE PROMPT NO CHAT DO BACKEND**, conforme o destino. Quando houver também um comando de terminal, coloque-o em bloco próprio com o rótulo de execução definido em Coordenação.
 
 > Implemente a `T-xx`. Consulte os critérios de `REQ-xx` e a decisão `D-yy`. Retome de `<entrada do devlog ou ponto atual>`. Rode os testes afetados, registre a etapa e entregue o roteiro de verificação.
+
+## Comandos no terminal
+
+- Execute um comando simples por vez, sem encadear com `;` ou `&&`.
+- Não use variáveis, laços `for` nem `<(...)`. A única exceção são variáveis de ambiente do projeto antes do comando. No PowerShell, defina `$env:VITE_USE_MOCKS = 'true'` em linha própria antes de `npm.cmd run dev`, na mesma sessão.
+- Não faça `cd` para a raiz do projeto. Você já está nela.
+- Não use redirecionamento de entrada (`<`).
+- Para comparar arquivos ignorando CRLF no PowerShell, use `git diff --no-index --ignore-cr-at-eol arquivo1 arquivo2`.
+- Use caminhos literais, sem variáveis como `$U` ou `$f`.
+- Faça uma chamada separada para cada arquivo e cada verificação.
