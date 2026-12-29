@@ -1,14 +1,16 @@
-# 569 — T-420 — Fluxo inicial
+# 569 — T-420 a T-421 — Fluxo inicial
 
 2026-12-29 · Horas `null` · SPEC-FRONTEND v2.225 · D-195 · Item 25 da revisão de voz · Planejamento em andamento
 
-Escopo registrado até aqui: menu inicial. Preservar operações e regras existentes.
+Escopo registrado até aqui: menu inicial, modo de jogo. Preservar operações e regras existentes.
 
+- Em `play.css`, a largura da tela tem limite de 90rem. A sequência usa grupos centralizados verticalmente, com coluna de 10rem e arte de altura 12rem. Uma legenda quebrada pode mudar a altura do grupo e deslocar a arte mesmo com moldura constante. Confirmar visualmente na T-421.
 
 ## Mensagens individuais para o histórico
 
 | Tarefa | Mensagem sugerida |
 | --- | --- |
 | T-420 | `docs/t-420 plan illustrated main menu and save access` |
+| T-421 | `docs/t-421 plan game mode layout and aligned dimension artwork` |
 
 Investigação estática e planejamento. Sem reprodução em navegador, consulta à API, execução de testes ou implementação.

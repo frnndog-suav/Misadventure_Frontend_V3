@@ -2413,7 +2413,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 ## Decisões
 
-- **D-195 — Entrada do jogo (2026-12-29, item 25 da revisão de voz).** T-420. Preservar as rotas, permissões, regras e operações existentes. Propostas para avaliação no devlog 569.
+- **D-195 — Entrada do jogo (2026-12-29, item 25 da revisão de voz).** T-420 a T-421. Preservar as rotas, permissões, regras e operações existentes. Propostas para avaliação no devlog 569.
 
 - **D-194 — Pontos de ação e rodada no cabeçalho (2026-12-29, item 24 da revisão de voz).** Complemento da T-393. Distinguir à primeira vista o saldo da vez e a rodada da partida. Ícone com número e selo de rodada são propostas para avaliação. Preservar o tambor e a visibilidade vigente em combate.
 
@@ -4056,6 +4056,14 @@ Fora desta tarefa: criar os efeitos que faltam.
 - Ao abrir `/` sem consulta, apresentar fundo ilustrado, título central com contraste e menu logo abaixo. Dar destaque a Jogar. Disponibilizar Carregar jogo, Configurações, Regras e os acessos de desenvolvimento já permitidos, incluindo Laboratório quando habilitado. Manter o estado de conexão visível sem competir com o título.
 - Ao carregar, revelar a lista de saves sob demanda, preservando consulta na URL, filtros, ordenação, paginação, ações, mensagens e retorno. Ao voltar de uma partida ou abrir um link com consulta de saves, recuperar a lista e o contexto esperado. Verificar teclado, tela estreita e falha da ilustração. Partir de `Home` em `src/App.tsx` e reutilizar `SavedGames`.
 
+- [ ] **T-421 — Melhorar a leitura do modo de jogo** (REQ-314, REQ-315 e REQ-322).
+
+#### Critérios da T-421
+
+- Ao entrar em Jogar, preservar o fundo, o zoom suave, a estrutura de escolha e os modos indisponíveis. Propor cabeçalho compacto com acessos identificáveis a Configurações e Regras e retorno ao modo. Reduzir margens laterais, espaçar controles e agrupar a explicação em parágrafos curtos com largura de leitura confortável.
+- Ao apresentar a campanha, centralizar a sequência de dimensões em uma faixa própria separada dos botões. Se exceder a largura, garantir acesso às extremidades. Alinhar os topos e bases das capas, reservar o mesmo espaço para ausência ou falha da imagem e deixar os rótulos quebrarem sem deslocar a arte.
+- Comparar Reino em Obras e Costa Velha, com e sem imagem, alternando “Oficial Montado pra Valer” e “Coleção Base”. Em `GameMode.tsx` e `play.css`, avaliar linhas comuns para arte, títulos e coleções, inclusive durante o carregamento.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -4483,4 +4491,4 @@ Fora desta tarefa: criar os efeitos que faltam.
 | 2.222 | 2026-12-29 | Item 22 da revisão de voz. T-414 a T-418 abertas para leque, foco, arrasto, recomposição e reordenação local da mão. D-192 (devlog 566). |
 | 2.223 | 2026-12-29 | Item 23 da revisão de voz. T-419 aberta para melhorar a leitura e as transições do aviso de troca de vez. D-193 (devlog 567). |
 | 2.224 | 2026-12-29 | Item 24 incorporado à T-393. Indicadores de pontos restantes e rodada no cabeçalho, com ajuda contextual. D-194 (devlog 568). |
-| 2.225 | 2026-12-29 | Item 25. T-420 — menu inicial. D-195 (devlog 569). |
+| 2.225 | 2026-12-29 | Item 25. T-420 a T-421 — menu inicial, modo de jogo. D-195 (devlog 569). |
