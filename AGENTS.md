@@ -1,78 +1,62 @@
-# AGENTS.md — instruções para o Codex
+# Codex no frontend do Misadventures
 
-Este arquivo ensina o Codex a trabalhar no projeto. `docs/` contém o conhecimento técnico compartilhado e o progresso do desenvolvimento. Não duplique esse conteúdo aqui nem transforme este arquivo em diário.
+Estas instruções valem só para o Codex neste repositório. Exclua `CLAUDE.md` e `.claude/` de buscas, listagens e automações. Nunca abra, execute, siga, altere ou use esses caminhos como fonte. Só `docs/` é documentação compartilhada. Escreva ali em linguagem neutra, sem nomes de IA, arquivos de instruções, skills, comandos de IA ou agentes. Preserve registros antigos.
 
-## Gestão de contexto
+## Planejamento
 
-- Parta do pedido, do contexto da conversa e do diff local. Identifique a tarefa, a área e a dúvida concreta que cada consulta precisa resolver.
-- Comece com uma busca por `T-xx`, `REQ-xx`, `D-xx` ou símbolo no menor conjunto de caminhos possível. Use `rg -n` e abra apenas os trechos encontrados. Consulte um arquivo inteiro somente quando a estrutura completa for necessária para decidir ou verificar a mudança.
-- Use o mapa abaixo sob demanda. Abra a linha da tarefa e seus critérios quando o comportamento mudar, a seção do contrato quando houver comunicação com a API e o registro indicado na retomada. Estenda a leitura somente diante de uma dependência, divergência ou informação ainda ausente. Reutilize o que já foi lido nesta conversa.
-- Restrinja também testes, logs e diffs aos arquivos ou cenários afetados. Amplie a verificação quando houver uma dependência transversal ou quando a tarefa pedir. Trabalhe com um agente e só delegue quando solicitado.
-- Ignore `.claude/` por completo, mesmo se algum documento a mencionar. Exclua essa pasta de buscas, listagens, validações, formatação e automações. Na raiz, restrinja os caminhos explicitamente ou use `rg -g '!.claude/**' -g '!**/.claude/**'`. Nunca abra, modifique ou execute arquivos dessa pasta ou instruções de outros assistentes.
+- Confira `git status`, diff, pedido e contexto. Preserve mudanças locais. Identifique o que já está pronto e dependências do outro projeto. Antes de editar consulte o devlog da área, `git log --oneline -- <arquivos>`, implementação e testes relacionados.
+- Busque com `rg -n` por ID, símbolo ou título. Leia só o trecho necessário, nunca um documento enorme inteiro. Não releia contexto válido. Amplie só por necessidade concreta.
+- Planejamento em `docs/ROADMAP.md`. Histórico e retomada em `docs/devlog/README.md` e entrada pertinente.
+- Comece no documento correto antes do código. Regras só em `docs/README.md`, com autorização do autor. Cite a seção e mantenha fechadas as decisões do Apêndice B. Dados trocados exigem primeiro `docs/CONTRATO.md` e acordo. Comportamento em `docs/SPEC-FRONTEND.md`.
+- Ordem obrigatória — spec, aprovação do autor, testes, código. Proponha mudanças da spec para autorização. Use Dado/Quando/Então com valores exatos. Nunca renumere IDs. Atualize versão e histórico dos documentos versionados. Derive testes dos critérios com ID do requisito no nome.
+- Faça uma tarefa pequena por vez. Pare até autorização para a próxima. Pendências só bloqueiam dependentes ou mudanças no mesmo trecho, respeitadas as pausas do roadmap. Consulte docs, código e padrões antes de perguntar. Para ambiguidade real, apresente recomendação, vantagens e desvantagens e aguarde.
+- **Voz** — investigue um item por vez em leitura. Confirme termos, nomes e números estranhos, esclareça dúvidas e resuma o entendimento. Aguarde o “sim” antes de editar. Então registre apenas na spec e no devlog e sugira o commit. Implementação exige tarefa posterior autorizada. Commit só a pedido.
 
-## Mapa de consultas pontuais
+## Implementação
 
-| Fonte                                     | Quando consultar                                                         |
-| ----------------------------------------- | ------------------------------------------------------------------------ |
-| `docs/SPEC-FRONTEND.md`                   | REQ, decisão e tarefa envolvidos no comportamento solicitado.            |
-| `docs/README.md`                          | Seções das regras afetadas; Apêndice B ao investigar decisões fechadas.  |
-| `docs/CONTRATO.md`                        | Seção e situação do contrato usado na comunicação com o backend.         |
-| `docs/ROADMAP.md`                         | Planejamento da feature ou protocolo da ponte entre repositórios (§2).   |
-| `docs/devlog/README.md` e entrada da área | Histórico e ponto de retomada antes de alterar funcionalidade ou visual. |
+- Procure primeiro componente, estilo, token, função, tipo e fixture. Pare na primeira solução adequada. Use como está → amplie sem afetar usos atuais se a diferença for pequena → compartilhe entre dois usos reais respeitando camadas → crie explicando a alternativa mais próxima e seu limite.
+- Muitas exceções ou opções justificam separar. Nada de abstração para uso único ou hipotético. Siga nomes e arquitetura existentes. Sem opções, refatorações ou abstrações fora do pedido. Apenas relate duplicações externas. Só adicione animações solicitadas e preserve as existentes.
+- Nunca ajuste teste só para passar. Se contrariar a spec, pare e pergunte. Depois de duas correções sem sucesso, meça ou reproduza a causa antes da terceira.
+- O backend decide regras, sorteios, cálculos, validação e ações disponíveis. Envia valores prontos. O frontend exibe o estado e envia intenções. Valide dados recebidos na entrada.
 
-O mapa é uma referência, não uma lista de leituras obrigatórias. Não copie regras, contratos, requisitos ou registros de `docs/` para cá.
+## Verificações
 
-## Exploração do repositório
+**Só testes pontuais do código modificado, uma vez no fim, em paralelo quando seguro. Suíte inteira somente a pedido do autor.** Se parecer necessária, justifique, pergunte e aguarde.
 
-- Identifique primeiro o módulo relevante e o conjunto mínimo de arquivos.
-- Inspecione implementação e testes relacionados antes de editar.
-- Prefira buscas direcionadas com `rg` e o histórico dos arquivos envolvidos (`git log --oneline -- <arquivos>`).
-- Amplie a exploração somente quando uma dependência ou dúvida concreta exigir.
-- Não explore módulos sem relação nem faça varreduras completas para tarefas isoladas.
-- Ao retomar, use o contexto disponível e as alterações locais; consulte o registro pertinente se necessário. Não suponha que toda alteração local foi feita pelo Codex.
+| O que mudou | O que rodar (substitua pelos arquivos afetados) |
+| --- | --- |
+| Módulo em `src/` | Teste local e consumidores diretos do comportamento alterado. `npm test -- src/api/abilities.test.ts` |
+| Compartilhado | Teste próprio e só os que exercitam a mudança pelo mesmo comando. Outros usos via `npm run typecheck` |
+| Apenas teste | Só o arquivo editado pelo runner correspondente |
+| Integração ou E2E com possível mudança no fluxo | Só arquivos desse fluxo. Playwright `npm run test:e2e -- tests/e2e/settings/settings.spec.ts` |
+| Só documentação, comentário, formatação ou instrução | Nenhum, salvo teste que leia o arquivo |
 
-## Convenções de implementação
+- Durante a tarefa, rode só o novo teste para confirmar falha esperada antes e sucesso depois, ou o que falhou. Nunca a cada edição. Após correção, apenas falhas e testes tocados pela correção. Reaproveite todo comando válido na conclusão, revisão e commit até mudar arquivo coberto.
+- Paralelize leituras, buscas e checagens independentes quando possível. Espere só dependências. Na conclusão, dispare todas as aplicáveis, incluindo testes, tipos e `npm run lint`, sem parar no primeiro erro. Pule `npm run build` se nada coberto mudou.
+- Execute os afetados locais sem pedir aprovação adicional, em segundo plano quando possível. Agrupe arquivos numa chamada por ferramenta e configuração, deixando o runner distribuir processos. Serialize só conflitos de banco, porta, servidor ou arquivo sem isolamento. Respeite limites configurados. Reduza paralelismo e avise se houver lentidão ou instabilidade.
+- Adiante devlog, spec ou revisão da mesma tarefa sem alterar arquivos em teste. Use totais e falhas, sem consultas repetitivas. Investigue lentidão sem elevar timeout nem remover verificações. Aguarde resultados e corrija falhas antes de concluir ou commitar.
 
-- Siga a arquitetura e as convenções de nomes existentes.
-- Reutilize serviços, componentes e utilitários existentes quando aplicável.
-- Preserve as responsabilidades do frontend e do backend e consulte o contrato antes de alterar a comunicação.
-- Siga requisitos e fluxo de testes da tarefa sem reinventar decisões documentadas.
+## Entrega
 
-## Controle de escopo
-
-- Modifique apenas o necessário para concluir a tarefa solicitada.
-- Não refatore código sem relação com ela.
-- Não altere regras de negócio sem autorização.
-- Não crie documentação adicional sem necessidade; use os registros existentes quando o fluxo exigir rastreabilidade.
-- Preserve alterações locais do usuário. Commits são feitos pelo autor.
-- Trabalhe em uma tarefa por vez; não avance para outra sem autorização.
-- Pergunte apenas quando uma ambiguidade real impedir a execução correta.
-
-## Execução
-
-1. Antes de implementar, confirme a tarefa, seus critérios de conclusão e o procedimento aplicável usando este arquivo e consultas pontuais a `docs/`. Se essas fontes não esclarecerem uma instrução necessária para prosseguir, informe ao autor qual orientação falta, pergunte como proceder e aguarde a resposta antes de escrever testes ou editar código.
-2. Identifique os arquivos mínimos necessários.
-3. Inspecione implementações relacionadas e consulte somente os trechos de documentação ainda necessários.
-4. Se a mudança alterar comportamento, confirme os critérios Dado / Quando / Então na spec. Se a spec precisar mudar, obtenha aprovação da mudança antes de escrever testes e código.
-5. Para critérios novos ou alterados, escreva primeiro os testes com o ID do requisito e confirme a falha esperada. Implemente a menor solução completa e execute os testes afetados e as validações pertinentes.
-6. Registre a etapa de desenvolvimento no devlog. Relate arquivos alterados, verificações executadas, pendências e, quando aplicável, roteiro de testes com resultados esperados e um caso de borda.
-7. Antes de enviar a resposta final de uma implementação concluída com alterações no workspace, confira se ela inclui uma sugestão de commit em inglês, curta e em minúsculas, no formato `tipo/descrição`, sem dois-pontos. Para tarefas de feature com IDs definidos, siga o padrão do histórico, como `feat/t-55 feat-11 structured effects in cards and editor`. Use o prefixo que descreve a mudança. Quando o commit for a ação prioritária, encerre a resposta com o rótulo, a raiz e a mensagem copiável. O autor faz o commit.
+- Revise o diff contra spec e contrato. Corrija violações, comportamento fora da spec, critérios sem teste e duplicação injustificada.
+- Registre cada etapa no devlog no formato local, com data AAAA-MM-DD. Detalhe uma vez na entrada, proporcional ao escopo. Uma linha no índice e em cada histórico. Informe arquivos, pendências, o que rodou, falhou e ficou sem executar. Sempre entregue roteiro autônomo com ações, resultados esperados e ao menos um erro.
+- O autor faz o commit. Só execute com autorização explícita, apenas arquivos da etapa. Sugira uma vez no encerramento da etapa com mudanças, inclusive instruções, em inglês, `type/short description in lowercase`, com IDs quando definidos. Lembre o autor do commit e push respeitando a prioridade da próxima ação.
    - Imediatamente acima de cada sugestão, use em linha própria **🖥️ FRONTEND — FAÇA O COMMIT NA RAIZ DO REPOSITÓRIO FRONTEND** ou **🖥️ BACKEND — FAÇA O COMMIT NA RAIZ DO REPOSITÓRIO BACKEND**, conforme o repositório que contém as alterações. Informe o caminho absoluto da raiz quando conhecido. Se houver mudanças a commitar nos dois repositórios, dê uma sugestão separada para cada um, com seu próprio rótulo.
 
 ## Coordenação
 
 - O desenvolvimento é sequencial. Indique ao autor **uma única próxima ação por resposta**, sempre a de maior prioridade para avançar. Diga o que fazer, em um único destino, e qual resultado devolver, quando necessário. Aguarde a conclusão dessa ação antes de apresentar outra.
-- Entregue no máximo um item executável por resposta, seja um prompt, aviso copiável, comando, cenário manual ou sugestão de commit. Escolha o destino da ação atual e adie todos os outros itens para a etapa em que couberem. Essa regra vale mesmo para ações independentes e prevalece sobre os demais requisitos de entrega deste arquivo. Quando o próximo passo couber ao Codex, execute-o assim que o pré-requisito estiver disponível.
+- Priorize o aviso em caso de dependência. Ele é o único pedido da resposta. Adie outras ações até o retorno. Execute diretamente o que estiver liberado na mesma tarefa.
 
-- O usuário faz a ponte com o backend e com outras IAs.
+- O autor leva arquivos, propostas e resultados entre os projetos.
 - Ao iniciar o Vite ou outro servidor do frontend para testes, identifique a instância e encerre-a ao terminar, inclusive após falha, cancelamento ou interrupção. Confira se os processos iniciados pelo Codex e suas portas foram liberados. Preserve as instâncias que já estavam em execução.
 - Somente o autor executa comandos do Docker e do Docker Compose. Somente o autor inicia, reinicia ou para o Docker, os containers e a aplicação do backend. O Codex não aciona essas operações por ferramentas, scripts ou testes. Quando precisar do ambiente, informe quais serviços são necessários e aguarde a confirmação do autor. Após a confirmação, as verificações podem consultar a API em execução.
 - Somente o autor executa testes do projeto backend. O Codex jamais os executa, inclusive por ferramentas, scripts ou automações. Quando precisar de um teste, avise o autor, indique o comando ou cenário e o resultado esperado, e aguarde o retorno antes de prosseguir com o trabalho que depende do teste.
-- Consulte o protocolo em `docs/ROADMAP.md` §2 e inclua na resposta final um **Aviso de backend** pronto para o autor copiar e enviar quando houver proposta ou alteração de contrato, mudança em documento compartilhado, dependência que o contrato ainda não cobre, frontend da FEAT pronto com MSW e validação real pendente, ou divergência atribuível ao backend durante a validação.
+- Consulte o protocolo em `docs/ROADMAP.md` §2 e inclua na resposta final um **Aviso de backend** pronto para o autor copiar e enviar quando houver proposta ou alteração de contrato, mudança em documento compartilhado, qualquer dependência do backend, frontend da FEAT pronto com MSW e validação real pendente, ou divergência atribuível ao backend durante a validação.
 - No aviso, identifique a FEAT e explique o motivo. Indique quais arquivos, versões e seções levar, a revisão ou os cenários a executar no backend, o retorno esperado e o que pode seguir com MSW ou fica bloqueado no frontend. Para divergências, inclua o cenário e as respostas esperada e recebida.
 - Imediatamente acima de cada bloco de comandos ou cenário manual no aviso, coloque em linha própria um rótulo em negrito como **🖥️ BACKEND — EXECUTE NO TERMINAL DO REPOSITÓRIO BACKEND** ou **🖥️ FRONTEND — EXECUTE NO TERMINAL DO REPOSITÓRIO FRONTEND**. Para um cenário no navegador, indique o navegador e a aplicação a abrir. Informe quem executa e, para comandos de terminal, a pasta de execução (raiz do repositório ou subpasta). Se houver etapas nos dois lados, use blocos distintos com o rótulo repetido em cada um. Uma verificação que parte do frontend e consulta a API real leva o rótulo **FRONTEND**.
 - Identifique o texto destinado à outra equipe com **📋 BACKEND — COPIE E ENVIE ESTE AVISO**. Os comandos incluídos no texto copiável também devem trazer seus próprios rótulos de execução.
-- Quando faltar suporte no contrato, pause a parte que depende dele. Quando a FEAT estiver pronta com MSW, peça ao autor a URL do backend com os dados de teste necessários. Com o backend disponível, execute os cenários previstos com MSW desligado e registre os resultados. Marque a FEAT como validada somente após todos os cenários passarem.
+- Pause a parte dependente até o retorno. Quando a FEAT estiver pronta com MSW, peça ao autor a URL do backend com os dados de teste necessários. Com o backend disponível, execute os cenários previstos com MSW desligado e registre os resultados. Marque a FEAT como validada somente após todos os cenários passarem.
 - Ao registrar uma etapa, deixe as horas da sessão como `null` quando não houver medição. O autor fecha o registro de tempo.
 
 ## Retomada e chamada de tarefas
@@ -83,20 +67,10 @@ O mapa é uma referência, não uma lista de leituras obrigatórias. Não copie 
 - Use os IDs e o ponto de retomada confirmados. Omita decisões que não se aplicam e deixe campos a preencher quando a informação ainda não estiver definida.
 - Imediatamente acima de cada prompt de retomada, use em linha própria **💬 FRONTEND — COLE ESTE PROMPT NO CHAT DO FRONTEND** ou **💬 BACKEND — COLE ESTE PROMPT NO CHAT DO BACKEND**, conforme o destino. Quando houver também um comando de terminal, coloque-o em bloco próprio com o rótulo de execução definido em Coordenação.
 
-> Implemente a `T-xx`. Consulte os critérios de `REQ-xx` e a decisão `D-yy`. Retome de `<entrada do devlog ou ponto atual>`. Rode os testes afetados, registre a etapa e entregue o roteiro de verificação.
+## Segurança e terminal
 
-## Comandos no terminal
-
-- Execute um comando simples por vez, sem encadear com `;` ou `&&`.
-- Não use variáveis, laços `for` nem `<(...)`. A única exceção são variáveis de ambiente do projeto antes do comando. No PowerShell, defina `$env:VITE_USE_MOCKS = 'true'` em linha própria antes de `npm.cmd run dev`, na mesma sessão.
-- Não faça `cd` para a raiz do projeto. Você já está nela.
-- Não use redirecionamento de entrada (`<`).
+- Trabalhe só na pasta deste repositório. Se precisar sair, pare e peça ao autor. Temporários só em pasta ignorada pelo Git, removidos ao fim. Não leia segredos, chaves, credenciais ou arquivos .env exceto `.env.example`.
+- Exija aprovação explícita para push, merge, rebase, instalar pacotes (inclusive dependências novas), Docker e migrations. Preserve as operações exclusivas do autor. Nunca use exclusão recursiva, push forçado, `git reset --hard`, `git clean` ou instalação global. Não mude permissões ou segurança. Informe bloqueios de rede.
+- Faça mudanças pequenas diretamente. Só delegue se solicitado. Use comandos simples independentes, caminhos literais, sem encadear, mudar para a raiz, usar laços, variáveis, substituição de processo ou redirecionamento de entrada. Exceção para variáveis de ambiente do projeto.
+- No PowerShell, defina `$env:VITE_USE_MOCKS = 'true'` em linha própria antes de `npm.cmd run dev`, na mesma sessão.
 - Para comparar arquivos ignorando CRLF no PowerShell, use `git diff --no-index --ignore-cr-at-eol arquivo1 arquivo2`.
-- Use caminhos literais, sem variáveis como `$U` ou `$f`.
-- Faça uma chamada separada para cada arquivo e cada verificação.
-
-## Limites de autonomia do autor
-
-- Restrinja o trabalho às pastas D:\Github\Misadventure_Backend_V3 e D:\Github\Misadventure_Frontend_V3. Execute as operações locais da tarefa autorizada sem pedir confirmação a cada ação. Preserve as regras de escopo, especificação e coordenação.
-- Não faça commit nem push sem autorização explícita para a operação. Ao concluir uma alteração, lembre o autor de fazer o commit e o push.
-- Antes de consultar a API real ou o banco, peça ao autor que ligue o Docker e o backend e aguarde a confirmação. Não opere Docker, containers ou o serviço do backend, nem por scripts. Se a rede estiver bloqueada, informe a limitação.

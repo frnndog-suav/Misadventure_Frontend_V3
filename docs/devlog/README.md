@@ -622,3 +622,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 579 | T-411 | [Brilho da vez no combate](579-t-411-brilho-da-vez.md) | aguardando revisão |
 | 580 | T-410 | [Reforço pelas cartas da mão](580-t-410-reforco-pela-mao.md) | aguardando o teste do autor |
 | 581 | T-414 a T-418 | [Movimento e ordem da mão](581-t-414-t-418-mao.md) | aguardando o teste do autor |
+| 582 | CHORE | [Planejamento e verificação por escopo](582-chore-fluxo.md) | aguardando revisão |
