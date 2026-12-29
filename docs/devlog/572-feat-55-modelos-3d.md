@@ -20,3 +20,5 @@ O repositório do backend não foi lido. Sem instalação, protótipo, medição
 ## Backend
 
 Aviso de backend dado para copiar README, ROADMAP e o guia. Sem implementação pedida.
+
+**Retorno (2026-12-29):** o backend informou as três cópias idênticas (commit `3cc97b9` de lá), sem conflitos, com README B.36, ROADMAP v1.153 e CONTRATO v1.181, as mesmas versões daqui. FEAT-55 adiada nos dois lados. A cópia do README estava na B.34, então a B.35 chegou junto. A T-405 segue bloqueada até haver contrato para os avisos de mercado, ferreiro e recuperação.
