@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.208 · **Data:** 2026-12-29
+> **Versão da spec:** 2.209 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3490,6 +3490,23 @@ Se faltar altura, dimensionar os slots de equipamento pela menor restrição ent
 2. Examinar a grade e os estilos do HUD em `src/index.css`. Coordenar com T-388, T-390 e T-392 o alinhamento do bloco da vez ao centro do mapa e a distribuição do espaço quando uma ou ambas as laterais estiverem ausentes.
 3. Na execução, comparar medidas e capturas antes e depois nas resoluções suportadas. Alternar a vez entre jogador e ajudante com recursos e modificadores diferentes. Conferir nomes longos, vários modificadores, acesso às duas fichas, navegação por teclado, comandos à direita e transições de combate. Registrar a avaliação visual e a redução de altura obtida.
 
+- [ ] **T-394 — Consultar a pilha de descarte do jogador em carrossel** (item 9 da revisão de voz, REQ-128, REQ-137 e REQ-349). Planejamento aprovado. A exibição das cartas depende da confirmação dos dados ordenados no backend e no contrato.
+
+#### Critérios da T-394
+
+- Dada a pilha de descarte do jogador no canto inferior esquerdo, quando receber o ponteiro ou foco de teclado, então elevá-la levemente com brilho suave. Ao sair, devolver a pilha à posição e aparência de repouso. Preservar o contador e o comportamento do deck.
+- Quando o jogador clicar na pilha ou ativá-la pelo teclado, então abrir um modal centralizado com carrossel horizontal das cartas atualmente no descarte. Exibir as próprias cartas, sem tabela ou listagem textual. Ordenar da mais antiga à esquerda para a mais recente à direita, preservando cada ocorrência de cartas repetidas.
+- Dada uma pilha não vazia, em **toda abertura**, inclusive após navegar, fechar e reabrir, centralizar e ampliar a última carta que entrou e ainda está na pilha. As anteriores ficam à esquerda. Reservar espaço à direita para centralizar a última carta mesmo no fim do carrossel. Com uma única carta, mantê-la centralizada e ampliada.
+- Durante a navegação, mover e redimensionar as cartas suavemente, destacando a carta central e deixando parcialmente visíveis as vizinhas existentes. Com descarte vazio, indicar que a pilha está vazia, sem criar cartas.
+- Ao abrir ou fechar qualquer modal grande centralizado, aplicar como padrão compartilhado um escurecimento leve e animado do fundo, com transição suave nos dois sentidos. Preservar o foco, o fechamento e a navegação do REQ-137, respeitando a preferência por movimento reduzido.
+
+#### Plano e dependência da T-394
+
+1. Retomar a T-374 (devlog 533). Em `src/features/party/Playmat.tsx`, o descarte recebe a contagem `player.attributeDiscardPileCount`. A contagem do estado do jogador no contrato não identifica cartas nem sua ordem. Confirmar com o backend a existência de uma fonte autorizada para o descarte atual do jogador, a ordem de entrada, as cópias repetidas e a atualização após retirada, embaralhamento e retomada do save.
+2. Se faltar suporte, acordar a revisão do contrato antes da integração. Solicitar apenas os dados do descarte do jogador. Não expor conteúdo ou ordem do deck, inferir a sequência por diferenças da mão, animações ou histórico local, nem deduplicar pelo ID da carta. Manter o contrato vigente nesta etapa.
+3. Na execução, avaliar o reaproveitamento de `src/ui/Carousel`, da apresentação de cartas e do modal compartilhado. Prever identificação por ocorrência, posicionamento inicial sem salto e transições de entrada, navegação e saída. Coordenar com a T-391 para preservar a contabilização e as animações do descarte.
+4. Conferir pilhas vazia, unitária, longa e com cópias iguais consecutivas. Navegar até a mais antiga, fechar e reabrir com e sem novo descarte. Confirmar centralização da última ocorrência, ordem e contagem após recarregar. Verificar teclado, retorno de foco, movimento reduzido e fundo dos demais modais grandes. Validar os dados com a API real após alinhamento.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3901,3 +3918,4 @@ Se faltar altura, dimensionar os slots de equipamento pela menor restrição ent
 | 2.206 | 2026-12-29 | T-391 aberta para planejar a dissolução das cartas na resolução de eventos (devlog 549). |
 | 2.207 | 2026-12-29 | T-392 aberta e T-388 e T-390 revistas para o mapa com duas laterais, visibilidade independente nas demais telas e dimensões comuns (devlog 550). |
 | 2.208 | 2026-12-29 | T-393 aberta para distinguir o participante da vez dos dados locais e avaliar um cabeçalho mais compacto (devlog 551). |
+| 2.209 | 2026-12-29 | T-394 aberta para consulta do descarte em carrossel e fundo compartilhado dos modais grandes centralizados (devlog 552). |
