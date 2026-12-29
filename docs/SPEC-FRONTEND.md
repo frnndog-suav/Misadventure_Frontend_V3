@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.225 · **Data:** 2026-12-29
+> **Versão da spec:** 2.226 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2413,6 +2413,8 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 ## Decisões
 
+- **D-196 — Fundo do material no detalhe em partida (2026-12-29, item 26 da revisão de voz).** T-426. Reproduzir a rotação do fundo do editor somente no detalhe ampliado de materiais durante a partida. Preservar o ícone, os demais efeitos e a preferência por movimento reduzido.
+
 - **D-195 — Entrada do jogo e estabilidade das tabelas (2026-12-29, item 25 da revisão de voz).** T-420 a T-425. Dar prioridade ao jogo e à criação de grupo, mantendo as rotas, permissões, regras e operações existentes. Rótulos, composição e uso de modal são propostas a avaliar. A investigação das tabelas abrange todas as telas e antecede a mudança de contêiner dos saves. Diagnóstico inicial no devlog 569.
 
 - **D-194 — Pontos de ação e rodada no cabeçalho (2026-12-29, item 24 da revisão de voz).** Complemento da T-393. Distinguir à primeira vista o saldo da vez e a rodada da partida. Ícone com número e selo de rodada são propostas para avaliação. Preservar o tambor e a visibilidade vigente em combate.
@@ -4095,6 +4097,21 @@ Fora desta tarefa: criar os efeitos que faltam.
 
 Na execução, revisar os critérios vigentes com o autor antes de mudar comportamento. Comparar as telas em 1280 × 720 e 2560 × 1440 e em janela estreita. Registrar evidências por tarefa.
 
+### Item 26 da revisão de voz — Detalhe de materiais (D-196)
+
+- [ ] **T-426 — Girar o fundo da carta de material no detalhe em partida** (REQ-138 e REQ-306). Implementação pendente.
+
+#### Critérios da T-426
+
+- Dado o material Pedra Musgo recebido em evento aleatório, com movimento permitido, quando o jogador abrir o detalhe pelo botão direito, então o fundo atrás do ícone gira continuamente como no editor, uma volta a cada 60 segundos em velocidade constante. Aplicar a mesma regra aos demais materiais inspecionados em partida, independentemente da origem.
+- Durante a rotação, manter a cobertura da área de arte em todos os ângulos, sem expor cantos, deslocar a moldura ou animar o ícone. Preservar os controles de ampliação e fechamento, o foco e a consulta de informações.
+- Com movimento reduzido, manter o fundo estático. Preservar miniaturas, demais categorias de item, montarias e prévias do editor. Não estender ao jogo o zoom cíclico do ícone.
+
+#### Plano da T-426
+
+1. Retomar o devlog 570. Identificar o material pelos dados da carta no detalhe de `CardStage`. Avaliar o compartilhamento apenas da geometria e animação de fundo com o editor, sem depender dos estilos do laboratório na partida.
+2. Na execução, comparar Pedra Musgo e outro material no editor e na partida, com movimento permitido e reduzido. Conferir a cobertura em ângulo diagonal, a estabilidade do ícone e o fechamento e reabertura. Usar um consumível e uma montaria como controles de escopo.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -4523,3 +4540,4 @@ Na execução, revisar os critérios vigentes com o autor antes de mudar comport
 | 2.223 | 2026-12-29 | Item 23 da revisão de voz. T-419 aberta para melhorar a leitura e as transições do aviso de troca de vez. D-193 (devlog 567). |
 | 2.224 | 2026-12-29 | Item 24 incorporado à T-393. Indicadores de pontos restantes e rodada no cabeçalho, com ajuda contextual. D-194 (devlog 568). |
 | 2.225 | 2026-12-29 | Item 25. T-420 a T-425 abertas para o fluxo inicial e a estabilidade das tabelas. D-195 (devlog 569). |
+| 2.226 | 2026-12-29 | Item 26. T-426 aberta para rotação do fundo no detalhe de materiais em partida. D-196 (devlog 570). |
