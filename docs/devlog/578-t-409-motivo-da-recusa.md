@@ -1,6 +1,6 @@
 # 578 — Motivo da recusa do Reforço
 
-2026-12-29 · T-409 · REQ-361 · SPEC-FRONTEND v2.230 · status: aguardando o backend
+2026-12-29 · T-409 · REQ-361 · SPEC-FRONTEND v2.231 · status: aguardando revisão
 
 ## Causa
 
@@ -14,11 +14,21 @@ Confirmada na API real (health 1.181), no grupo Batatinha: `POST …/combat/atta
 
 ## Como verificar
 
-Num grupo com ajudante de IA, com o backend ainda sem a correção: aciono "Atacar", escolho uma carta e vejo "O combate está esperando outra decisão.". Depois da correção, a prévia do bônus aparece e o ataque com Reforço conclui.
+Num grupo com ajudante de IA, na sua vez no combate: aciono "Atacar", escolho uma carta, vejo a prévia do bônus e concluo com "Atacar com reforço".
 
-## Falta
+## Validação na API real
 
-Validar na API real com ajudantes e mais de uma classe, depois da correção do backend.
+O backend entregou a correção (T-259 de lá). Três grupos temporários, cada um com três ajudantes no combate, pela tela e com o MSW desligado:
+
+| Classe | Prévia | Ataque |
+| --- | --- | --- |
+| Guerreiro | +20%, 6 → 7 | `200`, "Reforço +20%", mão 7 → 6, descarte 1 |
+| Mago | +10%, 4 → 5 | `200`, "Reforço +10%", mão 7 → 6, descarte 1 |
+| Ladino | +10%, 5 → 6 | `200`, errou o golpe e gastou a carta, como manda a regra |
+
+Com o turno antigo, a resposta real `combatDecisionExpired` mostrou "O combate mudou. Escolha o ataque de novo.", com "Atacar sem reforço" ativo. No grupo Batatinha só a prévia foi pedida, pela API: +20%, 6 → 7. As outras nove classes não foram testadas. Os grupos temporários foram apagados.
+
+O backend também confirmou os dois esclarecimentos do CONTRATO v1.185 e entregou o Ferreiro Arcano com o id `arcane-smith`, que não foi conferido daqui.
 
 ## Checks
 

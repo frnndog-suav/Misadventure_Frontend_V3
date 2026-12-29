@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.230 · **Data:** 2026-12-29
+> **Versão da spec:** 2.231 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3909,7 +3909,7 @@ Fora desta tarefa: uso em combate e limite por classe (T-386), regras da Técnic
 
 As quatro tarefas seguintes tratam do combate (item 20 da revisão de voz). Ordem sugerida: T-409, T-410, T-411 e T-412. A T-410 só faz sentido com o Reforço funcionando. A T-411 é independente. A T-412 depende do backend.
 
-- [ ] **T-409 — Corrigir a recusa do Reforço de ataque** (item 20 da revisão de voz, FEAT-52, README 19.3 e REQ-361). **Lado do frontend pronto** (devlog 578). Causa confirmada no backend: em grupo com ajudante de IA, a prévia responde `combatDecisionPending`. Falta o backend entregar a correção (T-259 de lá) e validar o Reforço na API real com ajudantes e mais de uma classe. O autor escolheu uma carta oferecida pela tela e recebeu "Esta ação não é permitida agora.". Segundo ele, acontece com qualquer carta.
+- [x] **T-409 — Corrigir a recusa do Reforço de ataque** (item 20 da revisão de voz, FEAT-52, README 19.3 e REQ-361). **Validada na API real** com ajudantes e três classes (devlog 578). A causa era do backend: em grupo com ajudante de IA, a prévia respondia `combatDecisionPending`. O autor escolheu uma carta oferecida pela tela e recebeu "Esta ação não é permitida agora.". Segundo ele, acontece com qualquer carta.
 
 #### Critérios da T-409
 
@@ -4612,3 +4612,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.228 | 2026-12-29 | Item 28. FEAT-55 planejada para o futuro: REQ-364 a REQ-368 e T-427 a T-432 para modelos 3D pontuais no editor. README B.36, D-198 (devlog 572). |
 | 2.229 | 2026-12-29 | REQ-227 revisto: animação só quando a tarefa pede. D-199 (devlog 574). |
 | 2.230 | 2026-12-29 | REQ-361: a recusa da prévia e do ataque mostra o motivo específico. T-409 com o lado do frontend pronto, à espera da correção do backend (devlog 578). |
+| 2.231 | 2026-12-29 | T-409 validada na API real, com ajudantes de IA e três classes, depois da correção do backend (devlog 578). |
