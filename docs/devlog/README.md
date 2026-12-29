@@ -609,4 +609,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 566 | T-414 a T-418 | [Movimento e reordenação da mão](566-t-414-t-418-mao.md) | cinco tarefas abertas, implementação pendente |
 | 567 | T-419 | [Leitura do aviso de troca de vez](567-t-419-aviso-vez.md) | planejamento registrado, implementação pendente |
 | 568 | T-393 | [Pontos restantes e rodada no cabeçalho](568-t-393-pontos-rodada.md) | complemento do item 24, implementação pendente |
-| 569 | T-420 a T-424 | [Fluxo inicial](569-t-420-t-425-fluxo-inicial.md) | planejamento em andamento |
+| 569 | T-420 a T-425 | [Fluxo inicial e estabilidade das tabelas](569-t-420-t-425-fluxo-inicial.md) | seis tarefas abertas, diagnóstico inicial por leitura |

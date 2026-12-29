@@ -2413,7 +2413,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 ## Decisões
 
-- **D-195 — Entrada do jogo (2026-12-29, item 25 da revisão de voz).** T-420 a T-424. Preservar as rotas, permissões, regras e operações existentes. Propostas para avaliação no devlog 569.
+- **D-195 — Entrada do jogo e estabilidade das tabelas (2026-12-29, item 25 da revisão de voz).** T-420 a T-425. Dar prioridade ao jogo e à criação de grupo, mantendo as rotas, permissões, regras e operações existentes. Rótulos, composição e uso de modal são propostas a avaliar. A investigação das tabelas abrange todas as telas e antecede a mudança de contêiner dos saves. Diagnóstico inicial no devlog 569.
 
 - **D-194 — Pontos de ação e rodada no cabeçalho (2026-12-29, item 24 da revisão de voz).** Complemento da T-393. Distinguir à primeira vista o saldo da vez e a rodada da partida. Ícone com número e selo de rodada são propostas para avaliação. Preservar o tambor e a visibilidade vigente em combate.
 
@@ -4047,7 +4047,7 @@ Fora desta tarefa: criar os efeitos que faltam.
 2. Comparar alternativas de transição e contraste em gravações antes e depois, com nomes longos, cenários claros e escuros, vez própria, ajudantes consecutivos e apresentação pulada. Submeter a leitura visual ao autor sem fixar novos tempos ou efeitos nesta etapa.
 3. Integrar ao fluxo previsto na T-404 sem criar outro aviso. Manter separados os escopos de toasts (T-389), cabeçalho (T-393) e destaque persistente na arena (T-411).
 
-### Item 25 da revisão de voz — Entrada do jogo (D-195)
+### Item 25 da revisão de voz — Entrada do jogo e tabelas (D-195)
 
 - [ ] **T-420 — Menu inicial com identidade do jogo** (REQ-15, REQ-281 a REQ-283).
 
@@ -4084,6 +4084,16 @@ Fora desta tarefa: criar os efeitos que faltam.
 
 - Em `/jogar/campanha`, colocar Novo jogo em primeiro plano com acesso a `/novo`. Manter Voltar e oferecer Continuar jogo como ação separada. Exibir os grupos salvos somente ao solicitar a continuação ou recuperar uma consulta ou retorno de partida. Preservar as etapas de criação já previstas nas T-387 e T-413.
 - Avaliar modal grande centralizado conforme T-394, com foco inicial, fechamento e devolução do foco. Em `Campaign.tsx` e `SavedGames.tsx`, preservar as dez colunas, filtros, URL, ordenação global, paginação por altura, retomada, abandono e mensagens. Conferir lista vazia, retorno e abandono do último item da página. Coordenar a medição do espaço útil com T-425.
+
+- [ ] **T-425 — Investigar e estabilizar a apresentação das tabelas** (transversal, REQ-281 a REQ-283, REQ-317 e REQ-323 nos saves).
+
+#### Critérios da T-425
+
+- Dada uma consulta estável, ao abrir ou reabrir uma tabela, apresentar um estado de espera coerente até haver dados e espaço definidos. Evitar a sucessão visível de capacidades provisórias, páginas ou conjuntos de linhas. Não alterar filtros, ordenação ou página sem ação ou motivo previsto. Manter a correção legítima de página fora do intervalo.
+- Ao redimensionar, respeitar a capacidade responsiva da campanha e a escolha explícita de tamanho onde houver. Preservar dados e navegação durante atualização ou resposta atrasada, sem exibir linhas de outra consulta como atuais. Diferenciar falta de resultados, carregamento e erro.
+- Antes de corrigir, registrar por consumidor a sequência de renderizações, dimensões, parâmetros da URL, chave de consulta, requisições, respostas, IDs visíveis e estado provisório. Comparar abertura fria e com cache, retorno, filtros, ordenação, exclusão, textos longos e redimensionamento. Verificar tabelas locais e remotas da partida e laboratório, com e sem paginação. Usar o diagnóstico do devlog 569 para separar causas compartilhadas e específicas.
+
+Na execução, revisar os critérios vigentes com o autor antes de mudar comportamento. Comparar as telas em 1280 × 720 e 2560 × 1440 e em janela estreita. Registrar evidências por tarefa.
 
 ## 8. Histórico
 
@@ -4512,4 +4522,4 @@ Fora desta tarefa: criar os efeitos que faltam.
 | 2.222 | 2026-12-29 | Item 22 da revisão de voz. T-414 a T-418 abertas para leque, foco, arrasto, recomposição e reordenação local da mão. D-192 (devlog 566). |
 | 2.223 | 2026-12-29 | Item 23 da revisão de voz. T-419 aberta para melhorar a leitura e as transições do aviso de troca de vez. D-193 (devlog 567). |
 | 2.224 | 2026-12-29 | Item 24 incorporado à T-393. Indicadores de pontos restantes e rodada no cabeçalho, com ajuda contextual. D-194 (devlog 568). |
-| 2.225 | 2026-12-29 | Item 25. T-420 a T-424 — menu inicial, modo de jogo, configurações, regras, criação de grupo. D-195 (devlog 569). |
+| 2.225 | 2026-12-29 | Item 25. T-420 a T-425 abertas para o fluxo inicial e a estabilidade das tabelas. D-195 (devlog 569). |
