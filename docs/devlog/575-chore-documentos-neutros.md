@@ -25,3 +25,8 @@ Só documentação: nenhum teste foi necessário.
 ## Backend
 
 Aviso de backend dado: levar os quatro arquivos inteiros. A v1.155 do ROADMAP substitui a v1.154, que não chegou lá.
+
+## Revisão 2026-12-29
+
+- O backend confirmou README B.37, ROADMAP v1.155 e CONTRATO v1.182. O CONTEUDO-CLASSES v1.1 não chegou e precisa ser levado de novo.
+- A linha "Revisão do documento", no topo do README, ainda parava em B.36. Corrigida para B.37; a cópia nova também vai para o backend.
