@@ -586,3 +586,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 543 | FEAT-54 | [Calibragem na API real](543-feat-54-api-real.md) | concluída |
 | 544 | T-385 | [Recusa por pagamento restringido](544-t-385-pagamento-restringido.md) | concluída |
 | 545 | CONFIG | [Permissões e escopo do Claude Code](545-config-permissoes-claude-code.md) | aguardando revisão |
+| 546 | T-386 a T-388 | [Revisão de voz e planejamento do lote](546-revisao-de-voz.md) | três tarefas abertas |

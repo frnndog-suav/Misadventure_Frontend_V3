@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.202 · **Data:** 2026-12-29
+> **Versão da spec:** 2.203 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3345,6 +3345,55 @@ Achado da validação da FEAT-53 (devlog 541):
 
 - [x] **T-385 — Recusa por pagamento restringido** (REQ-195). O motivo `paymentRestricted` passa a ser reconhecido, e a tela mostra a mensagem do backend no lugar de "Servidor indisponível. Tente novamente.". Devlog 544.
 
+### Revisão de voz — TODO para execução em lote
+
+Os critérios abaixo orientam a execução posterior. Permanecem vigentes os requisitos atuais e o contrato validado. Registrar cada etapa no devlog durante a execução.
+
+- [ ] **T-386 — Técnicas de classe na exploração e no combate** (FEAT-53, REQ-362 e REQ-340). Planejamento aprovado.
+
+#### Critérios da T-386
+
+- Dadas várias classes ativas, quando o jogador usa uma técnica, então só a classe usada fica bloqueada até a próxima vez do jogador. Duas classes com o mesmo atributo têm usos independentes. O limite é fixo de um uso por classe, sem ajuste no laboratório. Entrar ou sair de evento e mudar de rodada de combate preservam os usos já gastos.
+- Dado o mapa ou um encontro aleatório, quando o jogador abre **Técnicas** junto ao contador da mão, então vê custos, motivos de indisponibilidade e o seletor de descarte existente. Prototipar o atalho para avaliação do autor apenas se a mudança for localizada. Evitar refazer as cartas em leque.
+- Dado o combate, quando é a vez do personagem e ele ainda não confirmou a ação, então somente o menu do próprio avatar na arena oferece as técnicas disponíveis. Ocultar o atalho da mão. Exibir “Usar Técnica de Força”, por exemplo, distinguindo nomes iguais pela classe. Nunca oferecer em aliados ou inimigos.
+- Dado um uso válido, quando confirmado, então cobrar uma vez, buscar a básica do atributo e embaralhar o deck. Atualizar mão e Vigor imediatamente. Permitir usar a carta no ataque seguinte sem a técnica consumir ação de combate ou ponto de ação. Preservar custos configuráveis (por padrão, duas cartas e 10% do Pico em Vigor, arredondado para baixo, mínimo 1) e requisitos de classe, deck, pagamento e estado do jogador. Cancelamento ou recusa preserva recursos e uso.
+- Dado qualquer contexto, quando o jogador abre o retrato superior esquerdo, então o modal mostra apenas informações, sem ações de jogo.
+
+#### Plano da T-386 e aviso ao backend para a execução
+
+1. Atualizar `docs/README.md` §8.9, REQ-362, REQ-340 e `docs/ROADMAP.md`. Propor revisão de `docs/CONTRATO.md` §2.26 e FEAT-53, preservando o histórico da versão validada.
+2. Acordar com o backend a disponibilidade por classe, a validação do participante ativo na arena, a operação antes da ação de combate sem consumi-la e a retirada da frequência configurável. Fixar um uso por classe por turno do jogador. Verificar persistência e planejar compatibilidade com saves cujo contador agregado não identifica a classe usada. Solicitar ao backend a conferência dos testes de técnica e combate e o retorno com proposta de contrato, recusas, exemplos de estado e resultados da validação. A implementação depende desse acordo.
+3. Extrair o seletor de `HostSummary`, integrar em `PartySession`, `MemberHand` e `CombatArena` e revisar o laboratório. Evitar reutilizar cartas descartadas em seleções pendentes. Manter a técnica distinta das habilidades comuns.
+4. Cobrir os critérios com testes de domínio, interface e MSW, incluindo mesmo atributo em classes distintas, mapa seguido de combate, recusa por custo, atualização do ataque e renovação no turno seguinte. Validar na API real após alinhamento e submeter o atalho ao autor.
+
+- [ ] **T-387 — Novo jogo e leitura na escolha de classe** (REQ-288, REQ-290 e REQ-362).
+
+O texto da técnica fica próximo demais das especializações. Preservar o tamanho do painel e o comportamento da seleção.
+
+- Dada a escolha de classe, quando o painel aparece, então exibir uma única linha discreta com mais espaço vertical entre **Técnica de classe** e **Especializações**. Manter intacta a separação após **Atributos principais**. Evitar sobreposição, redimensionamento e nova rolagem nas resoluções suportadas.
+- Dadas várias técnicas, quando o jogador alterna a seleção, então manter apenas opções da classe, atualizar a descrição e preservar a ajuda. Com uma técnica, mostrar o nome sem seletor. Em ambos os casos, usar no título **Técnica de classe** o mesmo `HelpBadge` dos títulos vizinhos.
+- Quando a ajuda abrir por ponteiro ou teclado, conferir foco, legibilidade e ausência de cortes. O texto deve remeter ao custo exibido para respeitar configurações personalizadas.
+
+Texto sugerido, sujeito à validação contra a regra entregue na T-386.
+
+> Uma vez por turno, cada classe ativa permite descartar cartas e gastar Vigor para buscar no seu deck uma carta básica do atributo indicado. O custo aparece abaixo. A carta vai direto para a mão e você não gasta uma ação. Se houver opções, escolha o atributo que mais faz falta nas suas jogadas. A escolha vale até o fim da partida.
+
+Na execução, revisar os três requisitos e incorporar os critérios. Ajustar `NewGameClass.tsx` e `NewGame.css`. Testar as duas variantes e conferir a tela em larguras distintas. Sem mudança de API.
+
+- [ ] **T-388 — Alinhar equipamentos e mapa durante a exploração** (REQ-146, REQ-207, REQ-304 e REQ-336). Planejamento aprovado.
+
+- Dada a exploração com colunas lado a lado, quando a tela aparece, então as duas faixas de controles têm a mesma altura e alinhamento vertical. As bordas superior e inferior da área dos slots coincidem com as da área visível do mapa.
+- Mover **Inventário** e **Pasta TCG** do rodapé esquerdo para uma faixa acima dos slots. Usar botões compactos lado a lado, com nomes visíveis e ícones de mochila e fichário, respectivamente. Cada botão abre seu painel com um clique. A alternativa de menu flutuante foi descartada.
+- Manter os controles de aproximar, afastar e centralizar no jogador acima do mapa e operacionais. Os atalhos continuam acessíveis por teclado, sem repetição no rodapé nem cobertura do mapa ou da mão.
+- Em eventos e combate, preservar as condições de visibilidade, inclusive quando o inventário já aparece à direita.
+
+#### Plano da T-388
+
+1. Reproduzir o desnível na partida e medir as duas colunas. O código confirma a posição atual dos botões. A causa exata ainda exige verificação visual.
+2. Revisar os quatro requisitos e incorporar os critérios.
+3. Reposicionar os atalhos em `PartySession.tsx` e reutilizar a abertura dos painéis. Alinhar as faixas e o espaço restante para equipamentos e mapa em `src/index.css`.
+4. Testar abertura e fechamento dos painéis, controles do mapa e navegação por teclado. Comparar capturas antes e depois nas resoluções suportadas. Verificar cortes, rolagem adicional e regressões em eventos e combate.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3750,3 +3799,4 @@ Achado da validação da FEAT-53 (devlog 541):
 | 2.200 | 2026-12-29 | FEAT-53 validada na API real, parte da T-384 (devlog 541). Requisitos sem mudança. |
 | 2.201 | 2026-12-29 | T-384 concluída (devlog 542): textos de ajuda de Recuperar, Dica, Reforço, Vigor e deck de atributos de acordo com o README B.34. REQ-262 e REQ-345 alinhados. |
 | 2.202 | 2026-12-29 | T-385 criada e concluída (devlog 544): recusa `paymentRestricted` reconhecida, com a mensagem do backend na tela. REQ-195 ganhou o critério da recusa. |
+| 2.203 | 2026-12-29 | Revisão de voz registrada para execução em lote (T-386 a T-388). Requisitos vigentes e contrato preservados. |
