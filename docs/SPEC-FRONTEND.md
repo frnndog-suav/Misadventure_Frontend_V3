@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.216 · **Data:** 2026-12-29
+> **Versão da spec:** 2.217 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3725,6 +3725,51 @@ Fora desta tarefa: tipos novos de objetivo (ex.: falar com um NPC), regras de co
 
 Fora desta tarefa: o layout de eventos e combate e as regras do jogo.
 
+- [ ] **T-404 — Assistir à vez dos outros pelo mapa** (item 17 da revisão de voz, README 11.4 e B.35, REQ-107 a REQ-109, REQ-111, REQ-132, REQ-295, REQ-320 e REQ-348, coordenar com T-389, T-393, T-398, T-401 e T-403). Planejamento aprovado. Hoje a vez dos ajudantes troca a partida por uma página de texto. O autor quer que os outros jogadores sejam a plateia de quem joga.
+
+#### Critérios da T-404
+
+- Dada a vez de outro jogador, então a tela continua na partida, com o mapa no palco. A página "Vezes dos ajudantes" e o texto "Passo {i} de {n}" deixam de existir.
+- Dada a vez de outro jogador, então a câmera fica travada nele e o acompanha. Quem assiste não arrasta o mapa, não muda o zoom e não centraliza em si. Na própria vez, a câmera volta ao jogador, como no REQ-295.
+- Quando quem joga se move, então a moeda dele percorre as zonas do percurso recebido, uma a uma. As moedas dos demais ficam onde estavam naquele ponto da sequência, e não onde terminam.
+- Quando quem joga entra num evento aleatório ou combate, então a tela de quem assiste continua no mapa e não mostra carta, arena nem fases.
+- Dado um evento aleatório de outro jogador, então há dois avisos: que ele iniciou o evento e se conseguiu ou não resolvê-lo. Dado um combate, também dois: que ele iniciou o combate e se ganhou, perdeu ou saiu sem vencer. Nenhum aviso traz golpe, dano, penalidade, recompensa ou nocaute.
+- Dada uma negociação entre outros jogadores, então os avisos dizem que ela foi aberta e se foi aceita, recusada ou cancelada. O movimento não gera aviso, porque a moeda já o mostra.
+- Dado um aviso de interação, então só quem assiste o recebe. Quem está jogando não recebe aviso das próprias interações.
+- Dada a vez de outro jogador, então quem assiste não inicia nenhuma ação, mas pode consultar: ampliar cartas com o botão direito e abrir objetivos, inventário, pasta e fichas, sem os comandos de ação.
+- Dado um convite de quem joga para negociar ou entrar num combate, então quem assiste pode aceitar ou recusar. Se entrar no combate, joga nele com a tela completa e volta ao mapa no fim, se a vez do outro continuar.
+- Dado um grupo com um só humano e ajudantes de IA, então há "Pular" e um controle de velocidade, normal ou o dobro. Com outro humano no grupo, nenhum dos dois existe.
+- Quando o jogador pular, então o mapa mostra o estado confirmado, e um resumo curto por ajudante, no mesmo nível de detalhe dos avisos, substitui os que faltavam. Sem pular, não há resumo no fim.
+- Dada a preferência por movimento reduzido, então a moeda e a câmera mudam de lugar sem deslizar, na mesma ordem.
+
+#### Avisos na própria vez, decididos pelo autor na T-404
+
+- **Recusas e erros continuam em toast**, porque explicam por que a ação não aconteceu.
+- **A carta achada em Vasculhar aparece em outro lugar da tela**, e só então o aviso dela sai. Antes de retirar os demais avisos de sucesso, listar onde cada resultado aparece. Se outro ficar sem lugar, propor um ao autor.
+
+#### Plano da T-404
+
+1. Partir dos devlogs 143, 144, 164 e 487. Em `PartySession.tsx`, a apresentação hoje retorna antes do HUD. Mantê-lo montado e levar a sequência de `HelperPresentation` para o palco e para os avisos.
+2. O backend resolve as vezes e devolve `domainEvents` em ordem, com o estado final. Reconstruir a posição das moedas só com `fromZoneId` e `traversedZoneIds` recebidos. É reprodução do que chegou, sem deduzir regra.
+3. Conferir o que o cabeçalho, a mão e as zonas mostram durante a sequência, para o estado final não antecipar o desfecho. Tratar a mudança de dimensão no meio do lote.
+4. Partir de um passo de cerca de 1,5 s, com a metade na velocidade dobrada. Agrupar ou pular passos sem nada visível, como cada transição de combate, para não haver espera vazia. Verificar o evento aleatório que se converte em combate, para não faltar nem sobrar aviso.
+5. Preservar a retomada e o reenvio do REQ-109, a fala única do início da vez (REQ-320), o combate do próprio jogador antes das vezes dos ajudantes (REQ-341) e o limite de três avisos.
+6. Rever o REQ-348 e os requisitos citados. Conferir um a cinco ajudantes, convites aceitos e recusados, pular em cada fase, recarga no meio da sequência, teclado, leitor de tela e movimento reduzido.
+
+A regra vale também para outros humanos. A implementação com humanos pertence à FEAT-26, que continua bloqueada (ROADMAP §3): esta tarefa não prepara código para ela.
+
+- [ ] **T-405 — Avisos de mercado, ferreiro e recuperação dos outros jogadores** (item 17 da revisão de voz, README 11.4 e B.35, depende da T-404). Planejamento aprovado como segunda etapa. **Bloqueada** até o contrato e o backend informarem essas ações.
+
+#### Critérios da T-405
+
+- Dada a vez de outro jogador, quando ele usar o mercado, o ferreiro ou recuperar vida, então quem assiste recebe um único aviso: "{jogador} entrou no mercado", "{jogador} entrou no ferreiro" ou "{jogador} recuperou vida".
+- Dado o aviso, então ele não diz o que foi comprado, vendido ou refinado, nem quantidades, preços ou resultados.
+- Dada uma opção de Recuperar que não cura vida, então o texto não afirma que a vida foi recuperada. Definir o texto com o autor na execução.
+
+#### Dependência da T-405
+
+`domainEvents` não traz essas ações. Propor pela `/contrato` acontecimentos sem detalhes, só com o tipo da ação, e criar a feature no ROADMAP nesse momento. Um cliente que não conhece o tipo novo recusa a resposta inteira, então o frontend precisa estar pronto antes de o backend passar a enviá-lo.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -4144,3 +4189,4 @@ Fora desta tarefa: o layout de eventos e combate e as regras do jogo.
 | 2.214 | 2026-12-29 | T-401 aberta para indicar melhor a zona atual e os destinos no mapa (devlog 558). |
 | 2.215 | 2026-12-29 | T-402 aberta para o visual, a ordem e a animação do painel de Objetivos. REQ-326 revisto: sai a fonte monoespaçada (devlog 559). |
 | 2.216 | 2026-12-29 | T-403 aberta para o mapa como tapete da mesa, com mão, inventário e controles por cima. T-388, T-392 e T-393 revistas para acompanhar (devlog 560). |
+| 2.217 | 2026-12-29 | T-404 aberta para assistir à vez dos outros pelo mapa e T-405 para os avisos de mercado, ferreiro e recuperação, bloqueada pelo backend. README 11.4 revisto (B.35, devlog 561). |
