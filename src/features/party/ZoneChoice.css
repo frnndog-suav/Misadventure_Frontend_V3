@@ -5,6 +5,11 @@
   gap: var(--space-3);
 }
 
+/* REQ-360: quatro opções em 2×2, sem um cartão sozinho na última linha. */
+.zone-choice:has(> :nth-child(4):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .zone-choice__card {
   display: grid;
   align-content: start;

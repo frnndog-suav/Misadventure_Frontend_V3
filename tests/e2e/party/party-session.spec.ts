@@ -994,8 +994,9 @@ test.describe('REQ-41: Recuperar (MSW)', () => {
     ['Comprar cartas', 'drawToHand'],
     ['Mão no deck', 'shuffleHand'],
     ['Descarte no deck', 'shuffleDiscard'],
+    ['Só recuperar', 'none'],
   ] as const) {
-    test(`REQ-41: "${label}" (${option}) mostra o Party devolvido`, async ({
+    test(`REQ-41 e REQ-360: "${label}" (${option}) mostra o Party devolvido`, async ({
       page,
     }) => {
       await page.goto('/grupo/party-os-teimosos')
@@ -1015,6 +1016,25 @@ test.describe('REQ-41: Recuperar (MSW)', () => {
       await expect(turn).toContainText('2 pontos de ação')
     })
   }
+})
+
+test('REQ-360: as quatro opções de Recuperar ficam em 2×2', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/grupo/party-os-teimosos')
+  await openHere(page)
+  await page.getByRole('button', { name: 'Recuperar', exact: true }).click()
+  const cards = page
+    .getByRole('group', { name: 'Recuperar' })
+    .getByRole('button')
+  await expect(cards).toHaveCount(4)
+  const tops = await cards.evaluateAll((items) =>
+    items.map((item) => (item as HTMLElement).offsetTop),
+  )
+  expect(tops[0]).toBe(tops[1])
+  expect(tops[2]).toBe(tops[3])
+  expect(tops[2]).toBeGreaterThan(tops[0])
 })
 
 test.describe('REQ-349: cartas entre a mão e as pilhas (MSW)', () => {

@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.172 · **Data:** 2026-12-28
+> **Versão do contrato:** 1.173 · **Data:** 2026-12-28
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -6110,7 +6110,7 @@ Criar em rascunho, para revisão do autor, pelo menos uma carta para cada inform
 11. `GET /lab/config` sem alteração salva → `maxCombatCycles: 40`; grupo criado depois tem `combat.maxCycles: 40`; um grupo anterior mantém 20.
 12. Cada linha da tabela de recusas → `400 CONTENT_INVALID` com o `path` e a mensagem; a carta não muda.
 
-### FEAT-51 — Recuperar sem mexer nas cartas e dicas diretas — `proposto (FE)`
+### FEAT-51 — Recuperar sem mexer nas cartas e dicas diretas — `acordado`
 
 README 12.2, 12.5, 3.2 e B.34 (AH3 e AH4); SPEC-FRONTEND REQ-360. **Altera** a FEAT-09 (`RecoverAction`). O formato de `hint` (FEAT-50) não muda, só a regra de escrita.
 
@@ -6138,7 +6138,7 @@ interface RecoverAction {
 3. `option: "nap"` continua `400` `unknownOption`.
 4. Num grupo em O Reino em Obras, `objectives.current.steps[0].items[].hint` traz os três textos acima.
 
-### FEAT-52 — Reforço de ataque — `proposto (FE)`
+### FEAT-52 — Reforço de ataque — `acordado`
 
 README 19.3 e B.34 (AH1 e AH5); SPEC-FRONTEND REQ-361. **Altera** a FEAT-13 (`CombatAction`, `CombatState`, `CombatUpdate`) e a FEAT-03 (`GameConfigValues`).
 
@@ -6214,7 +6214,7 @@ interface GameConfigValues {
 7. Com a trava não cumprida → `boostableCards: []`.
 8. Ataque sem `boostCopyIds` → igual a hoje.
 
-### FEAT-53 — Técnica de classe — `proposto (FE)`
+### FEAT-53 — Técnica de classe — `acordado`
 
 README 8.9 e B.34 (AH2 e AH5); SPEC-FRONTEND REQ-362. **Altera** a FEAT-04 (`ClassDefinition`), a FEAT-39 (`POST /parties`), a FEAT-11 (`PrepareAction`) e a FEAT-03.
 
@@ -6269,7 +6269,7 @@ interface GameConfigValues {
 5. Em combate, sem Vigor, com menos de 2 cartas, com a trava não cumprida ou sem básica no deck → `available: false` com o motivo, e a ação é recusada com `techniqueUnavailable`.
 6. No começo da vez seguinte do jogador, volta a ficar disponível.
 
-### FEAT-54 — Calibragem dos inimigos (só conteúdo) — `proposto (FE)`
+### FEAT-54 — Calibragem dos inimigos (só conteúdo) — `acordado`
 
 README 18.1, 28.1 e B.34 (AH6). **Sem mudança de formato, tela ou MSW.** O backend ajusta os valores onde o conteúdo está gravado, em todas as coleções publicadas, inclusive nas missões com combate e no chefe final.
 
@@ -6665,3 +6665,4 @@ interface ActivatableEffect {
 | 1.170 | 2026-12-28 | BE | FEAT-50 `implementado (BE)` (T-246 a T-253). Os 12 cenários foram exercitados via curl. No cenário 12, valor desconhecido em `info[0]` aponta `effects.0.activation.0.info.0` na API e `effects.0.activation.0.target` na tabela. Pendente de revisão com o FE. A validação do frontend na API real fica para a T-365. |
 | 1.171 | 2026-12-28 | FE | FEAT-50 `validado` (T-365, SPEC-FRONTEND v2.184). O frontend confirmou os 12 cenários na API real (health 1.170), sem MSW; no cenário 10, 33 ajudantes cobriram as doze classes. A tabela de recusas separa valor desconhecido em `info` (`…info.N`) de `target` desconhecido, como a API já responde; aceito pelo BE, sem mudança de código. |
 | 1.172 | 2026-12-28 | FE | FEAT-51 (só recuperar e dicas diretas), FEAT-52 (Reforço de ataque) e FEAT-53 (Técnica de classe) `proposto (FE)` (README B.34, SPEC-FRONTEND v2.192). FEAT-54: calibragem dos inimigos no conteúdo, sem mudança de formato. |
+| 1.173 | 2026-12-28 | BE | FEAT-51 a FEAT-54 acordadas conforme B.34. A FEAT-54 exige simular elites e chefes antes da gravação, preservar o conteúdo anterior e impedir reaplicação. |

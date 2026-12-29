@@ -968,6 +968,11 @@ const recoverOptions: {
     label: 'Descarte no deck',
     icon: actionIconCatalog.discard.icon,
   },
+  {
+    option: 'none',
+    label: 'Só recuperar',
+    icon: resourceCatalog.health.icon,
+  },
 ]
 
 /** Botão de ação da partida com a descrição do catálogo em tooltip (REQ-150). */
@@ -2672,7 +2677,8 @@ function PreparedMatch({
             ? recoverOptions.map(({ option, label, icon }) => ({
                 id: option,
                 label,
-                description: actionCatalog[option],
+                description:
+                  actionCatalog[option === 'none' ? 'recoverOnly' : option],
                 icon,
               }))
             : host.player.scavengeTargets.map((cardId) => ({

@@ -419,6 +419,7 @@ export const actionCatalog = {
   drawToHand: 'Compra cartas até completar a mão.',
   shuffleHand: 'Reembaralha a mão no deck de atributos.',
   shuffleDiscard: 'Reembaralha a pilha de descarte no deck de atributos.',
+  recoverOnly: 'Recupera vida e Vigor sem mexer nas cartas.',
   adjustDeck: 'Troca, coloca ou tira cartas da build usando a pasta de TCG.',
   scavenge: 'Procura recursos na zona com uma ferramenta.',
   useVault: 'Guarda ou retira itens e ouro do cofre.',

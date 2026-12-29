@@ -574,3 +574,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 531 | T-372 | [E2E do REQ-304 estável](531-t-372-e2e-req-304.md) | aguardando revisão |
 | 532 | T-362 / T-363 | [Ataque e tipografia das cartas de evento](532-ataque-cartas-evento.md) | correção visual |
 | 533 | T-373 a T-379 | [Segunda revisão da partida: avisos, tapete, telas cheias e inventário](533-t-373-t-379-revisao-da-partida.md) | aguardando revisão |
+| 534 | T-380 | [Contrato acordado e "Só recuperar"](534-t-380-so-recuperar.md) | aguardando revisão |

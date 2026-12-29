@@ -947,10 +947,10 @@ export interface EndTurnAction {
   type: 'endTurn'
 }
 
-/** Recuperar (README 12.2, 12.5): opções (a), (b) e (c). */
+/** Recuperar (README 12.2, 12.5): opções (a), (b), (c) e sem cartas (FEAT-51). */
 export interface RecoverAction {
   type: 'recover'
-  option: 'drawToHand' | 'shuffleHand' | 'shuffleDiscard'
+  option: 'drawToHand' | 'shuffleHand' | 'shuffleDiscard' | 'none'
 }
 
 /** Ajustar deck (README 4.4, 6.3): a build nova inteira. */

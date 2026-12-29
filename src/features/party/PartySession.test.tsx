@@ -2676,7 +2676,7 @@ describe('REQ-41: Recuperar', () => {
     )
   }
 
-  it('REQ-353: "Recuperar" fecha o popover e abre um modal com um cartão explicado por opção; "Cancelar" não envia', async () => {
+  it('REQ-353 e REQ-360: "Recuperar" fecha o popover e abre um modal com um cartão explicado por opção; "Cancelar" não envia', async () => {
     renderParty()
     const here = await openHere()
     const recover = within(here).getByRole('button', { name: 'Recuperar' })
@@ -2689,7 +2689,11 @@ describe('REQ-41: Recuperar', () => {
       'Comprar cartas',
       'Mão no deck',
       'Descarte no deck',
+      'Só recuperar',
     ])
+    expect(option('Só recuperar')).toHaveAccessibleDescription(
+      'Recupera vida e Vigor sem mexer nas cartas.',
+    )
     expect(option('Comprar cartas')).toHaveAccessibleDescription(
       actionCatalog.drawToHand,
     )
@@ -2786,8 +2790,9 @@ describe('REQ-41: Recuperar', () => {
     ['Comprar cartas', 'drawToHand'],
     ['Mão no deck', 'shuffleHand'],
     ['Descarte no deck', 'shuffleDiscard'],
+    ['Só recuperar', 'none'],
   ])(
-    'REQ-41: "%s" envia { type: "recover", option: "%s" } sem confirmação, com os botões desabilitados no pedido',
+    'REQ-41 e REQ-360: "%s" envia { type: "recover", option: "%s" } sem confirmação, com os botões desabilitados no pedido',
     async (label, opt) => {
       let release: () => void = () => {}
       const gate = new Promise<void>((resolve) => (release = resolve))

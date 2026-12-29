@@ -479,6 +479,12 @@ export const partyRecoveredShuffleDiscardFixture = partyAfterDeckAction(
   '2026-11-14T21:43:00.000Z',
 )
 
+/** 200 de `recover` `none` (FEAT-51): só o ponto gasto; mão, deck e descarte iguais. */
+export const partyRecoveredNoneFixture = partyAfterDeckAction(
+  {},
+  '2026-11-14T21:43:30.000Z',
+)
+
 /** 200 de `adjustDeck` com a build atual (sem mudança): mesma build, 7 na mão. */
 export const partyDeckAdjustedFixture = partyAfterDeckAction(
   {},

@@ -223,6 +223,7 @@ import {
   partyGrantedGoldFixture,
   partyDeckAdjustedFixture,
   partyRecoveredDrawFixture,
+  partyRecoveredNoneFixture,
   partyRecoveredShuffleDiscardFixture,
   partyRecoveredShuffleHandFixture,
   actionNoActionPointsFixture,
@@ -1218,6 +1219,7 @@ const recoverOptions: unknown[] = [
   'drawToHand',
   'shuffleHand',
   'shuffleDiscard',
+  'none',
 ]
 
 /** `recover`: um `Party` pronto por opção (CONTRATO §3 FEAT-09, D-57). */
@@ -1229,6 +1231,8 @@ function recoverScenario(option: unknown): Response {
       return HttpResponse.json(partyRecoveredShuffleHandFixture)
     case 'shuffleDiscard':
       return HttpResponse.json(partyRecoveredShuffleDiscardFixture)
+    case 'none':
+      return HttpResponse.json(partyRecoveredNoneFixture)
     default:
       return HttpResponse.json(actionInvalidUnknownOptionFixture, {
         status: 400,

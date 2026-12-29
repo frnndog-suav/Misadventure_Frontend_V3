@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.193 · **Data:** 2026-12-28
+> **Versão da spec:** 2.194 · **Data:** 2026-12-28
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2389,7 +2389,7 @@ Complementa o REQ-229. Vale para o detalhe do toast e para a lista de erros da p
 
 ### Segunda revisão do autor de 2026-12-28 (FIXES, D-186)
 
-Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arranjo dos elementos. REQ-360 a REQ-362 dependem das FEAT-51 a FEAT-53 (CONTRATO v1.172, `proposto (FE)`).
+Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arranjo dos elementos. REQ-360 a REQ-362 dependem das FEAT-51 a FEAT-53 (CONTRATO v1.173, `acordado`).
 
 - **REQ-348 — Avisos em toast** (altera REQ-16, REQ-304 e REQ-343). Dado o resultado de uma ação na partida (do host ou de um ajudante, quando a apresentação dele termina), então ele aparece num toast centralizado no topo, com ícone, animação de entrada e saída e os termos importantes em destaque. Há dois níveis: **normal**, que some sozinho em 5 s (9 s quando traz detalhes), e **atenção** (recusas, erros, nocaute, perda), com cor e ícone próprios, que some em 9 s. O tempo para enquanto o ponteiro ou o foco está no toast, e há um botão "Fechar aviso". No máximo três ficam à vista; o mais antigo sai primeiro. Uma ação nova troca o aviso da anterior. Dado um toast novo, então ele é anunciado na área de status e não tira o foco nem bloqueia a tela. Dado um evento ou combate novo, então nenhum aviso de antes continua na tela. Nenhum resultado de ação fica escrito na lateral.
 - **REQ-349 — Playmat: deck e descarte** (altera REQ-40). Dada a partida, então à esquerda da mão há um tapete com duas áreas marcadas, "Deck" e "Descarte", cada uma com a sua pilha e a quantidade recebida; pilha vazia mostra só a área. O tapete não aumenta a altura da página. Quando chegam cartas novas à mão, então cada uma sai do deck até a mão; quando cartas saem da mão, então cada uma é arremessada, girando, para o descarte (ou volta ao deck, se foi para lá). Com movimento reduzido, nada se desloca. A entrada nunca é bloqueada, e o que se anima vem só da comparação entre o estado anterior e o recebido.
@@ -3320,9 +3320,9 @@ Só frontend, em sequência autorizada pelo autor:
 - [x] **T-378 — Telas cheias e Mercado** (REQ-359).
 - [x] **T-379 — Zona, Recuperar, Vasculhar e negociação** (REQ-351, REQ-352, REQ-353, REQ-356).
 
-Esperam o acordo do contrato v1.172:
+Contrato acordado (v1.173); seguem com MSW até a entrega do backend:
 
-- [ ] **T-380 — Só recuperar** (REQ-360, FEAT-51).
+- [x] **T-380 — Só recuperar** (REQ-360, FEAT-51).
 - [ ] **T-381 — Reforço de ataque** (REQ-361, FEAT-52), com os valores no laboratório.
 - [ ] **T-382 — Técnica de classe e resumo do jogador** (REQ-362, FEAT-53), com os valores no laboratório.
 
@@ -3727,3 +3727,4 @@ Fechamento:
 | 2.191 | 2026-12-28 | T-372 concluída: o e2e do REQ-304 media com "Carregando a partida…" ainda na lateral; correção só no teste (devlog 531). Requisitos sem mudança. |
 | 2.192 | 2026-12-28 | Segunda revisão do autor de 28/12 planejada (D-186): REQ-348 a REQ-363, T-373 a T-384. README B.34, CONTRATO v1.172. |
 | 2.193 | 2026-12-28 | T-373 a T-379 concluídas com MSW (devlog 533). REQ-348 (tempo dos avisos com detalhes, troca pelo da ação nova), REQ-350 (mão fora de cena, recompensa ao lado) e REQ-358 (dica não cobre o contador) detalhados. |
+| 2.194 | 2026-12-28 | FEAT-51 a FEAT-54 `acordado` (CONTRATO v1.173): T-381 e T-382 liberadas com MSW. T-380 concluída com MSW (REQ-360, devlog 534). |

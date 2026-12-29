@@ -35,6 +35,7 @@ import {
   partyNextRoundFixture,
   partyNoPointsFixture,
   partyRecoveredDrawFixture,
+  partyRecoveredNoneFixture,
   partyRecoveredShuffleDiscardFixture,
   partyRecoveredShuffleHandFixture,
 } from '../mocks/partyFixtures'
@@ -215,6 +216,24 @@ describe('REQ-41: usePartyAction com recover', () => {
     expect(
       partyRecoveredShuffleHandFixture.members[0].player.attributeDeckCount,
     ).toBe(60)
+  })
+
+  it('REQ-360: o handler do MSW responde "none" com 1 ponto a menos e mão, deck e descarte iguais (FEAT-51, cenário 1)', async () => {
+    const { result } = renderHook(() => usePartyAction(partyId), { wrapper })
+    act(() => result.current.mutate({ type: 'recover', option: 'none' }))
+    await waitFor(() =>
+      expect(result.current.data).toEqual(partyRecoveredNoneFixture),
+    )
+    const before = partyInSessionFixture.members[0].player
+    const after = partyRecoveredNoneFixture.members[0].player
+    expect(partyRecoveredNoneFixture.turn.actionPoints).toBe(
+      partyInSessionFixture.turn.actionPoints - 1,
+    )
+    expect(after.hand).toEqual(before.hand)
+    expect(after.attributeDeckCount).toBe(before.attributeDeckCount)
+    expect(after.attributeDiscardPileCount).toBe(
+      before.attributeDiscardPileCount,
+    )
   })
 
   it('REQ-41: com 0 pontos, recover e adjustDeck respondem 409 noActionPoints', async () => {
