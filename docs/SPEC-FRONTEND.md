@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.204 · **Data:** 2026-12-29
+> **Versão da spec:** 2.205 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -3409,6 +3409,20 @@ Na execução, revisar os três requisitos e incorporar os critérios. Ajustar `
 2. Confirmar o gatilho antes de escolher a correção em `PartySession.tsx` ou `src/ui/toast/ToastStack.tsx`. Após aprovação dos critérios, escrever testes de regressão do REQ-348 e confirmar a falha. Cobrir chaves repetidas, textos iguais com identidades distintas, fila cheia, fechamento durante saída, relógio simulado e remontagem.
 3. Validar no navegador com animações habilitadas, comparando quantidade e continuidade dos elementos, duração e aspecto visual com a versão anterior. Registrar evidências no devlog.
 
+- [ ] **T-390 — Manter o painel de equipamentos estável entre telas** (item 5 da revisão de voz, coordenar com T-388). Planejamento aprovado. O autor aprovou o tamanho atual do painel esquerdo na exploração e relatou que ele encolhe em eventos. Causa a investigar.
+
+#### Critérios da T-390
+
+- Dada a exploração, quando o jogador entra ou sai de um evento aleatório, combate ou qualquer outra tela que exiba seus equipamentos, então, na mesma resolução, preservar a largura, a altura e a posição do painel e de cada slot, inclusive durante a transição. Manter o título e o estilo da exploração, sem saltos.
+- Dada a faixa da T-388 acima dos slots, quando Inventário ou Pasta TCG estiverem ocultos, então reservar a mesma altura da faixa mesmo com ambos ocultos. Respeitar as condições de visibilidade e manter os controles ocultos fora da navegação por teclado.
+- Dada uma mudança de resolução, quando o layout se adaptar, então usar a exploração nessa nova resolução como referência para as demais telas. Preservar a responsividade.
+
+#### Investigação futura da T-390
+
+1. Em `PartySession.tsx`, mapear os caminhos que exibem os equipamentos, os contêineres de cada tela e as condições de exibição dos atalhos da T-388.
+2. Comparar em `src/index.css` e nos estilos dos componentes as regras de dimensionamento, espaçamento e alinhamento em cada resolução. Conferir os estilos calculados antes de atribuir uma causa.
+3. Registrar medidas e capturas do painel, título, faixa e slots antes, durante e depois das transições nos dois sentidos. Repetir nas resoluções suportadas, incluindo o caso com inventário à direita e ambos os atalhos ocultos.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -3816,3 +3830,4 @@ Na execução, revisar os três requisitos e incorporar os critérios. Ajustar `
 | 2.202 | 2026-12-29 | T-385 criada e concluída (devlog 544): recusa `paymentRestricted` reconhecida, com a mensagem do backend na tela. REQ-195 ganhou o critério da recusa. |
 | 2.203 | 2026-12-29 | Revisão de voz registrada para execução em lote (T-386 a T-388). Requisitos vigentes e contrato preservados. |
 | 2.204 | 2026-12-29 | T-389 aberta após investigação dos avisos da partida (devlog 547). REQ-348 vigente preservado. |
+| 2.205 | 2026-12-29 | T-390 aberta para manter o painel de equipamentos estável entre telas, em conjunto com a faixa da T-388 (devlog 548). |
