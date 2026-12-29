@@ -2413,7 +2413,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 ## Decisões
 
-- **D-195 — Entrada do jogo (2026-12-29, item 25 da revisão de voz).** T-420 a T-423. Preservar as rotas, permissões, regras e operações existentes. Propostas para avaliação no devlog 569.
+- **D-195 — Entrada do jogo (2026-12-29, item 25 da revisão de voz).** T-420 a T-424. Preservar as rotas, permissões, regras e operações existentes. Propostas para avaliação no devlog 569.
 
 - **D-194 — Pontos de ação e rodada no cabeçalho (2026-12-29, item 24 da revisão de voz).** Complemento da T-393. Distinguir à primeira vista o saldo da vez e a rodada da partida. Ícone com número e selo de rodada são propostas para avaliação. Preservar o tambor e a visibilidade vigente em combate.
 
@@ -4078,6 +4078,13 @@ Fora desta tarefa: criar os efeitos que faltam.
 - Em `RulesPage.tsx`, `RulesBody.tsx` e `rules.css`, avaliar fundo do jogo com painel de leitura contrastante, sumário lateral e artigo centralizado no espaço restante. Em tela estreita, recolher o sumário acima do artigo. Preservar âncoras, links, foco, conteúdo e retorno.
 - Ao navegar por títulos longos e tabelas, impedir rolagem horizontal da página. Permitir quebra de palavras e limitar eventual rolagem local à tabela que realmente exceder o painel. Conferir a maior tabela, zoom, navegação por teclado e ausência de regressão nos modais que usam o mesmo conteúdo.
 
+- [ ] **T-424 — Priorizar a criação de grupo na campanha** (REQ-316, REQ-317 e REQ-323).
+
+#### Critérios da T-424
+
+- Em `/jogar/campanha`, colocar Novo jogo em primeiro plano com acesso a `/novo`. Manter Voltar e oferecer Continuar jogo como ação separada. Exibir os grupos salvos somente ao solicitar a continuação ou recuperar uma consulta ou retorno de partida. Preservar as etapas de criação já previstas nas T-387 e T-413.
+- Avaliar modal grande centralizado conforme T-394, com foco inicial, fechamento e devolução do foco. Em `Campaign.tsx` e `SavedGames.tsx`, preservar as dez colunas, filtros, URL, ordenação global, paginação por altura, retomada, abandono e mensagens. Conferir lista vazia, retorno e abandono do último item da página. Coordenar a medição do espaço útil com T-425.
+
 ## 8. Histórico
 
 | Versão | Data | Mudança |
@@ -4505,4 +4512,4 @@ Fora desta tarefa: criar os efeitos que faltam.
 | 2.222 | 2026-12-29 | Item 22 da revisão de voz. T-414 a T-418 abertas para leque, foco, arrasto, recomposição e reordenação local da mão. D-192 (devlog 566). |
 | 2.223 | 2026-12-29 | Item 23 da revisão de voz. T-419 aberta para melhorar a leitura e as transições do aviso de troca de vez. D-193 (devlog 567). |
 | 2.224 | 2026-12-29 | Item 24 incorporado à T-393. Indicadores de pontos restantes e rodada no cabeçalho, com ajuda contextual. D-194 (devlog 568). |
-| 2.225 | 2026-12-29 | Item 25. T-420 a T-423 — menu inicial, modo de jogo, configurações, regras. D-195 (devlog 569). |
+| 2.225 | 2026-12-29 | Item 25. T-420 a T-424 — menu inicial, modo de jogo, configurações, regras, criação de grupo. D-195 (devlog 569). |
