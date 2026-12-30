@@ -14,6 +14,14 @@ import { TermText } from '../../ui/TermText'
 import { specializationStyle } from '../../ui/classTypography'
 import { cardCount } from './techniqueText'
 
+/** Tooltip do "?" da trava (T-413, README 8.2). */
+const lockHelp =
+  'Quantidade mínima de cartas de cada atributo no deck. O deck pode não cumprir a trava, mas, sem ela, os benefícios ficam desligados.'
+
+/** Tooltip do "?" de "Técnica de classe" (T-387). */
+const techniqueHelp =
+  'Uma vez por turno, cada classe ativa permite descartar cartas e gastar Vigor para buscar no seu deck uma carta básica do atributo indicado. O custo aparece abaixo. A carta vai direto para a mão e você não gasta uma ação. Se houver opções, escolha o atributo que mais faz falta nas suas jogadas. A escolha vale até o fim da partida.'
+
 /** Tooltip do "?" de "Atributos principais" (REQ-288, README 8.5). */
 const mainAttributesHelp =
   'Atributos principais são os que a classe usa melhor: o deck dela rende mais com cartas desses atributos. Você pode montar a build com outros atributos, mas fica mais difícil e talvez não encontre recursos para ela (cartas de equipamento, itens etc.).'
@@ -57,6 +65,7 @@ function SpecializationEntry({
       {specialization.description !== null && (
         <p>{specialization.description}</p>
       )}
+      <LockLine minimums={specialization.lockMinimums} />
       {attributes.length > 0 && (
         <span
           role="group"
@@ -75,17 +84,40 @@ function SpecializationEntry({
   )
 }
 
+/** Trava com os números prontos do backend (T-413); sem o dado, nada. */
+function LockLine({
+  minimums,
+  help = false,
+}: {
+  minimums: ClassDefinition['lockMinimums']
+  help?: boolean
+}) {
+  const parts = attributeSchema.options.flatMap((a) =>
+    minimums?.[a] ? [`${minimums[a]} ${termCatalog[a].name}`] : [],
+  )
+  if (parts.length === 0) return null
+  return (
+    <p className="new-game__lock-line">
+      <strong>Trava:</strong>{' '}
+      {parts.length > 1
+        ? `${parts.slice(0, -1).join(', ')} e ${parts.at(-1)}`
+        : parts[0]}
+      {help && <HelpBadge label="Trava">{lockHelp}</HelpBadge>}
+    </p>
+  )
+}
+
 function ClassPoints({ title, items }: { title: string; items: string[] }) {
   if (!items.length) return null
   return (
-    <>
+    <div>
       <h3>{title}</h3>
       <ul aria-label={title}>
         {items.map((item, index) => (
           <li key={index}>{item}</li>
         ))}
       </ul>
-    </>
+    </div>
   )
 }
 
@@ -109,7 +141,10 @@ function TechniqueChoice({
   return (
     <div className="new-game__technique">
       <div className="new-game__technique-title">
-        <h3>Técnica de classe</h3>
+        <h3>
+          Técnica de classe
+          <HelpBadge label="Técnica de classe">{techniqueHelp}</HelpBadge>
+        </h3>
         {techniques.length > 1 ? (
           <select
             aria-label="Técnica escolhida"
@@ -165,6 +200,7 @@ function ClassDetails({
         />
         <h2>{definition.name}</h2>
         {definition.description && <p>{definition.description}</p>}
+        <LockLine minimums={definition.lockMinimums} help />
         {headline.length > 0 && (
           <>
             <h3>
@@ -183,14 +219,16 @@ function ClassDetails({
             </ul>
           </>
         )}
-        <ClassPoints title="Pontos fortes" items={definition.strengths} />
-        <ClassPoints title="Pontos fracos" items={definition.weaknesses} />
+        {technique}
+        <div className="new-game__points">
+          <ClassPoints title="Pontos fortes" items={definition.strengths} />
+          <ClassPoints title="Pontos fracos" items={definition.weaknesses} />
+        </div>
         {definition.flavorText && (
           <p className="new-game__flavor">{definition.flavorText}</p>
         )}
       </div>
       <div className="new-game__class-paths">
-        {technique}
         {definition.specializations.length > 0 && (
           <>
             <h3>

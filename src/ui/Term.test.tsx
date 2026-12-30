@@ -76,6 +76,8 @@ describe('Term', () => {
       'elementalDisadvantage',
       // "Coletada com" (UX, devlog 419)
       'scavengeTool',
+      'classAffinity',
+      'classLock',
       'earth',
       'water',
       'fire',

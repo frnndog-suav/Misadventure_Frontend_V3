@@ -25,6 +25,12 @@ export const buildCheckAcceptedFixture: BuildCheck = {
   standardBasics,
 }
 
+/** 60 cartas sem as da trava (v1.185): aceita, com a trava por cumprir. */
+export const buildCheckLockUnmetFixture: BuildCheck = {
+  ...buildCheckAcceptedFixture,
+  deckLockMet: false,
+}
+
 /** build-check de 40 cartas: abaixo do mínimo. */
 export const buildCheckTooSmallFixture: BuildCheck = {
   buildSize: 40,

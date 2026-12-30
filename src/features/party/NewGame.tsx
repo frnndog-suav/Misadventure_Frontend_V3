@@ -213,7 +213,6 @@ export function NewGame() {
   const buildAccepted =
     check.isSuccess &&
     !check.isPlaceholderData &&
-    check.data.deckLockMet &&
     check.data.issues.length === 0
   const canSubmit =
     options.isSuccess &&
@@ -221,6 +220,18 @@ export function NewGame() {
     countInRange &&
     buildAccepted &&
     !create.isPending
+
+  // T-396: por que "Criar grupo" está desabilitado; as causas vêm do backend.
+  const blocked = (() => {
+    if (canSubmit || create.isPending) return null
+    if (check.isError) return 'Não foi possível conferir a build.'
+    if (options.isError) return 'Não foi possível carregar as opções do grupo.'
+    if (check.isPending || check.isPlaceholderData) return 'Conferindo a build…'
+    if (!buildAccepted) return 'Corrija a build para criar o grupo.'
+    if (!options.isSuccess || options.isFetching)
+      return 'Carregando as opções do grupo…'
+    return 'Revise a quantidade de ajudantes na etapa Identidade.'
+  })()
 
   let feedback: Feedback = { status: '', errorSteps: new Set() }
   if (create.isPending) feedback = { ...feedback, status: 'Criando grupo…' }
@@ -399,14 +410,18 @@ export function NewGame() {
             ))}
           </nav>
           {isLast ? (
-            <button
-              key="create"
-              className="campaign-primary"
-              type="submit"
-              disabled={!canSubmit}
-            >
-              Criar grupo
-            </button>
+            <div className="new-game__create">
+              {blocked && <p id="create-blocked">{blocked}</p>}
+              <button
+                key="create"
+                className="campaign-primary"
+                type="submit"
+                disabled={!canSubmit}
+                aria-describedby={blocked ? 'create-blocked' : undefined}
+              >
+                Criar grupo
+              </button>
+            </div>
           ) : (
             <button
               key="next"

@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.237 · **Data:** 2026-12-29
+> **Versão da spec:** 2.238 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1552,6 +1552,8 @@ Pedido do autor em 2026-12-07, com protótipos que valem só pelo arranjo dos el
 
 #### REQ-214 — Novo jogo: build (depende de contrato)
 
+**T-396 e T-397 (D-203):** os atributos ficam numa linha. Embaixo dela, o total grande, os problemas da build e a pilha do deck, com um bloco por atributo, a fatia de cada um e o que falta para o mínimo recebido. A trava não cumprida deixa de impedir "Criar grupo" e vira um aviso. Com o botão desabilitado, o motivo aparece ao lado dele.
+
 - **Dada** a etapa Build, **então** os ícones dos atributos ficam em círculo em volta de um contador central "Cartas no deck: N" com o mínimo vindo do backend, e embaixo um card de vidro fosco com os modificadores base da classe (REQ-215).
 - **Quando** o jogador clica com o botão esquerdo num ícone, **então** soma uma cópia da carta básica padrão daquele atributo; com o direito, tira uma (nunca abaixo de 0). O tooltip do ícone mostra o nome, a afinidade da classe com o atributo e como somar e tirar. Se a build cumpre o mínimo e a trava vem pronta do backend (D-90).
 - **Dada** a lista de builds salvas à esquerda (vidro fosco), **então** o jogador salva a build atual com um nome único neste navegador ("Já existe uma build com este nome."), seleciona uma para carregar, e com uma selecionada pode duplicar, atualizar com a build atual e apagar (com modal de confirmação). Builds ficam só neste navegador.
@@ -2051,6 +2053,8 @@ D-158. Complementa REQ-152, REQ-155, REQ-212 e REQ-284.
 
 ### REQ-288 — Novo jogo: classe enxuta e modal do avatar mais largo
 
+**T-387 e T-413 (D-203):** a coluna esquerda traz nome, texto, trava, Atributos principais e Técnica de classe, com ajuda; as Especializações ocupam a direita. A trava da classe e a de cada especialização vêm prontas do catálogo e, sem o dado, não aparecem.
+
 D-159. Substitui o primeiro critério do REQ-285 e altera o terceiro critério do REQ-284 quanto à largura.
 
 - **Dada** a etapa Classe, **então** a coluna esquerda mostra, nesta ordem, para a classe selecionada: arte; nome; logo abaixo do nome, sem título próprio, o parágrafo da `description` (principais mecânicas e interações da classe); "Atributos principais" (essencial e alta, como no REQ-285) com um "?" de ajuda ao lado do título; "Pontos fortes" e "Pontos fracos"; o flavor text; "Especializações". "Introdução" e "Outras afinidades" não aparecem mais. Uma seção sem conteúdo não aparece.
@@ -2090,6 +2094,8 @@ D-162.
 - **Dada** a etapa Build, **então** no topo, à esquerda, aparece o nome da classe escolhida como título (`h2`), grande e no estilo da classe. Ao lado ficam os ícones dos atributos da classe, num grupo com nome acessível "Atributos de <nome da classe>": primeiro os **principais** (afinidade `essential` e `high`, como no REQ-288), maiores e com brilho; depois os **secundários** (os outros atributos que aparecem em `reinforcedAttributes` ou `additionalAttributes` de alguma especialização), menores e esmaecidos. Cada atributo aparece uma vez, na ordem canônica do glossário dentro de cada grupo. Nenhum texto acompanha os ícones. Cada ícone tem o nome do atributo como nome acessível e, **quando** o cursor passa ou ele recebe foco, **então** aparece um tooltip com o nome do atributo.
 
 ### REQ-293 — Novo jogo: grafo de atributos em destaque, química, trava e "Como montar"
+
+**Revisto pela D-203:** ver REQ-214, REQ-321 e REQ-358. O brilho de química e o anel da trava continuam.
 
 D-162. Altera o REQ-214 quanto ao layout e ao texto de ajuda.
 
@@ -2349,6 +2355,7 @@ flowchart LR
 ### Revisão visual solo
 
 - **REQ-321 — Build.** Dada a build aberta, então painel à esquerda, ajuda até a direita, círculo, modificadores e navegação cabem sem rolagem. Quando altero por mouse ou teclado, então o contador reage e aparece +1 com atributo subindo em verde ou −1 descendo em vermelho, inclusive em sequência. Em zero, remover não gera aviso.
+  - **T-396 (D-203):** o círculo e o contador central saem. A mensagem "+1" ou "−1" aparece embaixo do ícone, e o quadro, em cima.
 - **REQ-322 — Modo.** Dado o modo de jogo, então o fundo e o zoom suave são os de Novo jogo.
 - **REQ-323 — Campanha.** Dada a campanha, então usa o mesmo fundo e pagina conforme a altura sem rolagem. Quando clico em cabeçalho de dados, então alterno a ordem global mantendo filtros desde a primeira página. Ações fica de fora.
 - **REQ-324 — Classe.** Dada a classe selecionada, então habilidades, equipamentos, classes e navegação ficam acessíveis sem rolagem vertical.
@@ -2364,6 +2371,7 @@ Onze pontos do autor, com imagens de referência. Das imagens vale só o arranjo
 
 - **REQ-330 — Leitura geral.** Dado o jogo, então os textos são cerca de 12% maiores que antes, em todos os tamanhos. Dado qualquer modal ou popover, então fechar é um botão só com o ícone "X", de nome acessível "Fechar", que ganha destaque com ponteiro ou foco. Dado 1280×720, então as telas da partida e do Novo jogo continuam sem rolagem da página.
 - **REQ-331 — Novo jogo: classe** (altera REQ-285, REQ-290, REQ-291 e REQ-324). Dada a classe selecionada, então o painel com a classe e as especializações ocupa a altura livre até a navegação, com mais espaço entre textos, seções e ícones de atributo, e os nomes dos atributos não se encostam. Dadas as especializações em duas colunas, então há divisor vertical em todas as linhas, inclusive na de baixo.
+  - **T-387 (D-203):** as três etapas têm as mesmas medidas entre título, quadros e navegação.
 - **REQ-332 — Novo jogo: build** (altera REQ-286 e REQ-321). Dada a build, então os modificadores base ficam na altura do nome da classe, no lado oposto, em uma linha só, sem moldura, com a explicação junto.
 - **REQ-333 — Cabeçalho da partida** (altera REQ-141 a REQ-147, REQ-206 e REQ-304). Dado o cabeçalho, então ele mostra: o avatar e o nome do jogador da vez; ouro, vida, Pico e Vigor do host, com o valor sobreposto ao ícone; os sete modificadores do host, maiores; pontos de ação e rodada; e os botões. O botão com o nome do grupo abre a lista de membros na ordem das vezes, com a vez marcada, e cada nome abre a ficha. A esteira ao lado da rodada, a faixa de status e a coluna de modificadores deixam de existir. O nome da dimensão fica no alto do popover "Objetivos".
   - **T-393 (D-201):** o centro traz o nome do grupo e o tambor com quem jogou antes, quem joga e quem joga depois. A lista de membros do botão deixa de existir. O nome do host e o dos ajudantes abrem a ficha; o de outro humano, nada. Em combate o tambor não aparece.
@@ -2422,6 +2430,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 - **REQ-356 — Negociação em modal** (altera REQ-121 a REQ-127). Dada a montagem de uma oferta ou uma oferta a responder, então ela aparece num modal grande sobre a tela, com um lado para cada jogador. A oferta a responder não fecha com Esc nem com clique fora: exige "Aceitar" ou "Recusar".
 - **REQ-357 — Rodapé do combate** (altera REQ-339). Dado um combate, então a linha "Turno de … · … · Ataques restantes: …" não aparece. "Ciclo n/máximo", os avisos e os botões continuam.
 - **REQ-358 — Grafo da build** (altera REQ-214 e REQ-293). Dado o grafo, então a quantidade de cartas de cada atributo usa uma fonte grande, legível de longe. Quando o ponteiro repousa num atributo, então o quadro de informações abre junto do ponteiro, sem cobri-lo, sem cobrir o contador do centro (REQ-321) e dentro da janela, com animação de entrada e de saída; com foco pelo teclado, ele abre junto do atributo.
+  - **T-395 (D-203):** o quadro abre parado acima do ícone e continua aberto com o ponteiro ou o foco dentro dele. Mostra a afinidade; no atributo essencial, também a trava e "Química com" as especializações, no estilo de cada uma.
 - **REQ-359 — Telas cheias da zona** (altera REQ-42, REQ-52, REQ-73 a REQ-81, REQ-87 e REQ-139). Quando aciono "Ir ao Mercado", "Ir ao Ferreiro", "Oficina do Artífice", "Usar cofre" ou "Ajustar deck", então a ação abre numa tela que cobre a partida inteira, com título, ouro e "Voltar ao mapa", que volta sem enviar nada. Dado que a ação só gasta pontos ao confirmar, então a tela diz isso junto do botão de confirmar. Dado o Mercado, então as ofertas ficam em grupos (Estoque, Boosters, Singles, Vender, Serviços e, quando houver, Estábulo), escolhidos por abas, em cartões com arte, nome e preço; a lista de operações, o total previsto e a confirmação ficam fixos ao lado. Trocar de aba não perde a lista. Preços, limites e intenções não mudam.
 - **REQ-360 — Só recuperar e dicas (FEAT-51).** Dado o modal do REQ-353, então há um quarto cartão, "Só recuperar": "Recupera vida e Vigor sem mexer nas cartas.".
 - **REQ-361 — Reforço de ataque (FEAT-52)** (escolha pela mão, T-410). Dado o menu de um inimigo, então "Atacar" ataca direto e, com `boostableCards`, "Reforçar ataque" vem logo depois. Quando aciono "Reforçar ataque", então o menu fecha, o inimigo fica marcado e as cartas válidas da mão acendem; as outras ficam apagadas e não respondem. Clique, Enter ou Espaço marcam e desmarcam a carta, e o papel (principal ou secundária) aparece na dica dela. Durante a escolha, a carta não amplia sozinha; o botão direito continua ampliando. No rodapé da arena, no lugar de "Ciclo", uma faixa mostra "Ataque {antes} → {depois}" da prévia do backend, com "Atacar" e "Cancelar"; o bônus, as combinações e a explicação ficam na dica de "Reforço". "Atacar" da faixa só fica ativo com carta escolhida e prévia recebida, e trava quando troco as cartas até a prévia nova chegar. Prévia ou ataque recusado mostra o motivo específico em pt-BR (motivo sem texto próprio mantém a mensagem do backend), e as cartas continuam escolhidas. "Cancelar" e Esc desfazem tudo sem enviar nada e devolvem o foco ao inimigo. Se o combate mudar, então a escolha se desfaz. A prévia não fica guardada: a mesma escolha é pedida de novo, porque um efeito no mesmo turno muda o ataque. Dado um ataque reforçado, então a apresentação mostra "Reforço +n%" em quem ataca, antes do golpe. Dado o laboratório, então o grupo "Combate" termina com os 11 valores do Reforço.
@@ -2441,6 +2450,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 - **D-201 — Cabeçalho, avisos, Objetivos e mapa (2026-12-29).** T-389, T-393, T-398, T-400, T-401 e T-402. Altera os REQ-206, REQ-208, REQ-295, REQ-301, REQ-333 e REQ-348. A flutuação dos avisos e a do estandarte são contínuas, exceção ao teto da D-21; entradas e saídas o respeitam, e nada se move com movimento reduzido. As moedas ficam no alto da peça, para o centro da zona continuar abrindo a zona. O ícone de "Pode ir" é o de pontos de ação, provisório.
 - **D-202 — Evento aleatório, Técnica e aviso de vez (2026-12-29).** T-391, T-406, T-407, T-408 e T-419. Altera os REQ-210, REQ-299, REQ-306, REQ-320, REQ-328, REQ-336, REQ-342, REQ-354 e REQ-362. A barra da Técnica fica à esquerda, acima das pilhas, para não cobrir a mão nem o pagamento. Uma Técnica indisponível continua focável, para o motivo ser lido pelo teclado. A carta de atributo sem efeitos, sem informações a mostrar, abre direto o detalhe.
+- **D-203 — Novo jogo: classe e build (2026-12-29).** T-387, T-395, T-396, T-397 e o lado do frontend da T-413. Altera os REQ-214, REQ-288, REQ-293, REQ-321, REQ-331 e REQ-358. "Afinidade" e "Trava" entram no catálogo de termos, mas só a etapa Build as destaca, porque são palavras comuns em outros textos. "Criar grupo" segue só `issues`: com um backend anterior, que ainda recusa a trava, o botão continua travado e mostra a mensagem dele. Pontos fortes, pontos fracos e a frase da classe, vazios no conteúdo de fábrica, ficam depois da Técnica. Porcentagens da pilha em inteiros: a soma pode diferir de 100%.
 - **D-200 — Mesa da partida (2026-12-29).** T-388, T-390, T-392 e T-403. Altera os REQ-146, REQ-206, REQ-295, REQ-304, REQ-334, REQ-336, REQ-349 e REQ-355.
   - Laterais de 16,5rem e 13,5rem no mapa, no evento e no combate. A faixa da Pasta TCG fica reservada mesmo sem o botão.
   - Os equipamentos só cedem altura no encontro, quando há habilidades ou avisos abaixo deles, para nenhum botão ficar escondido.
@@ -3423,7 +3433,7 @@ Os critérios abaixo orientam a execução posterior. Permanecem vigentes os req
 3. Reaproveitar em `CombatArena` a escolha de cartas extraída pela T-408 e revisar o laboratório. Evitar reutilizar cartas descartadas em seleções pendentes. Manter a técnica distinta das habilidades comuns.
 4. Cobrir os critérios com testes de domínio, interface e MSW, incluindo mesmo atributo em classes distintas, mapa seguido de combate, recusa por custo, atualização do ataque e renovação no turno seguinte. Validar na API real após alinhamento.
 
-- [ ] **T-387 — Novo jogo: arranjo e espaços da escolha de classe** (REQ-288, REQ-290, REQ-324, REQ-331 e REQ-362, revista pelo item 21 da revisão de voz, coordenar com a T-413). Planejamento aprovado.
+- [x] **T-387 — Novo jogo: arranjo e espaços da escolha de classe** (REQ-288, REQ-290, REQ-324, REQ-331 e REQ-362, revista pelo item 21 da revisão de voz, coordenar com a T-413). Planejamento aprovado.
 
 A Técnica fica próxima demais das especializações, que têm pouco espaço, e o título "Novo jogo" fica grudado no quadro. Preservar o comportamento da seleção.
 
@@ -3591,7 +3601,7 @@ Para o item 24, revisar `.hud-clock__info`, `ResourceIcon` e `Term` em `PartySes
 
 As três tarefas seguintes tratam da etapa Build do Novo jogo (item 10 da revisão de voz). Ordem sugerida: T-396, T-395 e T-397. O layout em linha define onde o quadro de informações e a pilha cabem. Só a liberação de "Criar grupo" sem a trava cumprida, na T-396, depende do backend.
 
-- [ ] **T-395 — Quadro de informações do atributo na Build** (item 10 da revisão de voz, REQ-03, REQ-291, REQ-293, REQ-321 e REQ-358). Planejamento aprovado. O autor aprova o comportamento do quadro, mas o considera seco, estático e com texto repetido.
+- [x] **T-395 — Quadro de informações do atributo na Build** (item 10 da revisão de voz, REQ-03, REQ-291, REQ-293, REQ-321 e REQ-358). Planejamento aprovado. O autor aprova o comportamento do quadro, mas o considera seco, estático e com texto repetido.
 
 #### Critérios da T-395
 
@@ -3615,7 +3625,7 @@ As três tarefas seguintes tratam da etapa Build do Novo jogo (item 10 da revis�
 3. Usar `specializationStyle` de `src/ui/classTypography.ts` nos nomes. Hoje a lista inclui a própria classe. O autor pediu as especializações, então a classe sai da linha. O brilho dos ícones com química (REQ-293) não muda.
 4. Atualizar os testes do REQ-293 que esperam "Tem química com…" e os do REQ-321 sobre a posição do quadro. Conferir contraste das cores das especializações sobre o novo fundo, atributos essenciais e não essenciais, e classes com um e com dois essenciais.
 
-- [ ] **T-396 — Build com os atributos em linha horizontal** (item 10 da revisão de voz, REQ-214, REQ-286, REQ-293, REQ-321 e REQ-358). Planejamento aprovado. O círculo sai: o autor prefere uma linha, mais intuitiva e mais integrada à tela.
+- [x] **T-396 — Build com os atributos em linha horizontal** (item 10 da revisão de voz, REQ-214, REQ-286, REQ-293, REQ-321 e REQ-358). Planejamento aprovado. O círculo sai: o autor prefere uma linha, mais intuitiva e mais integrada à tela.
 
 #### Critérios da T-396
 
@@ -3651,7 +3661,7 @@ Hoje a tela exige `deckLockMet` para habilitar "Criar grupo" (item 3 da D-105), 
 1. Acordar com o backend, no contrato, que a trava não cumprida deixa de ser recusa e continua informada por `deckLockMet`. Pedir a conferência de que o grupo criado assim começa com a classe inativa, sem a Técnica nem os outros benefícios, inclusive ao reabrir o save.
 2. Só depois, retirar `deckLockMet` da condição de "Criar grupo". Sem o acordo, o botão habilitaria um envio que o contrato prevê recusar. As outras partes da T-396 não dependem disso.
 
-- [ ] **T-397 — Pilha visual do deck na Build** (item 10 da revisão de voz, depende da T-396). Planejamento aprovado como tarefa separada. O restante da tela não depende dela.
+- [x] **T-397 — Pilha visual do deck na Build** (item 10 da revisão de voz, depende da T-396). Planejamento aprovado como tarefa separada. O restante da tela não depende dela.
 
 #### Critérios da T-397
 
@@ -4646,3 +4656,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.235 | 2026-12-29 | Mapa como tapete da mesa, inventário sempre à vista em duas colunas, laterais estáveis e "Encerrar a vez" no cabeçalho. T-388, T-390, T-392 e T-403. D-200 (devlog 583). |
 | 2.236 | 2026-12-29 | Tambor da vez no cabeçalho, avisos mais curtos e sem repetição, Objetivos com barras, minha moeda abre o resumo e estandarte no mapa. T-389, T-393, T-398, T-400, T-401 e T-402. D-201 (devlog 584). |
 | 2.237 | 2026-12-29 | Evento aleatório em três etapas com resultado à direita, "Fuga!", dissolução das cartas pagas, consulta das cartas dos desfechos, barra da Técnica acima da mão e aviso de vez mais claro. T-391, T-406, T-407, T-408 e T-419. D-202 (devlog 585). |
+| 2.238 | 2026-12-29 | Novo jogo: Técnica embaixo dos atributos, trava visível, atributos da build em linha, quadro com termos alcançáveis, pilha do deck e grupo sem a trava cumprida. T-387, T-395, T-396, T-397 e frontend da T-413. D-203 (devlog 586). |

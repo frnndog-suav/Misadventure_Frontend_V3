@@ -1,0 +1,120 @@
+/* Pilha do deck na etapa Build (T-397). */
+.deck-pile {
+  inline-size: 13rem;
+  min-block-size: 0;
+}
+.deck-pile__stack {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+}
+.deck-pile__missing,
+.deck-pile__cards {
+  box-sizing: border-box;
+  inline-size: 7.5rem;
+}
+.deck-pile__missing {
+  display: grid;
+  flex-basis: 0;
+  place-items: center;
+  min-block-size: 1.1rem;
+  border: 1px dashed var(--color-text-muted);
+  border-block-end: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1;
+}
+.deck-pile__block {
+  position: relative;
+  display: flex;
+  flex-basis: 0;
+  align-items: stretch;
+  gap: var(--space-2);
+  min-block-size: 0.95rem;
+}
+.deck-pile__block[data-empty] {
+  min-block-size: 0;
+}
+/* Cada faixa é uma carta vista de lado; em deck grande, a faixa para em 3 px. */
+.deck-pile__cards {
+  flex: none;
+  border-inline: 1px solid var(--color-accent);
+  background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-accent) 55%, var(--color-surface)) 1px,
+      var(--color-surface) 1px
+    )
+    0 0 / 100% max(3px, calc(100% / var(--copies)));
+  box-shadow: inset -1.5rem 0 1.5rem -1rem rgb(0 0 0 / 0.6);
+}
+.deck-pile__block + .deck-pile__block > .deck-pile__cards {
+  border-block-start: 2px solid var(--color-accent);
+}
+.deck-pile__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1;
+}
+.deck-pile__label img {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  object-fit: contain;
+}
+.deck-pile__card {
+  position: absolute;
+  inset-block-start: calc(50% - 1.6rem);
+  inset-inline-start: 2.6rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 2.3rem;
+  block-size: 3.2rem;
+  border: 1px solid var(--color-accent);
+  background: var(--color-surface);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.6);
+  pointer-events: none;
+  opacity: 0;
+}
+.deck-pile__card img {
+  inline-size: 70%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deck-pile__missing,
+  .deck-pile__block {
+    transition: flex-grow var(--duration-micro) var(--easing-standard);
+  }
+  .deck-pile__card {
+    animation: deck-pile-in 420ms ease-out;
+  }
+  .deck-pile__card[data-direction='out'] {
+    animation-name: deck-pile-out;
+  }
+}
+@keyframes deck-pile-in {
+  from {
+    opacity: 0;
+    translate: 6rem -2rem;
+  }
+  40%,
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 0 0;
+  }
+}
+@keyframes deck-pile-out {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 0;
+    translate: 6rem 2rem;
+  }
+}

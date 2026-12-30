@@ -21,6 +21,7 @@ const technique = (
 
 export const rogueClassFixture: ClassDefinition = {
   playerClass: 'rogue',
+  lockMinimums: { dexterity: 18 },
   specializations: [],
   collectionId: 'fixture',
   name: 'Ladino',
@@ -61,9 +62,11 @@ export const rogueClassFixture: ClassDefinition = {
 
 export const warriorClassFixture: ClassDefinition = {
   playerClass: 'warrior',
+  lockMinimums: { strength: 10, endurance: 10 },
   specializations: [
     {
       id: 'knight',
+      lockMinimums: { strength: 10, endurance: 14, wisdom: 6 },
       name: 'Cavaleiro',
       additionalAttributes: ['wisdom'],
       reinforcedAttributes: ['endurance'],
@@ -73,6 +76,7 @@ export const warriorClassFixture: ClassDefinition = {
     },
     {
       id: 'champion',
+      lockMinimums: { strength: 14, endurance: 10 },
       name: 'Campeão',
       additionalAttributes: [],
       reinforcedAttributes: ['strength'],
@@ -82,6 +86,7 @@ export const warriorClassFixture: ClassDefinition = {
     },
     {
       id: 'guardian',
+      lockMinimums: { strength: 10, endurance: 14 },
       name: 'Guardião',
       additionalAttributes: [],
       reinforcedAttributes: ['endurance'],

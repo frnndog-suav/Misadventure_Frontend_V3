@@ -350,6 +350,17 @@ export const termCatalog = {
       'Tenha a ferramenta indicada no inventário para poder encontrar esta carta ao vasculhar.',
     forms: ['coletada com'],
   },
+  // T-395. Só na etapa Build; não são destacados em outros textos (splitTerms).
+  classAffinity: {
+    name: 'Afinidade',
+    description:
+      'O quanto um atributo combina com a classe. Essencial: é a base da classe e faz parte da trava dela. Alta: combina muito bem. Média: ajuda em algumas jogadas. Baixa: combina pouco, mas você ainda pode usar as cartas dele.',
+  },
+  classLock: {
+    name: 'Trava',
+    description:
+      'Quantidade mínima de cartas de certos atributos que o deck precisa ter para ativar a classe. Você pode jogar sem cumprir a trava, mas fica sem os benefícios da classe: efeitos, modificadores base, Técnica de classe e habilidades restritas a ela. As outras cartas do deck são livres.',
+  },
 } as const satisfies Record<
   | Attribute
   | Modifier
@@ -384,6 +395,8 @@ export const termCatalog = {
   | 'elementVulnerability'
   | 'areaHalfDamage'
   | 'amplify'
+  | 'classAffinity'
+  | 'classLock'
   | 'elementalDisadvantage'
   | 'scavengeTool'
   | Element,

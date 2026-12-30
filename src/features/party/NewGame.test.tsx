@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -475,9 +476,9 @@ describe('REQ-213: classe', () => {
         .map((h) => h.textContent),
     ).toEqual([
       'Atributos principais',
+      'Técnica de classe',
       'Pontos fortes',
       'Pontos fracos',
-      'Técnica de classe',
       'Especializações',
     ])
     expect(within(details).queryByText('Outras afinidades')).toBeNull()
@@ -504,6 +505,26 @@ describe('REQ-213: classe', () => {
     ).toBeInTheDocument()
     expect(
       within(details).getByText('Onde o escudo pisa, a linha não recua.'),
+    ).toBeInTheDocument()
+  })
+
+  it('REQ-288 e REQ-290: a trava da classe e a de cada especialização vêm prontas do backend; sem o dado, não aparecem', async () => {
+    await goToClass()
+    await pickClass(/^Guerreiro/)
+    const details = screen.getByRole('region', { name: 'Detalhes da classe' })
+    const lines = () =>
+      Array.from(
+        details.querySelectorAll('.new-game__lock-line'),
+        (line) => line.textContent,
+      )
+    expect(lines()).toEqual([
+      'Trava: 10 Força e 10 Resistência',
+      'Trava: 10 Força, 14 Resistência e 6 Sabedoria',
+      'Trava: 14 Força e 10 Resistência',
+      'Trava: 10 Força e 14 Resistência',
+    ])
+    expect(
+      within(details).getByRole('button', { name: 'Ajuda: Trava' }),
     ).toBeInTheDocument()
   })
 
@@ -762,37 +783,63 @@ describe('REQ-214: build', () => {
     expect(screen.getByText('−1 Força')).toBe(last)
   })
 
-  it('REQ-293: título "Como montar" e o parágrafo novo; o texto antigo sai', async () => {
+  it('REQ-293: título "Como montar" e o parágrafo com o mínimo do backend, sem citar o círculo', async () => {
     await goToBuild()
     expect(
       screen.getByRole('heading', { level: 3, name: 'Como montar' }),
     ).toBeInTheDocument()
-    expect(
-      screen.getByText(/^A build é o deck de cartas de atributo/),
-    ).toHaveTextContent(
-      'Os atributos com anel formam a trava da classe: a quantidade mínima de cartas deles que ativa a classe.',
+    const text = screen.getByText(/^A build é o deck de cartas de atributo/)
+    await waitFor(() =>
+      expect(text).toHaveTextContent('Ela precisa de pelo menos 60 cartas'),
     )
-    expect(screen.queryByText(/^Como montar:/)).not.toBeInTheDocument()
+    expect(text).toHaveTextContent('Cada ícone da linha é um atributo')
+    expect(text).not.toHaveTextContent(/círculo|grafo|centro/)
   })
 
-  it('REQ-293: atributo com química tem destaque e o tooltip lista classe e especializações', async () => {
+  it('REQ-293: o quadro do essencial mostra afinidade, trava e as especializações no estilo delas', async () => {
     await goToBuild()
     await waitFor(() => expect(icon(/^Resistência/)).toBeEnabled())
     expect(icon(/^Resistência/)).toHaveClass('new-game__attribute--chemistry')
     fireEvent.focus(icon(/^Resistência/))
-    expect(await screen.findByRole('tooltip')).toHaveTextContent(
-      'Tem química com Guerreiro, Cavaleiro e Guardião.',
+    const info = screen.getByRole('group', { name: 'Sobre Resistência' })
+    expect(info).toHaveTextContent('Afinidade: Essencial')
+    expect(info).toHaveTextContent('Trava: mínimo')
+    expect(info).toHaveTextContent('Química com Cavaleiro, Guardião')
+    expect(info).not.toHaveTextContent(/Guerreiro|botão/)
+    expect(within(info).getByText('Cavaleiro').style.fontFamily).toContain(
+      'Cinzel',
     )
-    fireEvent.blur(icon(/^Resistência/))
-    fireEvent.focus(icon(/^Força/))
-    await waitFor(() =>
-      expect(screen.getByRole('tooltip')).toHaveTextContent(
-        'Tem química com Guerreiro e Campeão.',
-      ),
-    )
+    expect(info.querySelector('b, p strong')).toBeNull()
   })
 
-  it('REQ-293: anel da trava se preenche até o mínimo e o tooltip mostra o mínimo', async () => {
+  it('REQ-293: o atributo não essencial mostra só a afinidade', async () => {
+    await goToBuild()
+    await waitFor(() => expect(icon(/^Destreza/)).toBeEnabled())
+    fireEvent.focus(icon(/^Destreza/))
+    const info = screen.getByRole('group', { name: 'Sobre Destreza' })
+    expect(info).toHaveTextContent(/^DestrezaAfinidade: Alta$/)
+  })
+
+  it('REQ-358: o quadro continua aberto com o ponteiro ou o foco num termo; Esc e sair fecham', async () => {
+    await goToBuild()
+    await waitFor(() => expect(icon(/^Força/)).toBeEnabled())
+    act(() => icon(/^Força/).focus())
+    const info = () => screen.queryByRole('group', { name: 'Sobre Força' })
+    const term = within(info()!).getByText('Trava')
+    act(() => term.focus())
+    expect(info()).toHaveAttribute('data-open')
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Quantidade mínima de cartas de certos atributos',
+    )
+    fireEvent.blur(term)
+    expect(info()).toBeNull()
+    fireEvent.mouseEnter(icon(/^Força/).closest('li')!)
+    expect(info()).not.toBeNull()
+    fireEvent.keyDown(icon(/^Força/), { key: 'Escape' })
+    expect(info()).toBeNull()
+  })
+
+  it('REQ-293: anel da trava se preenche até o mínimo e o quadro mostra o mínimo', async () => {
     await goToBuild()
     await waitFor(() => expect(icon(/^Força/)).toBeEnabled())
     const ring = () => icon(/^Força/).querySelector('.new-game__lock')
@@ -800,11 +847,38 @@ describe('REQ-214: build', () => {
     expect((ring() as HTMLElement).style.getPropertyValue('--lock')).toBe('1')
     expect(icon(/^Destreza/).querySelector('.new-game__lock')).toBeNull()
     fireEvent.focus(icon(/^Força/))
-    expect(await screen.findByRole('tooltip')).toHaveTextContent(
-      'Trava: mínimo 10',
-    )
+    expect(
+      screen.getByRole('group', { name: 'Sobre Força' }),
+    ).toHaveTextContent('Trava: mínimo 10')
     for (let i = 0; i < 25; i++) fireEvent.contextMenu(icon(/^Força/))
     expect((ring() as HTMLElement).style.getPropertyValue('--lock')).toBe('0.5')
+  })
+
+  it('REQ-214: a pilha agrupa por atributo, com a fatia de cada um e o que falta para o mínimo', async () => {
+    await goToBuild()
+    await waitFor(() => expect(icon(/^Força/)).toBeEnabled())
+    const pile = () =>
+      within(screen.getByRole('list', { name: 'Cartas por atributo no deck' }))
+        .getAllByRole('listitem')
+        .map((li) => li.textContent)
+    expect(pile()).toEqual([
+      'Força: 30 cartas, 50%',
+      'Resistência: 30 cartas, 50%',
+    ])
+    expect(document.querySelector('.deck-pile__card')).toBeNull()
+    fireEvent.click(icon(/^Destreza/))
+    expect(pile()).toEqual([
+      'Força: 30 cartas, 49%',
+      'Destreza: 1 carta, 2%',
+      'Resistência: 30 cartas, 49%',
+    ])
+    expect(document.querySelectorAll('.deck-pile__card')).toHaveLength(1)
+    for (let i = 0; i < 3; i++) fireEvent.contextMenu(icon(/^Força/))
+    expect(screen.getByText('Faltam 2')).toBeInTheDocument()
+    fireEvent.click(icon('Restaurar padrão'))
+    expect(screen.queryByText(/^Falta/)).toBeNull()
+    // Força voltou e Destreza saiu.
+    expect(document.querySelectorAll('.deck-pile__card')).toHaveLength(2)
   })
 
   it('REQ-286: restaura as cópias iniciais sem confirmação', async () => {
@@ -821,7 +895,7 @@ describe('REQ-214: build', () => {
     await goToBuild()
     expect(counter()).toHaveTextContent('Cartas no deck: 60')
     await waitFor(() =>
-      expect(screen.getByText(/Mínimo: 60/)).toBeInTheDocument(),
+      expect(screen.getByText(/pelo menos 60 cartas para/)).toBeInTheDocument(),
     )
     expect(icon(/^Força/)).toHaveAccessibleName('Força: 30')
     expect(icon(/^Resistência/)).toHaveAccessibleName('Resistência: 30')
@@ -855,17 +929,6 @@ describe('REQ-214: build', () => {
     expect(icon(/^Destreza/)).toHaveAccessibleName('Destreza: 0')
   })
 
-  it('REQ-214: o tooltip mostra o nome, a afinidade da classe e como somar e tirar', async () => {
-    await goToBuild()
-    await waitFor(() => expect(icon(/^Força/)).toBeEnabled())
-    fireEvent.focus(icon(/^Força/))
-    const tip = await screen.findByRole('tooltip')
-    expect(tip).toHaveTextContent('Força')
-    expect(tip).toHaveTextContent('Afinidade: Essencial')
-    expect(tip).toHaveTextContent('botão esquerdo')
-    expect(tip).toHaveTextContent('botão direito')
-  })
-
   it('REQ-214: a conferência é do backend: build abaixo do mínimo mostra o problema e trava "Criar grupo"', async () => {
     await goToBuild()
     await waitFor(() => expect(createButton()).toBeEnabled())
@@ -875,8 +938,30 @@ describe('REQ-214: build', () => {
       name: 'Problemas da build',
     })
     expect(issues).toHaveTextContent('O deck precisa de pelo menos 60 cartas.')
+    expect(createButton()).toHaveAccessibleDescription(
+      'Corrija a build para criar o grupo.',
+    )
     fireEvent.click(icon(/^Força/))
     await waitFor(() => expect(createButton()).toBeEnabled())
+    expect(createButton()).not.toHaveAccessibleDescription()
+  })
+
+  it('REQ-214: sem cumprir a trava, avisa e deixa criar o grupo', async () => {
+    await goToBuild()
+    await waitFor(() => expect(createButton()).toBeEnabled())
+    for (let i = 0; i < 30; i++) {
+      fireEvent.contextMenu(icon(/^Força/))
+      fireEvent.contextMenu(icon(/^Resistência/))
+      fireEvent.click(icon(/^Destreza/))
+      fireEvent.click(icon(/^Destreza/))
+    }
+    expect(
+      await screen.findByText(/^A trava da classe não foi cumprida\./),
+    ).toBeVisible()
+    expect(createButton()).toBeEnabled()
+    expect(
+      screen.queryByRole('list', { name: 'Problemas da build' }),
+    ).toBeNull()
   })
 
   it('REQ-214: erro da conferência mostra a message e trava "Criar grupo"', async () => {
@@ -1349,6 +1434,14 @@ describe('REQ-362: Técnica de classe na etapa Classe', () => {
       'Custo: 2 cartas da mão e 10% do Pico em Vigor · 1 uso por vez',
     )
     expect(within(details()).queryByRole('combobox')).toBeNull()
+    fireEvent.focus(
+      within(details()).getByRole('button', {
+        name: 'Ajuda: Técnica de classe',
+      }),
+    )
+    expect(screen.getByRole('tooltip')).toHaveTextContent(
+      'O custo aparece abaixo.',
+    )
   })
 
   it('REQ-362: com mais de uma, a lista escolhe qual, e a escolha vai no pedido', async () => {

@@ -585,8 +585,13 @@ export type CombatEventCard = z.infer<typeof combatEventCardSchema>
 export type DimensionCard = z.infer<typeof dimensionCardSchema>
 export type MountCard = z.infer<typeof mountCardSchema>
 
+/** Aditivo FEAT-39 (v1.185): mínimo de cartas por atributo, pronto do backend. */
+const lockMinimumsSchema = z.partialRecord(attributeSchema, z.number().int())
+
 /** GET /catalog/classes — README 8.6, 8.7, 4.4 (FEAT-06). */
 const specializationDefinitionSchema = z.object({
+  /** T-413: trava completa, já somada pelo backend; sem o dado, não aparece. */
+  lockMinimums: lockMinimumsSchema.optional(),
   id: z.string(),
   name: z.string(),
   additionalAttributes: z.array(attributeSchema).max(2),
@@ -607,6 +612,7 @@ export const attributeAffinitySchema = z.enum([
 export type AttributeAffinity = z.infer<typeof attributeAffinitySchema>
 
 export const classDefinitionSchema = z.object({
+  lockMinimums: lockMinimumsSchema.optional(),
   specializations: z.array(specializationDefinitionSchema).default([]),
   playerClass: playerClassSchema,
   collectionId: z.string(),

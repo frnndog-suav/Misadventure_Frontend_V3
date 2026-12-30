@@ -261,6 +261,7 @@ import {
 } from './partyFixtures'
 import {
   buildCheckAcceptedFixture,
+  buildCheckLockUnmetFixture,
   buildCheckNotStandardBasicFixture,
   buildCheckTooSmallFixture,
   uploadedAvatarFixture,
@@ -309,21 +310,31 @@ function catalogCardsScenario(
 /**
  * POST /catalog/classes/:playerClass/build-check: cenários do contrato (FEAT-39),
  * a resposta pronta escolhida pelo pedido, sem conferir regra: carta exclusiva
- * → `notStandardBasic`; 60 cartas ou mais → aceita; menos → `deckTooSmall`.
+ * → `notStandardBasic`; 60 cartas ou mais → aceita (sem nenhuma da trava, com
+ * `deckLockMet: false`); menos → `deckTooSmall`.
  */
 function buildCheckScenario(body: unknown): BuildCheck {
   const build = field(body, 'build')
   const entries = Array.isArray(build) ? build : []
   let total = 0
+  let lockCards = 0
   for (const entry of entries) {
     if (field(entry, 'cardId') === 'fixture.strength-exclusive') {
       return buildCheckNotStandardBasicFixture
     }
     const copies = field(entry, 'copies')
-    if (typeof copies === 'number') total += copies
+    if (typeof copies !== 'number') continue
+    total += copies
+    if (field(entry, 'cardId') !== 'fixture.dexterity-basic')
+      lockCards += copies
   }
   if (total >= buildCheckAcceptedFixture.minDeckSize) {
-    return { ...buildCheckAcceptedFixture, buildSize: total }
+    return {
+      ...(lockCards > 0
+        ? buildCheckAcceptedFixture
+        : buildCheckLockUnmetFixture),
+      buildSize: total,
+    }
   }
   return { ...buildCheckTooSmallFixture, buildSize: total }
 }

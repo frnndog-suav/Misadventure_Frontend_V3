@@ -2,7 +2,11 @@ import { termCatalog, type TermEntry, type TermId } from './terms'
 
 export type TextPart = { text: string; id?: TermId }
 
-const ids = Object.keys(termCatalog) as TermId[]
+// "Trava" e "Afinidade" são palavras comuns: só a etapa Build as explica.
+const notInText: readonly TermId[] = ['classAffinity', 'classLock']
+const ids = (Object.keys(termCatalog) as TermId[]).filter(
+  (id) => !notInText.includes(id),
+)
 
 // Cada nome e as formas alternativas (D-131) apontam para o termo.
 const idByName = new Map<string, TermId>(

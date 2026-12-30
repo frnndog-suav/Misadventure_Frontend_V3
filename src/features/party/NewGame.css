@@ -180,8 +180,8 @@
   gap: var(--space-1);
 }
 .new-game__primary img {
-  inline-size: 4rem;
-  block-size: 4rem;
+  inline-size: clamp(2.75rem, 7dvh, 5rem);
+  block-size: clamp(2.75rem, 7dvh, 5rem);
   object-fit: contain;
 }
 
@@ -241,8 +241,7 @@
   grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
   grid-template-areas:
     'header header'
-    'saved circle'
-    'saved issues';
+    'saved assembly';
   gap: var(--space-4);
   align-items: start;
 }
@@ -291,47 +290,122 @@
 }
 
 .new-game__assembly {
-  grid-area: circle;
+  grid-area: assembly;
   display: grid;
   container-type: inline-size;
 }
 .new-game__assembly h3 {
   margin: 0;
 }
-.new-game__circle {
-  position: relative;
-  justify-self: center;
-  inline-size: min(40rem, 100%);
-  aspect-ratio: 1;
-}
-
-.new-game__counter {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  text-align: center;
-}
-
-.new-game__counter p {
+/* T-396: atributos numa linha, entre o texto e o total. */
+.new-game__row {
+  display: flex;
+  justify-content: center;
+  gap: clamp(var(--space-3), 2cqi, 2.5rem);
   margin: 0;
+  /* Embaixo, o lugar da mensagem "+1 {atributo}". */
+  padding: clamp(var(--space-3), 4dvh, 4rem) 0 2.75rem;
+  list-style: none;
 }
-
+.new-game__slot {
+  position: relative;
+}
 .new-game__attribute {
-  --angle: calc(360deg / var(--slots) * var(--slot) - 90deg);
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
+  position: relative;
   display: grid;
   place-items: center;
-  inline-size: 6rem;
-  block-size: 6rem;
+  inline-size: clamp(3.5rem, 8cqi, 7rem);
+  aspect-ratio: 1;
   padding: 0;
   border-radius: 50%;
+}
+
+/* T-395: quadro parado acima do ícone; o respiro de baixo é a ponte do ponteiro. */
+.new-game__info {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: calc(var(--at) * 100%);
+  z-index: 5;
+  inline-size: 15rem;
+  padding-block-end: var(--space-3);
+  translate: calc(var(--at) * -100%) 0;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.new-game__info[data-open] {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+.new-game__info-panel {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--color-accent);
+  border-radius: 4px;
+  background: linear-gradient(
+    color-mix(in srgb, var(--color-accent) 14%, var(--color-surface)),
+    var(--color-surface) 3.5rem
+  );
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.75);
+}
+.new-game__info-panel > strong {
+  font-family: var(--font-title);
   font-size: var(--text-lg);
+}
+.new-game__info-panel p {
+  margin: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .new-game__info {
+    transition:
+      opacity 160ms var(--easing-standard),
+      visibility 160ms;
+  }
+  .new-game__info-panel {
+    translate: 0 var(--space-3);
+    scale: 0.94;
+    transform-origin: calc(var(--at) * 100%) 100%;
+    transition:
+      translate 200ms var(--easing-standard),
+      scale 200ms var(--easing-standard);
+  }
+  .new-game__info[data-open] > .new-game__info-panel {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+.new-game__deck {
+  display: flex;
+  justify-content: center;
+  gap: clamp(var(--space-6), 6cqi, 6rem);
+  min-block-size: 11.5rem;
+}
+.new-game__deck > .deck-pile {
+  max-block-size: 24rem;
+}
+.new-game__total {
+  max-inline-size: 26rem;
+  text-align: center;
+}
+.new-game__total > p {
+  margin: 0;
+}
+.new-game__total strong {
+  display: block;
+  color: var(--color-accent);
+  font-size: clamp(3.5rem, 11dvh, 7rem);
+  line-height: 1;
+}
+.new-game__total :is([role='alert'], ul) {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 18%, var(--color-surface));
   font-weight: 700;
-  transform: translate(-50%, -50%) rotate(var(--angle))
-    translateX(min(16rem, 50cqi - 3rem)) rotate(calc(-1 * var(--angle)));
+  list-style: none;
 }
 
 /* REQ-293: química com a classe ou as especializações — brilho na cor da
@@ -361,10 +435,10 @@
 /* REQ-358: a quantidade se lê de longe. */
 .new-game__attribute-count {
   position: absolute;
-  inset-block-end: -0.9rem;
-  inset-inline-end: -1.1rem;
+  inset-block-end: -0.6rem;
+  inset-inline-end: -0.7rem;
   color: var(--color-text);
-  font-size: clamp(2.5rem, 11cqi, 3.75rem);
+  font-size: clamp(2rem, 5cqi, 3.75rem);
   font-weight: 700;
   line-height: 1;
   text-shadow:
@@ -373,11 +447,6 @@
     -2px 2px 0 #000,
     2px -2px 0 #000,
     -2px -2px 0 #000;
-}
-
-.new-game__build > [role='alert'],
-.new-game__build > ul[aria-label='Problemas da build'] {
-  grid-area: issues;
 }
 
 .new-game__base {
@@ -473,25 +542,25 @@
 
 .new-game__change {
   position: absolute;
-  inset-block-end: 59%;
-  justify-self: center;
+  inset-block-start: calc(100% + 0.6rem);
+  inset-inline-start: calc(var(--at) * 100%);
+  z-index: 2;
+  translate: calc(var(--at) * -100%) 0;
   color: var(--color-interaction);
   font-size: var(--text-lg);
   font-weight: 700;
+  white-space: nowrap;
   pointer-events: none;
-  text-shadow: 0 0 var(--space-2) currentColor;
-  --travel: -2rem;
+  text-shadow:
+    0 0 var(--space-2) currentColor,
+    0 0 0.35rem #000;
+  --travel: -0.4rem;
   animation: build-change 950ms ease-out both;
 }
 
 .new-game__change[data-direction='-1'] {
-  inset-block: 59% auto;
   color: var(--color-danger);
-  --travel: 2rem;
-}
-
-.new-game__counter:has(.new-game__change) p:first-of-type {
-  color: var(--color-accent);
+  --travel: 0.4rem;
 }
 
 @keyframes build-change {
@@ -500,7 +569,7 @@
   }
   to {
     opacity: 0;
-    translate: 0 var(--travel);
+    transform: translateY(var(--travel));
   }
 }
 
@@ -514,17 +583,18 @@
 @media (min-width: 1280px) and (min-height: 720px) {
   .new-game__class {
     grid-template-columns: minmax(0, 1fr) 14rem;
+    grid-template-rows: minmax(0, 1fr);
+    block-size: 100%;
     font-size: min(var(--text-md), 2.25dvh);
-  }
-  .new-game__form:has(.new-game__class) .new-game__status:empty {
-    min-block-size: 0;
   }
   .new-game__class-details {
     display: grid;
-    grid-template-columns: 2fr 3fr;
+    grid-template-columns: 1fr 1.1fr;
+    grid-template-rows: minmax(0, 1fr);
     gap: clamp(var(--space-4), 2.5vw, 3rem);
     /* REQ-331: o painel vai até a navegação, em qualquer altura de janela. */
-    block-size: calc(100dvh - 10rem);
+    block-size: 100%;
+    box-sizing: border-box;
     max-block-size: none;
     padding: clamp(var(--space-4), 3dvh, 2.5rem);
     line-height: 1.3;
@@ -576,33 +646,63 @@
   }
 }
 
+/* T-387: as mesmas medidas entre título, quadros e navegação nas três etapas. */
 @media (min-width: 64rem) {
-  .campaign.new-game:has(.new-game__build, .new-game__class) {
+  .campaign.new-game {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    box-sizing: border-box;
     max-inline-size: none;
-    padding: var(--space-2) var(--space-4);
+    padding: var(--space-4) var(--space-6);
   }
-  .new-game:has(.new-game__build, .new-game__class) h1 {
+  .new-game h1 {
     margin: 0;
   }
-  .new-game__form:has(.new-game__build, .new-game__class) {
+  .new-game__form {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     max-inline-size: none;
-    gap: var(--space-1);
+    min-block-size: 0;
+    inline-size: 100%;
+  }
+  .new-game__step {
+    flex: 1;
+    min-block-size: 0;
+  }
+  .new-game__step-content {
+    block-size: 100%;
+  }
+  .new-game__status:empty {
+    min-block-size: 0;
+    margin-block-end: calc(-1 * var(--space-4));
+  }
+  .new-game__footer {
+    position: static;
   }
   .new-game__build {
-    grid-template-columns: 21rem 1fr;
-    grid-template-areas:
-      'header header'
-      'saved circle'
-      'issues circle';
-    grid-template-rows: auto auto 1fr;
-    gap: var(--space-2) var(--space-4);
+    grid-template-columns: 19rem minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--space-2) var(--space-6);
+    block-size: 100%;
+  }
+  .new-game__assembly {
+    grid-template-rows: auto auto auto minmax(11rem, 1fr);
+    block-size: 100%;
+  }
+  .new-game__row {
+    align-self: center;
+  }
+  .new-game__deck {
+    min-block-size: 0;
   }
   .new-game__header h2 {
     font-size: var(--text-title);
   }
   .new-game__base p,
-  .new-game__assembly p {
-    margin: var(--space-1) 0;
+  .new-game__assembly > p {
+    margin: var(--space-1) 0 0;
   }
   .new-game__assembly > p {
     line-height: 1.35;
@@ -611,15 +711,44 @@
     inline-size: 3rem;
     block-size: 3rem;
   }
-  .new-game__circle {
-    inline-size: clamp(20rem, 100dvh - 28rem, 40rem);
-    container-type: inline-size;
-    aspect-ratio: 1;
+}
+/* Sem altura para tudo, a página rola; a partir daqui a etapa cabe na janela. */
+@media (min-width: 64rem) and (min-height: 700px) {
+  .campaign.new-game:has(.new-game__build, .new-game__class) {
+    block-size: 100dvh;
   }
-  .new-game__attribute {
-    inline-size: 17cqi;
-    block-size: 17cqi;
-    transform: translate(-50%, -50%) rotate(var(--angle)) translateX(41cqi)
-      rotate(calc(-1 * var(--angle)));
-  }
+}
+
+/* Aviso, distinto do erro: dá para criar o grupo assim. */
+.new-game__total > .new-game__lock-unmet {
+  margin-block-start: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--color-accent);
+  background: var(--color-surface);
+}
+
+/* T-396: o motivo de "Criar grupo" estar desabilitado. */
+.new-game__create {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.new-game__create p {
+  margin: 0;
+  text-align: end;
+}
+
+/* T-387: a Técnica embaixo dos atributos, com uma linha discreta entre eles. */
+.new-game__technique {
+  margin-block: clamp(var(--space-2), 2dvh, 2.5rem);
+  padding-block-start: clamp(var(--space-2), 2dvh, 2.5rem);
+  border-block-start: 1px solid var(--color-border);
+}
+.new-game__points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0 var(--space-4);
+}
+.new-game__points ul {
+  padding-inline-start: 1.1rem;
 }

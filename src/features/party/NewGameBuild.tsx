@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { Fragment, useId, useState, type CSSProperties } from 'react'
 import type { UseQueryResult } from '@tanstack/react-query'
 import {
   attributeSchema,
@@ -12,8 +12,10 @@ import { Tooltip } from '../../ui/overlays/Tooltip'
 import { attributeIcons } from '../../ui/attributeIcons'
 import { ModifierIcon } from '../../ui/ModifierIcon'
 import { AttributeIcon } from '../../ui/AttributeIcon'
-import { classStyle } from '../../ui/classTypography'
+import { Term } from '../../ui/Term'
+import { classStyle, specializationStyle } from '../../ui/classTypography'
 import { termCatalog } from '../../ui/terms'
+import { DeckPile } from './DeckPile'
 import { affinityText } from './affinity'
 import {
   copyName,
@@ -52,126 +54,158 @@ function mainAttributes(definition: ClassDefinition): Attribute[] {
   })
 }
 
-/** "A", "A e B", "A, B e C". */
-function joinNames(names: readonly string[]): string {
-  if (names.length <= 1) return names.join('')
-  return `${names.slice(0, -1).join(', ')} e ${names[names.length - 1]}`
+/** Especializações em que o atributo aparece, na ordem recebida (REQ-293). */
+function chemistryOf(definition: ClassDefinition, attribute: Attribute) {
+  return definition.specializations.filter(
+    (s) =>
+      s.reinforcedAttributes.includes(attribute) ||
+      s.additionalAttributes.includes(attribute),
+  )
 }
+
+type Change = { id: number; attribute: Attribute; delta: 1 | -1 }
 
 /**
- * Com quem o atributo tem química (REQ-293): a classe, se for principal dela,
- * e as especializações em que aparece, na ordem recebida.
+ * Atributo da linha (REQ-214): esquerdo soma, direito tira. O quadro abre
+ * acima do ícone, parado, e continua aberto com o ponteiro ou o foco dentro
+ * dele, para os termos serem alcançados (T-395). A mensagem sai embaixo.
  */
-function chemistryOf(
-  definition: ClassDefinition,
-  attribute: Attribute,
-): string[] {
-  return [
-    ...(mainAttributes(definition).includes(attribute)
-      ? [definition.name]
-      : []),
-    ...definition.specializations
-      .filter(
-        (s) =>
-          s.reinforcedAttributes.includes(attribute) ||
-          s.additionalAttributes.includes(attribute),
-      )
-      .map((s) => s.name),
-  ]
-}
-
-/** Ícone redondo de um atributo: esquerdo soma, direito tira (REQ-214). */
-function AttributeButton({
+function AttributeSlot({
   attribute,
   copies,
-  affinity,
-  chemistry,
+  definition,
   lockMinimum,
-  slot,
-  slots,
+  change,
+  open,
+  position,
+  onOpen,
   onAdd,
   onRemove,
+  onChangeEnd,
 }: {
   attribute: Attribute
   copies: number
-  affinity: string | undefined
-  chemistry: readonly string[]
+  definition: ClassDefinition
   lockMinimum: number | undefined
-  slot: number
-  slots: number
+  change: Change | null
+  open: boolean
+  /** De 0 (primeiro da linha) a 1 (último): o quadro não sai da tela. */
+  position: number
+  onOpen: (open: boolean) => void
   onAdd: () => void
   onRemove: () => void
+  onChangeEnd: () => void
 }) {
+  const panelId = useId()
   const { name } = termCatalog[attribute]
+  const level = definition.attributeAffinity[attribute]
+  const affinity = level === undefined ? undefined : affinityText[level]
+  const specializations = chemistryOf(definition, attribute)
+  const chemistry =
+    specializations.length > 0 || mainAttributes(definition).includes(attribute)
+  const essential = level === 'essential'
   return (
-    <Tooltip
-      nearPointer
-      avoid=".new-game__counter > *, .new-game__footer"
-      text={
-        <>
-          <strong>{name}</strong>
-          {affinity !== undefined && <p>Afinidade: {affinity}</p>}
-          {lockMinimum !== undefined && <p>Trava: mínimo {lockMinimum}</p>}
-          {chemistry.length > 0 && (
-            <p>
-              <strong>Tem química com {joinNames(chemistry)}.</strong>
-            </p>
-          )}
-          <p>
-            Clique com o botão esquerdo para somar uma carta e com o botão
-            direito para tirar uma. No teclado: Enter soma e Delete tira.
-          </p>
-        </>
-      }
+    <li
+      className="new-game__slot"
+      style={{ '--at': position } as CSSProperties}
+      onMouseEnter={() => onOpen(true)}
+      onMouseLeave={() => onOpen(false)}
+      onFocus={() => onOpen(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) onOpen(false)
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !open) return
+        event.stopPropagation()
+        onOpen(false)
+      }}
     >
-      {({ onKeyDown: tooltipKey, ...trigger }) => (
-        <button
-          type="button"
-          className={
-            chemistry.length > 0
-              ? 'new-game__attribute new-game__attribute--chemistry'
-              : 'new-game__attribute'
-          }
-          style={{ '--slot': slot, '--slots': slots } as CSSProperties}
-          aria-label={`${name}: ${copies}`}
-          onClick={onAdd}
-          onContextMenu={(event) => {
+      <button
+        type="button"
+        className={
+          chemistry
+            ? 'new-game__attribute new-game__attribute--chemistry'
+            : 'new-game__attribute'
+        }
+        aria-label={`${name}: ${copies}`}
+        aria-describedby={open ? panelId : undefined}
+        onClick={onAdd}
+        onContextMenu={(event) => {
+          event.preventDefault()
+          onRemove()
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Delete' || event.key === 'Backspace') {
             event.preventDefault()
             onRemove()
-          }}
-          onKeyDown={(event) => {
-            tooltipKey(event)
-            if (event.key === 'Delete' || event.key === 'Backspace') {
-              event.preventDefault()
-              onRemove()
+          }
+        }}
+      >
+        {lockMinimum !== undefined && (
+          <span
+            className="new-game__lock"
+            aria-hidden="true"
+            // Só exibição: cumprir a trava é decisão do backend (deckLockMet).
+            style={
+              {
+                '--lock':
+                  lockMinimum > 0 ? Math.min(1, copies / lockMinimum) : 1,
+              } as CSSProperties
             }
-          }}
-          {...trigger}
-        >
-          {lockMinimum !== undefined && (
-            <span
-              className="new-game__lock"
-              aria-hidden="true"
-              // Só exibição: cumprir a trava é decisão do backend (deckLockMet).
-              style={
-                {
-                  '--lock':
-                    lockMinimum > 0 ? Math.min(1, copies / lockMinimum) : 1,
-                } as CSSProperties
-              }
-            />
-          )}
-          <img
-            className="new-game__art"
-            src={attributeIcons[attribute]}
-            alt=""
           />
-          <span className="new-game__attribute-count" aria-hidden="true">
-            {copies}
-          </span>
-        </button>
+        )}
+        <img className="new-game__art" src={attributeIcons[attribute]} alt="" />
+        <span className="new-game__attribute-count" aria-hidden="true">
+          {copies}
+        </span>
+      </button>
+      <div
+        className="new-game__info"
+        id={panelId}
+        role="group"
+        aria-label={`Sobre ${name}`}
+        data-open={open || undefined}
+        aria-hidden={!open}
+      >
+        <div className="new-game__info-panel">
+          <strong>{name}</strong>
+          {affinity !== undefined && (
+            <p>
+              <Term id="classAffinity" />: {affinity}
+            </p>
+          )}
+          {essential && lockMinimum !== undefined && (
+            <p>
+              <Term id="classLock" />: mínimo {lockMinimum}
+            </p>
+          )}
+          {essential && specializations.length > 0 && (
+            <p>
+              Química com{' '}
+              {specializations.map(({ id, name: label }, index) => (
+                <Fragment key={id}>
+                  {index > 0 && ', '}
+                  <span style={specializationStyle(definition.playerClass, id)}>
+                    {label}
+                  </span>
+                </Fragment>
+              ))}
+            </p>
+          )}
+        </div>
+      </div>
+      {change && (
+        <span
+          key={change.id}
+          role="status"
+          className="new-game__change"
+          data-direction={change.delta}
+          onAnimationEnd={onChangeEnd}
+        >
+          {change.delta === 1 ? '+1' : '−1'} {name}
+        </span>
       )}
-    </Tooltip>
+    </li>
   )
 }
 
@@ -399,7 +433,7 @@ function SavedBuilds({
   )
 }
 
-/** Etapa Build (REQ-214, REQ-215): ícones em círculo, contador e builds salvas. */
+/** Etapa Build (REQ-214, REQ-215): atributos em linha, total, pilha e builds salvas. */
 export function NewGameBuild({
   definition,
   build,
@@ -413,19 +447,12 @@ export function NewGameBuild({
   check: UseQueryResult<BuildCheck, Error>
   error: string | undefined
 }) {
-  const [feedback, setFeedback] = useState<{
-    id: number
-    name: string
-    delta: 1 | -1
-  } | null>(null)
+  const [change, setChange] = useState<Change | null>(null)
+  const [openAttribute, setOpenAttribute] = useState<Attribute | null>(null)
 
   function adjust(attribute: Attribute, cardId: string, delta: 1 | -1) {
     if (delta < 0 && !copiesOf(build, cardId)) return
-    setFeedback((previous) => ({
-      id: (previous?.id ?? 0) + 1,
-      name: termCatalog[attribute].name,
-      delta,
-    }))
+    setChange((previous) => ({ id: (previous?.id ?? 0) + 1, attribute, delta }))
     onBuild(changeCopies(build, cardId, delta))
   }
 
@@ -438,6 +465,10 @@ export function NewGameBuild({
   )
   const total = build.reduce((sum, entry) => sum + entry.copies, 0)
   const issues = check.isPlaceholderData ? [] : (check.data?.issues ?? [])
+  const lockUnmet =
+    !check.isPlaceholderData &&
+    issues.length === 0 &&
+    check.data?.deckLockMet === false
 
   return (
     <div className="new-game__build">
@@ -446,65 +477,70 @@ export function NewGameBuild({
       <div className="new-game__assembly">
         <h3>Como montar</h3>
         <p>
-          A build é o deck de cartas de atributo que você leva para a partida.
-          Cada círculo do grafo é um atributo: clique com o botão esquerdo para
+          A build é o deck de cartas de atributo que você leva para a partida.{' '}
+          {check.data !== undefined &&
+            `Ela precisa de pelo menos ${check.data.minDeckSize} cartas para criar o grupo. `}
+          Cada ícone da linha é um atributo: clique com o botão esquerdo para
           somar uma carta dele e com o botão direito para tirar uma. No teclado,
-          Enter soma e Delete tira. O número no centro mostra quantas cartas o
-          deck tem e o mínimo para criar o grupo. Os atributos com anel formam a
-          trava da classe: a quantidade mínima de cartas deles que ativa a
-          classe. Você pode criar o grupo sem cumprir a trava, mas, enquanto ela
-          não for cumprida, você não tem os efeitos, os modificadores base nem
-          as habilidades restritas da classe. Os atributos em destaque têm
-          química com a sua classe e as especializações dela. As outras cartas
-          são livres. Comece pelo deck padrão da classe e salve as suas builds
-          neste navegador.
+          Enter soma e Delete tira. Os atributos com anel formam a trava da
+          classe: a quantidade mínima de cartas deles que ativa a classe. Você
+          pode criar o grupo sem cumprir a trava, mas fica sem os benefícios da
+          classe até cumpri-la. Os atributos em destaque têm química com a sua
+          classe e as especializações dela. As outras cartas são livres. Comece
+          pelo deck padrão da classe e salve as suas builds neste navegador.
         </p>
-        <div className="new-game__circle">
-          <div className="new-game__counter">
-            {feedback && (
-              <span
-                key={feedback.id}
-                role="status"
-                className="new-game__change"
-                data-direction={feedback.delta}
-                onAnimationEnd={() => setFeedback(null)}
-              >
-                {feedback.delta === 1 ? '+1' : '−1'} {feedback.name}
-              </span>
-            )}
-            <p>Cartas no deck: {total}</p>
-            {check.data !== undefined && (
-              <p>Mínimo: {check.data.minDeckSize}</p>
-            )}
-          </div>
+        <ul className="new-game__row" aria-label="Atributos do deck">
           {basics.map(([attribute, cardId], index) => (
-            <AttributeButton
+            <AttributeSlot
               key={attribute}
               attribute={attribute}
               copies={copiesOf(build, cardId)}
-              affinity={
-                definition.attributeAffinity[attribute] === undefined
-                  ? undefined
-                  : affinityText[definition.attributeAffinity[attribute]]
-              }
-              chemistry={chemistryOf(definition, attribute)}
+              definition={definition}
               lockMinimum={check.data?.lockMinimums[attribute]}
-              slot={index}
-              slots={basics.length}
+              change={change?.attribute === attribute ? change : null}
+              open={openAttribute === attribute}
+              position={basics.length > 1 ? index / (basics.length - 1) : 0.5}
+              onOpen={(open) =>
+                setOpenAttribute((current) =>
+                  open ? attribute : current === attribute ? null : current,
+                )
+              }
               onAdd={() => adjust(attribute, cardId, 1)}
               onRemove={() => adjust(attribute, cardId, -1)}
+              onChangeEnd={() => setChange(null)}
             />
           ))}
+        </ul>
+        <div className="new-game__deck">
+          <div className="new-game__total">
+            <p>
+              Cartas no deck: <strong>{total}</strong>
+            </p>
+            {error !== undefined && <p role="alert">{error}</p>}
+            {issues.length > 0 && (
+              <ul aria-label="Problemas da build">
+                {issues.map((issue, i) => (
+                  <li key={i}>{issue.message}</li>
+                ))}
+              </ul>
+            )}
+            {lockUnmet && (
+              <p className="new-game__lock-unmet">
+                A trava da classe não foi cumprida. Você pode criar o grupo, mas
+                fica sem os benefícios da classe, como a Técnica de classe, até
+                cumpri-la.
+              </p>
+            )}
+          </div>
+          <DeckPile
+            blocks={basics.map(([attribute, cardId]) => ({
+              attribute,
+              copies: copiesOf(build, cardId),
+            }))}
+            minimum={check.data?.minDeckSize}
+          />
         </div>
       </div>
-      {error !== undefined && <p role="alert">{error}</p>}
-      {issues.length > 0 && (
-        <ul aria-label="Problemas da build">
-          {issues.map((issue, i) => (
-            <li key={i}>{issue.message}</li>
-          ))}
-        </ul>
-      )}
     </div>
   )
 }

@@ -120,7 +120,7 @@ export type DimensionValidation = z.infer<typeof dimensionValidationSchema>
 /** Classe no editor (CONTRATO §3 FEAT-06). */
 export type ClassInput = Omit<
   z.input<typeof classDefinitionSchema>,
-  'collectionId' | 'techniques'
+  'collectionId' | 'techniques' | 'lockMinimums'
 >
 
 export const editorClassSchema = z.object({

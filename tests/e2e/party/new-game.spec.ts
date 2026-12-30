@@ -430,7 +430,7 @@ test.describe('REQ-214: build (MSW)', () => {
     await toBuild(page)
     const counter = page.getByText(/Cartas no deck:/)
     await expect(counter).toHaveText('Cartas no deck: 60')
-    await expect(page.getByText('Mínimo: 60')).toBeVisible()
+    await expect(page.getByText(/pelo menos 60 cartas para/)).toBeVisible()
     const strength = page.getByRole('button', { name: /^Força/ })
     await expect(strength).toHaveAccessibleName('Força: 30')
     const create = page.getByRole('button', { name: 'Criar grupo' })
@@ -444,9 +444,12 @@ test.describe('REQ-214: build (MSW)', () => {
     await strength.click()
     await expect(create).toBeEnabled()
     await strength.hover()
-    await expect(page.getByRole('tooltip')).toContainText(
-      'Afinidade: Essencial',
-    )
+    const info = page.getByRole('group', { name: 'Sobre Força' })
+    await expect(info).toContainText('Afinidade: Essencial')
+    // T-395: o ponteiro alcança o termo sem fechar o quadro.
+    await info.getByText('Trava').hover()
+    await expect(info).toBeVisible()
+    await expect(page.getByRole('tooltip')).toBeInViewport({ ratio: 1 })
   })
 
   test('REQ-214: salva, carrega e apaga uma build neste navegador', async ({
@@ -607,7 +610,7 @@ for (const [cls, attribute, keys] of [
   [/^Guerreiro/, /^Força/, ['click']],
   [/^Ladino/, /^Destreza/, ['Enter', 'Enter', 'Delete', 'Delete']],
 ] as const) {
-  test(`REQ-321: dica de ${attribute.source} preserva contador, aviso e navegação`, async ({
+  test(`REQ-321: quadro de ${attribute.source} preserva total, mensagem e navegação`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 720 })
@@ -618,8 +621,11 @@ for (const [cls, attribute, keys] of [
     for (const key of keys) {
       if (key === 'click') await button.click()
       else await button.press(key)
-      const tip = page.getByRole('tooltip')
+      const tip = page.getByRole('group', { name: /^Sobre / })
       await expect(tip).toBeInViewport({ ratio: 1 })
+      await expect(page.locator('.new-game__change')).toBeInViewport({
+        ratio: 1,
+      })
       await expect(page.locator('.new-game__change')).toHaveAttribute(
         'data-direction',
         key === 'Delete' ? '-1' : '1',
@@ -628,7 +634,7 @@ for (const [cls, attribute, keys] of [
         const a = el.getBoundingClientRect()
         return Array.from(
           document.querySelectorAll(
-            '.new-game__counter > *, .new-game__footer',
+            '.new-game__change, .new-game__deck, .new-game__footer',
           ),
         )
           .filter((item) => {
@@ -654,7 +660,10 @@ test('REQ-321: build cabe sem rolagem ou sobreposição do rodapé', async ({
   await page.goto('/novo')
   await identity(page)
   await toBuild(page)
-  await expect(page.locator('.new-game__circle')).toBeVisible()
+  await page.getByRole('button', { name: /^Força/ }).click({ button: 'right' })
+  await expect(
+    page.getByRole('list', { name: 'Problemas da build' }),
+  ).toBeVisible()
   for (const [width, height] of [
     [1280, 720],
     [1440, 900],
@@ -733,8 +742,8 @@ test('REQ-332: modificadores na altura do nome da classe, à direita e em uma li
   await expect(list).toHaveCSS('border-top-width', '0px')
 })
 
-test.describe('REQ-293: grafo da Build em destaque (MSW)', () => {
-  test('REQ-293: builds salvas à esquerda, grafo maior, química, trava e Esquiva centrada', async ({
+test.describe('REQ-293: linha de atributos da Build em destaque (MSW)', () => {
+  test('REQ-293: builds salvas à esquerda, atributos em linha, química, trava e Esquiva centrada', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
@@ -742,21 +751,24 @@ test.describe('REQ-293: grafo da Build em destaque (MSW)', () => {
     await identity(page)
     await toBuild(page)
     const saved = page.getByRole('region', { name: 'Builds salvas' })
-    const circle = page.locator('.new-game__circle')
+    const row = page.getByRole('list', { name: 'Atributos do deck' })
+    await expect(row.getByRole('button').first()).toBeVisible()
     const s = await saved.boundingBox()
-    const c = await circle.boundingBox()
+    const c = await row.boundingBox()
     if (s === null || c === null) throw new Error('sem caixa')
     expect(s.x + s.width).toBeLessThanOrEqual(c.x)
-    expect(c.width).toBeGreaterThan(s.width)
-    expect(c.width).toBeGreaterThan(26 * 16)
+    const tops = await row
+      .getByRole('button')
+      .evaluateAll((items) => items.map((i) => i.getBoundingClientRect().top))
+    expect(new Set(tops).size).toBe(1)
     const strength = page.getByRole('button', { name: /^Força/ })
     const box = await strength.boundingBox()
     expect(box?.width ?? 0).toBeGreaterThan(4 * 16)
     await expect(strength).toHaveCSS('box-shadow', /rgb/)
     await expect(strength.locator('.new-game__lock')).toBeVisible()
     await strength.hover()
-    const tip = page.getByRole('tooltip')
-    await expect(tip).toContainText('Tem química com Guerreiro e Campeão.')
+    const tip = page.getByRole('group', { name: 'Sobre Força' })
+    await expect(tip).toContainText('Química com Campeão')
     await expect(tip).toContainText('Trava: mínimo 10')
     const modifiers = page.getByRole('list', { name: 'Modificadores base' })
     const evasion = modifiers.locator('.modifier-icon__glyph--evasion')
