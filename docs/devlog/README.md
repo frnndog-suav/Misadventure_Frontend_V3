@@ -631,3 +631,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 588 | T-404 e T-405 | [Assistir à vez dos outros pelo mapa](588-t-404-t-405-assistir-a-vez-dos-outros.md) | aguardando o teste do autor |
 | 589 | T-386 e T-412 | [Técnica no combate e inimigo que impede o Reforço](589-t-386-t-412-tecnica-e-reforco-no-combate.md) | aguardando o teste do autor |
 | 590 | FEAT-39 e FEAT-56 a FEAT-59 | [Validação no Chromium com a API real](590-integracao-navegador.md) | aguardando cenários |
+| 591 | FEAT-39 e FEAT-56 a FEAT-59 | [Validação adicional no Chromium](591-integracao-adicional.md) | validação parcial |
