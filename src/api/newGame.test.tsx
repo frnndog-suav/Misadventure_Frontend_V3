@@ -23,6 +23,7 @@ import {
 import {
   warriorClassFixture,
   batchTwoClassesFixture,
+  batchThreeClassesFixture,
 } from '../mocks/classFixtures'
 import { mageDraftFixture, mageInput } from '../mocks/editorFixtures'
 import { classDefinitionSchema, useAvatars, useClasses } from './catalog'
@@ -322,4 +323,30 @@ it('REQ-369: o catálogo aceita as cinco especializações com efeitos do lote 2
     'shadow-master',
   ])
   expect(result.current.data).toEqual(batchTwoClassesFixture)
+})
+
+it('REQ-369: o catálogo aceita as sete especializações com efeitos do lote 3', async () => {
+  server.use(
+    http.get('*/catalog/classes', () =>
+      HttpResponse.json(batchThreeClassesFixture),
+    ),
+  )
+  const { result } = renderHook(() => useClasses(), { wrapper })
+  await waitFor(() => expect(result.current.isSuccess).toBe(true))
+  expect(result.current.data).toEqual(batchThreeClassesFixture)
+  const withEffects = result.current
+    .data!.flatMap((c) => c.specializations)
+    .filter((s) => s.effects.length)
+    .map((s) => s.id)
+  expect(withEffects).toEqual(
+    expect.arrayContaining([
+      'minstrel',
+      'hunter',
+      'assassin',
+      'ascetic',
+      'martial-master',
+      'demonologist',
+      'illusionist',
+    ]),
+  )
 })

@@ -1,4 +1,7 @@
-import { batchTwoClassesFixture } from '../../../src/mocks/classFixtures'
+import {
+  batchThreeClassesFixture,
+  batchTwoClassesFixture,
+} from '../../../src/mocks/classFixtures'
 import { expect, test, type Page } from '@playwright/test'
 
 const next = (page: Page) => page.getByRole('button', { name: 'Próximo' })
@@ -849,6 +852,38 @@ test('REQ-324 e REQ-369: os cinco textos do lote 2 cabem em 1280 × 720', async 
       await expect(details.getByText(text, { exact: true })).toBeInViewport({
         ratio: 1,
       })
+    expect(
+      await details.evaluate((el) => el.scrollHeight - el.clientHeight),
+    ).toBe(0)
+    await expect(next(page)).toBeInViewport({ ratio: 1 })
+  }
+})
+
+test('REQ-324 e REQ-369: os sete textos do lote 3 cabem em 1280 × 720', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript((classes) => {
+    const fetch = window.fetch
+    window.fetch = async (input, init) => {
+      if (String(input).endsWith('/catalog/classes'))
+        return Response.json(classes)
+      return fetch(input, init)
+    }
+  }, batchThreeClassesFixture)
+  await page.goto('/novo')
+  await identity(page)
+  await next(page).click()
+  const details = page.getByRole('region', { name: 'Detalhes da classe' })
+  for (const { name, specializations } of batchThreeClassesFixture) {
+    await page.getByRole('radio', { name: new RegExp('^' + name) }).check()
+    await page.evaluate(() => document.fonts.ready)
+    for (const { description } of specializations)
+      if (description)
+        await expect(
+          details.getByText(description, { exact: true }),
+        ).toBeInViewport({ ratio: 1 })
     expect(
       await details.evaluate((el) => el.scrollHeight - el.clientHeight),
     ).toBe(0)

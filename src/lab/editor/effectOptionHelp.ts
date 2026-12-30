@@ -189,6 +189,11 @@ const fileKindLabels: Record<string, string> = {
   whileTargetEnemyType: 'Ao atacar um inimigo de um dos tipos indicados',
   onElementAbilityDamage:
     'Ao causar dano com uma habilidade do elemento indicado',
+  whileTargetHealthPercent: 'Ao atacar um inimigo com a vida numa porcentagem',
+  whileFirstStrike: 'No primeiro ataque, se o alvo ainda não agiu',
+  whileSlotEmpty: 'Enquanto não houver equipamento nos slots indicados',
+  onLifeCostPaid: 'Ao pagar um custo com vida',
+  enemyAuraFlat: 'Penalidade para todos os inimigos no combate',
   combatAuraFlat: 'Bônus para si e aliados no combate',
   extraEnchantment: 'Encantamento extra',
 }

@@ -593,3 +593,330 @@ export const batchTwoClassesFixture: ClassDefinition[] = [
     ],
   },
 ]
+
+type Specialization = ClassDefinition['specializations'][number]
+type SpecializationEffect = Specialization['effects'][number]
+
+/** Efeito passivo do lote 3. */
+const whileActive = (
+  text: string,
+  trigger: SpecializationEffect['trigger'],
+  activation: SpecializationEffect['activation'][number],
+  mark: SpecializationEffect['mark'] = 'buff',
+): SpecializationEffect => ({
+  ...passive,
+  text,
+  trigger,
+  activation: [activation],
+  cost: [],
+  mark,
+})
+const flat = (
+  modifier: 'attack' | 'defense' | 'evasion',
+  amount: number,
+): SpecializationEffect['activation'][number] => ({
+  kind: 'modifierFlat',
+  changes: [{ modifier, amount }],
+})
+const specialization = (
+  id: string,
+  name: string,
+  additionalAttributes: Attribute[],
+  reinforcedAttributes: Attribute[],
+  lockMinimums: Specialization['lockMinimums'],
+  effects: SpecializationEffect[] = [],
+): Specialization => ({
+  id,
+  name,
+  additionalAttributes,
+  reinforcedAttributes,
+  lockMinimums,
+  description: effects.length
+    ? effects.map(({ text }) => text).join(' ')
+    : null,
+  flavorText: null,
+  effects,
+})
+const withEffects = (
+  definition: ClassDefinition,
+  effects: Readonly<Record<string, SpecializationEffect[]>>,
+): ClassDefinition => ({
+  ...definition,
+  specializations: definition.specializations.map((entry) => {
+    const own = effects[entry.id]
+    return own
+      ? {
+          ...entry,
+          description: own.map(({ text }) => text).join(' '),
+          effects: own,
+        }
+      : entry
+  }),
+})
+const [, batchTwoMage, batchTwoMonk] = batchTwoClassesFixture
+
+/** FEAT-60, lote 3 (CONTRATO v1.205). Mago e Monge mantêm os efeitos do lote 2. */
+export const batchThreeClassesFixture: ClassDefinition[] = [
+  {
+    ...warriorClassFixture,
+    playerClass: 'bard',
+    name: 'Bardo',
+    description: 'É rápido e desvia bem, mas ataca fraco.',
+    flavorText: null,
+    essentialAttributes: ['charisma'],
+    baseModifiers: {
+      attack: 4,
+      defense: 3,
+      accuracy: 50,
+      evasion: 22,
+      celerity: 11,
+      piercing: 0,
+      reflection: 0,
+    },
+    attributeAffinity: { charisma: 'essential' },
+    lockMinimums: { charisma: 18 },
+    techniques: [technique('charisma', 'Carisma')],
+    strengths: [],
+    weaknesses: [],
+    specializations: [
+      specialization(
+        'minstrel',
+        'Menestrel',
+        ['dexterity'],
+        ['charisma'],
+        { charisma: 22, dexterity: 6 },
+        [
+          whileActive(
+            'Em combate, você e seus aliados ganham +1 de Ataque e +3 de Celeridade.',
+            null,
+            {
+              kind: 'combatAuraFlat',
+              changes: [
+                { modifier: 'attack', amount: 1 },
+                { modifier: 'celerity', amount: 3 },
+              ],
+            },
+          ),
+        ],
+      ),
+      specialization('troubadour', 'Trovador', ['wisdom'], ['charisma'], {
+        charisma: 22,
+        wisdom: 6,
+      }),
+      specialization('diplomat', 'Diplomata', ['intelligence'], ['charisma'], {
+        charisma: 22,
+        intelligence: 6,
+      }),
+      specialization('artist', 'Artista', ['luck'], ['charisma'], {
+        charisma: 22,
+        luck: 6,
+      }),
+    ],
+  },
+  withEffects(batchTwoMage!, {
+    illusionist: [
+      whileActive(
+        'Em combate, os inimigos perdem 4 de Precisão.',
+        null,
+        {
+          kind: 'enemyAuraFlat',
+          changes: [{ modifier: 'accuracy', amount: -4 }],
+        },
+        'debuff',
+      ),
+      whileActive('O valor para fugir diminui em 3.', null, {
+        kind: 'fleeTargetModifier',
+        amount: -3,
+      }),
+    ],
+  }),
+  withEffects(batchTwoMonk!, {
+    'martial-master': [
+      whileActive(
+        'Sem arma em uso, faça 1 ataque básico a mais por turno.',
+        { kind: 'whileSlotEmpty', slots: ['weapon'] },
+        { kind: 'extraAttack', count: 1 },
+      ),
+    ],
+    ascetic: [
+      whileActive(
+        'Com a mão vazia, ganhe +3 de Defesa.',
+        { kind: 'whileHandCount', count: 0, op: 'eq' },
+        flat('defense', 3),
+      ),
+      whileActive(
+        'Com até 2 cartas no inventário, ganhe +6 de Esquiva.',
+        {
+          kind: 'whileInventoryResourceCount',
+          count: 2,
+          op: 'lte',
+          distinct: false,
+        },
+        flat('evasion', 6),
+      ),
+    ],
+  }),
+  {
+    ...warriorClassFixture,
+    playerClass: 'ranger',
+    name: 'Patrulheiro',
+    description: 'É a classe que menos erra ataques, mas tem pouca Defesa.',
+    flavorText: null,
+    essentialAttributes: ['dexterity', 'wisdom'],
+    baseModifiers: {
+      attack: 5,
+      defense: 2,
+      accuracy: 60,
+      evasion: 18,
+      celerity: 10,
+      piercing: 0,
+      reflection: 0,
+    },
+    attributeAffinity: { dexterity: 'essential', wisdom: 'essential' },
+    lockMinimums: { dexterity: 10, wisdom: 10 },
+    techniques: [
+      technique('dexterity', 'Destreza'),
+      technique('wisdom', 'Sabedoria'),
+    ],
+    strengths: [],
+    weaknesses: [],
+    specializations: [
+      specialization(
+        'hunter',
+        'Caçador',
+        ['endurance'],
+        ['dexterity', 'wisdom'],
+        { dexterity: 14, wisdom: 14, endurance: 6 },
+        [
+          whileActive(
+            'Contra Feras, ganhe +3 de Ataque.',
+            { kind: 'whileTargetEnemyType', enemyTypes: ['beast'] },
+            flat('attack', 3),
+          ),
+          whileActive(
+            'Contra inimigos com metade da vida ou menos, ganhe +2 de Ataque.',
+            { kind: 'whileTargetHealthPercent', percent: 50, op: 'lte' },
+            flat('attack', 2),
+          ),
+        ],
+      ),
+      specialization('archer', 'Arqueiro', ['strength'], ['dexterity'], {
+        dexterity: 14,
+        wisdom: 10,
+        strength: 6,
+      }),
+      specialization('explorer', 'Explorador', ['endurance'], ['wisdom'], {
+        dexterity: 10,
+        wisdom: 14,
+        endurance: 6,
+      }),
+      specialization(
+        'tracker',
+        'Rastreador',
+        ['intelligence'],
+        ['wisdom', 'dexterity'],
+        { dexterity: 14, wisdom: 14, intelligence: 6 },
+      ),
+    ],
+  },
+  {
+    ...rogueClassFixture,
+    description:
+      'É uma das classes mais rápidas e desvia bem, mas aguenta poucos golpes.',
+    flavorText: null,
+    specializations: [
+      specialization('thief', 'Ladrão', ['intelligence'], ['dexterity'], {
+        dexterity: 22,
+        intelligence: 6,
+      }),
+      specialization(
+        'assassin',
+        'Assassino',
+        ['intelligence', 'luck'],
+        ['dexterity'],
+        { dexterity: 22, intelligence: 6, luck: 6 },
+        [
+          whileActive(
+            'No seu primeiro ataque do combate, se o alvo ainda não agiu, ganhe +8 de Ataque.',
+            { kind: 'whileFirstStrike' },
+            flat('attack', 8),
+          ),
+        ],
+      ),
+      specialization('spy', 'Espião', ['charisma'], ['dexterity'], {
+        dexterity: 22,
+        charisma: 6,
+      }),
+      specialization(
+        'trickster',
+        'Trapaceiro',
+        ['charisma', 'luck'],
+        ['dexterity'],
+        { dexterity: 22, charisma: 6, luck: 6 },
+      ),
+    ],
+  },
+  {
+    ...warriorClassFixture,
+    playerClass: 'warlock',
+    name: 'Bruxo',
+    description:
+      'É quem mais devolve dano ao inimigo, mas desvia pouco e tem pouca Defesa.',
+    flavorText: null,
+    essentialAttributes: ['spirit', 'sanity'],
+    baseModifiers: {
+      attack: 5,
+      defense: 2,
+      accuracy: 50,
+      evasion: 15,
+      celerity: 10,
+      piercing: 1,
+      reflection: 2,
+    },
+    attributeAffinity: { spirit: 'essential', sanity: 'essential' },
+    lockMinimums: { spirit: 10, sanity: 10 },
+    techniques: [
+      technique('spirit', 'Espírito'),
+      technique('sanity', 'Sanidade'),
+    ],
+    strengths: [],
+    weaknesses: [],
+    specializations: [
+      specialization(
+        'demonologist',
+        'Demonologista',
+        ['endurance'],
+        ['spirit'],
+        { spirit: 14, sanity: 10, endurance: 6 },
+        [
+          {
+            text: 'Em combate, ao pagar um custo com vida, ganhe +2 de Ataque até o fim do combate, até +6.',
+            trigger: { kind: 'onLifeCostPaid' },
+            cost: [],
+            activation: [flat('attack', 2)],
+            duration: { kind: 'untilNextCombatEnd' },
+            mark: 'buff',
+            limit: { uses: 3, per: 'combat' },
+          },
+        ],
+      ),
+      specialization('occultist', 'Ocultista', ['intelligence'], ['sanity'], {
+        spirit: 10,
+        sanity: 14,
+        intelligence: 6,
+      }),
+      specialization('pact-bearer', 'Pactário', ['charisma'], ['spirit'], {
+        spirit: 14,
+        sanity: 10,
+        charisma: 6,
+      }),
+      specialization(
+        'abyssalist',
+        'Abissalista',
+        ['wisdom'],
+        ['spirit', 'sanity'],
+        { spirit: 14, sanity: 14, wisdom: 6 },
+      ),
+    ],
+  },
+]

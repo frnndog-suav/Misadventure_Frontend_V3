@@ -238,6 +238,23 @@ describe('effectIcons (REQ-247, D-136)', () => {
     ])
   })
 
+  it('REQ-247: a redução de todos os inimigos mostra os modificadores', () => {
+    expect(
+      effectIcons([
+        {
+          kind: 'enemyAuraFlat',
+          changes: [{ modifier: 'accuracy', amount: -4 }],
+        },
+      ]),
+    ).toEqual([
+      {
+        glyph: { kind: 'modifier', modifier: 'accuracy' },
+        label: `${minus}4`,
+        trend: 'negative',
+      },
+    ])
+  })
+
   it('várias ações viram vários ícones, na ordem', () => {
     expect(
       effectIcons([

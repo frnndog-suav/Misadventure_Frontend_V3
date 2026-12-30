@@ -614,6 +614,10 @@
   .new-game__class-details .new-game__specialization p {
     margin-block: 0 var(--space-1);
   }
+  /* T-439: três atributos cabem numa linha em 1280 × 720. */
+  .new-game__specialization .new-game__icons {
+    column-gap: clamp(var(--space-3), 1.25vw, var(--space-6));
+  }
   .new-game__class-art {
     max-block-size: clamp(5rem, 100dvh - 40rem, 16rem);
   }

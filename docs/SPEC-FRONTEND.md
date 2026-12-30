@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.255 · **Data:** 2026-12-30
+> **Versão da spec:** 2.256 · **Data:** 2026-12-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2502,7 +2502,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
   - Começa sempre do zero: banco vazio e conteúdo do commit. Saves e cartas editadas ficam só lá e somem ao desligar ou ao reiniciar o PC.
   - Uma porta só (8090, acessível só do próprio PC). A API fica em `/api`, porque `/lab` é rota da tela e do backend, e as imagens em `/imagens`, porque `/assets` é da build.
   - O cache de build é apagado a cada vez. Vantagem: não sobra nada. Custo: ligar baixa as dependências de novo. Rejeitado o Docker Compose: ele não remove sozinho os contêineres parados pelo reinício do PC.
-- **D-210 — Efeitos das especializações (2026-12-30).** FEAT-60, lotes 0 e 1, T-434 a T-436. O Editor preserva os tipos novos e os edita pelo JSON, sem campos guiados. Vantagem: libera o backend antes, com menos tela. Desvantagem: criar esses efeitos à mão exige JSON. Campos guiados entram numa tarefa própria, se o autor pedir. As faixas de porcentagem e quantidade ficam com o backend, como nos demais efeitos. Na etapa Classe do Novo jogo, as linhas de especializações têm altura própria e colunas mais próximas, para os textos definitivos do Guerreiro caberem em 1280 × 720 (REQ-324).
+- **D-210 — Efeitos das especializações (2026-12-30).** FEAT-60, lotes 0 e 1, T-434 a T-436. O Editor preserva os tipos novos e os edita pelo JSON, sem campos guiados. Vantagem: libera o backend antes, com menos tela. Desvantagem: criar esses efeitos à mão exige JSON. Campos guiados entram numa tarefa própria, se o autor pedir. As faixas de porcentagem e quantidade ficam com o backend, como nos demais efeitos. Na etapa Classe do Novo jogo, as linhas de especializações têm altura própria e colunas mais próximas, para os textos definitivos do Guerreiro caberem em 1280 × 720 (REQ-324). Complemento (T-439): as faixas escritas no formato do contrato (1 a 100% da vida do alvo, 1 a 8 slots, redução de pelo menos 1) são conferidas no cliente; as demais continuam com o backend. Vantagem: um valor fora do acordo aparece na hora. Desvantagem: se o contrato ampliar uma faixa, o cliente muda antes. Os ícones de atributo das especializações ficam mais próximos em telas estreitas, para três caberem numa linha.
 - **D-209 — Diagramas das regras (2026-12-30).** T-433. Os diagramas do README viram caixas e setas em HTML, na ordem em que o README cita os passos, e cada bifurcação lista as saídas com o destino. Sem lib nova e sem mudar o README, que é compartilhado. Rejeitada a lib `mermaid`: o desenho seria mais livre, mas pesa muito mais, fica pequeno em tela estreita e é pior para leitor de tela. Custo: uma notação que o README ainda não usa aparece como código até o leitor aprender, e um teste avisa.
 - **D-208 — Telas de leitura (2026-12-30).** T-421 a T-423. "Voltar" das Regras passa a levar à tela de origem, como em Configurações, com o componente `BackButton`. A miniatura do "Padrão" é um texto, porque o backend só informa a capa mais recente quando ela está em uso.
 
@@ -4232,7 +4232,7 @@ Fora desta tarefa: criar os efeitos que faltam.
 
 - Os nove cenários do aditivo passam contra a API real, com o MSW desligado.
 
-- [ ] **T-439 — Aceitar os formatos do lote 3 da FEAT-60** (REQ-361 e REQ-369, D-210).
+- [x] **T-439 — Aceitar os formatos do lote 3 da FEAT-60** (REQ-361 e REQ-369, D-210).
 
 #### Critérios da T-439
 
@@ -4792,3 +4792,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.253 | 2026-12-30 | T-438 concluída. Nove cenários do lote 2 da FEAT-60 validados na API 1.202 (CONTRATO v1.203, devlog 607). |
 | 2.254 | 2026-12-30 | FEAT-60, lote 3, planejado: T-439 e T-440. CONTRATO v1.205 (devlog 608). |
 | 2.255 | 2026-12-30 | Ambiente de teste descartável no Docker, com laboratório e editor. T-441, D-211 (devlog 609). |
+| 2.256 | 2026-12-30 | T-439 concluída com mocks. Cliente e Editor aceitam os cinco formatos do lote 3 da FEAT-60. Complemento da D-210 (devlog 610). |

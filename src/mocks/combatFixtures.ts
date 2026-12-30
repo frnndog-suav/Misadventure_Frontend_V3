@@ -890,6 +890,19 @@ export const attackBoostPreviews: Readonly<Record<string, AttackBoostPreview>> =
       [15, '4 cartas no mesmo ataque'],
       [15, 'Dupla de Força'],
     ),
+    // FEAT-60, lote 3: segundo ataque do Mestre Marcial.
+    d1: { ...boostPreview(20, 6, [20, '1 carta principal']), attack: 5 },
+    d2: { ...boostPreview(20, 6, [20, '1 carta principal']), attack: 5 },
+    'd1,d2': {
+      ...boostPreview(
+        60,
+        8,
+        [40, '2 cartas principais'],
+        [5, '2 cartas no mesmo ataque'],
+        [15, 'Dupla de Destreza'],
+      ),
+      attack: 5,
+    },
   }
 const boostSnapshot: Party = {
   ...soloSnapshot,
@@ -1411,6 +1424,136 @@ const swordsmanAttack: PartyActionResponse = {
   ],
 }
 
+/**
+ * FEAT-60, lote 3 (CONTRATO v1.205): Mestre Marcial sem arma, com dois ataques
+ * no turno. O primeiro, sem Reforço, deixa um; o segundo, reforçado, nenhum.
+ */
+const martialHand = [
+  { copyId: 'd1', cardId: 'fixture.dexterity-basic' },
+  { copyId: 'd2', cardId: 'fixture.dexterity-basic' },
+  { copyId: 'r1', cardId: 'fixture.endurance-basic' },
+]
+const martialSnapshot: Party = {
+  ...soloSnapshot,
+  id: 'party-combat-martial-master',
+  combat: {
+    ...soloCombat,
+    turn: { ...soloCombat.turn, phase: 'prepare', attacksRemaining: 2 },
+    boostableCards: [
+      { copyId: 'd1', role: 'main' },
+      { copyId: 'd2', role: 'main' },
+    ],
+    abilities: [],
+    effects: [],
+  },
+  members: [
+    {
+      ...soloSnapshot.members[0]!,
+      player: {
+        ...hurtPlayer,
+        playerClasses: [{ playerClass: 'monk', deckLockMet: true }],
+        specializations: [
+          {
+            classId: 'monk',
+            specializationId: 'martial-master',
+            deckLockMet: true,
+          },
+        ],
+        peak: 30,
+        maxHealth: 26,
+        health: 26,
+        equipment: { ...hurtPlayer.equipment, weapon: null },
+        equipmentStates: { ...hurtPlayer.equipmentStates, weapon: null },
+        effectiveModifiers: {
+          attack: 5,
+          defense: 2,
+          accuracy: 59,
+          evasion: 33,
+          celerity: 15,
+          piercing: 0,
+          reflection: 0,
+        },
+        modifierBreakdown: {
+          attack: at30(4),
+          defense: at30(2),
+          accuracy: at30(46),
+          evasion: at30(26),
+          celerity: at30(12),
+          piercing: at30(0),
+          reflection: at30(0),
+        },
+        hand: martialHand.map(({ cardId }) => cardId),
+        handCopies: martialHand,
+        availableActions: ['escapeCombat', 'combatAttack', 'endCombatTurn'],
+      },
+    },
+  ],
+}
+function martialAttack(
+  attacksRemaining: number,
+  targetHealth: number,
+  damage: number,
+  boost?: { cards: typeof martialHand; bonusPercent: number },
+): PartyActionResponse {
+  const combat = martialSnapshot.combat!
+  const host = martialSnapshot.members[0]!
+  const spent = boost?.cards ?? []
+  const kept = martialHand.filter((copy) => !spent.includes(copy))
+  const done = attacksRemaining === 0
+  return {
+    ...martialSnapshot,
+    combat: {
+      ...combat,
+      turn: { ...combat.turn, phase: 'attack', attacksRemaining },
+      enemies: combat.enemies.map((enemy) => ({
+        ...enemy,
+        health: targetHealth,
+      })),
+      ...(done && { attackTargetIds: [], boostableCards: [] }),
+    },
+    members: [
+      {
+        ...host,
+        player: {
+          ...host.player,
+          hand: kept.map(({ cardId }) => cardId),
+          handCopies: kept,
+          attributeDiscardPileCount:
+            host.player.attributeDiscardPileCount + spent.length,
+          availableActions: done
+            ? ['escapeCombat', 'endCombatTurn']
+            : host.player.availableActions,
+        },
+      },
+    ],
+    combatUpdates: [
+      ...(boost
+        ? [
+            {
+              type: 'combatAttackBoosted' as const,
+              combatId,
+              actorId: member.id,
+              targetId: enemyId,
+              ...boost,
+            },
+          ]
+        : []),
+      {
+        type: 'combatDamageResolved',
+        combatId,
+        actorId: member.id,
+        targetId: enemyId,
+        source: 'attack',
+        hit: true,
+        damage,
+        reflectedDamage: 0,
+        targetHealth,
+        actorHealth: 26,
+      },
+    ],
+  }
+}
+
 const scenarios: ReadonlyMap<unknown, Scenario> = new Map<unknown, Scenario>([
   [
     secretsSnapshot.id,
@@ -1443,6 +1586,28 @@ const scenarios: ReadonlyMap<unknown, Scenario> = new Map<unknown, Scenario>([
     {
       party: swordsmanSnapshot,
       actions: { [`combatAttack:${enemyId}`]: swordsmanAttack },
+    },
+  ],
+  [
+    martialSnapshot.id,
+    {
+      party: martialSnapshot,
+      actions: {
+        [`combatAttack:${enemyId}`]: martialAttack(1, 6, 2),
+        [`combatAttack:${enemyId}:d1`]: martialAttack(0, 2, 4, {
+          cards: martialHand.slice(0, 1),
+          bonusPercent: 20,
+        }),
+        [`combatAttack:${enemyId}:d2`]: martialAttack(0, 2, 4, {
+          cards: martialHand.slice(1, 2),
+          bonusPercent: 20,
+        }),
+        [`combatAttack:${enemyId}:d1,d2`]: martialAttack(0, 1, 5, {
+          cards: martialHand.slice(0, 2),
+          bonusPercent: 60,
+        }),
+        endCombatTurn: soloEnd('defeat'),
+      },
     },
   ],
   [crowdSnapshot.id, { party: crowdSnapshot, actions: {} }],

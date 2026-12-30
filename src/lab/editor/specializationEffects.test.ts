@@ -4,6 +4,7 @@ import type { Effect } from '../../api/effects'
 import {
   classesFixture,
   batchTwoClassesFixture,
+  batchThreeClassesFixture,
 } from '../../mocks/classFixtures'
 import {
   grayHarborFixture,
@@ -66,9 +67,13 @@ it('REQ-369: os tipos novos têm nome em português', () => {
     'onCombatCycleEnd',
     'whileTargetEnemyType',
     'onElementAbilityDamage',
+    'whileTargetHealthPercent',
+    'whileFirstStrike',
+    'whileSlotEmpty',
+    'onLifeCostPaid',
   ])
     expect(partKindLabel('trigger', kind)).not.toBe(kind)
-  for (const kind of ['combatAuraFlat', 'extraEnchantment'])
+  for (const kind of ['combatAuraFlat', 'extraEnchantment', 'enemyAuraFlat'])
     expect(partKindLabel('activation', kind)).not.toBe(kind)
 })
 
@@ -99,6 +104,35 @@ it('REQ-369: carta e classe preservam os gatilhos e passivos do lote 2', () => {
   const form = formFromCard({ ...shortSwordFixture, effects: all } as Card)
   expect(toInput(form)).toMatchObject({ effects: all })
   for (const classDefinition of batchTwoClassesFixture) {
+    const input = toClassInput(
+      formFromClass({ status: 'published', classDefinition }),
+    )
+    expect(input?.specializations?.map((s) => s.effects)).toEqual(
+      classDefinition.specializations.map((s) => s.effects),
+    )
+  }
+})
+
+it('REQ-369: carta e classe preservam os formatos e passivos do lote 3', () => {
+  const all = batchThreeClassesFixture.flatMap((c) =>
+    c.specializations.flatMap((s) => s.effects),
+  )
+  expect(all.map(({ trigger }) => trigger?.kind)).toEqual(
+    expect.arrayContaining([
+      'whileTargetHealthPercent',
+      'whileFirstStrike',
+      'whileSlotEmpty',
+      'onLifeCostPaid',
+      'whileHandCount',
+      'whileInventoryResourceCount',
+    ]),
+  )
+  expect(
+    all.flatMap(({ activation }) => activation.map(({ kind }) => kind)),
+  ).toEqual(expect.arrayContaining(['enemyAuraFlat', 'extraAttack']))
+  const form = formFromCard({ ...shortSwordFixture, effects: all } as Card)
+  expect(toInput(form)).toMatchObject({ effects: all })
+  for (const classDefinition of batchThreeClassesFixture) {
     const input = toClassInput(
       formFromClass({ status: 'published', classDefinition }),
     )

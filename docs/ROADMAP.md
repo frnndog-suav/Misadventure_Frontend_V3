@@ -1,6 +1,6 @@
 # Misadventures — Roadmap de desenvolvimento
 
-> **Versão:** 1.176 · **Data:** 2026-12-30
+> **Versão:** 1.177 · **Data:** 2026-12-30
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend; o autor copia o arquivo inteiro quando ele muda. Base: README Parte III (III.2 e III.4). As regras estão em [`README.md`](README.md); o que trafega entre os lados, em [`CONTRATO.md`](CONTRATO.md).
 
@@ -439,3 +439,4 @@ O Momento 1 fecha com uma campanha solo jogável no navegador. Após o acabament
 | 1.174 | 2026-12-30 | FEAT-60, lote 2 validado nos dois lados (T-438, CONTRATO v1.203). A FEAT segue em andamento pelos lotes 3 a 9. |
 | 1.175 | 2026-12-30 | FEAT-60, lote 3 (Menestrel, Caçador, Assassino, Asceta, Mestre Marcial, Demonologista e Ilusionista) `proposto (BE)` no CONTRATO v1.204. Aguarda a resposta do FE. |
 | 1.176 | 2026-12-30 | FEAT-60, lote 3 `acordado` (CONTRATO v1.205). O backend pode implementar, mas só grava os cinco formatos no conteúdo depois do aviso de alinhamento do FE. |
+| 1.177 | 2026-12-30 | FEAT-60, lote 3: o frontend já aceita os cinco formatos novos (T-439) e o backend pode gravá-los no conteúdo. Falta a entrega do backend e a validação na API real (T-440). |

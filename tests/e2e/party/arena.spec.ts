@@ -383,3 +383,50 @@ test('REQ-369: a compra do Espadachim mostra o texto do efeito, sem carta de ori
     'No seu primeiro ataque de cada turno, compre 1 carta de atributo',
   )
 })
+
+test('REQ-361: com dois ataques, o segundo aceita Reforço e começa sem cartas escolhidas (T-439)', async ({
+  page,
+}) => {
+  await page.goto('/grupo/party-combat-martial-master')
+  await attackEnemy(page)
+  await skipCombat(page)
+  const menu = await openEnemy(page)
+  await expect(
+    menu.getByRole('button', { name: 'Atacar', exact: true }),
+  ).toBeEnabled()
+  await menu.getByRole('button', { name: 'Reforçar ataque' }).click()
+  const strip = page.getByRole('group', { name: 'Reforçar ataque' })
+  const cards = page.locator('.table-hand__card')
+  await expect(page.locator('[data-boost="picked"]')).toHaveCount(0)
+  await cards.nth(0).click()
+  await cards.nth(1).click()
+  await expect(strip.getByRole('status')).toHaveText('Ataque 5 → 8')
+  const request = page.waitForRequest((req) => req.url().endsWith('/actions'))
+  await strip.getByRole('button', { name: 'Atacar' }).click()
+  expect((await request).postDataJSON()).toMatchObject({
+    type: 'combatAttack',
+    boostCopyIds: ['d1', 'd2'],
+  })
+  await skipCombat(page)
+  await expect(page.getByRole('region', { name: 'Mão (1)' })).toBeVisible()
+  await expect(
+    (await openEnemy(page)).getByRole('button', {
+      name: 'Atacar',
+      exact: true,
+    }),
+  ).toBeDisabled()
+})
+
+test('REQ-361: o turno pode acabar sem o segundo ataque (T-439)', async ({
+  page,
+}) => {
+  await page.goto('/grupo/party-combat-martial-master')
+  await attackEnemy(page)
+  await skipCombat(page)
+  const request = page.waitForRequest((req) => req.url().endsWith('/actions'))
+  await page.getByRole('button', { name: 'Encerrar turno' }).click()
+  expect((await request).postDataJSON()).toMatchObject({
+    type: 'endCombatTurn',
+  })
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})

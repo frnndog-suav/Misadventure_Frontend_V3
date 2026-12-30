@@ -690,6 +690,32 @@ describe('REQ-361: escolha do Reforço', () => {
   })
 })
 
+it('REQ-361: a escolha do primeiro ataque não passa para o segundo (T-439)', () => {
+  const { party, actions } = combatScenario('party-combat-martial-master')!
+  expect(party.combat!.turn.attacksRemaining).toBe(2)
+  const after = actions['combatAttack:wolf-1']!
+  expect(after.combat!.turn).toMatchObject({
+    phase: 'attack',
+    attacksRemaining: 1,
+  })
+  const { result, rerender } = renderHook(
+    ({ current }) => useBoostChoice(current),
+    { initialProps: { current: party.combat! } },
+  )
+  act(() => result.current.start('wolf-1'))
+  act(() => result.current.choice!.toggle('d1'))
+  rerender({ current: after.combat! })
+  expect(result.current.choice).toBeNull()
+  act(() => result.current.start('wolf-1'))
+  expect(result.current.choice!.picked).toEqual([])
+
+  setup(after)
+  expect(screen.getByRole('button', { name: 'Encerrar turno' })).toBeEnabled()
+  fireEvent.click(fighter(/Lobo Cinzento/))
+  for (const name of ['Atacar', 'Reforçar ataque'])
+    expect(screen.getByRole('button', { name })).toBeEnabled()
+})
+
 describe('T-386: Técnica de classe no combate', () => {
   const party = combatScenario('party-combat-boost')!.party
   const withTechniques = (

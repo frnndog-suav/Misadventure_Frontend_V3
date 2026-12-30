@@ -335,6 +335,10 @@ describe('REQ-369: formatos da FEAT-60', () => {
     { kind: 'onBasicAttack', tags: [], firstOfTurn: true },
     { kind: 'onCombatCycleEnd' },
     { kind: 'onElementAbilityDamage', element: 'celestial' },
+    { kind: 'whileTargetHealthPercent', percent: 50, op: 'lte' },
+    { kind: 'whileFirstStrike' },
+    { kind: 'whileSlotEmpty', slots: ['weapon'] },
+    { kind: 'onLifeCostPaid' },
   ])('REQ-369: aceita o gatilho $kind com limite', (trigger) => {
     const input = { ...effect, trigger, limit: { uses: 2, per: 'combat' } }
     expect(effectSchema.parse(input)).toEqual(input)
@@ -346,6 +350,10 @@ describe('REQ-369: formatos da FEAT-60', () => {
       changes: [{ modifier: 'defense', amount: 2 }],
     },
     { kind: 'extraEnchantment', count: 1 },
+    {
+      kind: 'enemyAuraFlat',
+      changes: [{ modifier: 'accuracy', amount: -4 }],
+    },
   ])('REQ-369: aceita a ativação $kind', (activation) => {
     expect(activationSchema.parse(activation)).toEqual(activation)
   })
@@ -361,6 +369,18 @@ describe('REQ-369: formatos da FEAT-60', () => {
     { trigger: { kind: 'whileTargetEnemyType', enemyTypes: ['unknown'] } },
     { trigger: { kind: 'onElementAbilityDamage', element: 'unknown' } },
     { trigger: { kind: 'onElementAbilityDamage' } },
+    ...[0, 101].map((percent) => ({
+      trigger: { kind: 'whileTargetHealthPercent', percent, op: 'lte' },
+    })),
+    { trigger: { kind: 'whileTargetHealthPercent', percent: 50 } },
+    { trigger: { kind: 'whileSlotEmpty', slots: [] } },
+    { trigger: { kind: 'whileSlotEmpty', slots: Array(9).fill('weapon') } },
+    { trigger: { kind: 'whileSlotEmpty', slots: ['unknown'] } },
+    ...[0, 4].map((amount) => ({
+      activation: [
+        { kind: 'enemyAuraFlat', changes: [{ modifier: 'accuracy', amount }] },
+      ],
+    })),
     { limit: { uses: 0, per: 'combat' } },
     { limit: { uses: 1, per: 'turn' } },
     { trigger: { kind: 'whileHealthPercent', percent: 50 } },

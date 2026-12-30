@@ -115,6 +115,17 @@ export const triggerSchema = z.discriminatedUnion('kind', [
     element: elementSchema,
   }),
   z.object({
+    kind: z.literal('whileTargetHealthPercent'),
+    percent: z.number().min(1).max(100),
+    op: comparisonSchema,
+  }),
+  z.object({ kind: z.literal('whileFirstStrike') }),
+  z.object({
+    kind: z.literal('whileSlotEmpty'),
+    slots: z.array(equipmentSlotSchema).min(1).max(8),
+  }),
+  z.object({ kind: z.literal('onLifeCostPaid') }),
+  z.object({
     kind: z.literal('onCombatFleeAttempt'),
   }),
   z.object({
@@ -684,6 +695,13 @@ export const activationSchema = z.discriminatedUnion('kind', [
     ),
   }),
   z.object({ kind: z.literal('extraEnchantment'), count: z.number() }),
+  /** FEAT-60; vale para todos os inimigos do combate. */
+  z.object({
+    kind: z.literal('enemyAuraFlat'),
+    changes: z.array(
+      z.object({ modifier: modifierSchema, amount: z.number().max(-1) }),
+    ),
+  }),
 ])
 export type Activation = z.infer<typeof activationSchema>
 
