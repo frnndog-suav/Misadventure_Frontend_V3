@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.253 · **Data:** 2026-12-30
+> **Versão da spec:** 2.254 · **Data:** 2026-12-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2463,7 +2463,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
   - **T-408 (D-202):** o uso sai do resumo e vai para uma barra acima da mão, no mapa e no encontro. O botão abre a escolha das cartas; indisponível, mostra o motivo recebido. No resumo a Técnica é só informação.
 - **REQ-363 — Design system.** Dado `docs/DESIGN-SYSTEM.md`, então ele lista tokens, componentes, variantes e quando usar cada um. Dado o laboratório, então a vitrine (REQ-07) mostra todos eles. Dada uma tela nova, então ela usa esses componentes; um teste falha quando um componente de `src/ui` não está no catálogo. A vitrine fica em `/lab/componentes`, no item "Componentes" do menu do laboratório. Cada componente e cada variante do documento tem uma demonstração, ou aponta para o componente que o mostra; as sobreposições abrem por botão. O teste também falha quando falta um componente ou um token no documento (D-187).
 
-### FEAT-60 — Efeitos das especializações (lotes 0 a 2, D-210)
+### FEAT-60 — Efeitos das especializações (lotes 0 a 3, D-210)
 
 - **REQ-369 — Efeitos de especialização.** Dado um efeito com os gatilhos, as ativações ou o `limit` da FEAT-60, então o catálogo, a partida e o Editor o aceitam. Dado um status com `sourceCardId: null`, então "Origem:" mostra o nome da especialização de `sourceSpecialization`. Dada uma opção de efeito com origem `specialization`, então ela mostra o nome da especialização no lugar do da carta. Dado um `combatEffectActivated` com `cardId: null`, então o aviso mostra o `text` recebido. Dado um efeito desses aberto e salvo no Editor, então nada dele se perde, inclusive o `limit`. Os valores vêm prontos: a tela não confere a trava, não soma bônus e não conta usos.
 - **REQ-370 — Texto da especialização.** Dada uma especialização com `description`, então o texto aparece na escolha da provação, no resumo do host, na ficha completa do host e na ficha do ajudante; nas fichas, junto da situação da trava, também com a trava não cumprida. Dada `description: null`, então nada aparece no lugar.
@@ -4228,6 +4228,24 @@ Fora desta tarefa: criar os efeitos que faltam.
 
 - Os nove cenários do aditivo passam contra a API real, com o MSW desligado.
 
+- [ ] **T-439 — Aceitar os formatos do lote 3 da FEAT-60** (REQ-361 e REQ-369, D-210).
+
+#### Critérios da T-439
+
+- Em `src/api`, aceitar `whileTargetHealthPercent`, `whileFirstStrike`, `whileSlotEmpty`, `onLifeCostPaid` e `enemyAuraFlat`. Valores fora do contrato continuam recusados.
+- No Editor, abrir e salvar carta e classe com cada formato novo, e com `whileHandCount`, `whileInventoryResourceCount` e `extraAttack` como passivos, devolve o mesmo efeito. Tipos novos com rótulo em pt-BR e editados pelo JSON.
+- `enemyAuraFlat` mostra os ícones dos modificadores, como `combatAuraFlat` (REQ-247).
+- Fixtures do MSW com as sete especializações, com os textos e efeitos da seção, e um turno do Mestre Marcial que começa com `attacksRemaining: 2`.
+- Dado o primeiro de dois ataques feito, então "Atacar" e "Reforçar ataque" continuam disponíveis, a escolha de cartas do primeiro não passa para o segundo, e encerrar o turno sem o segundo ataque é possível.
+- Os sete textos cabem na etapa Classe do Novo jogo em 1280 × 720, sem rolar (REQ-324).
+- Ao terminar, avisar o backend de que o cliente aceita os formatos.
+
+- [ ] **T-440 — Validar o lote 3 da FEAT-60 com o backend real** (REQ-361, REQ-369 e REQ-370, depende da T-439 e do backend).
+
+#### Critérios da T-440
+
+- Os dez cenários do aditivo passam contra a API real, com o MSW desligado.
+
 - [x] **T-424 — Priorizar a criação de grupo na campanha** (REQ-316, REQ-317 e REQ-323).
 
 #### Critérios da T-424
@@ -4758,3 +4776,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.251 | 2026-12-30 | FEAT-60, lote 2, planejado: T-437 e T-438. CONTRATO v1.200 (devlog 605). |
 | 2.252 | 2026-12-30 | T-437 concluída com mocks. Cliente e Editor aceitam os gatilhos do lote 2 da FEAT-60 (CONTRATO v1.201, devlog 606). |
 | 2.253 | 2026-12-30 | T-438 concluída. Nove cenários do lote 2 da FEAT-60 validados na API 1.202 (CONTRATO v1.203, devlog 607). |
+| 2.254 | 2026-12-30 | FEAT-60, lote 3, planejado: T-439 e T-440. CONTRATO v1.205 (devlog 608). |
