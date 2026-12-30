@@ -7,6 +7,8 @@ import {
   healingPotionFixture,
   strengthBasicFixture,
 } from '../../mocks/catalogFixtures'
+import { classesFixture } from '../../mocks/classFixtures'
+import { combatScenario } from '../../mocks/combatFixtures'
 import { partyCreatedFixture } from '../../mocks/partyFixtures'
 import { EffectsPanel } from './EffectsPanel'
 
@@ -354,4 +356,17 @@ describe('REQ-54: status e ativação em Preparar', () => {
       )
     },
   )
+})
+
+it('REQ-369: o status de especialização mostra o nome dela como origem', () => {
+  const { party } = combatScenario('party-combat-gladiator')!
+  render(
+    <EffectsPanel
+      player={party.members[0]!.player}
+      cards={cards}
+      classes={classesFixture}
+      pending={false}
+    />,
+  )
+  expect(screen.getByText('Origem: Gladiador')).toBeInTheDocument()
 })

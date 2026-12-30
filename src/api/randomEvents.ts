@@ -53,7 +53,7 @@ export const eventOutcomeSchema = z.object({
     z.discriminatedUnion('type', [
       z.object({
         type: z.literal('effect'),
-        effect: effectSchema.omit({ trigger: true, cost: true }),
+        effect: effectSchema.omit({ trigger: true, cost: true, limit: true }),
       }),
       z.object({ type: z.literal('drawRewards'), count: positive }),
       z.object({ type: z.literal('searchReward'), cardId: z.string() }),

@@ -84,6 +84,8 @@ export type EffectForm = Record<keyof typeof effectPartLabels, string> & {
   text: string
   mark: Effect['mark']
   polarity: ZoneEffect['polarity']
+  /** FEAT-60: preservado; só muda pelo JSON (D-210). */
+  limit?: Effect['limit']
 }
 
 export function effectToForm(effect: Effect | ZoneEffect): EffectForm {
@@ -95,6 +97,7 @@ export function effectToForm(effect: Effect | ZoneEffect): EffectForm {
     duration: JSON.stringify(effect.duration),
     mark: 'mark' in effect ? effect.mark : null,
     polarity: 'polarity' in effect ? effect.polarity : 'positive',
+    ...(effect.limit && { limit: effect.limit }),
   }
 }
 

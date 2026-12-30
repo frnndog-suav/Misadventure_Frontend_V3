@@ -34,7 +34,7 @@ test('REQ-274 REQ-276 cria, restringe e publica uma habilidade', async ({
   ).toContainText('Cavaleiro')
   await expect(
     page.getByRole('complementary', { name: 'Prévia' }),
-  ).not.toContainText('Campeão')
+  ).not.toContainText('Bárbaro')
   await page.getByRole('link', { name: 'Voltar às habilidades' }).click()
   await expect(page.getByRole('dialog')).toContainText('Sair sem salvar?')
   await page.getByText('Continuar editando').click()
@@ -47,7 +47,7 @@ test('REQ-274 REQ-276 cria, restringe e publica uma habilidade', async ({
       .first(),
   ).toBeChecked()
   await expect(users.getByLabel('Cavaleiro', { exact: true })).toBeChecked()
-  await expect(equipment.getByLabel('Campeão', { exact: true })).toBeChecked()
+  await expect(equipment.getByLabel('Bárbaro', { exact: true })).toBeChecked()
   await page.getByLabel('Texto', { exact: true }).fill('Uma rajada forte.')
   await page.getByRole('button', { name: 'Publicar', exact: true }).click()
   await expect(page.getByText('Publicada', { exact: true })).toBeVisible()

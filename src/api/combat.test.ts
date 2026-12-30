@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { abilitySchema, combatEventCardSchema } from './catalog'
-import { combatStateSchema, combatUpdateSchema } from './combat'
+import {
+  combatStateSchema,
+  combatUpdateSchema,
+  triggeredEffectChoiceSchema,
+} from './combat'
 import { labConfigSchema } from './labConfig'
 import { combatScenario } from '../mocks/combatFixtures'
 import { partySchema, actionNotAllowedDetailsSchema } from './parties'
@@ -198,4 +202,67 @@ describe('REQ-344: FEAT-50 no combate (CONTRATO v1.168)', () => {
         combatUpdateSchema.safeParse({ ...base, ...receipt }).success,
       ).toBe(true)
   })
+})
+
+describe('REQ-369: origem de especialização (FEAT-60)', () => {
+  const origin = {
+    type: 'specialization',
+    classId: 'warrior',
+    specializationId: 'swordsman',
+    effectIndex: 1,
+  }
+
+  it('REQ-369: aceita a origem na opção, na opção bloqueada e na escolha', () => {
+    const { combat } = combatScenario('party-combat-secrets')!.party
+    const option = {
+      effectId: 'e',
+      text: 'Texto',
+      origin,
+      targetIds: [],
+      vigorCost: 0,
+      paymentCosts: [],
+    }
+    const blocked = {
+      type: 'effect',
+      effectId: 'e',
+      text: 'Texto',
+      origin,
+      targetId: null,
+      reasonText: 'Motivo.',
+    }
+    const parsed = combatStateSchema.parse({
+      ...combat,
+      effects: [option],
+      unavailableOptions: [blocked],
+    })
+    expect(parsed.effects).toEqual([option])
+    expect(parsed.unavailableOptions).toEqual([blocked])
+    const choice = {
+      choiceId: 'c',
+      memberId: 'm',
+      decisionDeadlineAt: null,
+      effects: [
+        {
+          effectId: 'e',
+          text: 'Texto',
+          origin,
+          mode: 'automatic',
+          paymentCosts: [],
+        },
+      ],
+    }
+    expect(triggeredEffectChoiceSchema.parse(choice)).toEqual(choice)
+  })
+})
+
+it('REQ-369: as respostas do Gladiador e do Espadachim seguem o contrato', () => {
+  const gladiator = combatScenario('party-combat-gladiator')!.party
+  expect(partySchema.parse(gladiator).members[0]!.player.statuses).toEqual(
+    gladiator.members[0]!.player.statuses,
+  )
+  const { party, actions } = combatScenario('party-combat-swordsman')!
+  expect(partySchema.safeParse(party).success).toBe(true)
+  const [bought] = actions['combatAttack:wolf-1']!.combatUpdates!
+  expect(combatUpdateSchema.parse(bought)).toEqual(bought)
+  expect(bought).toMatchObject({ cardId: null })
 })

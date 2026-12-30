@@ -520,8 +520,9 @@ describe('REQ-213: classe', () => {
     expect(lines()).toEqual([
       'Trava: 10 Força e 10 Resistência',
       'Trava: 10 Força, 14 Resistência e 6 Sabedoria',
-      'Trava: 14 Força e 10 Resistência',
-      'Trava: 10 Força e 14 Resistência',
+      'Trava: 14 Força, 14 Resistência e 6 Espírito',
+      'Trava: 14 Força, 6 Destreza e 10 Resistência',
+      'Trava: 14 Força, 14 Resistência e 6 Carisma',
     ])
     expect(
       within(details).getByRole('button', { name: 'Ajuda: Trava' }),
@@ -551,7 +552,9 @@ describe('REQ-213: classe', () => {
     const list = screen.getByRole('list', { name: 'Especializações' })
     const item = within(list).getAllByRole('listitem')[0]
     expect(item).toHaveTextContent('Cavaleiro')
-    expect(item).toHaveTextContent('Defende com a armadura e a sabedoria.')
+    expect(item).toHaveTextContent(
+      'Em combate, você e seus aliados ganham +2 de Defesa.',
+    )
     expect(item).not.toHaveTextContent('Juramento antes da espada.')
     expect(item).not.toHaveTextContent('Reforça')
     expect(item).not.toHaveTextContent('Adiciona')
@@ -651,11 +654,11 @@ describe('REQ-213: classe', () => {
     await pickClass(/^Guerreiro/)
     const list = screen.getByRole('list', { name: 'Especializações' })
     const knight = within(list).getByRole('heading', { name: 'Cavaleiro' })
-    const champion = within(list).getByRole('heading', { name: 'Campeão' })
+    const barbarian = within(list).getByRole('heading', { name: 'Bárbaro' })
     expect(knight.style.fontFamily).toContain('Cinzel')
-    expect(champion.style.fontFamily).toContain('Cinzel')
+    expect(barbarian.style.fontFamily).toContain('Cinzel')
     expect(knight.getAttribute('style')).not.toBe(
-      champion.getAttribute('style'),
+      barbarian.getAttribute('style'),
     )
   })
 
@@ -753,14 +756,21 @@ describe('REQ-214: build', () => {
     const names = within(group)
       .getAllByRole('img')
       .map((i) => i.getAttribute('aria-label'))
-    // Principais (essential/high) na ordem canônica; depois Sabedoria (só nas especializações).
-    expect(names).toEqual(['Força', 'Destreza', 'Resistência', 'Sabedoria'])
+    // Principais (essential/high) na ordem canônica; depois os que só aparecem nas especializações.
+    expect(names).toEqual([
+      'Força',
+      'Destreza',
+      'Resistência',
+      'Sabedoria',
+      'Carisma',
+      'Espírito',
+    ])
     expect(
       group.querySelectorAll('.new-game__header-main [role="img"]'),
     ).toHaveLength(3)
     expect(
       group.querySelectorAll('.new-game__header-secondary [role="img"]'),
-    ).toHaveLength(1)
+    ).toHaveLength(3)
     expect(group.textContent?.trim()).toBe('')
     fireEvent.focus(within(group).getByRole('img', { name: 'Sabedoria' }))
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Sabedoria')
@@ -804,7 +814,7 @@ describe('REQ-214: build', () => {
     const info = screen.getByRole('group', { name: 'Sobre Resistência' })
     expect(info).toHaveTextContent('Afinidade: Essencial')
     expect(info).toHaveTextContent('Trava: mínimo')
-    expect(info).toHaveTextContent('Química com Cavaleiro, Guardião')
+    expect(info).toHaveTextContent('Química com Cavaleiro, Bárbaro, Gladiador')
     expect(info).not.toHaveTextContent(/Guerreiro|botão/)
     expect(within(info).getByText('Cavaleiro').style.fontFamily).toContain(
       'Cinzel',

@@ -89,6 +89,23 @@ export const triggerSchema = z.discriminatedUnion('kind', [
     count: z.number(),
     distinct: z.boolean(),
   }),
+  // FEAT-60.
+  z.object({
+    kind: z.literal('whileHealthPercent'),
+    percent: z.number(),
+    op: comparisonSchema,
+  }),
+  z.object({
+    kind: z.literal('whileEquipped'),
+    slots: z.array(equipmentSlotSchema),
+    tags: z.array(z.string()),
+  }),
+  z.object({
+    kind: z.literal('onBasicAttack'),
+    tags: z.array(z.string()),
+    firstOfTurn: z.boolean(),
+  }),
+  z.object({ kind: z.literal('onCombatCycleEnd') }),
   z.object({
     kind: z.literal('onCombatFleeAttempt'),
   }),
@@ -651,6 +668,14 @@ export const activationSchema = z.discriminatedUnion('kind', [
   }),
   /** FEAT-59; só em passiva de inimigo, quem confere é o backend. */
   z.object({ kind: z.literal('forbidAttackBoost') }),
+  /** FEAT-60; entre auras vale a maior, quem resolve é o backend. */
+  z.object({
+    kind: z.literal('combatAuraFlat'),
+    changes: z.array(
+      z.object({ modifier: modifierSchema, amount: z.number() }),
+    ),
+  }),
+  z.object({ kind: z.literal('extraEnchantment'), count: z.number() }),
 ])
 export type Activation = z.infer<typeof activationSchema>
 
@@ -878,6 +903,13 @@ export const effectSchema = z.object({
   activation: z.array(activationSchema),
   duration: durationSchema,
   mark: z.union([z.literal('buff'), z.literal('debuff'), z.null()]),
+  /** FEAT-60; ausente = sem limite. */
+  limit: z
+    .object({
+      uses: z.number().int().min(1),
+      per: z.enum(['combatTurn', 'combat']),
+    })
+    .optional(),
 })
 export type Effect = z.infer<typeof effectSchema>
 
@@ -897,7 +929,11 @@ export type ZoneEffect = z.infer<typeof zoneEffectSchema>
 /** Estado pronto do backend; não recalcular disponibilidade ou duração. */
 export const playerStatusSchema = z.object({
   statusId: z.string(),
-  sourceCardId: z.string(),
+  /** `null` = a origem é `sourceSpecialization` (FEAT-60). */
+  sourceCardId: z.string().nullable(),
+  sourceSpecialization: z
+    .object({ classId: playerClassSchema, specializationId: z.string() })
+    .optional(),
   effectIndex: z.number().int().min(0),
   text: z.string(),
   mark: z.enum(['buff', 'debuff']),

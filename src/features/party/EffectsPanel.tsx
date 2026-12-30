@@ -1,9 +1,9 @@
 import { useId, useState } from 'react'
 import type { Cost } from '../../api/effects'
-import type { Card } from '../../api/catalog'
+import type { Card, ClassDefinition } from '../../api/catalog'
 import type { PlayerState, PrepareAction } from '../../api/parties'
 import { effectMarkLabels } from '../../ui/labels'
-import { nameOf } from './cardNames'
+import { effectSourceName, nameOf } from './cardNames'
 
 type Cards = ReadonlyMap<string, Card>
 type Activation = PlayerState['activatableEffects'][number]
@@ -194,11 +194,14 @@ export function EffectActivation({
 export function EffectsPanel({
   player,
   cards,
+  classes = [],
   pending,
   onActivate,
 }: {
   player: PlayerState
   cards: Cards
+  /** Para o nome da especialização que originou um status (REQ-369). */
+  classes?: readonly ClassDefinition[]
   pending: boolean
   onActivate?: ActivateEffect
 }) {
@@ -213,11 +216,25 @@ export function EffectsPanel({
         ) : (
           <ul>
             {player.statuses.map(
-              ({ statusId, sourceCardId, mark, text, remaining }) => (
+              ({
+                statusId,
+                sourceCardId,
+                sourceSpecialization,
+                mark,
+                text,
+                remaining,
+              }) => (
                 <li key={statusId}>
                   <strong>{effectMarkLabels[mark]}</strong>
                   <p>{text}</p>
-                  <p>Origem: {nameOf(cards, sourceCardId, sourceCardId)}</p>
+                  <p>
+                    Origem:{' '}
+                    {effectSourceName(
+                      { cardId: sourceCardId, ...sourceSpecialization },
+                      cards,
+                      classes,
+                    )}
+                  </p>
                   {remaining !== null && <p>Restantes: {remaining}</p>}
                 </li>
               ),

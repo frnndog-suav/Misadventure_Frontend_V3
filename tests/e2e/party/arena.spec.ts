@@ -373,3 +373,13 @@ test('REQ-361: o inimigo que impede o Reforço só oferece "Atacar" (T-412)', as
   await expect(menu.getByRole('button', { name: 'Atacar' })).toBeEnabled()
   await expect(menu.getByRole('button', { name: /Refor/ })).toHaveCount(0)
 })
+
+test('REQ-369: a compra do Espadachim mostra o texto do efeito, sem carta de origem', async ({
+  page,
+}) => {
+  await page.goto('/grupo/party-combat-swordsman')
+  await attackEnemy(page)
+  await expect(page.locator('.combat-arena')).toContainText(
+    'No seu primeiro ataque de cada turno, compre 1 carta de atributo',
+  )
+})

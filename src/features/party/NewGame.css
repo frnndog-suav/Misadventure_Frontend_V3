@@ -610,13 +610,16 @@
   .new-game__class-list p {
     margin-block: 0 clamp(var(--space-2), 2dvh, var(--space-6));
   }
+  /* T-434: os textos definitivos do Guerreiro cabem em 1280 × 720. */
+  .new-game__class-details .new-game__specialization p {
+    margin-block: 0 var(--space-1);
+  }
   .new-game__class-art {
     max-block-size: clamp(5rem, 100dvh - 40rem, 16rem);
   }
   .new-game__specializations {
-    --path-gap: clamp(var(--space-6), 2.5vw, 3rem);
+    --path-gap: clamp(var(--space-4), 1.25vw, 3rem);
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 1fr;
     gap: clamp(var(--space-2), 2.5dvh, var(--space-8)) var(--path-gap);
   }
   .new-game__divider {

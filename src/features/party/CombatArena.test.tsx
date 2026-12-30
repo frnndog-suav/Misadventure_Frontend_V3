@@ -20,7 +20,7 @@ import {
   it,
   vi,
 } from 'vitest'
-import type { Card } from '../../api/catalog'
+import type { Card, ClassDefinition } from '../../api/catalog'
 import type { Party, PartyAction } from '../../api/parties'
 import {
   enduranceBasicFixture,
@@ -29,6 +29,7 @@ import {
   strengthBasicFixture,
   wisdomBasicFixture,
 } from '../../mocks/catalogFixtures'
+import { classesFixture } from '../../mocks/classFixtures'
 import { combatScenario } from '../../mocks/combatFixtures'
 import { handlers } from '../../mocks/handlers'
 import { useBoostChoice } from './boostChoice'
@@ -53,6 +54,7 @@ const cards: ReadonlyMap<string, Card> = new Map(
 function setup(
   party: Party = combatScenario('party-combat-active')!.party,
   playback: CombatPlayback | null = null,
+  classes: ClassDefinition[] = [],
 ) {
   const onAction = vi.fn<(action: PartyAction) => void>()
   const onFinish = vi.fn()
@@ -82,7 +84,7 @@ function setup(
           combat={combat}
           host={party.members.find(({ isHost }) => isHost)}
           members={party.members}
-          classes={[]}
+          classes={classes}
           cards={cards}
           names={combatantNames(combat, party.members)}
           pending={false}
@@ -747,4 +749,43 @@ it('REQ-361: o inimigo fora de boostTargetIds só oferece "Atacar", sem explicar
   const menu = screen.getByRole('dialog', { name: '#2 Lobo Cinzento' })
   expect(within(menu).getByRole('button', { name: 'Atacar' })).toBeEnabled()
   expect(menu).not.toHaveTextContent(/Refor/)
+})
+
+it('REQ-369: opções de efeito de especialização mostram o nome dela, inclusive bloqueadas', () => {
+  const { party } = combatScenario('party-combat-secrets')!
+  const origin = {
+    type: 'specialization' as const,
+    classId: 'warrior' as const,
+    specializationId: 'swordsman',
+    effectIndex: 0,
+  }
+  const combat = party.combat!
+  setup(
+    {
+      ...party,
+      combat: {
+        ...combat,
+        effects: [{ ...combat.effects[0]!, text: 'Livre', origin }],
+        unavailableOptions: [
+          {
+            type: 'effect',
+            effectId: 'x',
+            text: 'Preso',
+            origin,
+            targetId: null,
+            reasonText: 'Motivo.',
+          },
+        ],
+      },
+    },
+    null,
+    classesFixture,
+  )
+  fireEvent.click(fighter(/Lobo Cinzento/))
+  for (const text of ['Livre', 'Preso'])
+    expect(
+      screen.getByRole('button', {
+        name: new RegExp(`^Usar efeito de Espadachim: ${text}`),
+      }),
+    ).toBeInTheDocument()
 })

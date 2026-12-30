@@ -250,7 +250,12 @@ export function HelperSheet({
               empty="Pasta vazia."
             />
           </Section>
-          <EffectsPanel player={player} cards={cards} pending={false} />
+          <EffectsPanel
+            player={player}
+            cards={cards}
+            classes={classes}
+            pending={false}
+          />
           <Section title="Localização">
             <p>Zona atual: {nameOf(cards, player.zoneId)}</p>
             <p>Ponto de respawn: {nameOf(cards, player.respawnZoneId)}</p>

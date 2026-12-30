@@ -21,7 +21,12 @@ import { RuleField } from './eventRuleControls'
 import { initialValue } from './ruleFieldDefaults'
 import type { Errors } from './formHelpers'
 import { StepperHelp } from './StepperHelp'
-import { basicParts, effectOptionHelp, type Part } from './effectOptionHelp'
+import {
+  basicParts,
+  effectOptionHelp,
+  partKindLabel,
+  type Part,
+} from './effectOptionHelp'
 import { OptionExplanation } from '../../ui/OptionExplanation'
 import { defaultAbilityConfig } from './cardFormValues'
 import {
@@ -394,7 +399,10 @@ export function EffectPartControl({
                 known
                   ? choices
                   : [
-                      ['legacy', `Configuração do arquivo (${kind})`],
+                      [
+                        'legacy',
+                        `Configuração do arquivo (${partKindLabel(part, kind)})`,
+                      ],
                       ...choices,
                     ]
               }

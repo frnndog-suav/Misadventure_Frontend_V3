@@ -258,7 +258,9 @@ function cardIdsOf(party: Party): string[] {
             ...player.mount.inventory.map(({ cardId }) => cardId),
             ...player.mount.tcgFolder.map(({ cardId }) => cardId),
           ]),
-      ...player.statuses.map(({ sourceCardId }) => sourceCardId),
+      ...player.statuses
+        .map(({ sourceCardId }) => sourceCardId)
+        .filter((id) => id !== null),
       ...player.activatableEffects.map(({ cardId }) => cardId),
       ...Object.values(player.equipment).filter((id) => id !== null),
       ...player.vault.slots.map(({ cardId }) => cardId),
@@ -484,6 +486,7 @@ function MemberState({
       <EffectsPanel
         player={player}
         cards={cards}
+        classes={classes}
         pending={prepare?.pending ?? false}
         onActivate={prepare?.onActivate}
       />

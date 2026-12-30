@@ -180,6 +180,16 @@ export const basicParts = {
 
 export type Part = keyof typeof basicParts
 
+/** Tipos sem campos guiados, editados só pelo JSON (FEAT-60, D-210). */
+const fileKindLabels: Record<string, string> = {
+  whileHealthPercent: 'Enquanto a vida estiver numa porcentagem',
+  whileEquipped: 'Enquanto tiver o equipamento em uso',
+  onBasicAttack: 'Ao fazer um ataque básico',
+  onCombatCycleEnd: 'Ao fim de cada ciclo de combate',
+  combatAuraFlat: 'Bônus para si e aliados no combate',
+  extraEnchantment: 'Encantamento extra',
+}
+
 /** Nome do tipo escolhido numa parte do efeito, para o resumo (REQ-202). */
 export function partKindLabel(part: Part, kind: string): string {
   const options: readonly Choice[] =
@@ -189,5 +199,7 @@ export function partKindLabel(part: Part, kind: string): string {
           ['whileInThisZone', 'Enquanto estiver nesta zona'],
         ]
       : basicParts[part]
-  return options.find(([key]) => key === kind)?.[1] ?? kind
+  return (
+    options.find(([key]) => key === kind)?.[1] ?? fileKindLabels[kind] ?? kind
+  )
 }

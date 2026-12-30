@@ -60,50 +60,136 @@ export const rogueClassFixture: ClassDefinition = {
   techniques: [technique('dexterity', 'Destreza')],
 }
 
+/** FEAT-60 (CONTRATO v1.196): textos e números da seção. */
+const passive = { duration: { kind: 'whileSourceActive' } } as const
+const warriorSpecializations: ClassDefinition['specializations'] = [
+  {
+    id: 'knight',
+    lockMinimums: { strength: 10, endurance: 14, wisdom: 6 },
+    name: 'Cavaleiro',
+    additionalAttributes: ['wisdom'],
+    reinforcedAttributes: ['endurance'],
+    effects: [
+      {
+        ...passive,
+        cost: [],
+        text: 'Em combate, você e seus aliados ganham +2 de Defesa.',
+        trigger: null,
+        activation: [
+          {
+            kind: 'combatAuraFlat',
+            changes: [{ modifier: 'defense', amount: 2 }],
+          },
+        ],
+        mark: 'buff',
+      },
+    ],
+    description: 'Em combate, você e seus aliados ganham +2 de Defesa.',
+    flavorText: 'Juramento antes da espada.',
+  },
+  {
+    id: 'barbarian',
+    lockMinimums: { strength: 14, endurance: 14, spirit: 6 },
+    name: 'Bárbaro',
+    additionalAttributes: ['spirit'],
+    reinforcedAttributes: ['strength', 'endurance'],
+    effects: [
+      {
+        ...passive,
+        cost: [],
+        text: 'Com metade da vida ou menos, ganhe +3 de Ataque.',
+        trigger: { kind: 'whileHealthPercent', percent: 50, op: 'lte' },
+        activation: [
+          {
+            kind: 'modifierFlat',
+            changes: [{ modifier: 'attack', amount: 3 }],
+          },
+        ],
+        mark: 'buff',
+      },
+      {
+        ...passive,
+        cost: [],
+        text: 'Com um quarto ou menos, o bônus passa a ser +5.',
+        trigger: { kind: 'whileHealthPercent', percent: 25, op: 'lte' },
+        activation: [
+          {
+            kind: 'modifierFlat',
+            changes: [{ modifier: 'attack', amount: 2 }],
+          },
+        ],
+        mark: 'buff',
+      },
+    ],
+    description:
+      'Com metade da vida ou menos, ganhe +3 de Ataque. Com um quarto ou menos, o bônus passa a ser +5.',
+    flavorText: null,
+  },
+  {
+    id: 'swordsman',
+    lockMinimums: { strength: 14, endurance: 10, dexterity: 6 },
+    name: 'Espadachim',
+    additionalAttributes: ['dexterity'],
+    reinforcedAttributes: ['strength'],
+    effects: [
+      {
+        ...passive,
+        cost: [],
+        text: 'Com uma espada em uso, ganhe +10 de Precisão.',
+        trigger: { kind: 'whileEquipped', slots: ['weapon'], tags: ['Espada'] },
+        activation: [
+          {
+            kind: 'modifierFlat',
+            changes: [{ modifier: 'accuracy', amount: 10 }],
+          },
+        ],
+        mark: 'buff',
+      },
+      {
+        text: 'No seu primeiro ataque de cada turno, compre 1 carta de atributo, até 2 por combate.',
+        trigger: { kind: 'onBasicAttack', tags: ['Espada'], firstOfTurn: true },
+        cost: [],
+        activation: [{ kind: 'drawCards', count: 1 }],
+        duration: { kind: 'immediate' },
+        mark: null,
+        limit: { uses: 2, per: 'combat' },
+      },
+    ],
+    description:
+      'Com uma espada em uso, ganhe +10 de Precisão. No seu primeiro ataque de cada turno, compre 1 carta de atributo, até 2 por combate.',
+    flavorText: null,
+  },
+  {
+    id: 'gladiator',
+    lockMinimums: { strength: 14, endurance: 14, charisma: 6 },
+    name: 'Gladiador',
+    additionalAttributes: ['charisma'],
+    reinforcedAttributes: ['strength', 'endurance'],
+    effects: [
+      {
+        text: 'Em combate, ganhe +1 de Ataque ao fim de cada ciclo, até +4.',
+        trigger: { kind: 'onCombatCycleEnd' },
+        cost: [],
+        activation: [
+          {
+            kind: 'modifierFlat',
+            changes: [{ modifier: 'attack', amount: 1 }],
+          },
+        ],
+        duration: { kind: 'untilNextCombatEnd' },
+        mark: 'buff',
+        limit: { uses: 4, per: 'combat' },
+      },
+    ],
+    description: 'Em combate, ganhe +1 de Ataque ao fim de cada ciclo, até +4.',
+    flavorText: null,
+  },
+]
+
 export const warriorClassFixture: ClassDefinition = {
   playerClass: 'warrior',
   lockMinimums: { strength: 10, endurance: 10 },
-  specializations: [
-    {
-      id: 'knight',
-      lockMinimums: { strength: 10, endurance: 14, wisdom: 6 },
-      name: 'Cavaleiro',
-      additionalAttributes: ['wisdom'],
-      reinforcedAttributes: ['endurance'],
-      effects: [],
-      description: 'Defende com a armadura e a sabedoria.',
-      flavorText: 'Juramento antes da espada.',
-    },
-    {
-      id: 'champion',
-      lockMinimums: { strength: 14, endurance: 10 },
-      name: 'Campeão',
-      additionalAttributes: [],
-      reinforcedAttributes: ['strength'],
-      effects: [],
-      description: 'Vence duelos pela força bruta.',
-      flavorText: 'Todos olham para o campeão.',
-    },
-    {
-      id: 'guardian',
-      lockMinimums: { strength: 10, endurance: 14 },
-      name: 'Guardião',
-      additionalAttributes: [],
-      reinforcedAttributes: ['endurance'],
-      effects: [],
-      description: 'Resiste ao que derrubaria os outros.',
-      flavorText: 'Atrás dele, ninguém cai.',
-    },
-    {
-      id: 'vanguard',
-      name: 'Vanguarda',
-      additionalAttributes: ['dexterity'],
-      reinforcedAttributes: [],
-      effects: [],
-      description: 'Entra primeiro, com agilidade.',
-      flavorText: 'O primeiro passo é dele.',
-    },
-  ],
+  specializations: warriorSpecializations,
   collectionId: 'fixture',
   name: 'Guerreiro',
   essentialAttributes: ['strength', 'endurance'],

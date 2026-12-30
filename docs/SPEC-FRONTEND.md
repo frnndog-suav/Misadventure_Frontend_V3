@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.247 · **Data:** 2026-12-30
+> **Versão da spec:** 2.248 · **Data:** 2026-12-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2498,7 +2498,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 - **D-197 — Resultado do evento aleatório (2026-12-29, item 27 da revisão de voz).** Complemento da T-406. Destacar Reposição e Variação de Pico no painel direito e eliminar da apresentação o histórico das cartas usadas para pagar requisitos. A consulta da T-407 permanece para as cartas do desfecho.
 
-- **D-210 — Efeitos das especializações (2026-12-30).** FEAT-60, lotes 0 e 1, T-434 a T-436. O Editor preserva os tipos novos e os edita pelo JSON, sem campos guiados. Vantagem: libera o backend antes, com menos tela. Desvantagem: criar esses efeitos à mão exige JSON. Campos guiados entram numa tarefa própria, se o autor pedir.
+- **D-210 — Efeitos das especializações (2026-12-30).** FEAT-60, lotes 0 e 1, T-434 a T-436. O Editor preserva os tipos novos e os edita pelo JSON, sem campos guiados. Vantagem: libera o backend antes, com menos tela. Desvantagem: criar esses efeitos à mão exige JSON. Campos guiados entram numa tarefa própria, se o autor pedir. As faixas de porcentagem e quantidade ficam com o backend, como nos demais efeitos. Na etapa Classe do Novo jogo, as linhas de especializações têm altura própria e colunas mais próximas, para os textos definitivos do Guerreiro caberem em 1280 × 720 (REQ-324).
 - **D-209 — Diagramas das regras (2026-12-30).** T-433. Os diagramas do README viram caixas e setas em HTML, na ordem em que o README cita os passos, e cada bifurcação lista as saídas com o destino. Sem lib nova e sem mudar o README, que é compartilhado. Rejeitada a lib `mermaid`: o desenho seria mais livre, mas pesa muito mais, fica pequeno em tela estreita e é pior para leitor de tela. Custo: uma notação que o README ainda não usa aparece como código até o leitor aprender, e um teste avisa.
 - **D-208 — Telas de leitura (2026-12-30).** T-421 a T-423. "Voltar" das Regras passa a levar à tela de origem, como em Configurações, com o componente `BackButton`. A miniatura do "Padrão" é um texto, porque o backend só informa a capa mais recente quando ela está em uso.
 
@@ -4189,7 +4189,7 @@ Fora desta tarefa: criar os efeitos que faltam.
 - Dada uma bifurcação, então cada saída mostra o rótulo e o destino. Dada uma volta, então ela diz para onde volta.
 - Dadas as larguras de 360, 1280 e 2560 px, então a página não rola na horizontal.
 
-- [ ] **T-434 — Aceitar os formatos da FEAT-60** (REQ-369, D-210).
+- [x] **T-434 — Aceitar os formatos da FEAT-60** (REQ-369, D-210).
 
 #### Critérios da T-434
 
@@ -4736,3 +4736,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.245 | 2026-12-30 | Modo de jogo, configurações do fundo e regras mais legíveis. T-421 a T-423. D-208 (devlog 598). |
 | 2.246 | 2026-12-30 | Diagramas das regras como caixas e setas, no lugar do código. T-433, D-209 (devlog 599). T-410 validada na API real nas doze classes (devlog 580). |
 | 2.247 | 2026-12-30 | FEAT-60, lotes 0 e 1, planejada: REQ-369, REQ-370, D-210 e T-434 a T-436. CONTRATO v1.196. |
+| 2.248 | 2026-12-30 | T-434: o cliente e o Editor aceitam os formatos da FEAT-60. Complemento da D-210 (devlog 602). |

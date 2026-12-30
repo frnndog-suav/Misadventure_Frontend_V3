@@ -317,3 +317,63 @@ describe('REQ-345: revelar informação do inimigo (FEAT-50)', () => {
     expect(activationSchema.parse(activation)).toEqual(activation)
   })
 })
+
+describe('REQ-369: formatos da FEAT-60', () => {
+  const effect = {
+    text: 'Efeito.',
+    trigger: null,
+    cost: [],
+    activation: [{ kind: 'drawCards', count: 1 }],
+    duration: { kind: 'immediate' },
+    mark: null,
+  }
+
+  it.each([
+    { kind: 'whileHealthPercent', percent: 50, op: 'lte' },
+    { kind: 'whileEquipped', slots: ['weapon'], tags: ['Espada'] },
+    { kind: 'onBasicAttack', tags: [], firstOfTurn: true },
+    { kind: 'onCombatCycleEnd' },
+  ])('REQ-369: aceita o gatilho $kind com limite', (trigger) => {
+    const input = { ...effect, trigger, limit: { uses: 2, per: 'combat' } }
+    expect(effectSchema.parse(input)).toEqual(input)
+  })
+
+  it.each([
+    {
+      kind: 'combatAuraFlat',
+      changes: [{ modifier: 'defense', amount: 2 }],
+    },
+    { kind: 'extraEnchantment', count: 1 },
+  ])('REQ-369: aceita a ativação $kind', (activation) => {
+    expect(activationSchema.parse(activation)).toEqual(activation)
+  })
+
+  it.each([
+    { limit: { uses: 0, per: 'combat' } },
+    { limit: { uses: 1, per: 'turn' } },
+    { trigger: { kind: 'whileHealthPercent', percent: 50 } },
+    { trigger: { kind: 'onBasicAttack', tags: [] } },
+  ])('REQ-369: recusa valor fora do contrato %#', (change) => {
+    expect(effectSchema.safeParse({ ...effect, ...change }).success).toBe(false)
+  })
+
+  it('REQ-369: aceita status sem carta, com a especialização de origem', () => {
+    const status = {
+      statusId: 's',
+      sourceCardId: null,
+      sourceSpecialization: {
+        classId: 'warrior',
+        specializationId: 'gladiator',
+      },
+      effectIndex: 0,
+      text: 'Efeito.',
+      mark: 'buff',
+      activation: [
+        { kind: 'modifierFlat', changes: [{ modifier: 'attack', amount: 2 }] },
+      ],
+      duration: { kind: 'untilNextCombatEnd' },
+      remaining: null,
+    }
+    expect(playerStatusSchema.parse(status)).toEqual(status)
+  })
+})

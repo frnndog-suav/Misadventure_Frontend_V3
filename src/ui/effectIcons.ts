@@ -131,6 +131,7 @@ function iconsOf(activation: Activation): EffectIconSpec[] | null {
         ),
       ]
     case 'modifierFlat':
+    case 'combatAuraFlat':
       return activation.changes.map((change) =>
         modifier(
           change.modifier,

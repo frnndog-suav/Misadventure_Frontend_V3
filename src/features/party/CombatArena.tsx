@@ -18,7 +18,7 @@ import { Popover } from '../../ui/overlays/Popover'
 import { Tooltip } from '../../ui/overlays/Tooltip'
 import { BoostStrip } from './BoostStrip'
 import type { BoostChoice } from './boostChoice'
-import { nameOf } from './cardNames'
+import { effectSourceName, nameOf } from './cardNames'
 import { ProjectedAction } from './CombatPanel'
 import {
   abilityCardId,
@@ -506,11 +506,10 @@ export function CombatArena({
     if (offer('activateCombatEffect'))
       for (const option of combat.effects) {
         if (!accepts(option.targetIds)) continue
-        const { cardId } = option.origin
         options.push(
           <MenuOption
             key={JSON.stringify([ids, option])}
-            label={`Usar efeito de ${nameOf(cards, cardId, cardId)}: ${option.text}`}
+            label={`Usar efeito de ${effectSourceName(option.origin, cards, classes)}: ${option.text}`}
             option={option}
             targetId={option.targetIds.length ? id : undefined}
             host={host}
@@ -539,8 +538,7 @@ export function CombatArena({
       if (option.type === 'attack') continue
       let label: string
       if (option.type === 'effect') {
-        const { cardId } = option.origin
-        label = `Usar efeito de ${nameOf(cards, cardId, cardId)}: ${option.text}`
+        label = `Usar efeito de ${effectSourceName(option.origin, cards, classes)}: ${option.text}`
       } else {
         const ability = equippedAbility(option, host, cards)
         const cardId = abilityCardId(option, host)

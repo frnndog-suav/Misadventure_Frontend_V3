@@ -10,6 +10,7 @@ import {
   elementSchema,
   enemyInfoSchema,
   equipmentSlotSchema,
+  playerClassSchema,
 } from './vocabulary'
 
 const id = z.string()
@@ -76,6 +77,13 @@ const equipmentOrigin = z.object({
   equipmentSlot: equipmentSlotSchema,
 })
 const mountOrigin = z.object({ ...originFields, type: z.literal('mount') })
+/** FEAT-60. */
+const specializationOrigin = z.object({
+  type: z.literal('specialization'),
+  classId: playerClassSchema,
+  specializationId: id,
+  effectIndex: count,
+})
 const effectFields = { effectId: id, text: z.string() }
 const effectOptionSchema = optionSchema.extend({
   ...effectFields,
@@ -83,6 +91,7 @@ const effectOptionSchema = optionSchema.extend({
     inventoryOrigin,
     equipmentOrigin,
     mountOrigin,
+    specializationOrigin,
   ]),
 })
 const triggeredOptionSchema = z.object({
@@ -96,6 +105,7 @@ const triggeredOptionSchema = z.object({
     }),
     mountOrigin,
     mountOrigin.extend({ type: z.literal('mountAbility'), abilityId: id }),
+    specializationOrigin,
   ]),
 })
 export const triggeredEffectChoiceSchema = z.object({

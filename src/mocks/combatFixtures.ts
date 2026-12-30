@@ -197,7 +197,7 @@ function passiveHealed(
       actorId: member.id,
       effectId: optional.effectId,
       text: optional.text,
-      cardId: optional.origin.cardId,
+      cardId: 'fixture.short-sword',
       targetIds: [member.id],
     },
     {
@@ -1254,6 +1254,163 @@ const studied: PartyActionResponse = {
   ],
 }
 
+const peak30 = { label: 'Pico', operation: 'multiply', amount: 1.3 } as const
+const at30 = (amount: number) => [
+  { label: 'Base da classe', operation: 'add' as const, amount },
+  peak30,
+]
+const warrior30 = {
+  effectiveModifiers: {
+    attack: 7,
+    defense: 6,
+    accuracy: 58,
+    evasion: 19,
+    celerity: 10,
+    piercing: 0,
+    reflection: 0,
+  },
+  modifierBreakdown: {
+    attack: at30(6),
+    defense: at30(5),
+    accuracy: at30(45),
+    evasion: at30(15),
+    celerity: at30(8),
+    piercing: at30(0),
+    reflection: at30(0),
+  },
+}
+/** FEAT-60 (CONTRATO v1.196): Guerreiro com Pico 30 e trava cumprida. */
+function specialized(
+  specializationId: 'gladiator' | 'swordsman',
+  overrides: Partial<Party['members'][number]['player']>,
+): Party {
+  return {
+    ...soloSnapshot,
+    id: `party-combat-${specializationId}`,
+    members: [
+      {
+        ...soloSnapshot.members[0]!,
+        player: {
+          ...hurtPlayer,
+          peak: 30,
+          maxHealth: 26,
+          health: 26,
+          specializations: [
+            { classId: 'warrior', specializationId, deckLockMet: true },
+          ],
+          ...overrides,
+        },
+      },
+    ],
+  }
+}
+/** Ciclo 3: +2 de Ataque, 10 no total. */
+const gladiatorBase = specialized('gladiator', {
+  equipment: { ...hurtPlayer.equipment, weapon: null },
+  equipmentStates: { ...hurtPlayer.equipmentStates, weapon: null },
+  effectiveModifiers: { ...warrior30.effectiveModifiers, attack: 10 },
+  modifierBreakdown: {
+    ...warrior30.modifierBreakdown,
+    attack: [
+      { label: 'Base da classe', operation: 'add', amount: 6 },
+      { label: 'Gladiador', operation: 'add', amount: 2 },
+      peak30,
+    ],
+  },
+  statuses: [
+    {
+      statusId: 'status-gladiator',
+      sourceCardId: null,
+      sourceSpecialization: {
+        classId: 'warrior',
+        specializationId: 'gladiator',
+      },
+      effectIndex: 0,
+      text: 'Em combate, ganhe +1 de Ataque ao fim de cada ciclo, até +4.',
+      mark: 'buff',
+      activation: [
+        { kind: 'modifierFlat', changes: [{ modifier: 'attack', amount: 2 }] },
+      ],
+      duration: { kind: 'untilNextCombatEnd' },
+      remaining: null,
+    },
+  ],
+})
+const gladiatorSnapshot: Party = {
+  ...gladiatorBase,
+  combat: { ...soloCombat, cycle: 3, abilities: [], effects: [] },
+}
+const swordsmanSnapshot = specialized('swordsman', {
+  // A Espada Curta soma +2 de Ataque.
+  effectiveModifiers: {
+    ...warrior30.effectiveModifiers,
+    attack: 10,
+    accuracy: 71,
+  },
+  modifierBreakdown: {
+    ...warrior30.modifierBreakdown,
+    attack: [
+      { label: 'Base da classe', operation: 'add', amount: 6 },
+      { label: 'Espada Curta', operation: 'add', amount: 2 },
+      peak30,
+    ],
+    accuracy: [
+      { label: 'Base da classe', operation: 'add', amount: 45 },
+      { label: 'Espadachim', operation: 'add', amount: 10 },
+      peak30,
+    ],
+  },
+})
+const swordsman = swordsmanSnapshot.members[0]!
+const swordsmanAttack: PartyActionResponse = {
+  ...swordsmanSnapshot,
+  combat: {
+    ...soloCombat,
+    turn: { ...soloCombat.turn, phase: 'attack', attacksRemaining: 0 },
+    attackTargetIds: [],
+    abilities: [],
+    effects: [],
+  },
+  members: [
+    {
+      ...swordsman,
+      player: {
+        ...swordsman.player,
+        hand: [...swordsman.player.hand, 'fixture.strength-basic'],
+        handCopies: [
+          ...swordsman.player.handCopies,
+          { copyId: 'drawn-1', cardId: 'fixture.strength-basic' },
+        ],
+        attributeDeckCount: swordsman.player.attributeDeckCount - 1,
+        availableActions: ['endCombatTurn'],
+      },
+    },
+  ],
+  combatUpdates: [
+    {
+      type: 'combatEffectActivated',
+      combatId,
+      actorId: member.id,
+      effectId: 'swordsman-draw',
+      text: 'No seu primeiro ataque de cada turno, compre 1 carta de atributo, até 2 por combate.',
+      cardId: null,
+      targetIds: [member.id],
+    },
+    {
+      type: 'combatDamageResolved',
+      combatId,
+      actorId: member.id,
+      targetId: enemyId,
+      source: 'attack',
+      hit: false,
+      damage: 0,
+      reflectedDamage: 0,
+      targetHealth: soloCombat.enemies[0]!.health,
+      actorHealth: 26,
+    },
+  ],
+}
+
 const scenarios: ReadonlyMap<unknown, Scenario> = new Map<unknown, Scenario>([
   [
     secretsSnapshot.id,
@@ -1278,6 +1435,14 @@ const scenarios: ReadonlyMap<unknown, Scenario> = new Map<unknown, Scenario>([
     {
       party: boostForbiddenSnapshot,
       actions: boostActions(boostForbiddenSnapshot),
+    },
+  ],
+  [gladiatorSnapshot.id, { party: gladiatorSnapshot, actions: {} }],
+  [
+    swordsmanSnapshot.id,
+    {
+      party: swordsmanSnapshot,
+      actions: { [`combatAttack:${enemyId}`]: swordsmanAttack },
     },
   ],
   [crowdSnapshot.id, { party: crowdSnapshot, actions: {} }],
