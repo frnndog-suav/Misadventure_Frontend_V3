@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.250 · **Data:** 2026-12-30
+> **Versão da spec:** 2.251 · **Data:** 2026-12-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2463,7 +2463,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
   - **T-408 (D-202):** o uso sai do resumo e vai para uma barra acima da mão, no mapa e no encontro. O botão abre a escolha das cartas; indisponível, mostra o motivo recebido. No resumo a Técnica é só informação.
 - **REQ-363 — Design system.** Dado `docs/DESIGN-SYSTEM.md`, então ele lista tokens, componentes, variantes e quando usar cada um. Dado o laboratório, então a vitrine (REQ-07) mostra todos eles. Dada uma tela nova, então ela usa esses componentes; um teste falha quando um componente de `src/ui` não está no catálogo. A vitrine fica em `/lab/componentes`, no item "Componentes" do menu do laboratório. Cada componente e cada variante do documento tem uma demonstração, ou aponta para o componente que o mostra; as sobreposições abrem por botão. O teste também falha quando falta um componente ou um token no documento (D-187).
 
-### FEAT-60 — Efeitos das especializações (lotes 0 e 1, D-210)
+### FEAT-60 — Efeitos das especializações (lotes 0 a 2, D-210)
 
 - **REQ-369 — Efeitos de especialização.** Dado um efeito com os gatilhos, as ativações ou o `limit` da FEAT-60, então o catálogo, a partida e o Editor o aceitam. Dado um status com `sourceCardId: null`, então "Origem:" mostra o nome da especialização de `sourceSpecialization`. Dada uma opção de efeito com origem `specialization`, então ela mostra o nome da especialização no lugar do da carta. Dado um `combatEffectActivated` com `cardId: null`, então o aviso mostra o `text` recebido. Dado um efeito desses aberto e salvo no Editor, então nada dele se perde, inclusive o `limit`. Os valores vêm prontos: a tela não confere a trava, não soma bônus e não conta usos.
 - **REQ-370 — Texto da especialização.** Dada uma especialização com `description`, então o texto aparece na escolha da provação, no resumo do host, na ficha completa do host e na ficha do ajudante; nas fichas, junto da situação da trava, também com a trava não cumprida. Dada `description: null`, então nada aparece no lugar.
@@ -4212,6 +4212,22 @@ Fora desta tarefa: criar os efeitos que faltam.
 
 - Os oito cenários da seção passam contra a API real, com o MSW desligado.
 
+- [ ] **T-437 — Aceitar os gatilhos do lote 2 da FEAT-60** (REQ-369, D-210).
+
+#### Critérios da T-437
+
+- Em `src/api`, aceitar `whileTargetEnemyType` e `onElementAbilityDamage`. Valores fora do contrato continuam recusados.
+- No Editor, abrir e salvar carta e classe com cada gatilho novo, e com `fleeTargetModifier` e `elementalAdvantageOverride` como passivos, devolve o mesmo efeito. Gatilhos novos com rótulo em pt-BR e editados pelo JSON.
+- Fixtures do MSW com as cinco especializações, com os textos e efeitos da seção.
+- Os cinco textos cabem na etapa Classe do Novo jogo em 1280 × 720, sem rolar (REQ-324).
+- Ao terminar, avisar o backend de que o cliente aceita os gatilhos.
+
+- [ ] **T-438 — Validar o lote 2 da FEAT-60 com o backend real** (REQ-369 e REQ-370, depende da T-437 e do backend).
+
+#### Critérios da T-438
+
+- Os nove cenários do aditivo passam contra a API real, com o MSW desligado.
+
 - [x] **T-424 — Priorizar a criação de grupo na campanha** (REQ-316, REQ-317 e REQ-323).
 
 #### Critérios da T-424
@@ -4739,3 +4755,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.248 | 2026-12-30 | T-434: o cliente e o Editor aceitam os formatos da FEAT-60. Complemento da D-210 (devlog 602). |
 | 2.249 | 2026-12-30 | T-435: texto da especialização na provação, no resumo e nas fichas (devlog 603). |
 | 2.250 | 2026-12-30 | T-436 concluída. Oito cenários da FEAT-60 validados na API 1.197 (devlog 604). |
+| 2.251 | 2026-12-30 | FEAT-60, lote 2, planejado: T-437 e T-438. CONTRATO v1.200 (devlog 605). |
