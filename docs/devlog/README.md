@@ -635,3 +635,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 592 | FEAT-57 | [Busca de atributo no descarte](592-busca-descarte.md) | aguardando revisão |
 | 593 | FEAT-57 | [Busca no descarte na API real](593-feat-57-api-real.md) | aguardando revisão |
 | 594 | FEAT-57 | [Motivo na recusa da busca no descarte](594-motivo-busca-descarte.md) | aguardando revisão |
+| 595 | FEAT-59 | [Presença Opressora revelada na API real](595-feat-59-api-real.md) | aguardando revisão |
