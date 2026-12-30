@@ -432,6 +432,8 @@ button.help-badge {
   touch-action: none;
 }
 
+/* Só para leitor de tela. */
+.visually-hidden,
 .list-table__visually-hidden {
   position: absolute;
   inline-size: 1px;

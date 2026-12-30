@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { toastDuration, type ToastLevel } from './toastDuration'
+import type { ToastMemory } from './useToastMemory'
 import './toast.css'
 
 export type ToastItem = {
@@ -17,21 +18,23 @@ export type ToastItem = {
 }
 
 /** Some depois do tempo do nível, que para com o ponteiro ou o foco no aviso. */
-function useCountdown(duration: number | null, onEnd: () => void) {
+function useCountdown(
+  key: string,
+  duration: number | null,
+  remaining: Map<string, number>,
+  onEnd: () => void,
+) {
   const [paused, setPaused] = useState(false)
-  const remaining = useRef(duration)
   useEffect(() => {
     if (duration === null || paused) return
     const startedAt = performance.now()
-    const timer = window.setTimeout(onEnd, remaining.current ?? duration)
+    const left = remaining.get(key) ?? duration
+    const timer = window.setTimeout(onEnd, left)
     return () => {
       window.clearTimeout(timer)
-      remaining.current = Math.max(
-        0,
-        (remaining.current ?? duration) - (performance.now() - startedAt),
-      )
+      remaining.set(key, Math.max(0, left - (performance.now() - startedAt)))
     }
-  }, [duration, onEnd, paused])
+  }, [key, duration, remaining, onEnd, paused])
   return {
     onPointerEnter: () => setPaused(true),
     onPointerLeave: () => setPaused(false),
@@ -43,18 +46,25 @@ function useCountdown(duration: number | null, onEnd: () => void) {
 function Toast({
   item,
   role,
-  onExpire,
+  memory: { expire: onExpire, remaining },
 }: {
   item: ToastItem
   role?: 'status'
-  onExpire: (key: string) => void
+  memory: ToastMemory
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [leaving, setLeaving] = useState(false)
-  const leave = useCallback(() => setLeaving(true), [])
+  const leave = useCallback(() => {
+    // Para a flutuação onde ela está: a saída começa dali, sem tranco.
+    if (ref.current)
+      ref.current.style.translate = getComputedStyle(ref.current).translate
+    setLeaving(true)
+  }, [])
   const pause = useCountdown(
+    item.key,
     // Com detalhes há mais para ler.
     item.sticky ? null : toastDuration[item.detail ? 'attention' : item.level],
+    remaining,
     leave,
   )
   useEffect(() => {
@@ -110,28 +120,27 @@ function Toast({
 export function ToastStack({
   main,
   others = [],
+  memory,
 }: {
   main: ToastItem | null
   others?: readonly ToastItem[]
+  memory: ToastMemory
 }) {
-  const [expired, setExpired] = useState<readonly string[]>([])
-  const expire = useCallback(
-    (key: string) => setExpired((keys) => [...keys.slice(-9), key]),
-    [],
-  )
-  const shown = main && !expired.includes(main.key) ? main : null
+  const { expired } = memory
+  const shown = main && !expired.has(main.key) ? main : null
   return (
     <div className="toast-stack">
       {shown ? (
-        <Toast key={shown.key} item={shown} role="status" onExpire={expire} />
+        <Toast key={shown.key} item={shown} role="status" memory={memory} />
       ) : (
         <p role="status" />
       )}
       {others
-        .filter(({ key }) => !expired.includes(key))
+        // O limite vem antes: um aviso cortado por ele não volta depois.
         .slice(-2)
+        .filter(({ key }) => !expired.has(key))
         .map((item) => (
-          <Toast key={item.key} item={item} onExpire={expire} />
+          <Toast key={item.key} item={item} memory={memory} />
         ))}
     </div>
   )

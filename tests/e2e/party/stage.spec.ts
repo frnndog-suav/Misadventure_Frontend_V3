@@ -95,7 +95,7 @@ for (const viewport of [
         )
       }
       const points = page.locator('.hud-clock__points .resource-icon__glyph')
-      expect((await points.boundingBox())!.height).toBeCloseTo(2 * rem, 0)
+      expect((await points.boundingBox())!.height).toBeCloseTo(1.8 * rem, 0)
     })
 
     test('REQ-304: no evento, o palco fica com a carta e a lateral com os equipamentos', async ({

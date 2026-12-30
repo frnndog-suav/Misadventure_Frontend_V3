@@ -1,12 +1,12 @@
 import type { Page } from '@playwright/test'
 
-/** Ficha de um membro pela lista do grupo (REQ-145); o avatar do host abre o resumo (REQ-362). */
+/** Ficha de um membro pelo tambor da vez (REQ-145); o avatar do host abre o resumo (REQ-362). */
 export async function openSheetFromGroup(
   page: Page,
   name: string,
 ): Promise<void> {
-  const group = page.locator('.hud-members')
-  if ((await group.getAttribute('open')) === null)
-    await group.locator('summary').click()
-  await group.getByRole('button', { name, exact: true }).click()
+  await page
+    .getByRole('list', { name: 'Membros' })
+    .getByRole('button', { name, exact: true })
+    .click()
 }

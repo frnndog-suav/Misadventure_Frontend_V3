@@ -7,12 +7,14 @@ import {
   type ReactNode,
 } from 'react'
 import type { Card } from '../../api/catalog'
-import type { Direction, Party } from '../../api/parties'
+import type { Direction, Party, PartyMember } from '../../api/parties'
 import { cardTitle, useCardDetail } from '../../ui/cards/cardDetail'
 import { directionArrows } from '../../ui/directionArrows'
 import { HintTerm } from '../../ui/HintTerm'
 import { Popover } from '../../ui/overlays/Popover'
+import { Tooltip } from '../../ui/overlays/Tooltip'
 import { RemoteImage } from '../../ui/RemoteImage'
+import { resourceCatalog } from '../../ui/resourceIcons'
 import { ZoneAction } from '../../ui/ZoneAction'
 import { MapCamera } from './MapCamera'
 import { MapStage } from './MapStage'
@@ -31,12 +33,35 @@ const arrowName: Record<Direction, string> = {
 /** Zona do mapa: botão com detalhe da carta por clique direito ou teclado (REQ-129). */
 function ZoneButton({
   card,
+  above,
   ...props
-}: { card: Card | undefined } & ComponentProps<'button'>) {
+}: {
+  card: Card | undefined
+  /** O que fica sobre a peça, na mesma célula (T-400, T-401). */
+  above?: ReactNode
+} & ComponentProps<'button'>) {
   const { ref, handlers, modal } = useCardDetail<HTMLButtonElement>(card)
   return (
     <>
       <button {...props} ref={ref} {...handlers} />
+      {above && (
+        // O clique direito na moeda também mostra a carta da zona.
+        <div
+          className="zone-above"
+          style={props.style}
+          onContextMenu={(event) => {
+            event.preventDefault()
+            ref.current?.dispatchEvent(
+              new MouseEvent('contextmenu', {
+                bubbles: true,
+                cancelable: true,
+              }),
+            )
+          }}
+        >
+          {above}
+        </div>
+      )}
       {modal}
     </>
   )
@@ -77,6 +102,21 @@ function ZoneArt({ card }: { card: Card }) {
   )
 }
 
+/** Ficha do membro no mapa: o avatar ou a inicial. */
+function TokenFace({ member }: { member: PartyMember }) {
+  return (
+    <MemberAvatar
+      member={member}
+      className="zone-token__avatar"
+      fallback={
+        <span aria-hidden="true">
+          {member.characterName.charAt(0).toUpperCase()}
+        </span>
+      }
+    />
+  )
+}
+
 /** Lado direito do popover: entrada curta, imediata com movimento reduzido (REQ-227). */
 function ZonePopoverBody({ children }: { children: ReactNode }) {
   const still = useReducedMotion() ?? false
@@ -104,6 +144,7 @@ export function PartyMap({
   hereActions,
   hereHasActions = false,
   memberActions,
+  onOpenSummary,
 }: {
   party: Party
   cards: ReadonlyMap<string, Card>
@@ -117,6 +158,8 @@ export function PartyMap({
   hereHasActions?: boolean
   /** Ver ficha e negociar com quem está na zona (REQ-352). */
   memberActions?: MemberActions
+  /** Clique na moeda do host (T-400); sem ele, a moeda é só um desenho. */
+  onOpenSummary?: () => void
 }) {
   const host = party.members.find((m) => m.isHost)
   // REQ-139: a zona escolhida vale só no mapa da dimensão em que foi clicada.
@@ -179,7 +222,12 @@ export function PartyMap({
                       ? movement.path.at(-1)
                       : player.zoneId) === zone.zoneId,
                 )
-                const isCurrent = here.some((member) => member.isHost)
+                const self = here.find((member) => member.isHost)
+                const isCurrent = self !== undefined
+                // A moeda do host vem primeiro e fica na frente das outras.
+                const tokens = here.toSorted(
+                  (a, b) => Number(b.isHost) - Number(a.isHost),
+                )
                 const isDestination =
                   onMove !== undefined &&
                   host?.player.availableActions.includes('move') &&
@@ -192,6 +240,47 @@ export function PartyMap({
                   <ZoneButton
                     key={zone.zoneId}
                     card={cards.get(zone.zoneId)}
+                    above={
+                      self && (
+                        <>
+                          <span className="zone-banner" aria-hidden="true">
+                            Você está aqui
+                          </span>
+                          {onOpenSummary && (
+                            <span className="zone-piece__tokens">
+                              {tokens.map((member) =>
+                                member.isHost ? (
+                                  <Tooltip
+                                    key={member.id}
+                                    text="Ver meu resumo"
+                                  >
+                                    {(trigger) => (
+                                      <button
+                                        {...trigger}
+                                        type="button"
+                                        className="zone-token zone-token--self"
+                                        data-host
+                                        aria-label="Ver meu resumo"
+                                        onClick={onOpenSummary}
+                                      >
+                                        <TokenFace member={member} />
+                                      </button>
+                                    )}
+                                  </Tooltip>
+                                ) : (
+                                  // Guarda o lugar da moeda que está na peça.
+                                  <span
+                                    key={member.id}
+                                    className="zone-token zone-token--gap"
+                                    aria-hidden="true"
+                                  />
+                                ),
+                              )}
+                            </span>
+                          )}
+                        </>
+                      )
+                    }
                     type="button"
                     aria-pressed={chosenId === zone.zoneId}
                     aria-current={isCurrent ? 'location' : undefined}
@@ -244,31 +333,23 @@ export function PartyMap({
                     </span>
                     <span className="zone-piece__field">
                       {isCurrent && (
-                        <span className="zone-piece__here" data-here="">
+                        <span className="visually-hidden" data-here="">
                           Você está aqui
                         </span>
                       )}
                       {movement?.path.includes(zone.zoneId) && (
                         <span className="zone-piece__note"> · Percurso</span>
                       )}
-                      {here.length > 0 && (
+                      {tokens.length > 0 && (
                         <span className="zone-piece__tokens">
-                          {here.map((m) => (
+                          {tokens.map((m) => (
                             <span
                               key={m.id}
                               className="zone-token"
                               data-token=""
                               data-host={m.isHost || undefined}
                             >
-                              <MemberAvatar
-                                member={m}
-                                className="zone-token__avatar"
-                                fallback={
-                                  <span aria-hidden="true">
-                                    {m.characterName.charAt(0).toUpperCase()}
-                                  </span>
-                                }
-                              />
+                              <TokenFace member={m} />
                               <span className="zone-token__name">
                                 {' '}
                                 {m.characterName} está aqui
@@ -278,8 +359,14 @@ export function PartyMap({
                         </span>
                       )}
                       {isDestination && (
-                        <span className="zone-piece__note">
-                          Destino disponível
+                        <span className="zone-piece__go">
+                          {/* Ícone provisório: o definitivo é do autor (T-401). */}
+                          <img
+                            src={resourceCatalog.actionPoints.icon}
+                            alt=""
+                            draggable={false}
+                          />
+                          Pode ir
                         </span>
                       )}
                     </span>

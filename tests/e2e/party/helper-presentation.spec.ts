@@ -96,7 +96,6 @@ for (const viewport of [
       await skip.focus()
       await page.keyboard.press('Enter')
       await expect(sequence).toHaveCount(0)
-      await page.locator('.hud-members summary').click()
       const members = page.getByRole('list', { name: 'Membros' })
       await expect(members.locator('[aria-current="true"]')).toHaveCount(1)
       await expect(members.locator('[aria-current="true"]')).toContainText(

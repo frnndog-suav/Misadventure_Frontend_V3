@@ -1,0 +1,89 @@
+/* T-393: tambor deitado, visto de frente; os vizinhos somem na curva. */
+.turn-drum {
+  position: relative;
+  inline-size: 19rem;
+  block-size: 2.1rem;
+  overflow: clip;
+  border-block: 1px solid var(--color-border);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(0 0 0 / 0.55) 30%,
+    color-mix(in srgb, var(--color-accent) 14%, #000) 50%,
+    rgb(0 0 0 / 0.55) 70%,
+    transparent
+  );
+}
+
+.turn-drum > ul {
+  margin: 0;
+  padding: 0;
+  block-size: 100%;
+  perspective: 22rem;
+  list-style: none;
+}
+
+.turn-drum__face {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  display: grid;
+  align-items: center;
+  inline-size: 6.4rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  transform: translateX(-50%) translateX(calc(var(--slot) * 6.2rem))
+    rotateY(calc(var(--slot) * 32deg));
+}
+
+.turn-drum__face[data-far] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.turn-drum__face[data-playing] {
+  color: var(--color-accent);
+  font-weight: 700;
+  text-shadow: 0 0 0.6rem
+    color-mix(in srgb, var(--color-accent) 65%, transparent);
+}
+
+.turn-drum__face > :is(button, span:first-child) {
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-md);
+  text-overflow: ellipsis;
+  text-shadow: inherit;
+  white-space: nowrap;
+}
+
+.turn-drum__face[data-playing] > :is(button, span:first-child) {
+  font-size: var(--text-lg);
+}
+
+.turn-drum__face > button {
+  cursor: pointer;
+}
+
+.turn-drum__face > button:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .turn-drum__face {
+    transition:
+      transform 450ms cubic-bezier(0.3, 1.25, 0.5, 1),
+      opacity 200ms ease-out;
+    animation: turn-drum-in 300ms ease-out;
+  }
+}
+
+@keyframes turn-drum-in {
+  from {
+    opacity: 0;
+  }
+}

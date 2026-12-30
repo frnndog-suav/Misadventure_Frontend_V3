@@ -82,7 +82,6 @@ test('REQ-103 a REQ-105: abre com IA em primeiro e recupera o fim da vez sem env
   const order = page.getByRole('list', { name: 'Membros' })
   const turn = page.getByRole('region', { name: 'A vez' })
   const endTurn = turn.getByRole('button', { name: 'Encerrar a vez' })
-  await page.locator('.hud-members summary').click()
   await expect(order.locator('[aria-current="true"]')).toHaveText('Lia (host)')
   await expect(page.getByRole('list', { name: 'Membros' })).toContainText(
     'Ajudante 3 (IA)',
@@ -503,10 +502,8 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
     await expect(page).toHaveURL(/\/grupo\/party-os-teimosos$/)
 
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Lia' }),
+      page.getByRole('heading', { level: 1, name: 'Os Teimosos' }),
     ).toBeVisible()
-    await expect(page.locator('.hud-members summary')).toHaveText('Os Teimosos')
-    await page.locator('.hud-members summary').click()
     await expect(page.getByRole('list', { name: 'Membros' })).toHaveText(
       'Lia (host)',
     )
@@ -578,11 +575,9 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
         .getByText('Cidade inicial: Porto Cinzento'),
     ).toBeVisible()
     await page.keyboard.press('Escape')
-    await page.locator('.hud-members summary').click()
     await expect(
       page.getByRole('list', { name: 'Membros' }).getByRole('listitem'),
     ).toHaveText(['Lia (host)'])
-    await page.locator('.hud-members summary').click()
     const lia = await openSheet(page, 'Lia')
     await expect(
       lia.getByText('Classe: Guerreiro (trava cumprida)'),
@@ -830,10 +825,12 @@ test('REQ-307: as setas não cruzam o selo nem o título, e ficam na frente das 
     .locator('button[data-piece]')
   await expect(pieces).toHaveCount(4)
   await expect(page.locator('[data-token]')).toHaveCount(6)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const piece of await pieces.all()) {
     const title = (await piece.locator('[data-zone-title]').boundingBox())!
     const labels = await piece
-      .locator('.zone-piece__here, .zone-piece__note')
+      .locator('.zone-piece__go, .zone-piece__note')
+      .or(page.locator('.zone-banner'))
       .all()
     for (const arrow of await piece.locator('img[data-direction]').all()) {
       const area = await visible(arrow)
@@ -1622,7 +1619,7 @@ test.describe('REQ-294 e REQ-295: peças legíveis e onde estou (MSW)', () => {
     const map = page.getByRole('region', { name: 'Mapa' })
     const here = map.locator('[aria-current="location"]')
     await expect(here).toContainText('Você está aqui')
-    await expect(map.getByText('Você está aqui')).toHaveCount(1)
+    await expect(map.locator('.zone-banner')).toHaveCount(1)
 
     // REQ-294: peças quadradas de tamanho igual, com o título visível na base.
     const pieces = map.locator('[data-piece]')
@@ -1759,8 +1756,8 @@ for (const viewport of [
       }
 
       // Fora do mapa a seleção de texto continua valendo.
-      await page.getByRole('heading', { level: 1, name: 'Lia' }).dblclick()
-      expect(await selected()).toContain('Lia')
+      await page.getByRole('heading', { level: 1 }).dblclick()
+      expect(await selected()).toContain('Teimosos')
     })
 
     test('REQ-359: a ação cobre a tela e o mapa volta como estava ao fechar', async ({
@@ -1841,13 +1838,15 @@ for (const [width, height] of [
   }) => {
     await page.setViewportSize({ width, height })
     await page.goto('/grupo/party-os-teimosos')
-    const members = page.locator('.hud-members summary')
+    const members = page.locator('.turn-drum')
     const points = page.locator('.hud-clock__points')
     await expect(points).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
     const m = (await members.boundingBox())!
     const p = (await points.boundingBox())!
-    expect(p.x + p.width <= m.x || p.y + p.height <= m.y).toBe(true)
+    expect(
+      m.x + m.width <= p.x || m.y + m.height <= p.y || p.y + p.height <= m.y,
+    ).toBe(true)
     await expect(members).toBeInViewport({ ratio: 1 })
     await expect(points).toBeInViewport({ ratio: 1 })
     if (width === 1280) {
@@ -1870,14 +1869,17 @@ test('REQ-326: painel, dicas e movimento reduzido', async ({ page }) => {
       'animation-name',
       reduced ? 'none' : 'objectives-in',
     )
-    await expect(panel).toHaveCSS('font-family', /monospace/)
+    await expect(panel).not.toHaveCSS('font-family', /monospace/)
     const term = panel.locator('.objectives__term').first()
     // REQ-343: a dica flutua, e o painel não muda de altura.
     const hint = page.getByRole('tooltip')
-    const height = (await panel.boundingBox())!.height
+    // Sem a escala da entrada: só o tamanho do painel.
+    const height = await panel.evaluate((el: HTMLElement) => el.offsetHeight)
     await term.hover()
     await expect(hint).toBeVisible()
-    expect((await panel.boundingBox())!.height).toBeCloseTo(height, 1)
+    expect(await panel.evaluate((el: HTMLElement) => el.offsetHeight)).toBe(
+      height,
+    )
     await page.mouse.move(0, 0)
     await expect(hint).toHaveCount(0)
     await term.focus()

@@ -370,11 +370,11 @@ it('REQ-103 a REQ-105: reenvia a mesma intenção após falha e aplica a nova or
       .getAllByRole('listitem')
       .map((item) => item.textContent),
   ).toEqual([
-    'Ajudante 3 (IA)',
     'Ajudante 2 (IA)',
     'Lia (host)',
     'Ajudante 1 (IA)',
-  ]) // REQ-333
+    'Ajudante 3 (IA)',
+  ]) // REQ-333: de quem jogou antes em diante
   expect(endTurn()).toBeEnabled()
   fireEvent.click(endTurn())
   await waitFor(() => expect(requests).toHaveLength(3))
@@ -1193,13 +1193,13 @@ describe('REQ-16: grupo em sessão', () => {
     await waitFor(() => expect(calls).toBeGreaterThan(0))
     expect(status()).toHaveTextContent('Abrindo o grupo…')
     release()
-    await screen.findByText('Os Teimosos', { selector: 'summary' })
+    await screen.findByText('Os Teimosos', { selector: 'h1' })
   })
 
   it('REQ-16: com 200 mostra nome, membros com host, situação, data, botão e placeholder', async () => {
     renderParty()
     expect(
-      await screen.findByText('Os Teimosos', { selector: 'summary' }),
+      await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' }),
     ).toBeInTheDocument()
     const members = screen.getByRole('list', { name: 'Membros' })
     expect(within(members).getAllByRole('listitem')).toHaveLength(1)
@@ -1223,7 +1223,7 @@ describe('REQ-16: grupo em sessão', () => {
       ),
     )
     renderParty()
-    await screen.findByText('Os Teimosos', { selector: 'summary' })
+    await screen.findByText('Os Teimosos', { selector: 'h1' })
     expect(within(openMenu()).getByText('Pausado')).toBeInTheDocument()
   })
 
@@ -1239,7 +1239,7 @@ describe('REQ-16: grupo em sessão', () => {
       }),
     )
     renderParty()
-    await screen.findByText('Os Teimosos', { selector: 'summary' })
+    await screen.findByText('Os Teimosos', { selector: 'h1' })
     fireEvent.click(endButton())
     await waitFor(() => expect(ended).toBe(true))
     expect(endButton()).toBeDisabled()
@@ -1279,7 +1279,7 @@ describe('REQ-16: grupo em sessão', () => {
       ),
     )
     renderParty()
-    await screen.findByText('Os Teimosos', { selector: 'summary' })
+    await screen.findByText('Os Teimosos', { selector: 'h1' })
     fireEvent.click(endButton())
     await waitFor(() =>
       expect(status()).toHaveTextContent('Grupo não encontrado.'),
@@ -1296,7 +1296,7 @@ describe('REQ-16: grupo em sessão', () => {
       ),
     )
     renderParty()
-    await screen.findByText('Os Teimosos', { selector: 'summary' })
+    await screen.findByText('Os Teimosos', { selector: 'h1' })
     fireEvent.click(endButton())
     await waitFor(() =>
       expect(status()).toHaveTextContent(
@@ -1340,7 +1340,7 @@ describe('REQ-16: grupo em sessão', () => {
       ),
     )
     renderParty()
-    await screen.findByText('Os Teimosos', { selector: 'summary' })
+    await screen.findByText('Os Teimosos', { selector: 'h1' })
     fireEvent.click(endButton())
     await waitFor(() =>
       expect(status()).toHaveTextContent(
@@ -1494,7 +1494,7 @@ describe('REQ-30: partida preparada na tela do grupo', () => {
       within(order)
         .getAllByRole('listitem')
         .map((li) => li.textContent),
-    ).toEqual(['Bo', 'Lia (host)'])
+    ).toEqual(['Lia (host)', 'Bo'])
   })
 
   it('REQ-30: a seção do membro mostra classe com trava, números recebidos, modificadores, zonas e contagens', async () => {
@@ -1650,7 +1650,7 @@ describe('REQ-30: partida preparada na tela do grupo', () => {
       }),
     )
     renderParty()
-    await screen.findByText('Os Teimosos', { selector: 'summary' })
+    await screen.findByText('Os Teimosos', { selector: 'h1' })
     expect(status()).toHaveTextContent('Carregando a partida…')
     release()
     await waitFor(() => expect(status()).toHaveTextContent(''))
@@ -1797,6 +1797,15 @@ describe('REQ-34: mapa da partida', () => {
     ).toBe('true')
     const bend = zoneButton('Curva de Pedra')
     expect(bend).not.toHaveTextContent('Você está aqui')
+  })
+
+  it('REQ-295 e REQ-362: a minha moeda abre o meu resumo, sem abrir a zona', async () => {
+    await renderMap()
+    const coin = screen.getByRole('button', { name: 'Ver meu resumo' })
+    expect(zoneButton('Porto Cinzento')).not.toContainElement(coin)
+    fireEvent.click(coin)
+    expect(screen.getByRole('dialog', { name: 'Resumo de Lia' })).toBeVisible()
+    expect(screen.queryByRole('dialog', { name: 'Porto Cinzento' })).toBeNull()
   })
 
   it('REQ-208: sem avatar, a ficha do jogador mostra a inicial e o texto "{nome} está aqui"', async () => {
@@ -2481,7 +2490,6 @@ describe('REQ-144: relógio da vez', () => {
     expect(
       within(clock()).getByRole('button', { name: 'Encerrar a vez' }),
     ).toBeInTheDocument()
-    expect(within(clock()).queryByRole('list')).toBeNull()
     expect(rows().map((li) => li.textContent)).toEqual([
       'Bo',
       'Lia (host)',
@@ -2492,16 +2500,20 @@ describe('REQ-144: relógio da vez', () => {
     expect(rows()[2]).not.toHaveAttribute('aria-current')
   })
 
-  it('REQ-333: o título e o avatar são do jogador da vez; a lista marca essa pessoa', async () => {
+  it('REQ-333: o tambor mostra anterior, atual e próximo; outro humano não tem ficha', async () => {
     serve([bo, lia, rui], rui.id)
     renderParty()
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Rui' }),
+      await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' }),
     ).toBeVisible()
-    expect(rows()[2]).toHaveAttribute('aria-current', 'true')
-    // REQ-362: só o avatar do host abre o resumo.
-    fireEvent.click(screen.getByRole('button', { name: 'Ficha de Rui' }))
-    expect(screen.getByRole('dialog', { name: 'Rui' })).toBeVisible()
+    expect(rows().map((row) => row.textContent)).toEqual([
+      'Lia (host)',
+      'Rui',
+      'Bo',
+    ])
+    expect(rows()[1]).toHaveAttribute('aria-current', 'true')
+    expect(screen.queryByRole('button', { name: 'Ficha de Rui' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Rui' })).toBeNull()
   })
 
   it('REQ-333: com um só membro, a lista tem uma linha', async () => {
@@ -2536,7 +2548,15 @@ describe('REQ-36/REQ-38: a vez e Encerrar a vez', () => {
     expect(turnRegion()).toHaveTextContent('Rodada 1')
     expect(turnRegion()).not.toHaveTextContent('Vez de')
     expect(turnRegion()).toHaveTextContent('3 pontos de ação')
-    expect(within(turnRegion()).getByText('pontos de ação')).toHaveClass('term')
+  })
+
+  it('REQ-36: a dica do visor explica os pontos de ação', async () => {
+    renderParty()
+    const region = await screen.findByRole('region', { name: 'A vez' })
+    fireEvent.focus(within(region).getByText('3').closest('p')!)
+    expect(screen.getByRole('tooltip')).toHaveTextContent(
+      'O número mostra quantos ainda restam nesta vez.',
+    )
   })
 
   it('REQ-36: "1 ponto de ação" no singular', async () => {
@@ -3246,7 +3266,13 @@ describe('REQ-45: Preparar (equipar e guardar)', () => {
       ...partyGearInSessionFixture,
       members: [
         gear,
-        { ...gear, id: 'member-bo', characterName: 'Bo', isHost: false },
+        {
+          ...gear,
+          id: 'member-bo',
+          characterName: 'Bo',
+          isHost: false,
+          kind: 'aiHelper',
+        },
       ],
       turnOrder: ['member-lia', 'member-bo'],
     })
@@ -5964,12 +5990,11 @@ describe('T-110 — recrutamento em grupo', () => {
     first.unmount()
     queryClient.clear()
     renderParty(id)
-    const restoredOrder = await screen.findByRole('list', {
-      name: 'Membros',
-    })
+    // Em combate o tambor não aparece; o avatar diz de quem é a vez (T-393).
     expect(
-      within(restoredOrder).getByRole('listitem', { current: true }),
-    ).toHaveTextContent('Ajudante 1')
+      await screen.findByRole('button', { name: 'Ficha de Ajudante 1' }),
+    ).toBeVisible()
+    expect(screen.queryByRole('list', { name: 'Membros' })).toBeNull()
     expect(await openAttack()).toBeEnabled()
     expect(
       screen.queryByRole('button', { name: 'Aceitar convite' }),
@@ -6248,7 +6273,13 @@ describe('T-124 — mesa, detalhe da carta e inventário', () => {
 
 describe('T-137 — botões de painel', () => {
   const [lia] = partyGearInSessionFixture.members
-  const bo = { ...lia, id: 'member-bo', characterName: 'Bo', isHost: false }
+  const bo = {
+    ...lia,
+    id: 'member-bo',
+    characterName: 'Bo',
+    isHost: false,
+    kind: 'aiHelper' as const,
+  }
 
   function sessionWithHelper(): void {
     server.use(
@@ -6536,10 +6567,11 @@ describe('T-133 — estrutura do HUD e faixa de status', () => {
     expect(
       within(header).getByRole('heading', {
         level: 1,
-        name: 'Lia',
+        name: partyCreatedFixture.name,
       }),
     ).toBeVisible()
-    expect(within(header).getByText(partyCreatedFixture.name)).toBeVisible()
+    expect(within(header).getByText('Seus recursos')).toBeVisible()
+    expect(within(header).getByText('Seus modificadores')).toBeVisible()
     expect(within(header).queryByText(/^Dimensão: /)).toBeNull()
     // REQ-333: recursos e modificadores do host também ficam no cabeçalho.
     expect(within(header).getByRole('list', { name: 'Status' })).toBeVisible()
@@ -6555,16 +6587,9 @@ describe('T-133 — estrutura do HUD e faixa de status', () => {
     expect(within(hand).getByRole('img', { name: /^Deck: / })).toBeVisible()
   })
 
-  it('REQ-333: o botão com o nome do grupo abre a lista de membros', async () => {
-    renderParty()
-    const header = await screen.findByRole('banner')
-    fireEvent.click(within(header).getByText(partyCreatedFixture.name))
-    expect(within(header).getByRole('list', { name: 'Membros' })).toBeVisible()
-  })
-
   it('REQ-143: "Menu" abre o modal com dimensão, cidade inicial, situação, "Salvo em" e "Encerrar sessão"; sem "Configurações" (REQ-146)', async () => {
     renderParty()
-    await screen.findByText('Os Teimosos', { selector: 'summary' })
+    await screen.findByRole('heading', { level: 1, name: 'Os Teimosos' })
     expect(screen.queryByText(/^Cidade inicial: /)).toBeNull()
     expect(screen.queryByRole('button', { name: 'Encerrar sessão' })).toBeNull()
     const menu = openMenu()
@@ -6584,7 +6609,7 @@ describe('T-133 — estrutura do HUD e faixa de status', () => {
 
   it('REQ-143: "Fechar" fecha o "Menu" e devolve o foco', async () => {
     renderParty()
-    await screen.findByText('Os Teimosos', { selector: 'summary' })
+    await screen.findByText('Os Teimosos', { selector: 'h1' })
     const opener = screen.getByRole('button', { name: 'Menu' })
     opener.focus()
     const menu = openMenu()
@@ -6844,7 +6869,7 @@ describe('REQ-184: oferta de atributos nos formulários', () => {
 })
 
 describe('T-204 — cabeçalho e controles da partida', () => {
-  it('REQ-206: o centro do cabeçalho mostra os pontos de ação e, ao lado, a rodada; sem "Vez de"', async () => {
+  it('REQ-206: o centro do cabeçalho mostra a rodada e, depois, os pontos de ação; sem "Vez de"', async () => {
     renderParty()
     const clock = await screen.findByRole('region', { name: 'A vez' })
     const points = within(clock).getByText('3', {
@@ -6853,25 +6878,19 @@ describe('T-204 — cabeçalho e controles da partida', () => {
     const round = within(clock).getByText('Rodada 1', { exact: true })
     expect(points.closest('p')).toHaveTextContent('3 pontos de ação')
     expect(
-      points.compareDocumentPosition(round) & Node.DOCUMENT_POSITION_FOLLOWING,
+      points.compareDocumentPosition(round) & Node.DOCUMENT_POSITION_PRECEDING,
     ).toBeTruthy()
     expect(round).toHaveClass('hud-clock__round')
     expect(clock).not.toHaveTextContent('Vez de')
   })
 
-  it('REQ-206: os membros ficam no acordeão com o nome do grupo, fechado de início', async () => {
+  it('REQ-206: os membros ficam no tambor, com quem joga marcado', async () => {
     renderParty('fixture.party-helper-presentation')
     fireEvent.click(
       await screen.findByRole('button', { name: 'Pular apresentação' }),
     )
     const header = await screen.findByRole('banner')
     expect(screen.queryByRole('heading', { name: 'Membros' })).toBeNull()
-    const summary = header.querySelector('.hud-members summary')!
-    expect(summary.closest('details')).not.toHaveAttribute('open')
-    expect(
-      within(header).getByRole('list', { name: 'Membros', hidden: true }),
-    ).not.toBeVisible()
-    fireEvent.click(summary)
     const list = within(header).getByRole('list', { name: 'Membros' })
     expect(list).toBeVisible()
     expect(list).toHaveTextContent('Lia (host)')
@@ -7329,7 +7348,7 @@ describe('REQ-304 e REQ-305: resultado do combate no palco', () => {
 describe('REQ-209: Configurações pelo Menu da partida', () => {
   it('REQ-209: o Menu tem o link "Configurações" e a partida mostra o fundo do mapa do backend', async () => {
     renderParty()
-    await screen.findByText('Os Teimosos', { selector: 'summary' })
+    await screen.findByText('Os Teimosos', { selector: 'h1' })
     const map = await screen.findByRole('region', { name: 'Mapa' })
     await waitFor(() =>
       expect(map.querySelector('[data-map-backdrop] img')).toHaveAttribute(
@@ -7346,7 +7365,7 @@ describe('REQ-209: Configurações pelo Menu da partida', () => {
 describe('REQ-226: Regras pelo Menu da partida', () => {
   it('REQ-226: o Menu tem o link "Regras" para /regras', async () => {
     renderParty()
-    await screen.findByText('Os Teimosos', { selector: 'summary' })
+    await screen.findByText('Os Teimosos', { selector: 'h1' })
     expect(
       within(openMenu()).getByRole('link', { name: 'Regras' }),
     ).toHaveAttribute('href', '/regras')
@@ -7644,7 +7663,7 @@ describe('REQ-301 — Objetivos da coleção', () => {
 
   async function render301(party: Party = partyInSessionFixture) {
     renderParty(party.id)
-    await screen.findByText(party.name, { selector: 'summary' })
+    await screen.findByText(party.name, { selector: 'h1' })
   }
 
   const directItems = (list: HTMLElement) =>
@@ -7655,9 +7674,9 @@ describe('REQ-301 — Objetivos da coleção', () => {
   const progression = (dialog: HTMLElement) =>
     directItems(within(dialog).getByRole('list', { name: 'Progressão' }))
 
-  /** Passos da dimensão atual: a lista aninhada no último item. */
+  /** Passos da dimensão atual: a lista aninhada no primeiro item. */
   const stepsOf = (dialog: HTMLElement) =>
-    directItems(within(progression(dialog).at(-1)!).getAllByRole('list')[0])
+    directItems(within(progression(dialog)[0]).getAllByRole('list')[0])
 
   it('REQ-301: o botão "Objetivos" substitui "Objetivo", o modal e a "Conclusão da dimensão"', async () => {
     serveObjectives(initial)
@@ -7694,7 +7713,7 @@ describe('REQ-301 — Objetivos da coleção', () => {
     },
   )
 
-  it('REQ-301: lista as dimensões concluídas na ordem recebida e a atual por último, sem numerar nem deduzir', async () => {
+  it('REQ-301: mostra a dimensão atual e, por último, as concluídas na ordem recebida, sem numerar nem deduzir', async () => {
     serveObjectives({
       // Datas fora de ordem e lacuna no histórico: a tela não reordena.
       completedDimensions: [
@@ -7707,9 +7726,9 @@ describe('REQ-301 — Objetivos da coleção', () => {
     const dialog = openObjectives()
     const items = progression(dialog)
     expect(items).toHaveLength(3)
-    expect(items[0]).toHaveTextContent(/^Pântano\W*Concluído$/)
-    expect(items[1]).toHaveTextContent(/^Deserto\W*Concluído$/)
-    expect(items[2]).toHaveTextContent(/^Geleira\W*Atual/)
+    expect(items[0]).toHaveTextContent(/^Geleira\W*Atual/)
+    expect(items[1]).toHaveTextContent(/^Pântano\W*Concluído$/)
+    expect(items[2]).toHaveTextContent(/^Deserto\W*Concluído$/)
   })
 
   it('REQ-301: reunir os itens como passo atual mostra o requisito e a contagem recebida, sem zona nem chefe', async () => {
@@ -7760,8 +7779,11 @@ describe('REQ-301 — Objetivos da coleção', () => {
     expect(groups[1]).toHaveTextContent('Fragmento — tem 0, falta 3')
     expect(
       groups[1].compareDocumentPosition(steps[0]) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
+        Node.DOCUMENT_POSITION_PRECEDING,
     ).toBeTruthy()
+    // A barra só repete o recebido; o sinal de concluído, só sem falta.
+    expect(groups[0].querySelector('progress')).toHaveValue(1)
+    expect(dialog.querySelector('[data-done]')).toBeNull()
     // REQ-343: a dica flutua fora do popover, que não cresce.
     const requirement = within(steps[0]).getByText('3× Fragmento')
     expect(screen.queryByRole('tooltip')).toBeNull()

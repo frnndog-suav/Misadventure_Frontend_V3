@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.235 · **Data:** 2026-12-29
+> **Versão da spec:** 2.236 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2362,6 +2362,7 @@ Onze pontos do autor, com imagens de referência. Das imagens vale só o arranjo
 - **REQ-331 — Novo jogo: classe** (altera REQ-285, REQ-290, REQ-291 e REQ-324). Dada a classe selecionada, então o painel com a classe e as especializações ocupa a altura livre até a navegação, com mais espaço entre textos, seções e ícones de atributo, e os nomes dos atributos não se encostam. Dadas as especializações em duas colunas, então há divisor vertical em todas as linhas, inclusive na de baixo.
 - **REQ-332 — Novo jogo: build** (altera REQ-286 e REQ-321). Dada a build, então os modificadores base ficam na altura do nome da classe, no lado oposto, em uma linha só, sem moldura, com a explicação junto.
 - **REQ-333 — Cabeçalho da partida** (altera REQ-141 a REQ-147, REQ-206 e REQ-304). Dado o cabeçalho, então ele mostra: o avatar e o nome do jogador da vez; ouro, vida, Pico e Vigor do host, com o valor sobreposto ao ícone; os sete modificadores do host, maiores; pontos de ação e rodada; e os botões. O botão com o nome do grupo abre a lista de membros na ordem das vezes, com a vez marcada, e cada nome abre a ficha. A esteira ao lado da rodada, a faixa de status e a coluna de modificadores deixam de existir. O nome da dimensão fica no alto do popover "Objetivos".
+  - **T-393 (D-201):** o centro traz o nome do grupo e o tambor com quem jogou antes, quem joga e quem joga depois. A lista de membros do botão deixa de existir. O nome do host e o dos ajudantes abrem a ficha; o de outro humano, nada. Em combate o tambor não aparece.
 - **REQ-334 — Mapa** (altera REQ-140, REQ-294, REQ-295, REQ-304 e REQ-327). Dada a exploração, então o mapa não tem o título visível "Mapa" (o nome acessível fica) e, com os equipamentos, preenche a largura da tela. "Aproximar", "Afastar" e "Centralizar em mim" são botões só com ícone, no canto superior direito, sobre a borda do painel e fora do tabuleiro, com tooltip. As peças e as fichas são maiores. As setas são nítidas, opacas e proporcionais; a sem travessia se distingue pela forma apagada, não por transparência. "Inventário" e "Pasta TCG" ficam no canto inferior esquerdo, abaixo dos equipamentos.
 - **REQ-335 — Popover da zona** (altera REQ-307). Dado o popover, então "Tipo" e "Local" aparecem com rótulo, e os valores são termos com tooltip (o que é, como funciona, exemplo). As seções são: arte, nome, tipo e local, ações, e travessias em lista com a direção. Entra com transição curta; com movimento reduzido, na hora.
 - **REQ-336 — Evento aleatório** (altera REQ-58, REQ-328 e REQ-329). Dado um requisito que pede cartas da mão, então a área de soltar preenche a altura livre do painel e não há caixas de seleção da mão. Quando clico numa carta que pode pagar, ou uso Enter ou Espaço nela, então o mini menu oferece "Pagar com esta carta". Em lote, a carta entra na seleção e pode ser tirada dela. Equipamentos, recursos e sorteio não mudam. Dado um evento ou combate, então o inventário fica à vista à direita e os botões "Inventário" e "Pasta TCG" não aparecem.
@@ -2404,6 +2405,7 @@ Complementa o REQ-229. Vale para o detalhe do toast e para a lista de erros da p
 Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arranjo dos elementos. REQ-360 a REQ-362 dependem das FEAT-51 a FEAT-53 (CONTRATO v1.173, `acordado`).
 
 - **REQ-348 — Avisos em toast** (altera REQ-16, REQ-304 e REQ-343). Dado o resultado de uma ação na partida (do host ou de um ajudante, quando a apresentação dele termina), então ele aparece num toast centralizado no topo, com ícone, animação de entrada e saída e os termos importantes em destaque. Há dois níveis: **normal**, que some sozinho em 5 s (9 s quando traz detalhes), e **atenção** (recusas, erros, nocaute, perda), com cor e ícone próprios, que some em 9 s. O tempo para enquanto o ponteiro ou o foco está no toast, e há um botão "Fechar aviso". No máximo três ficam à vista; o mais antigo sai primeiro. Uma ação nova troca o aviso da anterior. Dado um toast novo, então ele é anunciado na área de status e não tira o foco nem bloqueia a tela. Dado um evento ou combate novo, então nenhum aviso de antes continua na tela. Nenhum resultado de ação fica escrito na lateral.
+  - **T-389 e T-398 (D-201):** o aviso normal dura 3,5 s e o de atenção, 6 s. Ele surge e some no lugar, em fade, e flutua de leve enquanto está na tela. O mesmo resultado não reaparece quando o estado em volta muda nem quando a pilha é remontada. Interações distintas com o mesmo texto aparecem todas.
 - **REQ-349 — Playmat: deck e descarte** (altera REQ-40). Dada a partida, então à esquerda da mão há um tapete com duas áreas marcadas, "Deck" e "Descarte", cada uma com a sua pilha e a quantidade recebida; pilha vazia mostra só a área. O tapete não aumenta a altura da página. Quando chegam cartas novas à mão, então cada uma sai do deck até a mão; quando cartas saem da mão, então cada uma é arremessada, girando, para o descarte (ou volta ao deck, se foi para lá). Com movimento reduzido, nada se desloca. A entrada nunca é bloqueada, e o que se anima vem só da comparação entre o estado anterior e o recebido.
 - **REQ-350 — Resultado do combate** (altera REQ-305 e REQ-342). Dado o fim de um combate, então a carta fica no centro do painel, maior que durante a luta, com o texto do resultado acima e "Voltar ao mapa" abaixo, sem rolar em 1280×720. A mão sai de cena até eu voltar ao mapa. Havendo recompensa a decidir, a escolha fica ao lado da carta.
 - **REQ-351 — Popovers** (altera REQ-137 e REQ-307). Dado qualquer popover, então ele abre e fecha com animação. Dado o popover da zona, então ele abre do lado da zona que fica mais perto do centro da janela e sempre inteiro dentro dela, sem cobrir a zona quando houver espaço.
@@ -2430,6 +2432,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 ## Decisões
 
+- **D-201 — Cabeçalho, avisos, Objetivos e mapa (2026-12-29).** T-389, T-393, T-398, T-400, T-401 e T-402. Altera os REQ-206, REQ-208, REQ-295, REQ-301, REQ-333 e REQ-348. A flutuação dos avisos e a do estandarte são contínuas, exceção ao teto da D-21; entradas e saídas o respeitam, e nada se move com movimento reduzido. As moedas ficam no alto da peça, para o centro da zona continuar abrindo a zona. O ícone de "Pode ir" é o de pontos de ação, provisório.
 - **D-200 — Mesa da partida (2026-12-29).** T-388, T-390, T-392 e T-403. Altera os REQ-146, REQ-206, REQ-295, REQ-304, REQ-334, REQ-336, REQ-349 e REQ-355.
   - Laterais de 16,5rem e 13,5rem no mapa, no evento e no combate. A faixa da Pasta TCG fica reservada mesmo sem o botão.
   - Os equipamentos só cedem altura no encontro, quando há habilidades ou avisos abaixo deles, para nenhum botão ficar escondido.
@@ -3447,7 +3450,7 @@ Na execução, revisar os três requisitos e incorporar os critérios. Em `NewGa
 3. Reposicionar Pasta TCG e integrar o inventário lateral em `PartySession.tsx`. Alinhar as faixas e dimensionar as três colunas em `src/index.css` conforme a proposta da T-392.
 4. Testar abertura e fechamento dos painéis, controles do mapa e navegação por teclado. Comparar capturas antes e depois nas resoluções suportadas. Verificar cortes, rolagem adicional e regressões em eventos e combate.
 
-- [ ] **T-389 — Evitar avisos duplicados ou intermitentes na partida** (REQ-348, item 4 da revisão de voz). Investigação inicial no devlog 547. Gatilho na partida ainda desconhecido. Correção pendente.
+- [x] **T-389 — Evitar avisos duplicados ou intermitentes na partida** (REQ-348, item 4 da revisão de voz). Investigação inicial no devlog 547. Gatilho na partida ainda desconhecido. Correção pendente.
 
 #### Critérios propostos para a T-389
 
@@ -3523,7 +3526,7 @@ Se faltar altura, dimensionar os slots de equipamento pela menor restrição ent
 3. Na execução, comparar capacidades pares e ímpares, incluindo sete slots com vagas vazias. Conferir conteúdo abaixo do limite, encaixe exato e uma linha excedente. Verificar o acesso ao último slot e a estabilidade da tela durante a rolagem e ao redimensionar a janela.
 4. Em conjunto com a T-390, comparar as transições entre telas na mesma resolução. Avaliar o espaçamento e o alinhamento dos três painéis durante a seleção e o uso de itens, verificando se os controles permanecem fáceis de localizar e alcançar.
 
-- [ ] **T-393 — Organizar e compactar o cabeçalho da partida** (itens 8 e 24 da revisão de voz, REQ-141 a REQ-144, REQ-206, REQ-215, D-100 e D-194). Planejamento aprovado. O cabeçalho dispersa informações, ocupa altura excessiva e tem pouca profundidade visual.
+- [x] **T-393 — Organizar e compactar o cabeçalho da partida** (itens 8 e 24 da revisão de voz, REQ-141 a REQ-144, REQ-206, REQ-215, D-100 e D-194). Planejamento aprovado. O cabeçalho dispersa informações, ocupa altura excessiva e tem pouca profundidade visual.
 
 #### Critérios da T-393
 
@@ -3656,7 +3659,7 @@ Hoje a tela exige `deckLockMet` para habilitar "Criar grupo" (item 3 da D-105), 
 2. Propor ao autor a posição, a ordem dos blocos (sugestão: a mesma da linha) e a identificação de cada um por ícone, não só por cor. Avaliar porcentagens inteiras: com o arredondamento, a soma pode diferir de 100%.
 3. Limitar a altura por escala ou sobreposição das cartas. Conferir deck vazio, um único atributo, blocos de uma carta, os nove atributos, 60 cartas e muito acima disso, e cliques rápidos em sequência.
 
-- [ ] **T-398 — Avisos da partida mais curtos e com flutuação suave** (item 11 da revisão de voz, REQ-348 e D-21, coordenar com a T-389). Planejamento aprovado. O autor considera que os avisos ficam tempo demais na tela e que a animação é brusca.
+- [x] **T-398 — Avisos da partida mais curtos e com flutuação suave** (item 11 da revisão de voz, REQ-348 e D-21, coordenar com a T-389). Planejamento aprovado. O autor considera que os avisos ficam tempo demais na tela e que a animação é brusca.
 
 #### Critérios da T-398
 
@@ -3696,7 +3699,7 @@ Hoje a tela exige `deckLockMet` para habilitar "Criar grupo" (item 3 da D-105), 
 
 **Pendência para o multiplayer online:** decidir o que um jogador pode ver de outro jogador humano. O autor não considera justo mostrar tudo. Hoje o estado de cada membro chega completo, então esconder só na tela não protegeria a informação: o backend precisaria deixar de enviá-la.
 
-- [ ] **T-400 — Abrir o meu resumo pela minha moeda no mapa** (item 13 da revisão de voz, REQ-208, REQ-294, REQ-295 e REQ-362, coordenar com a T-386). Planejamento aprovado. Hoje a moeda é só um desenho dentro do botão da zona, e clicar nela abre o quadro da zona.
+- [x] **T-400 — Abrir o meu resumo pela minha moeda no mapa** (item 13 da revisão de voz, REQ-208, REQ-294, REQ-295 e REQ-362, coordenar com a T-386). Planejamento aprovado. Hoje a moeda é só um desenho dentro do botão da zona, e clicar nela abre o quadro da zona.
 
 #### Critérios da T-400
 
@@ -3714,7 +3717,7 @@ Hoje a tela exige `deckLockMet` para habilitar "Criar grupo" (item 3 da D-105), 
 3. Verificar a precisão do clique no navegador, com um a seis participantes na zona e zoom de 50%, 100% e 200%, em 1280×720 e 1920×1080. Pelos estilos, a moeda tem 4rem numa peça de 11rem, e com cinco ou mais as moedas vizinhas se sobrepõem em 1,9rem. Se as ações da zona ficarem difíceis de acertar, mostrar alternativas ao autor.
 4. Conferir a zona atual com o selo e o destaque, a troca de zona e o movimento reduzido.
 
-- [ ] **T-401 — Indicar melhor onde estou e para onde posso ir no mapa** (item 14 da revisão de voz, REQ-294, REQ-295, REQ-296 e REQ-327, coordenar com a T-400). Planejamento aprovado. O autor achou os textos "Você está aqui" e "Destino disponível" pequenos e pouco visíveis, mesmo com as luzes em volta das zonas.
+- [x] **T-401 — Indicar melhor onde estou e para onde posso ir no mapa** (item 14 da revisão de voz, REQ-294, REQ-295, REQ-296 e REQ-327, coordenar com a T-400). Planejamento aprovado. O autor achou os textos "Você está aqui" e "Destino disponível" pequenos e pouco visíveis, mesmo com as luzes em volta das zonas.
 
 #### Critérios da T-401
 
@@ -3738,7 +3741,7 @@ Trocar o texto pequeno por uma etiqueta na cor de interação, com fundo escuro,
 
 Fora desta tarefa, por decisão do autor: uma seta na borda da tela quando a zona atual sai da vista. O botão "Centralizar em mim" já atende.
 
-- [ ] **T-402 — Painel de Objetivos com o visual do jogo** (item 15 da revisão de voz, REQ-301, REQ-326, REQ-343 e D-167, coordenar com a T-393). Planejamento aprovado. O autor achou o painel simples e com uma fonte diferente do resto do projeto.
+- [x] **T-402 — Painel de Objetivos com o visual do jogo** (item 15 da revisão de voz, REQ-301, REQ-326, REQ-343 e D-167, coordenar com a T-393). Planejamento aprovado. O autor achou o painel simples e com uma fonte diferente do resto do projeto.
 
 #### Critérios da T-402
 
@@ -4633,3 +4636,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.233 | 2026-12-29 | REQ-361 e REQ-340: Reforço escolhido nas cartas da mão, com a faixa no rodapé da arena. REQ-339: nomes legíveis com quatro ou mais aliados. T-410 aguarda o teste do autor (devlog 580). |
 | 2.234 | 2026-12-29 | REQ-325: leque que desliza, foco suave, arrasto contínuo e reordenação livre da mão. T-414 a T-418 (devlog 581). |
 | 2.235 | 2026-12-29 | Mapa como tapete da mesa, inventário sempre à vista em duas colunas, laterais estáveis e "Encerrar a vez" no cabeçalho. T-388, T-390, T-392 e T-403. D-200 (devlog 583). |
+| 2.236 | 2026-12-29 | Tambor da vez no cabeçalho, avisos mais curtos e sem repetição, Objetivos com barras, minha moeda abre o resumo e estandarte no mapa. T-389, T-393, T-398, T-400, T-401 e T-402. D-201 (devlog 584). |

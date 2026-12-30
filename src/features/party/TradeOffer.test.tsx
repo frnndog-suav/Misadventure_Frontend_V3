@@ -122,7 +122,7 @@ it.each(['combat', 'choice', 'ai-turn', 'blocked-zone', 'no-target'])(
   'REQ-120: esconde Negociar em %s',
   async (scenario) => {
     open(scenario)
-    await screen.findByRole('list', { name: 'Membros', hidden: true })
+    await screen.findByRole('banner')
     // REQ-352: "Negociar" fica no menu de cada membro da zona.
     const map = screen.queryByRole('region', { name: 'Mapa' })
     const zone =
@@ -215,7 +215,7 @@ it.each([
     ).toBeVisible()
     expect(
       within(screen.getByRole('region', { name: 'A vez' }))
-        .getByText('pontos de ação')
+        .getByText('pontos de ação', { exact: false })
         .closest('p'),
     ).toHaveTextContent('0 pontos de ação')
   },

@@ -110,11 +110,9 @@ for (const viewport of [
       await expect(summary).toHaveCount(0)
       await expect(avatar).toBeFocused()
 
-      // REQ-145: a seção do membro fica na ficha, aberta pela lista do grupo.
+      // REQ-145: a seção do membro fica na ficha, aberta pelo tambor.
       const character = page.getByRole('region', { name: 'Lia', exact: true })
-      const roster = page.locator('.hud-members')
-      await tabTo(page, roster.locator('summary'))
-      await page.keyboard.press('Enter')
+      const roster = page.getByRole('list', { name: 'Membros' })
       await tabTo(
         page,
         roster.getByRole('button', { name: 'Lia', exact: true }),
@@ -124,11 +122,10 @@ for (const viewport of [
       await expectNoOverflow(page)
       await page.keyboard.press('Escape')
       await expect(character).toHaveCount(0)
-      await roster.locator('summary').press('Enter')
 
       const map = page.getByRole('region', { name: 'Mapa' })
       const destination = map.getByRole('button', { name: /Curva de Pedra/ })
-      await expect(destination).toContainText('Destino disponível')
+      await expect(destination).toContainText('Pode ir')
       await tabTo(page, destination)
       await page.keyboard.press('Enter')
       await expect(destination).toHaveAttribute('aria-pressed', 'true')

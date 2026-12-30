@@ -88,6 +88,48 @@ function Step({ step, cards }: { step: ObjectiveStep; cards: Names['cards'] }) {
   }
 }
 
+/** Contagem de cada membro num passo de reunir itens (REQ-301), como recebida. */
+function MemberProgress({
+  step,
+  cards,
+  members,
+}: { step: Extract<ObjectiveStep, { type: 'gatherItems' }> } & Names) {
+  return step.members.map(({ memberId, items }) => {
+    const name = members.find(({ id }) => id === memberId)?.characterName ?? '…'
+    return (
+      <section key={memberId} aria-label={name}>
+        <strong>{name}</strong>
+        {items.map(({ cardId, quantity, missing }) => {
+          const required =
+            step.items.find((item) => item.cardId === cardId)?.required ??
+            quantity + missing
+          return (
+            <div
+              key={cardId}
+              className="objectives__count"
+              data-done={missing === 0 || undefined}
+            >
+              <p>
+                {nameOf(cards, cardId)}{' '}
+                <span>
+                  {missing === 0 && <span aria-hidden="true">✓ </span>}— tem{' '}
+                  {quantity}, falta {missing}
+                </span>
+              </p>
+              {/* O texto acima já diz tudo ao leitor de tela. */}
+              <progress
+                aria-hidden="true"
+                max={Math.max(1, required)}
+                value={Math.min(quantity, required)}
+              />
+            </div>
+          )
+        })}
+      </section>
+    )
+  })
+}
+
 /** Progressão da coleção como recebida (REQ-301): nada é numerado ou deduzido. */
 export function Objectives({
   objectives,
@@ -98,38 +140,14 @@ export function Objectives({
     return <p>Objetivos indisponíveis neste save.</p>
 
   const { completedDimensions, current } = objectives
+  const gathering = current?.steps.find(
+    (step) => step.type === 'gatherItems' && step.status === 'current',
+  )
   return (
     <div className="objectives">
-      {current?.steps.map(
-        (step) =>
-          step.type === 'gatherItems' &&
-          step.status === 'current' &&
-          step.members.map(({ memberId, items }) => {
-            const name =
-              members.find(({ id }) => id === memberId)?.characterName ?? '…'
-            return (
-              <section key={memberId} aria-label={name}>
-                <strong>{name}</strong>
-                {items.map(({ cardId, quantity, missing }) => (
-                  <p key={cardId}>
-                    {nameOf(cards, cardId)}{' '}
-                    <span>
-                      — tem {quantity}, falta {missing}
-                    </span>
-                  </p>
-                ))}
-              </section>
-            )
-          }),
-      )}
-      <h3>Progresso do grupo</h3>
+      {current === null && <p>Nenhuma dimensão em andamento.</p>}
       {(completedDimensions.length > 0 || current) && (
         <ol aria-label="Progressão">
-          {completedDimensions.map(({ dimensionCardId, name }) => (
-            <li key={dimensionCardId}>
-              <strong>{name}</strong> <Status status="completed" />
-            </li>
-          ))}
           {current && (
             <li key={current.dimensionCardId} aria-current="step">
               <strong>{current.name}</strong> <Status status="current" />
@@ -142,11 +160,25 @@ export function Objectives({
                   ))}
                 </ol>
               )}
+              {gathering?.type === 'gatherItems' && (
+                <>
+                  <h3>Progresso do grupo</h3>
+                  <MemberProgress
+                    step={gathering}
+                    cards={cards}
+                    members={members}
+                  />
+                </>
+              )}
             </li>
           )}
+          {completedDimensions.map(({ dimensionCardId, name }) => (
+            <li key={dimensionCardId}>
+              <strong>{name}</strong> <Status status="completed" />
+            </li>
+          ))}
         </ol>
       )}
-      {current === null && <p>Nenhuma dimensão em andamento.</p>}
     </div>
   )
 }

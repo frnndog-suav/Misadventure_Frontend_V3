@@ -31,7 +31,7 @@ for (const viewport of [
       await expect(strip).not.toContainText(/[◉▲✦♥]/)
       const clock = page.getByRole('region', { name: 'A vez' })
       await expect(
-        clock.getByRole('img', { name: 'Pontos de ação' }),
+        clock.locator('.hud-clock__points img.resource-icon__glyph'),
       ).toBeVisible()
       // O tooltip do ícone é o do REQ-249: nome e as quatro partes.
       await strip.getByRole('img', { name: /^Vigor: / }).focus()

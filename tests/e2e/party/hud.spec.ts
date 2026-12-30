@@ -207,11 +207,9 @@ test('REQ-144 e REQ-333 — relógio e grupo no cabeçalho', async ({ page }) =>
   await expect(clock).toContainText('Rodada 1')
   await expect(clock).not.toContainText('Vez de')
   await expect(clock).toContainText('pontos de ação')
-  await expect(clock.getByRole('list')).toHaveCount(0)
   await expect(
-    header.getByRole('heading', { level: 1, name: 'Lia' }),
+    header.getByRole('heading', { level: 1, name: 'Os Teimosos' }),
   ).toBeVisible()
-  await header.locator('.hud-members summary').click()
   await expect(members.getByRole('listitem')).toHaveText([
     'Ajudante 1 (IA)',
     'Lia (host)',
@@ -221,6 +219,17 @@ test('REQ-144 e REQ-333 — relógio e grupo no cabeçalho', async ({ page }) =>
   await expect(members.locator('[aria-current="true"]')).toHaveText(
     'Lia (host)',
   )
+
+  // T-393: a seta gira sem mudar a vez, e o tambor volta sozinho.
+  const far = members.getByRole('listitem').filter({ hasText: 'Ajudante 3' })
+  await expect(far).toHaveCSS('opacity', '0')
+  await header.getByRole('group', { name: 'Ordem das vezes' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(far).toHaveCSS('opacity', '1')
+  await expect(members.locator('[aria-current="true"]')).toHaveText(
+    'Lia (host)',
+  )
+  await expect(far).toHaveCSS('opacity', '0')
 
   await endTurn.click()
   await page.getByRole('button', { name: 'Reenviar ação' }).click()
@@ -330,15 +339,15 @@ for (const viewport of [
     const header = page.getByRole('banner')
     const clock = header.getByRole('region', { name: 'A vez' })
 
-    // Pontos de ação num painel digital e, ao lado, o painel menor da rodada.
+    // O selo da rodada à esquerda do tambor e o visor dos pontos à direita.
     const digits = clock.locator('.hud-clock__digits')
     const round = clock.locator('.hud-clock__round')
     await expect(digits).toBeVisible()
     await expect(round).toHaveText(/^Rodada \d+$/)
-    const d = await digits.boundingBox()
-    const r = await round.boundingBox()
-    expect(r!.x).toBeGreaterThan(d!.x)
-    expect(r!.height).toBeLessThanOrEqual(d!.height)
+    const drum = (await clock.locator('.turn-drum').boundingBox())!
+    const seal = (await clock.locator('.hud-clock__seal').boundingBox())!
+    expect(seal.x + seal.width).toBeLessThanOrEqual(drum.x)
+    expect((await digits.boundingBox())!.x).toBeGreaterThan(drum.x + drum.width)
     // REQ-333: tudo cabe no cabeçalho, sem sobreposição.
     const parts = await header
       .locator('> *')
@@ -352,15 +361,7 @@ for (const viewport of [
       if (i > 0) expect(start).toBeGreaterThanOrEqual(parts[i - 1][1])
     })
 
-    // Membros: acordeão compacto no cabeçalho, fechado de início.
-    const members = header.getByRole('list', { name: 'Membros' })
-    await expect(members).toBeHidden()
-    await header.locator('.hud-members summary').click()
-    await expect(members).toBeVisible()
-    await expect(members).toContainText('(host)')
-    const headerBox = await header.boundingBox()
-    await header.locator('.hud-members summary').click()
-    expect((await header.boundingBox())!.height).toBe(headerBox!.height)
+    await expect(header.getByRole('list', { name: 'Membros' })).toBeVisible()
 
     // Modificadores em uma linha, com os recursos do host.
     const modifiers = header.getByRole('complementary', {
@@ -378,6 +379,7 @@ for (const viewport of [
     expect(p.x + p.width).toBeLessThanOrEqual(viewport.width / 3)
 
     // "Encerrar a vez" fica no cabeçalho, inteiro.
+    const headerBox = await header.boundingBox()
     const e = (await header
       .getByRole('button', { name: 'Encerrar a vez' })
       .boundingBox())!

@@ -115,37 +115,38 @@
   color: var(--toast-color);
 }
 
+/* A flutuação é contínua e passa do teto da D-21 (D-201); entrada e saída, não. */
 @media (prefers-reduced-motion: no-preference) {
   .toast {
-    animation: toast-in var(--duration-screen) var(--easing-standard);
-  }
-
-  .toast .toast__icon {
-    animation: toast-icon var(--duration-max) var(--easing-standard);
+    animation:
+      toast-in 350ms ease-out,
+      toast-float 3s ease-in-out 350ms infinite;
   }
 
   .toast[data-leaving] {
-    animation: toast-out var(--duration-screen) var(--easing-standard) forwards;
+    animation: toast-out 300ms ease-in forwards;
   }
 }
 
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(-1.5rem) scale(0.94);
+    scale: 0.92;
+  }
+}
+
+@keyframes toast-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 3px;
   }
 }
 
 @keyframes toast-out {
   to {
     opacity: 0;
-    transform: translateY(-1rem);
-  }
-}
-
-@keyframes toast-icon {
-  from {
-    opacity: 0;
-    transform: scale(1.8) rotate(-18deg);
   }
 }

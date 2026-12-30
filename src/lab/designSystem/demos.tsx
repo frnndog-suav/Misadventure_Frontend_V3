@@ -29,6 +29,7 @@ import { Modal, type ModalSize } from '../../ui/overlays/Modal'
 import { Popover } from '../../ui/overlays/Popover'
 import { RulesModal } from '../../ui/rules/RulesModal'
 import { ToastStack, type ToastItem } from '../../ui/toast/ToastStack'
+import { useToastMemory } from '../../ui/toast/useToastMemory'
 
 function Opener({
   label,
@@ -230,6 +231,7 @@ const otherToasts: ToastItem[] = [
 export function ToastDemo() {
   const [others, setOthers] = useState<ToastItem[]>([])
   const [toast, setToast] = useState<ToastItem | null>(null)
+  const memory = useToastMemory()
   const count = useRef(0)
   const show = (
     level: ToastItem['level'],
@@ -285,7 +287,7 @@ export function ToastDemo() {
       >
         Limpar avisos
       </button>
-      <ToastStack main={toast} others={others} />
+      <ToastStack main={toast} others={others} memory={memory} />
     </>
   )
 }

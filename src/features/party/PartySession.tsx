@@ -91,6 +91,7 @@ import { actionIconCatalog } from '../../ui/actionIcons'
 import { resourceCatalog } from '../../ui/resourceIcons'
 import { HighlightedText } from '../../ui/toast/HighlightedText'
 import { ToastStack, type ToastItem } from '../../ui/toast/ToastStack'
+import { useToastMemory } from '../../ui/toast/useToastMemory'
 import { BoosterResult } from './BoosterResult'
 import { MarketPanel, MarketResult } from './MarketPanel'
 import {
@@ -119,6 +120,7 @@ import { EquipmentViewer } from './EquipmentViewer'
 import { InventorySlots, SideInventory } from './InventorySlots'
 import { MemberHand } from './MemberHand'
 import { Playmat } from './Playmat'
+import { TurnDrum } from './TurnDrum'
 import {
   interactionSuffix,
   useInteractionMenu,
@@ -1957,16 +1959,18 @@ function UseVault({
  */
 /**
  * Relógio da vez no cabeçalho (REQ-144, REQ-333): região "A vez" (REQ-36) com
- * pontos de ação e rodada, fora do combate, e "Encerrar a vez" (REQ-37,
- * REQ-38). A ordem das vezes fica no botão com o nome do grupo.
+ * rodada, tambor da ordem das vezes e pontos de ação, fora do combate, e
+ * "Encerrar a vez" (REQ-37, REQ-38).
  */
 function TurnClock({
   party,
   onEndTurn,
+  onOpenSheet,
   pending,
 }: {
   party: Party
   onEndTurn: () => void
+  onOpenSheet: (memberId: string) => void
   pending: boolean
 }) {
   const { round, actionPoints } = party.turn
@@ -1977,18 +1981,51 @@ function TurnClock({
         A vez
       </h2>
       {!party.combat && (
-        <div className="hud-clock__info">
-          {/* REQ-206: painel digital dos pontos de ação e, ao lado, o da rodada. */}
-          <p className="hud-clock__points">
-            <ResourceIcon resource="actionPoints" inline />{' '}
-            <span className="hud-clock__digits">{actionPoints}</span>{' '}
-            <Term
-              id="actionPoints"
-              label={actionPoints === 1 ? 'ponto de ação' : 'pontos de ação'}
-            />
-          </p>
-          <p className="hud-clock__round">Rodada {round}</p>
+        <div className="hud-clock__seal">
+          <p className="hud-clock__round visually-hidden">Rodada {round}</p>
+          <span aria-hidden="true">Rodada</span>
+          <strong aria-hidden="true">{round}</strong>
         </div>
+      )}
+      <div className="hud-clock__turn">
+        <h1 title={party.name}>{party.name}</h1>
+        {!party.combat && <TurnDrum party={party} onOpenSheet={onOpenSheet} />}
+      </div>
+      {!party.combat && (
+        <Tooltip
+          text={
+            <>
+              <strong>Pontos de ação</strong>
+              <p>
+                Os pontos de ação pagam ações de zona, como Movimentar. O número
+                mostra quantos ainda restam nesta vez.
+              </p>
+              <p>
+                Cada participante começa sua vez com 3 pontos por padrão e pode
+                ganhar pontos extras por efeitos. Mudar de zona não renova os
+                pontos.
+              </p>
+              <p>
+                Com zero, ainda é possível usar ações gratuitas disponíveis,
+                como Preparar, antes de encerrar a vez.
+              </p>
+            </>
+          }
+        >
+          {(trigger) => (
+            <p {...trigger} className="hud-clock__points" tabIndex={0}>
+              <img
+                className="resource-icon__glyph"
+                src={resourceCatalog.actionPoints.icon}
+                alt=""
+              />
+              <span className="hud-clock__digits">{actionPoints}</span>
+              <span className="visually-hidden">
+                {actionPoints === 1 ? ' ponto de ação' : ' pontos de ação'}
+              </span>
+            </p>
+          )}
+        </Tooltip>
       )}
       {!party.combat && host?.player.availableActions.includes('endTurn') && (
         <ActionButton
@@ -2001,43 +2038,6 @@ function TurnClock({
         </ActionButton>
       )}
     </section>
-  )
-}
-
-/**
- * Botão com o nome do grupo (REQ-333): abre a lista de membros na ordem das
- * vezes, com a vez marcada; cada nome abre a ficha (REQ-145).
- */
-function GroupMembers({
-  party,
-  onOpenSheet,
-}: {
-  party: Party
-  onOpenSheet: (memberId: string) => void
-}) {
-  const order = new Map(party.turnOrder.map((id, index) => [id, index]))
-  const members = party.members.toSorted(
-    (a, b) =>
-      (order.get(a.id) ?? party.members.length) -
-      (order.get(b.id) ?? party.members.length),
-  )
-  return (
-    <details className="hud-members">
-      <summary title={party.name}>{party.name}</summary>
-      <ul aria-label="Membros">
-        {members.map((member) => (
-          <li
-            key={member.id}
-            aria-current={member.id === party.turn.memberId || undefined}
-          >
-            <button type="button" onClick={() => onOpenSheet(member.id)}>
-              {member.characterName}
-            </button>
-            {member.isHost ? ' (host)' : member.kind === 'aiHelper' && ' (IA)'}
-          </li>
-        ))}
-      </ul>
-    </details>
   )
 }
 
@@ -2302,6 +2302,7 @@ function PreparedMatch({
   onActivate,
   onUseAbility,
   onEvent,
+  onOpenSummary,
   eventError,
   outcome,
   onLeaveOutcome,
@@ -2383,6 +2384,8 @@ function PreparedMatch({
   onActivate: ActivateEffect
   onUseAbility: PrepareControls['onUseAbility']
   onEvent: (action: RandomEventAction) => void
+  /** A minha moeda no mapa abre o meu resumo (T-400). */
+  onOpenSummary: () => void
   eventError: Error | null
   /** Desfecho do encontro visto nesta sessão, até o retorno ao mapa (REQ-299). */
   outcome: RandomEventOutcome | null
@@ -2653,6 +2656,7 @@ function PreparedMatch({
               moving={moving}
               hereHasActions={host !== undefined && hasHereActions(party, host)}
               memberActions={memberActions}
+              onOpenSummary={onOpenSummary}
               hereActions={(close) => (
                 <HereActions
                   party={party}
@@ -3434,6 +3438,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
   ])
 
   const delivery = host?.player.lastRewardDelivery
+  const toastMemory = useToastMemory()
   const [seenBooster, setSeenBooster] = useState<string>()
   /* REQ-348: o que os ajudantes fizeram, avisado quando a apresentação acaba. */
   const [helperLog, setHelperLog] = useState<{
@@ -3701,7 +3706,15 @@ function PartySessionView({ partyId }: { partyId: string }) {
     status === ''
       ? null
       : {
-          key: actionKey,
+          // A mesma ação com o mesmo texto é o mesmo aviso, mesmo que o
+          // estado em volta mude (T-389).
+          key: JSON.stringify([
+            action.submittedAt,
+            start.submittedAt,
+            end.submittedAt,
+            failed,
+            status,
+          ]),
           level:
             !busy && (failed || tradeOutcome === 'declined')
               ? 'attention'
@@ -3757,7 +3770,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
     ...(visit
       ? [
           {
-            key: `market:${actionKey}`,
+            key: `market:${action.submittedAt}`,
             level: 'normal' as const,
             icon: resourceCatalog.gold.icon,
             text: 'Compras e vendas concluídas.',
@@ -3768,7 +3781,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
     ...(smithVisit
       ? [
           {
-            key: `blacksmith:${actionKey}`,
+            key: `blacksmith:${action.submittedAt}`,
             level: 'normal' as const,
             text: 'O trabalho terminou.',
             detail: (
@@ -3784,7 +3797,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
     ...(delivery && seenDelivery?.submittedAt === action.submittedAt && !playing
       ? [
           {
-            key: `delivery:${actionKey}`,
+            key: `delivery:${action.submittedAt}`,
             level:
               delivery.disposition === 'sentToLimbo'
                 ? ('attention' as const)
@@ -3945,7 +3958,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
 
   return (
     <div className="hud">
-      <ToastStack main={mainToast} others={otherToasts} />
+      <ToastStack main={mainToast} others={otherToasts} memory={toastMemory} />
       <p
         className="turn-announcement"
         data-testid="turn-announcement"
@@ -3963,7 +3976,20 @@ function PartySessionView({ partyId }: { partyId: string }) {
       )}
       <header className="hud-header">
         <div className="hud-header__start">
-          {current && (
+          {current && !current.isHost && current.kind !== 'aiHelper' && (
+            /* O que se vê de outro jogador humano ainda não foi decidido (T-393). */
+            <span className="hud-avatar" title={current.characterName}>
+              <MemberAvatar
+                member={current}
+                fallback={
+                  <span aria-hidden="true">
+                    {classGlyph(current, classes.data ?? [])}
+                  </span>
+                }
+              />
+            </span>
+          )}
+          {current && (current.isHost || current.kind === 'aiHelper') && (
             <button
               type="button"
               className="hud-avatar"
@@ -3986,24 +4012,27 @@ function PartySessionView({ partyId }: { partyId: string }) {
               />
             </button>
           )}
-          {/* REQ-333: quem joga agora; o nome do grupo fica no botão dos membros. */}
-          <h1 title={current?.characterName}>
-            {current?.characterName ?? party.name}
-          </h1>
+          {/* T-393: sempre do host, mesmo na vez de outro. */}
+          {shownHost && (
+            <div className="hud-header__host">
+              <div>
+                <span className="hud-header__label">Seus recursos</span>
+                <StatusStrip player={shownHost.player} />
+              </div>
+              <div>
+                <span className="hud-header__label">Seus modificadores</span>
+                <ModifiersRail player={shownHost.player} />
+              </div>
+            </div>
+          )}
         </div>
-        {shownHost && (
-          <div className="hud-header__host">
-            <StatusStrip player={shownHost.player} />
-            <ModifiersRail player={shownHost.player} />
-          </div>
-        )}
         <TurnClock
           party={party}
           onEndTurn={() => sendAction({ type: 'endTurn' })}
+          onOpenSheet={setSheetMemberId}
           pending={actionsBlocked}
         />
         <div className="hud-header__actions">
-          <GroupMembers party={party} onOpenSheet={setSheetMemberId} />
           <button
             ref={objectivesButton}
             type="button"
@@ -4027,7 +4056,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
         open={hudModal === 'objectives'}
         anchor={objectivesButton}
         title="Objetivos"
-        className="objectives-panel"
+        className="overlay-popover--card objectives-panel"
         onClose={() => setHudModal(null)}
       >
         <p className="objectives__dimension">
@@ -4307,6 +4336,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
           }
           onUseAbility={(intent) => sendAction(intent)}
           onEvent={(event) => sendAction(event)}
+          onOpenSummary={() => setHudModal('summary')}
           eventError={eventAction ? action.error : null}
           outcome={outcome}
           onLeaveOutcome={() => setSeenEncounterId(undefined)}
