@@ -641,3 +641,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 598 | T-421 a T-423 | [Modo de jogo, configurações e regras](598-t-421-a-t-423-telas-de-leitura.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
 | 599 | T-433 | [Diagramas das regras e limpeza do índice](599-t-433-diagramas-das-regras.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
 | 600 | DOCS | [Fechamento das validações da revisão de voz](600-docs-fechamento-das-validacoes.md) | concluída |
+| 601 | FEAT-60 | [Acordo dos lotes 0 e 1 das especializações](601-feat-60-acordo.md) | aguardando revisão |
