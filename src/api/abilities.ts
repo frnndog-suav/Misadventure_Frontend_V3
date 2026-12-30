@@ -1,4 +1,4 @@
-﻿import { useMutation, useQuery } from '@tanstack/react-query'
+﻿import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
 import { z } from 'zod'
 import {
   libraryAbilitySchema,
@@ -88,6 +88,8 @@ export function useAbilities(query: AbilityQuery = {}) {
   return useQuery({
     queryKey: [...editorKey, 'abilities', query],
     queryFn: () => contentRequest(abilityPageSchema, 'GET', abilityPath(query)),
+    // A página anterior fica visível enquanto a nova chega (T-425).
+    placeholderData: keepPreviousData,
   })
 }
 export function abilityOptions(id: string) {

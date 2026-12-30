@@ -493,6 +493,7 @@ test.describe('REQ-16: grupo em sessão (MSW)', () => {
     page,
   }) => {
     await page.goto('/')
+    await page.getByRole('button', { name: 'Carregar jogo' }).click()
     const games = page.getByRole('region', { name: 'Seus jogos' })
     await games
       .getByRole('row')

@@ -1,0 +1,55 @@
+/* Menu inicial (T-420): arte do jogo, título e menu no centro. Só tokens (D-21). */
+
+.home {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-block-size: 100dvh;
+}
+
+.home h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 7vw, 5.5rem);
+  line-height: 1.1;
+  text-align: center;
+  text-shadow: 0 0.25rem 1.5rem var(--color-bg);
+}
+
+.home__menu {
+  display: grid;
+  gap: var(--space-3);
+  inline-size: min(20rem, 100%);
+}
+
+.home .home__menu > :is(a, button) {
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  color: var(--color-text);
+  font-family: var(--font-title);
+  font-size: var(--text-md);
+  text-align: center;
+  text-decoration: none;
+}
+
+.home .home__menu > :is(a, button):is(:hover, :focus-visible) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.home .home__menu > .campaign-primary.campaign-primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font-size: var(--text-lg);
+}
+
+.home > [role='status'] {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}

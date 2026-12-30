@@ -59,11 +59,11 @@ const order = () =>
   screen.findByRole('list', { name: 'Ordem atual da campanha' })
 
 describe('REQ-314: modo de jogo', () => {
-  it('REQ-314: "Jogar" na inicial leva a /jogar e "Seus jogos" continua', () => {
+  it('REQ-314: "Jogar" na inicial leva a /jogar e "Carregar jogo" continua', () => {
     renderAt('/')
     expect(screen.queryByRole('link', { name: 'Novo jogo' })).toBeNull()
     expect(
-      screen.getByRole('region', { name: 'Seus jogos' }),
+      screen.getByRole('button', { name: 'Carregar jogo' }),
     ).toBeInTheDocument()
     const play = screen.getByRole('link', { name: 'Jogar' })
     expect(play).toHaveAttribute('href', '/jogar')

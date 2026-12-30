@@ -1,6 +1,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -102,9 +103,14 @@ function ModalContent({
 }) {
   const titleId = useId()
   const ref = useRef<HTMLDivElement>(null)
-  const [container] = useState(
+  const [container, setContainer] = useState(
     () => document.activeElement?.closest('dialog[open]') ?? document.body,
   )
+  // O `<dialog>` pode sair da tela no mesmo instante em que este modal abre.
+  useLayoutEffect(() => {
+    const root = ref.current
+    if (root && !root.isConnected) setContainer(root.ownerDocument.body)
+  }, [])
 
   useEffect(() => {
     const opener = returnFocusRef?.current ?? document.activeElement

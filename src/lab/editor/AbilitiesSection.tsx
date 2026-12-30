@@ -175,7 +175,11 @@ export function AbilitiesSection() {
   const [filters, setFilters] = useState<AbilityQuery>({})
   const [page, setPage] = useState(1)
   const [pageSize, setSize] = useState<AbilityPage['pageSize']>(25)
-  const { data, error } = useAbilities({ ...filters, page, pageSize })
+  const { data, error, isPlaceholderData } = useAbilities({
+    ...filters,
+    page,
+    pageSize,
+  })
   const mutation = useAbilityMutation()
   const failure = mutation.error
   const refs =
@@ -184,8 +188,9 @@ export function AbilitiesSection() {
           .data?.usedBy
       : undefined
   const total = data?.total ?? 0
-  const start = (page - 1) * pageSize
-  if (data && page > 1 && start >= total)
+  // A faixa é a da página mostrada; a pedida pode ainda estar a caminho.
+  const start = data ? (data.page - 1) * data.pageSize : 0
+  if (data && !isPlaceholderData && page > 1 && start >= total)
     setPage(Math.max(1, Math.ceil(total / pageSize)))
   return (
     <section className="ability-library" aria-label="Habilidades">
@@ -222,7 +227,7 @@ export function AbilitiesSection() {
         <p role="status">Carregando habilidades…</p>
       ) : (
         <>
-          <div className="ability-scroll">
+          <div className="ability-scroll" aria-busy={isPlaceholderData}>
             <table aria-label="Habilidades">
               <thead>
                 <tr>
@@ -281,7 +286,7 @@ export function AbilitiesSection() {
               Anterior
             </button>
             <button
-              disabled={start + pageSize >= total}
+              disabled={page * pageSize >= total}
               onClick={() => setPage(page + 1)}
             >
               Próxima

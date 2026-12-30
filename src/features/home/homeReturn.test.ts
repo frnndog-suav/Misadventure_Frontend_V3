@@ -6,8 +6,12 @@ describe('volta a / com a mesma consulta', () => {
     const state = homeReturnState('?sort=name&order=asc')
     expect(homeReturnTo(state, 'Sessão encerrada.')).toEqual({
       to: { pathname: '/', search: '?sort=name&order=asc' },
-      state: { message: 'Sessão encerrada.' },
+      state: { saves: true, message: 'Sessão encerrada.' },
     })
+  })
+
+  it('REQ-283: a volta sem mensagem também reabre os saves', () => {
+    expect(homeReturnTo(homeReturnState('')).state).toEqual({ saves: true })
   })
 
   it('REQ-283: sem query guardada (link direto, recarga), volta a / sem query', () => {

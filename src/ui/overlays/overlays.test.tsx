@@ -129,6 +129,32 @@ describe('REQ-137: modal', () => {
   })
 })
 
+describe('REQ-137: modal aberto quando o <dialog> com o foco sai da tela', () => {
+  function Swap() {
+    const [next, setNext] = useState(false)
+    return next ? (
+      <Modal open title="Seguinte" onClose={() => {}}>
+        <button type="button">Dentro</button>
+      </Modal>
+    ) : (
+      <dialog open>
+        <button type="button" onClick={() => setNext(true)}>
+          Trocar
+        </button>
+      </dialog>
+    )
+  }
+
+  it('REQ-137: o modal aparece na página, não dentro do <dialog> removido', () => {
+    render(<Swap />)
+    const button = screen.getByRole('button', { name: 'Trocar' })
+    button.focus()
+    fireEvent.click(button)
+    expect(screen.getByRole('dialog', { name: 'Seguinte' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Fechar' })).toHaveFocus()
+  })
+})
+
 describe('REQ-137: popover', () => {
   it('REQ-137: renderiza no body, sem aria-modal, com o título como nome', () => {
     render(<PopoverHarness />)

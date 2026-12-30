@@ -33,11 +33,14 @@ for (const viewport of [
 
     test('REQ-115 e REQ-116 — campanha solo com teclado', async ({ page }) => {
       await page.goto('/')
+      await page.getByRole('button', { name: 'Carregar jogo' }).click()
       const saves = page.getByRole('region', { name: 'Seus jogos' })
       await expect(
         saves.getByText('Os Teimosos', { exact: true }),
       ).toBeVisible()
       await expectNoOverflow(page)
+      await page.keyboard.press('Escape')
+      await expect(saves).toHaveCount(0)
       await tabTo(page, page.getByRole('link', { name: 'Jogar' }))
       await page.keyboard.press('Enter')
       await tabTo(page, page.getByRole('button', { name: 'Campanha' }))

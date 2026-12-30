@@ -1,8 +1,8 @@
 import { animated, useReducedMotion, useSpring } from '@react-spring/web'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../../api/http'
-import { homeReturnState } from './homeReturn'
+import { homeReturnState, messageFrom, savesState } from './homeReturn'
 import {
   useAbandonParty,
   useParties,
@@ -14,6 +14,7 @@ import {
 } from '../../api/parties'
 import { formatPlayTime } from '../../ui/formatPlayTime'
 import { formatSavedAt } from '../../ui/formatSavedAt'
+import { Modal } from '../../ui/overlays/Modal'
 
 /** Erro → texto da área de status (D-01): `message` do §1.4 ou genérico. */
 function errorText(error: Error | null): string {
@@ -26,16 +27,6 @@ const statusLabel: Record<PartyStatus, string> = {
   idle: 'Pausado',
   inSession: 'Em sessão',
   frozen: 'Congelado · aguardando a próxima dimensão',
-}
-
-/** Mensagem deixada por outra tela ao voltar a `/` (D-37). */
-function messageFrom(state: unknown): string {
-  return typeof state === 'object' &&
-    state !== null &&
-    'message' in state &&
-    typeof state.message === 'string'
-    ? state.message
-    : ''
 }
 
 type SortOrder = 'asc' | 'desc'
@@ -174,41 +165,6 @@ function toQuery(view: SavesView): PartyQuery {
   return query
 }
 
-interface AbandonDialogProps {
-  party: PartySummary
-  onCancel: () => void
-  onConfirm: () => void
-}
-
-/** Confirmação do abandono (REQ-17): modal, foco inicial em "Cancelar". */
-function AbandonDialog({ party, onCancel, onConfirm }: AbandonDialogProps) {
-  const cancelRef = useRef<HTMLButtonElement>(null)
-  useEffect(() => cancelRef.current?.focus(), [])
-
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="abandon-title"
-      aria-describedby="abandon-text"
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') onCancel()
-      }}
-    >
-      <h3 id="abandon-title">Abandonar “{party.name}”?</h3>
-      <p id="abandon-text">
-        O save será apagado para sempre. Não dá para desfazer.
-      </p>
-      <button type="button" onClick={onConfirm}>
-        Abandonar
-      </button>
-      <button type="button" ref={cancelRef} onClick={onCancel}>
-        Cancelar
-      </button>
-    </div>
-  )
-}
-
 /** Célula sem valor: o save não tem dimensão em andamento (REQ-317). */
 function NoDimension() {
   return (
@@ -247,18 +203,11 @@ interface SaveRowProps {
   campaign: boolean
   party: PartySummary
   onContinue: () => void
-  onAbandon: () => void
-  abandonRef: (el: HTMLButtonElement | null) => void
+  onAbandon: (button: HTMLButtonElement) => void
 }
 
 /** Linha da tabela (REQ-281 e REQ-317); entra com um fade, sem esperar (REQ-227). */
-function SaveRow({
-  campaign,
-  party,
-  onContinue,
-  onAbandon,
-  abandonRef,
-}: SaveRowProps) {
+function SaveRow({ campaign, party, onContinue, onAbandon }: SaveRowProps) {
   const reduced = useReducedMotion()
   const style = useSpring({
     from: { opacity: 0 },
@@ -287,7 +236,10 @@ function SaveRow({
               Continuar
             </button>
           )}
-          <button type="button" ref={abandonRef} onClick={onAbandon}>
+          <button
+            type="button"
+            onClick={(event) => onAbandon(event.currentTarget)}
+          >
             Abandonar
           </button>
         </div>
@@ -325,13 +277,16 @@ const campaignColumns = tableColumns([
   },
 ])
 
-// Reserva espaço para cabeçalho, filtros e navegação. Reduz a página
-// se a quebra de texto nas linhas reais exigir mais espaço.
-function campaignCapacity(): PageSize {
+/** Altura reservada por linha e pelo cabeçalho da tabela, em rem. */
+const rowRem = 5.5
+const headRem = 3.5
+
+/** Linhas da campanha que cabem no espaço reservado a elas (REQ-323). */
+function campaignCapacity(rows: HTMLElement): PageSize {
   const sizes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const
-  return sizes[
-    Math.max(0, Math.min(9, Math.floor((window.innerHeight - 500) / 88) - 1))
-  ]!
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+  const fit = Math.floor((rows.clientHeight / (rem || 16) - headRem) / rowRem)
+  return sizes[Math.max(0, Math.min(9, fit - 1))]!
 }
 
 interface SavesFooterProps {
@@ -432,26 +387,35 @@ function TextFilter({ label, value, onApply }: TextFilterProps) {
 export function SavedGames({ campaign = false }: { campaign?: boolean }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const view = readView(searchParams, campaign)
-  const [capacity, setCapacity] = useState(campaignCapacity)
+  // Medida uma vez, antes do primeiro pedido, no espaço que não depende dos
+  // dados: nenhuma página de tamanho provisório é pedida (T-425).
+  const [capacity, setCapacity] = useState<PageSize | null>(null)
   const panel = useRef<HTMLElement>(null)
-  if (campaign) view.pageSize = capacity
-  useEffect(() => {
+  const rows = useRef<HTMLDivElement>(null)
+  if (campaign && capacity !== null) view.pageSize = capacity
+  useLayoutEffect(() => {
     if (!campaign) return
-    const resize = () => setCapacity(campaignCapacity())
-    window.addEventListener('resize', resize)
-    return () => window.removeEventListener('resize', resize)
+    const measure = () => {
+      if (rows.current) setCapacity(campaignCapacity(rows.current))
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
   }, [campaign])
-  const parties = useParties(toQuery(view))
+  const parties = useParties(toQuery(view), !campaign || capacity !== null)
   const abandon = useAbandonParty()
   const navigate = useNavigate()
   const location = useLocation()
   const [confirming, setConfirming] = useState<PartySummary | null>(null)
   const [message, setMessage] = useState(() => messageFrom(location.state))
-  const abandonButtons = useRef(new Map<string, HTMLButtonElement>())
+  const abandonButton = useRef<HTMLButtonElement>(null)
 
   /** Mudança aplicada = nova entrada no histórico (REQ-283). */
   function changeView(change: Partial<SavesView>, replace = false): void {
-    setSearchParams(writeView({ ...view, ...change }), { replace })
+    setSearchParams(writeView({ ...view, ...change }), {
+      replace,
+      state: savesState,
+    })
   }
 
   function sortBy(sort: PartySort, first: SortOrder): void {
@@ -470,54 +434,38 @@ export function SavedGames({ campaign = false }: { campaign?: boolean }) {
 
   const page = parties.data
   const isCurrent = parties.isSuccess && !parties.isPlaceholderData
-  useEffect(() => {
-    if (
-      !campaign ||
-      !isCurrent ||
-      !panel.current ||
-      capacity === 1 ||
-      typeof ResizeObserver === 'undefined'
-    )
-      return
-    const observer = new ResizeObserver(() => {
-      if (
-        (panel.current?.closest('main')?.getBoundingClientRect().height ?? 0) >
-        window.innerHeight + 1
-      )
-        // Uma medição da página anterior pode chegar após o resize.
-        setCapacity((current) =>
-          current === capacity ? ((capacity - 1) as PageSize) : current,
-        )
-    })
-    observer.observe(panel.current)
-    return () => observer.disconnect()
-  }, [campaign, isCurrent, capacity, page])
   // Página pedida além do fim: pede a última com itens (REQ-281).
   useEffect(() => {
     if (!isCurrent || !page || page.items.length > 0 || page.total === 0) return
     const last = Math.ceil(page.total / page.pageSize)
-    setSearchParams(writeView({ ...view, page: last }), { replace: true })
+    setSearchParams(writeView({ ...view, page: last }), {
+      replace: true,
+      state: savesState,
+    })
   }, [isCurrent, page, view, setSearchParams])
-
-  function closeDialog(): void {
-    const id = confirming?.id
-    setConfirming(null)
-    if (id) abandonButtons.current.get(id)?.focus()
-  }
 
   function confirmAbandon(): void {
     if (!confirming) return
     const id = confirming.id
     setConfirming(null)
     abandon.mutate(id, {
-      onSuccess: () => setMessage('Grupo abandonado.'),
+      onSuccess: () => {
+        setMessage('Grupo abandonado.')
+        // A linha some: o foco fica no quadro, para Esc e Tab seguirem nele.
+        panel.current?.focus()
+      },
       onError: (error) => setMessage(errorText(error)),
     })
   }
 
+  // Página além do fim: a última é pedida em seguida, sem mostrar uma vazia.
+  const pastEnd = page !== undefined && page.total > 0 && !page.items.length
+  const shown = parties.isSuccess && !pastEnd ? parties.data : undefined
+  const title = campaign ? 'Continuar um jogo' : 'Seus jogos'
+
   let status = message
   if (!status) {
-    if (parties.isPending || parties.isPlaceholderData)
+    if (parties.isPending || parties.isPlaceholderData || pastEnd)
       status = 'Carregando jogos…'
     else if (parties.isError) status = errorText(parties.error)
   }
@@ -525,12 +473,10 @@ export function SavedGames({ campaign = false }: { campaign?: boolean }) {
   return (
     <section
       ref={panel}
-      className="campaign-panel"
-      aria-labelledby="saved-games-title"
+      className="campaign saves"
+      aria-label={title}
+      tabIndex={-1}
     >
-      <h2 id="saved-games-title">
-        {campaign ? 'Continuar um jogo' : 'Seus jogos'}
-      </h2>
       <fieldset className="campaign-controls">
         <legend>Filtros de jogos</legend>
         <TextFilter
@@ -582,89 +528,101 @@ export function SavedGames({ campaign = false }: { campaign?: boolean }) {
           Limpar filtros
         </button>
       </fieldset>
-      <p role="status">{status}</p>
-      {parties.isSuccess &&
-        (parties.data.total === 0 ? (
+      <p role="status" className="saves__status">
+        {status}
+      </p>
+      <div ref={rows} className="saves__rows">
+        {shown?.total === 0 && (
           <p>{hasFilter ? 'Nenhum jogo encontrado.' : 'Nenhum jogo salvo.'}</p>
-        ) : (
-          <>
-            <table
-              className="campaign-saves"
-              aria-labelledby="saved-games-title"
-            >
-              <thead>
-                <tr>
-                  {(campaign ? campaignColumns : homeColumns).map(
-                    ({ label, sort, first }) =>
-                      sort ? (
-                        <th
-                          key={label}
-                          scope="col"
-                          aria-sort={
-                            view.sort === sort
-                              ? view.order === 'asc'
-                                ? 'ascending'
-                                : 'descending'
-                              : undefined
-                          }
+        )}
+        {shown !== undefined && shown.total > 0 && (
+          <table className="campaign-saves" aria-label={title}>
+            <thead>
+              <tr>
+                {(campaign ? campaignColumns : homeColumns).map(
+                  ({ label, sort, first }) =>
+                    sort ? (
+                      <th
+                        key={label}
+                        scope="col"
+                        aria-sort={
+                          view.sort === sort
+                            ? view.order === 'asc'
+                              ? 'ascending'
+                              : 'descending'
+                            : undefined
+                        }
+                      >
+                        <button
+                          type="button"
+                          onClick={() => sortBy(sort, first)}
                         >
-                          <button
-                            type="button"
-                            onClick={() => sortBy(sort, first)}
-                          >
-                            {label}
-                          </button>
-                        </th>
-                      ) : (
-                        <th key={label} scope="col">
                           {label}
-                        </th>
+                        </button>
+                      </th>
+                    ) : (
+                      <th key={label} scope="col">
+                        {label}
+                      </th>
+                    ),
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {shown.items.map((party) => (
+                <SaveRow
+                  key={party.id}
+                  campaign={campaign}
+                  party={party}
+                  onContinue={() =>
+                    navigate(`/grupo/${encodeURIComponent(party.id)}`, {
+                      state: homeReturnState(
+                        location.search,
+                        location.pathname,
                       ),
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {parties.data.items.map((party) => (
-                  <SaveRow
-                    key={party.id}
-                    campaign={campaign}
-                    party={party}
-                    onContinue={() =>
-                      navigate(`/grupo/${encodeURIComponent(party.id)}`, {
-                        state: homeReturnState(
-                          location.search,
-                          location.pathname,
-                        ),
-                      })
-                    }
-                    onAbandon={() => {
-                      setMessage('')
-                      setConfirming(party)
-                    }}
-                    abandonRef={(el) => {
-                      if (el) abandonButtons.current.set(party.id, el)
-                      else abandonButtons.current.delete(party.id)
-                    }}
-                  />
-                ))}
-              </tbody>
-            </table>
-            <SavesFooter
-              campaign={campaign}
-              page={parties.data}
-              pageSize={view.pageSize}
-              onPage={(next) => changeView({ page: next })}
-              onPageSize={(size) => changeView({ pageSize: size, page: 1 })}
-            />
-          </>
-        ))}
-      {confirming && (
-        <AbandonDialog
-          party={confirming}
-          onCancel={closeDialog}
-          onConfirm={confirmAbandon}
-        />
-      )}
+                    })
+                  }
+                  onAbandon={(button) => {
+                    abandonButton.current = button
+                    setMessage('')
+                    setConfirming(party)
+                  }}
+                />
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+      <div className="saves__footer">
+        {shown !== undefined && shown.total > 0 && (
+          <SavesFooter
+            campaign={campaign}
+            page={shown}
+            pageSize={view.pageSize}
+            onPage={(next) => changeView({ page: next })}
+            onPageSize={(size) => changeView({ pageSize: size, page: 1 })}
+          />
+        )}
+      </div>
+      {/* Confirmação do abandono (REQ-17): foco inicial em "Cancelar". */}
+      <Modal
+        open={confirming !== null}
+        title={`Abandonar “${confirming?.name ?? ''}”?`}
+        size="narrow"
+        initialFocus="[data-cancel]"
+        returnFocusRef={abandonButton}
+        onClose={() => setConfirming(null)}
+      >
+        <p>O save será apagado para sempre. Não dá para desfazer.</p>
+        <div className="campaign campaign-controls">
+          <button type="button" onClick={confirmAbandon}>
+            Abandonar
+          </button>
+          <button type="button" data-cancel onClick={() => setConfirming(null)}>
+            Cancelar
+          </button>
+        </div>
+      </Modal>
     </section>
   )
 }

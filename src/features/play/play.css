@@ -103,60 +103,33 @@
   align-self: flex-start;
 }
 
-.play__new {
-  align-self: flex-start;
+/* T-424: "Novo jogo" em primeiro plano, "Continuar jogo" logo abaixo. */
+.play__start {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  align-self: center;
+  gap: var(--space-4);
+  inline-size: min(26rem, 100%);
+  text-align: center;
 }
 
-/* REQ-317: as dez colunas cabem em 1280×720, com quebra de linha. */
-.play .campaign-saves th,
-.play .campaign-saves td {
-  padding: var(--space-2);
+.play__start h1 {
+  margin-block: 0 var(--space-4);
 }
 
-.play .campaign-saves thead th {
-  overflow-wrap: normal;
-  font-size: var(--text-sm);
-}
-
-.play.play--campaign {
+.play .play__start > :is(a, button) {
   padding: var(--space-4);
-  gap: var(--space-2);
+  font-family: var(--font-title);
+  text-decoration: none;
 }
-.play--campaign .campaign-panel {
-  padding: var(--space-3);
+
+.play .play__start > .campaign-primary {
+  padding-block: var(--space-6);
+  font-size: var(--text-lg);
 }
-.play--campaign h2,
-.play--campaign p[role='status'] {
-  margin-block: var(--space-2);
-}
-.play--campaign .campaign-controls {
-  gap: var(--space-2);
-}
-.play--campaign :is(button, input, select) {
-  padding: var(--space-1) var(--space-2);
-}
-.play--campaign fieldset {
-  min-inline-size: 0;
-  font-size: var(--text-sm);
-}
-.play--campaign input[type='search'] {
-  inline-size: 10rem;
-}
-.play--campaign .campaign-saves thead button {
-  padding: var(--space-1);
-  border-color: transparent;
-  text-align: start;
-}
-.play--campaign .campaign-saves thead button:hover,
-.play--campaign th[aria-sort] button {
+
+.play .play__start > button:is(:hover, :focus-visible) {
+  border-color: var(--color-accent);
   color: var(--color-accent);
-}
-.play--campaign th[aria-sort='ascending'] button::after {
-  content: ' ↑' / '';
-}
-.play--campaign th[aria-sort='descending'] button::after {
-  content: ' ↓' / '';
-}
-.play--campaign .campaign-saves tbody .campaign-controls {
-  flex-wrap: nowrap;
 }

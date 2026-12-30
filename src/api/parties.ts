@@ -885,8 +885,10 @@ function partyPath(partyId: string): string {
 /** Uma página de saves, na ordem recebida; a anterior fica visível enquanto a nova chega. */
 export function useParties(
   query: PartyQuery = {},
+  enabled = true,
 ): UseQueryResult<PartyPage, Error> {
   return useQuery({
+    enabled,
     queryKey: [...partiesKey, 'list', query],
     queryFn: () => getParties(query),
     placeholderData: keepPreviousData,

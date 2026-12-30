@@ -1,0 +1,101 @@
+/* Saves no modal grande (T-420, T-424 e T-425). O tamanho do quadro não
+   depende dos dados: só as linhas rolam, se um texto longo exigir. */
+
+.saves-modal > .overlay-modal {
+  block-size: 90vh;
+  inline-size: min(90rem, 96vw);
+  max-inline-size: 96vw;
+}
+
+.saves-modal .overlay-modal__body {
+  flex: 1;
+  min-block-size: 0;
+}
+
+.saves {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  block-size: 100%;
+}
+
+.saves fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.saves .campaign-controls {
+  gap: var(--space-2);
+}
+
+.saves :is(button, input, select) {
+  padding: var(--space-1) var(--space-2);
+}
+
+.saves fieldset label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.saves input[type='search'] {
+  inline-size: 9rem;
+}
+
+/* Reservados: aparecer texto ou rodapé não muda o espaço das linhas. */
+.saves__status {
+  flex: none;
+  min-block-size: 1.5em;
+  margin: 0;
+}
+
+.saves__footer {
+  flex: none;
+  min-block-size: 2.5rem;
+}
+
+.saves__rows {
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.saves .campaign-saves :is(th, td) {
+  padding: var(--space-2);
+}
+
+.saves .campaign-saves thead th {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--color-surface);
+  overflow-wrap: normal;
+  font-size: var(--text-sm);
+}
+
+.saves .campaign-saves thead button {
+  padding: var(--space-1);
+  border-color: transparent;
+  text-align: start;
+}
+
+.saves .campaign-saves thead button:hover,
+.saves th[aria-sort] button {
+  color: var(--color-accent);
+}
+
+.saves th[aria-sort='ascending'] button::after {
+  content: ' ↑' / '';
+}
+
+.saves th[aria-sort='descending'] button::after {
+  content: ' ↓' / '';
+}
+
+.saves .campaign-saves tbody .campaign-controls {
+  flex-wrap: nowrap;
+}
+
+.saves .campaign-saves tbody button {
+  white-space: nowrap;
+}

@@ -38,7 +38,7 @@ function Location() {
   return <span data-testid="location">{pathname + search}</span>
 }
 
-function renderAt(path = '/jogar/campanha'): void {
+function renderAt(path = '/jogar/campanha', openSaves = true): void {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
@@ -50,6 +50,10 @@ function renderAt(path = '/jogar/campanha'): void {
       </MemoryRouter>
     </QueryClientProvider>,
   )
+  if (openSaves)
+    fireEvent.click(
+      screen.getByRole('button', { name: /^(Continuar|Carregar) jogo$/ }),
+    )
 }
 
 const section = () => screen.getByRole('region', { name: 'Continuar um jogo' })
@@ -83,8 +87,8 @@ const without: PartySummary = {
 }
 
 describe('REQ-316: tela da campanha', () => {
-  it('REQ-316: cabeçalho, título, "Novo jogo", seção e "Voltar"', () => {
-    renderAt()
+  it('REQ-316: cabeçalho, título, "Novo jogo", "Continuar jogo" e "Voltar"', async () => {
+    renderAt('/jogar/campanha', false)
     expect(screen.getByRole('banner')).toHaveTextContent('Misadventures')
     expect(
       screen.getByRole('heading', { level: 1, name: 'Campanha' }),
@@ -93,7 +97,11 @@ describe('REQ-316: tela da campanha', () => {
       'href',
       '/novo',
     )
-    expect(section()).toBeInTheDocument()
+    expect(
+      screen.queryByRole('region', { name: 'Continuar um jogo' }),
+    ).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar jogo' }))
+    await rows()
     expect(screen.getByRole('link', { name: 'Voltar' })).toHaveAttribute(
       'href',
       '/jogar',
@@ -102,6 +110,24 @@ describe('REQ-316: tela da campanha', () => {
 })
 
 describe('REQ-317: jogos da campanha', () => {
+  it('REQ-323: abrir pede uma página só, com o tamanho já medido (T-425)', async () => {
+    const height = vi
+      .spyOn(HTMLElement.prototype, 'clientHeight', 'get')
+      .mockReturnValue(500)
+    const searches: string[] = []
+    server.use(
+      http.get('*/parties', ({ request }) => {
+        searches.push(new URL(request.url).search)
+        return HttpResponse.json(partyPageFixture([running], 1, 5))
+      }),
+    )
+    renderAt()
+    await rows()
+    // 500 px, linhas de 88 px e cabeçalho de 56 px.
+    expect(searches).toEqual(['?pageSize=5'])
+    height.mockRestore()
+  })
+
   it('REQ-317: dez colunas na ordem; REQ-323 só Ações não ordena', async () => {
     renderAt()
     await rows()

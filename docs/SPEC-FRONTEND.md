@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.243 · **Data:** 2026-12-30
+> **Versão da spec:** 2.244 · **Data:** 2026-12-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -208,6 +208,8 @@ A FEAT-38 substitui a apresentação deste requisito pelos critérios do REQ-182
 ### REQ-14 — Menu inicial com os jogos salvos
 
 A rota `/` deixa de ser placeholder: mantém o título "Misadventures" e a área de status da ponte (REQ-01) e ganha o menu da campanha (README 28.1; CONTRATO §3 FEAT-05). A lista é a de todo o servidor até a FEAT-25.
+
+**T-420 (D-207):** a tela tem o fundo do jogo, o título e o menu no centro: "Jogar", "Carregar jogo", "Configurações" e "Regras". "Carregar jogo" abre "Seus jogos" num modal grande. Ele abre sozinho com uma consulta na URL ou ao voltar da partida. Fechar limpa a consulta.
 
 - _Alterado na FEAT-48 (T-344): o link passa a ser "Jogar" e leva a `/jogar` (REQ-314)._ **Dado** a rota `/`, **quando** ela é exibida, **então** mostra o link "Novo jogo" (leva a `/novo`) e a seção "Seus jogos", com área de status própria (papel `status`).
 - **Dado** a consulta `GET /parties` em andamento, **então** a área de status da seção mostra "Carregando jogos…".
@@ -2224,6 +2226,7 @@ Base: README 18.1, 19.6 e B.30 (c); CONTRATO FEAT-47. O backend valida; o fronte
 **T-407 (D-202):** na partida, a miniatura de uma carta listada num desfecho ou nos materiais de refino abre as informações com clique, Enter ou Espaço, e o detalhe dela com o botão direito. A compra sem carta definida não tem consulta.
 
 - **Quando** abro o detalhe de qualquer carta da partida (botão direito, tecla de menu ou Shift+F10), **então** vejo só a carta, na moldura usada no Editor, na maior escala que cabe na janela com margem, sem caixa, título nem barra. Os textos crescem junto com a carta.
+- **Dada** uma carta de material, **então** o fundo atrás do ícone gira uma volta a cada 60 s e o ícone fica parado. Com movimento reduzido, nada gira (T-426).
 - **Então** fora da carta há só "Fechar" (X) e, nas cartas com explicação, "Ver informações da carta" (ícone de interrogação), os dois com nome acessível. Esc, "Fechar" e clique fora fecham e devolvem o foco.
 - **Dada** uma carta de evento na partida, **então** o detalhe mostra a visão da partida: os desfechos só aparecem depois de decididos pelo backend (REQ-245 e REQ-253). O detalhe abre também pela carta do encontro e do resultado, no evento e no combate, e "Ver informações da carta" não revela os desfechos (T-331).
 - **Dadas** as informações abertas sobre o detalhe, **então** Esc e o clique fora fecham primeiro só as informações (T-331).
@@ -2319,7 +2322,7 @@ flowchart LR
 
 #### REQ-316 — Campanha: novo jogo ou continuar (REQ-15)
 
-- **Dada** a rota `/jogar/campanha`, **então** ela mostra o mesmo cabeçalho do REQ-314, o título "Campanha", o link "Novo jogo" (leva a `/novo`), a seção "Continuar um jogo" (REQ-317) e "Voltar" (leva a `/jogar`).
+- **Dada** a rota `/jogar/campanha`, **então** ela mostra o mesmo cabeçalho do REQ-314, o título "Campanha", o link "Novo jogo" (leva a `/novo`), o botão "Continuar jogo" e "Voltar" (leva a `/jogar`). "Continuar jogo" abre a seção "Continuar um jogo" (REQ-317) num modal grande, que abre também com uma consulta na URL ou ao voltar da partida (T-424, D-207).
 - **Dada** a rota `/novo`, **então** as etapas não mudam, e "Voltar" leva a `/jogar/campanha`.
 
 #### REQ-317 — Jogos da campanha (REQ-281 a REQ-283, REQ-17 e REQ-96)
@@ -2369,7 +2372,7 @@ flowchart LR
 - **REQ-321 — Build.** Dada a build aberta, então painel à esquerda, ajuda até a direita, círculo, modificadores e navegação cabem sem rolagem. Quando altero por mouse ou teclado, então o contador reage e aparece +1 com atributo subindo em verde ou −1 descendo em vermelho, inclusive em sequência. Em zero, remover não gera aviso.
   - **T-396 (D-203):** o círculo e o contador central saem. A mensagem "+1" ou "−1" aparece embaixo do ícone, e o quadro, em cima.
 - **REQ-322 — Modo.** Dado o modo de jogo, então o fundo e o zoom suave são os de Novo jogo.
-- **REQ-323 — Campanha.** Dada a campanha, então usa o mesmo fundo e pagina conforme a altura sem rolagem. Quando clico em cabeçalho de dados, então alterno a ordem global mantendo filtros desde a primeira página. Ações fica de fora.
+- **REQ-323 — Campanha.** Dada a campanha, então usa o mesmo fundo e pagina conforme a altura sem rolagem. A quantidade de linhas é medida antes do primeiro pedido, sem páginas provisórias (T-425). Quando clico em cabeçalho de dados, então alterno a ordem global mantendo filtros desde a primeira página. Ações fica de fora.
 - **REQ-324 — Classe.** Dada a classe selecionada, então habilidades, equipamentos, classes e navegação ficam acessíveis sem rolagem vertical.
 - **REQ-325 — Mão.** Dada a mão em leque, quando passo entre cartas, então a carta sob o ponteiro começa a ampliar na hora, num movimento curto e sem oscilação, e a anterior volta devagar. Uma carta sozinha fica no centro, sem giro; com várias, o giro e a sobreposição crescem aos poucos até as pontas. Quando a mão ou a janela muda, então as cartas deslizam de onde estão até o novo lugar. Quando arrasto uma carta, então só ela acompanha o ponteiro, pelo ponto em que foi pega. Dentro do leque, abre-se o lugar em que ela entrará, e soltar ali reordena a mão, sem jogada nem custo. Fora do leque, o espaço fecha; soltar num destino que a aceita (REQ-336) o aciona uma vez, e soltar em outro lugar ou usar Esc devolve a carta. Shift + setas movem a carta em foco. A ordem é só visual: vale enquanto a partida está aberta, acompanha cada cópia pelo id recebido, e as cartas novas entram no fim. Durante a escolha do Reforço (REQ-361), a mão não é arrastada.
 - **REQ-326 — Objetivos.** Quando abro ou fecho objetivos, então há transição. O painel usa as fontes do projeto e mostra o objetivo atual, a contagem de cada membro e as dimensões concluídas, nesta ordem (revisto pela T-402, implementação pendente). Termos destacados mostram ao foco ou cursor apenas fontes e condições conhecidas, sem spoilers.
@@ -2484,6 +2487,8 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 - **D-198 — Modelos 3D pontuais (2026-12-29, item 28 da revisão de voz).** FEAT-55, T-427 a T-432, para o futuro: nada é instalado nem implementado até o autor autorizar. O jogo é 2D com objetos 3D pontuais e nada depende só do 3D (README B.36). A primeira entrega vai até o editor (importação, catálogo e prévia), sem 3D na partida e sem modelo de exemplo; a camada da partida nasce com a primeira mecânica que usar um modelo. Formato GLB, global ou de uma coleção; fora das regras é recusado, com limites iniciais de 2.000 triângulos, texturas de 256 × 256 e 1 MB. Exportar coleção não leva os modelos, por enquanto. Three.js com React Three Fiber: atende à prévia e à partida; Three.js direto exige ciclo de vida manual, Babylon.js excede o necessário e Model Viewer criaria uma segunda solução. Navegadores: Chrome e Edge atualizados no Windows têm prioridade; Firefox com teste básico; Safari, celular e tablet ficam fora. Referência de desempenho: PC comum com vídeo integrado.
 
 - **D-197 — Resultado do evento aleatório (2026-12-29, item 27 da revisão de voz).** Complemento da T-406. Destacar Reposição e Variação de Pico no painel direito e eliminar da apresentação o histórico das cartas usadas para pagar requisitos. A consulta da T-407 permanece para as cartas do desfecho.
+
+- **D-207 — Entrada do jogo e saves num modal (2026-12-30).** T-420, T-424 e T-425. Os saves abrem a pedido, no mesmo modal grande nas duas telas (rejeitada: a lista fixa na página, que competia com "Jogar" e "Novo jogo"; custo: um clique a mais). O fundo do menu é o de Novo jogo, já no projeto. A quantidade de linhas da campanha vem do espaço medido, não de tentativas.
 
 - **D-196 — Fundo do material no detalhe em partida (2026-12-29, item 26 da revisão de voz).** T-426. Reproduzir a rotação do fundo do editor somente no detalhe ampliado de materiais durante a partida. Preservar o ícone, os demais efeitos e a preferência por movimento reduzido.
 
@@ -4041,7 +4046,7 @@ As quatro tarefas seguintes tratam do combate (item 20 da revisão de voz). Orde
 4. **Aviso de backend.** Na execução, levar a regra, o contrato, a lista e os cenários: inimigo com o efeito sozinho, junto de outro sem ele, derrotado no meio do combate, tentativa recusada e efeito revelado.
 5. **Frontend.** Depois do acordo: cliente, MSW, menu do inimigo e Editor, com testes. Validar na API real.
 
-- [ ] **T-413 — Textos diretos e travas na etapa Classe** (item 21 da revisão de voz, REQ-288, REQ-289, REQ-290 e D-191, README 8.2 e 8.6 a 8.8, coordenar com a T-387). Planejamento aprovado. **Depende do backend**, que guarda os textos e os valores da trava. O autor achou os textos ruins: pediu informação útil, rápida e direta, sem exemplos nem texto de ambientação.
+- [x] **T-413 — Textos diretos e travas na etapa Classe** (item 21 da revisão de voz, REQ-288, REQ-289, REQ-290 e D-191, README 8.2 e 8.6 a 8.8, coordenar com a T-387). Planejamento aprovado. **Depende do backend**, que guarda os textos e os valores da trava. O autor achou os textos ruins: pediu informação útil, rápida e direta, sem exemplos nem texto de ambientação.
 
 #### Critérios da T-413
 
@@ -4133,7 +4138,7 @@ Fora desta tarefa: criar os efeitos que faltam.
 
 ### Item 25 da revisão de voz — Entrada do jogo e tabelas (D-195)
 
-- [ ] **T-420 — Menu inicial com identidade do jogo** (REQ-15, REQ-281 a REQ-283).
+- [x] **T-420 — Menu inicial com identidade do jogo** (REQ-15, REQ-281 a REQ-283).
 
 #### Critérios da T-420
 
@@ -4162,14 +4167,14 @@ Fora desta tarefa: criar os efeitos que faltam.
 - Em `RulesPage.tsx`, `RulesBody.tsx` e `rules.css`, avaliar fundo do jogo com painel de leitura contrastante, sumário lateral e artigo centralizado no espaço restante. Em tela estreita, recolher o sumário acima do artigo. Preservar âncoras, links, foco, conteúdo e retorno.
 - Ao navegar por títulos longos e tabelas, impedir rolagem horizontal da página. Permitir quebra de palavras e limitar eventual rolagem local à tabela que realmente exceder o painel. Conferir a maior tabela, zoom, navegação por teclado e ausência de regressão nos modais que usam o mesmo conteúdo.
 
-- [ ] **T-424 — Priorizar a criação de grupo na campanha** (REQ-316, REQ-317 e REQ-323).
+- [x] **T-424 — Priorizar a criação de grupo na campanha** (REQ-316, REQ-317 e REQ-323).
 
 #### Critérios da T-424
 
 - Em `/jogar/campanha`, colocar Novo jogo em primeiro plano com acesso a `/novo`. Manter Voltar e oferecer Continuar jogo como ação separada. Exibir os grupos salvos somente ao solicitar a continuação ou recuperar uma consulta ou retorno de partida. Preservar as etapas de criação já previstas nas T-387 e T-413.
 - Avaliar modal grande centralizado conforme T-394, com foco inicial, fechamento e devolução do foco. Em `Campaign.tsx` e `SavedGames.tsx`, preservar as dez colunas, filtros, URL, ordenação global, paginação por altura, retomada, abandono e mensagens. Conferir lista vazia, retorno e abandono do último item da página. Coordenar a medição do espaço útil com T-425.
 
-- [ ] **T-425 — Investigar e estabilizar a apresentação das tabelas** (transversal, REQ-281 a REQ-283, REQ-317 e REQ-323 nos saves).
+- [x] **T-425 — Investigar e estabilizar a apresentação das tabelas** (transversal, REQ-281 a REQ-283, REQ-317 e REQ-323 nos saves).
 
 #### Critérios da T-425
 
@@ -4181,7 +4186,7 @@ Na execução, revisar os critérios vigentes com o autor antes de mudar comport
 
 ### Item 26 da revisão de voz — Detalhe de materiais (D-196)
 
-- [ ] **T-426 — Girar o fundo da carta de material no detalhe em partida** (REQ-138 e REQ-306). Implementação pendente.
+- [x] **T-426 — Girar o fundo da carta de material no detalhe em partida** (REQ-138 e REQ-306).
 
 #### Critérios da T-426
 
@@ -4682,3 +4687,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.241 | 2026-12-29 | Técnica de classe no menu do próprio avatar em combate, limite fixo por classe e inimigo que impede o Reforço, com o efeito no Editor. T-386 e T-412. D-206 (devlog 589). |
 | 2.242 | 2026-12-30 | REQ-54: a recusa da busca no descarte mostra também o motivo (devlog 594). |
 | 2.243 | 2026-12-30 | REQ-311: no combate, o título da carta aparece inteiro, em duas linhas quando preciso, como no evento aleatório (devlog 596). |
+| 2.244 | 2026-12-30 | Menu inicial com a identidade do jogo, saves num modal grande, tabelas sem páginas provisórias e fundo do material girando no detalhe. T-420 e T-424 a T-426. T-413 marcada: textos aprovados em 2026-12-29. D-207 (devlog 597). |

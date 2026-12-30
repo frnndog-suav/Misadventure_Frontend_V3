@@ -859,12 +859,6 @@
   }
 }
 
-@keyframes item-background-spin {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
 @keyframes item-art-zoom {
   50% {
     transform: scale(1.08);

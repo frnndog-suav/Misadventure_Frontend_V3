@@ -66,6 +66,9 @@ function renderHome(url = '/'): void {
       </MemoryRouter>
     </QueryClientProvider>,
   )
+  // T-420: sem consulta na URL, a lista só abre a pedido.
+  if (url === '/')
+    fireEvent.click(screen.getByRole('button', { name: 'Carregar jogo' }))
 }
 
 /** Mostra a URL atual (REQ-283). */
@@ -218,11 +221,56 @@ describe('REQ-14: menu inicial com os jogos salvos', () => {
   })
 })
 
+const abandonDialog = () => screen.queryByRole('dialog', { name: /^Abandonar/ })
+
 async function openDialog(): Promise<HTMLElement> {
   const item = (await bodyRows())[0]!
   fireEvent.click(within(item).getByRole('button', { name: 'Abandonar' }))
-  return screen.getByRole('dialog')
+  return abandonDialog()!
 }
+
+describe('REQ-14: a lista de saves abre a pedido (T-420)', () => {
+  const games = () => screen.queryByRole('dialog', { name: 'Seus jogos' })
+  function open(entry: string | { pathname: string; state: unknown }): void {
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={[entry]}>
+          <App />
+          <LocationProbe />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+  }
+
+  it('REQ-14: sem consulta, a lista não aparece nem é pedida; "Carregar jogo" abre e "Fechar" devolve o foco', async () => {
+    const searches = recordQueries()
+    open('/')
+    expect(games()).toBeNull()
+    expect(searches).toEqual([])
+    const button = screen.getByRole('button', { name: 'Carregar jogo' })
+    fireEvent.click(button)
+    await bodyRows()
+    fireEvent.click(within(games()!).getByRole('button', { name: 'Fechar' }))
+    expect(games()).toBeNull()
+    expect(button).toHaveFocus()
+  })
+
+  it('REQ-283: um link com consulta abre a lista, e fechar limpa a consulta', async () => {
+    recordQueries()
+    open('/?sort=name&order=asc')
+    await bodyRows()
+    fireEvent.click(within(games()!).getByRole('button', { name: 'Fechar' }))
+    expect(currentUrl()).toBe('/')
+    expect(games()).toBeNull()
+  })
+
+  it('REQ-283: a volta da partida abre a lista com a mensagem', async () => {
+    recordQueries()
+    open({ pathname: '/', state: { message: 'Sessão encerrada.' } })
+    expect(gamesStatus()).toHaveTextContent('Sessão encerrada.')
+    await bodyRows()
+  })
+})
 
 describe('REQ-17: abandonar a partida', () => {
   it('REQ-17: "Abandonar" abre o diálogo modal com título, texto e foco em "Cancelar"', async () => {
@@ -252,7 +300,7 @@ describe('REQ-17: abandonar a partida', () => {
     renderHome()
     const dialog = await openDialog()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(abandonDialog()).not.toBeInTheDocument()
     expect(deleted).not.toHaveBeenCalled()
     const item = currentBodyRows()[0]!
     expect(
@@ -270,8 +318,8 @@ describe('REQ-17: abandonar a partida', () => {
     )
     renderHome()
     await openDialog()
-    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    fireEvent.keyDown(abandonDialog()!, { key: 'Escape' })
+    expect(abandonDialog()).not.toBeInTheDocument()
     expect(deleted).not.toHaveBeenCalled()
     const item = currentBodyRows()[0]!
     expect(
@@ -298,7 +346,7 @@ describe('REQ-17: abandonar a partida', () => {
     await waitFor(() =>
       expect(gamesStatus()).toHaveTextContent('Grupo abandonado.'),
     )
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(abandonDialog()).not.toBeInTheDocument()
     expect(deletedIds).toEqual(['party-os-teimosos'])
     await waitFor(() => expect(listCalls).toBe(2))
   })
@@ -320,7 +368,7 @@ describe('REQ-17: abandonar a partida', () => {
     await waitFor(() =>
       expect(gamesStatus()).toHaveTextContent('Grupo não encontrado.'),
     )
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(abandonDialog()).not.toBeInTheDocument()
     await waitFor(() => expect(listCalls).toBe(2))
   })
 
@@ -334,7 +382,7 @@ describe('REQ-17: abandonar a partida', () => {
         'Servidor indisponível. Tente novamente.',
       ),
     )
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(abandonDialog()).not.toBeInTheDocument()
   })
 })
 

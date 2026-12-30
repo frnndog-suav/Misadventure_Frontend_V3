@@ -93,7 +93,11 @@ export function CardStage({
         )}
       </div>
       <div
-        className="card-detail__card"
+        className={
+          card.type === 'item' && card.itemCategory === 'material'
+            ? 'card-detail__card card-detail__card--material'
+            : 'card-detail__card'
+        }
         style={{ inlineSize: `${baseWidth}px`, zoom: scale }}
       >
         <FramedCard

@@ -637,3 +637,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 594 | FEAT-57 | [Motivo na recusa da busca no descarte](594-motivo-busca-descarte.md) | aguardando revisão |
 | 595 | FEAT-59 | [Presença Opressora revelada na API real](595-feat-59-api-real.md) | aguardando revisão |
 | 596 | UX | [Título inteiro na carta do combate](596-titulo-carta-combate.md) | aguardando revisão |
+| 597 | T-420 e T-424 a T-426 | [Entrada do jogo, saves e fundo do material](597-t-420-t-424-a-t-426-entrada-saves-e-material.md) | aguardando o teste do autor |

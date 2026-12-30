@@ -3886,7 +3886,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
         </Modal>
       )}
       {canReturnHome && (
-        <Link to={homeReturnTo(location.state).to}>Voltar ao início</Link>
+        <Link {...homeReturnTo(location.state)}>Voltar ao início</Link>
       )}
       {completionParty &&
         completionPending &&

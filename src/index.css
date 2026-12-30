@@ -1081,6 +1081,26 @@ h1 {
   inline-size: 100%;
 }
 
+/* T-426: o fundo do material gira no detalhe, como no editor; o ícone não. */
+@media (prefers-reduced-motion: no-preference) {
+  .card-detail__card--material .ma-item-background {
+    /* Inclui folga para cobrir a diagonal da área interna em qualquer ângulo. */
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    width: 190%;
+    height: auto;
+    aspect-ratio: 1;
+    animation: item-background-spin 60s linear infinite;
+  }
+}
+
+@keyframes item-background-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 /* REQ-338: no detalhe ampliado, os textos do corpo são um pouco menores. */
 .card-detail__card :is(.ma-ability-text, .ma-effect-body, .ma-ability-head) {
   font-size: 9.2px;
