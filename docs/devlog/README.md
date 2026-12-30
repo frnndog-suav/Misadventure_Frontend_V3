@@ -613,30 +613,31 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 570 | T-426 | [Fundo do material no detalhe em partida](570-t-426-fundo-material.md) | concluída: implementada no 597 |
 | 571 | T-406 e T-407 | [Painel direito do resultado do evento](571-t-406-resultado-evento.md) | concluída: implementada no 585 |
 | 572 | T-427 a T-432 | [Modelos 3D pontuais](572-feat-55-modelos-3d.md) | FEAT-55 planejada para o futuro, implementação não autorizada |
-| 573 | CHORE | [Rodar só os testes afetados](573-chore-testes-afetados.md) | aguardando revisão |
-| 574 | CHORE | [Desenvolvimento mais rápido e reutilização primeiro](574-chore-instrucoes-ageis.md) | aguardando revisão |
-| 575 | CHORE | [Documentos compartilhados em texto neutro](575-chore-documentos-neutros.md) | aguardando revisão |
-| 576 | T-409 e propostas | [Pacote de pedidos ao backend da revisão de voz](576-pacote-backend-revisao-voz.md) | aguardando revisão |
-| 577 | T-386, T-405 e T-412 | [Acordo das FEAT-56 a 59 e alinhamento do cliente](577-feat-56-58-59-alinhamento.md) | aguardando revisão |
-| 578 | T-409 | [Motivo da recusa do Reforço](578-t-409-motivo-da-recusa.md) | aguardando revisão |
-| 579 | T-411 | [Brilho da vez no combate](579-t-411-brilho-da-vez.md) | aguardando revisão |
+| 573 | CHORE | [Rodar só os testes afetados](573-chore-testes-afetados.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 574 | CHORE | [Desenvolvimento mais rápido e reutilização primeiro](574-chore-instrucoes-ageis.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 575 | CHORE | [Documentos compartilhados em texto neutro](575-chore-documentos-neutros.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 576 | T-409 e propostas | [Pacote de pedidos ao backend da revisão de voz](576-pacote-backend-revisao-voz.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 577 | T-386, T-405 e T-412 | [Acordo das FEAT-56 a 59 e alinhamento do cliente](577-feat-56-58-59-alinhamento.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 578 | T-409 | [Motivo da recusa do Reforço](578-t-409-motivo-da-recusa.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 579 | T-411 | [Brilho da vez no combate](579-t-411-brilho-da-vez.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
 | 580 | T-410 | [Reforço pelas cartas da mão](580-t-410-reforco-pela-mao.md) | concluída: validada na API real a pedido do autor |
-| 581 | T-414 a T-418 | [Movimento e ordem da mão](581-t-414-t-418-mao.md) | aguardando o teste do autor |
-| 582 | CHORE | [Planejamento e verificação por escopo](582-chore-fluxo.md) | aguardando revisão |
-| 583 | T-388, T-390, T-392 e T-403 | [Mesa da partida](583-t-388-t-403-mesa.md) | aguardando o teste do autor |
-| 584 | T-389, T-393, T-398 e T-400 a T-402 | [Cabeçalho, avisos, Objetivos e mapa](584-t-389-t-402-cabecalho-avisos-mapa.md) | aguardando o teste do autor |
-| 585 | T-391, T-406 a T-408 e T-419 | [Evento, Técnica e aviso de vez](585-t-391-t-419-evento-tecnica.md) | aguardando o teste do autor |
-| 586 | T-387, T-395 a T-397 e T-413 | [Novo jogo: classe e build](586-t-387-t-413-novo-jogo.md) | aguardando o teste do autor |
-| 587 | T-394 e T-399 | [Descarte em carrossel e ficha do ajudante](587-t-394-t-399-descarte-e-ficha.md) | aguardando o teste do autor |
-| 588 | T-404 e T-405 | [Assistir à vez dos outros pelo mapa](588-t-404-t-405-assistir-a-vez-dos-outros.md) | aguardando o teste do autor |
-| 589 | T-386 e T-412 | [Técnica no combate e inimigo que impede o Reforço](589-t-386-t-412-tecnica-e-reforco-no-combate.md) | aguardando o teste do autor |
+| 581 | T-414 a T-418 | [Movimento e ordem da mão](581-t-414-t-418-mao.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 582 | CHORE | [Planejamento e verificação por escopo](582-chore-fluxo.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 583 | T-388, T-390, T-392 e T-403 | [Mesa da partida](583-t-388-t-403-mesa.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 584 | T-389, T-393, T-398 e T-400 a T-402 | [Cabeçalho, avisos, Objetivos e mapa](584-t-389-t-402-cabecalho-avisos-mapa.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 585 | T-391, T-406 a T-408 e T-419 | [Evento, Técnica e aviso de vez](585-t-391-t-419-evento-tecnica.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 586 | T-387, T-395 a T-397 e T-413 | [Novo jogo: classe e build](586-t-387-t-413-novo-jogo.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 587 | T-394 e T-399 | [Descarte em carrossel e ficha do ajudante](587-t-394-t-399-descarte-e-ficha.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 588 | T-404 e T-405 | [Assistir à vez dos outros pelo mapa](588-t-404-t-405-assistir-a-vez-dos-outros.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 589 | T-386 e T-412 | [Técnica no combate e inimigo que impede o Reforço](589-t-386-t-412-tecnica-e-reforco-no-combate.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
 | 590 | FEAT-39 e FEAT-56 a FEAT-59 | [Validação no Chromium com a API real](590-integracao-navegador.md) | concluída: cenários restantes nos 592 a 595 |
 | 591 | FEAT-39 e FEAT-56 a FEAT-59 | [Validação adicional no Chromium](591-integracao-adicional.md) | concluída: cenários restantes nos 592 a 595 |
-| 592 | FEAT-57 | [Busca de atributo no descarte](592-busca-descarte.md) | aguardando revisão |
-| 593 | FEAT-57 | [Busca no descarte na API real](593-feat-57-api-real.md) | aguardando revisão |
-| 594 | FEAT-57 | [Motivo na recusa da busca no descarte](594-motivo-busca-descarte.md) | aguardando revisão |
-| 595 | FEAT-59 | [Presença Opressora revelada na API real](595-feat-59-api-real.md) | aguardando revisão |
-| 596 | UX | [Título inteiro na carta do combate](596-titulo-carta-combate.md) | aguardando revisão |
-| 597 | T-420 e T-424 a T-426 | [Entrada do jogo, saves e fundo do material](597-t-420-t-424-a-t-426-entrada-saves-e-material.md) | aguardando o teste do autor |
-| 598 | T-421 a T-423 | [Modo de jogo, configurações e regras](598-t-421-a-t-423-telas-de-leitura.md) | aguardando o teste do autor |
-| 599 | T-433 | [Diagramas das regras e limpeza do índice](599-t-433-diagramas-das-regras.md) | aguardando o teste do autor |
+| 592 | FEAT-57 | [Busca de atributo no descarte](592-busca-descarte.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 593 | FEAT-57 | [Busca no descarte na API real](593-feat-57-api-real.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 594 | FEAT-57 | [Motivo na recusa da busca no descarte](594-motivo-busca-descarte.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 595 | FEAT-59 | [Presença Opressora revelada na API real](595-feat-59-api-real.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 596 | UX | [Título inteiro na carta do combate](596-titulo-carta-combate.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 597 | T-420 e T-424 a T-426 | [Entrada do jogo, saves e fundo do material](597-t-420-t-424-a-t-426-entrada-saves-e-material.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 598 | T-421 a T-423 | [Modo de jogo, configurações e regras](598-t-421-a-t-423-telas-de-leitura.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 599 | T-433 | [Diagramas das regras e limpeza do índice](599-t-433-diagramas-das-regras.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
+| 600 | DOCS | [Fechamento das validações da revisão de voz](600-docs-fechamento-das-validacoes.md) | concluída |

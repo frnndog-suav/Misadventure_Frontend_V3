@@ -3501,7 +3501,7 @@ Na execução, revisar os três requisitos e incorporar os critérios. Em `NewGa
 3. Reposicionar Pasta TCG e integrar o inventário lateral em `PartySession.tsx`. Alinhar as faixas e dimensionar as três colunas em `src/index.css` conforme a proposta da T-392.
 4. Testar abertura e fechamento dos painéis, controles do mapa e navegação por teclado. Comparar capturas antes e depois nas resoluções suportadas. Verificar cortes, rolagem adicional e regressões em eventos e combate.
 
-- [x] **T-389 — Evitar avisos duplicados ou intermitentes na partida** (REQ-348, item 4 da revisão de voz). Investigação inicial no devlog 547. Gatilho na partida ainda desconhecido. Correção pendente.
+- [x] **T-389 — Evitar avisos duplicados ou intermitentes na partida** (REQ-348, item 4 da revisão de voz). Investigação inicial no devlog 547. Causa achada no código e corrigida (devlog 584).
 
 #### Critérios propostos para a T-389
 
@@ -4034,7 +4034,7 @@ As quatro tarefas seguintes tratam do combate (item 20 da revisão de voz). Orde
 2. Tratar como mudança visual. O pulso deve ser lento e de baixo contraste, sem piscadas rápidas, e não pode mudar o tamanho nem a posição dos elementos.
 3. Conferir durante a apresentação dos golpes, em que quem age muda a cada quadro, com muitos participantes e com a linha do tempo rolada.
 
-- [x] **T-412 — Inimigos que impedem o Reforço** (item 20 da revisão de voz, README 13.3, 17.5, 18.1 e 19.3, REQ-340, REQ-361 e D-190, depois da T-409 e coordenar com a T-410). Planejamento aprovado. Contrato acordado (v1.185); falta validar contra o backend real.
+- [x] **T-412 — Inimigos que impedem o Reforço** (item 20 da revisão de voz, README 13.3, 17.5, 18.1 e 19.3, REQ-340, REQ-361 e D-190, depois da T-409 e coordenar com a T-410). Planejamento aprovado. Validada na API real (devlogs 590 e 595).
 
 #### Critérios da T-412
 
@@ -4130,7 +4130,7 @@ Fora desta tarefa: criar os efeitos que faltam.
 
 ### Item 23 da revisão de voz — Aviso de troca de vez (D-193)
 
-- [x] **T-419 — Dar clareza e fluidez ao aviso de troca de vez** (REQ-320, D-193). Implementação pendente. Escopo visual do `TurnOverlay` da T-342.
+- [x] **T-419 — Dar clareza e fluidez ao aviso de troca de vez** (REQ-320, D-193). Implementada (devlog 585). Escopo visual do `TurnOverlay` da T-342.
 
 #### Critérios da T-419
 
