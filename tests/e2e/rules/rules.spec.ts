@@ -35,7 +35,7 @@ test.describe('REQ-226: regras do jogo (MSW)', () => {
     ).toBeInViewport()
   })
 
-  for (const width of [360, 1280])
+  for (const width of [360, 1280, 2560])
     test(`T-423: a página não rola na horizontal em ${width}`, async ({
       page,
     }) => {
@@ -51,6 +51,15 @@ test.describe('REQ-226: regras do jogo (MSW)', () => {
           document.documentElement.clientWidth,
       )
       expect(overflow).toBeLessThanOrEqual(0)
+      // T-433: os diagramas cabem no texto e não aparecem como código.
+      const flows = page.locator('.flow')
+      await expect(flows.first()).toContainText('Início da vez')
+      expect(
+        await flows.evaluateAll((all) =>
+          all.filter((flow) => flow.scrollWidth > flow.clientWidth),
+        ),
+      ).toEqual([])
+      await expect(page.getByText('flowchart')).toHaveCount(0)
     })
 
   test('REQ-226: no formulário de carta, a citação abre o modal rolado até a seção; Esc fecha', async ({

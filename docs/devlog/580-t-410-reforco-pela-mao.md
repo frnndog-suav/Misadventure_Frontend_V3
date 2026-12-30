@@ -1,6 +1,6 @@
 # 580 — Reforço pelas cartas da mão
 
-2026-12-29 · T-410 · REQ-361, REQ-340 e REQ-339 · D-190 · SPEC-FRONTEND v2.233 · status: aguardando o teste do autor
+2026-12-29 · T-410 · REQ-361, REQ-340 e REQ-339 · D-190 · SPEC-FRONTEND v2.233 · status: concluída (validada na API real a pedido do autor)
 
 ## O que mudou
 
@@ -38,3 +38,14 @@ O teste do autor e o Reforço pela mão na API real.
 ## Commit
 
 `feat/t-410 pick boost cards from the hand`
+
+## Validação na API real (2026-12-30)
+
+A pedido do autor, o roteiro acima foi executado no Chromium, com o MSW desligado (health 1.191), em doze grupos temporários, um por classe. Guerreiro, Mago e Clérigo tinham três ajudantes. Resoluções 1280×720, 1920×1080 e 2560×1440, quatro classes em cada.
+
+- Passaram nas doze: ordem dos comandos no menu, só as cartas de `boostableCards` acesas, todas elas escolhidas, prévia do Ataque, dica com o bônus, faixa sem cobrir cartas, alvo nem comandos, nenhuma rolagem, cancelamento sem pedido nem gasto e com o foco no inimigo, escolha pelo teclado e ataque com `200`. A carta saiu da mão, foi para o descarte, e "Reforço +n%" apareceu.
+- **Corrigido:** em 1280×720, com "Fugir" ao lado, "Atacar" e "Cancelar" da faixa quebravam no meio da palavra. O e2e agora confere a altura dos comandos.
+- **Observado, sem mudança:** cancelando com Esc e o ponteiro parado sobre a mão, a carta ampliada (REQ-198) cobre o inimigo em 1280×720 até o ponteiro sair dela. É o comportamento de sempre da mão.
+- Não conferidos na API real, só com MSW: prévia recusada e troca de turno durante a escolha.
+
+Os grupos temporários foram apagados.

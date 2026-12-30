@@ -403,6 +403,12 @@
   min-inline-size: 0;
 }
 
+/* A linha do valor quebra, o nome do comando não. */
+.boost-strip > button {
+  flex: none;
+  white-space: nowrap;
+}
+
 .boost-strip__text {
   min-inline-size: 0;
   line-height: 1.15;

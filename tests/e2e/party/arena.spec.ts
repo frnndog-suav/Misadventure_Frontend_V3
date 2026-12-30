@@ -293,6 +293,12 @@ for (const viewport of [
     await cards.nth(2).locator('.detail-card').focus()
     await page.keyboard.press('Enter')
     await expect(strip.getByRole('status')).toHaveText('Ataque 6 → 10')
+    // O nome do comando não quebra ao lado de "Encerrar turno" (devlog 580).
+    const line = (await page
+      .getByRole('button', { name: 'Encerrar turno' })
+      .boundingBox())!.height
+    for (const command of await strip.getByRole('button').all())
+      expect((await command.boundingBox())!.height).toBeCloseTo(line, 0)
     const stripBox = (await strip.boundingBox())!
     for (const other of [
       page.locator('[data-boost-target] .fighter__orb'),

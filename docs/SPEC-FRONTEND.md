@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.245 · **Data:** 2026-12-30
+> **Versão da spec:** 2.246 · **Data:** 2026-12-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1649,7 +1649,8 @@ Altera o REQ-201 e o REQ-202.
 #### REQ-226 — Regras do jogo
 
 - **Dado** a tela inicial ou o modal "Menu" da partida, **então** há "Regras", que abre a rota `/regras` com a Parte I do README (o manual de regras) formatada, com sumário e âncoras por seção.
-- **Dada** a rota `/regras`, **então** o sumário fica ao lado do texto e, em tela estreita, começa recolhido acima dele. A página não rola na horizontal: só a tabela maior que o texto rola, no próprio quadro. "Voltar" leva à tela de origem ou, sem ela, ao início (T-423, D-208).
+- **Dada** a rota `/regras`, **então** o sumário fica ao lado do texto e, em tela estreita, começa recolhido acima dele. A página não rola na horizontal: só a tabela ou o quadro em texto maior que o texto rola, no próprio quadro. "Voltar" leva à tela de origem ou, sem ela, ao início (T-423, D-208).
+- **Dado** um diagrama do README, **então** ele aparece como caixas ligadas por setas, com os rótulos, as decisões e os grupos, e nunca como código. A distribuição da build aparece em barras. O leitor de tela lê os passos na ordem. O quadro em texto mantém as colunas alinhadas (T-433, D-209).
 - **Dado** um tooltip de ajuda que cita uma seção do README (ex.: "README 24.3"), **então** ele passa a ser um popover em que dá para clicar, e cada citação é um link "Regras 24.3" que abre um modal com as regras já rolado até a seção citada. Esc fecha o modal.
 
 #### REQ-227 — Movimento por partes
@@ -2492,6 +2493,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 - **D-197 — Resultado do evento aleatório (2026-12-29, item 27 da revisão de voz).** Complemento da T-406. Destacar Reposição e Variação de Pico no painel direito e eliminar da apresentação o histórico das cartas usadas para pagar requisitos. A consulta da T-407 permanece para as cartas do desfecho.
 
+- **D-209 — Diagramas das regras (2026-12-30).** T-433. Os diagramas do README viram caixas e setas em HTML, na ordem em que o README cita os passos, e cada bifurcação lista as saídas com o destino. Sem lib nova e sem mudar o README, que é compartilhado. Rejeitada a lib `mermaid`: o desenho seria mais livre, mas pesa muito mais, fica pequeno em tela estreita e é pior para leitor de tela. Custo: uma notação que o README ainda não usa aparece como código até o leitor aprender, e um teste avisa.
 - **D-208 — Telas de leitura (2026-12-30).** T-421 a T-423. "Voltar" das Regras passa a levar à tela de origem, como em Configurações, com o componente `BackButton`. A miniatura do "Padrão" é um texto, porque o backend só informa a capa mais recente quando ela está em uso.
 
 - **D-207 — Entrada do jogo e saves num modal (2026-12-30).** T-420, T-424 e T-425. Os saves abrem a pedido, no mesmo modal grande nas duas telas (rejeitada: a lista fixa na página, que competia com "Jogar" e "Novo jogo"; custo: um clique a mais). O fundo do menu é o de Novo jogo, já no projeto. A quantidade de linhas da campanha vem do espaço medido, não de tentativas.
@@ -3993,7 +3995,7 @@ As quatro tarefas seguintes tratam do combate (item 20 da revisão de voz). Orde
 4. Em `AttackBoost.tsx`, a prévia recusada mostra só `error.message`, sem `details.reason`. Reaproveitar o texto por motivo que as outras recusas usam em `PartySession.tsx`. `boostCardNotInHand` e `boostCardNotEligible` não têm texto próprio identificado: conferir e propor.
 5. Escrever o teste de regressão da causa encontrada antes da correção. Validar na API real com mais de uma classe e com ajudantes.
 
-- [ ] **T-410 — Escolher o Reforço com as cartas da mão** (item 20 da revisão de voz, FEAT-52, REQ-340, REQ-361 e D-190, depois da T-409, coordenar com a T-403). **Implementada, aguardando o teste do autor** (devlog 580). Ele achou o quadro atual confuso, pouco intuitivo e com informação demais.
+- [x] **T-410 — Escolher o Reforço com as cartas da mão** (item 20 da revisão de voz, FEAT-52, REQ-340, REQ-361 e D-190, depois da T-409, coordenar com a T-403). Implementada e validada na API real (devlog 580). Ele achou o quadro atual confuso, pouco intuitivo e com informação demais.
 
 #### Critérios da T-410
 
@@ -4172,6 +4174,14 @@ Fora desta tarefa: criar os efeitos que faltam.
 
 - Em `RulesPage.tsx`, `RulesBody.tsx` e `rules.css`, avaliar fundo do jogo com painel de leitura contrastante, sumário lateral e artigo centralizado no espaço restante. Em tela estreita, recolher o sumário acima do artigo. Preservar âncoras, links, foco, conteúdo e retorno.
 - Ao navegar por títulos longos e tabelas, impedir rolagem horizontal da página. Permitir quebra de palavras e limitar eventual rolagem local à tabela que realmente exceder o painel. Conferir a maior tabela, zoom, navegação por teclado e ausência de regressão nos modais que usam o mesmo conteúdo.
+
+- [x] **T-433 — Mostrar os diagramas das regras como diagramas** (REQ-226, D-209).
+
+#### Critérios da T-433
+
+- Dados os diagramas da Parte I do README, então nenhum aparece como código, em `/regras` e no modal das regras.
+- Dada uma bifurcação, então cada saída mostra o rótulo e o destino. Dada uma volta, então ela diz para onde volta.
+- Dadas as larguras de 360, 1280 e 2560 px, então a página não rola na horizontal.
 
 - [x] **T-424 — Priorizar a criação de grupo na campanha** (REQ-316, REQ-317 e REQ-323).
 
@@ -4695,3 +4705,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.243 | 2026-12-30 | REQ-311: no combate, o título da carta aparece inteiro, em duas linhas quando preciso, como no evento aleatório (devlog 596). |
 | 2.244 | 2026-12-30 | Menu inicial com a identidade do jogo, saves num modal grande, tabelas sem páginas provisórias e fundo do material girando no detalhe. T-420 e T-424 a T-426. T-413 marcada: textos aprovados em 2026-12-29. D-207 (devlog 597). |
 | 2.245 | 2026-12-30 | Modo de jogo, configurações do fundo e regras mais legíveis. T-421 a T-423. D-208 (devlog 598). |
+| 2.246 | 2026-12-30 | Diagramas das regras como caixas e setas, no lugar do código. T-433, D-209 (devlog 599). T-410 validada na API real nas doze classes (devlog 580). |

@@ -1,4 +1,5 @@
 import { Marked } from 'marked'
+import { renderDiagram } from './diagram'
 
 export type RulesTocEntry = { id: string; depth: 2 | 3; text: string }
 
@@ -32,6 +33,10 @@ export function buildRules(source: string): RulesDocument {
   const used = new Map<string, number>()
   const marked = new Marked({
     renderer: {
+      // Os outros blocos são quadros em texto, alinhados por coluna.
+      code({ text, lang }) {
+        return lang === 'mermaid' ? (renderDiagram(text) ?? false) : false
+      },
       heading({ tokens, depth, text }) {
         const inner = this.parser.parseInline(tokens)
         if (depth !== 2 && depth !== 3)
@@ -47,7 +52,7 @@ export function buildRules(source: string): RulesDocument {
       },
     },
   })
-  // Só a tabela que exceder o texto rola; focável, para rolar pelo teclado.
+  // Só a tabela ou o quadro que exceder o texto rola; focável, para o teclado.
   const html = marked
     .parse(part, { async: false })
     .replaceAll(
@@ -55,5 +60,6 @@ export function buildRules(source: string): RulesDocument {
       '<div class="rules__table" role="region" aria-label="Tabela" tabindex="0"><table>',
     )
     .replaceAll('</table>', '</table></div>')
+    .replaceAll('<pre>', '<pre role="region" aria-label="Quadro" tabindex="0">')
   return { html, toc, sectionId: (section) => bySection.get(section) ?? null }
 }
