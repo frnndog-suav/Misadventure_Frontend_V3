@@ -51,6 +51,24 @@ for (const viewport of [
       expect(end.x).toBeGreaterThan(cycle.x + cycle.width)
     })
 
+    test('REQ-311: o título longo da carta aparece inteiro, sem cortar', async ({
+      page,
+    }) => {
+      await page.goto('/grupo/party-combat-crowd')
+      const viewport = page.locator('.campaign-reveal .ma-title-viewport')
+      const title = viewport.locator('.ma-card-title:not(.ma-marquee-clone)')
+      await title.evaluate((el) => {
+        el.textContent = 'A Montanha Troca de Pele'
+      })
+      const sizes = await viewport.evaluate((el) => ({
+        text: [el.scrollWidth, el.scrollHeight],
+        box: [el.clientWidth, el.clientHeight],
+      }))
+      expect(sizes.text[0]).toBeLessThanOrEqual(sizes.box[0])
+      // Até 2 px são o respiro da fonte, que passa da linha sem cortar letra.
+      expect(sizes.text[1]).toBeLessThanOrEqual(sizes.box[1] + 2)
+    })
+
     test('REQ-340: o menu do inimigo cabe na tela, tem "Atacar" primeiro e responde ao teclado', async ({
       page,
     }) => {

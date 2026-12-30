@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.242 · **Data:** 2026-12-30
+> **Versão da spec:** 2.243 · **Data:** 2026-12-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -4681,3 +4681,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.240 | 2026-12-29 | Vez dos outros acompanhada no mapa, com câmera presa em quem joga, avisos curtos, velocidade e resumo ao pular; avisos de mercado, ferreiro e Recuperar; carta de Vasculhar na mesa. T-404 e T-405. D-205 (devlog 588). |
 | 2.241 | 2026-12-29 | Técnica de classe no menu do próprio avatar em combate, limite fixo por classe e inimigo que impede o Reforço, com o efeito no Editor. T-386 e T-412. D-206 (devlog 589). |
 | 2.242 | 2026-12-30 | REQ-54: a recusa da busca no descarte mostra também o motivo (devlog 594). |
+| 2.243 | 2026-12-30 | REQ-311: no combate, o título da carta aparece inteiro, em duas linhas quando preciso, como no evento aleatório (devlog 596). |

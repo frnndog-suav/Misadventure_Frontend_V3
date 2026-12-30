@@ -2337,11 +2337,22 @@ h1 {
   color: var(--color-interaction);
 }
 /* T-406: o nome inteiro, em duas linhas quando preciso. */
-.event-overlay__center .campaign-reveal .ma-title-viewport .ma-marquee-track {
+:is(.event-overlay__center, .combat-stage, .combat-outcome__body)
+  .campaign-reveal
+  .ma-title-viewport {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+:is(.event-overlay__center, .combat-stage, .combat-outcome__body)
+  .campaign-reveal
+  .ma-title-viewport
+  .ma-marquee-track {
   flex: 1;
   min-inline-size: 0;
 }
-.event-overlay__center .campaign-reveal .ma-card-title {
+:is(.event-overlay__center, .combat-stage, .combat-outcome__body)
+  .campaign-reveal
+  .ma-card-title {
   padding: 0;
   font-size: clamp(12px, 5.4cqi, 19px);
   letter-spacing: 0;
