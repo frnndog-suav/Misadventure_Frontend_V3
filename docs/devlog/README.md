@@ -632,4 +632,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 589 | T-386 e T-412 | [Técnica no combate e inimigo que impede o Reforço](589-t-386-t-412-tecnica-e-reforco-no-combate.md) | aguardando o teste do autor |
 | 590 | FEAT-39 e FEAT-56 a FEAT-59 | [Validação no Chromium com a API real](590-integracao-navegador.md) | aguardando cenários |
 | 591 | FEAT-39 e FEAT-56 a FEAT-59 | [Validação adicional no Chromium](591-integracao-adicional.md) | validação parcial |
-| 592 | FEAT-57 | [Busca de atributo no descarte](592-busca-descarte.md) | aguardando validação integrada |
+| 592 | FEAT-57 | [Busca de atributo no descarte](592-busca-descarte.md) | aguardando revisão |
+| 593 | FEAT-57 | [Busca no descarte na API real](593-feat-57-api-real.md) | aguardando revisão |
