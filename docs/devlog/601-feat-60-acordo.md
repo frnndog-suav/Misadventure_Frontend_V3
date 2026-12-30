@@ -1,6 +1,6 @@
 # 601 — FEAT-60: acordo dos lotes 0 e 1
 
-**Data:** 2026-12-30 · CONTRATO v1.195 · ROADMAP v1.167 · README B.39 · Horas `null` · aguardando revisão
+**Data:** 2026-12-30 · CONTRATO v1.196 · ROADMAP v1.167 · README B.39 · Horas `null` · aguardando revisão
 
 ## Objetivo
 
@@ -9,7 +9,7 @@ Registrar o aceite do autor à proposta do backend (CONTRATO v1.194) para os efe
 ## Decisões
 
 - Seção `acordado`, sem mudança de formato nem de cenários.
-- Quatro esclarecimentos a confirmar pelo backend, escritos na seção da FEAT-60.
+- Os quatro esclarecimentos foram respondidos no CONTRATO v1.196: status único do Gladiador; `combatEffectActivated` nos efeitos automáticos do Espadachim e do Gladiador; Cavaleiro, Bárbaro e a Precisão do Espadachim só em `modifierBreakdown`; textos do Guerreiro em CONTEUDO-CLASSES v1.3.
 
 ## O que falta para o cliente aceitar os formatos
 
@@ -26,7 +26,7 @@ Registrar o aceite do autor à proposta do backend (CONTRATO v1.194) para os efe
 
 ## Backend
 
-Depende dos quatro esclarecimentos. O backend não publica os formatos novos antes do aviso de alinhamento do frontend.
+Nada pendente do backend para o cliente começar. O backend não publica os formatos novos antes do aviso de alinhamento do frontend.
 
 ## Próximo passo
 
