@@ -1,0 +1,124 @@
+/* Ficha do ajudante (T-399): resumo e equipamentos parados, o resto rola. */
+.overlay-modal:has(> .overlay-modal__body > .helper-sheet) {
+  inline-size: min(86rem, 92vw);
+}
+.overlay-modal__body:has(> .helper-sheet) {
+  display: flex;
+  min-block-size: 0;
+  overflow: hidden;
+}
+.helper-sheet {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-3) var(--space-6);
+  block-size: min(46rem, 76dvh);
+  line-height: 1.35;
+}
+.helper-sheet :is(h3, h4, p) {
+  margin: 0;
+}
+.helper-sheet section > h3 {
+  margin-block-end: var(--space-2);
+  color: var(--color-accent);
+  font-size: var(--text-md);
+}
+.helper-sheet h4 {
+  margin-block: var(--space-3) var(--space-2);
+}
+.helper-sheet__summary {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding-block-end: var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+}
+.helper-sheet__summary > .hud-status {
+  margin-inline-start: auto;
+}
+.helper-sheet__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 4rem;
+  block-size: 4rem;
+  border: 1px solid var(--color-border);
+  font-size: var(--text-title);
+}
+.helper-sheet__gear {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  min-block-size: 0;
+}
+.helper-sheet__gear > section:first-child {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+.helper-sheet__gear .equipment-viewer {
+  flex: 1;
+  min-block-size: 0;
+}
+.helper-sheet__gear .equipment-viewer button {
+  font: inherit;
+  font-size: var(--text-sm);
+}
+.helper-sheet__gear .hud-modifiers {
+  padding: 0;
+  border: 0;
+}
+.helper-sheet__more {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  overflow-y: auto;
+  padding-inline-end: var(--space-3);
+}
+.helper-sheet__more .inventory-grid {
+  grid-template-columns: repeat(auto-fill, 4.5rem);
+}
+.helper-sheet__cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.helper-sheet__cards > li {
+  position: relative;
+}
+/* A moldura é desenhada no tamanho do detalhe e reduzida, como na pasta. */
+.helper-sheet__face {
+  inline-size: 352px;
+  zoom: 0.32;
+}
+.helper-sheet__face .ma-card-root {
+  inline-size: 100%;
+}
+.helper-sheet__face .ma-card-title {
+  font-size: 25px;
+}
+.helper-sheet__count {
+  position: absolute;
+  inset-block-end: 0.2rem;
+  inset-inline-end: 0.2rem;
+  padding-inline: var(--space-1);
+  background: rgb(0 0 0 / 0.85);
+  color: var(--color-accent);
+  font-weight: 700;
+  pointer-events: none;
+}
+@media (max-width: 60rem) {
+  .helper-sheet {
+    display: block;
+    overflow-y: auto;
+  }
+  .helper-sheet__gear .equipment-viewer {
+    block-size: 20rem;
+  }
+}

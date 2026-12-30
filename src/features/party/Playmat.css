@@ -129,3 +129,27 @@
 .table-hand__card[data-arriving] {
   opacity: 0;
 }
+
+/* T-394: a pilha de descarte abre as cartas dela. */
+.playmat .playmat__open {
+  display: grid;
+  block-size: 100%;
+  min-block-size: 0;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.playmat__open:is(:hover, :focus-visible) > .playmat__pile {
+  translate: 0 -0.4rem;
+  filter: drop-shadow(0 0 0.6rem var(--color-accent));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .playmat__open > .playmat__pile {
+    transition:
+      translate 180ms var(--easing-standard),
+      filter 180ms var(--easing-standard);
+  }
+}

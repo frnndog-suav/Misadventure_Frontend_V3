@@ -66,6 +66,19 @@ export function Modal({
   )
 }
 
+/** O escurecimento some depois do modal (T-394), sem segurar cliques. */
+function fadeBackdrop(container: Element) {
+  const shade = document.createElement('div')
+  shade.className = 'overlay-shade'
+  shade.setAttribute('aria-hidden', 'true')
+  container.append(shade)
+  const animations = shade.getAnimations?.() ?? []
+  // Sem animação (movimento reduzido), some na hora.
+  void Promise.allSettled(animations.map(({ finished }) => finished)).then(() =>
+    shade.remove(),
+  )
+}
+
 function ModalContent({
   title,
   onClose,
@@ -101,9 +114,10 @@ function ModalContent({
       : null
     if (root !== null) (first ?? focusables(root)[0] ?? root).focus()
     return () => {
+      if (size === 'wide' && root && !root.isConnected) fadeBackdrop(container)
       if (opener instanceof HTMLElement) opener.focus()
     }
-  }, [returnFocusRef, initialFocus])
+  }, [returnFocusRef, initialFocus, size, container])
 
   return createPortal(
     <div

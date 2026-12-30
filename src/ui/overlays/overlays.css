@@ -10,6 +10,42 @@
   background: rgb(0 0 0 / 0.7);
 }
 
+/* T-394: o fundo dos modais grandes escurece e clareia aos poucos. */
+.overlay-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: rgb(0 0 0 / 0.7);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .overlay-backdrop:has(> .overlay-modal--wide) {
+    animation: overlay-shade-in 220ms var(--easing-standard);
+  }
+  .overlay-modal--wide {
+    animation: overlay-modal-in 220ms var(--easing-standard);
+  }
+  .overlay-shade {
+    animation: overlay-shade-out 220ms var(--easing-standard);
+  }
+}
+@keyframes overlay-shade-in {
+  from {
+    background-color: transparent;
+  }
+}
+@keyframes overlay-modal-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes overlay-shade-out {
+  from {
+    opacity: 1;
+  }
+}
+
 .overlay-modal {
   display: flex;
   flex-direction: column;

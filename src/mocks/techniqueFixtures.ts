@@ -15,11 +15,32 @@ const technique: Party['members'][number]['player']['classTechniques'][number] =
     unavailableReason: null,
   }
 
+/** FEAT-57: descarte da mais antiga à mais recente, com cópias iguais. */
+const discardPile = [
+  'strength',
+  'endurance',
+  'strength',
+  'strength',
+  'endurance',
+  'dexterity',
+].map((attribute, i) => ({
+  copyId: `d${i + 1}`,
+  cardId: `fixture.${attribute}-basic`,
+}))
+
 export const techniquePartyFixture: Party = {
   ...partyInSessionFixture,
   id: 'party-technique',
   members: [
-    { ...member, player: { ...member.player, classTechniques: [technique] } },
+    {
+      ...member,
+      player: {
+        ...member.player,
+        classTechniques: [technique],
+        attributeDiscardPile: discardPile,
+        attributeDiscardPileCount: discardPile.length,
+      },
+    },
   ],
 }
 
@@ -67,6 +88,12 @@ export function techniqueUsedFixture(
           handCopies,
           vigor: 9,
           attributeDeckCount: player.attributeDeckCount - 1,
+          attributeDiscardPile: [
+            ...discardPile,
+            ...player.handCopies.filter(({ copyId }) =>
+              discarded.includes(copyId),
+            ),
+          ],
           attributeDiscardPileCount: player.attributeDiscardPileCount + 2,
           classTechniques: [
             {

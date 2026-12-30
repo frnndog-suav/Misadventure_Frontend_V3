@@ -278,6 +278,11 @@ export const playerStateSchema = z.object({
   hand: z.array(z.string()),
   attributeDeckCount: nonNegativeInt,
   attributeDiscardPileCount: nonNegativeInt,
+  /** FEAT-57: da mais antiga à mais recente; `null` nos ajudantes, ausente num backend anterior. */
+  attributeDiscardPile: z
+    .array(z.object({ copyId: z.string(), cardId: z.string() }))
+    .nullable()
+    .optional(),
   zoneId: z.string(),
   respawnZoneId: z.string(),
   lastKnockout: knockoutResultSchema.nullable().default(null),

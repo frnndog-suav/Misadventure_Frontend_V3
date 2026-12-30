@@ -16,6 +16,7 @@ import { boostRoleLabel, type BoostChoice } from './boostChoice'
 import { nameOf } from './cardNames'
 import type { HandCommand } from './eventPayment'
 import { moveCopy, orderHand, useHandDrag } from './handDrag'
+import { DiscardViewer } from './DiscardViewer'
 import { useHandFlights } from './handFlights'
 import {
   interactionSuffix,
@@ -83,6 +84,8 @@ export function MemberHand({
   const deck = useRef<HTMLSpanElement>(null)
   const discard = useRef<HTMLSpanElement>(null)
   const [moved, setMoved] = useState('')
+  const [discardOpen, setDiscardOpen] = useState(false)
+  const pile = player.attributeDiscardPile
   const { arriving, flights } = useHandFlights(
     player,
     fan,
@@ -155,7 +158,19 @@ export function MemberHand({
       <h3 id={`hand-${member.id}`} tabIndex={-1}>
         Mão ({player.hand.length})
       </h3>
-      <Playmat player={player} deck={deck} discard={discard} />
+      <Playmat
+        player={player}
+        deck={deck}
+        discard={discard}
+        onOpenDiscard={pile ? () => setDiscardOpen(true) : undefined}
+      />
+      {pile && discardOpen && (
+        <DiscardViewer
+          pile={pile}
+          cards={cards}
+          onClose={() => setDiscardOpen(false)}
+        />
+      )}
       {flights}
       <p className="table-hand__moved" aria-live="polite">
         {moved}

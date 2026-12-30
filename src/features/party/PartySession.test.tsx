@@ -3284,7 +3284,9 @@ describe('REQ-45: Preparar (equipar e guardar)', () => {
     await within(await lia()).findByRole('button', {
       name: `Equipar ${bladeName}`,
     })
-    expect(within(bo).queryByRole('button')).not.toBeInTheDocument()
+    expect(
+      within(bo).queryByRole('button', { name: /^(Equipar|Guardar) / }),
+    ).not.toBeInTheDocument()
   })
 
   it('REQ-45: com 0 pontos de ação e prepare presente, os botões ficam habilitados', async () => {
@@ -6408,23 +6410,32 @@ describe('T-137 — botões de painel', () => {
     )
     renderParty(partyGearInSessionFixture.id)
     const helper = await openSheet('Bo')
-    const list = within(helper).getByRole('list', { name: 'Equipamentos' })
+    const viewer = within(helper).getByRole('complementary', {
+      name: 'Equipamentos de Bo',
+    })
     await waitFor(() =>
       expect(
-        within(list)
-          .getAllByRole('listitem')
-          .map((li) => li.textContent),
+        within(viewer)
+          .getAllByRole('button')
+          .map((button) => button.getAttribute('aria-label')),
       ).toEqual([
         'Cabeça: vazio',
         'Tronco: vazio',
         'Inferior: vazio',
         'Calçado: vazio',
         'Capa: vazio',
-        'Arma: Lâmina do Crepúsculo, Principal: Ataque',
+        'Arma: Lâmina do Crepúsculo',
         'Escudo: vazio',
         'Acessório: vazio',
       ]),
     )
+    // Só consulta: a carta em uso não oferece ação (T-399).
+    fireEvent.click(
+      within(viewer).getByRole('button', {
+        name: 'Arma: Lâmina do Crepúsculo',
+      }),
+    )
+    expect(screen.queryByRole('button', { name: /^Guardar/ })).toBeNull()
   })
 
   it('REQ-336: em combate o inventário fica à vista, sem os botões de painel nem os controles do Preparar', async () => {

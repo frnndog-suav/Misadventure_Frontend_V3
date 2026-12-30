@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.238 · **Data:** 2026-12-29
+> **Versão da spec:** 2.239 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1086,6 +1086,8 @@ Base: o teste do autor na pausa obrigatória (ROADMAP §3, item 3: "resolução 
 
 #### REQ-137 — Camadas sobrepostas (modal, popover, tooltip)
 
+**T-394 (D-204):** ao abrir ou fechar um modal grande, o fundo escurece ou clareia em 220 ms; com movimento reduzido, muda na hora.
+
 **Dado** um modal, popover ou tooltip aberto, **então** ele é renderizado no `body` (por cima de toda a tela, não só da região que o abriu). **Modal:** papel `dialog`, `aria-modal`, título como nome acessível, fundo escurecido cobrindo a tela inteira, foco preso dentro, botão "Fechar"; Esc ou "Fechar" fecham e devolvem o foco a quem abriu. **Popover:** papel `dialog` sem `aria-modal`, ancorado ao elemento que o abriu sem cobri-lo e sem sair da janela; Esc, "Fechar" ou clique fora fecham e devolvem o foco. **Tooltip:** abre ao passar o mouse ou focar, ligado por `aria-describedby`, some ao sair ou com Esc (como o REQ-03). Com movimento reduzido, abrem e fecham sem animação.
 
 #### REQ-138 — Detalhe da carta em tela inteira
@@ -1119,6 +1121,8 @@ Alinha o REQ-16, o REQ-30, o REQ-36, o REQ-128 e o REQ-130. **Dado** a tela do g
 Alinha o REQ-36 e a D-74. **Dado** `turnOrder` e `turn`, **então** o relógio mostra "Rodada {round}" no centro e uma esteira de três linhas: o membro anterior, o membro da vez (com `aria-current` e o destaque da D-74) e o próximo, contados em `turnOrder` de forma circular (depois do último vem o primeiro, como uma lista sem fim); com um só membro, as três linhas são ele. O texto "Vez de {characterName}" e "{actionPoints} pontos de ação" (REQ-36) continuam no relógio. **Quando** a vez passa, **então** a esteira sobe uma linha por troca (o próximo vem de baixo); com movimento reduzido, troca sem animação. O botão "Encerrar a vez" (REQ-37, REQ-38) fica junto do relógio. **Quando** o jogador clica no nome de um membro na esteira, **então** abre a ficha desse membro (REQ-145).
 
 #### REQ-145 — Ficha do jogador
+
+**T-399 (D-204):** a ficha do ajudante é um modal grande, só de consulta: resumo no alto, equipamentos e modificadores à esquerda, e o resto rola à direita. As cartas aparecem com a arte e a quantidade. A ficha do próprio jogador não muda.
 
 > **Alterado pelo REQ-362:** o avatar do host abre o resumo ("Resumo de {characterName}"); a ficha dele se abre pela lista do grupo. O avatar de outro membro continua abrindo a ficha.
 
@@ -2420,6 +2424,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 - **REQ-348 — Avisos em toast** (altera REQ-16, REQ-304 e REQ-343). Dado o resultado de uma ação na partida (do host ou de um ajudante, quando a apresentação dele termina), então ele aparece num toast centralizado no topo, com ícone, animação de entrada e saída e os termos importantes em destaque. Há dois níveis: **normal**, que some sozinho em 5 s (9 s quando traz detalhes), e **atenção** (recusas, erros, nocaute, perda), com cor e ícone próprios, que some em 9 s. O tempo para enquanto o ponteiro ou o foco está no toast, e há um botão "Fechar aviso". No máximo três ficam à vista; o mais antigo sai primeiro. Uma ação nova troca o aviso da anterior. Dado um toast novo, então ele é anunciado na área de status e não tira o foco nem bloqueia a tela. Dado um evento ou combate novo, então nenhum aviso de antes continua na tela. Nenhum resultado de ação fica escrito na lateral.
   - **T-389 e T-398 (D-201):** o aviso normal dura 3,5 s e o de atenção, 6 s. Ele surge e some no lugar, em fade, e flutua de leve enquanto está na tela. O mesmo resultado não reaparece quando o estado em volta muda nem quando a pilha é remontada. Interações distintas com o mesmo texto aparecem todas.
 - **REQ-349 — Playmat: deck e descarte** (altera REQ-40). Dada a partida, então à esquerda da mão há um tapete com duas áreas marcadas, "Deck" e "Descarte", cada uma com a sua pilha e a quantidade recebida; pilha vazia mostra só a área. O tapete não aumenta a altura da página. Quando chegam cartas novas à mão, então cada uma sai do deck até a mão; quando cartas saem da mão, então cada uma é arremessada, girando, para o descarte (ou volta ao deck, se foi para lá). Com movimento reduzido, nada se desloca. A entrada nunca é bloqueada, e o que se anima vem só da comparação entre o estado anterior e o recebido.
+  - **T-394 (D-204):** a pilha de descarte abre um carrossel com as cartas na ordem de entrada, sempre com a última no centro. Sem a lista no estado recebido (backend anterior à FEAT-57), a pilha só mostra a contagem.
 - **REQ-350 — Resultado do combate** (altera REQ-305 e REQ-342). Dado o fim de um combate, então a carta fica no centro do painel, maior que durante a luta, com o texto do resultado acima e "Voltar ao mapa" abaixo, sem rolar em 1280×720. A mão sai de cena até eu voltar ao mapa. Havendo recompensa a decidir, a escolha fica ao lado da carta.
 - **REQ-351 — Popovers** (altera REQ-137 e REQ-307). Dado qualquer popover, então ele abre e fecha com animação. Dado o popover da zona, então ele abre do lado da zona que fica mais perto do centro da janela e sempre inteiro dentro dela, sem cobrir a zona quando houver espaço.
 - **REQ-352 — Quem está na zona.** Dada uma zona com outros membros do grupo, então o popover tem a seção "Nesta zona", com o avatar de cada um e o nome embaixo; sem outros membros, a seção não existe. Quando clico num avatar, então abre um menu com "Ver ficha" e, quando o backend permite negociar com ele, "Negociar", que já abre a negociação com esse membro escolhido. "Negociar" sai da lista de ações da zona.
@@ -2451,6 +2456,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 - **D-201 — Cabeçalho, avisos, Objetivos e mapa (2026-12-29).** T-389, T-393, T-398, T-400, T-401 e T-402. Altera os REQ-206, REQ-208, REQ-295, REQ-301, REQ-333 e REQ-348. A flutuação dos avisos e a do estandarte são contínuas, exceção ao teto da D-21; entradas e saídas o respeitam, e nada se move com movimento reduzido. As moedas ficam no alto da peça, para o centro da zona continuar abrindo a zona. O ícone de "Pode ir" é o de pontos de ação, provisório.
 - **D-202 — Evento aleatório, Técnica e aviso de vez (2026-12-29).** T-391, T-406, T-407, T-408 e T-419. Altera os REQ-210, REQ-299, REQ-306, REQ-320, REQ-328, REQ-336, REQ-342, REQ-354 e REQ-362. A barra da Técnica fica à esquerda, acima das pilhas, para não cobrir a mão nem o pagamento. Uma Técnica indisponível continua focável, para o motivo ser lido pelo teclado. A carta de atributo sem efeitos, sem informações a mostrar, abre direto o detalhe.
 - **D-203 — Novo jogo: classe e build (2026-12-29).** T-387, T-395, T-396, T-397 e o lado do frontend da T-413. Altera os REQ-214, REQ-288, REQ-293, REQ-321, REQ-331 e REQ-358. "Afinidade" e "Trava" entram no catálogo de termos, mas só a etapa Build as destaca, porque são palavras comuns em outros textos. "Criar grupo" segue só `issues`: com um backend anterior, que ainda recusa a trava, o botão continua travado e mostra a mensagem dele. Pontos fortes, pontos fracos e a frase da classe, vazios no conteúdo de fábrica, ficam depois da Técnica. Porcentagens da pilha em inteiros: a soma pode diferir de 100%.
+- **D-204 — Descarte em carrossel e ficha do ajudante (2026-12-29).** T-394 e T-399. Altera os REQ-137, REQ-145 e REQ-349. A disposição da ficha é em duas colunas, sem abas, para vida, recursos e equipamentos ficarem visíveis sem rolar. Cartas iguais da build e da pasta aparecem uma vez, com a quantidade; no descarte, cada cópia aparece no seu lugar. (devlog 587)
 - **D-200 — Mesa da partida (2026-12-29).** T-388, T-390, T-392 e T-403. Altera os REQ-146, REQ-206, REQ-295, REQ-304, REQ-334, REQ-336, REQ-349 e REQ-355.
   - Laterais de 16,5rem e 13,5rem no mapa, no evento e no combate. A faixa da Pasta TCG fica reservada mesmo sem o botão.
   - Os equipamentos só cedem altura no encontro, quando há habilidades ou avisos abaixo deles, para nenhum botão ficar escondido.
@@ -3582,7 +3588,7 @@ Para o item 24, revisar `.hud-clock__info`, `ResourceIcon` e `Term` em `PartySes
 5. Ao remover `GroupMembers`, conferir que a ficha do host continua acessível pelo próprio nome no tambor. Hoje a lista do grupo é o único caminho até ela, e é onde ficam as missões e a ativação de efeitos fora do combate. O encontro de um evento pertence à exploração e mantém o tambor.
 6. Cobrir grupos de um, dois, três e seis participantes, trocas rápidas de vez, giro manual interrompido pela troca de vez, nomes longos, teclado, leitor de tela com quem joga marcado por `aria-current`, e movimento reduzido.
 
-- [ ] **T-394 — Consultar a pilha de descarte do jogador em carrossel** (item 9 da revisão de voz, REQ-128, REQ-137 e REQ-349). Planejamento aprovado. A exibição das cartas depende da confirmação dos dados ordenados no backend e no contrato.
+- [x] **T-394 — Consultar a pilha de descarte do jogador em carrossel** (item 9 da revisão de voz, REQ-128, REQ-137 e REQ-349). Planejamento aprovado. A exibição das cartas depende da confirmação dos dados ordenados no backend e no contrato.
 
 #### Critérios da T-394
 
@@ -3696,7 +3702,7 @@ Hoje a tela exige `deckLockMet` para habilitar "Criar grupo" (item 3 da D-105), 
 3. `ToastStack.tsx` espera o fim das animações do elemento antes de remover o aviso. Uma flutuação infinita ainda ativa nesse momento impediria a remoção. Garantir que ela pare na saída e cobrir isso com teste.
 4. Se a T-389 vier depois, usar os tempos novos nos testes dela. Conferir no navegador os três avisos juntos, a leitura do resumo de um ajudante em 6 segundos, o botão de fechar durante a flutuação e o movimento reduzido.
 
-- [ ] **T-399 — Ficha do ajudante de IA em modal grande** (item 12 da revisão de voz, REQ-137, REQ-145 e REQ-352, coordenar com T-393 e T-394). Planejamento aprovado. Hoje a ficha é uma sequência de textos e listas.
+- [x] **T-399 — Ficha do ajudante de IA em modal grande** (item 12 da revisão de voz, REQ-137, REQ-145 e REQ-352, coordenar com T-393 e T-394). Planejamento aprovado. Hoje a ficha é uma sequência de textos e listas.
 
 #### Critérios da T-399
 
@@ -4657,3 +4663,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.236 | 2026-12-29 | Tambor da vez no cabeçalho, avisos mais curtos e sem repetição, Objetivos com barras, minha moeda abre o resumo e estandarte no mapa. T-389, T-393, T-398, T-400, T-401 e T-402. D-201 (devlog 584). |
 | 2.237 | 2026-12-29 | Evento aleatório em três etapas com resultado à direita, "Fuga!", dissolução das cartas pagas, consulta das cartas dos desfechos, barra da Técnica acima da mão e aviso de vez mais claro. T-391, T-406, T-407, T-408 e T-419. D-202 (devlog 585). |
 | 2.238 | 2026-12-29 | Novo jogo: Técnica embaixo dos atributos, trava visível, atributos da build em linha, quadro com termos alcançáveis, pilha do deck e grupo sem a trava cumprida. T-387, T-395, T-396, T-397 e frontend da T-413. D-203 (devlog 586). |
+| 2.239 | 2026-12-29 | Descarte em carrossel com a última carta no centro, ficha do ajudante em modal grande e fundo dos modais grandes animado. T-394 e T-399. D-204 (devlog 587). |

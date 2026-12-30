@@ -27,14 +27,16 @@ export function EquipmentViewer({
   player,
   cards,
   interactions = null,
+  label = 'Equipamentos em uso',
 }: {
   player: PlayerState
   cards: Cards
   /** Mini menu das cartas com efeito ou habilidade (REQ-296). */
   interactions?: InteractionControls | null
+  label?: string
 }) {
   return (
-    <aside className="equipment-viewer" aria-label="Equipamentos em uso">
+    <aside className="equipment-viewer" aria-label={label}>
       <ul className="equipment-viewer__body">
         {equipmentSlotSchema.options.map((slot) => {
           const cardId = player.equipment[slot]

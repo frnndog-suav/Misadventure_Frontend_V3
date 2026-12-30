@@ -1,0 +1,80 @@
+/* Descarte em carrossel (T-394). */
+.discard-viewer {
+  display: grid;
+  gap: var(--space-3);
+}
+.discard-viewer__list {
+  --face: min(17rem, 36dvh);
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  /* Espaço para a primeira e a última também ficarem no centro. */
+  padding: var(--space-4) calc(50% - var(--face) * 0.42);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+.discard-viewer__list > li {
+  flex: none;
+  inline-size: var(--face);
+  margin-inline: calc(var(--face) * -0.03);
+  scroll-snap-align: center;
+  scale: 0.68;
+  opacity: 0.6;
+  cursor: pointer;
+}
+.discard-viewer__list > li[aria-current] {
+  z-index: 1;
+  scale: 1;
+  opacity: 1;
+}
+.discard-viewer__list .ma-card-root {
+  inline-size: 100%;
+}
+/* O nome inteiro numa linha: "Resistência" e "Inteligência" cabem. */
+.discard-viewer__list .ma-card-title {
+  font-size: calc(var(--face) * 0.07);
+}
+.discard-viewer__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+.discard-viewer__controls button {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--text-title);
+  line-height: 1;
+  cursor: pointer;
+}
+.discard-viewer__controls button:enabled:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.discard-viewer__controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.discard-viewer__controls p {
+  min-inline-size: 14rem;
+  margin: 0;
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .discard-viewer__list > li {
+    transition:
+      scale 220ms var(--easing-standard),
+      opacity 220ms var(--easing-standard);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .discard-viewer__list {
+    scroll-behavior: auto;
+  }
+}
