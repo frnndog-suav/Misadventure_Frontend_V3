@@ -202,6 +202,7 @@ const fieldNames: Record<string, string> = {
   specializationId: 'Especialização',
   additionalAttributes: 'Atributos adicionais',
   reinforcedAttributes: 'Atributos reforçados',
+  lockMinimums: 'Trava',
   strengths: 'Pontos fortes',
   techniques: 'Técnicas de classe',
   discardCount: 'Cartas descartadas',
