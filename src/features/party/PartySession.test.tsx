@@ -31,6 +31,7 @@ import {
 import { partyBlacksmithBatchFixture } from '../../mocks/blacksmithFixtures'
 import { internalErrorFixture } from '../../mocks/fixtures'
 import { shortSwordFixture } from '../../mocks/catalogFixtures'
+import { classesFixture } from '../../mocks/classFixtures'
 import {
   combatScenario,
   resetCombatScenarios,
@@ -4799,6 +4800,36 @@ it('REQ-67 shows the granted specialization and its inactive lock', async () => 
     await screen.findByText(/Especialização: Cavaleiro.*trava não cumprida/),
   ).toBeVisible()
 })
+
+it.each([
+  ['com texto', 'Em combate, você e seus aliados ganham +2 de Defesa.'],
+  ['com description null', null],
+])(
+  'REQ-370: a ficha do host mostra o texto da especialização, %s',
+  async (_, description) => {
+    server.use(
+      http.get('*/catalog/classes', () =>
+        HttpResponse.json(
+          classesFixture.map((definition) => ({
+            ...definition,
+            specializations: definition.specializations.map((entry) => ({
+              ...entry,
+              description,
+            })),
+          })),
+        ),
+      ),
+    )
+    renderParty('fixture.quest-trial')
+    await openHostSheet()
+    fireEvent.click(await screen.findByRole('button', { name: /Finalizar/ }))
+    const line = await screen.findByText(
+      /Especialização: Cavaleiro.*trava não cumprida/,
+    )
+    // Sem texto, a linha seguinte é a da vida, sem parágrafo vazio.
+    expect(line.nextElementSibling).toHaveTextContent(description ?? /^Vida /)
+  },
+)
 
 it('REQ-68 and REQ-69 show mentor costs and allow abandonment at zero AP', async () => {
   renderParty('fixture.quest-mentor')

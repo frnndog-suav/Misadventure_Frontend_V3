@@ -2,6 +2,7 @@
 import type { PartyMember } from '../../api/parties'
 import { questActionSchema, type QuestAction } from '../../api/quests'
 import { zoneTypeLabels } from '../../ui/labels'
+import { specializationOf } from './cardNames'
 
 const stageLabels = {
   ready: 'Disponível',
@@ -163,15 +164,22 @@ export function QuestPanel({
               const name = definition?.name ?? choice.classId
               const specialization =
                 choice.type === 'takeTrialQuest'
-                  ? (definition?.specializations.find(
-                      (entry) => entry.id === choice.specializationId,
-                    )?.name ?? choice.specializationId)
-                  : null
+                  ? specializationOf(
+                      classes,
+                      choice.classId,
+                      choice.specializationId,
+                    )
+                  : undefined
               return (
                 <li key={JSON.stringify(choice)}>
                   {button(
                     choice,
-                    specialization ? `${name} · ${specialization}` : name,
+                    choice.type === 'takeTrialQuest'
+                      ? `${name} · ${specialization?.name ?? choice.specializationId}`
+                      : name,
+                  )}
+                  {specialization?.description && (
+                    <p>{specialization.description}</p>
                   )}
                 </li>
               )

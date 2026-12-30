@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useCallback,
   useEffect,
   useId,
@@ -82,7 +83,7 @@ import {
   type CombatPlayback,
 } from './combatPlayback'
 import { EffectsPanel, type ActivateEffect } from './EffectsPanel'
-import { nameOf } from './cardNames'
+import { nameOf, specializationOf } from './cardNames'
 import { Objectives } from './Objectives'
 import { equipmentStateSuffix } from './equipmentState'
 import {
@@ -427,15 +428,22 @@ function MemberState({
           const definition = classes.find(
             (entry) => entry.playerClass === classId,
           )
-          const name = definition?.specializations.find(
-            (entry) => entry.id === specializationId,
-          )?.name
+          const specialization = specializationOf(
+            classes,
+            classId,
+            specializationId,
+          )
           return (
-            <p key={classId}>
-              Especialização: {name ?? specializationId} ·{' '}
-              {definition?.name ?? classId}{' '}
-              {deckLockMet ? '(trava cumprida)' : '(trava não cumprida)'}
-            </p>
+            <Fragment key={classId}>
+              <p>
+                Especialização: {specialization?.name ?? specializationId} ·{' '}
+                {definition?.name ?? classId}{' '}
+                {deckLockMet ? '(trava cumprida)' : '(trava não cumprida)'}
+              </p>
+              {specialization?.description && (
+                <p>{specialization.description}</p>
+              )}
+            </Fragment>
           )
         },
       )}

@@ -36,6 +36,10 @@
   padding-block-end: var(--space-3);
   border-block-end: 1px solid var(--color-border);
 }
+/* O texto da especialização quebra aqui, sem empurrar os recursos (REQ-370). */
+.helper-sheet__summary > div {
+  flex: 1 1 20rem;
+}
 .helper-sheet__summary > .hud-status {
   margin-inline-start: auto;
 }

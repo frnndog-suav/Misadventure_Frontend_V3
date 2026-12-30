@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.248 · **Data:** 2026-12-30
+> **Versão da spec:** 2.249 · **Data:** 2026-12-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -4199,7 +4199,7 @@ Fora desta tarefa: criar os efeitos que faltam.
 - Fixtures do MSW com as quatro especializações do Guerreiro, um status do Gladiador e a compra do Espadachim, com os valores da seção.
 - Ao terminar, avisar o backend de que o cliente aceita os formatos.
 
-- [ ] **T-435 — Mostrar o texto da especialização** (REQ-370, depende da T-434).
+- [x] **T-435 — Mostrar o texto da especialização** (REQ-370, depende da T-434).
 
 #### Critérios da T-435
 
@@ -4737,3 +4737,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.246 | 2026-12-30 | Diagramas das regras como caixas e setas, no lugar do código. T-433, D-209 (devlog 599). T-410 validada na API real nas doze classes (devlog 580). |
 | 2.247 | 2026-12-30 | FEAT-60, lotes 0 e 1, planejada: REQ-369, REQ-370, D-210 e T-434 a T-436. CONTRATO v1.196. |
 | 2.248 | 2026-12-30 | T-434: o cliente e o Editor aceitam os formatos da FEAT-60. Complemento da D-210 (devlog 602). |
+| 2.249 | 2026-12-30 | T-435: texto da especialização na provação, no resumo e nas fichas (devlog 603). |

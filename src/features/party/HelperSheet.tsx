@@ -1,10 +1,10 @@
-import { useId, type ReactNode } from 'react'
+import { Fragment, useId, type ReactNode } from 'react'
 import type { Card, ClassDefinition } from '../../api/catalog'
 import type { CardCopies, PartyMember } from '../../api/parties'
 import { DetailCard } from '../../ui/cards/DetailCard'
 import { Modal } from '../../ui/overlays/Modal'
 import { ResourceIcon } from '../../ui/ResourceIcon'
-import { nameOf } from './cardNames'
+import { nameOf, specializationOf } from './cardNames'
 import { EffectsPanel } from './EffectsPanel'
 import { EquipmentViewer } from './EquipmentViewer'
 import { InventorySlots } from './InventorySlots'
@@ -117,15 +117,25 @@ export function HelperSheet({
               </p>
             ))}
             {player.specializations.map(
-              ({ classId, specializationId, deckLockMet }) => (
-                <p key={classId}>
-                  Especialização:{' '}
-                  {definition(classId)?.specializations.find(
-                    ({ id }) => id === specializationId,
-                  )?.name ?? specializationId}{' '}
-                  · {definition(classId)?.name ?? classId} {lock(deckLockMet)}
-                </p>
-              ),
+              ({ classId, specializationId, deckLockMet }) => {
+                const specialization = specializationOf(
+                  classes,
+                  classId,
+                  specializationId,
+                )
+                return (
+                  <Fragment key={classId}>
+                    <p>
+                      Especialização: {specialization?.name ?? specializationId}{' '}
+                      · {definition(classId)?.name ?? classId}{' '}
+                      {lock(deckLockMet)}
+                    </p>
+                    {specialization?.description && (
+                      <p>{specialization.description}</p>
+                    )}
+                  </Fragment>
+                )
+              },
             )}
             {player.down && (
               <p role="status">

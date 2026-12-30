@@ -4,6 +4,7 @@ import type { ClassTechnique, PartyMember } from '../../api/parties'
 import { Modal } from '../../ui/overlays/Modal'
 import { ResourceIcon } from '../../ui/ResourceIcon'
 import { TermText } from '../../ui/TermText'
+import { specializationOf } from './cardNames'
 import { MemberAvatar } from './MemberAvatar'
 import { classGlyph } from './memberLabels'
 import { ModifierList } from './ModifierList'
@@ -60,17 +61,23 @@ export function HostSummary({
     ...player.playerClasses.map(({ playerClass, deckLockMet }) => ({
       id: playerClass as string,
       name: definition(playerClass)?.name ?? '…',
+      description: null,
       deckLockMet,
     })),
     ...player.specializations.map(
-      ({ classId, specializationId, deckLockMet }) => ({
-        id: `${classId}:${specializationId}`,
-        name:
-          definition(classId)?.specializations.find(
-            ({ id }) => id === specializationId,
-          )?.name ?? specializationId,
-        deckLockMet,
-      }),
+      ({ classId, specializationId, deckLockMet }) => {
+        const specialization = specializationOf(
+          classes,
+          classId,
+          specializationId,
+        )
+        return {
+          id: `${classId}:${specializationId}`,
+          name: specialization?.name ?? specializationId,
+          description: specialization?.description ?? null,
+          deckLockMet,
+        }
+      },
     ),
   ]
   const sections: { title: string; content: ReactNode }[] = [
@@ -135,9 +142,10 @@ export function HostSummary({
       title: 'Travas',
       content: (
         <ul>
-          {roles.map(({ id, name, deckLockMet }) => (
+          {roles.map(({ id, name, description, deckLockMet }) => (
             <li key={id}>
               {name}: {deckLockMet ? 'trava cumprida' : 'trava não cumprida'}
+              {description && <p>{description}</p>}
             </li>
           ))}
         </ul>

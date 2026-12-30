@@ -10,6 +10,17 @@ export function nameOf(
   return 'name' in card ? card.name : card.title
 }
 
+/** Especialização no catálogo de classes, com o nome e o texto dela (REQ-370). */
+export function specializationOf(
+  classes: readonly ClassDefinition[],
+  classId?: string,
+  specializationId?: string,
+): ClassDefinition['specializations'][number] | undefined {
+  return classes
+    .find(({ playerClass }) => playerClass === classId)
+    ?.specializations.find(({ id }) => id === specializationId)
+}
+
 /** Nome da origem de um efeito: a carta ou a especialização (REQ-369). */
 export function effectSourceName(
   source: {
@@ -23,9 +34,7 @@ export function effectSourceName(
   const { cardId, specializationId, classId } = source
   if (cardId) return nameOf(cards, cardId, cardId)
   return (
-    classes
-      .find(({ playerClass }) => playerClass === classId)
-      ?.specializations.find(({ id }) => id === specializationId)?.name ??
+    specializationOf(classes, classId, specializationId)?.name ??
     specializationId ??
     '…'
   )

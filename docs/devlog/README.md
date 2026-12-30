@@ -642,4 +642,5 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 599 | T-433 | [Diagramas das regras e limpeza do índice](599-t-433-diagramas-das-regras.md) | concluída: fechada a pedido do autor em 2026-12-30, ajustes viram pedidos novos |
 | 600 | DOCS | [Fechamento das validações da revisão de voz](600-docs-fechamento-das-validacoes.md) | concluída |
 | 601 | FEAT-60 | [Acordo dos lotes 0 e 1 das especializações](601-feat-60-acordo.md) | concluída |
-| 602 | T-434 | [Cliente aceita os efeitos das especializações](602-t-434-formatos-das-especializacoes.md) | aguardando revisão |
+| 602 | T-434 | [Cliente aceita os efeitos das especializações](602-t-434-formatos-das-especializacoes.md) | concluída |
+| 603 | T-435 | [Texto da especialização nas fichas e na provação](603-t-435-texto-da-especializacao.md) | aguardando revisão |
