@@ -18,6 +18,7 @@ import { ApiError } from './http'
 import { useAvatars } from './catalog'
 import {
   ActionNotAllowedError,
+  actionNotAllowedDetailsSchema,
   PartyInvalidError,
   PartyQueryInvalidError,
   partiesKey,
@@ -1041,4 +1042,9 @@ describe('REQ-323 FEAT-49', () => {
       })
     },
   )
+})
+
+it('FEAT-57: aceita a recusa de busca no descarte sem carta', () => {
+  const details = { reason: 'attributeNotInDiscard' }
+  expect(actionNotAllowedDetailsSchema.parse(details)).toEqual(details)
 })

@@ -1104,6 +1104,7 @@ const actionNotAllowedDetails = z.object({
     'paymentInvalid',
     'paymentRestricted', // REQ-195
     'minimumNotMet',
+    'attributeNotInDiscard',
     'choicePending',
     'eventDeckEmpty',
     'staleEncounter',

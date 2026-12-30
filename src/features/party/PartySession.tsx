@@ -773,6 +773,8 @@ function reasonText(error: ActionNotAllowedError, name: string): string {
       return `${name} passou do limite de cópias no deck.`
     case 'tcgFolderFull':
       return 'Não há espaço na pasta de TCG para as cartas que saíram da build.'
+    case 'attributeNotInDiscard':
+      return 'Nenhuma carta do atributo pedido no descarte.'
     case 'peakRequirementNotMet':
       return `Seu Pico não alcança o requisito de ${name}.`
     case 'classRestricted':
@@ -1093,6 +1095,7 @@ function vaultReasonText(error: ActionNotAllowedError, name: string): string {
     case 'buildBelowMinimum':
     case 'notOwned':
     case 'copyLimitExceeded':
+    case 'attributeNotInDiscard':
       return reasonText(error, name)
     case 'peakRequirementNotMet':
     case 'classRestricted':
