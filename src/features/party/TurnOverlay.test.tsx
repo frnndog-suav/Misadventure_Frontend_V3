@@ -132,7 +132,7 @@ describe('REQ-320: overlay de início da vez', () => {
     expect(shown).toHaveTextContent(`Vez de ${helper.characterName}`)
     expect(shown).toHaveTextContent('Rodada 1')
     expect(shown).toHaveAttribute('aria-hidden', 'true')
-    fireEvent.click(screen.getByRole('button', { name: 'Pular apresentação' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Pular' }))
     await findEndTurn()
     expect(overlay()).toHaveTextContent('Sua vez')
   })

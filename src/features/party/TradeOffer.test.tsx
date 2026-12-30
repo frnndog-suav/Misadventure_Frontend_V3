@@ -28,14 +28,18 @@ import {
 } from '../../mocks/tradeFixtures'
 
 /** Texto inteiro de um aviso (REQ-348): os destaques o dividem em partes. */
-const findToast = (text: string | RegExp) =>
-  screen.findByText((_, element) => {
-    const content = element?.textContent ?? ''
-    return (
-      element?.className === 'toast__text' &&
-      (typeof text === 'string' ? content === text : text.test(content))
-    )
-  })
+const findToast = (text: string | RegExp, timeout = 1000) =>
+  screen.findByText(
+    (_, element) => {
+      const content = element?.textContent ?? ''
+      return (
+        element?.className === 'toast__text' &&
+        (typeof text === 'string' ? content === text : text.test(content))
+      )
+    },
+    {},
+    { timeout },
+  )
 
 const server = setupServer(...handlers)
 beforeAll(() => {
@@ -270,13 +274,11 @@ it('REQ-122: explica a recusa de capacidade e identifica o membro', async () => 
 })
 
 it('REQ-123/124: apresenta as ofertas consecutivas e retoma após cada resposta', async () => {
-  const id = open('pauses')
+  open('pauses')
   fireEvent.click(await screen.findByRole('button', { name: 'Encerrar a vez' }))
-  expect(
-    await screen.findByText('Ajudante 1 abriu uma oferta para Lia.'),
-  ).toBeVisible()
-  fireEvent.click(screen.getByRole('button', { name: 'Pular apresentação' }))
-  const first = screen.getByRole('region', { name: 'Oferta de negociação' })
+  const first = await screen.findByRole('region', {
+    name: 'Oferta de negociação',
+  })
   expect(first).toHaveTextContent('Ajudante 1 oferece a Lia')
   expect(first).toHaveTextContent('2 × Ouro')
   expect(first).toHaveTextContent('1 × Ouro')
@@ -291,35 +293,19 @@ it('REQ-123/124: apresenta as ofertas consecutivas e retoma após cada resposta'
       .queryByRole('button', { name: 'Encerrar a vez' })
       ?.hasAttribute('disabled') ?? true,
   ).toBe(true)
-  const round = tradeParty(id)!.turn.round
   fireEvent.click(within(first).getByRole('button', { name: 'Aceitar' }))
-  expect(
-    await screen.findByText('Lia aceitou a oferta de Ajudante 1.'),
-  ).toBeVisible()
-  expect(
-    screen.getByRole('heading', { name: 'Ajudante 1 · Rodada ' + round }),
-  ).toBeVisible()
-  expect(
-    await screen.findByText(
-      'Ajudante 2 abriu uma oferta para Lia.',
-      {},
-      { timeout: 3000 },
-    ),
-  ).toBeVisible()
-  fireEvent.click(screen.getByRole('button', { name: 'Pular apresentação' }))
+  await screen.findByText(/Ajudante 2 oferece a Lia/)
   const second = screen.getByRole('region', { name: 'Oferta de negociação' })
   expect(second).toHaveTextContent('Ajudante 2 oferece a Lia')
   expect(screen.getByRole('status')).toHaveTextContent(
     'Oferta de Ajudante 1 aceita por Lia.',
   )
   fireEvent.click(within(second).getByRole('button', { name: 'Recusar' }))
-  expect(
-    await screen.findByText('Lia recusou a oferta de Ajudante 2.'),
-  ).toBeVisible()
-  fireEvent.click(screen.getByRole('button', { name: 'Pular apresentação' }))
-  expect(
-    screen.queryByRole('region', { name: 'Oferta de negociação' }),
-  ).toBeNull()
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('region', { name: 'Oferta de negociação' }),
+    ).toBeNull(),
+  )
   expect(screen.getByRole('button', { name: 'Encerrar a vez' })).toBeEnabled()
 })
 
@@ -352,7 +338,7 @@ it('REQ-123: recupera a decisão na abertura e preserva a oferta após aceite re
   expect(await findToast(/Lia: a bolsa não comporta o ouro/)).toBeVisible()
   fireEvent.click(within(first).getByRole('button', { name: 'Recusar' }))
   expect(
-    await screen.findByText('Lia recusou a oferta de Ajudante 1.'),
+    await findToast('Oferta de Ajudante 1 recusada por Lia.'),
   ).toBeVisible()
 })
 
@@ -371,18 +357,12 @@ it('REQ-124: reenvia o recibo recuperado sem reapresentar os acontecimentos ou t
   fireEvent.click(await screen.findByRole('button', { name: 'Aceitar' }))
   await screen.findByRole('button', { name: 'Reenviar ação' })
   fireEvent.click(screen.getByRole('button', { name: 'Retomar sessão' }))
-  expect(
-    await screen.findByText('Lia aceitou a oferta de Ajudante 1.'),
-  ).toBeVisible()
-  fireEvent.click(screen.getByRole('button', { name: 'Pular apresentação' }))
   fireEvent.click(await screen.findByRole('button', { name: 'Reenviar ação' }))
   const decline = await screen.findByRole('button', { name: 'Recusar' })
   await waitFor(() => expect(decline).toBeEnabled())
   expect(submissions).toHaveLength(2)
   expect(submissions[0]).toEqual(submissions[1])
-  expect(
-    screen.queryByRole('heading', { name: 'Vezes dos ajudantes' }),
-  ).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Pular' })).toBeNull()
   expect(
     screen.getByRole('region', { name: 'Oferta de negociação' }),
   ).toHaveTextContent('Ajudante 2 oferece a Lia')
@@ -400,17 +380,10 @@ it.each([
       await screen.findByRole('button', { name: 'Encerrar a vez' }),
     )
     expect(
-      await screen.findByText('Ajudante 1 abriu uma oferta para Ajudante 2.'),
+      await findToast('Ajudante 1 abriu uma oferta para Ajudante 2.'),
     ).toBeVisible()
     expect(
-      await screen.findByText(
-        `Ajudante 2 ${outcome} a oferta de Ajudante 1.`,
-        {},
-        { timeout: 3000 },
-      ),
-    ).toBeVisible()
-    expect(
-      screen.getByRole('heading', { name: 'Ajudante 1 · Rodada 1' }),
+      await findToast(`Ajudante 2 ${outcome} a oferta de Ajudante 1.`, 3000),
     ).toBeVisible()
   },
 )

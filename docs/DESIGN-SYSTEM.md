@@ -106,6 +106,8 @@ A coluna "Arquivo" é o caminho a partir de `src/ui/`.
 | `ToastStack`      | `toast/ToastStack.tsx`      | `normal`, `attention`; `icon`, `detail`, `sticky`; `others`; `memory` de `useToastMemory`, em quem não desmonta | Resultado de uma ação na partida.                    |
 | `DeckPile` | `src/features/party/DeckPile.tsx` | sem variantes | Pilha do deck na etapa Build. |
 | `DiscardViewer` | `src/features/party/DiscardViewer.tsx` | sem variantes | Cartas do descarte em carrossel. |
+| `FoundCard` | `src/features/party/FoundCard.tsx` | sem variantes | Carta achada em Vasculhar, no centro da mesa. |
+| `WatchBar` | `src/features/party/WatchBar.tsx` | sem variantes | Pular e velocidade na vez dos outros. |
 | `HelperSheet` | `src/features/party/HelperSheet.tsx` | sem variantes | Ficha de consulta do ajudante de IA. |
 | `EscapeBanner` | `src/features/party/EscapeBanner.tsx` | sem variantes | "Fuga!" sobre a tela, no evento e no combate. |
 | `HighlightedText` | `toast/HighlightedText.tsx` | única                                                       | Destacar nomes e números numa mensagem.              |

@@ -1,0 +1,22 @@
+/* No lugar dos controles da câmera, que saem na vez dos outros (T-404). */
+.hud-stage > .watch-bar {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--space-2);
+  inset-inline-end: calc(var(--map-free-end, 0px) + var(--space-2));
+  display: flex;
+  gap: var(--space-2);
+  overflow: visible;
+}
+.watch-bar button {
+  min-block-size: 2.5rem;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.watch-bar button:is(:hover, :focus-visible) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}

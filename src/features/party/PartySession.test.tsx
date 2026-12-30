@@ -499,9 +499,7 @@ it.each([
     }
 
     if (!stale)
-      fireEvent.click(
-        await screen.findByRole('button', { name: 'Pular apresentação' }),
-      )
+      fireEvent.click(await screen.findByRole('button', { name: 'Pular' }))
     if (openingLost)
       await screen.findByRole('button', { name: 'Encerrar a vez' })
     expect(openings[0]).toMatch(/^[\da-f-]{36}$/i)
@@ -524,7 +522,7 @@ it.each([
       }),
     ).toBeVisible()
     expect(
-      screen.queryByRole('region', { name: 'Vezes dos ajudantes' }),
+      screen.queryByRole('group', { name: 'Vez dos ajudantes' }),
     ).not.toBeInTheDocument()
     expect(
       screen.queryByRole('list', { name: 'Transições de combate' }),
@@ -728,7 +726,13 @@ it.each([
     fireEvent.click(
       await screen.findByRole('button', { name: 'Vasculhar Minério de Ferro' }),
     )
-    await waitFor(() => expect(status()).toHaveTextContent(result))
+    await waitFor(() =>
+      expect(
+        screen
+          .getAllByRole('status')
+          .some(({ textContent }) => textContent === result),
+      ).toBe(true),
+    )
     expect(
       screen.queryByRole('region', { name: 'Recompensa pendente' }),
     ).not.toBeInTheDocument()
@@ -3673,7 +3677,11 @@ describe('REQ-51: Vasculhar', () => {
     expect(body).toEqual({ type: 'scavenge', cardId: fish })
     release()
     await waitFor(() =>
-      expect(status()).toHaveTextContent(`Você achou ${fishName}.`),
+      expect(
+        screen
+          .getAllByRole('status')
+          .some(({ textContent }) => textContent === `Você achou ${fishName}.`),
+      ).toBe(true),
     )
     await openInventory()
     expect(
@@ -5957,7 +5965,6 @@ describe('T-110 — recrutamento em grupo', () => {
     expect(
       screen.queryByRole('list', { name: 'Inimigos' }),
     ).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Pular apresentação' }))
     const alternative = await screen.findByRole('button', {
       name: 'Lia → Ajudante 1',
     })
@@ -6038,7 +6045,12 @@ describe('T-110 — recrutamento em grupo', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Recusar convite' }),
     )
-    expect(await screen.findByText('Lia recusou o convite')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'Recusar convite' }),
+      ).not.toBeInTheDocument(),
+    )
+    expect(await screen.findByRole('region', { name: 'Mapa' })).toBeVisible()
     expect(
       screen.queryByRole('button', { name: /Lobo Cinzento.*PV/ }),
     ).not.toBeInTheDocument()
@@ -6073,9 +6085,7 @@ describe('T-336 — palco do combate e convite', () => {
     renderParty('fixture.group-combat-roster')
     fireEvent.click(await screen.findByRole('checkbox', { name: 'Ajudante 1' }))
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar elenco' }))
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Pular apresentação' }),
-    )
+    await screen.findByRole('button', { name: /padrão/ })
     const region = within(await stage()).getByRole('region', { name: title })
     expect(within(region).getByRole('button', { name: /padrão/ })).toBeEnabled()
     expect(card(region)).toHaveAccessibleName(title)
@@ -6184,9 +6194,6 @@ describe('T-111 — combate e recompensas em grupo', () => {
     ).toBeVisible()
     expect(screen.getByText('Lia · posição 1 no rodízio')).toBeVisible()
     fireEvent.click(screen.getByRole('button', { name: 'Manter' }))
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Pular apresentação' }),
-    )
     expect(
       await screen.findByText(
         /Ajudante 1 · Caído.*Renasceu.*Perde a próxima vez/,
@@ -6537,9 +6544,7 @@ describe('T-136 — ficha do jogador', () => {
 describe('T-125 — criação e vezes dos ajudantes', () => {
   it('REQ-131: o membro da vez fica marcado em "Membros", além da lista de ordem', async () => {
     renderParty('fixture.party-helper-presentation')
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Pular apresentação' }),
-    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Pular' }))
     const members = await screen.findByRole('list', { name: 'Membros' })
     const current = within(members)
       .getAllByRole('listitem')
@@ -6548,26 +6553,55 @@ describe('T-125 — criação e vezes dos ajudantes', () => {
     expect(current[0]).toHaveTextContent('Lia (host)')
   })
 
-  it('REQ-348: ao fim da apresentação, um aviso diz o que cada ajudante fez', async () => {
+  it('REQ-348: ao pular, um aviso resume o que faltava de cada ajudante', async () => {
     renderParty('fixture.party-helper-presentation')
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Pular apresentação' }),
-    )
-    expect(await findToast('Ajudante 1 terminou a vez.')).toBeVisible()
+    fireEvent.click(await screen.findByRole('button', { name: 'Pular' }))
+    expect(
+      await screen.findByText('Enquanto isso, na vez dos outros:'),
+    ).toBeVisible()
+    expect(
+      screen
+        .getAllByRole('listitem')
+        .some(
+          ({ textContent }) =>
+            textContent ===
+            'Ajudante 1 iniciou um evento aleatório, não conseguiu resolver o evento aleatório, iniciou um combate, venceu o combate.',
+        ),
+    ).toBe(true)
   })
 
-  it('REQ-132: cada passo mostra a posição na sequência e avisa que as ações estão indisponíveis', async () => {
+  it('REQ-132: a vez do ajudante passa no mapa, sem ações e com a câmera presa nele', async () => {
     renderParty('fixture.party-helper-presentation')
-    const sequence = await screen.findByRole('region', {
-      name: 'Vezes dos ajudantes',
+    const controls = await screen.findByRole('group', {
+      name: 'Vez dos ajudantes',
     })
-    expect(sequence).toHaveTextContent(/Passo 1 de \d+/)
-    expect(sequence).toHaveTextContent(
-      'Ações indisponíveis durante a apresentação.',
-    )
+    expect(screen.queryByText(/Passo \d/)).toBeNull()
     expect(
-      within(sequence).getByRole('button', { name: 'Pular apresentação' }),
+      within(screen.getByRole('list', { name: 'Membros' })).getByRole(
+        'listitem',
+        { current: true },
+      ),
+    ).toHaveTextContent('Ajudante 1')
+    const map = screen.getByRole('region', { name: 'Mapa' })
+    expect(map.querySelectorAll('[data-watched-token]')).toHaveLength(1)
+    expect(
+      screen.queryByRole('button', { name: 'Centralizar em mim' }),
+    ).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Encerrar a vez' })).toBeNull()
+    // Consultar continua valendo.
+    fireEvent.click(screen.getByRole('button', { name: 'Objetivos' }))
+    expect(screen.getByRole('dialog', { name: 'Objetivos' })).toBeVisible()
+    const speed = within(controls).getByRole('button', { name: /Velocidade/ })
+    expect(speed).toHaveTextContent('Velocidade: normal')
+    fireEvent.click(speed)
+    expect(speed).toHaveTextContent('Velocidade: dobro')
+    fireEvent.click(within(controls).getByRole('button', { name: 'Pular' }))
+    expect(
+      await screen.findByRole('button', { name: 'Encerrar a vez' }),
     ).toBeEnabled()
+    expect(
+      screen.getByRole('button', { name: 'Centralizar em mim' }),
+    ).toBeVisible()
   })
 })
 
@@ -6899,9 +6933,7 @@ describe('T-204 — cabeçalho e controles da partida', () => {
 
   it('REQ-206: os membros ficam no tambor, com quem joga marcado', async () => {
     renderParty('fixture.party-helper-presentation')
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Pular apresentação' }),
-    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Pular' }))
     const header = await screen.findByRole('banner')
     expect(screen.queryByRole('heading', { name: 'Membros' })).toBeNull()
     const list = within(header).getByRole('list', { name: 'Membros' })
@@ -7207,17 +7239,13 @@ describe('REQ-304 e REQ-305: resultado do combate no palco', () => {
 
   it('REQ-305: o combate de um ajudante sem o host só aparece na apresentação', async () => {
     renderParty('fixture.party-helper-presentation')
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Pular apresentação' }),
-    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Pular' }))
     expect(
       await screen.findByRole('region', { name: 'Mapa' }),
     ).toBeInTheDocument()
     expect(report()).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Encerrar a vez' }))
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Pular apresentação' }),
-    )
+    fireEvent.click(await screen.findByRole('button', { name: 'Pular' }))
     expect(
       await screen.findByRole('region', { name: 'Mapa' }),
     ).toBeInTheDocument()

@@ -1,6 +1,7 @@
 import { animated, useReducedMotion, useSpring } from '@react-spring/web'
 import {
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentProps,
@@ -117,6 +118,74 @@ function TokenFace({ member }: { member: PartyMember }) {
   )
 }
 
+/** Moeda de quem joga, sobre as peças: desliza de uma zona à outra (T-404). */
+function WatchedToken({
+  member,
+  tokens,
+  gridColumn,
+  gridRow,
+}: {
+  member: PartyMember
+  tokens: readonly PartyMember[]
+  gridColumn: number
+  gridRow: number
+}) {
+  const still = useReducedMotion() ?? false
+  const token = useRef<HTMLSpanElement>(null)
+  const last = useRef<{ x: number; y: number } | null>(null)
+  useLayoutEffect(() => {
+    const coin = token.current
+    const grid = coin?.closest<HTMLElement>('.campaign-map-grid')
+    if (!coin || !grid) return
+    const box = coin.getBoundingClientRect()
+    const map = grid.getBoundingClientRect()
+    // Medidas do mapa, sem o zoom da câmera.
+    const scale = map.width / grid.offsetWidth || 1
+    const to = {
+      x: (box.left - map.left) / scale,
+      y: (box.top - map.top) / scale,
+    }
+    const from = last.current
+    last.current = to
+    if (!from || still) return
+    coin.animate?.(
+      [
+        { transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` },
+        { transform: 'none' },
+      ],
+      { duration: 480, easing: 'ease-in-out' },
+    )
+  }, [gridColumn, gridRow, still])
+  return (
+    <div
+      className="zone-watched"
+      style={{ gridColumn, gridRow }}
+      aria-hidden="true"
+    >
+      <span className="zone-piece__tokens">
+        {tokens.map((other) =>
+          other.id === member.id ? (
+            <span
+              key="watched"
+              ref={token}
+              className="zone-token"
+              data-watched-token=""
+            >
+              <TokenFace member={member} />
+            </span>
+          ) : (
+            <span
+              key={other.id}
+              className="zone-token zone-token--gap"
+              data-host={other.isHost || undefined}
+            />
+          ),
+        )}
+      </span>
+    </div>
+  )
+}
+
 /** Lado direito do popover: entrada curta, imediata com movimento reduzido (REQ-227). */
 function ZonePopoverBody({ children }: { children: ReactNode }) {
   const still = useReducedMotion() ?? false
@@ -140,7 +209,7 @@ export function PartyMap({
   titleOf,
   onMove,
   moving,
-  movement,
+  watchedId,
   hereActions,
   hereHasActions = false,
   memberActions,
@@ -151,7 +220,8 @@ export function PartyMap({
   titleOf: (cardId: string) => string
   onMove?: (zoneId: string, viaZoneId?: string) => void
   moving: boolean
-  movement?: { memberId: string; path: string[] }
+  /** Quem joga, quando quem vê só assiste (T-404). */
+  watchedId?: string
   /** Ações do host na zona onde ele está (REQ-139); `close` fecha o popover. */
   hereActions?: (close: () => void) => ReactNode
   /** O popover da zona do host tem ações (REQ-139): a zona ganha o destaque (REQ-296). */
@@ -192,6 +262,9 @@ export function PartyMap({
       return [{ zoneId: otherId, side }]
     })
 
+  const watched = party.members.find(({ id }) => id === watchedId)
+  const watchedZone = watched && byId.get(watched.player.zoneId)
+
   const chosen = chosenId === null ? undefined : cards.get(chosenId)
   // REQ-86: rotas prontas do backend; sem entrada, só o botão simples.
   const route = host?.player.moveRoutes.find((r) => r.zoneId === chosenId)
@@ -205,6 +278,7 @@ export function PartyMap({
             centerOnTrigger={
               host !== undefined && party.turn.memberId === host.id
             }
+            followZoneId={watched?.player.zoneId}
           >
             <div
               className="campaign-map-grid"
@@ -217,10 +291,7 @@ export function PartyMap({
             >
               {zones.map((zone) => {
                 const here = party.members.filter(
-                  ({ id, player }) =>
-                    (movement?.memberId === id
-                      ? movement.path.at(-1)
-                      : player.zoneId) === zone.zoneId,
+                  ({ player }) => player.zoneId === zone.zoneId,
                 )
                 const self = here.find((member) => member.isHost)
                 const isCurrent = self !== undefined
@@ -293,6 +364,7 @@ export function PartyMap({
                     }}
                     disabled={!onMove}
                     data-piece=""
+                    data-zone-id={zone.zoneId}
                     data-col={col(zone.x)}
                     data-row={row(zone.y)}
                     style={{ gridColumn: col(zone.x), gridRow: row(zone.y) }}
@@ -337,9 +409,6 @@ export function PartyMap({
                           Você está aqui
                         </span>
                       )}
-                      {movement?.path.includes(zone.zoneId) && (
-                        <span className="zone-piece__note"> · Percurso</span>
-                      )}
                       {tokens.length > 0 && (
                         <span className="zone-piece__tokens">
                           {tokens.map((m) => (
@@ -348,6 +417,7 @@ export function PartyMap({
                               className="zone-token"
                               data-token=""
                               data-host={m.isHost || undefined}
+                              data-watched={m.id === watchedId || undefined}
                             >
                               <TokenFace member={m} />
                               <span className="zone-token__name">
@@ -378,6 +448,20 @@ export function PartyMap({
                   </ZoneButton>
                 )
               })}
+              {watched && watchedZone && (
+                <WatchedToken
+                  key={`${dimensionCardId}:${watched.id}`}
+                  member={watched}
+                  // A mesma ordem da peça: o host vem primeiro.
+                  tokens={party.members
+                    .filter(
+                      ({ player }) => player.zoneId === watchedZone.zoneId,
+                    )
+                    .toSorted((a, b) => Number(b.isHost) - Number(a.isHost))}
+                  gridColumn={col(watchedZone.x)}
+                  gridRow={row(watchedZone.y)}
+                />
+              )}
             </div>
           </MapCamera>
         </MapStage>

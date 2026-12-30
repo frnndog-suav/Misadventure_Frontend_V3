@@ -406,9 +406,22 @@ h1 {
   justify-content: center;
 }
 
-.campaign-map-grid .zone-above {
+.campaign-map-grid :is(.zone-above, .zone-watched) {
   position: relative;
   pointer-events: none;
+}
+
+/* T-404: a moeda de quem joga desliza por cima; a da peça só guarda o nome. */
+.campaign-map-grid .zone-token[data-watched] {
+  opacity: 0;
+}
+
+.campaign-map-grid .zone-token[data-watched-token] {
+  z-index: 1;
+  border-color: #fff3c4;
+  box-shadow:
+    0 5px 0 #5e3a1e,
+    0 0 1rem 0.25rem #f3d98a;
 }
 
 .campaign-map-grid .zone-token--gap {
@@ -524,15 +537,6 @@ h1 {
   > .zone-token
   + .zone-token {
   margin-inline-start: -1.9rem;
-}
-
-.campaign-map-grid .zone-piece__note {
-  order: 1;
-  padding-inline: var(--space-1);
-  border-radius: 3px;
-  background: rgb(26 16 8 / 0.82);
-  font-size: var(--text-sm);
-  line-height: 1.2;
 }
 
 /* Ficha do jogador: moeda acolchoada com avatar ou inicial. */
@@ -698,8 +702,19 @@ h1 {
   user-select: none;
 }
 
+.map-camera-viewport[data-locked] {
+  cursor: default;
+}
+
 .map-camera-content {
   transform-origin: 0 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* T-404: a câmera acompanha a moeda de quem joga, no mesmo tempo dela. */
+  .map-camera-content[data-smooth] {
+    transition: transform 480ms ease-in-out;
+  }
 }
 
 .campaign-character > section + section {

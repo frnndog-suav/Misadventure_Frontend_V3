@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.239 · **Data:** 2026-12-29
+> **Versão da spec:** 2.240 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -935,9 +935,13 @@ Base: README §§24.3, 24.4 e 27; ROADMAP v0.88; CONTRATO v1.01 (proposto). Apro
 
 #### REQ-107 — Acontecimentos em ordem
 
+**T-404 e T-405 (D-205):** a tela continua na partida, com o mapa. São passos o início da vez, cada zona do percurso e os avisos de evento, combate, negociação entre os outros, mercado, ferreiro e Recuperar. As demais transições não ocupam tempo. O que envolve o próprio jogador não gera aviso.
+
 **Dado** um avanço automático no início, na retomada ou após uma ação humana, **quando** chegar a resposta HTTP, **então** a tela apresenta movimento, evento aleatório e combate na ordem recebida, identificando o ajudante e exibindo cada transição de combate uma vez. Com lote vazio, a tela mostra diretamente o estado confirmado.
 
 #### REQ-108 — Ações durante a apresentação
+
+**T-404 (D-205):** consultar continua permitido durante a vez dos outros. "Pular" e "Velocidade" (normal ou o dobro) só existem com um único humano no grupo.
 
 **Dado** um avanço em curso ou uma sequência em apresentação, **quando** o humano tentar iniciar uma ação da vez, **então** a interface não envia a intenção. Ao concluir ou pular a sequência, a tela mostra o estado confirmado mais recente e oferece as ações permitidas somente se a sessão estiver ativa e na vez humana.
 
@@ -1061,6 +1065,8 @@ Base: ROADMAP v1.22 §3 (Momento 2 e pausa obrigatória), README §§II.1, II.4,
 **Dado** o novo jogo em 1280×720 ou 2560×1440, **quando** o jogador escolhe classe e quantidade de ajudantes (REQ-102) e confirma, **então** quantidade, limites e erros de campo ficam legíveis e operáveis por teclado, e a tela do grupo mostra membros e ordem (REQ-103) com o humano e cada ajudante distinguíveis por rótulo, não só por cor, e o membro da vez em destaque.
 
 #### REQ-132 — Vezes dos ajudantes
+
+**Revisto pela D-205:** saem a página "Vezes dos ajudantes" e "Passo {i} de {n}". O tambor diz quem joga, a moeda dele percorre o mapa e as ações somem até a vez do jogador. Com movimento reduzido, moeda e câmera mudam sem deslizar.
 
 **Dado** um lote de acontecimentos (REQ-107 a REQ-109), **quando** a apresentação roda, **então** cada passo identifica o ajudante e o acontecimento sobre a mesa (movimento no mapa, evento, combate), o controle de pular fica visível e acessível por teclado, e as ações bloqueadas aparecem como indisponíveis. Com movimento reduzido, os passos trocam sem animação e mantêm a ordem. Ao fim, a mesa mostra o estado confirmado.
 
@@ -2118,6 +2124,8 @@ D-163. Altera o REQ-208 quanto ao tamanho e à composição da peça; o resto do
 
 ### REQ-295 — Mapa: onde estou
 
+**T-404 (D-205):** na vez de outro, a câmera acompanha a zona dele e não obedece a quem assiste; os controles dela saem.
+
 > **Alterado pela D-200:** a câmera centra a zona na área livre, a parte do mapa que inventário, mão e pilhas não cobrem.
 
 D-163.
@@ -2422,6 +2430,7 @@ Complementa o REQ-229. Vale para o detalhe do toast e para a lista de erros da p
 Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arranjo dos elementos. REQ-360 a REQ-362 dependem das FEAT-51 a FEAT-53 (CONTRATO v1.173, `acordado`).
 
 - **REQ-348 — Avisos em toast** (altera REQ-16, REQ-304 e REQ-343). Dado o resultado de uma ação na partida (do host ou de um ajudante, quando a apresentação dele termina), então ele aparece num toast centralizado no topo, com ícone, animação de entrada e saída e os termos importantes em destaque. Há dois níveis: **normal**, que some sozinho em 5 s (9 s quando traz detalhes), e **atenção** (recusas, erros, nocaute, perda), com cor e ícone próprios, que some em 9 s. O tempo para enquanto o ponteiro ou o foco está no toast, e há um botão "Fechar aviso". No máximo três ficam à vista; o mais antigo sai primeiro. Uma ação nova troca o aviso da anterior. Dado um toast novo, então ele é anunciado na área de status e não tira o foco nem bloqueia a tela. Dado um evento ou combate novo, então nenhum aviso de antes continua na tela. Nenhum resultado de ação fica escrito na lateral.
+  - **T-404 (D-205):** o aviso "terminou a vez" sai. Durante a vez dos outros, cada evento, combate ou negociação entre eles gera dois avisos curtos, sem detalhe. Ao pular, um único aviso resume, numa linha por ajudante, o que faltava. A carta achada em Vasculhar aparece no centro da mesa e some sozinha, no lugar do aviso.
   - **T-389 e T-398 (D-201):** o aviso normal dura 3,5 s e o de atenção, 6 s. Ele surge e some no lugar, em fade, e flutua de leve enquanto está na tela. O mesmo resultado não reaparece quando o estado em volta muda nem quando a pilha é remontada. Interações distintas com o mesmo texto aparecem todas.
 - **REQ-349 — Playmat: deck e descarte** (altera REQ-40). Dada a partida, então à esquerda da mão há um tapete com duas áreas marcadas, "Deck" e "Descarte", cada uma com a sua pilha e a quantidade recebida; pilha vazia mostra só a área. O tapete não aumenta a altura da página. Quando chegam cartas novas à mão, então cada uma sai do deck até a mão; quando cartas saem da mão, então cada uma é arremessada, girando, para o descarte (ou volta ao deck, se foi para lá). Com movimento reduzido, nada se desloca. A entrada nunca é bloqueada, e o que se anima vem só da comparação entre o estado anterior e o recebido.
   - **T-394 (D-204):** a pilha de descarte abre um carrossel com as cartas na ordem de entrada, sempre com a última no centro. Sem a lista no estado recebido (backend anterior à FEAT-57), a pilha só mostra a contagem.
@@ -2457,6 +2466,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 - **D-202 — Evento aleatório, Técnica e aviso de vez (2026-12-29).** T-391, T-406, T-407, T-408 e T-419. Altera os REQ-210, REQ-299, REQ-306, REQ-320, REQ-328, REQ-336, REQ-342, REQ-354 e REQ-362. A barra da Técnica fica à esquerda, acima das pilhas, para não cobrir a mão nem o pagamento. Uma Técnica indisponível continua focável, para o motivo ser lido pelo teclado. A carta de atributo sem efeitos, sem informações a mostrar, abre direto o detalhe.
 - **D-203 — Novo jogo: classe e build (2026-12-29).** T-387, T-395, T-396, T-397 e o lado do frontend da T-413. Altera os REQ-214, REQ-288, REQ-293, REQ-321, REQ-331 e REQ-358. "Afinidade" e "Trava" entram no catálogo de termos, mas só a etapa Build as destaca, porque são palavras comuns em outros textos. "Criar grupo" segue só `issues`: com um backend anterior, que ainda recusa a trava, o botão continua travado e mostra a mensagem dele. Pontos fortes, pontos fracos e a frase da classe, vazios no conteúdo de fábrica, ficam depois da Técnica. Porcentagens da pilha em inteiros: a soma pode diferir de 100%.
 - **D-204 — Descarte em carrossel e ficha do ajudante (2026-12-29).** T-394 e T-399. Altera os REQ-137, REQ-145 e REQ-349. A disposição da ficha é em duas colunas, sem abas, para vida, recursos e equipamentos ficarem visíveis sem rolar. Cartas iguais da build e da pasta aparecem uma vez, com a quantidade; no descarte, cada cópia aparece no seu lugar. (devlog 587)
+- **D-205 — Assistir à vez dos outros pelo mapa (2026-12-29).** T-404 e T-405. Altera os REQ-107, REQ-108, REQ-132, REQ-295 e REQ-348. Enquanto se assiste, a tela mostra a partida de antes do lote, com as moedas no ponto da sequência; ao reabrir, sem o estado de antes, ela parte do confirmado. O lote não informa os pontos de ação gastos por quem joga: o cabeçalho mostra "–". Um evento que vira combate avisa só o par do combate. Uma opção de Recuperar que não cura diz "usou Recuperar", texto provisório até o autor decidir. (devlog 588)
 - **D-200 — Mesa da partida (2026-12-29).** T-388, T-390, T-392 e T-403. Altera os REQ-146, REQ-206, REQ-295, REQ-304, REQ-334, REQ-336, REQ-349 e REQ-355.
   - Laterais de 16,5rem e 13,5rem no mapa, no evento e no combate. A faixa da Pasta TCG fica reservada mesmo sem o botão.
   - Os equipamentos só cedem altura no encontro, quando há habilidades ou avisos abaixo deles, para nenhum botão ficar escondido.
@@ -3814,7 +3824,7 @@ Fora desta tarefa: tipos novos de objetivo (ex.: falar com um NPC), regras de co
 
 Fora desta tarefa: o layout de eventos e combate e as regras do jogo.
 
-- [ ] **T-404 — Assistir à vez dos outros pelo mapa** (item 17 da revisão de voz, README 11.4 e B.35, REQ-107 a REQ-109, REQ-111, REQ-132, REQ-295, REQ-320 e REQ-348, coordenar com T-389, T-393, T-398, T-401 e T-403). Planejamento aprovado. Hoje a vez dos ajudantes troca a partida por uma página de texto. O autor quer que os outros jogadores sejam a plateia de quem joga.
+- [x] **T-404 — Assistir à vez dos outros pelo mapa** (item 17 da revisão de voz, README 11.4 e B.35, REQ-107 a REQ-109, REQ-111, REQ-132, REQ-295, REQ-320 e REQ-348, coordenar com T-389, T-393, T-398, T-401 e T-403). Planejamento aprovado. Hoje a vez dos ajudantes troca a partida por uma página de texto. O autor quer que os outros jogadores sejam a plateia de quem joga.
 
 #### Critérios da T-404
 
@@ -3847,7 +3857,7 @@ Fora desta tarefa: o layout de eventos e combate e as regras do jogo.
 
 A regra vale também para outros humanos. A implementação com humanos pertence à FEAT-26, que continua bloqueada (ROADMAP §3): esta tarefa não prepara código para ela.
 
-- [ ] **T-405 — Avisos de mercado, ferreiro e recuperação dos outros jogadores** (item 17 da revisão de voz, README 11.4 e B.35, depende da T-404). Planejamento aprovado como segunda etapa. **Bloqueada** até o contrato e o backend informarem essas ações.
+- [x] **T-405 — Avisos de mercado, ferreiro e recuperação dos outros jogadores** (item 17 da revisão de voz, README 11.4 e B.35, depende da T-404). Planejamento aprovado como segunda etapa. **Bloqueada** até o contrato e o backend informarem essas ações.
 
 #### Critérios da T-405
 
@@ -4664,3 +4674,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.237 | 2026-12-29 | Evento aleatório em três etapas com resultado à direita, "Fuga!", dissolução das cartas pagas, consulta das cartas dos desfechos, barra da Técnica acima da mão e aviso de vez mais claro. T-391, T-406, T-407, T-408 e T-419. D-202 (devlog 585). |
 | 2.238 | 2026-12-29 | Novo jogo: Técnica embaixo dos atributos, trava visível, atributos da build em linha, quadro com termos alcançáveis, pilha do deck e grupo sem a trava cumprida. T-387, T-395, T-396, T-397 e frontend da T-413. D-203 (devlog 586). |
 | 2.239 | 2026-12-29 | Descarte em carrossel com a última carta no centro, ficha do ajudante em modal grande e fundo dos modais grandes animado. T-394 e T-399. D-204 (devlog 587). |
+| 2.240 | 2026-12-29 | Vez dos outros acompanhada no mapa, com câmera presa em quem joga, avisos curtos, velocidade e resumo ao pular; avisos de mercado, ferreiro e Recuperar; carta de Vasculhar na mesa. T-404 e T-405. D-205 (devlog 588). |

@@ -28,7 +28,7 @@ test('REQ-320: o ajudante aparece no passo de início da vez e o jogador depois'
   await page.goto('/grupo/fixture.party-helper-presentation')
   const overlay = page.getByTestId('turn-overlay')
   await expect(overlay).toContainText('Vez de Ajudante 1')
-  await page.getByRole('button', { name: 'Pular apresentação' }).click()
+  await page.getByRole('button', { name: 'Pular' }).click()
   await expect(overlay).toContainText('Sua vez')
 })
 

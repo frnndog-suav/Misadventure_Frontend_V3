@@ -17,8 +17,15 @@ const ZOOM_STEP = 10
 const DRAG_THRESHOLD = 5
 /** Deslocamento de uma seta do teclado, em px. */
 const PAN_STEP = 40
+const hostZone = '[aria-current="location"]'
 
-type View = { zoom: number; x: number; y: number }
+type View = {
+  zoom: number
+  x: number
+  y: number
+  /** Desliza até a nova posição (T-404). */
+  smooth?: boolean
+}
 
 /** Muda o zoom mantendo parado o ponto (px, py) do viewport. */
 function zoomAt(view: View, delta: number, px: number, py: number): View {
@@ -64,11 +71,15 @@ function CameraButton({
 export function MapCamera({
   children,
   centerOnTrigger = false,
+  followZoneId,
 }: {
   children: ReactNode
   /** Quando passa a ser verdadeiro (inclusive ao abrir), centra na zona do host (REQ-295). */
   centerOnTrigger?: boolean
+  /** Zona de quem joga (T-404): a câmera a acompanha e não obedece a quem assiste. */
+  followZoneId?: string
 }) {
+  const locked = followZoneId !== undefined
   const [view, setView] = useState<View>({ zoom: 100, x: 0, y: 0 })
   const viewport = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
@@ -86,7 +97,7 @@ export function MapCamera({
   // A roda precisa de um ouvinte não passivo para não rolar a página.
   useEffect(() => {
     const element = viewport.current
-    if (element === null) return
+    if (element === null || locked) return
     function onWheel(event: WheelEvent) {
       if (event.deltaY === 0 || element === null) return
       event.preventDefault()
@@ -98,7 +109,7 @@ export function MapCamera({
     }
     element.addEventListener('wheel', onWheel, { passive: false })
     return () => element.removeEventListener('wheel', onWheel)
-  }, [])
+  }, [locked])
 
   function zoomCenter(delta: number) {
     const element = viewport.current
@@ -111,21 +122,24 @@ export function MapCamera({
     setView((v) => zoomAt(v, delta, x, y))
   }
 
-  function centerOnHost() {
+  function centerOn(selector: string, smooth = false) {
     const element = free.current
-    const here = content.current?.querySelector<HTMLElement>(
-      '[aria-current="location"]',
-    )
-    if (element === null || here === null || here === undefined) return
+    const map = content.current
+    const here = map?.querySelector<HTMLElement>(selector)
+    if (element === null || !map || !here) return
+    // Mede com o deslize anterior já terminado.
+    map.style.transition = 'none'
     // Desloca a câmera pela distância, na tela, entre a zona e o centro livre.
     const box = element.getBoundingClientRect()
     const zone = here.getBoundingClientRect()
     const dx = box.left + element.clientWidth / 2 - (zone.left + zone.width / 2)
     const dy = box.top + element.clientHeight / 2 - (zone.top + zone.height / 2)
+    map.style.transition = ''
     setView((v) => ({
       zoom: v.zoom,
       x: Math.round(v.x + dx),
       y: Math.round(v.y + dy),
+      smooth,
     }))
   }
 
@@ -139,8 +153,20 @@ export function MapCamera({
     }
     if (centered.current) return
     centered.current = true
-    centerOnHost()
+    centerOn(hostZone)
   }, [centerOnTrigger])
+
+  // T-404: na vez de outro, acompanha a zona dele; só a primeira é sem deslize.
+  // A marca evita repetir a mesma zona quando o StrictMode repete o efeito.
+  const followed = useRef<string>(undefined)
+  useLayoutEffect(() => {
+    if (followed.current === followZoneId) return
+    const smooth = followed.current !== undefined
+    followed.current = followZoneId
+    if (followZoneId === undefined) return
+    drag.current = null
+    centerOn(`[data-zone-id="${CSS.escape(followZoneId)}"]`, smooth)
+  }, [followZoneId])
 
   // REQ-295: manter o centro vertical quando o HUD termina de carregar.
   useLayoutEffect(() => {
@@ -159,7 +185,7 @@ export function MapCamera({
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     swallowClick.current = false
-    if (event.button !== 0) return
+    if (event.button !== 0 || locked) return
     drag.current = {
       id: event.pointerId,
       x: event.clientX,
@@ -188,6 +214,7 @@ export function MapCamera({
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (locked) return
     const pan: Record<string, [number, number]> = {
       ArrowLeft: [PAN_STEP, 0],
       ArrowRight: [-PAN_STEP, 0],
@@ -211,6 +238,7 @@ export function MapCamera({
         aria-label="Câmera do mapa"
         tabIndex={0}
         className="map-camera-viewport"
+        data-locked={locked || undefined}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -229,6 +257,7 @@ export function MapCamera({
           ref={content}
           data-camera-content=""
           className="map-camera-content"
+          data-smooth={view.smooth || undefined}
           style={{
             transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom / 100})`,
           }}
@@ -242,26 +271,28 @@ export function MapCamera({
         className="map-camera-free"
         aria-hidden="true"
       />
-      <div className="map-camera-controls">
-        <CameraButton
-          name="Aproximar"
-          glyph="+"
-          onClick={() => zoomCenter(ZOOM_STEP)}
-          disabled={view.zoom >= MAX_ZOOM}
-        />
-        <CameraButton
-          name="Afastar"
-          glyph="−"
-          onClick={() => zoomCenter(-ZOOM_STEP)}
-          disabled={view.zoom <= MIN_ZOOM}
-        />
-        <CameraButton
-          name="Centralizar em mim"
-          glyph="◎"
-          onClick={centerOnHost}
-        />
-        <span className="map-camera-zoom">{view.zoom}%</span>
-      </div>
+      {!locked && (
+        <div className="map-camera-controls">
+          <CameraButton
+            name="Aproximar"
+            glyph="+"
+            onClick={() => zoomCenter(ZOOM_STEP)}
+            disabled={view.zoom >= MAX_ZOOM}
+          />
+          <CameraButton
+            name="Afastar"
+            glyph="−"
+            onClick={() => zoomCenter(-ZOOM_STEP)}
+            disabled={view.zoom <= MIN_ZOOM}
+          />
+          <CameraButton
+            name="Centralizar em mim"
+            glyph="◎"
+            onClick={() => centerOn(hostZone)}
+          />
+          <span className="map-camera-zoom">{view.zoom}%</span>
+        </div>
+      )}
     </div>
   )
 }

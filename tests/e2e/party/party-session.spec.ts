@@ -1230,9 +1230,10 @@ test.describe('REQ-50/REQ-51: cofre e Vasculhar (MSW)', () => {
       .getByRole('dialog', { name: 'Vasculhar' })
       .getByRole('button', { name: 'Vasculhar Peixe Prateado', exact: true })
       .click()
-    await expect(page.getByRole('status')).toHaveText(
-      'Você achou Peixe Prateado.',
-    )
+    // T-404: a carta aparece na mesa e some sozinha.
+    const found = page.locator('.found-card')
+    await expect(found).toHaveText(/Você achou Peixe Prateado\.$/)
+    await expect(found).toHaveCount(0)
     await expect(turn).toContainText('2 pontos de ação')
     await openInventory(page)
     await expect(

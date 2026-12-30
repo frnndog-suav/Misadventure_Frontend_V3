@@ -31,7 +31,6 @@ import {
   usePartyAction,
   useStartSession,
   type CardCopies,
-  type DomainEvent,
   type Party,
   type PartyAction,
   type PartyActionRequest,
@@ -63,8 +62,16 @@ import { PartyMap } from './PartyMap'
 import { TradeDecision, TradeOffer, type NegotiateAction } from './TradeOffer'
 import { handPayCommands, type PickedCopies } from './eventPayment'
 import { HelperSheet } from './HelperSheet'
-import { HelperPresentation } from './HelperPresentation'
-import { helperSummaries, namesAfter } from './helperEvents'
+import { FoundCard } from './FoundCard'
+import { WatchBar } from './WatchBar'
+import {
+  noticeText,
+  skippedSummary,
+  watchedParty,
+  watchSteps,
+  type WatchStep,
+} from './turnWatch'
+import { useTurnWatch, type WatchLog } from './useTurnWatch'
 import { attackRefusalText } from './attackRefusal'
 import { useBoostChoice, type BoostChoice } from './boostChoice'
 import { CombatArena } from './CombatArena'
@@ -1862,11 +1869,14 @@ function UseVault({
  */
 function TurnClock({
   party,
+  watching,
   onEndTurn,
   onOpenSheet,
   pending,
 }: {
   party: Party
+  /** Vez de outro: o saldo dele não é acompanhado (T-404). */
+  watching: boolean
   onEndTurn: () => void
   onOpenSheet: (memberId: string) => void
   pending: boolean
@@ -1917,9 +1927,13 @@ function TurnClock({
                 src={resourceCatalog.actionPoints.icon}
                 alt=""
               />
-              <span className="hud-clock__digits">{actionPoints}</span>
+              <span className="hud-clock__digits">
+                {watching ? '–' : actionPoints}
+              </span>
               <span className="visually-hidden">
-                {actionPoints === 1 ? ' ponto de ação' : ' pontos de ação'}
+                {!watching && actionPoints === 1
+                  ? ' ponto de ação'
+                  : ' pontos de ação'}
               </span>
             </p>
           )}
@@ -2219,6 +2233,7 @@ function PreparedMatch({
   memberActions,
   unresolved,
   tradeEditor,
+  watch,
   sheetMemberId,
   onCloseSheet,
   hudPanel,
@@ -2257,6 +2272,8 @@ function PreparedMatch({
   /** Ação sem resposta, a reenviar ou retomar (REQ-124). */
   unresolved: boolean
   tradeEditor: ReactNode
+  /** Vez de outro em andamento (T-404): os controles dela. */
+  watch: ReactNode
   onMove: (zoneId: string, viaZoneId?: string) => void
   onCompleteDimension: () => void
   onSaveRespawnPoint: () => void
@@ -2564,6 +2581,7 @@ function PreparedMatch({
         </section>
         <section className="hud-stage" aria-label="Palco">
           <div className="hud-decisions">{decisions}</div>
+          {watch}
           {tradeEditor}
           {combatStage || event || (
             <PartyMap
@@ -2574,6 +2592,11 @@ function PreparedMatch({
               moving={moving}
               hereHasActions={host !== undefined && hasHereActions(party, host)}
               memberActions={memberActions}
+              watchedId={
+                host && party.turn.memberId !== host.id
+                  ? party.turn.memberId
+                  : undefined
+              }
               onOpenSummary={onOpenSummary}
               hereActions={(close) => (
                 <HereActions
@@ -2707,18 +2730,25 @@ function foughtIn(result: CombatResult, memberId: string | undefined) {
   )
 }
 
+/** A carta que Vasculhar entregou nesta ação, por `lastScavenge` (REQ-51). */
+function foundCard(
+  action: PartyAction['type'],
+  resolvingScavenge: boolean,
+  host: PartyMember | undefined,
+): string | undefined {
+  const last = host?.player.lastScavenge
+  const delivered =
+    last?.delivery === 'inventory' || last?.delivery === 'mountInventory'
+  return delivered &&
+    (action === 'scavenge' || (action === 'resolveReward' && resolvingScavenge))
+    ? last.cardId
+    : undefined
+}
+
+const noSteps: readonly WatchStep[] = []
+
 /** Fim de combate recebido nesta sessão (REQ-305). */
 type EndedCombat = { result: CombatResult }
-
-/** Transições da resposta que a apresentação das vezes ainda não mostrou (REQ-107). */
-function ownCombatUpdates(response: PartyActionResponse | undefined) {
-  const presented = new Set(
-    response?.domainEvents?.flatMap((event) =>
-      event.type === 'combatUpdated' ? [event.payload.combatUpdateIndex] : [],
-    ),
-  )
-  return response?.combatUpdates?.filter((_, index) => !presented.has(index))
-}
 
 type ActionCallbacks = {
   onSuccess?: (response: PartyActionResponse) => void
@@ -3066,16 +3096,30 @@ function PartySessionView({ partyId }: { partyId: string }) {
       ),
     [batch, consumedEvents, playedCombatId],
   )
-  const presenting = !!events?.length
-  const finishPresentation = useCallback(
-    () =>
-      setConsumedEvents(
-        (previous) =>
-          new Set([...previous, ...(events?.map(({ id }) => id) ?? [])]),
-      ),
-    [events],
+  const steps = watchSteps(events ?? [], host?.id)
+  /* T-404: o que não tem nada para ver não segura a tela. */
+  const presenting = steps.length > 0
+  /* T-404: o que os outros fizeram, em avisos que continuam depois do fim. */
+  const [watchLog, setWatchLog] = useState<WatchLog>()
+  function finishPresentation(shown: number) {
+    const notices = steps.map(({ notice }) => notice)
+    setWatchLog({
+      shown: notices.slice(0, shown).filter((notice) => notice !== undefined),
+      skipped: notices.slice(shown).filter((notice) => notice !== undefined),
+    })
+    setConsumedEvents(
+      (previous) =>
+        new Set([...previous, ...(events?.map(({ id }) => id) ?? [])]),
+    )
+  }
+  const watch = useTurnWatch(playing ? noSteps : steps, finishPresentation)
+  const [partyBefore, setPartyBefore] = useState<{
+    party: Party | undefined
+    response: PartyActionResponse
+  }>()
+  const combatUpdates = confirmed?.response?.combatUpdates?.filter(
+    ({ combatId }) => combatId === combatDecision?.combatId,
   )
-  const combatUpdates = ownCombatUpdates(confirmed?.response)
   const [tradeWith, setTradeWith] = useState<string | null>(null)
   const [tradeRefresh, setTradeRefresh] = useState<
     'loading' | 'failed' | 'updated'
@@ -3317,6 +3361,8 @@ function PartySessionView({ partyId }: { partyId: string }) {
     const next = combatPlayback({ ...source, cards: cards.cards })
     setPlayback(next)
     setHostBefore(host)
+    setPartyBefore({ party, response: action.data })
+    setWatchLog(undefined)
     setPlayed(next && { response: action.data, combatId: next.combatId })
     const ended = action.data.combatUpdates?.find(
       (update) =>
@@ -3356,6 +3402,11 @@ function PartySessionView({ partyId }: { partyId: string }) {
     null,
   )
   const [resolvingScavenge, setResolvingScavenge] = useState(false)
+  const [seenFound, setSeenFound] = useState<number>()
+  const leaveFound = useCallback(
+    () => setSeenFound(action.submittedAt),
+    [action.submittedAt],
+  )
 
   useEffect(() => {
     if (!deadline || action.isPending || end.isPending || awaitingReward) return
@@ -3383,11 +3434,6 @@ function PartySessionView({ partyId }: { partyId: string }) {
   const delivery = host?.player.lastRewardDelivery
   const toastMemory = useToastMemory()
   const [seenBooster, setSeenBooster] = useState<string>()
-  /* REQ-348: o que os ajudantes fizeram, avisado quando a apresentação acaba. */
-  const [helperLog, setHelperLog] = useState<{
-    events: readonly DomainEvent[]
-    submittedAt: number
-  }>()
   /* REQ-348: só uma entrega nova vira aviso; ela pode vir de uma ação ou do
      prazo da escolha (REQ-59), que chega na consulta seguinte. */
   const deliveryKey = party && JSON.stringify(delivery ?? null)
@@ -3646,7 +3692,11 @@ function PartySessionView({ partyId }: { partyId: string }) {
     ...[...cards.cards.keys()].map((id) => nameOf(cards.cards, id)),
   ]
   const mainToast: ToastItem | null =
-    status === ''
+    // T-404: o estado final não adianta o que ainda se assiste.
+    status === '' ||
+    (watch && !failed && !tradeOutcome) ||
+    (action.isSuccess &&
+      foundCard(action.variables.type, resolvingScavenge, host))
       ? null
       : {
           // A mesma ação com o mesmo texto é o mesmo aviso, mesmo que o
@@ -3672,44 +3722,60 @@ function PartySessionView({ partyId }: { partyId: string }) {
             classes.isPending ||
             cards.isPending,
         }
+  /* T-404: a carta achada em Vasculhar aparece na mesa, e não num aviso. */
+  const found =
+    action.isSuccess &&
+    action.submittedAt !== seenFound &&
+    foundCard(action.variables.type, resolvingScavenge, host)
   const visit =
     action.isSuccess && action.variables.type === 'visitMarket'
       ? host?.player.lastMarketVisit
       : null
   const smithVisit =
     action.isSuccess && smithAction ? host?.player.lastBlacksmithVisit : null
-  const helperNames =
-    party && helperLog
-      ? namesAfter(helperLog.events, party.members, combatNames)
-      : new Map<string, string>()
-  const helperName = (id: string) =>
-    helperNames.get(id) ?? nameOf(cards.cards, id, id)
-  const helperToasts: ToastItem[] =
-    helperLog?.submittedAt === action.submittedAt
-      ? helperSummaries(helperLog.events, helperName).map(
-          ({ memberId, alarming, lines }) => ({
-            key: `helper:${helperLog.events[0]?.id}:${memberId}`,
-            level: alarming ? 'attention' : 'normal',
-            text: (
-              <HighlightedText
-                text={`${helperName(memberId)} terminou a vez.`}
-                names={toastNames}
-              />
-            ),
-            detail: lines.length > 0 && (
+  const notices = watch
+    ? steps
+        .slice(0, watch.index + 1)
+        .flatMap(({ notice }) => (notice ? [notice] : []))
+    : (watchLog?.shown ?? [])
+  const skipped = watch ? [] : (watchLog?.skipped ?? [])
+  const memberName = (id: string) =>
+    party?.members.find((member) => member.id === id)?.characterName ?? id
+  const watchToasts: ToastItem[] = [
+    ...notices.map((notice) => ({
+      key: `watch:${notice.id}`,
+      level: 'normal' as const,
+      tradeOutcome: notice.tradeOutcome,
+      text: (
+        <HighlightedText
+          text={`${memberName(notice.subjectId)} ${noticeText(notice, memberName)}.`}
+          names={toastNames}
+        />
+      ),
+    })),
+    ...(skipped.length > 0
+      ? [
+          {
+            key: `watch-skipped:${skipped[0]!.id}`,
+            level: 'normal' as const,
+            text: 'Enquanto isso, na vez dos outros:',
+            detail: (
               <ul>
-                {lines.slice(-4).map((line, i) => (
-                  <li key={i}>
-                    <HighlightedText text={line} names={toastNames} />
-                  </li>
-                ))}
+                {skippedSummary(skipped, memberName).map(
+                  ({ memberId, text }) => (
+                    <li key={memberId}>
+                      <HighlightedText text={text} names={toastNames} />
+                    </li>
+                  ),
+                )}
               </ul>
             ),
-          }),
-        )
-      : []
+          },
+        ]
+      : []),
+  ]
   const otherToasts: ToastItem[] = [
-    ...helperToasts,
+    ...watchToasts,
     ...(visit
       ? [
           {
@@ -3773,25 +3839,6 @@ function PartySessionView({ partyId }: { partyId: string }) {
     isNotFound(start.error) ||
     isNotFound(end.error) ||
     isNotFound(restoredParty.error)
-
-  if (presenting && !playing && party && events) {
-    return (
-      <main>
-        <HelperPresentation
-          party={party}
-          events={events}
-          cards={cards.cards}
-          combatNames={
-            party.combat ? combatNames : (confirmed?.combatNames ?? combatNames)
-          }
-          onFinish={() => {
-            setHelperLog({ events, submittedAt: action.submittedAt })
-            finishPresentation()
-          }}
-        />
-      </main>
-    )
-  }
 
   const tail = (
     <>
@@ -3859,14 +3906,43 @@ function PartySessionView({ partyId }: { partyId: string }) {
         {tail}
       </main>
     )
-  const current = party.members.find(({ id }) => id === party.turn.memberId)
+  /* T-404: na vez dos outros a tela é a mesma, com a partida como ela estava. */
+  const seen =
+    watch && events
+      ? watchedParty(
+          party,
+          partyBefore &&
+            partyBefore.response === presentationSource &&
+            !playedCombatId
+            ? partyBefore.party
+            : undefined,
+          events,
+          steps,
+          watch.index,
+        )
+      : party
+  const seenHost = watch ? seen.members.find((m) => m.isHost) : host
+  const watched = seen.members.find(({ id }) => id === seen.turn.memberId)
+  const blocked = actionsBlocked || watch !== null
+  const watchedTurn =
+    watch &&
+    steps
+      .slice(0, watch.index + 1)
+      .findLast(({ event }) => event.type === 'turnStarted')
+  const watchedZone =
+    watch &&
+    steps
+      .slice(0, watch.index + 1)
+      .findLast(({ event, zoneId }) => event.type === 'turnStarted' || zoneId)
+      ?.zoneId
+  const current = watched
   const recruitment =
     ownedDecision &&
     ownedDecision.type !== 'turn' &&
     ownedDecision.type !== 'reward'
       ? ownedDecision
       : undefined
-  const shownHost = playing ? (hostBefore ?? host) : host
+  const shownHost = playing ? (hostBefore ?? host) : seenHost
   const stagedView = stagedCombat
     ? arenaView(stagedCombat, party.members)
     : playback?.frames.at(-1)?.view
@@ -3893,11 +3969,16 @@ function PartySessionView({ partyId }: { partyId: string }) {
     </>
   )
 
+  const watchedMember = watchedTurn && watched
   /* O fim da vez já é anunciado pela área de status: não repete. */
-  const turnAnnouncement =
-    startedTurn &&
-    !status.startsWith(`Rodada ${startedTurn.round}: vez de `) &&
-    `${turnTitle(startedTurn.member)}. Rodada ${startedTurn.round}`
+  const turnAnnouncement = watch
+    ? watchedZone
+      ? `${watched?.characterName} foi para ${nameOf(cards.cards, watchedZone)}`
+      : watchedTurn &&
+        `${memberName(watchedTurn.event.memberId)} está jogando. Rodada ${watchedTurn.event.round}`
+    : startedTurn &&
+      !status.startsWith(`Rodada ${startedTurn.round}: vez de `) &&
+      `${turnTitle(startedTurn.member)}. Rodada ${startedTurn.round}`
 
   return (
     <div className="hud">
@@ -3911,6 +3992,21 @@ function PartySessionView({ partyId }: { partyId: string }) {
       </p>
       {escapeKey && escapeKey !== seenEscape && !playing && (
         <EscapeBanner key={escapeKey} onDone={() => setSeenEscape(escapeKey)} />
+      )}
+      {found && !watch && (
+        <FoundCard
+          key={action.submittedAt}
+          card={cards.cards.get(found)}
+          text={status}
+          onDone={leaveFound}
+        />
+      )}
+      {watchedTurn && watchedMember && (
+        <TurnOverlay
+          key={watchedTurn.event.id}
+          member={watchedMember}
+          round={watchedTurn.event.round}
+        />
       )}
       {startedTurn && (
         <TurnOverlay
@@ -3972,11 +4068,13 @@ function PartySessionView({ partyId }: { partyId: string }) {
             </div>
           )}
         </div>
+        {/* Os pontos de quem joga não chegam a cada passo. */}
         <TurnClock
-          party={party}
+          party={seen}
+          watching={watch !== null}
           onEndTurn={() => sendAction({ type: 'endTurn' })}
           onOpenSheet={setSheetMemberId}
-          pending={actionsBlocked}
+          pending={blocked}
         />
         <div className="hud-header__actions">
           <button
@@ -4006,12 +4104,12 @@ function PartySessionView({ partyId }: { partyId: string }) {
         onClose={() => setHudModal(null)}
       >
         <p className="objectives__dimension">
-          Dimensão: {nameOf(cards.cards, party.dimension.dimensionCardId)}
+          Dimensão: {nameOf(cards.cards, seen.dimension.dimensionCardId)}
         </p>
         <Objectives
-          objectives={party.objectives}
+          objectives={seen.objectives}
           cards={cards.cards}
-          members={party.members}
+          members={seen.members}
         />
       </Popover>
       {hudModal === 'summary' && shownHost && !stalled && (
@@ -4028,12 +4126,10 @@ function PartySessionView({ partyId }: { partyId: string }) {
         size="narrow"
       >
         <div className="hud-menu">
-          <p>
-            Dimensão: {nameOf(cards.cards, party.dimension.dimensionCardId)}
-          </p>
+          <p>Dimensão: {nameOf(cards.cards, seen.dimension.dimensionCardId)}</p>
           <p>
             Cidade inicial:{' '}
-            {nameOf(cards.cards, party.dimension.startingCityZoneId)}
+            {nameOf(cards.cards, seen.dimension.startingCityZoneId)}
           </p>
           <p>{statusLabel[party.status]}</p>
           <p>Salvo em {formatSavedAt(party.savedAt)}</p>
@@ -4054,7 +4150,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
           handOrder={handOrder?.partyId === party.id ? handOrder.order : []}
           onHandOrder={(order) => setHandOrder({ partyId: party.id, order })}
           combatStage={
-            stagedView ? (
+            watch ? null : stagedView ? (
               <CombatArena
                 key={stagedCombatId}
                 partyId={party.id}
@@ -4067,7 +4163,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
                 catalogPending={cards.isPending}
                 playback={playback}
                 onFinishPlayback={finishPlayback}
-                pending={canPlayCombatTurn ? sessionBlocked : actionsBlocked}
+                pending={canPlayCombatTurn ? sessionBlocked : blocked}
                 onAction={(intent) =>
                   sendAction(intent, undefined, canPlayCombatTurn)
                 }
@@ -4109,7 +4205,8 @@ function PartySessionView({ partyId }: { partyId: string }) {
             )
           }
           decisions={
-            !playing && (
+            !playing &&
+            !watch && (
               <>
                 {ownedTrade && !stalled && (
                   <TradeDecision
@@ -4137,7 +4234,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
                     choice={party.triggeredEffectChoice}
                     host={host}
                     cards={cards.cards}
-                    pending={actionsBlocked}
+                    pending={blocked}
                     onAction={(intent) => sendAction(intent)}
                   />
                 )}
@@ -4194,15 +4291,28 @@ function PartySessionView({ partyId }: { partyId: string }) {
           hudPanel={hudPanel}
           onOpenPanel={setHudPanel}
           onClosePanel={() => setHudPanel(null)}
-          party={party}
+          party={seen}
+          watch={
+            watch &&
+            watched && (
+              <WatchBar
+                watch={watch}
+                // Só com um humano: ninguém mais espera por quem pula.
+                controls={
+                  party.members.filter(({ kind }) => kind === 'human')
+                    .length === 1
+                }
+              />
+            )
+          }
           classes={classes.data ?? []}
           cards={cards.cards}
           quests={
-            host && (
+            seenHost && (
               <QuestPanel
-                player={host.player}
+                player={seenHost.player}
                 classes={classes.data ?? []}
-                pending={actionsBlocked}
+                pending={blocked}
                 onAction={(intent) => sendAction(intent)}
               />
             )
@@ -4282,7 +4392,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
           }
           onOpenSummary={() => setHudModal('summary')}
           eventError={eventAction ? action.error : null}
-          outcome={outcome}
+          outcome={watch ? null : outcome}
           onLeaveOutcome={() => setSeenEncounterId(undefined)}
           adjustError={
             adjustFailed
@@ -4309,7 +4419,9 @@ function PartySessionView({ partyId }: { partyId: string }) {
           memberActions={{
             onOpenSheet: setSheetMemberId,
             tradeTargets:
-              tradeOptions?.targets.map(({ memberId }) => memberId) ?? [],
+              (!watch &&
+                tradeOptions?.targets.map(({ memberId }) => memberId)) ||
+              [],
             onNegotiate: (memberId) => {
               setTradeRefresh(undefined)
               setTradeWith(memberId)
@@ -4317,7 +4429,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
             pending: actionsBlocked,
           }}
           tradeEditor={
-            tradeRefresh === 'failed' ? (
+            watch ? null : tradeRefresh === 'failed' ? (
               <button
                 type="button"
                 disabled={busy}
@@ -4337,7 +4449,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
                   initialRecipient={tradeWith}
                   members={party.members}
                   cards={cards.cards}
-                  pending={actionsBlocked}
+                  pending={blocked}
                   onConfirm={confirmTrade}
                   onClose={() => {
                     setTradeWith(null)
@@ -4347,18 +4459,18 @@ function PartySessionView({ partyId }: { partyId: string }) {
               )
             )
           }
-          moving={actionsBlocked}
+          moving={blocked}
           drawer={
             <>
-              {!party.combat && host && (
+              {!seen.combat && seenHost && (
                 <PrepareAbilities
-                  host={host}
+                  host={seenHost}
                   cards={cards.cards}
-                  pending={actionsBlocked}
+                  pending={blocked}
                   onAction={(intent) => sendAction(intent)}
                 />
               )}
-              {tail}
+              {!watch && tail}
             </>
           }
         />
