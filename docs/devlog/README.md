@@ -647,3 +647,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 604 | T-436 | [Validação dos lotes 0 e 1 da FEAT-60](604-feat-60-validacao.md) | aguardando revisão |
 | 605 | FEAT-60 | [Acordo do lote 2 das especializações](605-feat-60-acordo-lote-2.md) | aguardando revisão |
 | 606 | T-437 | [Gatilhos do lote 2 das especializações](606-t-437-gatilhos-lote-2.md) | aguardando revisão |
+| 607 | T-438 | [Validação do lote 2 da FEAT-60](607-feat-60-validacao-lote-2.md) | aguardando revisão |
