@@ -634,3 +634,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 591 | FEAT-39 e FEAT-56 a FEAT-59 | [Validação adicional no Chromium](591-integracao-adicional.md) | validação parcial |
 | 592 | FEAT-57 | [Busca de atributo no descarte](592-busca-descarte.md) | aguardando revisão |
 | 593 | FEAT-57 | [Busca no descarte na API real](593-feat-57-api-real.md) | aguardando revisão |
+| 594 | FEAT-57 | [Motivo na recusa da busca no descarte](594-motivo-busca-descarte.md) | aguardando revisão |

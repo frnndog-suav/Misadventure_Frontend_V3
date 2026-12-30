@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.241 · **Data:** 2026-12-29
+> **Versão da spec:** 2.242 · **Data:** 2026-12-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -551,7 +551,7 @@ Alinha o REQ-44.
 - **Dado** o host com `prepare` em `availableActions`, **então** a seção "Ativar efeitos" lista somente `activatableEffects`, na ordem recebida, com origem "Inventário"/"Equipamento", nome da carta, texto do efeito e botão "Ativar {nome} — efeito {n}" (n = índice + 1). Funciona também com 0 pontos. Sem carta carregada, não permite enviar. Não deduz disponibilidade de `cost`, Pico ou Vigor.
 - **Dado** `handPayment: null`, **quando** ativar, **então** envia `{ type: 'prepare', operation: 'activate', cardId, effectIndex }`, sem `payment`.
 - **Dado** `handPayment` não nulo, **então** mostra sua instrução `text` e uma caixa por cópia da mão (nome e número da cópia). Só permite confirmar após selecionar `count` cópias; envia os ids em `payment.handCards`, repetidos quando necessário. Não filtra por atributo nem valida regra de pagamento.
-- **Durante** um pedido, **então** todos os controles de ação ficam desabilitados. Sucesso substitui o estado inteiro pelo `Party` devolvido, limpa a escolha de pagamento e mostra "Efeito ativado.". Recusa mostra a `message` do backend e preserva o último estado e a escolha; falha de rede/validação mostra "Servidor indisponível. Tente novamente.". Nenhum status expira por relógio local.
+- **Durante** um pedido, **então** todos os controles de ação ficam desabilitados. Sucesso substitui o estado inteiro pelo `Party` devolvido, limpa a escolha de pagamento e mostra "Efeito ativado.". Recusa mostra a `message` do backend (em `attributeNotInDiscard`, seguida de "Nenhuma carta do atributo pedido no descarte.") e preserva o último estado e a escolha; falha de rede/validação mostra "Servidor indisponível. Tente novamente.". Nenhum status expira por relógio local.
 
 ### REQ-55 — Editor de efeitos estruturados (FEAT-11)
 - **Dada** uma carta de zona, dimensão, atributo, equipamento ou item, **então** "Efeitos" permite adicionar, remover e reordenar efeitos. Cada efeito tem "Texto do efeito {n}", "Gatilho do efeito {n} (JSON)", "Custo do efeito {n} (JSON)", "Ativação do efeito {n} (JSON)", "Duração do efeito {n} (JSON)" e "Marcação do efeito {n}" (Sem marca/Buff/Debuff) ou "Polaridade do efeito {n}" (Positivo/Negativo).
@@ -4680,3 +4680,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.239 | 2026-12-29 | Descarte em carrossel com a última carta no centro, ficha do ajudante em modal grande e fundo dos modais grandes animado. T-394 e T-399. D-204 (devlog 587). |
 | 2.240 | 2026-12-29 | Vez dos outros acompanhada no mapa, com câmera presa em quem joga, avisos curtos, velocidade e resumo ao pular; avisos de mercado, ferreiro e Recuperar; carta de Vasculhar na mesa. T-404 e T-405. D-205 (devlog 588). |
 | 2.241 | 2026-12-29 | Técnica de classe no menu do próprio avatar em combate, limite fixo por classe e inimigo que impede o Reforço, com o efeito no Editor. T-386 e T-412. D-206 (devlog 589). |
+| 2.242 | 2026-12-30 | REQ-54: a recusa da busca no descarte mostra também o motivo (devlog 594). |

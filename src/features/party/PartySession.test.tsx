@@ -7485,6 +7485,40 @@ describe('REQ-296: destaque de interação e mini menu', () => {
     expect(row).toHaveFocus()
   })
 
+  it.each([
+    [
+      'attributeNotInDiscard',
+      'Ação não permitida. Nenhuma carta do atributo pedido no descarte.',
+    ],
+    ['notEnoughVigor', 'Ação não permitida.'],
+  ])('REQ-54: ativação recusada com %s mostra "%s"', async (reason, text) => {
+    server.use(
+      http.post('*/parties/:partyId/actions', () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: 'ACTION_NOT_ALLOWED',
+              message: 'Ação não permitida.',
+              details: { reason },
+            },
+          },
+          { status: 409 },
+        ),
+      ),
+    )
+    renderParty(partyEffectsReadyFixture.id)
+    const panel = await openPanel('Inventário')
+    fireEvent.click(
+      await within(panel).findByRole('listitem', { name: /^2× Poção de Cura/ }),
+    )
+    const menu = await screen.findByRole('dialog', { name: 'Poção de Cura' })
+    fireEvent.click(
+      within(menu).getByRole('button', { name: 'Ativar efeito 1' }),
+    )
+    fireEvent.click(within(menu).getByRole('button', { name: 'Sim' }))
+    await waitFor(() => expect(status().textContent).toBe(text))
+  })
+
   it('REQ-296: Enter na carta abre o mini menu e Esc fecha devolvendo o foco', async () => {
     renderParty(partyEffectsReadyFixture.id)
     const panel = await openPanel('Inventário')

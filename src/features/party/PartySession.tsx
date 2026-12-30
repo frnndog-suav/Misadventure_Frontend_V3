@@ -3559,7 +3559,10 @@ function PartySessionView({ partyId }: { partyId: string }) {
           : ['activate', 'useAbility', 'useClassTechnique'].includes(
                 action.variables.operation,
               )
-            ? errorText(action.error)
+            ? action.error instanceof ActionNotAllowedError &&
+              action.error.reason === 'attributeNotInDiscard'
+              ? refusalText(action.error, preparedName) // REQ-54
+              : errorText(action.error)
             : action.variables.operation === 'transferMount'
               ? transferRefusalText(
                   action.error,
