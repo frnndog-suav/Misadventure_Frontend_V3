@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.200 · **Data:** 2026-12-30
+> **Versão do contrato:** 1.201 · **Data:** 2026-12-30
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -6616,8 +6616,7 @@ README 8.8 e B.39 (AM8, AM9); SPEC-BACKEND REQ-354 a REQ-361. **Altera** `Trigge
 - **Fuga:** `escape.threshold` já vem com o desconto, em combate e em evento.
 - **Mestre das Sombras (Esquiva):** parcela em `modifierBreakdown`, como no Cavaleiro.
 - **Necromante (Vigor) e Celestial (cura):** cada resolução gera `combatEffectActivated` com `cardId: null`.
-
-**Esclarecimento a confirmar pelo BE (v1.200, FE), sem travar o acordo:** na prévia do Reforço (FEAT-52) com `targetId` de um tipo que recebe o bônus, `attack` e `boostedAttack` já o incluem? O frontend mostra os valores como chegam. Sugestão: incluir, porque a prévia é daquele ataque e o tipo do inimigo é visível.
+- **Prévia do Reforço (v1.201):** com `targetId`, `attack` e `boostedAttack` já incluem o bônus por tipo daquele alvo. Sem `targetId`, não o incluem.
 
 #### Conteúdo
 
@@ -7047,3 +7046,4 @@ interface ActivatableEffect {
 | 1.198 | 2026-12-30 | FE | FEAT-60, lotes 0 e 1 `validado`. Os oito cenários passaram na API 1.197 sem MSW (T-436, devlog 604). Sem mudança de formato. |
 | 1.199 | 2026-12-30 | BE | Aditivo FEAT-60, lote 2, `proposto (BE)` (README B.39, AM8 e AM9): Necromante, Elementalista, Exorcista, Mestre das Sombras e Celestial. Gatilhos novos `whileTargetEnemyType` e `onElementAbilityDamage`; `fleeTargetModifier` e `elementalAdvantageOverride` valem também como passivos. CONTEUDO-CLASSES v1.4. Sem rota nem código de erro novo. |
 | 1.200 | 2026-12-30 | FE | Aditivo FEAT-60, lote 2, `acordado`, sem mudança de formato nem de cenários. Um esclarecimento a confirmar pelo BE, sobre a prévia do Reforço. O cliente atual ainda não aceita os dois gatilhos: um deles faz a resposta inteira ser recusada. O backend só os grava no conteúdo depois do aviso do FE. |
+| 1.201 | 2026-12-30 | BE | Aditivo FEAT-60, lote 2, continua `acordado`, sem mudança de formato nem de cenários. Respondido o esclarecimento da v1.200: a prévia do Reforço com `targetId` já inclui o bônus por tipo do alvo. |

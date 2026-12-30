@@ -1,7 +1,10 @@
 import { expect, it } from 'vitest'
 import type { Card } from '../../api/catalog'
 import type { Effect } from '../../api/effects'
-import { classesFixture } from '../../mocks/classFixtures'
+import {
+  classesFixture,
+  batchTwoClassesFixture,
+} from '../../mocks/classFixtures'
 import {
   grayHarborFixture,
   shortSwordFixture,
@@ -61,8 +64,46 @@ it('REQ-369: os tipos novos têm nome em português', () => {
     'whileEquipped',
     'onBasicAttack',
     'onCombatCycleEnd',
+    'whileTargetEnemyType',
+    'onElementAbilityDamage',
   ])
     expect(partKindLabel('trigger', kind)).not.toBe(kind)
   for (const kind of ['combatAuraFlat', 'extraEnchantment'])
     expect(partKindLabel('activation', kind)).not.toBe(kind)
+})
+
+it('REQ-369: carta e classe preservam os gatilhos e passivos do lote 2', () => {
+  const all = batchTwoClassesFixture.flatMap((c) =>
+    c.specializations.flatMap((s) => s.effects),
+  )
+  expect(all).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        trigger: { kind: 'whileTargetEnemyType', enemyTypes: ['undead'] },
+      }),
+      expect.objectContaining({
+        trigger: { kind: 'onElementAbilityDamage', element: 'celestial' },
+      }),
+      ...[
+        { kind: 'fleeTargetModifier', amount: -3 },
+        { kind: 'elementalAdvantageOverride', percent: 50 },
+      ].map((activation) =>
+        expect.objectContaining({
+          trigger: null,
+          duration: { kind: 'whileSourceActive' },
+          activation: [activation],
+        }),
+      ),
+    ]),
+  )
+  const form = formFromCard({ ...shortSwordFixture, effects: all } as Card)
+  expect(toInput(form)).toMatchObject({ effects: all })
+  for (const classDefinition of batchTwoClassesFixture) {
+    const input = toClassInput(
+      formFromClass({ status: 'published', classDefinition }),
+    )
+    expect(input?.specializations?.map((s) => s.effects)).toEqual(
+      classDefinition.specializations.map((s) => s.effects),
+    )
+  }
 })

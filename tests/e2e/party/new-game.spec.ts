@@ -1,3 +1,4 @@
+import { batchTwoClassesFixture } from '../../../src/mocks/classFixtures'
 import { expect, test, type Page } from '@playwright/test'
 
 const next = (page: Page) => page.getByRole('button', { name: 'Próximo' })
@@ -805,4 +806,52 @@ test('REQ-362: a Técnica escolhida na etapa Classe vai no pedido de criação',
     techniqueAttribute: 'endurance',
   })
   await expect(page).toHaveURL(/\/grupo\/party-os-teimosos$/)
+})
+
+test('REQ-324 e REQ-369: os cinco textos do lote 2 cabem em 1280 × 720', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript((classes) => {
+    const fetch = window.fetch
+    window.fetch = async (input, init) => {
+      if (String(input).endsWith('/catalog/classes'))
+        return Response.json(classes)
+      return fetch(input, init)
+    }
+  }, batchTwoClassesFixture)
+  await page.goto('/novo')
+  await identity(page)
+  await next(page).click()
+  const details = page.getByRole('region', { name: 'Detalhes da classe' })
+  for (const [name, texts] of [
+    [
+      'Clérigo',
+      ['Contra Espíritos, Demônios e Mortos-vivos, ganhe +4 de Ataque.'],
+    ],
+    [
+      'Mago',
+      [
+        'Ao derrotar inimigos, restaure 5 de Vigor. Contra Mortos-vivos, ganhe +3 de Ataque.',
+        'Sua vantagem elemental dá +50% de dano em vez de +25%.',
+      ],
+    ],
+    ['Monge', ['Ganhe +8 de Esquiva. O valor para fugir diminui em 3.']],
+    [
+      'Feiticeiro',
+      ['Ao causar dano com uma habilidade Celestial, cure 3 de vida.'],
+    ],
+  ] as const) {
+    await page.getByRole('radio', { name: new RegExp('^' + name) }).check()
+    await page.evaluate(() => document.fonts.ready)
+    for (const text of texts)
+      await expect(details.getByText(text, { exact: true })).toBeInViewport({
+        ratio: 1,
+      })
+    expect(
+      await details.evaluate((el) => el.scrollHeight - el.clientHeight),
+    ).toBe(0)
+    await expect(next(page)).toBeInViewport({ ratio: 1 })
+  }
 })

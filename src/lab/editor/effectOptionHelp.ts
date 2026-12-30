@@ -186,6 +186,9 @@ const fileKindLabels: Record<string, string> = {
   whileEquipped: 'Enquanto tiver o equipamento em uso',
   onBasicAttack: 'Ao fazer um ataque básico',
   onCombatCycleEnd: 'Ao fim de cada ciclo de combate',
+  whileTargetEnemyType: 'Ao atacar um inimigo de um dos tipos indicados',
+  onElementAbilityDamage:
+    'Ao causar dano com uma habilidade do elemento indicado',
   combatAuraFlat: 'Bônus para si e aliados no combate',
   extraEnchantment: 'Encantamento extra',
 }

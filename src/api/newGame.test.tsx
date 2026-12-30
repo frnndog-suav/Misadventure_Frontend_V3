@@ -20,7 +20,10 @@ import {
   buildCheckTooSmallFixture,
   uploadedAvatarFixture,
 } from '../mocks/newGameFixtures'
-import { warriorClassFixture } from '../mocks/classFixtures'
+import {
+  warriorClassFixture,
+  batchTwoClassesFixture,
+} from '../mocks/classFixtures'
 import { mageDraftFixture, mageInput } from '../mocks/editorFixtures'
 import { classDefinitionSchema, useAvatars, useClasses } from './catalog'
 import type { ClassInput } from './editor'
@@ -298,4 +301,25 @@ describe('REQ-212: avatares enviados', () => {
     await waitFor(() => expect(result.current.isError).toBe(true))
     expect(result.current.error?.message).toBe('Use PNG, JPEG ou WebP.')
   })
+})
+
+it('REQ-369: o catálogo aceita as cinco especializações com efeitos do lote 2', async () => {
+  server.use(
+    http.get('*/catalog/classes', () =>
+      HttpResponse.json(batchTwoClassesFixture),
+    ),
+  )
+  const { result } = renderHook(() => useClasses(), { wrapper })
+  await waitFor(() => expect(result.current.isSuccess).toBe(true))
+  const specs = result.current
+    .data!.flatMap((c) => c.specializations)
+    .filter((s) => s.effects.length)
+  expect(specs.map((s) => s.id).sort()).toEqual([
+    'celestial',
+    'elementalist',
+    'exorcist',
+    'necromancer',
+    'shadow-master',
+  ])
+  expect(result.current.data).toEqual(batchTwoClassesFixture)
 })

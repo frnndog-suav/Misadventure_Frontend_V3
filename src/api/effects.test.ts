@@ -9,6 +9,7 @@ import {
   triggerSchema,
   zoneEffectSchema,
 } from './effects'
+import { enemyTypeSchema } from './vocabulary'
 import { cardSchema } from './catalog'
 import { actionNotAllowedDetailsSchema, partySchema } from './parties'
 import { healingPotionFixture } from '../mocks/catalogFixtures'
@@ -333,6 +334,7 @@ describe('REQ-369: formatos da FEAT-60', () => {
     { kind: 'whileEquipped', slots: ['weapon'], tags: ['Espada'] },
     { kind: 'onBasicAttack', tags: [], firstOfTurn: true },
     { kind: 'onCombatCycleEnd' },
+    { kind: 'onElementAbilityDamage', element: 'celestial' },
   ])('REQ-369: aceita o gatilho $kind com limite', (trigger) => {
     const input = { ...effect, trigger, limit: { uses: 2, per: 'combat' } }
     expect(effectSchema.parse(input)).toEqual(input)
@@ -349,6 +351,16 @@ describe('REQ-369: formatos da FEAT-60', () => {
   })
 
   it.each([
+    { trigger: { kind: 'whileTargetEnemyType', enemyTypes: [] } },
+    {
+      trigger: {
+        kind: 'whileTargetEnemyType',
+        enemyTypes: Array(12).fill('undead'),
+      },
+    },
+    { trigger: { kind: 'whileTargetEnemyType', enemyTypes: ['unknown'] } },
+    { trigger: { kind: 'onElementAbilityDamage', element: 'unknown' } },
+    { trigger: { kind: 'onElementAbilityDamage' } },
     { limit: { uses: 0, per: 'combat' } },
     { limit: { uses: 1, per: 'turn' } },
     { trigger: { kind: 'whileHealthPercent', percent: 50 } },
@@ -376,4 +388,11 @@ describe('REQ-369: formatos da FEAT-60', () => {
     }
     expect(playerStatusSchema.parse(status)).toEqual(status)
   })
+})
+
+it('REQ-369: aceita de um a onze tipos de alvo', () => {
+  for (const enemyTypes of [['undead'], enemyTypeSchema.options]) {
+    const trigger = { kind: 'whileTargetEnemyType', enemyTypes }
+    expect(triggerSchema.parse(trigger)).toEqual(trigger)
+  }
 })

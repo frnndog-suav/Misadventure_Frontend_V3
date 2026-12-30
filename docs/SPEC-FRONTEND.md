@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.251 · **Data:** 2026-12-30
+> **Versão da spec:** 2.252 · **Data:** 2026-12-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -4212,7 +4212,7 @@ Fora desta tarefa: criar os efeitos que faltam.
 
 - Os oito cenários da seção passam contra a API real, com o MSW desligado.
 
-- [ ] **T-437 — Aceitar os gatilhos do lote 2 da FEAT-60** (REQ-369, D-210).
+- [x] **T-437 — Aceitar os gatilhos do lote 2 da FEAT-60** (REQ-369, D-210).
 
 #### Critérios da T-437
 
@@ -4756,3 +4756,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.249 | 2026-12-30 | T-435: texto da especialização na provação, no resumo e nas fichas (devlog 603). |
 | 2.250 | 2026-12-30 | T-436 concluída. Oito cenários da FEAT-60 validados na API 1.197 (devlog 604). |
 | 2.251 | 2026-12-30 | FEAT-60, lote 2, planejado: T-437 e T-438. CONTRATO v1.200 (devlog 605). |
+| 2.252 | 2026-12-30 | T-437 concluída com mocks. Cliente e Editor aceitam os gatilhos do lote 2 da FEAT-60 (CONTRATO v1.201, devlog 606). |
