@@ -90,7 +90,7 @@
 
 .play__order {
   /* Acompanha a altura, para a tela caber em 1280×720. */
-  --art-height: min(12rem, 19vh);
+  --art-height: min(12rem, 32vh - 9rem);
   display: flex;
   /* `safe`: quando não cabe, a rolagem alcança as duas pontas. */
   justify-content: safe center;

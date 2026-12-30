@@ -175,11 +175,10 @@ export function AbilitiesSection() {
   const [filters, setFilters] = useState<AbilityQuery>({})
   const [page, setPage] = useState(1)
   const [pageSize, setSize] = useState<AbilityPage['pageSize']>(25)
-  const { data, error, isPlaceholderData } = useAbilities({
-    ...filters,
-    page,
-    pageSize,
-  })
+  const { data, error, isPlaceholderData } = useAbilities(
+    { ...filters, page, pageSize },
+    true,
+  )
   const mutation = useAbilityMutation()
   const failure = mutation.error
   const refs =

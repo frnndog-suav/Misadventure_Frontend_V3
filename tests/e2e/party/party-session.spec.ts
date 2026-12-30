@@ -1244,6 +1244,36 @@ test.describe('REQ-50/REQ-51: cofre e Vasculhar (MSW)', () => {
         .getByRole('listitem'),
     ).toHaveText(['1× Vara de Pesca', '1× Peixe Prateado'])
   })
+
+  test('T-426: no detalhe do material o fundo gira e cobre a arte; parado com movimento reduzido', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/grupo/party-com-vara')
+    await openHere(page)
+    await page.getByRole('button', { name: 'Vasculhar', exact: true }).click()
+    await page
+      .getByRole('dialog', { name: 'Vasculhar' })
+      .getByRole('button', { name: 'Vasculhar Peixe Prateado', exact: true })
+      .click()
+    await openInventory(page)
+    await page
+      .getByRole('dialog', { name: 'Inventário' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Peixe Prateado' })
+      .click({ button: 'right' })
+    const detail = page.getByRole('dialog', { name: 'Detalhe: Peixe Prateado' })
+    const background = detail.locator('.ma-item-background')
+    await expect(background).toHaveCSS('animation-duration', '60s')
+    // Quadrado com lado maior que a diagonal da área: nenhum canto aparece.
+    const [side, diagonal] = await background.evaluate((el: HTMLElement) => {
+      const area = el.parentElement!
+      return [el.offsetWidth, Math.hypot(area.offsetWidth, area.offsetHeight)]
+    })
+    expect(side).toBeGreaterThanOrEqual(diagonal)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(background).toHaveCSS('animation-name', 'none')
+  })
 })
 
 test.describe('REQ-52: Usar cofre (MSW)', () => {

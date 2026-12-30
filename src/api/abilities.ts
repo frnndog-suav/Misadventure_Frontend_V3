@@ -84,12 +84,15 @@ export function abilityPath(query: AbilityQuery) {
   return params.size ? base + '?' + params : base
 }
 const detail = (id: string) => base + '/' + encodeURIComponent(id)
-export function useAbilities(query: AbilityQuery = {}) {
+/**
+ * `keepPrevious`: a página anterior fica visível enquanto a nova chega (T-425).
+ * Só para tabelas: numa busca de escolha, deixaria clicar num resultado antigo.
+ */
+export function useAbilities(query: AbilityQuery = {}, keepPrevious = false) {
   return useQuery({
     queryKey: [...editorKey, 'abilities', query],
     queryFn: () => contentRequest(abilityPageSchema, 'GET', abilityPath(query)),
-    // A página anterior fica visível enquanto a nova chega (T-425).
-    placeholderData: keepPreviousData,
+    placeholderData: keepPrevious ? keepPreviousData : undefined,
   })
 }
 export function abilityOptions(id: string) {
