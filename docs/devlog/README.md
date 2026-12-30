@@ -644,3 +644,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 601 | FEAT-60 | [Acordo dos lotes 0 e 1 das especializações](601-feat-60-acordo.md) | concluída |
 | 602 | T-434 | [Cliente aceita os efeitos das especializações](602-t-434-formatos-das-especializacoes.md) | concluída |
 | 603 | T-435 | [Texto da especialização nas fichas e na provação](603-t-435-texto-da-especializacao.md) | aguardando revisão |
+| 604 | T-436 | [Validação dos lotes 0 e 1 da FEAT-60](604-feat-60-validacao.md) | aguardando revisão |

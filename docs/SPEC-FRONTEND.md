@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.249 · **Data:** 2026-12-30
+> **Versão da spec:** 2.250 · **Data:** 2026-12-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -4206,7 +4206,7 @@ Fora desta tarefa: criar os efeitos que faltam.
 - Mostrar `description` em `QuestPanel` (provação), `HostSummary`, `MemberState` e `HelperSheet`. Com `null`, sem espaço vazio.
 - Conferir em 1280 × 720 o texto mais longo (Espadachim), sem corte nem botão escondido.
 
-- [ ] **T-436 — Validar a FEAT-60 (lotes 0 e 1) com o backend real** (REQ-369 e REQ-370, depende das anteriores e do backend).
+- [x] **T-436 — Validar a FEAT-60 (lotes 0 e 1) com o backend real** (REQ-369 e REQ-370, depende das anteriores e do backend).
 
 #### Critérios da T-436
 
@@ -4738,3 +4738,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.247 | 2026-12-30 | FEAT-60, lotes 0 e 1, planejada: REQ-369, REQ-370, D-210 e T-434 a T-436. CONTRATO v1.196. |
 | 2.248 | 2026-12-30 | T-434: o cliente e o Editor aceitam os formatos da FEAT-60. Complemento da D-210 (devlog 602). |
 | 2.249 | 2026-12-30 | T-435: texto da especialização na provação, no resumo e nas fichas (devlog 603). |
+| 2.250 | 2026-12-30 | T-436 concluída. Oito cenários da FEAT-60 validados na API 1.197 (devlog 604). |
