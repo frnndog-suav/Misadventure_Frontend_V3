@@ -161,6 +161,41 @@ describe('RandomEventFace', () => {
     expect(selectEvent).not.toHaveBeenCalled()
   })
 
+  it('REQ-306: na partida, a recompensa listada abre as informações com clique e o detalhe com o botão direito, sem acionar a carta de origem', async () => {
+    const origin = vi.fn()
+    renderWithClient(
+      <div onClick={origin} onContextMenu={origin}>
+        <RandomEventFace
+          card={{
+            ...executable,
+            goodOutcome: {
+              text: 'Um cavalo.',
+              steps: [
+                { type: 'grantReward', cardId: plowHorseFixture.id, copies: 1 },
+              ],
+            } as (typeof executable)['goodOutcome'],
+          }}
+          view="inGame"
+          resolution="success"
+        />
+      </div>,
+    )
+    const thumb = await screen.findByRole('button', {
+      name: 'Informações: Cavalo de Arado',
+    })
+    fireEvent.click(thumb)
+    const info = screen.getByRole('dialog', { name: /^Informações: / })
+    fireEvent.keyDown(info, { key: 'Escape' })
+    expect(thumb).toHaveFocus()
+    fireEvent.contextMenu(thumb)
+    const detail = screen.getByRole('dialog', { name: /^Detalhe: / })
+    fireEvent.contextMenu(detail)
+    fireEvent.keyDown(detail, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(thumb).toHaveFocus()
+    expect(origin).not.toHaveBeenCalled()
+  })
+
   it('REQ-245: fileira de passos acessível pelo teclado nos dois desfechos', () => {
     renderWithClient(
       <FramedCard
@@ -179,7 +214,11 @@ describe('RandomEventFace', () => {
     const good = screen.getByRole('group', { name: 'Coisa boa' })
     expect(await within(good).findByText('Cavalo de Arado')).toBeInTheDocument()
     expect(good).toHaveTextContent('2 do deck de recompensas')
-    expect(within(good).queryByRole('button')).toBeNull()
+    expect(
+      within(good).getByRole('button', {
+        name: 'Informações: Cavalo de Arado',
+      }),
+    ).toBeInTheDocument()
   })
 
   it('REQ-250: "Limiar de fuga" em destaque com tooltip', async () => {

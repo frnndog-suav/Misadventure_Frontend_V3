@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import type { Card, EquipmentSlot } from '../../api/catalog'
 import {
   ActionNotAllowedError,
@@ -17,6 +23,9 @@ import { paymentChoices, pickKey, type PickedCopies } from './eventPayment'
 import { LeaveAction } from './LeaveAction'
 import { Carousel } from '../../ui/Carousel'
 import { FramedCard } from '../../ui/cards/FramedCard'
+import { OutcomeBlock } from '../../ui/cards/RandomEventFace'
+import { Tooltip } from '../../ui/overlays/Tooltip'
+import { measurePayment, type PaymentBoxes } from './paymentBoxes'
 
 type Encounter = NonNullable<Party['randomEventEncounter']>
 type Player = PartyMember['player']
@@ -39,58 +48,105 @@ const resultText = {
   timedOut: 'Revés por tempo esgotado',
 }
 
-function Receipts({ payments, cards }: { payments: Receipt[]; cards: Cards }) {
-  if (!payments.length) return null
+/**
+ * O que já foi pago além das cartas da mão, que ficam na área de pagamento
+ * (T-406): sem identificador de requisito nem de cópia.
+ */
+function OtherPayments({
+  payments,
+  cards,
+  result = false,
+}: {
+  payments: Receipt[]
+  cards: Cards
+  /** No resultado, nenhuma carta usada é listada (D-197). */
+  result?: boolean
+}) {
+  const items = payments.flatMap((receipt, index): [string, ReactNode][] => [
+    ...(['gold', 'health', 'vigor'] as const).flatMap(
+      (resource): [string, ReactNode][] =>
+        receipt[resource] === undefined
+          ? []
+          : [
+              [
+                `${index}:${resource}`,
+                <>
+                  <ResourceIcon resource={resource} inline />{' '}
+                  {resourceName[resource]} {receipt[resource]}
+                </>,
+              ],
+            ],
+    ),
+    ...(result ? [] : (receipt.movedAttributeCards ?? [])).map(
+      ({ copyId, cardId }): [string, ReactNode] => [
+        `${index}:${copyId}`,
+        `Movida: ${nameOf(cards, cardId, cardId)}`,
+      ],
+    ),
+    ...(receipt.equipment ?? []).map(
+      ({ slot, cardId }): [string, ReactNode] => [
+        `${index}:${slot}`,
+        `${nameOf(cards, cardId, cardId)} (${categoryCatalog[slot].label})`,
+      ],
+    ),
+    ...(receipt.resources ?? []).map(
+      ({ cardId, copies }): [string, ReactNode] => [
+        `${index}:${cardId}`,
+        `${copies} × ${nameOf(cards, cardId, cardId)}`,
+      ],
+    ),
+  ])
+  if (items.length === 0) return null
   return (
-    <ul aria-label="Recibos de pagamento">
-      {payments.map((receipt, index) => (
-        <li key={index}>
-          {receipt.requirementId}
-          {receipt.gold !== undefined && (
-            <span>
-              {' · '}
-              <ResourceIcon resource="gold" inline /> Ouro {receipt.gold}
-            </span>
-          )}
-          {receipt.health !== undefined && (
-            <span>
-              {' · '}
-              <ResourceIcon resource="health" inline /> Vida {receipt.health}
-            </span>
-          )}
-          {receipt.vigor !== undefined && (
-            <span>
-              {' · '}
-              <ResourceIcon resource="vigor" inline /> Vigor {receipt.vigor}
-            </span>
-          )}
-          {receipt.handCards?.map(({ copyId, cardId }) => (
-            <span key={copyId}>
-              {' '}
-              · {nameOf(cards, cardId, cardId)} ({copyId})
-            </span>
-          ))}
-          {receipt.movedAttributeCards?.map(({ copyId, cardId }) => (
-            <span key={copyId}>
-              {' '}
-              · Movida {nameOf(cards, cardId, cardId)} ({copyId})
-            </span>
-          ))}
-          {receipt.equipment?.map(({ slot, cardId }) => (
-            <span key={slot}>
-              {' '}
-              · {nameOf(cards, cardId, cardId)} ({categoryCatalog[slot].label})
-            </span>
-          ))}
-          {receipt.resources?.map(({ cardId, copies }) => (
-            <span key={cardId}>
-              {' '}
-              · {copies} × {nameOf(cards, cardId, cardId)}
-            </span>
-          ))}
-        </li>
+    <ul className="event-paid" aria-label="Também pago">
+      {items.map(([key, content]) => (
+        <li key={key}>{content}</li>
       ))}
     </ul>
+  )
+}
+
+const resourceName = { gold: 'Ouro', health: 'Vida', vigor: 'Vigor' }
+
+/** O que falta pagar num requisito, numa linha só (T-406). */
+function Due({ progress }: { progress: Encounter['requirements'][number] }) {
+  const { remaining, status, amountDue } = progress
+  if (status === 'paid' || (!remaining && amountDue === null))
+    return requirementStatus[status]
+  if (!remaining) return `Falta pagar ${amountDue}`
+  if ('copies' in remaining)
+    return remaining.copies === 1
+      ? 'Falta 1 carta'
+      : `Faltam ${remaining.copies} cartas`
+  const parts: [string, ReactNode][] = [
+    ...Object.entries(remaining.specific)
+      .filter(([, count]) => count > 0)
+      .map(([attribute, count]): [string, ReactNode] => [
+        attribute,
+        <>
+          {count} <Term id={attribute as keyof typeof remaining.specific} />
+        </>,
+      ]),
+    ...(remaining.any > 0
+      ? [
+          ['any', `${remaining.any} de qualquer atributo`] as [
+            string,
+            ReactNode,
+          ],
+        ]
+      : []),
+  ]
+  if (parts.length === 0) return requirementStatus[status]
+  return (
+    <>
+      Falta pagar{' '}
+      {parts.map(([key, part], index) => (
+        <span key={key}>
+          {index > 0 && ' e '}
+          {part}
+        </span>
+      ))}
+    </>
   )
 }
 
@@ -123,7 +179,12 @@ function PaymentCards({
   return (
     <Carousel label={chosen.length ? 'Cartas escolhidas' : 'Cartas pagas'}>
       {paid.map(({ copyId, cardId }) => (
-        <li key={copyId} className="payment-card" data-paid="">
+        <li
+          key={copyId}
+          className="payment-card"
+          data-paid=""
+          data-payment-card={copyId}
+        >
           <span className="payment-card__name">
             Paga: {nameOf(cards, cardId, cardId)}
           </span>
@@ -131,10 +192,10 @@ function PaymentCards({
         </li>
       ))}
       {chosen.map(({ copyId, cardId }) => (
-        <li key={copyId} className="payment-card">
+        <li key={copyId} className="payment-card" data-payment-card={copyId}>
           <button
             type="button"
-            aria-label={`Tirar ${nameOf(cards, cardId, cardId)} (${copyId}) do pagamento`}
+            aria-label={`Tirar ${nameOf(cards, cardId, cardId)} do pagamento`}
             onClick={() => onRemove?.(copyId)}
           >
             {face(cardId)}
@@ -224,7 +285,7 @@ function RequirementPayment({
 
   return (
     <fieldset disabled={pending}>
-      <legend>Pagamento</legend>
+      <legend className="visually-hidden">Pagamento</legend>
       {random && <p>O jogo sorteia uma carta da mão.</p>}
       {handCount > 0 && hand.length > 0 && (
         <div
@@ -233,14 +294,21 @@ function RequirementPayment({
           data-hand-drop=""
           data-over={over || undefined}
         >
-          <strong>
-            {single ? 'Solte aqui para pagar' : 'Solte aqui para selecionar'}
-          </strong>
-          <span>
-            {single
-              ? 'Arraste uma carta destacada da mão ou clique nela.'
-              : `Escolha ${handCount} da mão: arraste ou clique na carta.`}
-          </span>
+          {/* T-406: o texto ensina a pagar e sai quando há cartas. */}
+          {paid.length + (single ? 0 : handCards.length) === 0 && (
+            <>
+              <strong>
+                {single
+                  ? 'Solte aqui para pagar'
+                  : 'Solte aqui para selecionar'}
+              </strong>
+              <span>
+                {single
+                  ? 'Arraste uma carta destacada da mão ou clique nela.'
+                  : `Escolha ${handCount} da mão: arraste ou clique na carta.`}
+              </span>
+            </>
+          )}
           <PaymentCards
             paid={paid}
             chosen={
@@ -352,11 +420,7 @@ function EncounterControls({
       className="campaign-panel campaign-encounter"
       aria-label="Evento aleatório"
     >
-      <h2>
-        {encounter.phase === 'anticipation'
-          ? 'Antecipação'
-          : 'Evento aleatório'}
-      </h2>
+      {encounter.phase === 'anticipation' && <h2>Antecipação</h2>}
       {/* REQ-210: verso com estampa reflexiva; clicável quando o backend permite revelar. */}
       {allowed('revealEvent') ? (
         <button
@@ -385,63 +449,30 @@ function EncounterControls({
             aria-label="Progresso dos requisitos"
           >
             {encounter.requirements.map((progress) => {
-              const { requirementId, remaining, status, amountDue } = progress
+              const { requirementId } = progress
               const requirement = card.requirements.find(
                 ({ id }) => id === requirementId,
               )
               const paidCards = encounter.payments
                 .filter((p) => p.requirementId === requirementId)
                 .flatMap((p) => p.handCards ?? [])
-              const paid = paidCards.length
               const paying = allowed('payEventRequirement') && progress.payable
-              const left =
-                remaining &&
-                ('copies' in remaining
-                  ? remaining.copies
-                  : remaining.any +
-                    Object.values(remaining.specific).reduce(
-                      (a, b) => a + b,
-                      0,
-                    ))
+              const choices = paymentChoices(progress, requirement, player)
+              const dropping =
+                paying && choices.handCount > 0 && choices.hand.length > 0
               const resource = requirement && requirementResource(requirement)
               return (
                 <li key={requirementId}>
-                  <p>
+                  <p className="event-due">
                     {resource && <ResourceIcon resource={resource} inline />}{' '}
-                    {requirement?.text ?? requirementId} ·{' '}
-                    {requirementStatus[status]}
-                  </p>
-                  {left != null && (
-                    <p className="event-count" aria-live="polite">
-                      <span key={paid + '-' + left}>
-                        Pagas: {paid} · Restantes: {left}
+                    <span>{requirement?.text ?? 'Requisito'}</span>{' '}
+                    <strong aria-live="polite">
+                      <span key={JSON.stringify(progress.remaining)}>
+                        <Due progress={progress} />
                       </span>
-                    </p>
-                  )}
-                  {remaining &&
-                    ('copies' in remaining ? (
-                      <p>Cópias restantes: {remaining.copies}</p>
-                    ) : (
-                      <p>
-                        Restam{' '}
-                        {Object.entries(remaining.specific).map(
-                          ([attribute, count]) => (
-                            <span key={attribute}>
-                              {count}{' '}
-                              <Term
-                                id={
-                                  attribute as keyof typeof remaining.specific
-                                }
-                              />{' '}
-                              ·{' '}
-                            </span>
-                          ),
-                        )}
-                        {remaining.any} de qualquer atributo.
-                      </p>
-                    ))}
-                  {amountDue !== null && <p>Quantidade devida: {amountDue}</p>}
-                  {!paying && paid > 0 && (
+                    </strong>
+                  </p>
+                  {!dropping && paidCards.length > 0 && (
                     <div className="event-drop" data-paid="">
                       <PaymentCards
                         paid={paidCards}
@@ -476,7 +507,7 @@ function EncounterControls({
               )
             })}
           </ul>
-          <Receipts payments={encounter.payments} cards={cards} />
+          <OtherPayments payments={encounter.payments} cards={cards} />
           <div className="event-actions">
             {allowed('resolveEvent') && (
               <button
@@ -495,21 +526,12 @@ function EncounterControls({
               />
             )}
             {canEscape && (
-              <>
-                <LeaveAction
-                  kind="escapeEvent"
-                  escape={escape}
-                  pending={pending}
-                  onConfirm={() => send('escapeEvent')}
-                />
-                <span>
-                  Fuga: <ResourceIcon resource="vigor" inline />{' '}
-                  {escape.vigorCost} de Vigor ·{' '}
-                  {escape.automatic
-                    ? 'automática'
-                    : `limiar ${escape.threshold}`}
-                </span>
-              </>
+              <LeaveAction
+                kind="escapeEvent"
+                escape={escape}
+                pending={pending}
+                onConfirm={() => send('escapeEvent')}
+              />
             )}
           </div>
           {error instanceof ActionNotAllowedError &&
@@ -542,22 +564,38 @@ function EncounterControls({
   )
 }
 
-const phaseLabel = {
-  anticipation: 'Antecipação',
-  encounter: 'Encontro',
-  success: 'Êxito',
-  setback: 'Revés',
-} satisfies Record<Encounter['phase'], string>
+const outcomePhase = { success: 'Êxito', setback: 'Revés', escaped: 'Fuga' }
 
-/** Linha do tempo das fases (README 14.3, REQ-210); a fase acesa vem do backend. */
-function PhaseTimeline({ phase }: { phase: Encounter['phase'] }) {
+/**
+ * Fases do evento no topo do quadro (README 14.3, REQ-210, T-406). A fase e o
+ * desfecho vêm do backend; fica montada entre o encontro e o resultado para a
+ * luz correr de uma etapa à outra.
+ */
+export function EventPhases({
+  phase,
+}: {
+  phase: Encounter['phase'] | RandomEventOutcome['resolution']
+}) {
+  const decided =
+    phase === 'anticipation' || phase === 'encounter' ? undefined : phase
+  const steps = [
+    ['anticipation', 'Antecipação'],
+    ['encounter', 'Encontro'],
+    [decided ?? 'outcome', decided ? outcomePhase[decided] : 'Desfecho'],
+  ] as const
+  const current = decided ? 2 : phase === 'anticipation' ? 0 : 1
   return (
-    <ol className="event-timeline" aria-label="Fases do evento">
-      {Object.entries(phaseLabel).map(([id, label]) => (
+    <ol
+      className="event-timeline"
+      aria-label="Fases do evento"
+      data-step={current}
+      data-outcome={decided}
+    >
+      {steps.map(([id, label], index) => (
         <li
-          key={id}
+          key={index}
           data-phase={id}
-          aria-current={id === phase ? 'step' : undefined}
+          aria-current={index === current ? 'step' : undefined}
         >
           {label}
         </li>
@@ -576,6 +614,7 @@ export function RandomEventEncounter({
   error,
   picked,
   onPick,
+  onPaymentLeave,
 }: PickProps & {
   party: Party
   host: PartyMember | undefined
@@ -583,32 +622,73 @@ export function RandomEventEncounter({
   pending: boolean
   onAction: (action: RandomEventAction) => void
   error: Error | null
+  /** Recebe a posição das cartas pagas quando o encontro sai da tela (T-391). */
+  onPaymentLeave: (boxes: PaymentBoxes) => void
 }) {
+  useLayoutEffect(
+    () => () => onPaymentLeave(measurePayment(document)),
+    [onPaymentLeave],
+  )
   const encounter = party.randomEventEncounter
   const owner = party.members.find(({ id }) => id === encounter?.memberId)
   if (!encounter || !owner) return null
   return (
-    <>
-      <EncounterControls
-        key={encounter.id}
-        encounter={encounter}
-        player={owner.player}
-        canAct={owner.id === host?.id && owner.id === party.turn.memberId}
-        cards={cards}
-        pending={pending}
-        onAction={onAction}
-        error={error}
-        picked={picked}
-        onPick={onPick}
-      />
-      <PhaseTimeline phase={encounter.phase} />
-    </>
+    <EncounterControls
+      key={encounter.id}
+      encounter={encounter}
+      player={owner.player}
+      canAct={owner.id === host?.id && owner.id === party.turn.memberId}
+      cards={cards}
+      pending={pending}
+      onAction={onAction}
+      error={error}
+      picked={picked}
+      onPick={onPick}
+    />
   )
 }
 
 export type RandomEventOutcome = NonNullable<
   PartyMember['player']['lastRandomEvent']
 >
+
+/** Indicador do resultado com a própria ajuda (T-406). */
+function Indicator({
+  label,
+  value,
+  help,
+}: {
+  label: ReactNode
+  value: string
+  help: string
+}) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <Tooltip text={help}>
+        {(trigger) => (
+          <dd {...trigger} tabIndex={0}>
+            {value}
+          </dd>
+        )}
+      </Tooltip>
+    </div>
+  )
+}
+
+function replacementHelp({
+  drawn,
+  requested,
+}: RandomEventOutcome['replacement']) {
+  const drew =
+    requested === 0
+      ? 'Nenhuma carta da mão foi usada nos requisitos.'
+      : `Você comprou ${drawn} ${requested === 1 ? 'da 1 carta prevista' : `das ${requested} cartas previstas`}.`
+  return `${drew} Ao fim do evento, você compra uma carta do deck de atributos por carta da mão usada nos requisitos, mesmo se desistir após pagar parte deles. Cartas gastas em efeitos não contam.`
+}
+
+const peakHelp =
+  'O Pico é sua energia máxima. Ele limita o Vigor e influencia todos os modificadores. Este valor mostra quanto o evento aumentou ou diminuiu seu Pico. Aumentar o limite não recarrega o Vigor por si só.'
 
 /** REQ-299: desfecho do encontro, no palco até "Voltar ao mapa". */
 export function RandomEventResult({
@@ -620,72 +700,90 @@ export function RandomEventResult({
   cards: Cards
   onLeave: () => void
 }) {
-  const resultCard = cards.get(result.cardId)
+  const card = cards.get(result.cardId)
+  const resultCard = card?.type === 'randomEvent' ? card : undefined
+  const { peakDelta, replacement, escape, resolution } = result
   const panel = useRef<HTMLElement>(null)
   // REQ-342: o foco sai da mão, cuja carta ampliada cobriria "Voltar ao mapa".
   useEffect(() => panel.current?.focus({ preventScroll: true }), [])
   return (
-    <>
-      <section
-        ref={panel}
-        tabIndex={-1}
-        className="campaign-panel campaign-outcome"
-        aria-label="Resultado do último evento"
-      >
-        <div>
-          <h2>{resultText[result.cause]}</h2>
-          <p>{nameOf(cards, result.cardId, result.cardId)}</p>
+    <section
+      ref={panel}
+      tabIndex={-1}
+      className="campaign-panel campaign-outcome event-result"
+      aria-label="Resultado do último evento"
+      data-resolution={resolution}
+    >
+      {resultCard ? (
+        <div className="campaign-reveal">
+          <DetailEventCard
+            card={resultCard}
+            resolution={resolution}
+            plainFace
+          />
         </div>
-        {/* REQ-245: só o desfecho decidido (nenhum na fuga). */}
-        {resultCard?.type === 'randomEvent' && (
-          <div className="campaign-reveal">
-            <DetailEventCard card={resultCard} resolution={result.resolution} />
-          </div>
-        )}
-        <div>
-          <p>
-            Reposição: {result.replacement.drawn} de{' '}
-            {result.replacement.requested} cartas.
-          </p>
-          <p>
-            <ResourceIcon resource="peak" inline /> Variação de Pico:{' '}
-            {result.peakDelta}
-          </p>
-          {result.escape && (
-            <>
-              <p>
-                <ResourceIcon resource="vigor" inline /> Vigor gasto:{' '}
-                {result.escape.vigorSpent}
-              </p>
-              {result.escape.naturalRoll === null ? (
-                <p>Fuga automática</p>
-              ) : (
-                <p>
-                  Rolagem {result.escape.naturalRoll} · total{' '}
-                  {result.escape.total} · limiar {result.escape.threshold}
-                </p>
-              )}
-              <p>PA perdidos: {result.escape.actionPointsLost}</p>
-              <p>
-                Dívida de PA na próxima vez:{' '}
-                {result.escape.nextTurnActionPointDebtAdded}
-              </p>
-            </>
-          )}
-          <Receipts payments={result.payments} cards={cards} />
-        </div>
-        {/* REQ-342: dentro do painel, no centro e longe da mão. */}
-        <button
-          type="button"
-          className="campaign-primary campaign-leave"
-          onClick={onLeave}
-        >
-          Voltar ao mapa
-        </button>
-      </section>
-      {result.resolution !== 'escaped' && (
-        <PhaseTimeline phase={result.resolution} />
+      ) : (
+        <p>{nameOf(cards, result.cardId, result.cardId)}</p>
       )}
-    </>
+      <div className="event-result__side">
+        <h2>{resultText[result.cause]}</h2>
+        {/* REQ-245: só o desfecho decidido (nenhum na fuga). */}
+        {resultCard && resolution !== 'escaped' && (
+          <OutcomeBlock
+            title={resolution === 'success' ? 'Coisa boa' : 'Coisa ruim'}
+            tone={resolution === 'success' ? 'good' : 'bad'}
+            outcome={
+              resolution === 'success'
+                ? resultCard.goodOutcome
+                : resultCard.badOutcome
+            }
+          />
+        )}
+        <dl className="event-result__numbers">
+          <Indicator
+            label="Reposição"
+            value={`${replacement.drawn} de ${replacement.requested}`}
+            help={replacementHelp(replacement)}
+          />
+          <Indicator
+            label="Variação de Pico"
+            value={
+              peakDelta > 0
+                ? `▲ +${peakDelta}`
+                : peakDelta < 0
+                  ? `▼ −${-peakDelta}`
+                  : '0'
+            }
+            help={peakHelp}
+          />
+        </dl>
+        {escape && (
+          <ul className="event-result__escape">
+            <li>
+              <ResourceIcon resource="vigor" inline /> Vigor gasto:{' '}
+              {escape.vigorSpent}
+            </li>
+            <li>
+              {escape.naturalRoll === null
+                ? 'Fuga automática'
+                : `Rolagem ${escape.naturalRoll} · total ${escape.total} · limiar ${escape.threshold}`}
+            </li>
+            <li>PA perdidos: {escape.actionPointsLost}</li>
+            <li>
+              Dívida de PA na próxima vez: {escape.nextTurnActionPointDebtAdded}
+            </li>
+          </ul>
+        )}
+        <OtherPayments payments={result.payments} cards={cards} result />
+      </div>
+      {/* REQ-342: dentro do painel, no centro e longe da mão. */}
+      <button
+        type="button"
+        className="campaign-primary campaign-leave"
+        onClick={onLeave}
+      >
+        Voltar ao mapa
+      </button>
+    </section>
   )
 }

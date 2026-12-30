@@ -104,6 +104,7 @@ A coluna "Arquivo" é o caminho a partir de `src/ui/`.
 | `Popover`         | `overlays/Popover.tsx`      | `preferSide`, `towardCenter`                                | Conteúdo com controles preso a um elemento.          |
 | `Tooltip`         | `overlays/Tooltip.tsx`      | junto do controle; `nearPointer`, com `avoid`               | Texto curto sem controles, por ponteiro ou foco.     |
 | `ToastStack`      | `toast/ToastStack.tsx`      | `normal`, `attention`; `icon`, `detail`, `sticky`; `others`; `memory` de `useToastMemory`, em quem não desmonta | Resultado de uma ação na partida.                    |
+| `EscapeBanner` | `src/features/party/EscapeBanner.tsx` | sem variantes | "Fuga!" sobre a tela, no evento e no combate. |
 | `HighlightedText` | `toast/HighlightedText.tsx` | única                                                       | Destacar nomes e números numa mensagem.              |
 | `RulesModal`      | `rules/RulesModal.tsx`      | por seção                                                   | Abrir as regras na seção citada.                     |
 | `RulesText`       | `rules/RulesText.tsx`       | com e sem `section`                                         | Texto das regras, carregado sob demanda.             |

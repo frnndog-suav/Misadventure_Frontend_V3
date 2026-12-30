@@ -2276,8 +2276,9 @@ h1 {
   flex: 1;
   min-block-size: 0;
   display: grid;
-  padding: var(--space-3);
-  padding-bottom: 3.6rem;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3);
   background:
     radial-gradient(ellipse at 25% 50%, #58463355, transparent 68%),
     color-mix(in srgb, var(--color-bg) 76%, transparent);
@@ -2306,7 +2307,40 @@ h1 {
 }
 .event-overlay__center fieldset {
   min-width: 0;
-  padding: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.event-due {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+.event-due > strong {
+  margin-inline-start: auto;
+  color: var(--color-interaction);
+}
+/* T-406: o nome inteiro, em duas linhas quando preciso. */
+.event-overlay__center .campaign-reveal .ma-title-viewport .ma-marquee-track {
+  flex: 1;
+  min-inline-size: 0;
+}
+.event-overlay__center .campaign-reveal .ma-card-title {
+  padding: 0;
+  font-size: clamp(12px, 5.4cqi, 19px);
+  letter-spacing: 0;
+  line-height: 1.05;
+  white-space: normal;
+}
+.event-paid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  list-style: none;
+}
+.event-overlay__center .event-paid {
+  padding: 0;
 }
 .event-overlay__center .event-card-back {
   margin: auto;
@@ -2317,14 +2351,89 @@ h1 {
   grid-column: 1 / -1;
   justify-self: center;
   align-self: end;
-  margin: var(--space-2) auto 0;
+  margin: 0 auto 1.1rem;
 }
-.event-overlay__center .campaign-outcome {
-  text-align: center;
+/* T-406: a carta no lugar do encontro; ganhos ou perdas e números à direita. */
+.event-overlay__center .event-result {
+  display: grid;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
 }
-.event-overlay__center .campaign-outcome .campaign-reveal {
+.event-overlay__center .event-result .campaign-reveal {
   width: min(100%, 62cqb, 22rem);
-  margin: auto;
+}
+.event-result__side {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  font-size: var(--text-md);
+}
+.event-overlay__center .event-result__side > * {
+  margin: 0;
+}
+.event-result__side > h2 {
+  font-size: var(--text-lg);
+}
+.event-result[data-resolution='success'] h2 {
+  color: #68ef95;
+}
+.event-result[data-resolution='setback'] h2 {
+  color: #ff8a7a;
+}
+.event-overlay__center .event-result .event-rewards {
+  flex-wrap: wrap;
+  margin-block-start: 0.6em;
+  padding-inline: 0;
+  overflow: visible;
+}
+.event-result__numbers {
+  display: grid;
+  gap: var(--space-2);
+}
+.event-result__numbers > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block-end: var(--space-1);
+  border-block-end: 1px solid var(--color-border);
+}
+.event-result__numbers dd {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: help;
+}
+.event-overlay__center .event-result__escape {
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  list-style: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .event-result__side > *,
+  .event-result__side .event-reward {
+    animation: event-result-in 260ms ease-out backwards;
+  }
+  .event-result__side > :nth-child(2),
+  .event-result__side .event-reward:nth-child(1) {
+    animation-delay: 90ms;
+  }
+  .event-result__side > :nth-child(3),
+  .event-result__side .event-reward:nth-child(2) {
+    animation-delay: 180ms;
+  }
+  .event-result__side > :nth-child(n + 4),
+  .event-result__side .event-reward:nth-child(n + 3) {
+    animation-delay: 240ms;
+  }
+}
+@keyframes event-result-in {
+  from {
+    opacity: 0;
+    translate: 0.8rem 0;
+  }
 }
 .event-overlay__center fieldset label {
   display: inline-flex;
@@ -2363,31 +2472,36 @@ h1 {
   flex: 1;
   min-block-size: 6rem;
 }
+.event-actions small {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.8em;
+}
 .event-actions {
+  margin-block-start: auto;
   display: flex;
+  justify-content: flex-end;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
 }
 @container (min-width: 34rem) {
-  .event-overlay__center .campaign-outcome:has(.campaign-reveal) {
-    display: grid;
+  .event-overlay__center .event-result:has(.campaign-reveal) {
     /* A face deixa a última linha livre para "Voltar ao mapa" (REQ-342). */
-    --face: min(40cqi, 55cqb, 22rem);
-    grid-template-columns: minmax(0, 1fr) var(--face) minmax(0, 1fr);
-    column-gap: 1rem;
-    align-items: center;
-    overflow-wrap: anywhere;
+    --face: min(40cqi, 52cqb, 22rem);
+    grid-template-columns: var(--face) minmax(0, 1fr);
+    column-gap: 2rem;
   }
   .event-overlay__center > .campaign-encounter:has(> .campaign-reveal) {
-    --face: min(40cqi, 62cqb, 22rem);
+    /* A mesma medida e o mesmo lugar do resultado (T-406). */
+    --face: min(40cqi, 52cqb, 22rem);
     padding-left: calc(var(--face) + 2rem);
   }
   .event-overlay__center .campaign-encounter .campaign-reveal {
     position: absolute;
     left: 0.8rem;
     top: 0;
-    bottom: 0;
+    bottom: 3.2rem;
     height: fit-content;
     margin-block: auto;
     width: var(--face);
@@ -2453,62 +2567,102 @@ button.event-card-back:focus-visible {
   }
 }
 
-/* Painel metálico de nave no canto inferior esquerdo; a fase atual fica acesa. */
+/* T-406: painel metálico no topo do quadro; a luz corre até a etapa atual. */
 .event-timeline {
-  position: absolute;
-  inset-inline-start: var(--space-4);
-  inset-block-end: var(--space-4);
-  display: flex;
-  gap: var(--space-3);
+  position: relative;
+  justify-self: center;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  inline-size: min(100%, 44rem);
   margin: 0;
-  padding: var(--space-2) var(--space-3);
-  list-style: none;
-  font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  background: repeating-linear-gradient(90deg, #3a3f45 0 2px, #4a5057 2px 4px);
+  padding: 0.35rem 0.5rem 0.5rem;
   border: 2px solid #23272b;
-  box-shadow: inset 0 0 0 1px #6b737c;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.12), transparent 45%),
+    repeating-linear-gradient(90deg, #30353b 0 2px, #3b4147 2px 4px);
+  box-shadow:
+    inset 0 0 0 1px #6b737c,
+    0 3px 0 #0b0d0f;
+  color: #c3c9d0;
+  font-size: var(--text-sm);
+  list-style: none;
 }
 
 .event-timeline li {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  justify-content: center;
+  gap: var(--space-2);
+  line-height: 1.5rem;
+  text-shadow: 0 1px 0 #000;
 }
 
 .event-timeline li::before {
   content: '';
   inline-size: 0.6rem;
   block-size: 0.6rem;
-  border: 1px solid #23272b;
-  background: #1a1d20;
+  border: 1px solid #14171a;
+  background: #14171a;
 }
 
 .event-timeline li[aria-current='step'] {
-  color: var(--color-text);
+  color: var(--light, #ffda47);
+  font-size: var(--text-md);
+  font-weight: 700;
 }
 
-.event-timeline li[aria-current='step']::before {
+.event-timeline li[aria-current='step']::before,
+.event-timeline::after {
   background: var(--light, #ffda47);
-  box-shadow: 0 0 0.4rem var(--light, #ffda47);
+  box-shadow: 0 0 0.5rem var(--light, #ffda47);
 }
-.event-timeline [data-phase='success'] {
+
+/* O trilho de luz, sob a etapa atual. */
+.event-timeline::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 0.15rem;
+  inset-inline-start: 0.5rem;
+  inline-size: calc((100% - 1rem) / 3);
+  block-size: 3px;
+  translate: calc(var(--step, 0) * 100%) 0;
+}
+
+.event-timeline[data-step='1'] {
+  --step: 1;
+}
+
+.event-timeline[data-step='2'] {
+  --step: 2;
+}
+
+.event-timeline[data-outcome='success'] {
   --light: #68ef95;
 }
-.event-timeline [data-phase='setback'] {
+
+.event-timeline[data-outcome='setback'] {
   --light: #ff5353;
 }
+
+.event-timeline[data-outcome='escaped'] {
+  --light: #dfe5ec;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .event-timeline::after {
+    transition:
+      translate 420ms cubic-bezier(0.3, 0, 0.2, 1),
+      background-color 420ms ease-out;
+  }
+
   .event-timeline li[aria-current='step']::before {
     animation: event-light 900ms ease-in-out infinite alternate;
   }
 }
+
 @keyframes event-light {
   from {
     opacity: 0.55;
-  }
-  to {
-    opacity: 1;
   }
 }
 

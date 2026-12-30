@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import { Popover } from '../../ui/overlays/Popover'
 import { ResourceIcon } from '../../ui/ResourceIcon'
 
@@ -22,6 +22,7 @@ export function LeaveAction({
 )) {
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
+  const costId = useId()
   const label = kind === 'giveUpEvent' ? 'Desistir' : 'Fugir'
   const roll = escape && !escape.automatic && (
     <>
@@ -81,9 +82,17 @@ export function LeaveAction({
         disabled={pending}
         aria-haspopup="dialog"
         aria-expanded={open}
+        aria-describedby={kind === 'escapeEvent' ? costId : undefined}
+        aria-label={label}
         onClick={() => setOpen(true)}
       >
         {label}
+        {kind === 'escapeEvent' && (
+          <small id={costId}>
+            {escape.vigorCost} de Vigor ·{' '}
+            {escape.automatic ? 'automática' : `limiar ${escape.threshold}`}
+          </small>
+        )}
       </button>
       <Popover
         open={open}

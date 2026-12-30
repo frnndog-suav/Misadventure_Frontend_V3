@@ -41,23 +41,15 @@
 .event-drop > span {
   color: var(--color-text-muted);
 }
-/* REQ-354: as cartas ocupam a altura que sobra dentro da área de soltar. */
+/* REQ-354 e T-406: com cartas, o texto sai e elas ficam no centro. */
 .event-drop:has(.carousel) {
-  grid-template: auto auto / minmax(8rem, 12rem) minmax(0, 1fr);
-  align-content: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-content: stretch;
-  gap: var(--space-1) var(--space-3);
   min-block-size: 9rem;
   padding: var(--space-2);
 }
-.event-drop:has(.carousel) > strong {
-  align-self: end;
-}
-.event-drop[data-paid] {
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-}
-.event-drop:not([data-paid]) > .carousel {
-  grid-area: 1 / 2 / span 2;
+.event-drop .carousel > ul {
+  justify-content: safe center;
 }
 .event-drop .carousel {
   justify-self: stretch;
@@ -103,6 +95,26 @@
   padding-inline: var(--space-1);
   background: var(--color-bg);
   color: var(--color-danger);
+}
+/* T-391: a carta usada se desfaz de baixo para cima, no próprio lugar. */
+.payment-ghost {
+  container-type: size;
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  mask-image: linear-gradient(to top, transparent 33%, #000 60%);
+  mask-size: 100% 300%;
+  mask-position: 0 100%;
+  animation: payment-dissolve 330ms ease-in forwards;
+}
+@keyframes payment-dissolve {
+  from {
+    mask-position: 0 0;
+  }
+  to {
+    mask-position: 0 100%;
+    filter: blur(5px) brightness(1.6);
+  }
 }
 /* Os popovers ficam fora de `.campaign`: os controles repetem o visual da mesa. */
 .game-menu :is(button, input, select):not(.overlay-close) {
@@ -162,17 +174,13 @@
   background: var(--color-surface);
   border-color: currentColor;
 }
-.event-count span {
-  display: inline-block;
-  color: var(--color-interaction);
-  font-weight: 700;
-}
 @media (prefers-reduced-motion: no-preference) {
   [data-interaction],
   [data-payment-copy] {
     animation: available-glow 1.6s ease-in-out infinite alternate;
   }
-  .event-count span {
+  .event-due > strong > span {
+    display: inline-block;
     animation: payment-step 0.32s ease-out;
   }
 }

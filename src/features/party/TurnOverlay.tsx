@@ -1,4 +1,9 @@
-import { animated, useReducedMotion, useSpring } from '@react-spring/web'
+import {
+  animated,
+  easings,
+  useReducedMotion,
+  useSpring,
+} from '@react-spring/web'
 import { useEffect, useState } from 'react'
 import { useClasses } from '../../api/catalog'
 import type { PartyMember } from '../../api/parties'
@@ -6,7 +11,7 @@ import { classGlyph, turnTitle } from './memberLabels'
 import { MemberAvatar } from './MemberAvatar'
 import './TurnOverlay.css'
 
-const LEAVE_AFTER_MS = 1100
+const LEAVE_AFTER_MS = 1050
 const GONE_AFTER_MS = 1400
 
 /**
@@ -41,12 +46,20 @@ export function TurnOverlay({
   const style = useSpring({
     from: { opacity: 0, y: still ? 0 : 24 },
     to: { opacity: shown ? 1 : 0, y: still || shown ? 0 : -24 },
-    config: { duration: still ? 120 : 220 },
+    // Retrato e texto no mesmo movimento: chegam devagar e saem sem corte.
+    config: {
+      duration: still ? 120 : 340,
+      easing: shown ? easings.easeOutCubic : easings.easeInCubic,
+    },
   })
 
   if (phase === 'gone') return null
   return (
     <div className="turn-overlay" data-testid="turn-overlay" aria-hidden="true">
+      <animated.div
+        className="turn-overlay__shade"
+        style={{ opacity: style.opacity }}
+      />
       <animated.div
         className="turn-overlay__card"
         style={{

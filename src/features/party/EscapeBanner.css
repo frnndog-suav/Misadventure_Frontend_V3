@@ -1,0 +1,22 @@
+/* T-406: cobre a tela sem receber o ponteiro. */
+.escape-banner {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: rgb(6 8 14 / 0.72);
+  pointer-events: none;
+}
+
+.escape-banner > strong {
+  color: var(--color-text);
+  font-family: var(--font-title);
+  font-size: min(9rem, 18vw);
+  line-height: 1;
+  text-shadow:
+    0 0.3rem 0 #000,
+    -1.5rem 0 0 color-mix(in srgb, var(--color-interaction) 45%, transparent),
+    -3rem 0 0 color-mix(in srgb, var(--color-interaction) 18%, transparent);
+}

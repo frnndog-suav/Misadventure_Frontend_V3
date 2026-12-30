@@ -657,7 +657,9 @@ it.each([
     const id = 'fixture.knockout-' + scenario
     const view = renderParty(id)
     if (scenario === 'fatal-payment') {
-      const life = (await screen.findByText(/Doe 2 PV\. ·/)).closest('li')!
+      const life = (
+        await screen.findByText(/Doe 2 PV/, { selector: 'span' })
+      ).closest('li')!
       fireEvent.click(within(life).getByRole('button', { name: action }))
     } else {
       fireEvent.click(
@@ -924,10 +926,10 @@ it('REQ-57: ativa consumível com 0 PA e oculta a ativação e a fuga após paga
   })
 
   await payWith('h2')
-  const receipts = await screen.findByRole('list', {
-    name: 'Recibos de pagamento',
-  })
-  expect(receipts).toHaveTextContent('h2')
+  // T-406: a carta paga aparece só na área de pagamento, sem identificadores.
+  expect(await screen.findByText(/^Paga: /)).toBeInTheDocument()
+  expect(document.body).not.toHaveTextContent(/\bh2\b|attrs/)
+  expect(screen.queryByText('Solte aqui para pagar')).toBeNull()
   expect(
     screen.queryByRole('button', { name: /Ativar Poção/ }),
   ).not.toBeInTheDocument()
@@ -936,15 +938,15 @@ it('REQ-57: ativa consumível com 0 PA e oculta a ativação e a fuga após paga
   ).not.toBeInTheDocument()
 })
 
-it('REQ-58: sorteia sem payment, atualiza o saldo e guarda o recibo', async () => {
+it('REQ-58: sorteia sem payment, atualiza o saldo e mostra a carta paga', async () => {
   renderParty('party-evento-descarte-aleatorio')
   const pay = await screen.findByRole('button', { name: 'Pagar requisito' })
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   fireEvent.click(pay)
-  expect(await screen.findByText('Cópias restantes: 1')).toBeInTheDocument()
-  expect(
-    screen.getByRole('list', { name: 'Recibos de pagamento' }),
-  ).toHaveTextContent('h2')
+  expect(await screen.findByText('Falta 1 carta')).toBeInTheDocument()
+  expect(screen.getByRole('list', { name: 'Cartas pagas' })).toHaveTextContent(
+    'Paga: ',
+  )
 })
 
 it('REQ-58 e REQ-336: seleciona, tira e envia todas as cópias da manipulação em uma parte', async () => {
@@ -989,7 +991,7 @@ it('REQ-58 e REQ-336: seleciona, tira e envia todas as cópias da manipulação 
   renderParty('party-evento-revelado')
   await payWith('h2')
   fireEvent.click(
-    screen.getByRole('button', { name: /^Tirar .*\(h2\) do pagamento$/ }),
+    screen.getByRole('button', { name: /^Tirar .* do pagamento$/ }),
   )
   expect(
     screen.queryByRole('list', { name: 'Cartas escolhidas' }),
@@ -1017,14 +1019,14 @@ it.each([
     'Resolver evento',
     null,
     'Êxito',
-    'Reposição: 0 de 0 cartas.',
+    'Reposição0 de 0',
   ],
   [
     'party-evento-minimo',
     'Desistir',
     'Confirmar',
     'Revés por desistência',
-    'Reposição: 1 de 1 cartas.',
+    'Reposição1 de 1',
   ],
   [
     'party-evento-fuga-sem-pa',
@@ -6925,6 +6927,21 @@ describe('T-204 — cabeçalho e controles da partida', () => {
   })
 })
 
+it('REQ-299: a fuga do evento mostra "Fuga!" uma vez, que some com uma tecla; a faixa diz "Fuga"', async () => {
+  renderParty('party-evento-fuga-ok')
+  fireEvent.click(await screen.findByRole('button', { name: 'Fugir' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Confirmar' }))
+  const banner = await screen.findByText('Fuga!')
+  expect(banner.closest('[role="status"]')).not.toBeNull()
+  fireEvent.keyDown(document.body, { key: 'a' })
+  expect(screen.queryByText('Fuga!')).toBeNull()
+  const phases = screen.getByRole('list', { name: 'Fases do evento' })
+  expect(phases.querySelector('[aria-current="step"]')).toHaveTextContent(
+    'Fuga',
+  )
+  expect(screen.queryByRole('group', { name: 'Coisa ruim' })).toBeNull()
+})
+
 it('REQ-210: o evento abre em sobreposição no lugar do mapa, com a fase acesa vinda do backend', async () => {
   renderParty('party-evento-aleatorio')
   await openHere()
@@ -6940,7 +6957,7 @@ it('REQ-210: o evento abre em sobreposição no lugar do mapa, com a fase acesa 
     within(timeline)
       .getAllByRole('listitem')
       .map((li) => li.textContent),
-  ).toEqual(['Antecipação', 'Encontro', 'Êxito', 'Revés'])
+  ).toEqual(['Antecipação', 'Encontro', 'Desfecho'])
   expect(timeline.querySelector('[aria-current="step"]')).toHaveTextContent(
     'Antecipação',
   )

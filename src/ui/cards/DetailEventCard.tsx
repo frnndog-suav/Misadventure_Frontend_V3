@@ -9,8 +9,13 @@ import { FramedCard } from './FramedCard'
  */
 export function DetailEventCard({
   card,
+  plainFace = false,
   ...outcome
-}: { card: RandomEventCard | CombatEventCard } & DecidedOutcome) {
+}: {
+  card: RandomEventCard | CombatEventCard
+  /** O desfecho aparece ao lado: na carta, só o detalhe o mostra (T-406). */
+  plainFace?: boolean
+} & DecidedOutcome) {
   const { ref, handlers, modal } = useCardDetail<HTMLDivElement>(card, outcome)
   return (
     <>
@@ -22,7 +27,11 @@ export function DetailEventCard({
         aria-label={cardTitle(card)}
         tabIndex={0}
       >
-        <FramedCard card={card} eventView="inGame" {...outcome} />
+        <FramedCard
+          card={card}
+          eventView="inGame"
+          {...(!plainFace && outcome)}
+        />
       </div>
       {modal}
     </>

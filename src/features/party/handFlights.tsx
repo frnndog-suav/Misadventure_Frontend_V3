@@ -33,6 +33,7 @@ export function useHandFlights(
   fan: RefObject<HTMLElement | null>,
   deck: RefObject<HTMLElement | null>,
   discard: RefObject<HTMLElement | null>,
+  held?: ReadonlySet<string>,
 ) {
   const reduced = useReducedMotion()
   const [flights, setFlights] = useState<readonly Flight[]>([])
@@ -52,7 +53,7 @@ export function useHandFlights(
     }
     // Sem leiaute (aba oculta, teste) não há de onde sair.
     if (piles.deck.width === 0) return
-    const next = handMoves(before.player, player).flatMap((move, i) => {
+    const next = handMoves(before.player, player, held).flatMap((move, i) => {
       const hand = (move.kind === 'draw' ? slots : before.slots).get(
         move.copyId,
       )
@@ -67,7 +68,7 @@ export function useHandFlights(
       }
     })
     if (next.length > 0) setFlights(next)
-  }, [player, reduced, fan, deck, discard])
+  }, [player, reduced, fan, deck, discard, held])
   // Depois do cálculo acima e em toda pintura: as cartas do catálogo chegam
   // depois do estado, e a saída parte de onde a carta estava por último.
   useLayoutEffect(() => {

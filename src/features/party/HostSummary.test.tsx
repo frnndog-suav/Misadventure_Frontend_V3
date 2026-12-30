@@ -78,7 +78,7 @@ function serve(
   )
 }
 
-async function openSummary(): Promise<HTMLElement> {
+function renderGame(): void {
   render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[`/grupo/${techniquePartyFixture.id}`]}>
@@ -86,6 +86,19 @@ async function openSummary(): Promise<HTMLElement> {
       </MemoryRouter>
     </QueryClientProvider>,
   )
+}
+
+/** Abre a escolha da Técnica pela barra acima da mão (T-408). */
+async function openTechnique(name = 'Técnica de Força'): Promise<HTMLElement> {
+  renderGame()
+  const button = await screen.findByRole('button', { name })
+  await waitFor(() => expect(button).not.toHaveAttribute('aria-disabled'))
+  fireEvent.click(button)
+  return screen.getByRole('dialog', { name })
+}
+
+async function openSummary(): Promise<HTMLElement> {
+  renderGame()
   const avatar = await screen.findByRole('button', { name: 'Resumo de Lia' })
   // O jsdom não foca no clique, como o navegador faz.
   avatar.focus()
@@ -145,8 +158,8 @@ describe('REQ-362: resumo do jogador', () => {
   })
 
   it('REQ-362: a Técnica só é enviada com a quantidade pedida de cartas; depois o modal fecha e o aviso diz o que foi usado', async () => {
-    const dialog = await openSummary()
-    const section = technique(dialog)
+    const dialog = await openTechnique()
+    const section = dialog
     expect(section).toHaveTextContent('Técnica de Força')
     expect(section).toHaveTextContent(/busque 1 carta básica de Força/)
     expect(section).toHaveTextContent('Custo: 2 cartas da mão e 1 de Vigor')
@@ -180,6 +193,13 @@ describe('REQ-362: resumo do jogador', () => {
     const again = technique(screen.getByRole('dialog'))
     expect(again).toHaveTextContent('Já usada nesta vez.')
     expect(within(again).queryByRole('checkbox')).toBeNull()
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    const used = screen.getByRole('button', { name: 'Técnica de Força' })
+    expect(used).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.focus(used)
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Já usada nesta vez.')
+    fireEvent.click(used)
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('REQ-362: indisponível, mostra o motivo recebido e nada para escolher', async () => {
@@ -204,6 +224,9 @@ describe('REQ-362: resumo do jogador', () => {
     expect(
       within(dialog).queryByRole('region', { name: 'Técnica de classe' }),
     ).toBeNull()
+    expect(
+      screen.queryByRole('region', { name: 'Técnicas de classe' }),
+    ).toBeNull()
   })
 
   it('REQ-362: recusa mostra a mensagem do backend uma vez e mantém o modal e a escolha', async () => {
@@ -221,7 +244,7 @@ describe('REQ-362: resumo do jogador', () => {
         ),
       ),
     )
-    const dialog = await openSummary()
+    const dialog = await openTechnique()
     const cards = await within(dialog).findAllByRole('checkbox')
     fireEvent.click(cards[0]!)
     fireEvent.click(cards[1]!)
@@ -254,7 +277,7 @@ describe('REQ-362: resumo do jogador', () => {
         ),
       ),
     )
-    const dialog = await openSummary()
+    const dialog = await openTechnique()
     const cards = await within(dialog).findAllByRole('checkbox')
     fireEvent.click(cards[0]!)
     fireEvent.click(cards[1]!)
@@ -276,7 +299,7 @@ describe('REQ-362: resumo do jogador', () => {
       },
       partyEncounterFixture,
     )
-    const dialog = await openSummary()
+    const dialog = await openTechnique()
     const cards = await within(dialog).findAllByRole('checkbox')
     fireEvent.click(cards[0]!)
     fireEvent.click(cards[1]!)
@@ -312,12 +335,11 @@ describe('REQ-362: resumo do jogador', () => {
         },
       ],
     })
-    const dialog = await openSummary()
+    const dialog = await openTechnique('Técnica de Destreza')
     const cards = await within(dialog).findAllByRole('checkbox')
-    expect(cards).toHaveLength(14)
-    fireEvent.click(cards[7]!)
-    fireEvent.click(cards[8]!)
-    expect(useButton(dialog)).toBeDisabled()
+    expect(cards).toHaveLength(7)
+    fireEvent.click(cards[0]!)
+    fireEvent.click(cards[1]!)
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Usar Técnica de Destreza' }),
     )

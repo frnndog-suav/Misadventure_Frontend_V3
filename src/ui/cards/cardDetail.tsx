@@ -61,5 +61,5 @@ export function useCardDetail<T extends HTMLElement>(
       </Modal>
     ) : null
 
-  return { ref, handlers, modal }
+  return { ref, handlers, modal, show: () => setOpen(true) }
 }

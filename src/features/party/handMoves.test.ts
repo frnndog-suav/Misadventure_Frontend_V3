@@ -20,6 +20,12 @@ describe('REQ-349: cartas entre a mão e as pilhas', () => {
     ])
   })
 
+  it('REQ-354: a carta paga no evento não voa, e a descartada junto, sim', () => {
+    expect(
+      handMoves(hand(['a', 'b'], 5, 1), hand([], 5, 3), new Set(['a'])),
+    ).toEqual([{ copyId: 'b', kind: 'discard' }])
+  })
+
   it('REQ-349: mão no deck volta ao deck antes das novas', () => {
     expect(handMoves(hand(['a', 'b'], 5, 0), hand(['c'], 6, 0))).toEqual([
       { copyId: 'a', kind: 'return' },

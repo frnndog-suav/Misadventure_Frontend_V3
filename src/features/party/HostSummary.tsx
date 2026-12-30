@@ -1,46 +1,18 @@
-import { Fragment, useId, useState, type ReactNode } from 'react'
-import type { Card, ClassDefinition } from '../../api/catalog'
-import type {
-  ClassTechnique,
-  PartyMember,
-  PrepareAction,
-} from '../../api/parties'
+import { Fragment, useId, type ReactNode } from 'react'
+import type { ClassDefinition } from '../../api/catalog'
+import type { ClassTechnique, PartyMember } from '../../api/parties'
 import { Modal } from '../../ui/overlays/Modal'
 import { ResourceIcon } from '../../ui/ResourceIcon'
 import { TermText } from '../../ui/TermText'
-import { CopyChoices } from './CopyChoices'
 import { MemberAvatar } from './MemberAvatar'
 import { classGlyph } from './memberLabels'
 import { ModifierList } from './ModifierList'
 import { cardCount } from './techniqueText'
 import './HostSummary.css'
 
-export type UseTechnique = Extract<
-  PrepareAction,
-  { operation: 'useClassTechnique' }
->
-
-/** Uma Técnica: custo, cartas a descartar e uso, ou o motivo recebido. */
-function Technique({
-  technique,
-  member,
-  cards,
-  pending,
-  onUse,
-}: {
-  technique: ClassTechnique
-  member: PartyMember
-  cards: ReadonlyMap<string, Card>
-  pending: boolean
-  onUse: (action: UseTechnique) => void
-}) {
-  const [picked, setPicked] = useState<ReadonlySet<string>>(() => new Set())
-  const { name, text, discardCount, vigorCost, playerClass } = technique
-  const { handCopies } = member.player
-  const discardCopyIds = handCopies
-    .map(({ copyId }) => copyId)
-    .filter((copyId) => picked.has(copyId))
-  const ready = discardCopyIds.length === discardCount
+/** Técnica só para consulta: o uso fica na barra acima da mão (T-408). */
+function Technique({ technique }: { technique: ClassTechnique }) {
+  const { name, text, discardCount, vigorCost } = technique
   return (
     <div className="host-summary__technique">
       <h4>{name}</h4>
@@ -52,39 +24,11 @@ function Technique({
           text={`Custo: ${cardCount(discardCount)} da mão e ${vigorCost} de Vigor`}
         />
       </p>
-      {technique.available ? (
-        <>
-          <fieldset disabled={pending}>
-            <legend>
-              Cartas para descartar: {discardCopyIds.length} de {discardCount}{' '}
-              escolhidas
-            </legend>
-            <CopyChoices
-              copies={handCopies}
-              cards={cards}
-              picked={picked}
-              full={ready}
-              onChange={setPicked}
-            />
-          </fieldset>
-          <button
-            type="button"
-            disabled={pending || !ready}
-            onClick={() =>
-              onUse({
-                type: 'prepare',
-                operation: 'useClassTechnique',
-                playerClass,
-                discardCopyIds,
-              })
-            }
-          >
-            Usar {name}
-          </button>
-        </>
-      ) : (
-        <p className="host-summary__reason">{technique.unavailableReason}</p>
-      )}
+      <p className="host-summary__reason">
+        {technique.available
+          ? 'Disponível na barra acima da mão.'
+          : technique.unavailableReason}
+      </p>
     </div>
   )
 }
@@ -103,16 +47,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function HostSummary({
   member,
   classes,
-  cards,
-  pending,
-  onUse,
   onClose,
 }: {
   member: PartyMember
   classes: ClassDefinition[]
-  cards: ReadonlyMap<string, Card>
-  pending: boolean
-  onUse: (action: UseTechnique) => void
   onClose: () => void
 }) {
   const { player } = member
@@ -188,14 +126,7 @@ export function HostSummary({
           {
             title: 'Técnica de classe',
             content: player.classTechniques.map((technique) => (
-              <Technique
-                key={technique.playerClass}
-                technique={technique}
-                member={member}
-                cards={cards}
-                pending={pending}
-                onUse={onUse}
-              />
+              <Technique key={technique.playerClass} technique={technique} />
             )),
           },
         ]

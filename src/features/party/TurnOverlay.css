@@ -19,31 +19,59 @@
   pointer-events: none;
 }
 
+/* T-419: escurece o cenário atrás do conjunto, claro ou escuro. */
+.turn-overlay__shade {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 38rem 20rem at center,
+    rgb(0 0 0 / 0.8),
+    transparent
+  );
+}
+
 .turn-overlay__card {
+  position: relative;
   display: grid;
-  justify-items: center;
-  gap: 0.5rem;
-  min-width: 16rem;
+  grid-template-columns: auto minmax(0, auto);
+  align-items: center;
+  column-gap: 1.5rem;
+  max-width: min(44rem, 90vw);
   padding: 1.25rem 2rem;
   background: var(--color-surface);
   color: var(--color-text);
   border: 2px solid var(--color-accent);
+  box-shadow: 0 0.8rem 2rem rgb(0 0 0 / 0.75);
 }
 
 .turn-overlay__card p {
+  grid-column: 2;
   margin: 0;
 }
 
+.turn-overlay__card p:last-child {
+  align-self: start;
+  color: var(--color-text-muted);
+}
+
 .turn-overlay__avatar {
+  grid-row: 1 / span 2;
   display: grid;
   place-items: center;
-  width: 6rem;
-  height: 6rem;
+  width: 7rem;
+  height: 7rem;
   object-fit: cover;
+  border: 1px solid var(--color-accent);
+  background: var(--color-bg);
   font-size: 3rem;
 }
 
-.turn-overlay__title {
+.turn-overlay__card .turn-overlay__title {
+  align-self: end;
+  overflow-wrap: anywhere;
+  color: var(--color-accent);
+  font-family: var(--font-title);
   font-size: 2rem;
   font-weight: 700;
+  line-height: 1.15;
 }

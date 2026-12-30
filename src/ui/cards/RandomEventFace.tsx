@@ -3,6 +3,7 @@ import rewardDeckIcon from '../../assets/resources/reward-deck.webp'
 import { EditorRewards } from './EditorRewards'
 import { useEditorCard } from '../../api/editor'
 import { useContext, useRef, useState, type ReactNode } from 'react'
+import { useCardDetail } from './cardDetail'
 import { CardInfoPopover } from './CardInfoPopover'
 import {
   type Card,
@@ -122,6 +123,51 @@ function CatalogReward(props: RewardProps) {
   return <RewardThumbnail {...props} data={data} isError={isError} />
 }
 
+/** Na partida (T-407): clique abre as informações; botão direito, o detalhe. */
+function GameRewardInfo({
+  card,
+  name,
+  children,
+}: {
+  card: Card
+  name: string
+  children: ReactNode
+}) {
+  const { ref, handlers, modal, show } = useCardDetail<HTMLButtonElement>(card)
+  const [open, setOpen] = useState(false)
+  // REQ-244: a carta de atributo sem efeitos não tem o que explicar.
+  const hasInfo = card.type !== 'attribute'
+  return (
+    // Os eventos dos portais também sobem até a carta de origem.
+    <div
+      onClick={(event) => event.stopPropagation()}
+      onContextMenu={(event) => event.stopPropagation()}
+    >
+      <button
+        type="button"
+        ref={ref}
+        {...handlers}
+        className="event-reward__info"
+        aria-label={`Informações: ${name}`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => (hasInfo ? setOpen(true) : show())}
+      >
+        {children}
+      </button>
+      {modal}
+      {hasInfo && (
+        <CardInfoPopover
+          card={open ? card : null}
+          anchor={ref}
+          hideOutcomes
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </div>
+  )
+}
+
 function RewardInfo({
   card,
   name,
@@ -193,7 +239,11 @@ function RewardThumbnail({
   )
   return (
     <li className="event-reward">
-      {inEditor && data && data.type !== 'attribute' ? (
+      {data && !inEditor ? (
+        <GameRewardInfo key={cardId} card={data} name={name}>
+          {thumbnail}
+        </GameRewardInfo>
+      ) : data && data.type !== 'attribute' ? (
         <RewardInfo key={cardId} card={data} name={name}>
           {thumbnail}
         </RewardInfo>

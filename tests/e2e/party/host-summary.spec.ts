@@ -4,7 +4,7 @@ for (const viewport of [
   { width: 1280, height: 720 },
   { width: 2560, height: 1440 },
 ])
-  test(`REQ-362: o resumo cabe na tela em ${viewport.width}×${viewport.height} e usa a Técnica só com o teclado`, async ({
+  test(`REQ-362: o resumo e a barra cabem na tela em ${viewport.width}×${viewport.height}; a Técnica é usada só com o teclado`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport)
@@ -12,9 +12,21 @@ for (const viewport of [
     const avatar = page.getByRole('button', { name: 'Resumo de Lia' })
     await avatar.focus()
     await page.keyboard.press('Enter')
-    const modal = page.getByRole('dialog', { name: 'Resumo de Lia' })
+    const summary = page.getByRole('dialog', { name: 'Resumo de Lia' })
+    await expect(summary).toBeInViewport({ ratio: 1 })
+    await expect(summary.getByRole('separator')).toHaveCount(4)
+    await expect(summary.getByRole('checkbox')).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    // T-408: a barra fica acima da mão, sem cobri-la.
+    const open = page.getByRole('button', { name: 'Técnica de Força' })
+    await expect(open).toBeInViewport({ ratio: 1 })
+    const bar = (await open.boundingBox())!
+    const fan = (await page.locator('.table-hand').boundingBox())!
+    expect(bar.y + bar.height).toBeLessThanOrEqual(fan.y)
+    await open.focus()
+    await page.keyboard.press('Enter')
+    const modal = page.getByRole('dialog', { name: 'Técnica de Força' })
     await expect(modal).toBeInViewport({ ratio: 1 })
-    await expect(modal.getByRole('separator')).toHaveCount(4)
     const cards = modal.getByRole('checkbox')
     await expect(cards).toHaveCount(7)
     const use = modal.getByRole('button', { name: 'Usar Técnica de Força' })
@@ -48,11 +60,11 @@ for (const viewport of [
     )
     await expect(page.getByRole('region', { name: 'Mão (6)' })).toBeVisible()
     await avatar.click()
-    await expect(modal).toContainText('Já usada nesta vez.')
-    await expect(modal.getByRole('checkbox')).toHaveCount(0)
+    await expect(summary).toContainText('Já usada nesta vez.')
+    await expect(open).toHaveAttribute('aria-disabled', 'true')
   })
 
-test('REQ-195: recusa por pagamento restringido mostra a mensagem do backend e mantém o resumo', async ({
+test('REQ-195: recusa por pagamento restringido mostra a mensagem do backend e mantém a escolha', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -76,8 +88,8 @@ test('REQ-195: recusa por pagamento restringido mostra a mensagem do backend e m
         : fetch(input, init)
   })
   await page.goto('/grupo/party-technique')
-  await page.getByRole('button', { name: 'Resumo de Lia' }).click()
-  const modal = page.getByRole('dialog', { name: 'Resumo de Lia' })
+  await page.getByRole('button', { name: 'Técnica de Força' }).click()
+  const modal = page.getByRole('dialog', { name: 'Técnica de Força' })
   await modal.getByRole('checkbox').nth(0).click()
   await modal.getByRole('checkbox').nth(1).click()
   await modal.getByRole('button', { name: 'Usar Técnica de Força' }).click()

@@ -113,10 +113,11 @@ test('REQ-329, REQ-57 e REQ-58: revela, paga por cópia e encerra o evento', asy
   const panel = (await event.boundingBox())!
   expect(drop.height).toBeGreaterThan(panel.height * 0.3)
   await dragCard(page, copy, event.getByText('Solte aqui para pagar'))
-  await expect(event.getByText('Pagas: 1 · Restantes: 1')).toBeVisible()
-  await expect(
-    event.getByRole('list', { name: 'Recibos de pagamento' }),
-  ).toContainText('h2')
+  await expect(event.locator('.event-due')).toContainText('Falta pagar 1')
+  // T-391: a carta paga fica na área, sem voo para o descarte.
+  await expect(event.locator('[data-payment-card="h2"]')).toBeVisible()
+  await expect(page.locator('.hand-flight')).toHaveCount(0)
+  await expect(event.getByText('Solte aqui para pagar')).toHaveCount(0)
   await expect(event.getByRole('button', { name: 'Fugir' })).toHaveCount(0)
   await expect(event.getByRole('checkbox')).toHaveCount(0)
   await payWith(page, 'h1')
@@ -124,7 +125,8 @@ test('REQ-329, REQ-57 e REQ-58: revela, paga por cópia e encerra o evento', asy
     name: 'Resultado do último evento',
   })
   await expect(result.getByRole('heading', { name: 'Êxito' })).toBeVisible()
-  await expect(result.getByText('Reposição: 2 de 2 cartas.')).toBeVisible()
+  await expect(result.getByText('2 de 2', { exact: true })).toBeVisible()
+  await expect(page.locator('.payment-ghost')).toHaveCount(0)
   // REQ-245: com êxito, só a coisa boa.
   await expect(result.getByRole('group', { name: 'Coisa boa' })).toBeVisible()
   await expect(result.getByRole('group', { name: 'Coisa ruim' })).toHaveCount(0)
@@ -154,7 +156,7 @@ test('REQ-210 e REQ-299: o evento abre em sobreposição e fecha em "Voltar ao m
   await overlay.getByRole('button', { name: 'Revelar carta' }).click()
   await expect(timeline.locator('[aria-current="step"]')).toHaveText('Encontro')
   await payWith(page, 'h2')
-  await expect(overlay.getByText('Pagas: 1 · Restantes: 1')).toBeVisible()
+  await expect(overlay.locator('.event-due')).toContainText('Falta pagar 1')
   await payWith(page, 'h1')
   // REQ-299: a carta e o resultado ficam no palco até o retorno explícito.
   const result = overlay.getByRole('region', {
@@ -196,11 +198,12 @@ for (const viewport of [
     await expect(face).toBeVisible()
     const card = await face.boundingBox()
     const center = await overlay.locator('.event-overlay__center').boundingBox()
-    // REQ-328: a coluna central divide o espaço com os dados do resultado.
-    expect(card!.width).toBeGreaterThanOrEqual(230)
-    expect(
-      Math.abs(card!.x + card!.width / 2 - center!.x - center!.width / 2),
-    ).toBeLessThan(2)
+    // T-406: a carta à esquerda e o desfecho à direita.
+    expect(card!.width).toBeGreaterThanOrEqual(220)
+    const good = (await overlay
+      .getByRole('group', { name: 'Coisa boa' })
+      .boundingBox())!
+    expect(card!.x + card!.width).toBeLessThanOrEqual(good.x)
     expect(
       await overlay
         .locator('.event-overlay__center')
@@ -226,7 +229,9 @@ test('REQ-306: o detalhe da carta do evento não mostra os desfechos antes da de
   const card = page
     .getByRole('region', { name: 'Evento aleatório' })
     .getByRole('group', { name: 'Carroça na estrada' })
-  await card.click({ button: 'right' })
+    .first()
+  // Longe dos termos do texto, que também recebem foco.
+  await card.click({ button: 'right', position: { x: 20, y: 20 } })
   const dialog = page.getByRole('dialog', {
     name: 'Detalhe: Carroça na estrada',
   })

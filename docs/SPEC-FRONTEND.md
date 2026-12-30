@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.236 · **Data:** 2026-12-29
+> **Versão da spec:** 2.237 · **Data:** 2026-12-29
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2203,6 +2203,8 @@ Base: README 18.1, 19.6 e B.30 (c); CONTRATO FEAT-47. O backend valida; o fronte
 
 #### REQ-306 — Detalhe da carta (REQ-129, REQ-138, REQ-196 e REQ-300)
 
+**T-407 (D-202):** na partida, a miniatura de uma carta listada num desfecho ou nos materiais de refino abre as informações com clique, Enter ou Espaço, e o detalhe dela com o botão direito. A compra sem carta definida não tem consulta.
+
 - **Quando** abro o detalhe de qualquer carta da partida (botão direito, tecla de menu ou Shift+F10), **então** vejo só a carta, na moldura usada no Editor, na maior escala que cabe na janela com margem, sem caixa, título nem barra. Os textos crescem junto com a carta.
 - **Então** fora da carta há só "Fechar" (X) e, nas cartas com explicação, "Ver informações da carta" (ícone de interrogação), os dois com nome acessível. Esc, "Fechar" e clique fora fecham e devolvem o foco.
 - **Dada** uma carta de evento na partida, **então** o detalhe mostra a visão da partida: os desfechos só aparecem depois de decididos pelo backend (REQ-245 e REQ-253). O detalhe abre também pela carta do encontro e do resultado, no evento e no combate, e "Ver informações da carta" não revela os desfechos (T-331).
@@ -2331,6 +2333,8 @@ flowchart LR
 
 #### REQ-320 — Overlay de início da vez (REQ-36, REQ-107 e REQ-108)
 
+**T-419 (D-202):** retrato e mensagem entram e saem juntos, em 340 ms, sobre uma sombra que os separa de qualquer cenário.
+
 - **Dado** um grupo com dois ou mais membros, **quando** a vez de um membro começa, **então** um overlay sobre a tela da partida mostra o avatar dele, "Vez de {personagem}" e "Rodada {n}". Na vez do jogador, o texto é "Sua vez".
 - **Dado** um ajudante, **então** o overlay aparece no passo `turnStarted` da apresentação, dentro do tempo desse passo; a sequência não fica mais longa.
 - **Dado** o jogador, **então** o overlay aparece quando a vez dele começa: depois da apresentação dos ajudantes, concluída ou pulada; na primeira vez de um grupo recém-criado; e na primeira vez de uma nova dimensão, depois de fechar o painel de conclusão.
@@ -2366,6 +2370,7 @@ Onze pontos do autor, com imagens de referência. Das imagens vale só o arranjo
 - **REQ-334 — Mapa** (altera REQ-140, REQ-294, REQ-295, REQ-304 e REQ-327). Dada a exploração, então o mapa não tem o título visível "Mapa" (o nome acessível fica) e, com os equipamentos, preenche a largura da tela. "Aproximar", "Afastar" e "Centralizar em mim" são botões só com ícone, no canto superior direito, sobre a borda do painel e fora do tabuleiro, com tooltip. As peças e as fichas são maiores. As setas são nítidas, opacas e proporcionais; a sem travessia se distingue pela forma apagada, não por transparência. "Inventário" e "Pasta TCG" ficam no canto inferior esquerdo, abaixo dos equipamentos.
 - **REQ-335 — Popover da zona** (altera REQ-307). Dado o popover, então "Tipo" e "Local" aparecem com rótulo, e os valores são termos com tooltip (o que é, como funciona, exemplo). As seções são: arte, nome, tipo e local, ações, e travessias em lista com a direção. Entra com transição curta; com movimento reduzido, na hora.
 - **REQ-336 — Evento aleatório** (altera REQ-58, REQ-328 e REQ-329). Dado um requisito que pede cartas da mão, então a área de soltar preenche a altura livre do painel e não há caixas de seleção da mão. Quando clico numa carta que pode pagar, ou uso Enter ou Espaço nela, então o mini menu oferece "Pagar com esta carta". Em lote, a carta entra na seleção e pode ser tirada dela. Equipamentos, recursos e sorteio não mudam. Dado um evento ou combate, então o inventário fica à vista à direita e os botões "Inventário" e "Pasta TCG" não aparecem.
+  - **T-406 (D-202):** a faixa do topo tem três etapas, e a última vira "Êxito", "Revés" ou "Fuga". Cada requisito ocupa uma linha com o que falta. No resultado a carta fica à esquerda; à direita, o desfecho e os indicadores "Reposição" e "Variação de Pico", com ajuda. As cartas usadas no pagamento não são listadas. A fuga aceita mostra "Fuga!" por até 1,5 s, no evento e no combate; clique ou tecla dispensam.
 - **REQ-337 — Desistir e Fugir.** Quando aciono "Desistir" ou "Fugir", no evento ou no combate, então um popover explica o que é, o que acontece e o que custa, com os valores recebidos (Vigor, limiar ou "automática"), e tem "Cancelar" e "Confirmar". Só "Confirmar" envia a ação. Esc e clique fora cancelam e devolvem o foco.
 - **REQ-338 — Inimigo na carta durante a partida** (altera REQ-254, REQ-257 e REQ-302). Dada uma carta com inimigo, então o nome ocupa uma linha só, com o carrossel de texto ao passar o ponteiro ou focar quando não cabe, e os ícones de vida, tipo, comportamento e elemento ficam na linha de baixo. Dada a partida, então modificadores, habilidades, Vigor e fases não aparecem, e uma linha diz "Outras informações deste inimigo estão ocultas." No Editor e no catálogo, tudo continua visível. No detalhe ampliado, os textos do corpo são um pouco menores.
 - **REQ-339 — Arena do combate** (altera REQ-61, REQ-112, REQ-303, REQ-304 e REQ-311; destaque de quem age revisto pela T-411). Dado um combate do host, então a carta fica à esquerda e, à direita: no alto, a linha do tempo da ordem de ataque (número, nome e setas; na minha vez, o meu número e o meu avatar têm o mesmo brilho, que pulsa de leve; na vez dos outros, o número de quem age tem só um contorno parado, e a arena não marca ninguém; com movimento reduzido, o brilho fica parado); no meio, os aliados à esquerda, com avatar, e os inimigos à direita, cada um num círculo 3D com o nome; embaixo, "Ciclo n/máximo", com "Ciclo" como termo com tooltip, e à direita "Fugir" e "Encerrar turno". Cada participante tem barra e número de vida. A lista de transições não aparece no combate nem no resultado. A linha do tempo cabe no espaço; quando não cabe, é percorrida por arrasto e pelo teclado. Nada disso rola a página em 1280×720 com até 3 inimigos. Com quatro ou mais participantes de um lado e pouco espaço, o nome fica embaixo do círculo.
@@ -2412,6 +2417,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 - **REQ-352 — Quem está na zona.** Dada uma zona com outros membros do grupo, então o popover tem a seção "Nesta zona", com o avatar de cada um e o nome embaixo; sem outros membros, a seção não existe. Quando clico num avatar, então abre um menu com "Ver ficha" e, quando o backend permite negociar com ele, "Negociar", que já abre a negociação com esse membro escolhido. "Negociar" sai da lista de ações da zona.
 - **REQ-353 — Recuperar e Vasculhar em modal** (altera REQ-41, REQ-51 e REQ-139). Quando aciono "Recuperar", então abre um modal com um cartão por opção, com título e explicação, e "Cancelar". Quando aciono "Vasculhar", então o modal lista as ferramentas utilizáveis recebidas. Só escolher um cartão envia a ação.
 - **REQ-354 — Cartas na área de pagamento** (altera REQ-58 e REQ-334). Dado um evento em que paguei com cartas, então cada carta paga aparece inteira dentro da área de soltar, na altura dela. Quando elas não cabem, então a área vira um carrossel horizontal sem barra visível, com um botão de cada lado que só aparece quando há mais cartas naquele lado; também se percorre por arrasto e pelas setas do teclado.
+  - **T-391 (D-202):** com o evento resolvido, as cartas pagas se dissolvem onde estavam, sem voar para o descarte.
 - **REQ-355 — Inventário em slots** (altera REQ-304, REQ-309 e REQ-334). Dado o inventário em qualquer lugar (lateral do evento e do combate, modal e ficha), então ele tem o mesmo desenho: um recipiente com aparência de fundo e um slot por espaço, com a arte da carta dentro. Na lateral, ele começa no topo. Quando passo o ponteiro ou o foco num slot ocupado, então vejo o nome da carta e, em destaque, o efeito que pode ser ativado. Dado um item que o backend permite usar agora, então o slot tem um brilho difuso pulsante, parado com movimento reduzido.
 - **REQ-356 — Negociação em modal** (altera REQ-121 a REQ-127). Dada a montagem de uma oferta ou uma oferta a responder, então ela aparece num modal grande sobre a tela, com um lado para cada jogador. A oferta a responder não fecha com Esc nem com clique fora: exige "Aceitar" ou "Recusar".
 - **REQ-357 — Rodapé do combate** (altera REQ-339). Dado um combate, então a linha "Turno de … · … · Ataques restantes: …" não aparece. "Ciclo n/máximo", os avisos e os botões continuam.
@@ -2420,6 +2426,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 - **REQ-360 — Só recuperar e dicas (FEAT-51).** Dado o modal do REQ-353, então há um quarto cartão, "Só recuperar": "Recupera vida e Vigor sem mexer nas cartas.".
 - **REQ-361 — Reforço de ataque (FEAT-52)** (escolha pela mão, T-410). Dado o menu de um inimigo, então "Atacar" ataca direto e, com `boostableCards`, "Reforçar ataque" vem logo depois. Quando aciono "Reforçar ataque", então o menu fecha, o inimigo fica marcado e as cartas válidas da mão acendem; as outras ficam apagadas e não respondem. Clique, Enter ou Espaço marcam e desmarcam a carta, e o papel (principal ou secundária) aparece na dica dela. Durante a escolha, a carta não amplia sozinha; o botão direito continua ampliando. No rodapé da arena, no lugar de "Ciclo", uma faixa mostra "Ataque {antes} → {depois}" da prévia do backend, com "Atacar" e "Cancelar"; o bônus, as combinações e a explicação ficam na dica de "Reforço". "Atacar" da faixa só fica ativo com carta escolhida e prévia recebida, e trava quando troco as cartas até a prévia nova chegar. Prévia ou ataque recusado mostra o motivo específico em pt-BR (motivo sem texto próprio mantém a mensagem do backend), e as cartas continuam escolhidas. "Cancelar" e Esc desfazem tudo sem enviar nada e devolvem o foco ao inimigo. Se o combate mudar, então a escolha se desfaz. A prévia não fica guardada: a mesma escolha é pedida de novo, porque um efeito no mesmo turno muda o ataque. Dado um ataque reforçado, então a apresentação mostra "Reforço +n%" em quem ataca, antes do golpe. Dado o laboratório, então o grupo "Combate" termina com os 11 valores do Reforço.
 - **REQ-362 — Técnica de classe (FEAT-53)** (altera REQ-145, REQ-155 e REQ-288; uso pelo resumo revisto pela T-408, implementação pendente). Dada a etapa Classe do Novo jogo, então ela mostra a Técnica com nome, texto e custo; com mais de uma, uma lista suspensa escolhe qual. Dado o meu avatar no cabeçalho, quando clico nele, então abre um modal central com o resumo em seções separadas por divisórias (identidade e classe, energia, modificadores, Técnica, travas), e a Técnica pode ser usada dali: escolho as cartas a descartar e confirmo. Indisponível, mostra o motivo recebido. Na etapa Classe, a Técnica fica no topo da coluna direita, e tudo continua cabendo sem rolar em 1280×720 (REQ-324). Só uma escolha feita vai no pedido de criação; sem ela, vale o primeiro atributo essencial, e trocar de classe a desfaz. Dada a recusa `notEssential`, então a tela volta à etapa Classe com o texto junto da lista. O meu avatar chama-se "Resumo de {nome}"; a minha ficha se abre pela lista do grupo, e o avatar de outro membro, na vez dele, abre a ficha dele. "Usar {Técnica}" só fica ativo com a quantidade exata de cartas; com ela completa, só dá para desmarcar. Depois do uso, o resumo fecha e o aviso diz "{Técnica} usada."; numa recusa, ele continua aberto com a escolha. A Técnica também pode ser usada durante o encontro de um evento. Backend sem técnicas: a seção não existe. Dado o laboratório, então o grupo "Build e deck" termina com os 3 valores da Técnica.
+  - **T-408 (D-202):** o uso sai do resumo e vai para uma barra acima da mão, no mapa e no encontro. O botão abre a escolha das cartas; indisponível, mostra o motivo recebido. No resumo a Técnica é só informação.
 - **REQ-363 — Design system.** Dado `docs/DESIGN-SYSTEM.md`, então ele lista tokens, componentes, variantes e quando usar cada um. Dado o laboratório, então a vitrine (REQ-07) mostra todos eles. Dada uma tela nova, então ela usa esses componentes; um teste falha quando um componente de `src/ui` não está no catálogo. A vitrine fica em `/lab/componentes`, no item "Componentes" do menu do laboratório. Cada componente e cada variante do documento tem uma demonstração, ou aponta para o componente que o mostra; as sobreposições abrem por botão. O teste também falha quando falta um componente ou um token no documento (D-187).
 
 ### FEAT-55 — Modelos 3D pontuais (futura, D-198)
@@ -2433,6 +2440,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 ## Decisões
 
 - **D-201 — Cabeçalho, avisos, Objetivos e mapa (2026-12-29).** T-389, T-393, T-398, T-400, T-401 e T-402. Altera os REQ-206, REQ-208, REQ-295, REQ-301, REQ-333 e REQ-348. A flutuação dos avisos e a do estandarte são contínuas, exceção ao teto da D-21; entradas e saídas o respeitam, e nada se move com movimento reduzido. As moedas ficam no alto da peça, para o centro da zona continuar abrindo a zona. O ícone de "Pode ir" é o de pontos de ação, provisório.
+- **D-202 — Evento aleatório, Técnica e aviso de vez (2026-12-29).** T-391, T-406, T-407, T-408 e T-419. Altera os REQ-210, REQ-299, REQ-306, REQ-320, REQ-328, REQ-336, REQ-342, REQ-354 e REQ-362. A barra da Técnica fica à esquerda, acima das pilhas, para não cobrir a mão nem o pagamento. Uma Técnica indisponível continua focável, para o motivo ser lido pelo teclado. A carta de atributo sem efeitos, sem informações a mostrar, abre direto o detalhe.
 - **D-200 — Mesa da partida (2026-12-29).** T-388, T-390, T-392 e T-403. Altera os REQ-146, REQ-206, REQ-295, REQ-304, REQ-334, REQ-336, REQ-349 e REQ-355.
   - Laterais de 16,5rem e 13,5rem no mapa, no evento e no combate. A faixa da Pasta TCG fica reservada mesmo sem o botão.
   - Os equipamentos só cedem altura no encontro, quando há habilidades ou avisos abaixo deles, para nenhum botão ficar escondido.
@@ -3479,7 +3487,7 @@ Na execução, revisar os três requisitos e incorporar os critérios. Em `NewGa
 2. Comparar em `src/index.css` e nos estilos dos componentes as regras de dimensionamento, espaçamento e alinhamento em cada resolução. Conferir os estilos calculados antes de atribuir uma causa.
 3. Registrar medidas e capturas do painel, título, faixa e slots antes, durante e depois das transições nos dois sentidos. Repetir nas resoluções suportadas com cada combinação de laterais e com a Pasta TCG oculta.
 
-- [ ] **T-391 — Dissolver as cartas usadas na resolução de eventos** (item 6 da revisão de voz, REQ-354, T-374 e T-376). Planejamento aprovado. Em evento aleatório, o autor relatou que arrastar uma carta de atributo da mão para a área de resolução dispara um voo indevido até o descarte. Causa a investigar.
+- [x] **T-391 — Dissolver as cartas usadas na resolução de eventos** (item 6 da revisão de voz, REQ-354, T-374 e T-376). Planejamento aprovado. Em evento aleatório, o autor relatou que arrastar uma carta de atributo da mão para a área de resolução dispara um voo indevido até o descarte. Causa a investigar.
 
 #### Critérios da T-391
 
@@ -3835,7 +3843,7 @@ A regra vale também para outros humanos. A implementação com humanos pertence
 
 `domainEvents` não traz essas ações. Propor no contrato acontecimentos sem detalhes, só com o tipo da ação, e criar a feature no ROADMAP nesse momento. Um cliente que não conhece o tipo novo recusa a resposta inteira, então o frontend precisa estar pronto antes de o backend passar a enviá-lo.
 
-- [ ] **T-406 — Reorganizar a tela de evento aleatório** (itens 18 e 27 da revisão de voz, REQ-210, REQ-299, REQ-328, REQ-336, REQ-342, REQ-354, D-188 e D-197, coordenar com T-390, T-391 e T-392). Planejamento aprovado. O autor achou a tela confusa e o painel de fases feio e mal posicionado.
+- [x] **T-406 — Reorganizar a tela de evento aleatório** (itens 18 e 27 da revisão de voz, REQ-210, REQ-299, REQ-328, REQ-336, REQ-342, REQ-354, D-188 e D-197, coordenar com T-390, T-391 e T-392). Planejamento aprovado. O autor achou a tela confusa e o painel de fases feio e mal posicionado.
 
 #### Critérios da T-406
 
@@ -3873,7 +3881,7 @@ A regra vale também para outros humanos. A implementação com humanos pertence
 
 Fora desta tarefa: painéis de equipamentos e inventário (T-390 e T-392), dissolução das cartas pagas (T-391), arranjo do resultado do combate (REQ-350) e regras do jogo.
 
-- [ ] **T-407 — Consultar as cartas listadas nos desfechos** (item 18 da revisão de voz, REQ-137, REQ-244, REQ-245, REQ-260, REQ-263 e REQ-306, depois da T-406). Planejamento aprovado. Na partida, a miniatura de um item ganho não responde ao mouse, e o jogador não tem como saber o que é a carta.
+- [x] **T-407 — Consultar as cartas listadas nos desfechos** (item 18 da revisão de voz, REQ-137, REQ-244, REQ-245, REQ-260, REQ-263 e REQ-306, depois da T-406). Planejamento aprovado. Na partida, a miniatura de um item ganho não responde ao mouse, e o jogador não tem como saber o que é a carta.
 
 #### Critérios da T-407
 
@@ -3896,7 +3904,7 @@ Fora desta tarefa: painéis de equipamentos e inventário (T-390 e T-392), disso
 3. `RewardCard` também serve aos materiais em `CardFrame.tsx`. Listar onde a carta aparece reduzida, compacta ou com `inert`, como na mão e na área de pagamento, e não criar ali controles focáveis.
 4. Conferir miniatura dentro do detalhe já aberto, lista com rolagem horizontal, Esc fechando uma camada por vez, mouse, teclado e movimento reduzido, em 1280×720 e 1920×1080.
 
-- [ ] **T-408 — Barra da classe sempre visível no mapa e no evento** (item 19 da revisão de voz, FEAT-53, README 8.9, REQ-362 e D-189, coordenar com T-386, T-400, T-403, T-404 e T-406). Planejamento aprovado. Hoje a Técnica de classe só pode ser usada dentro do resumo aberto pelo avatar. O autor precisou dela num evento aleatório e achou o lugar escondido.
+- [x] **T-408 — Barra da classe sempre visível no mapa e no evento** (item 19 da revisão de voz, FEAT-53, README 8.9, REQ-362 e D-189, coordenar com T-386, T-400, T-403, T-404 e T-406). Planejamento aprovado. Hoje a Técnica de classe só pode ser usada dentro do resumo aberto pelo avatar. O autor precisou dela num evento aleatório e achou o lugar escondido.
 
 #### Critérios da T-408
 
@@ -4079,7 +4087,7 @@ Fora desta tarefa: criar os efeitos que faltam.
 
 ### Item 23 da revisão de voz — Aviso de troca de vez (D-193)
 
-- [ ] **T-419 — Dar clareza e fluidez ao aviso de troca de vez** (REQ-320, D-193). Implementação pendente. Escopo visual do `TurnOverlay` da T-342.
+- [x] **T-419 — Dar clareza e fluidez ao aviso de troca de vez** (REQ-320, D-193). Implementação pendente. Escopo visual do `TurnOverlay` da T-342.
 
 #### Critérios da T-419
 
@@ -4637,3 +4645,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.234 | 2026-12-29 | REQ-325: leque que desliza, foco suave, arrasto contínuo e reordenação livre da mão. T-414 a T-418 (devlog 581). |
 | 2.235 | 2026-12-29 | Mapa como tapete da mesa, inventário sempre à vista em duas colunas, laterais estáveis e "Encerrar a vez" no cabeçalho. T-388, T-390, T-392 e T-403. D-200 (devlog 583). |
 | 2.236 | 2026-12-29 | Tambor da vez no cabeçalho, avisos mais curtos e sem repetição, Objetivos com barras, minha moeda abre o resumo e estandarte no mapa. T-389, T-393, T-398, T-400, T-401 e T-402. D-201 (devlog 584). |
+| 2.237 | 2026-12-29 | Evento aleatório em três etapas com resultado à direita, "Fuga!", dissolução das cartas pagas, consulta das cartas dos desfechos, barra da Técnica acima da mão e aviso de vez mais claro. T-391, T-406, T-407, T-408 e T-419. D-202 (devlog 585). |

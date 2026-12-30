@@ -80,6 +80,7 @@ import { nameOf } from './cardNames'
 import { Objectives } from './Objectives'
 import { equipmentStateSuffix } from './equipmentState'
 import {
+  EventPhases,
   RandomEventEncounter,
   RandomEventResult,
   type RandomEventOutcome,
@@ -109,7 +110,11 @@ import {
 } from './CombatPanel'
 import { CombatRecruitment, CombatRecruitmentStage } from './CombatRecruitment'
 import { ModifierList } from './ModifierList'
-import { HostSummary, type UseTechnique } from './HostSummary'
+import { EscapeBanner } from './EscapeBanner'
+import { HostSummary } from './HostSummary'
+import { PaymentDissolve } from './PaymentDissolve'
+import type { PaymentBoxes } from './paymentBoxes'
+import { TechniqueBar, type UseTechnique } from './TechniqueBar'
 import { MemberAvatar } from './MemberAvatar'
 import { classGlyph, turnTitle } from './memberLabels'
 import { TurnOverlay } from './TurnOverlay'
@@ -2302,6 +2307,7 @@ function PreparedMatch({
   onActivate,
   onUseAbility,
   onEvent,
+  onUseTechnique,
   onOpenSummary,
   eventError,
   outcome,
@@ -2384,6 +2390,7 @@ function PreparedMatch({
   onActivate: ActivateEffect
   onUseAbility: PrepareControls['onUseAbility']
   onEvent: (action: RandomEventAction) => void
+  onUseTechnique: (action: UseTechnique, onSuccess: () => void) => void
   /** A minha moeda no mapa abre o meu resumo (T-400). */
   onOpenSummary: () => void
   eventError: Error | null
@@ -2403,6 +2410,7 @@ function PreparedMatch({
 }) {
   const host = party.members.find((m) => m.isHost)
   const [picked, setPicked] = useState<PickedCopies>({})
+  const [paymentBoxes, setPaymentBoxes] = useState<PaymentBoxes | null>(null)
   const pick = (key: string, copyIds: string[]) =>
     setPicked((current) => ({ ...current, [key]: copyIds }))
   const hostPrepare: PrepareControls | null =
@@ -2580,8 +2588,16 @@ function PreparedMatch({
       />
     )
   /* REQ-210 e REQ-299: o evento e o seu desfecho ocupam o palco no lugar do mapa. */
+  const phase =
+    outcome?.resolution ?? party.randomEventEncounter?.phase ?? 'anticipation'
+  const paidCopies = new Set(
+    (outcome ?? party.randomEventEncounter)?.payments.flatMap(
+      ({ handCards }) => handCards?.map(({ copyId }) => copyId) ?? [],
+    ),
+  )
   const event = (party.randomEventEncounter || outcome) && (
     <section className="event-overlay" aria-label="Evento em andamento">
+      <EventPhases phase={phase} />
       <div className="event-overlay__center">
         {outcome ? (
           <RandomEventResult
@@ -2599,6 +2615,7 @@ function PreparedMatch({
             error={eventError}
             picked={picked}
             onPick={pick}
+            onPaymentLeave={setPaymentBoxes}
           />
         )}
       </div>
@@ -2704,8 +2721,19 @@ function PreparedMatch({
           </div>
         )}
       </div>
+      {host && !combatStage && !party.combat && !outcome && (
+        <TechniqueBar
+          member={host}
+          classes={classes}
+          cards={cards}
+          pending={moving || host.id !== party.turn.memberId}
+          onUse={onUseTechnique}
+        />
+      )}
+      <PaymentDissolve outcome={outcome} boxes={paymentBoxes} cards={cards} />
       {host && (
         <MemberHand
+          paidCopies={paidCopies}
           payments={payments}
           boost={boost}
           order={handOrder}
@@ -3065,6 +3093,20 @@ function PartySessionView({ partyId }: { partyId: string }) {
       ? lastSeenResult
       : null
   const pendingTrade = party?.pendingTrade
+  /* T-406: a fuga do próprio jogador recebida agora; a recarga não a repete. */
+  const [seenEscape, setSeenEscape] = useState<string>()
+  const escapedCombat = action.data?.combatUpdates?.some(
+    (update) =>
+      update.type === 'combatEscapeAttempted' &&
+      update.succeeded &&
+      update.actorId === host?.id,
+  )
+  const escapeKey =
+    outcome?.cause === 'escapeSucceeded'
+      ? outcome.encounterId
+      : escapedCombat
+        ? `combat:${action.submittedAt}`
+        : undefined
   const ownedTrade =
     pendingTrade?.inviteeMemberId === host?.id &&
     pendingTrade?.availableActions.includes('respondToTrade')
@@ -3966,6 +4008,9 @@ function PartySessionView({ partyId }: { partyId: string }) {
       >
         {turnAnnouncement}
       </p>
+      {escapeKey && escapeKey !== seenEscape && !playing && (
+        <EscapeBanner key={escapeKey} onDone={() => setSeenEscape(escapeKey)} />
+      )}
       {startedTurn && (
         <TurnOverlay
           key={startedTurn.key}
@@ -4072,11 +4117,6 @@ function PartySessionView({ partyId }: { partyId: string }) {
         <HostSummary
           member={shownHost}
           classes={classes.data ?? []}
-          cards={cards.cards}
-          pending={actionsBlocked}
-          onUse={(intent) =>
-            sendAction(intent, { onSuccess: () => setHudModal(null) })
-          }
           onClose={() => setHudModal(null)}
         />
       )}
@@ -4336,6 +4376,9 @@ function PartySessionView({ partyId }: { partyId: string }) {
           }
           onUseAbility={(intent) => sendAction(intent)}
           onEvent={(event) => sendAction(event)}
+          onUseTechnique={(intent, onSuccess) =>
+            sendAction(intent, { onSuccess })
+          }
           onOpenSummary={() => setHudModal('summary')}
           eventError={eventAction ? action.error : null}
           outcome={outcome}

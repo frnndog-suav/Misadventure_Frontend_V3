@@ -62,7 +62,10 @@ export function MemberHand({
   interactions,
   order = [],
   onOrder,
+  paidCopies,
 }: {
+  /** Cópias pagas no evento: ficam na área de pagamento (T-391). */
+  paidCopies?: ReadonlySet<string> | undefined
   /** Escolha do Reforço em andamento: só as cartas dela respondem (REQ-361). */
   boost?: BoostChoice | null
   /** Pagamentos do evento por cópia da mão (REQ-336). */
@@ -80,7 +83,13 @@ export function MemberHand({
   const deck = useRef<HTMLSpanElement>(null)
   const discard = useRef<HTMLSpanElement>(null)
   const [moved, setMoved] = useState('')
-  const { arriving, flights } = useHandFlights(player, fan, deck, discard)
+  const { arriving, flights } = useHandFlights(
+    player,
+    fan,
+    deck,
+    discard,
+    paidCopies,
+  )
   const boostTargetId = boost?.targetId
   useEffect(() => {
     // O menu do inimigo fechou: o foco segue para a primeira carta válida.

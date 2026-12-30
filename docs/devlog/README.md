@@ -625,3 +625,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 582 | CHORE | [Planejamento e verificação por escopo](582-chore-fluxo.md) | aguardando revisão |
 | 583 | T-388, T-390, T-392 e T-403 | [Mesa da partida](583-t-388-t-403-mesa.md) | aguardando o teste do autor |
 | 584 | T-389, T-393, T-398 e T-400 a T-402 | [Cabeçalho, avisos, Objetivos e mapa](584-t-389-t-402-cabecalho-avisos-mapa.md) | aguardando o teste do autor |
+| 585 | T-391, T-406 a T-408 e T-419 | [Evento, Técnica e aviso de vez](585-t-391-t-419-evento-tecnica.md) | aguardando o teste do autor |

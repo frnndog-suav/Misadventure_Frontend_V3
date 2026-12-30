@@ -16,13 +16,21 @@ export type HandMove = {
  * para o descarte até o tanto que ele cresceu; o resto, para o deck se ele
  * cresceu. Carta que não foi para nenhuma das pilhas só some.
  */
-export function handMoves(before: Hand, after: Hand): HandMove[] {
+export function handMoves(
+  before: Hand,
+  after: Hand,
+  /** Cartas na área de pagamento do evento: ficam lá, sem voo (T-391). */
+  held: ReadonlySet<string> = new Set(),
+): HandMove[] {
   const had = new Set(before.handCopies.map(({ copyId }) => copyId))
   const has = new Set(after.handCopies.map(({ copyId }) => copyId))
-  const left = [...had].filter((id) => !has.has(id))
+  const gone = [...had].filter((id) => !has.has(id))
+  const left = gone.filter((id) => !held.has(id))
   const thrown = Math.max(
     0,
-    after.attributeDiscardPileCount - before.attributeDiscardPileCount,
+    after.attributeDiscardPileCount -
+      before.attributeDiscardPileCount -
+      (gone.length - left.length),
   )
   const returned = after.attributeDeckCount > before.attributeDeckCount
   return [
