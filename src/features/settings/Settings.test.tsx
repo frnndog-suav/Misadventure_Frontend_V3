@@ -122,6 +122,31 @@ describe('REQ-209: tela de configurações', () => {
     await waitFor(() => expect(uploaded).toBeChecked())
   })
 
+  it('REQ-209: a opção ativa diz "Em uso" e a prévia mostra o fundo atual (T-422)', async () => {
+    renderSettings()
+    const cover = await screen.findByRole('radio', { name: /Costa Velha/ })
+    const preview = screen.getByRole('figure')
+    expect(
+      screen.getByRole('radio', { name: /^Padrão.*Em uso$/ }),
+    ).toBeChecked()
+    expect(preview).toHaveTextContent('Fundo atual: Padrão')
+    fireEvent.click(cover)
+    await waitFor(() => expect(cover).toHaveAccessibleName(/Em uso$/))
+    expect(preview).toHaveTextContent('Fundo atual: Costa Velha')
+    expect(screen.getByText('Fundo aplicado.')).toBeInTheDocument()
+  })
+
+  it('REQ-209: galeria vazia e imagem que não carrega têm texto próprio (T-422)', async () => {
+    server.use(
+      http.get('*/player/map-backgrounds', () => HttpResponse.json([])),
+    )
+    renderSettings()
+    await group()
+    expect(screen.getByText(/Ainda não há outras imagens/)).toBeVisible()
+    fireEvent.error(screen.getByRole('figure').querySelector('img')!)
+    expect(screen.getByRole('figure')).toHaveTextContent('Imagem indisponível')
+  })
+
   it('REQ-209: arquivo recusado mostra a mensagem do backend e não muda a lista', async () => {
     renderSettings()
     await group()

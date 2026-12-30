@@ -47,6 +47,13 @@ export function buildRules(source: string): RulesDocument {
       },
     },
   })
-  const html = marked.parse(part, { async: false })
+  // Só a tabela que exceder o texto rola; focável, para rolar pelo teclado.
+  const html = marked
+    .parse(part, { async: false })
+    .replaceAll(
+      '<table>',
+      '<div class="rules__table" role="region" aria-label="Tabela" tabindex="0"><table>',
+    )
+    .replaceAll('</table>', '</table></div>')
   return { html, toc, sectionId: (section) => bySection.get(section) ?? null }
 }

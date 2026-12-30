@@ -77,6 +77,7 @@ A coluna "Arquivo" é o caminho a partir de `src/ui/`.
 | `TermText`      | `TermText.tsx`      | única                               | Texto vindo de dados, para destacar os termos dele.             |
 | `HintTerm`      | `HintTerm.tsx`      | `label`                             | Termo com dica em três partes: o que é, como funciona, exemplo. |
 | `CardCategory`  | `CardCategory.tsx`  | com arte; arte pendente             | Categoria de carta: ícone, imagem e rótulo juntos.              |
+| `BackButton` | `BackButton.tsx` | botão; link para o início | Voltar à tela de origem, numa tela aberta de vários lugares. |
 | `RemoteImage`   | `RemoteImage.tsx`   | imagem; substituto                  | Qualquer imagem por URL recebida do backend.                    |
 
 ### Superfícies, listas e formulários

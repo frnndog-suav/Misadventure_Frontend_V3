@@ -36,6 +36,7 @@ import { HintTerm } from '../../ui/HintTerm'
 import { ModifierIcon } from '../../ui/ModifierIcon'
 import { OptionExplanation } from '../../ui/OptionExplanation'
 import { ReadOnlyFields } from '../../ui/ReadOnlyFields'
+import { BackButton } from '../../ui/BackButton'
 import { RemoteImage } from '../../ui/RemoteImage'
 import { ResourceIcon } from '../../ui/ResourceIcon'
 import { Term } from '../../ui/Term'
@@ -222,6 +223,11 @@ export const componentCatalog: readonly CatalogEntry[] = [
         <CardCategory entry={testCategoryCatalog['test-pending']} />
       </>
     ),
+  },
+  {
+    name: 'BackButton',
+    file: 'BackButton.tsx',
+    demo: () => <BackButton />,
   },
   {
     name: 'RemoteImage',

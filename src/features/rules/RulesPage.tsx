@@ -1,15 +1,19 @@
-import { Link } from 'react-router-dom'
+import { BackButton } from '../../ui/BackButton'
 import { RulesText } from '../../ui/rules/RulesText'
+import '../../ui/game-background.css'
+import './rules-page.css'
 
 /** Rota `/regras`: a Parte I do README com sumário e âncoras (REQ-226). */
 export function RulesPage() {
   return (
-    <main className="campaign">
-      <header className="campaign-panel">
+    <main className="campaign rules-page game-background">
+      <header className="campaign-panel rules-page__header">
         <h1>Regras</h1>
-        <Link to="/">Voltar</Link>
+        <BackButton />
       </header>
-      <RulesText />
+      <div className="campaign-panel">
+        <RulesText />
+      </div>
     </main>
   )
 }

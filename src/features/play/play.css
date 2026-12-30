@@ -3,9 +3,18 @@
 .play {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   min-block-size: 100dvh;
-  max-inline-size: 90rem;
+  max-inline-size: 110rem;
+  padding: var(--space-4) var(--space-6);
+}
+
+.play > .play__header {
+  padding: var(--space-2) var(--space-4);
+}
+
+.play__header .campaign-secondary {
+  text-decoration: none;
 }
 
 .play > * {
@@ -20,7 +29,6 @@
 
 .play__body {
   display: grid;
-  flex: 1;
   grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
   align-items: start;
   gap: var(--space-6);
@@ -28,7 +36,7 @@
 
 .play__modes {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -36,7 +44,7 @@
 
 .play .play__modes button {
   inline-size: 100%;
-  padding-block: var(--space-4);
+  padding-block: var(--space-3);
   font-family: var(--font-title);
 }
 
@@ -54,13 +62,38 @@
   min-inline-size: 0;
 }
 
-.play__info p:first-child {
-  max-inline-size: 48rem;
-  margin-block-start: 0;
+.play__info p {
+  max-inline-size: 60ch;
+  margin-block: 0 var(--space-3);
+}
+
+/* T-421: a sequência ocupa a própria faixa, no centro. */
+.play__band {
+  padding: var(--space-3) var(--space-4);
+  border-block: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface) 72%, transparent);
+}
+
+.play__band h2 {
+  margin-block: 0 var(--space-2);
+  font-size: var(--text-lg);
+  text-align: center;
+}
+
+.play__band [role='status'] {
+  text-align: center;
+}
+
+.play--mode > .play__back {
+  margin-block-start: auto;
 }
 
 .play__order {
+  /* Acompanha a altura, para a tela caber em 1280×720. */
+  --art-height: min(12rem, 19vh);
   display: flex;
+  /* `safe`: quando não cabe, a rolagem alcança as duas pontas. */
+  justify-content: safe center;
   gap: var(--space-3);
   margin: 0;
   padding: var(--space-2);
@@ -71,7 +104,8 @@
 .play__order li {
   display: flex;
   flex: none;
-  align-items: center;
+  /* As artes ficam na mesma linha, com qualquer tamanho de nome. */
+  align-items: flex-start;
   gap: var(--space-3);
 }
 
@@ -84,8 +118,9 @@
 
 .play__art {
   inline-size: 100%;
-  block-size: 12rem;
+  block-size: var(--art-height);
   border: 1px solid var(--color-border);
+  background: var(--color-bg);
   object-fit: cover;
 }
 
@@ -95,6 +130,9 @@
 }
 
 .play__arrow {
+  display: grid;
+  place-items: center;
+  block-size: var(--art-height);
   color: var(--color-text-muted);
   font-size: var(--text-lg);
 }

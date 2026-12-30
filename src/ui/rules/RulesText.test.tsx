@@ -24,6 +24,18 @@ describe('RulesText', () => {
     expect(toc.querySelector('a[href="#243-boosters"]')).not.toBeNull()
   })
 
+  it('REQ-226: em tela estreita o sumário começa recolhido (T-423)', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    render(<RulesText />)
+    const toc = await screen.findByRole(
+      'navigation',
+      { name: 'Sumário' },
+      { timeout: 5000 },
+    )
+    expect(toc.querySelector('details')).not.toHaveAttribute('open')
+    vi.unstubAllGlobals()
+  })
+
   it('REQ-226: com `section`, rola até a seção citada', async () => {
     render(<RulesText section="24.3" />)
     await screen.findByRole(

@@ -6,8 +6,16 @@ import { GameHeader } from './GameHeader'
 import '../../ui/game-background.css'
 import './play.css'
 
-/** A explicação entra com um fade curto (REQ-227, D-85). */
-function Explanation({ children }: { children: ReactNode }) {
+/** A explicação e a ordem entram com um fade curto (REQ-227, D-85). */
+function FadeIn({
+  id,
+  className,
+  children,
+}: {
+  id?: string
+  className: string
+  children: ReactNode
+}) {
   const reduced = useReducedMotion()
   const style = useSpring({
     from: { opacity: 0 },
@@ -16,7 +24,7 @@ function Explanation({ children }: { children: ReactNode }) {
     config: { duration: 160 },
   })
   return (
-    <animated.div id="mode-explanation" className="play__info" style={style}>
+    <animated.div id={id} className={className} style={style}>
       {children}
     </animated.div>
   )
@@ -31,7 +39,7 @@ export function GameMode() {
   const showSoon = () => setSoon(true)
 
   return (
-    <main className="campaign play game-background">
+    <main className="campaign play play--mode game-background">
       <GameHeader />
       <h1>Modo de jogo</h1>
       <div className="play__body">
@@ -62,21 +70,28 @@ export function GameMode() {
           ))}
         </ul>
         {soon ? (
-          <Explanation key="soon">
+          <FadeIn key="soon" id="mode-explanation" className="play__info">
             <p>Este modo ainda não está disponível.</p>
-          </Explanation>
+          </FadeIn>
         ) : (
-          <Explanation key="campaign">
+          <FadeIn key="campaign" id="mode-explanation" className="play__info">
+            <p>Jogue sozinho ou com ajudantes de IA.</p>
             <p>
-              Jogue sozinho ou com ajudantes de IA. O grupo coopera para
-              concluir cada dimensão, na ordem de lançamento, e leva tudo o que
-              conquistou para a próxima. Uma dimensão concluída não pode ser
-              jogada de novo pelo mesmo grupo.
+              O grupo coopera para concluir cada dimensão, na ordem de
+              lançamento, e leva tudo o que conquistou para a próxima.
             </p>
-            <CampaignOrder />
-          </Explanation>
+            <p>
+              Uma dimensão concluída não pode ser jogada de novo pelo mesmo
+              grupo.
+            </p>
+          </FadeIn>
         )}
       </div>
+      {!soon && (
+        <FadeIn className="play__band">
+          <CampaignOrder />
+        </FadeIn>
+      )}
       <Link className="campaign-secondary play__back" to="/">
         Voltar
       </Link>

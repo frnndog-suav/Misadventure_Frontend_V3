@@ -30,8 +30,7 @@ afterAll(() => {
   vi.unstubAllEnvs()
 })
 
-const campaignText =
-  'Jogue sozinho ou com ajudantes de IA. O grupo coopera para concluir cada dimensão, na ordem de lançamento, e leva tudo o que conquistou para a próxima. Uma dimensão concluída não pode ser jogada de novo pelo mesmo grupo.'
+const campaignText = 'Jogue sozinho ou com ajudantes de IA.'
 const soonText = 'Este modo ainda não está disponível.'
 
 function Location() {
@@ -111,6 +110,9 @@ describe('REQ-314: modo de jogo', () => {
   it('REQ-314: a abertura mostra a Campanha; ponteiro ou foco trocam a explicação, que fica', async () => {
     renderAt('/jogar')
     expect(screen.getByText(campaignText)).toBeInTheDocument()
+    expect(document.getElementById('mode-explanation')).toHaveTextContent(
+      'Jogue sozinho ou com ajudantes de IA.O grupo coopera para concluir cada dimensão, na ordem de lançamento, e leva tudo o que conquistou para a próxima.Uma dimensão concluída não pode ser jogada de novo pelo mesmo grupo.',
+    )
     await order()
 
     fireEvent.mouseEnter(soon()[0])

@@ -35,6 +35,24 @@ test.describe('REQ-226: regras do jogo (MSW)', () => {
     ).toBeInViewport()
   })
 
+  for (const width of [360, 1280])
+    test(`T-423: a página não rola na horizontal em ${width}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 720 })
+      await page.goto('/regras')
+      const toc = page.getByRole('navigation', { name: 'Sumário' })
+      const link = toc.getByRole('link', { name: '24.3 Boosters' })
+      await expect(toc).toBeVisible()
+      await expect(link).toBeVisible({ visible: width > 960 })
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      )
+      expect(overflow).toBeLessThanOrEqual(0)
+    })
+
   test('REQ-226: no formulário de carta, a citação abre o modal rolado até a seção; Esc fecha', async ({
     page,
   }) => {

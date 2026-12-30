@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.244 · **Data:** 2026-12-30
+> **Versão da spec:** 2.245 · **Data:** 2026-12-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -1542,6 +1542,7 @@ Pedido do autor em 2026-12-07, com protótipos que valem só pelo arranjo dos el
 
 - **Dada** a área do mapa, **então** o fundo é uma imagem desfocada e as peças flutuam à frente com efeito de paralaxe suave ao mover o cursor ou a mesa (sem paralaxe com movimento reduzido). A imagem vem pronta do backend (`mapBackgroundUrl`); sem ela, usa a imagem padrão do frontend.
 - **Dada** a rota `/configuracoes`, acessível pelo Menu da partida e pela tela inicial, **então** o jogador escolhe o fundo do mapa entre a capa da coleção mais recente (padrão), as imagens que enviou e envia uma nova (PNG, JPEG ou WebP, até 2 MB, mensagens do backend). A escolha vai ao backend e vale ao voltar à partida.
+- **Dadas** as opções, **então** elas são miniaturas do mesmo tamanho, ao lado da prévia do fundo atual, e a ativa diz "Em uso". Carregamento, falha e confirmação aparecem junto do controle que os causou (T-422, D-208).
 
 #### REQ-210 — Evento em sobreposição
 
@@ -1648,6 +1649,7 @@ Altera o REQ-201 e o REQ-202.
 #### REQ-226 — Regras do jogo
 
 - **Dado** a tela inicial ou o modal "Menu" da partida, **então** há "Regras", que abre a rota `/regras` com a Parte I do README (o manual de regras) formatada, com sumário e âncoras por seção.
+- **Dada** a rota `/regras`, **então** o sumário fica ao lado do texto e, em tela estreita, começa recolhido acima dele. A página não rola na horizontal: só a tabela maior que o texto rola, no próprio quadro. "Voltar" leva à tela de origem ou, sem ela, ao início (T-423, D-208).
 - **Dado** um tooltip de ajuda que cita uma seção do README (ex.: "README 24.3"), **então** ele passa a ser um popover em que dá para clicar, e cada citação é um link "Regras 24.3" que abre um modal com as regras já rolado até a seção citada. Esc fecha o modal.
 
 #### REQ-227 — Movimento por partes
@@ -2302,6 +2304,8 @@ flowchart LR
 
 #### REQ-314 — Modo de jogo (REQ-14)
 
+**T-421 (D-208):** a explicação da Campanha vem em três parágrafos curtos. A ordem da campanha fica numa faixa própria, centralizada, abaixo dos modos e da explicação, com as artes alinhadas pelo topo.
+
 - **Dada** a rota `/`, **então** o link principal é "Jogar", no lugar de "Novo jogo", e leva a `/jogar`. A seção "Seus jogos" continua.
 - **Dada** a rota `/jogar`, **então** ela mostra o cabeçalho do jogo ("Misadventures", "Configurações" e "Regras"), o título "Modo de jogo", a lista de modos à esquerda, a explicação do modo à direita e "Voltar" embaixo à esquerda (leva a `/`).
 - **Dada** a lista, **então** há quatro botões, nesta ordem: "Campanha" e três "Em breve". Os "Em breve" têm aparência e estado acessível de desabilitado (`aria-disabled`), mas recebem ponteiro e foco para mostrar a explicação. Acioná-los não faz nada.
@@ -2487,6 +2491,8 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 - **D-198 — Modelos 3D pontuais (2026-12-29, item 28 da revisão de voz).** FEAT-55, T-427 a T-432, para o futuro: nada é instalado nem implementado até o autor autorizar. O jogo é 2D com objetos 3D pontuais e nada depende só do 3D (README B.36). A primeira entrega vai até o editor (importação, catálogo e prévia), sem 3D na partida e sem modelo de exemplo; a camada da partida nasce com a primeira mecânica que usar um modelo. Formato GLB, global ou de uma coleção; fora das regras é recusado, com limites iniciais de 2.000 triângulos, texturas de 256 × 256 e 1 MB. Exportar coleção não leva os modelos, por enquanto. Three.js com React Three Fiber: atende à prévia e à partida; Three.js direto exige ciclo de vida manual, Babylon.js excede o necessário e Model Viewer criaria uma segunda solução. Navegadores: Chrome e Edge atualizados no Windows têm prioridade; Firefox com teste básico; Safari, celular e tablet ficam fora. Referência de desempenho: PC comum com vídeo integrado.
 
 - **D-197 — Resultado do evento aleatório (2026-12-29, item 27 da revisão de voz).** Complemento da T-406. Destacar Reposição e Variação de Pico no painel direito e eliminar da apresentação o histórico das cartas usadas para pagar requisitos. A consulta da T-407 permanece para as cartas do desfecho.
+
+- **D-208 — Telas de leitura (2026-12-30).** T-421 a T-423. "Voltar" das Regras passa a levar à tela de origem, como em Configurações, com o componente `BackButton`. A miniatura do "Padrão" é um texto, porque o backend só informa a capa mais recente quando ela está em uso.
 
 - **D-207 — Entrada do jogo e saves num modal (2026-12-30).** T-420, T-424 e T-425. Os saves abrem a pedido, no mesmo modal grande nas duas telas (rejeitada: a lista fixa na página, que competia com "Jogar" e "Novo jogo"; custo: um clique a mais). O fundo do menu é o de Novo jogo, já no projeto. A quantidade de linhas da campanha vem do espaço medido, não de tentativas.
 
@@ -4145,7 +4151,7 @@ Fora desta tarefa: criar os efeitos que faltam.
 - Ao abrir `/` sem consulta, apresentar fundo ilustrado, título central com contraste e menu logo abaixo. Dar destaque a Jogar. Disponibilizar Carregar jogo, Configurações, Regras e os acessos de desenvolvimento já permitidos, incluindo Laboratório quando habilitado. Manter o estado de conexão visível sem competir com o título.
 - Ao carregar, revelar a lista de saves sob demanda, preservando consulta na URL, filtros, ordenação, paginação, ações, mensagens e retorno. Ao voltar de uma partida ou abrir um link com consulta de saves, recuperar a lista e o contexto esperado. Verificar teclado, tela estreita e falha da ilustração. Partir de `Home` em `src/App.tsx` e reutilizar `SavedGames`.
 
-- [ ] **T-421 — Melhorar a leitura do modo de jogo** (REQ-314, REQ-315 e REQ-322).
+- [x] **T-421 — Melhorar a leitura do modo de jogo** (REQ-314, REQ-315 e REQ-322).
 
 #### Critérios da T-421
 
@@ -4153,14 +4159,14 @@ Fora desta tarefa: criar os efeitos que faltam.
 - Ao apresentar a campanha, centralizar a sequência de dimensões em uma faixa própria separada dos botões. Se exceder a largura, garantir acesso às extremidades. Alinhar os topos e bases das capas, reservar o mesmo espaço para ausência ou falha da imagem e deixar os rótulos quebrarem sem deslocar a arte.
 - Comparar Reino em Obras e Costa Velha, com e sem imagem, alternando “Oficial Montado pra Valer” e “Coleção Base”. Em `GameMode.tsx` e `play.css`, avaliar linhas comuns para arte, títulos e coleções, inclusive durante o carregamento.
 
-- [ ] **T-422 — Organizar as configurações do fundo do mapa**.
+- [x] **T-422 — Organizar as configurações do fundo do mapa**.
 
 #### Critérios da T-422
 
 - Em `Settings.tsx` e `Settings.css`, propor cabeçalho com Voltar, prévia do fundo selecionado e galeria de miniaturas uniformes. Identificar a opção ativa por marca e texto, inclusive o padrão vinculado à capa da coleção mais recente. Empilhar prévia e galeria em larguras menores.
 - Manter seleção por rádio e teclado, aplicação atual da preferência e retorno à origem. Juntar Enviar imagem às orientações de formato e limite existentes. Exibir carregamento, operação em curso, falha e confirmação junto ao controle correspondente. Conferir imagem indisponível, galeria vazia e envio recusado sem indicar sucesso indevido.
 
-- [ ] **T-423 — Tornar a página de regras legível e responsiva**.
+- [x] **T-423 — Tornar a página de regras legível e responsiva**.
 
 #### Critérios da T-423
 
@@ -4688,3 +4694,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.242 | 2026-12-30 | REQ-54: a recusa da busca no descarte mostra também o motivo (devlog 594). |
 | 2.243 | 2026-12-30 | REQ-311: no combate, o título da carta aparece inteiro, em duas linhas quando preciso, como no evento aleatório (devlog 596). |
 | 2.244 | 2026-12-30 | Menu inicial com a identidade do jogo, saves num modal grande, tabelas sem páginas provisórias e fundo do material girando no detalhe. T-420 e T-424 a T-426. T-413 marcada: textos aprovados em 2026-12-29. D-207 (devlog 597). |
+| 2.245 | 2026-12-30 | Modo de jogo, configurações do fundo e regras mais legíveis. T-421 a T-423. D-208 (devlog 598). |
