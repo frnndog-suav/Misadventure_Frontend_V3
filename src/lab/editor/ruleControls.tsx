@@ -1367,6 +1367,65 @@ function syncGuidedBuffText(previous: Effect, next: Effect): Effect {
  * em combate, com qualquer um dos 7 modificadores e as dezenove durações, mais
  * «Enquanto esta habilidade contínua estiver ativa» quando a carta tem uma Contínua.
  */
+const isForbidBoost = ({ kind }: Activation) => kind === 'forbidAttackBoost'
+
+/** Inimigo que impede o Reforço (FEAT-59): o efeito tem uma forma só. */
+function ForbidBoostField({
+  effects,
+  path,
+  errors,
+  onChange,
+}: {
+  effects: Effect[]
+  path: string
+  errors: Errors
+  onChange: (effects: Effect[]) => void
+}) {
+  const index = effects.findIndex(({ activation }) =>
+    activation.some(isForbidBoost),
+  )
+  return (
+    <fieldset>
+      <legend>Impedir Reforço</legend>
+      <p className="lab-field-help">
+        Enquanto o inimigo estiver vivo, os ataques contra ele não recebem
+        Reforço. Use só em chefes e em poucos inimigos Elite (README 19.3).
+      </p>
+      {index < 0 ? (
+        <button
+          type="button"
+          onClick={() =>
+            onChange([
+              ...effects,
+              {
+                text: 'Enquanto este inimigo estiver vivo, os ataques contra ele não podem receber Reforço.',
+                trigger: null,
+                cost: [],
+                activation: [{ kind: 'forbidAttackBoost' }],
+                duration: { kind: 'infinite' },
+                mark: 'buff',
+              },
+            ])
+          }
+        >
+          Adicionar “Impedir Reforço”
+        </button>
+      ) : (
+        <>
+          <p>{effects[index]!.text}</p>
+          {errors.errorText(`${path}.${index}`)}
+          <button
+            type="button"
+            onClick={() => onChange(effects.filter((_, i) => i !== index))}
+          >
+            Remover “Impedir Reforço”
+          </button>
+        </>
+      )}
+    </fieldset>
+  )
+}
+
 function GuidedBuffFields({
   canAdd = true,
   effects,
@@ -2302,6 +2361,12 @@ export function AbilityControls({
       )}
       {enemy && passive && combat && value.target === 'self' && (
         <>
+          <ForbidBoostField
+            effects={value.effects}
+            path={`${path}.effects`}
+            errors={errors}
+            onChange={(effects) => onChange({ ...value, effects })}
+          />
           <GuidedDefenseFields
             initialTrigger={{ kind: 'whileEnemyCount', count: 1, op: 'eq' }}
             title="Defesa por contagem de inimigos vivos"
@@ -2352,6 +2417,8 @@ export function AbilityControls({
         </fieldset>
       )}
       {value.effects.map((effect, index) => {
+        // O gatilho deste efeito é fixo (FEAT-59).
+        if (effect.activation.some(isForbidBoost)) return null
         const kinds = [...reactionKinds]
         if (
           combat &&

@@ -9,16 +9,21 @@ import { Modal } from '../../ui/overlays/Modal'
 import { Tooltip } from '../../ui/overlays/Tooltip'
 import { TermText } from '../../ui/TermText'
 import { CopyChoices } from './CopyChoices'
-import { cardCount } from './techniqueText'
+import { cardCount, techniqueLabel } from './techniqueText'
 import './TechniqueBar.css'
 
 export type UseTechnique = Extract<
   PrepareAction,
   { operation: 'useClassTechnique' }
 >
+/** A Técnica e as cartas do custo, iguais no mapa e no combate. */
+export type TechniqueChoice = Pick<
+  UseTechnique,
+  'playerClass' | 'discardCopyIds'
+>
 
 /** Escolha das cartas a descartar e uso de uma Técnica (REQ-362). */
-function TechniqueForm({
+export function TechniqueForm({
   technique,
   member,
   cards,
@@ -30,7 +35,7 @@ function TechniqueForm({
   member: PartyMember
   cards: ReadonlyMap<string, Card>
   pending: boolean
-  onUse: (action: UseTechnique) => void
+  onUse: (choice: TechniqueChoice) => void
   onCancel: () => void
 }) {
   const [picked, setPicked] = useState<ReadonlySet<string>>(() => new Set())
@@ -70,14 +75,7 @@ function TechniqueForm({
         <button
           type="button"
           disabled={pending || !ready || !technique.available}
-          onClick={() =>
-            onUse({
-              type: 'prepare',
-              operation: 'useClassTechnique',
-              playerClass,
-              discardCopyIds,
-            })
-          }
+          onClick={() => onUse({ playerClass, discardCopyIds })}
         >
           Usar {name}
         </button>
@@ -108,13 +106,8 @@ export function TechniqueBar({
   return (
     <section className="technique-bar" aria-label="Técnicas de classe">
       {techniques.map((technique) => {
-        const { playerClass, name, discardCount, vigorCost, available } =
-          technique
-        const repeated =
-          techniques.filter((other) => other.name === name).length > 1
-        const label = repeated
-          ? `${name} (${classes.find((c) => c.playerClass === playerClass)?.name ?? '…'})`
-          : name
+        const { playerClass, discardCount, vigorCost, available } = technique
+        const label = techniqueLabel(technique, techniques, classes)
         const off = !available || pending
         return (
           <Tooltip
@@ -163,7 +156,12 @@ export function TechniqueBar({
             member={member}
             cards={cards}
             pending={pending}
-            onUse={(action) => onUse(action, close)}
+            onUse={(choice) =>
+              onUse(
+                { type: 'prepare', operation: 'useClassTechnique', ...choice },
+                close,
+              )
+            }
             onCancel={close}
           />
         )}

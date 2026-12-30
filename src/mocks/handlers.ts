@@ -466,7 +466,11 @@ const boostKey = (party: Party, copyIds: readonly unknown[]) =>
     .join(',')
 
 /** FEAT-52: recusas do Reforço, conferidas só contra o estado do cenário. */
-function boostRefusal(party: Party, copyIds: readonly unknown[]) {
+function boostRefusal(
+  party: Party,
+  copyIds: readonly unknown[],
+  targetId: unknown,
+) {
   const repeated = copyIds.findIndex((id, i) => copyIds.indexOf(id) !== i)
   if (repeated !== -1)
     return HttpResponse.json(
@@ -477,6 +481,14 @@ function boostRefusal(party: Party, copyIds: readonly unknown[]) {
     copyIds.every((id) => list.some(({ copyId }) => copyId === id))
   if (!among(party.members[0]?.player.handCopies))
     return actionDenied('boostCardNotInHand')
+  // FEAT-59.
+  const { boostTargetIds } = party.combat ?? {}
+  if (
+    typeof targetId === 'string' &&
+    boostTargetIds &&
+    !boostTargetIds.includes(targetId)
+  )
+    return actionDenied('boostForbidden')
   if (!among(party.combat?.boostableCards))
     return actionDenied('boostCardNotEligible')
 }
@@ -703,10 +715,19 @@ async function partyActionScenario(
       key = type + ':' + targetId
       const boost = field(body, 'boostCopyIds')
       if (Array.isArray(boost) && boost.length > 0) {
-        const refusal = boostRefusal(combat.party, boost)
+        const refusal = boostRefusal(combat.party, boost, targetId)
         if (refusal) return refusal
         key += ':' + boostKey(combat.party, boost)
       }
+    }
+    if (type === 'useClassTechnique') {
+      if (combat.party.combat?.id !== field(body, 'combatId'))
+        return deny('staleCombat')
+      if (combat.party.combat?.turn.id !== field(body, 'turnId'))
+        return deny('staleCombatTurn')
+      if (!combat.party.members[0]?.player.classTechniques[0]?.available)
+        return deny('techniqueUnavailable')
+      return techniqueScenario(combat.party, field(body, 'discardCopyIds'))
     }
     if (type === 'resolveReward') {
       const rewardId = field(body, 'rewardId')
@@ -918,7 +939,10 @@ async function partyActionScenario(
     type === 'prepare' &&
     field(body, 'operation') === 'useClassTechnique'
   )
-    return techniqueScenario(field(body, 'discardCopyIds'))
+    return techniqueScenario(
+      techniquePartyFixture,
+      field(body, 'discardCopyIds'),
+    )
   if (
     type === 'prepare' &&
     partyId === partyBlacksmithFixture.id &&
@@ -963,9 +987,9 @@ async function partyActionScenario(
 }
 
 /** FEAT-53: recusas de formato e de mão do contrato; duas cartas da mão → a resposta pronta. */
-function techniqueScenario(copyIds: unknown): Response {
+function techniqueScenario(party: Party, copyIds: unknown): Response {
   const ids: unknown[] = Array.isArray(copyIds) ? copyIds : []
-  const { player } = techniquePartyFixture.members[0]!
+  const { player } = party.members[0]!
   const invalid = (at: string, reason: string) =>
     HttpResponse.json(marketInvalidFixture(at, reason), { status: 400 })
   const repeated = ids.findIndex((id, i) => ids.indexOf(id) !== i)
@@ -975,7 +999,7 @@ function techniqueScenario(copyIds: unknown): Response {
     return invalid('discardCopyIds', 'wrongCardCount')
   if (!ids.every((id) => player.handCopies.some(({ copyId }) => copyId === id)))
     return actionDenied('notInHand')
-  return HttpResponse.json(techniqueUsedFixture(ids))
+  return HttpResponse.json(techniqueUsedFixture(party, ids))
 }
 
 /**
@@ -2592,7 +2616,7 @@ export const handlers: RequestHandler[] = [
       if (party.combat?.turn.id !== field(body, 'turnId'))
         return actionDenied('staleCombatTurn')
       return (
-        boostRefusal(party, boost) ??
+        boostRefusal(party, boost, field(body, 'targetId')) ??
         HttpResponse.json(attackBoostPreviews[boostKey(party, boost)])
       )
     },

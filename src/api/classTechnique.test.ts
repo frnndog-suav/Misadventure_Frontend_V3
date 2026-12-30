@@ -147,17 +147,15 @@ describe('REQ-362: Técnica de classe no contrato (FEAT-53, v1.173)', () => {
     })
   })
 
-  it('REQ-362: o laboratório recebe os 3 valores com os padrões e limites do contrato', () => {
+  it('REQ-362: o laboratório recebe custo em cartas e em Vigor; o limite de uso é fixo (FEAT-56)', () => {
     const { defaults, limits } = labConfigSchema.parse(labConfigDefaultsFixture)
     expect(defaults).toMatchObject({
       techniqueDiscardCount: 2,
       techniqueVigorPercent: 10,
-      techniqueUsesPerTurn: 1,
     })
     expect(limits).toMatchObject({
       techniqueDiscardCount: { min: 1, max: 10 },
       techniqueVigorPercent: { min: 0, max: 100 },
-      techniqueUsesPerTurn: { min: 0, max: 10 },
     })
   })
 })

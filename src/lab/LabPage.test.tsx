@@ -291,11 +291,6 @@ const techniqueLabels = [
     'Técnica de classe: custo (% do Pico em Vigor)',
     'Mín. 0 · Máx. 100',
   ],
-  [
-    'techniqueUsesPerTurn',
-    'Técnica de classe: usos por vez',
-    'Mín. 0 · Máx. 10',
-  ],
 ] as const
 
 /** REQ-162: rótulos dos campos de um grupo, na ordem da tela. */

@@ -120,7 +120,11 @@ import { EscapeBanner } from './EscapeBanner'
 import { HostSummary } from './HostSummary'
 import { PaymentDissolve } from './PaymentDissolve'
 import type { PaymentBoxes } from './paymentBoxes'
-import { TechniqueBar, type UseTechnique } from './TechniqueBar'
+import {
+  TechniqueBar,
+  type TechniqueChoice,
+  type UseTechnique,
+} from './TechniqueBar'
 import { MemberAvatar } from './MemberAvatar'
 import { classGlyph, turnTitle } from './memberLabels'
 import { TurnOverlay } from './TurnOverlay'
@@ -885,6 +889,7 @@ function reasonText(error: ActionNotAllowedError, name: string): string {
     case 'notEnoughAmplifyCost':
     case 'boostCardNotInHand':
     case 'boostCardNotEligible':
+    case 'boostForbidden':
     case 'techniqueUnavailable':
     case 'notInHand':
     case 'tradeTargetUnavailable':
@@ -1186,6 +1191,7 @@ function vaultReasonText(error: ActionNotAllowedError, name: string): string {
     case 'notEnoughAmplifyCost':
     case 'boostCardNotInHand':
     case 'boostCardNotEligible':
+    case 'boostForbidden':
     case 'techniqueUnavailable':
     case 'notInHand':
     case 'tradeTargetUnavailable':
@@ -2808,7 +2814,7 @@ function deliveryText(
 /** Aviso da Técnica de classe usada (REQ-362), com o nome recebido. */
 function techniqueUsedText(
   { classTechniques }: PartyMember['player'],
-  { playerClass }: UseTechnique,
+  { playerClass }: TechniqueChoice,
 ): string {
   const name = classTechniques.find(
     (technique) => technique.playerClass === playerClass,
@@ -3470,9 +3476,9 @@ function PartySessionView({ partyId }: { partyId: string }) {
     action.variables &&
     randomEventActionTypes.some((type) => type === action.variables.type)
 
-  const combatAction = combatActionTypes.some(
-    (type) => type === action.variables?.type,
-  )
+  const combatAction =
+    action.variables?.type === 'useClassTechnique' ||
+    combatActionTypes.some((type) => type === action.variables?.type)
   const rewardAction = action.variables?.type === 'resolveReward'
 
   const tradeResult = action.data?.tradeResult
@@ -3600,6 +3606,8 @@ function PartySessionView({ partyId }: { partyId: string }) {
           ? ''
           : `, ${spent} ${spent === 1 ? 'ponto de ação gasto' : 'pontos de ação gastos'}`
       }.`
+    } else if (action.variables.type === 'useClassTechnique') {
+      status = techniqueUsedText(host.player, action.variables)
     } else if (action.variables.type === 'visitMarket') {
       const n = action.variables.operations.length
       status = `Mercado: ${n} ${n === 1 ? 'operação feita' : 'operações feitas'}.`
@@ -4158,6 +4166,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
                 combat={stagedCombat}
                 host={host}
                 members={party.members}
+                classes={classes.data ?? []}
                 cards={cards.cards}
                 names={combatNames}
                 catalogPending={cards.isPending}

@@ -82,6 +82,7 @@ function setup(
           combat={combat}
           host={party.members.find(({ isHost }) => isHost)}
           members={party.members}
+          classes={[]}
           cards={cards}
           names={combatantNames(combat, party.members)}
           pending={false}
@@ -685,4 +686,65 @@ describe('REQ-361: escolha do Reforço', () => {
     rerender({ current: combat! })
     expect(result.current.choice).toBeNull()
   })
+})
+
+describe('T-386: Técnica de classe no combate', () => {
+  const party = combatScenario('party-combat-boost')!.party
+  const withTechniques = (
+    list: Party['members'][number]['player']['classTechniques'],
+  ): Party => ({
+    ...party,
+    members: party.members.map((m) => ({
+      ...m,
+      player: { ...m.player, classTechniques: list },
+    })),
+  })
+  const [technique] = party.members[0]!.player.classTechniques
+
+  it('REQ-340: só o menu do próprio avatar oferece a Técnica, e o uso envia as cartas do custo', () => {
+    const { onAction, combat } = setup(party)
+    fireEvent.click(fighter(/^Lobo Cinzento/))
+    expect(screen.queryByRole('button', { name: /Usar Técnica/ })).toBeNull()
+    fireEvent.click(fighter(/^Lia/))
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Usar Técnica de Força/ }),
+    )
+    const dialog = screen.getByRole('dialog', { name: 'Técnica de Força' })
+    const use = within(dialog).getByRole('button', {
+      name: 'Usar Técnica de Força',
+    })
+    expect(use).toBeDisabled()
+    for (const box of within(dialog).getAllByRole('checkbox').slice(0, 2))
+      fireEvent.click(box)
+    fireEvent.click(use)
+    expect(onAction).toHaveBeenCalledExactlyOnceWith({
+      type: 'useClassTechnique',
+      ...ids(combat),
+      playerClass: 'warrior',
+      discardCopyIds: ['f1', 'f2'],
+    })
+  })
+
+  it('REQ-362: a classe já usada sai do menu, e nomes iguais levam a classe', () => {
+    setup(
+      withTechniques([
+        { ...technique!, available: false, unavailableReason: 'Já usada.' },
+        { ...technique!, playerClass: 'mage' },
+      ]),
+    )
+    fireEvent.click(fighter(/^Lia/))
+    expect(
+      screen.getAllByRole('button', { name: /^Usar Técnica de Força \(/ }),
+    ).toHaveLength(1)
+  })
+})
+
+it('REQ-361: o inimigo fora de boostTargetIds só oferece "Atacar", sem explicar (T-412)', () => {
+  setup(combatScenario('party-combat-boost-forbidden')!.party)
+  fireEvent.click(fighter(/^#1 Lobo Cinzento/))
+  expect(screen.getByRole('button', { name: 'Reforçar ataque' })).toBeEnabled()
+  fireEvent.click(fighter(/^#2 Lobo Cinzento/))
+  const menu = screen.getByRole('dialog', { name: '#2 Lobo Cinzento' })
+  expect(within(menu).getByRole('button', { name: 'Atacar' })).toBeEnabled()
+  expect(menu).not.toHaveTextContent(/Refor/)
 })

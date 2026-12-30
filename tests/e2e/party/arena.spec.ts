@@ -309,3 +309,43 @@ for (const viewport of [
     await skipCombat(page)
     await expect(page.getByRole('region', { name: 'Mão (3)' })).toBeVisible()
   })
+
+test('REQ-340: a Técnica de classe é usada no menu do próprio avatar, sem gastar o turno (T-386)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/grupo/party-combat-boost')
+  await page
+    .getByRole('list', { name: 'Aliados' })
+    .getByRole('button', { name: /^Lia/ })
+    .click()
+  const menu = page.getByRole('dialog', { name: /^Lia/ })
+  await menu.getByRole('button', { name: /^Usar Técnica de Força/ }).click()
+  const dialog = page.getByRole('dialog', { name: 'Técnica de Força' })
+  await expect(dialog).toBeInViewport({ ratio: 1 })
+  const cards = dialog.getByRole('checkbox')
+  await cards.nth(0).click()
+  await cards.nth(1).click()
+  const request = page.waitForRequest((req) => req.url().endsWith('/actions'))
+  await dialog.getByRole('button', { name: 'Usar Técnica de Força' }).click()
+  expect((await request).postDataJSON()).toMatchObject({
+    type: 'useClassTechnique',
+    playerClass: 'warrior',
+    discardCopyIds: ['f1', 'f2'],
+  })
+  await expect(dialog).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { name: 'Encerrar turno' }),
+  ).toBeEnabled()
+})
+
+test('REQ-361: o inimigo que impede o Reforço só oferece "Atacar" (T-412)', async ({
+  page,
+}) => {
+  await page.goto('/grupo/party-combat-boost-forbidden')
+  const enemies = page.getByRole('list', { name: 'Inimigos' })
+  await enemies.getByRole('button', { name: /^#2 / }).click()
+  const menu = page.getByRole('dialog', { name: /^#2 / })
+  await expect(menu.getByRole('button', { name: 'Atacar' })).toBeEnabled()
+  await expect(menu.getByRole('button', { name: /Refor/ })).toHaveCount(0)
+})

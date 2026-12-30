@@ -567,7 +567,6 @@ export const gameConfigValuesSchema = numericGameConfigValuesSchema.extend({
   // Uma API anterior à FEAT-53 omite os valores da Técnica de classe.
   techniqueDiscardCount: gameConfigInt.optional(),
   techniqueVigorPercent: gameConfigInt.optional(),
-  techniqueUsesPerTurn: gameConfigInt.optional(),
   enemyAbilityPriorities: z
     .record(enemyBehaviorSchema, enemyAbilityPrioritiesSchema)
     .optional(),
@@ -880,7 +879,6 @@ export const labConfigSchema = z.object({
     boostMaxPercent: limitSchema.optional(),
     techniqueDiscardCount: limitSchema.optional(),
     techniqueVigorPercent: limitSchema.optional(),
-    techniqueUsesPerTurn: limitSchema.optional(),
     escapeVigorPercent: limitSchema.optional(),
     reserveDeck: z
       .object({ minEntries: positiveInt, minWeight: positiveInt })

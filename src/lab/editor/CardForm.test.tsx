@@ -5581,6 +5581,43 @@ it('REQ-194: fixa cura sem marca nos desfechos de êxito e revés do evento alea
   expect(values('Passos da coisa ruim', 0)).toEqual(['3'])
 })
 
+it('REQ-361: "Impedir Reforço" só existe na Passiva de inimigo e grava a forma do contrato (FEAT-59)', async () => {
+  const bodies = recordBodies()
+  const combat = executableCombatCardFixture
+  const enemy = combat.enemies[0]
+  const passive = {
+    ...enemy.abilities[0],
+    form: 'passive',
+    target: 'self',
+    timing: 'combat',
+    power: null,
+    effects: [],
+  }
+  await editGlobalAbility(passive, 'enemy')
+  const dialog = abilityFields()
+  const action = 'Adicionar “Impedir Reforço”'
+  fireEvent.change(dialog.getByLabelText('Forma'), {
+    target: { value: 'targeted' },
+  })
+  expect(dialog.queryByRole('button', { name: action })).toBeNull()
+  fireEvent.change(dialog.getByLabelText('Forma'), {
+    target: { value: 'passive' },
+  })
+  fireEvent.click(dialog.getByRole('button', { name: action }))
+  expect(dialog.queryByRole('button', { name: action })).toBeNull()
+  await saveAbilityChanges()
+  expect(bodies[0].body).toHaveProperty('effects', [
+    {
+      text: 'Enquanto este inimigo estiver vivo, os ataques contra ele não podem receber Reforço.',
+      trigger: null,
+      cost: [],
+      activation: [{ kind: 'forbidAttackBoost' }],
+      duration: { kind: 'infinite' },
+      mark: 'buff',
+    },
+  ])
+})
+
 it('REQ-194: cria Defesa de passiva inimiga por contagem de vivos e reabre o efeito', async () => {
   const bodies = recordBodies()
   const combat = executableCombatCardFixture

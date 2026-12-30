@@ -108,7 +108,6 @@ const fieldLabels: Record<NumericKey, string> = {
   // FEAT-53 (REQ-362)
   techniqueDiscardCount: 'Técnica de classe: cartas descartadas',
   techniqueVigorPercent: 'Técnica de classe: custo (% do Pico em Vigor)',
-  techniqueUsesPerTurn: 'Técnica de classe: usos por vez',
   escapeVigorPercent: 'Custo de fuga (% do Pico em Vigor)',
   knockoutHealthPercent: 'Vida no respawn (% da vida máxima)',
   knockoutPeakLossPercent: 'Perda de Pico no nocaute (%)',

@@ -181,3 +181,52 @@ describe('REQ-361: Reforço no contrato (FEAT-52, v1.173)', () => {
     expect(limits.boostMaxPercent).toEqual({ min: 0, max: 1000 })
   })
 })
+
+it('REQ-362: no combate, a Técnica devolve mão, Vigor e boostableCards, no mesmo turno (FEAT-56)', async () => {
+  const ids = await turn()
+  const { combatUpdates, ...after } = partyActionResponseSchema.parse(
+    await requestJson('POST', `${path}/actions`, {
+      type: 'useClassTechnique',
+      ...ids,
+      playerClass: 'warrior',
+      discardCopyIds: ['f1', 'f2'],
+    }),
+  )
+  expect(combatUpdates).toEqual([])
+  expect(after.combat?.turn.id).toBe(ids.turnId)
+  expect(after.combat?.attackTargetIds).toEqual(['wolf-1'])
+  const copies = after.combat!.boostableCards.map(({ copyId }) => copyId)
+  expect(copies).not.toContain('f1')
+  expect(copies).toContain('h8')
+  expect(after.members[0]!.player.classTechniques[0]!.available).toBe(false)
+})
+
+it('REQ-361: o alvo que impede o Reforço recusa a prévia e o ataque com cartas (FEAT-59)', async () => {
+  const forbidden = '/parties/party-combat-boost-forbidden'
+  const party = partySchema.parse(await requestJson('GET', forbidden))
+  expect(party.combat!.boostTargetIds).toEqual(['wolf-1'])
+  // Sem o campo (backend anterior), a leitura não falha.
+  expect(
+    combatStateSchema.parse({ ...party.combat, boostTargetIds: undefined })
+      .boostTargetIds,
+  ).toBeUndefined()
+  const body = {
+    combatId: party.combat!.id,
+    turnId: party.combat!.turn.id,
+    targetId: 'wolf-2',
+    boostCopyIds: ['f1'],
+  }
+  const refusal = { details: { reason: 'boostForbidden' } }
+  await expect(
+    requestJson('POST', `${forbidden}/combat/attack-boost-preview`, body),
+  ).rejects.toMatchObject(refusal)
+  await expect(
+    requestJson('POST', `${forbidden}/actions`, {
+      type: 'combatAttack',
+      ...body,
+    }),
+  ).rejects.toMatchObject(refusal)
+  expect(actionNotAllowedDetailsSchema.safeParse(refusal.details).success).toBe(
+    true,
+  )
+})

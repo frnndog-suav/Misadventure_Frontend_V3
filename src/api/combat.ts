@@ -1,5 +1,9 @@
 import { z } from 'zod'
-import { combatEventCardSchema, modifierValuesSchema } from './catalog'
+import {
+  combatEventCardSchema,
+  modifierValuesSchema,
+  type PlayerClass,
+} from './catalog'
 import { playerStatusSchema } from './effects'
 import type { EventPayment } from './randomEvents'
 import {
@@ -212,6 +216,8 @@ export const combatStateSchema = z.object({
     }),
   ),
   attackTargetIds: z.array(id),
+  /** FEAT-59: alvos que aceitam Reforço; ausente (backend anterior) = todos. */
+  boostTargetIds: z.array(id).optional(),
   /** FEAT-52: cartas do Reforço, na ordem da mão; ausente (backend anterior) = nenhuma. */
   boostableCards: z
     .array(z.object({ copyId: id, role: z.enum(['main', 'secondary']) }))
@@ -251,6 +257,8 @@ export type AttackBoostPreview = z.infer<typeof attackBoostPreviewSchema>
 
 export type AttackBoostPreviewRequest = CombatTurnAction & {
   boostCopyIds: string[]
+  /** FEAT-59. */
+  targetId?: string
 }
 
 export const combatResultSchema = z.object({
@@ -465,6 +473,12 @@ export type CombatAction = CombatTurnAction &
     | { type: 'combatAttack'; targetId: string; boostCopyIds?: string[] }
     | { type: 'endCombatTurn' }
     | { type: 'escapeCombat' }
+    /** FEAT-56: fora de `availableActions`; quem libera é `classTechniques`. */
+    | {
+        type: 'useClassTechnique'
+        playerClass: PlayerClass
+        discardCopyIds: string[]
+      }
     | (PaidCombatAction & {
         type: 'useAbility'
         abilityId: string

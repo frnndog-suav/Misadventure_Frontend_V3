@@ -1191,6 +1191,7 @@ const actionNotAllowedDetails = z.object({
     // FEAT-52
     'boostCardNotInHand',
     'boostCardNotEligible',
+    'boostForbidden', // FEAT-59
     // FEAT-53
     'techniqueUnavailable',
     'notInHand',

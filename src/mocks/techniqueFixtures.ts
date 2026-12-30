@@ -3,7 +3,7 @@ import { partyInSessionFixture } from './partyFixtures'
 
 /** FEAT-53 (CONTRATO v1.173): Guerreiro com a Técnica de Força disponível. */
 const member = partyInSessionFixture.members[0]!
-const technique: Party['members'][number]['player']['classTechniques'][number] =
+export const technique: Party['members'][number]['player']['classTechniques'][number] =
   {
     playerClass: 'warrior',
     attribute: 'strength',
@@ -68,28 +68,43 @@ export function withTechniqueFixture(
   }
 }
 
-/** Cenário 3 do contrato, para as duas cartas escolhidas. */
+/** Cenário 3 da FEAT-53 e da FEAT-56, para as duas cartas escolhidas. */
 export function techniqueUsedFixture(
+  party: Party,
   discarded: readonly unknown[],
 ): PartyActionResponse {
-  const { player } = techniquePartyFixture.members[0]!
+  const [member] = party.members
+  const { player } = member!
+  const found = { copyId: 'h8', cardId: 'fixture.strength-basic' }
   const handCopies = [
     ...player.handCopies.filter(({ copyId }) => !discarded.includes(copyId)),
-    { copyId: 'h8', cardId: 'fixture.strength-basic' },
+    found,
   ]
   return {
-    ...techniquePartyFixture,
+    ...party,
+    ...(party.combat && {
+      combat: {
+        ...party.combat,
+        boostableCards: [
+          ...party.combat.boostableCards.filter(
+            ({ copyId }) => !discarded.includes(copyId),
+          ),
+          { copyId: found.copyId, role: 'main' },
+        ],
+      },
+    }),
+    combatUpdates: [],
     members: [
       {
-        ...member,
+        ...member!,
         player: {
           ...player,
           hand: handCopies.map(({ cardId }) => cardId),
           handCopies,
-          vigor: 9,
+          vigor: player.vigor - player.classTechniques[0]!.vigorCost,
           attributeDeckCount: player.attributeDeckCount - 1,
           attributeDiscardPile: [
-            ...discardPile,
+            ...(player.attributeDiscardPile ?? []),
             ...player.handCopies.filter(({ copyId }) =>
               discarded.includes(copyId),
             ),
@@ -97,7 +112,7 @@ export function techniqueUsedFixture(
           attributeDiscardPileCount: player.attributeDiscardPileCount + 2,
           classTechniques: [
             {
-              ...technique,
+              ...player.classTechniques[0]!,
               available: false,
               unavailableReason: 'Já usada nesta vez.',
             },

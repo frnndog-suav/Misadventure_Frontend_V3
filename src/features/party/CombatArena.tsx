@@ -8,11 +8,12 @@ import {
   type ReactNode,
 } from 'react'
 import type { CombatAction } from '../../api/combat'
-import type { Card } from '../../api/catalog'
+import type { Card, ClassDefinition } from '../../api/catalog'
 import type { Party, PartyAction, PartyMember } from '../../api/parties'
 import { RevealedEnemyInfoContext } from '../../ui/cards/cardInfoContext'
 import { DetailEventCard } from '../../ui/cards/DetailEventCard'
 import { HintTerm, type Hint } from '../../ui/HintTerm'
+import { Modal } from '../../ui/overlays/Modal'
 import { Popover } from '../../ui/overlays/Popover'
 import { Tooltip } from '../../ui/overlays/Tooltip'
 import { BoostStrip } from './BoostStrip'
@@ -28,6 +29,8 @@ import {
 import type { ArenaView, CombatFrame, CombatPlayback } from './combatPlayback'
 import { LeaveAction } from './LeaveAction'
 import { MemberAvatar } from './MemberAvatar'
+import { TechniqueForm } from './TechniqueBar'
+import { cardCount, techniqueLabel } from './techniqueText'
 import './CombatArena.css'
 
 type Combat = NonNullable<Party['combat']>
@@ -351,6 +354,7 @@ export function CombatArena({
   combat,
   host,
   members,
+  classes,
   cards,
   names,
   pending,
@@ -368,6 +372,7 @@ export function CombatArena({
   combat: Combat | null
   host: PartyMember | undefined
   members: Party['members']
+  classes: readonly ClassDefinition[]
   cards: Cards
   names: ReadonlyMap<string, string>
   pending: boolean
@@ -422,8 +427,23 @@ export function CombatArena({
   const myTurn =
     !frame && host !== undefined && combat !== null && host.id === turn?.actorId
   const actions = myTurn ? host.player.availableActions : []
-  const offer = (type: CombatAction['type']) => actions.includes(type)
+  const offer = (type: Exclude<CombatAction['type'], 'useClassTechnique'>) =>
+    actions.includes(type)
   const ids = combat && { combatId: combat.id, turnId: combat.turn.id }
+
+  /* T-386: a escolha das cartas vale para o combate em que abriu, como a do
+     Reforço: depois do uso chega outro estado, e ela fecha. */
+  const [techniqueFor, setTechniqueFor] = useState<{
+    combat: Combat
+    playerClass: string
+  }>()
+  const techniques = myTurn ? host.player.classTechniques : []
+  const technique = techniques.find(
+    ({ playerClass }) =>
+      techniqueFor?.combat === combat &&
+      techniqueFor?.playerClass === playerClass,
+  )
+  const closeTechnique = () => setTechniqueFor(undefined)
 
   /** Menu de um participante: `null` sem nada a oferecer (REQ-340). */
   function menuFor(id: string, enemy: boolean): ReactNode {
@@ -432,6 +452,26 @@ export function CombatArena({
     const accepts = (targetIds: readonly string[]) =>
       targetIds.includes(id) || (self && targetIds.length === 0)
     const options: ReactNode[] = []
+    if (self)
+      for (const entry of techniques) {
+        if (!entry.available) continue
+        const { playerClass, discardCount, vigorCost } = entry
+        options.push(
+          <button
+            key={`technique:${playerClass}`}
+            type="button"
+            disabled={pending}
+            aria-haspopup="dialog"
+            onClick={() => setTechniqueFor({ combat, playerClass })}
+          >
+            Usar {techniqueLabel(entry, techniques, classes)}
+            <small>
+              {' '}
+              {cardCount(discardCount)} · {vigorCost} de Vigor
+            </small>
+          </button>,
+        )
+      }
     if (offer('useAbility'))
       for (const option of combat.abilities) {
         const ability = equippedAbility(option, host, cards)
@@ -533,7 +573,12 @@ export function CombatArena({
           Atacar
         </button>,
       )
-      if (attackable && combat.boostableCards.length > 0)
+      // T-412: o alvo que não aceita Reforço não diz por quê.
+      if (
+        attackable &&
+        combat.boostableCards.length > 0 &&
+        (combat.boostTargetIds ?? combat.attackTargetIds).includes(id)
+      )
         options.splice(
           1,
           0,
@@ -712,6 +757,25 @@ export function CombatArena({
             <p>{frame.overlay}</p>
           </div>
         )}
+        <Modal
+          open={technique !== undefined}
+          title={technique?.name ?? ''}
+          size="narrow"
+          onClose={closeTechnique}
+        >
+          {technique && host && ids && (
+            <TechniqueForm
+              technique={technique}
+              member={host}
+              cards={cards}
+              pending={pending}
+              onUse={(choice) =>
+                onAction({ type: 'useClassTechnique', ...ids, ...choice })
+              }
+              onCancel={closeTechnique}
+            />
+          )}
+        </Modal>
         {/* REQ-341: cada passo anunciado uma vez. */}
         <p className="combat-arena__announcer" aria-live="polite">
           {frame?.text}

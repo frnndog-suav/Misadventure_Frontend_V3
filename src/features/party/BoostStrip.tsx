@@ -32,6 +32,8 @@ export function BoostStrip({
     combatId: combat.id,
     turnId: combat.turn.id,
     boostCopyIds,
+    // Um backend anterior à FEAT-59 recusa a chave que não conhece.
+    ...(combat.boostTargetIds && { targetId: choice.targetId }),
   })
   const { data } = preview
   const cancel = useRef(choice.cancel)

@@ -4,6 +4,7 @@ import type { CombatEventCard } from '../api/catalog'
 import { howlingWolvesFixture } from './catalogFixtures'
 import { partyAnticipationFixture } from './randomEventFixtures'
 import { standardEquipmentState } from './partyFixtures'
+import { technique } from './techniqueFixtures'
 
 const member = partyAnticipationFixture.members[0]!
 const player = member.player
@@ -909,28 +910,53 @@ const boostSnapshot: Party = {
         ...soloSnapshot.members[0]!.player,
         hand: boostHand.map(({ cardId }) => cardId),
         handCopies: boostHand,
+        // FEAT-56: disponível antes do primeiro ataque.
+        classTechniques: [technique],
       },
     },
   ],
 }
+/** FEAT-59: o segundo inimigo impede o Reforço. */
+const forbiddenId = 'wolf-2'
+const boostForbiddenSnapshot: Party = {
+  ...boostSnapshot,
+  id: 'party-combat-boost-forbidden',
+  combat: {
+    ...boostSnapshot.combat!,
+    card: {
+      ...soloCombat.card,
+      enemies: [...soloCombat.card.enemies, ...soloCombat.card.enemies],
+    },
+    order: [...soloCombat.order, forbiddenId],
+    enemies: [
+      ...soloCombat.enemies,
+      { ...soloCombat.enemies[0]!, id: forbiddenId, blockIndex: 1 },
+    ],
+    attackTargetIds: [enemyId, forbiddenId],
+    boostTargetIds: [enemyId],
+  },
+}
 function boostAfter(
   copyIds: readonly string[],
   bonusPercent: number,
+  snapshot = boostSnapshot,
+  attackedId = enemyId,
 ): PartyActionResponse {
-  const { player } = boostSnapshot.members[0]!
+  const combat = snapshot.combat!
+  const { player } = snapshot.members[0]!
   const spent = boostHand.filter(({ copyId }) => copyIds.includes(copyId))
   const kept = boostHand.filter(({ copyId }) => !copyIds.includes(copyId))
   const boosted = spent.length > 0
   const targetHealth = boosted ? 2 : 5
   return {
-    ...boostSnapshot,
+    ...snapshot,
     combat: {
-      ...soloCombat,
-      turn: { ...soloCombat.turn, phase: 'attack', attacksRemaining: 0 },
-      enemies: soloCombat.enemies.map((enemy) => ({
-        ...enemy,
-        health: targetHealth,
-      })),
+      ...combat,
+      boostableCards: [],
+      turn: { ...combat.turn, phase: 'attack', attacksRemaining: 0 },
+      enemies: combat.enemies.map((enemy) =>
+        enemy.id === attackedId ? { ...enemy, health: targetHealth } : enemy,
+      ),
       attackTargetIds: [],
       abilities: [],
       effects: [],
@@ -940,6 +966,11 @@ function boostAfter(
         ...member,
         player: {
           ...player,
+          classTechniques: player.classTechniques.map((entry) => ({
+            ...entry,
+            available: false,
+            unavailableReason: 'A preparação deste turno já acabou.',
+          })),
           hand: kept.map(({ cardId }) => cardId),
           handCopies: kept,
           attributeDiscardPileCount:
@@ -955,7 +986,7 @@ function boostAfter(
               type: 'combatAttackBoosted' as const,
               combatId,
               actorId: member.id,
-              targetId: enemyId,
+              targetId: attackedId,
               cards: spent,
               bonusPercent,
             },
@@ -976,13 +1007,15 @@ function boostAfter(
     ],
   }
 }
-const boostActions = Object.fromEntries([
-  ['combatAttack:wolf-1', boostAfter([], 0)],
-  ...Object.entries(attackBoostPreviews).map(([key, { bonusPercent }]) => [
-    `combatAttack:wolf-1:${key}`,
-    boostAfter(key.split(','), bonusPercent),
-  ]),
-]) as Record<string, PartyActionResponse>
+const boostActions = (snapshot: Party) =>
+  Object.fromEntries([
+    ['combatAttack:wolf-1', boostAfter([], 0, snapshot)],
+    ['combatAttack:wolf-2', boostAfter([], 0, snapshot, forbiddenId)],
+    ...Object.entries(attackBoostPreviews).map(([key, { bonusPercent }]) => [
+      `combatAttack:wolf-1:${key}`,
+      boostAfter(key.split(','), bonusPercent, snapshot),
+    ]),
+  ]) as Record<string, PartyActionResponse>
 
 /** FEAT-47 (CONTRATO v1.147): três respostas prontas, na ordem do cenário. */
 const phasesCard: CombatEventCard = {
@@ -1236,7 +1269,17 @@ const scenarios: ReadonlyMap<unknown, Scenario> = new Map<unknown, Scenario>([
       },
     },
   ],
-  [boostSnapshot.id, { party: boostSnapshot, actions: boostActions }],
+  [
+    boostSnapshot.id,
+    { party: boostSnapshot, actions: boostActions(boostSnapshot) },
+  ],
+  [
+    boostForbiddenSnapshot.id,
+    {
+      party: boostForbiddenSnapshot,
+      actions: boostActions(boostForbiddenSnapshot),
+    },
+  ],
   [crowdSnapshot.id, { party: crowdSnapshot, actions: {} }],
   [phasesSnapshot.id, { party: phasesSnapshot, actions: phasesActions }],
   [announcedSnapshot.id, { party: announcedSnapshot, actions: phasesActions }],
