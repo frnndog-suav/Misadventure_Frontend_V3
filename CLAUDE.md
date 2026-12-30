@@ -33,7 +33,7 @@ Toda mudança de comportamento começa na spec. Mudança de **regra do jogo** co
 1. **O backend decide, o frontend mostra.** Sorteios, cálculos (dano, acerto, preços, custos), validação de ações, ações disponíveis, relógio da vez e estado da partida vêm prontos do backend (README II.1). Se a tela precisa de um valor que depende de regra, o backend manda o valor pronto. O frontend nunca reimplementa uma regra do README.
 2. **Contrato primeiro.** Toda comunicação com o backend passa por `src/api/`, com os tipos de `docs/CONTRATO.md`. Componentes e telas não chamam `fetch`, socket nem `XMLHttpRequest`. Todo dado recebido entra como `unknown` e é validado antes de virar tipo.
 3. **O MSW só devolve fixtures.** Os handlers de `src/mocks/` respondem com estados de exemplo prontos do contrato; não decidem nada nem simulam regras. Uma feature só fecha quando o **backend real** passa no mesmo cenário (README III.2).
-4. **O laboratório só existe no build de dev.** O código de `src/lab/` e suas rotas ficam fora do bundle de release (o build confere isso). O controle de admin entra junto com a autenticação (FEAT-25).
+4. **O laboratório só existe no build de dev.** O código de `src/lab/` e suas rotas ficam fora do bundle de release (o build confere isso). Única exceção: a build do ambiente de teste local, com `VITE_INCLUDE_LAB=true` (D-211). O controle de admin entra junto com a autenticação (FEAT-25).
 5. **Tipagem estrita.** Sem `any` (use `unknown` + validação). Uniões discriminadas para mensagens, eventos e variantes do servidor, com `switch` exaustivo (`const _exhaustive: never = x`).
 6. **TDD.** Todo REQ tem testes escritos a partir dos critérios Dado/Quando/Então antes da implementação. Uma tarefa que mexe numa área da UI também cobre essa área com e2e. Rodam **só os testes afetados pela mudança**, uma vez, ao fim da tarefa, em segundo plano e em paralelo, sem repetir o que já passou. A suíte inteira só roda quando o autor pede (`/testar`).
 7. **Escopo fechado e reutilização primeiro.** Só o que a tarefa pede, sem animação, opção, abstração ou refatoração que ela não cite. Antes de criar componente, função, estilo, tipo ou fixture, procure o que já existe e siga a ordem da `/design-system`: **usar → ampliar → criar**. Ambiguidade real vira pergunta com uma opção recomendada, nunca invenção.
@@ -79,9 +79,20 @@ Mostre o aviso quando:
 ## Escopo da sessão
 
 - Trabalhe somente dentro desta pasta. O repositório do backend também fica fora.
+- **Única exceção (autor, 2026-12-30):** ler o último commit do backend (`D:/Github/Misadventure_Backend_V3`), só para o ambiente de teste. A cópia para a build é feita por `scripts/test-env.mjs`; à mão, a guarda libera só `log -1`, `branch --show-current`, `ls-tree` e `show HEAD:`. Nunca altere, commite, troque de branch nem leia arquivos não commitados de lá.
 - Se uma tarefa exigir algo fora dela (ler, gravar ou executar), pare e peça ao autor. Não contorne o bloqueio.
 - Arquivos temporários vão em `test-results/`, ignorada pelo git, e saem ao fim da tarefa.
 - O hook `.claude/hooks/scope-guard.mjs` e as permissões de `.claude/settings.json` reforçam a regra.
+
+## Ambiente de teste (decisões do autor, 2026-12-30, spec D-211)
+
+Versão descartável do jogo no Docker, em `http://localhost:8090`, para o autor testar sem mexer no que roda localmente. Siga a skill `/ambiente-teste`.
+
+- **Só ligue, atualize ou desligue quando o autor pedir**, por texto ou por voz ("liga o ambiente de teste", "desliga o ambiente de teste"). Nem para validar uma tarefa. O pedido já é a autorização: não peça confirmação.
+- **Sempre o último commit** do front e do back. Ligar não implementa, não corrige e não commita nada.
+- **Universo próprio.** Começa do zero: banco vazio, sem saves, cartas ou cenários criados por você. O conteúdo é o do backend; o autor testa a coleção `123-123-123`. Nada criado lá volta para o projeto.
+- **Desligar apaga tudo**, inclusive saves e cartas editadas. Reiniciar o PC equivale a desligar: a sobra no Docker sai sozinha quando o Claude abre neste projeto (hook `SessionStart`).
+- **Porta:** só a 8090. Se estiver ocupada, pare e diga quem a usa; não encerre programas nem troque de porta.
 
 ## Fluxo de trabalho
 
@@ -96,6 +107,7 @@ Mostre o aviso quando:
 | Rodar os testes afetados (ou `tudo`)                                      | `/testar`                                                                                 |
 | Registrar uma etapa no devlog                                             | `/registrar-etapa` (a `/tarefa` já chama)                                                 |
 | Ver o que já existe antes de criar algo                                   | `/design-system`                                                                          |
+| Ligar, atualizar ou desligar o ambiente de teste                          | `/ambiente-teste`, só a pedido do autor, mesmo sem ele citar a skill                      |
 | Mudar visual, animação, ícone                                             | `/visual <descrição>` (referência: `/guia-visual`, `/assets`; revisão: `/revisar-visual`) |
 
 **Antes de alterar qualquer funcionalidade ou visual**, consulte o índice do devlog e as entradas da área, e rode `git log --oneline -- <arquivos>`, para entender por que o código está como está.
@@ -142,6 +154,8 @@ TypeScript 6 (spec D-11), Vite 8, React 19 (com React Compiler), TanStack Query,
 npm run dev
 npm run build
 npm run test:build         # build de release + laboratório ausente do dist/ (T-09)
+npm run test-env:on        # liga o ambiente de teste: só a pedido do autor
+npm run test-env:off       # apaga o ambiente de teste: só a pedido do autor
 npm run lint
 npm run typecheck
 npx vitest run <arquivos> --reporter=dot              # só os afetados (/testar)

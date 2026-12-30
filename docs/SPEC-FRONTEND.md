@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.254 · **Data:** 2026-12-30
+> **Versão da spec:** 2.255 · **Data:** 2026-12-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2498,6 +2498,10 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 - **D-197 — Resultado do evento aleatório (2026-12-29, item 27 da revisão de voz).** Complemento da T-406. Destacar Reposição e Variação de Pico no painel direito e eliminar da apresentação o histórico das cartas usadas para pagar requisitos. A consulta da T-407 permanece para as cartas do desfecho.
 
+- **D-211 — Ambiente de teste descartável (2026-12-30, decisão do autor).** T-441. `npm run test-env:on` gera as builds do último commit do frontend e do backend e sobe o jogo no Docker, em `http://localhost:8090`; `npm run test-env:off` apaga tudo. Exceção à D-07: essa build inclui o laboratório e o editor, com `VITE_INCLUDE_LAB=true`; a build de release continua sem eles. Só o autor manda ligar, atualizar ou desligar.
+  - Começa sempre do zero: banco vazio e conteúdo do commit. Saves e cartas editadas ficam só lá e somem ao desligar ou ao reiniciar o PC.
+  - Uma porta só (8090, acessível só do próprio PC). A API fica em `/api`, porque `/lab` é rota da tela e do backend, e as imagens em `/imagens`, porque `/assets` é da build.
+  - O cache de build é apagado a cada vez. Vantagem: não sobra nada. Custo: ligar baixa as dependências de novo. Rejeitado o Docker Compose: ele não remove sozinho os contêineres parados pelo reinício do PC.
 - **D-210 — Efeitos das especializações (2026-12-30).** FEAT-60, lotes 0 e 1, T-434 a T-436. O Editor preserva os tipos novos e os edita pelo JSON, sem campos guiados. Vantagem: libera o backend antes, com menos tela. Desvantagem: criar esses efeitos à mão exige JSON. Campos guiados entram numa tarefa própria, se o autor pedir. As faixas de porcentagem e quantidade ficam com o backend, como nos demais efeitos. Na etapa Classe do Novo jogo, as linhas de especializações têm altura própria e colunas mais próximas, para os textos definitivos do Guerreiro caberem em 1280 × 720 (REQ-324).
 - **D-209 — Diagramas das regras (2026-12-30).** T-433. Os diagramas do README viram caixas e setas em HTML, na ordem em que o README cita os passos, e cada bifurcação lista as saídas com o destino. Sem lib nova e sem mudar o README, que é compartilhado. Rejeitada a lib `mermaid`: o desenho seria mais livre, mas pesa muito mais, fica pequeno em tela estreita e é pior para leitor de tela. Custo: uma notação que o README ainda não usa aparece como código até o leitor aprender, e um teste avisa.
 - **D-208 — Telas de leitura (2026-12-30).** T-421 a T-423. "Voltar" das Regras passa a levar à tela de origem, como em Configurações, com o componente `BackButton`. A miniatura do "Padrão" é um texto, porque o backend só informa a capa mais recente quando ela está em uso.
@@ -4246,6 +4250,16 @@ Fora desta tarefa: criar os efeitos que faltam.
 
 - Os dez cenários do aditivo passam contra a API real, com o MSW desligado.
 
+- [ ] **T-441 — Criar o ambiente de teste descartável** (D-211).
+
+#### Critérios da T-441
+
+- Dado o pedido de ligar, então as builds saem do último commit dos dois projetos, o jogo abre em `http://localhost:8090` com o laboratório e o editor, sem saves, com a coleção do autor e as imagens dela.
+- Dada a porta 8090 ocupada, então nada sobe e a mensagem diz quem a usa. O banco, o backend e as imagens locais continuam no ar.
+- Dado o pedido de desligar, então não sobra contêiner, imagem, rede, volume nem cache do ambiente.
+- Dado o PC reiniciado, então o ambiente não volta, e a limpeza remove a sobra sem tocar num ambiente ligado.
+- Dada a build de release, então ela continua sem o laboratório (REQ-05).
+
 - [x] **T-424 — Priorizar a criação de grupo na campanha** (REQ-316, REQ-317 e REQ-323).
 
 #### Critérios da T-424
@@ -4777,3 +4791,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.252 | 2026-12-30 | T-437 concluída com mocks. Cliente e Editor aceitam os gatilhos do lote 2 da FEAT-60 (CONTRATO v1.201, devlog 606). |
 | 2.253 | 2026-12-30 | T-438 concluída. Nove cenários do lote 2 da FEAT-60 validados na API 1.202 (CONTRATO v1.203, devlog 607). |
 | 2.254 | 2026-12-30 | FEAT-60, lote 3, planejado: T-439 e T-440. CONTRATO v1.205 (devlog 608). |
+| 2.255 | 2026-12-30 | Ambiente de teste descartável no Docker, com laboratório e editor. T-441, D-211 (devlog 609). |

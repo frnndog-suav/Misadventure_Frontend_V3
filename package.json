@@ -13,7 +13,10 @@
     "test:e2e": "playwright test --pass-with-no-tests",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:build": "npm run build && node scripts/check-release-build.mjs"
+    "test:build": "npm run build && node scripts/check-release-build.mjs",
+    "test-env:on": "node scripts/test-env.mjs on",
+    "test-env:off": "node scripts/test-env.mjs off",
+    "test-env:sweep": "node scripts/test-env.mjs sweep"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

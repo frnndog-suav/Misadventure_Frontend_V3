@@ -649,3 +649,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 606 | T-437 | [Gatilhos do lote 2 das especializações](606-t-437-gatilhos-lote-2.md) | aguardando revisão |
 | 607 | T-438 | [Validação do lote 2 da FEAT-60](607-feat-60-validacao-lote-2.md) | aguardando revisão |
 | 608 | FEAT-60 | [Acordo do lote 3 das especializações](608-feat-60-acordo-lote-3.md) | aguardando revisão |
+| 609 | T-441 | [Ambiente de teste descartável](609-t-441-ambiente-de-teste.md) | aguardando revisão |

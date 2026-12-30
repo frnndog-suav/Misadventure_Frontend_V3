@@ -23,9 +23,12 @@ async function enableMocks(): Promise<void> {
   }
 }
 
-/** Rotas só de dev: o laboratório (REQ-05, D-07) fica fora do build de release. */
+/**
+ * Rotas só de dev: o laboratório (REQ-05, D-07) fica fora do build de release.
+ * A build do ambiente de teste local o inclui por VITE_INCLUDE_LAB (D-211).
+ */
 async function loadDevRoutes(): Promise<{ routes: ReactNode; nav: ReactNode }> {
-  if (import.meta.env.DEV) {
+  if (import.meta.env.DEV || import.meta.env.VITE_INCLUDE_LAB === 'true') {
     const [{ labRoute }, { labLink }] = await Promise.all([
       import('./lab/labRoute'),
       import('./lab/labLink'),

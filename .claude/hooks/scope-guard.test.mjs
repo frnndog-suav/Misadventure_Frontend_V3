@@ -135,6 +135,35 @@ cases('comando para fora bloqueia', 'block', [
   ['PowerShell', 'Set-Content -Path "D:\\outra pasta\\a.txt" -Value 1'],
 ])
 
+const backend = 'git -C D:/Github/Misadventure_Backend_V3'
+
+cases('leitura do último commit do backend passa', 'pass', [
+  ['Bash', `${backend} log -1`],
+  ['Bash', `${backend} branch --show-current`],
+  ['Bash', `${backend} ls-tree -r --name-only HEAD`],
+  ['PowerShell', `${backend} ls-tree -r --name-only HEAD content`],
+  ['Bash', `${backend} show HEAD:package.json`],
+  ['Bash', `${backend} show HEAD:.env.example`],
+])
+
+cases('o resto do backend continua bloqueado', 'block', [
+  ['Read', { file_path: 'D:/Github/Misadventure_Backend_V3/package.json' }],
+  ['Write', { file_path: 'D:/Github/Misadventure_Backend_V3/x.ts' }],
+  ['Bash', 'cat D:/Github/Misadventure_Backend_V3/package.json'],
+  ['Bash', `${backend} show HEAD:.env`],
+  ['Bash', `${backend} show HEAD:config/server.key`],
+  ['Bash', `${backend} show HEAD:../x`],
+  ['Bash', `${backend} show HEAD~1:package.json`],
+  ['Bash', `${backend} log -1 --output=x.txt`],
+  ['Bash', `${backend} log -1 && ls ..`],
+  ['Bash', `${backend} log -1\nls ..`],
+  ['Bash', `${backend} log -1 > ../x.txt`],
+  ['Bash', `${backend} status`],
+  ['Bash', `${backend} switch main`],
+  ['Bash', `${backend} commit -m x`],
+  ['Bash', 'git -C D:/Github/Misadventure_Backend_V3_copia log -1'],
+])
+
 cases('comando perigoso bloqueia', 'block', [
   ['Bash', 'rm -rf dist'],
   ['Bash', 'rm -f a.txt'],

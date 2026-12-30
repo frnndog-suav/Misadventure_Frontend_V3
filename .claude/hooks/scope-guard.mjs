@@ -379,11 +379,29 @@ function checkCommand(command, startCwd, isPowerShell, depth = 0) {
   return reason
 }
 
+// ----------------------------------------------- exceção: commit do backend
+
+/**
+ * Única leitura liberada fora da raiz (autor, 2026-12-30, ambiente de teste):
+ * o último commit do backend, pelo git. O comando inteiro precisa casar com uma
+ * destas formas; encadear, redirecionar ou acrescentar opções cai na regra geral.
+ */
+const BACKEND_READ =
+  /^git -C D:\/Github\/Misadventure_Backend_V3 (?:log -1|branch --show-current|ls-tree -r --name-only HEAD(?: [\w@][\w.\/@-]*)?|show HEAD:([\w.@][\w.\/@-]*))$/
+
+function isBackendCommitRead(command) {
+  const match = command.match(BACKEND_READ)
+  if (!match || command.includes('..')) return false
+  if (match[1] && isSecret(match[1])) secret(match[1])
+  return true
+}
+
 // ---------------------------------------------------------------- entrada
 
 function checkCall({ tool_name: tool, tool_input: input = {}, cwd = ROOT }) {
   if (typeof input.command === 'string') {
     if (!isInside('.', cwd)) outside(cwd)
+    if (isBackendCommitRead(input.command)) return null
     return checkCommand(input.command, cwd, tool === 'PowerShell')
   }
   for (const key of ['file_path', 'notebook_path', 'path', 'filePath'])
