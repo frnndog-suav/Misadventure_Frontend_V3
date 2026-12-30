@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.246 · **Data:** 2026-12-30
+> **Versão da spec:** 2.247 · **Data:** 2026-12-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2463,6 +2463,11 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
   - **T-408 (D-202):** o uso sai do resumo e vai para uma barra acima da mão, no mapa e no encontro. O botão abre a escolha das cartas; indisponível, mostra o motivo recebido. No resumo a Técnica é só informação.
 - **REQ-363 — Design system.** Dado `docs/DESIGN-SYSTEM.md`, então ele lista tokens, componentes, variantes e quando usar cada um. Dado o laboratório, então a vitrine (REQ-07) mostra todos eles. Dada uma tela nova, então ela usa esses componentes; um teste falha quando um componente de `src/ui` não está no catálogo. A vitrine fica em `/lab/componentes`, no item "Componentes" do menu do laboratório. Cada componente e cada variante do documento tem uma demonstração, ou aponta para o componente que o mostra; as sobreposições abrem por botão. O teste também falha quando falta um componente ou um token no documento (D-187).
 
+### FEAT-60 — Efeitos das especializações (lotes 0 e 1, D-210)
+
+- **REQ-369 — Efeitos de especialização.** Dado um efeito com os gatilhos, as ativações ou o `limit` da FEAT-60, então o catálogo, a partida e o Editor o aceitam. Dado um status com `sourceCardId: null`, então "Origem:" mostra o nome da especialização de `sourceSpecialization`. Dada uma opção de efeito com origem `specialization`, então ela mostra o nome da especialização no lugar do da carta. Dado um `combatEffectActivated` com `cardId: null`, então o aviso mostra o `text` recebido. Dado um efeito desses aberto e salvo no Editor, então nada dele se perde, inclusive o `limit`. Os valores vêm prontos: a tela não confere a trava, não soma bônus e não conta usos.
+- **REQ-370 — Texto da especialização.** Dada uma especialização com `description`, então o texto aparece na escolha da provação, no resumo do host, na ficha completa do host e na ficha do ajudante; nas fichas, junto da situação da trava, também com a trava não cumprida. Dada `description: null`, então nada aparece no lugar.
+
 ### FEAT-55 — Modelos 3D pontuais (futura, D-198)
 
 - **REQ-364 — Catálogo de modelos 3D.** Dado o editor, então há a página "Modelos 3D", ao lado de "Imagens", com a lista paginada recebida do backend: miniatura (ou ícone neutro), nome, escopo (global ou coleção), triângulos, tamanho e versão. Autor e licença são opcionais. Dado o catálogo vazio, então aparece "Nenhum modelo ainda.". Dada a lista aberta, então nenhum GLB é baixado e nenhuma cena 3D é criada. Dado um modelo em uso, quando tento excluir, então a recusa do backend aparece e nada muda.
@@ -2493,6 +2498,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 - **D-197 — Resultado do evento aleatório (2026-12-29, item 27 da revisão de voz).** Complemento da T-406. Destacar Reposição e Variação de Pico no painel direito e eliminar da apresentação o histórico das cartas usadas para pagar requisitos. A consulta da T-407 permanece para as cartas do desfecho.
 
+- **D-210 — Efeitos das especializações (2026-12-30).** FEAT-60, lotes 0 e 1, T-434 a T-436. O Editor preserva os tipos novos e os edita pelo JSON, sem campos guiados. Vantagem: libera o backend antes, com menos tela. Desvantagem: criar esses efeitos à mão exige JSON. Campos guiados entram numa tarefa própria, se o autor pedir.
 - **D-209 — Diagramas das regras (2026-12-30).** T-433. Os diagramas do README viram caixas e setas em HTML, na ordem em que o README cita os passos, e cada bifurcação lista as saídas com o destino. Sem lib nova e sem mudar o README, que é compartilhado. Rejeitada a lib `mermaid`: o desenho seria mais livre, mas pesa muito mais, fica pequeno em tela estreita e é pior para leitor de tela. Custo: uma notação que o README ainda não usa aparece como código até o leitor aprender, e um teste avisa.
 - **D-208 — Telas de leitura (2026-12-30).** T-421 a T-423. "Voltar" das Regras passa a levar à tela de origem, como em Configurações, com o componente `BackButton`. A miniatura do "Padrão" é um texto, porque o backend só informa a capa mais recente quando ela está em uso.
 
@@ -4183,6 +4189,29 @@ Fora desta tarefa: criar os efeitos que faltam.
 - Dada uma bifurcação, então cada saída mostra o rótulo e o destino. Dada uma volta, então ela diz para onde volta.
 - Dadas as larguras de 360, 1280 e 2560 px, então a página não rola na horizontal.
 
+- [ ] **T-434 — Aceitar os formatos da FEAT-60** (REQ-369, D-210).
+
+#### Critérios da T-434
+
+- Em `src/api`, aceitar os quatro gatilhos, as duas ativações, `limit`, a origem `specialization` (opções, opções indisponíveis e escolha de efeitos), `sourceCardId: null` e `sourceSpecialization`. Valores fora do contrato continuam recusados.
+- Em `EffectsPanel`, `CombatArena` e `PartySession`, tratar a origem sem carta, sem buscar carta com id nulo.
+- No Editor, abrir e salvar carta e classe com cada formato novo devolve o mesmo efeito. Tipos novos com rótulo em pt-BR.
+- Fixtures do MSW com as quatro especializações do Guerreiro, um status do Gladiador e a compra do Espadachim, com os valores da seção.
+- Ao terminar, avisar o backend de que o cliente aceita os formatos.
+
+- [ ] **T-435 — Mostrar o texto da especialização** (REQ-370, depende da T-434).
+
+#### Critérios da T-435
+
+- Mostrar `description` em `QuestPanel` (provação), `HostSummary`, `MemberState` e `HelperSheet`. Com `null`, sem espaço vazio.
+- Conferir em 1280 × 720 o texto mais longo (Espadachim), sem corte nem botão escondido.
+
+- [ ] **T-436 — Validar a FEAT-60 (lotes 0 e 1) com o backend real** (REQ-369 e REQ-370, depende das anteriores e do backend).
+
+#### Critérios da T-436
+
+- Os oito cenários da seção passam contra a API real, com o MSW desligado.
+
 - [x] **T-424 — Priorizar a criação de grupo na campanha** (REQ-316, REQ-317 e REQ-323).
 
 #### Critérios da T-424
@@ -4706,3 +4735,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.244 | 2026-12-30 | Menu inicial com a identidade do jogo, saves num modal grande, tabelas sem páginas provisórias e fundo do material girando no detalhe. T-420 e T-424 a T-426. T-413 marcada: textos aprovados em 2026-12-29. D-207 (devlog 597). |
 | 2.245 | 2026-12-30 | Modo de jogo, configurações do fundo e regras mais legíveis. T-421 a T-423. D-208 (devlog 598). |
 | 2.246 | 2026-12-30 | Diagramas das regras como caixas e setas, no lugar do código. T-433, D-209 (devlog 599). T-410 validada na API real nas doze classes (devlog 580). |
+| 2.247 | 2026-12-30 | FEAT-60, lotes 0 e 1, planejada: REQ-369, REQ-370, D-210 e T-434 a T-436. CONTRATO v1.196. |
