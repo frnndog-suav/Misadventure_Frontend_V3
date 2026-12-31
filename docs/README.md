@@ -1,6 +1,6 @@
 # Misadventures
 
-> **Revisão do documento:** 2026-12-30, B.39 (efeitos das especializações do Guerreiro e dos lotes 2 e 3; teto de efeitos por raridade). Antes: 2026-12-29, B.38 (Técnica de classe no combate e por classe; inimigos que impedem o Reforço). Antes: 2026-12-29, B.37 (documentos compartilhados em texto neutro). Antes: 2026-12-29, B.36 (objetos 3D pontuais num jogo 2D, implementação futura). Antes: 2026-12-29, B.35 (assistir à vez dos outros pelo mapa, com avisos genéricos). Antes: 2026-12-28, B.34 (Reforço de ataque com cartas da mão; Técnica de classe; Recuperar sem mexer nas cartas; dicas dos objetivos mais diretas; calibragem dos inimigos). Antes: 2026-12-28, B.33 (informações ocultas do inimigo e como revelá-las; limite de 40 ciclos de combate; dicas dos itens de conclusão). Antes: 2026-12-26, B.32 (tempo da partida, contado por dimensão e temporário). Antes: 2026-12-24, B.31 (um inimigo por bloco na carta, sem quantidade; inimigos diferentes nos efeitos). Antes: 2026-12-23, B.30 (c) (fases por vida e ataque anunciado dos inimigos). Antes: 2026-12-23, B.30 (b) (critérios extras de alvo e de habilidade dos inimigos). Antes: 2026-12-23, B.30 (a) (tolerância nas prioridades da IA de jogador). Antes: 2026-12-19, B.29 (lista global de habilidades; slot de habilidade no encantamento; restrição de habilidade a equipamentos; especializações nas restrições de classe). Antes: 2026-12-17, B.28 (Amplificar: custo opcional por unidades nas habilidades de jogador; efeitos que olham a mão); 2026-12-17, B.27 (serviço Realinhar no ferreiro; refino de principal negativo; vulnerabilidade a elemento no jogador). Antes: 2026-12-16, B.26 (todo nocaute encerra os buffs temporários; coisa boa e coisa ruim opcionais no evento de combate); 2026-12-07, B.25 (renascer em outra zona conta como sair da zona); 2026-12-06, B.24 (durações «até receber dano» e «até errar um ataque» terminam com o combate); 2026-12-03, B.23. O Apêndice B registra a atualização das cartas de atributo, incluindo pré-pronto e decks guardados. A revisão de 2026-11-30 adia o executável Tauri (B.22), e a pausa obrigatória antes do multiplayer online (III.4) entrega a versão no navegador.
+> **Revisão do documento:** 2026-12-30, B.39 (efeitos das especializações do Guerreiro e dos lotes 2 a 8; janela de escolha; teto de efeitos por raridade). Antes: 2026-12-29, B.38 (Técnica de classe no combate e por classe; inimigos que impedem o Reforço). Antes: 2026-12-29, B.37 (documentos compartilhados em texto neutro). Antes: 2026-12-29, B.36 (objetos 3D pontuais num jogo 2D, implementação futura). Antes: 2026-12-29, B.35 (assistir à vez dos outros pelo mapa, com avisos genéricos). Antes: 2026-12-28, B.34 (Reforço de ataque com cartas da mão; Técnica de classe; Recuperar sem mexer nas cartas; dicas dos objetivos mais diretas; calibragem dos inimigos). Antes: 2026-12-28, B.33 (informações ocultas do inimigo e como revelá-las; limite de 40 ciclos de combate; dicas dos itens de conclusão). Antes: 2026-12-26, B.32 (tempo da partida, contado por dimensão e temporário). Antes: 2026-12-24, B.31 (um inimigo por bloco na carta, sem quantidade; inimigos diferentes nos efeitos). Antes: 2026-12-23, B.30 (c) (fases por vida e ataque anunciado dos inimigos). Antes: 2026-12-23, B.30 (b) (critérios extras de alvo e de habilidade dos inimigos). Antes: 2026-12-23, B.30 (a) (tolerância nas prioridades da IA de jogador). Antes: 2026-12-19, B.29 (lista global de habilidades; slot de habilidade no encantamento; restrição de habilidade a equipamentos; especializações nas restrições de classe). Antes: 2026-12-17, B.28 (Amplificar: custo opcional por unidades nas habilidades de jogador; efeitos que olham a mão); 2026-12-17, B.27 (serviço Realinhar no ferreiro; refino de principal negativo; vulnerabilidade a elemento no jogador). Antes: 2026-12-16, B.26 (todo nocaute encerra os buffs temporários; coisa boa e coisa ruim opcionais no evento de combate); 2026-12-07, B.25 (renascer em outra zona conta como sair da zona); 2026-12-06, B.24 (durações «até receber dano» e «até errar um ataque» terminam com o combate); 2026-12-03, B.23. O Apêndice B registra a atualização das cartas de atributo, incluindo pré-pronto e decks guardados. A revisão de 2026-11-30 adia o executável Tauri (B.22), e a pausa obrigatória antes do multiplayer online (III.4) entrega a versão no navegador.
 
 > *Working title.* Jogo de cartas colecionáveis (TCG) para web, com frontend e backend, que mistura **TCG**, **RPG**, **jogo de tabuleiro**, **grind** e **interatividade em tempo real**.
 
@@ -1098,48 +1098,48 @@ Nos conceitos abaixo, palavras como espada, armadura, manopla, garra, poção, e
 | Guerreiro | Gladiador | Em combate, +1 de Ataque ao fim de cada ciclo, até +4 |
 | Mago | Necromante | Ao derrotar inimigos, restaura 5 de Vigor, uma vez por golpe. Contra Mortos-vivos, +3 de Ataque |
 | Mago | Ilusionista | Em combate, os inimigos perdem 4 de Precisão. O valor para fugir diminui em 3, em combate e em evento aleatório |
-| Mago | Invocador | Habilidades Canalizadas precisam de 1 carga a menos |
+| Mago | Invocador | Habilidades Canalizadas precisam de 1 carga a menos, no mínimo 1 |
 | Mago | Elementalista | A vantagem elemental dá +50% de dano em vez de +25% |
-| Ladino | Ladrão | Descontos no mercado e chance de recompensa extra ao vencer combates |
+| Ladino | Ladrão | Compra 15% mais barato no mercado. Ao vencer um combate, rola um D20: 15 ou mais dá 10 de ouro |
 | Ladino | Assassino | No primeiro ataque dele no combate, +8 de Ataque se o alvo ainda não agiu. Errar também gasta o bônus |
-| Ladino | Espião | Na antecipação, olha a carta do topo do deck de eventos e decide se a manda para o fundo |
-| Ladino | Trapaceiro | Rola o D20 duas vezes e escolhe o resultado (uso limitado) |
-| Clérigo | Sacerdote | Curas mais fortes, em si e em aliados na mesma zona |
+| Ladino | Espião | Uma vez por vez, na antecipação, veja a próxima carta de evento e decida se a manda para o fundo. |
+| Ladino | Trapaceiro | Uma vez por vez, em fuga, evento ou ferreiro, role dois D20 e escolha um. |
+| Clérigo | Sacerdote | Curas 30% mais fortes. Recuperar não conta |
 | Clérigo | Exorcista | Contra Espíritos, Demônios e Mortos-vivos, +4 de Ataque |
-| Clérigo | Inquisidor | Anula efeitos e buffs de inimigos |
-| Clérigo | Oráculo | Olha e reordena as cartas do topo do próprio deck de atributos |
+| Clérigo | Inquisidor | Uma vez por combate, remova os bônus de um inimigo e impeça suas habilidades por 1 ciclo. |
+| Clérigo | Oráculo | Uma vez por vez, veja as 3 cartas do topo do seu deck de atributos e reordene-as. |
 | Patrulheiro | Caçador | Contra Feras, +3 de Ataque. Contra inimigos com metade da vida ou menos, +2 de Ataque. Os dois se somam |
-| Patrulheiro | Arqueiro | Habilidades de Projétil mais fortes e com menos gasto de munição |
-| Patrulheiro | Explorador | Ignora efeitos negativos de "ao entrar nesta zona" |
-| Patrulheiro | Rastreador | Precisão e Celeridade extras no primeiro combate depois de se mover na vez |
-| Druida | Metamorfo | Ganha uma "forma" conforme o tipo de zona (ex.: Florestal → Esquiva, Montanhosa → Defesa) |
-| Druida | Guardião | Defesa extra para si e aliados em zonas que não sejam Urbanas, Fortificadas ou Industriais |
-| Druida | Xamã | Restaura Vigor ao entrar em zonas Religiosas ou de outros tipos listados por extenso no efeito (ex.: Florestal, Pantanosa); bônus em habilidades Espirituais |
-| Druida | Naturalista | Vasculhar mais eficiente e consumíveis de ervas mais fortes |
+| Patrulheiro | Arqueiro | Habilidades de Projétil: +4 de Ataque e 15% menos custo de Vigor |
+| Patrulheiro | Explorador | Ignora efeitos negativos de entrar em uma zona |
+| Patrulheiro | Rastreador | Depois de Movimentar: +10 de Precisão e +4 de Celeridade no primeiro combate da mesma vez |
+| Druida | Metamorfo | Bônus conforme a zona, dentro e fora de combate. Florestal, Campestre ou Rural: +10 de Esquiva. Montanhosa, Subterrânea ou Fortificada: +3 de Defesa. Vulcânica, Desértica ou Industrial: +3 de Ataque. Costeira, Lacustre, Fluvial ou Pantanosa: +5 de Celeridade. Urbana, Habitada ou Religiosa: +20 de Precisão |
+| Druida | Guardião | Em combate fora de zona Urbana, Fortificada ou Industrial: +3 de Defesa para si e aliados |
+| Druida | Xamã | Ao entrar em zona Religiosa, Florestal ou Pantanosa, recupera 5 de Vigor. Habilidades Espirituais: 20% menos custo de Vigor |
+| Druida | Naturalista | 1 vez por vez, Vasculhar dá mais 1 carta. Consumíveis de Erva ou Planta curam e restauram 50% mais |
 | Monge | Mestre Marcial | Sem arma em uso, 1 ataque básico a mais por turno de combate |
 | Monge | Asceta | Com a mão vazia, +3 de Defesa. Com até 2 cartas no inventário, +6 de Esquiva |
 | Monge | Mestre das Sombras | +8 de Esquiva. O valor para fugir diminui em 3, em combate e em evento aleatório |
-| Monge | Punho Elemental | Habilidades elementais de manoplas e garras custam menos e causam mais dano |
+| Monge | Punho Elemental | Habilidades elementais de manoplas e garras: +5 de Ataque e 20% menos custo de Vigor |
 | Bardo | Menestrel | Em combate, você e seus aliados ganham +1 de Ataque e +3 de Celeridade |
-| Bardo | Trovador | Aliados na mesma zona restauram Vigor quando ele usa Recuperar |
-| Bardo | Diplomata | Descontos no mercado e vantagens na negociação; paga alguns requisitos de evento com Carisma |
-| Bardo | Artista | Rola um D20 para receber um bônus aleatório forte |
-| Alquimista | Transmutador | Converte materiais em outros materiais |
-| Alquimista | Toxicologista | Venenos: dano contínuo nos inimigos |
-| Alquimista | Bombardeiro | Consumíveis de dano em Área (bombas) mais fortes |
-| Alquimista | Farmacêutico | Poções curam mais e podem ser usadas em aliados |
-| Artífice | Engenhoqueiro | Ferramentas duram mais (mais usos antes de quebrar) |
-| Artífice | Inventor | Criar gasta menos materiais |
-| Artífice | Construtor | Bônus extra de Defesa em armaduras e escudos refinados |
+| Bardo | Trovador | Ao Recuperar, ele e os aliados na mesma zona recebem mais 4 de Vigor |
+| Bardo | Diplomata | Compre 10% mais barato e venda 10% mais caro. Em cada evento, até 2 cartas de Carisma valem qualquer atributo. |
+| Bardo | Artista | No início do combate, role D20. De 1 a 5, +4 Defesa. De 6 a 10, +16 Esquiva. De 11 a 15, +8 Celeridade. De 16 a 19, +5 Ataque. Com 20, +5 Ataque e +4 Defesa. |
+| Alquimista | Transmutador | Uma vez por vez, fora de combate, troque 2 materiais da mesma raridade por 1 à escolha dessa raridade. |
+| Alquimista | Toxicologista | Ao causar dano com ataque, envenene o alvo. Ele perde 3 de vida no início de cada um dos próximos 3 turnos. Novo veneno renova a duração sem acumular. |
+| Alquimista | Bombardeiro | Consumíveis de dano: 50% mais fortes e atingem todos os inimigos |
+| Alquimista | Farmacêutico | Poção, Elixir, Unguento, Infusão e Antídoto: 50% mais fortes e podem ser usados em um aliado na mesma zona |
+| Artífice | Engenhoqueiro | 1 vez por vez, Vasculhar não gasta ponto de ação |
+| Artífice | Inventor | Criar gasta 1 a menos de cada material (mínimo 1) |
+| Artífice | Construtor | +1 de Defesa por armadura ou escudo refinado em uso, até +5 |
 | Artífice | Ferreiro Arcano | 1 encantamento além do limite, só nos próprios equipamentos ([25.3](#253-encantar)) |
 | Bruxo | Demonologista | Em combate, ao pagar um custo com vida, +2 de Ataque até o fim do combate, até +6 |
-| Bruxo | Ocultista | Maldições (debuffs em inimigos) mais fortes e mais longas |
-| Bruxo | Pactário | Bônus grande agora, com um custo cobrado depois (vida ou Pico) |
-| Bruxo | Abissalista | Usa cartas de Sanidade no lugar de qualquer atributo em custos; bônus em habilidades Cósmicas |
-| Feiticeiro | Dracônico | Bônus de vida base (só com a trava cumprida, F18) e habilidades Dracônicas mais fortes |
-| Feiticeiro | Elemental | Muda o elemento de uma habilidade uma vez por combate |
+| Bruxo | Ocultista | Os efeitos negativos que aplica em inimigos reduzem 2 a mais e duram 1 ciclo a mais |
+| Bruxo | Pactário | Uma vez por combate, ganhe +6 Ataque até o fim. Depois perca 20% da vida máxima, ficando com pelo menos 1 de vida. |
+| Bruxo | Abissalista | Cartas de Sanidade valem qualquer atributo em custos, exceto requisitos de evento. Habilidades Cósmicas gastam 20% menos Vigor. |
+| Feiticeiro | Dracônico | +4 de vida base (só com a trava cumprida, F18). Habilidades Dracônicas: +5 de Ataque e 20% menos custo de Vigor |
+| Feiticeiro | Elemental | Uma vez por combate, escolhe o elemento da próxima habilidade, entre todos |
 | Feiticeiro | Celestial | Ao causar dano com uma habilidade Celestial, cura 3 de vida, uma vez por uso |
-| Feiticeiro | Trevoso | Mais dano com habilidades Obscuras quando está com pouca vida |
+| Feiticeiro | Trevoso | Com metade da vida ou menos, habilidades Obscuras ganham +6 de Ataque |
 
 - **Efeitos para aliados:** valem sempre também para o próprio jogador, no solo e em grupo. Efeitos iguais de jogadores diferentes não se somam: vale o maior.
 - O reparo, o refino e a criação fora do ferreiro são conceito da **classe Artífice** ([25.5](#255-oficina-do-artífice)). Outras classes e especializações também podem ter efeitos de reparo (veja [25.1](#251-consertar)).
@@ -1313,7 +1313,7 @@ Abandonar missão     Ajustar deck    Concluir dimensão
 - Exige a **ferramenta** adequada no inventário (ex.: picareta em zona Subterrânea ou Montanhosa; vara de pesca em zona Fluvial, Lacustre ou Costeira; foice em zona Florestal ou Rural).
 - O jogador **procura** no **deck de recompensas** da zona uma carta que combine com a ferramenta (se houver várias, **ele escolhe** qual), coloca-a no inventário e **embaralha** o deck de recompensas. Sem espaço no inventário, vale a regra de [6.6](#66-recompensas-e-falta-de-espaço).
 - Pode ser usada **mais de uma vez** na mesma vez.
-- A ferramenta **não se desgasta** por padrão; uma ferramenta pode ter na carta "quebra após N usos".
+- A ferramenta **não se desgasta** por padrão; uma ferramenta pode ter na carta "quebra após N usos". O Alicate do Terceiro Turno quebra após um uso válido, mesmo sem encontrar a carta.
 - Se o deck de recompensas **não tiver** nenhuma carta que combine com a ferramenta, o ponto de ação é gasto mesmo assim e o deck é embaralhado.
 - Cartas de recompensa coletáveis têm o **ícone da ferramenta** (picareta, vara de pesca, foice, etc.) e um **texto** que explica com qual ferramenta são coletadas.
 
@@ -3331,6 +3331,14 @@ Modificadores e habilidades **acumulam**. No comportamento e nas listas, vale a 
 | AM10 | Lote 3 das especializações | Efeitos do Menestrel, do Caçador, do Assassino, do Asceta, do Mestre Marcial, do Demonologista e do Ilusionista. São automáticos, sem custo, e só valem com a trava cumprida. | [8.8](#88-conceitos-das-especializações) |
 | AM11 | Ataque a mais do Mestre Marcial | É um ataque básico normal: aceita Reforço, como o primeiro. | [8.8](#88-conceitos-das-especializações), [19.3](#193-cartas-de-atributo-no-combate) |
 | AM12 | Precisão reduzida pelo Ilusionista | Vale para todos os inimigos do combate, nunca passa de 0 para baixo e, com mais de um Ilusionista, não se soma: vale a maior redução. | [8.8](#88-conceitos-das-especializações) |
+| AM13 | Lote 4 das especializações | Efeitos do Arqueiro, do Punho Elemental, do Dracônico, do Trevoso, do Invocador, do Ocultista e do Elemental. Não têm custo e só valem com a trava cumprida. | [8.8](#88-conceitos-das-especializações) |
+| AM14 | Janela de escolha | Todo efeito que pede uma escolha usa a mesma janela: de onde veio, o texto, as opções, quantas escolher e se dá para recusar. | [8.8](#88-conceitos-das-especializações) |
+| AM15 | Escolhas dos ajudantes de IA | O Elemental escolhe um elemento com vantagem. O Inquisidor usa no primeiro inimigo com bônus. O Trapaceiro fica com o maior dado. O Pactário só usa com mais da metade da vida. Espião, Oráculo e Transmutador não usam o efeito. | [8.8](#88-conceitos-das-especializações) |
+| AM16 | Lote 5 das especializações | Efeitos do Rastreador, do Metamorfo, do Xamã, do Guardião, do Trovador e do Explorador. Não têm custo e só valem com a trava cumprida. O bônus do Rastreador não acumula: mover de novo o renova. | [8.8](#88-conceitos-das-especializações) |
+| AM17 | Efeitos ao entrar numa zona | Acontecem quando o jogador termina um Movimentar na zona. Passar por uma zona no caminho, renascer e começar a dimensão não contam. | [8.8](#88-conceitos-das-especializações) |
+| AM18 | Lote 6 das especializações | Efeitos do Sacerdote, do Farmacêutico, do Bombardeiro, do Naturalista, do Construtor, do Inventor, do Engenhoqueiro e do Ladrão. Não têm custo e só valem com a trava cumprida. Os percentuais que valem para o mesmo efeito se somam, e o resultado arredonda para baixo. | [8.8](#88-conceitos-das-especializações) |
+| AM19 | O que conta como cura | Todo efeito de cura que o jogador causa: item, habilidade, equipamento, montaria e especialização. Recuperar, renascer, a ressurreição e as curas de zona, evento ou missão não contam. | [8.8](#88-conceitos-das-especializações) |
+| AM20 | Carta extra do Vasculhar | É a carta do topo do deck de recompensas da zona, venha ou não a carta procurada. Deck vazio não dá carta extra. | [8.8](#88-conceitos-das-especializações) |
 
 ### Melhorias para o futuro
 Essa sessão diz quais funcionalidades eu gostaria de ter no futuro. Elas não devem ser implementadas sem minha permissão. Você deve ignorar esta sessão na hora de implementar. Essa sessão é voltada apenas para o desenvolvedor.
