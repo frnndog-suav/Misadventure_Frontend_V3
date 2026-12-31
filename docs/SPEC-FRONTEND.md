@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.259 · **Data:** 2026-12-30
+> **Versão da spec:** 2.260 · **Data:** 2026-12-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -4274,7 +4274,9 @@ Fora desta tarefa: criar os efeitos que faltam.
 - Os cenários dos seis aditivos passam contra a API real, com o MSW desligado. O resultado é dado por lote.
 - Em 2026-12-30, os lotes 4, 5, 6, 8 e 9 passaram na API 1.218 (devlog 611). O lote 7 passou após a conferência visual do veneno na API 1.219 (devlog 612).
 
-- [ ] **T-441 — Criar o ambiente de teste descartável** (D-211).
+- [x] **T-441 — Criar o ambiente de teste descartável** (D-211).
+
+Em 2026-12-30, o autor validou a T-441 por aceite explícito. O ciclo real de ligar e desligar o ambiente e reiniciar o PC não foi executado.
 
 #### Critérios da T-441
 
@@ -4820,3 +4822,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.257 | 2026-12-30 | FEAT-60, lotes 4 a 9, planejados: REQ-371, REQ-372, D-212 e T-442 a T-444. CONTRATO v1.218 (devlog 611). |
 | 2.258 | 2026-12-30 | T-440, T-442 e T-443 concluídas. T-444 aberta só pelo lote 7. REQ-372: os status do jogador aparecem no resumo. CONTRATO v1.219 (devlog 611). |
 | 2.259 | 2026-12-30 | T-444 concluída. Lote 7 validado na tela. CONTRATO v1.220 (devlog 612). |
+| 2.260 | 2026-12-30 | T-441 encerrada por aceite explícito do autor, sem execução do ciclo real (devlog 609). |

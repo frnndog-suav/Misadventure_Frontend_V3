@@ -649,7 +649,7 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 606 | T-437 | [Gatilhos do lote 2 das especializações](606-t-437-gatilhos-lote-2.md) | aguardando revisão |
 | 607 | T-438 | [Validação do lote 2 da FEAT-60](607-feat-60-validacao-lote-2.md) | aguardando revisão |
 | 608 | FEAT-60 | [Acordo do lote 3 das especializações](608-feat-60-acordo-lote-3.md) | aguardando revisão |
-| 609 | T-441 | [Ambiente de teste descartável](609-t-441-ambiente-de-teste.md) | aguardando revisão |
+| 609 | T-441 | [Ambiente de teste descartável](609-t-441-ambiente-de-teste.md) | concluída por aceite do autor |
 | 610 | T-439 | [Formatos do lote 3 das especializações](610-t-439-formatos-lote-3.md) | aguardando revisão |
 | 611 | T-440, T-442 a T-444 | [Lotes 3 a 9 das especializações](611-feat-60-lotes-3-a-9.md) | aguardando revisão |
 | 612 | T-444 | [Veneno do Toxicologista no início do turno](612-t-444-veneno.md) | aguardando revisão |

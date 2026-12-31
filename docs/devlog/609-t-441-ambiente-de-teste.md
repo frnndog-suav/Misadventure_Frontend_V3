@@ -1,6 +1,6 @@
 # 609 — T-441 — Ambiente de teste descartável
 
-2026-12-30 · aguardando revisão · SPEC-FRONTEND 2.255 · CONTRATO 1.205 · Horas `null`
+2026-12-30 · concluída por aceite do autor · SPEC-FRONTEND 2.255 · CONTRATO 1.205 · Horas `null`
 
 ## Objetivo
 
@@ -31,7 +31,7 @@ Testar o que já está pronto sem parar nem pesar no que roda localmente nos doi
 - Lint verde. `npm run test:build` verde: a build de release continua sem o laboratório.
 - Build com `VITE_INCLUDE_LAB=true`: contém o laboratório e não contém o MSW.
 - `docker buildx build --check` e `nginx -t`: sem erros. `sweep` sem ambiente: não faz nada.
-- **Ainda não rodado:** ligar, desligar e reiniciar o PC de verdade. O autor pediu que o ambiente só ligue a pedido dele, então a T-441 fica aberta até a primeira vez.
+- Em 2026-12-30, o autor validou a T-441 por aceite explícito. O ciclo real de ligar e desligar o ambiente e reiniciar o PC não foi executado.
 
 ## Backend
 
