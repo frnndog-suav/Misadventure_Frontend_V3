@@ -653,3 +653,4 @@ O que um projeto novo precisa para ter o mesmo sistema:
 | 610 | T-439 | [Formatos do lote 3 das especializações](610-t-439-formatos-lote-3.md) | aguardando revisão |
 | 611 | T-440, T-442 a T-444 | [Lotes 3 a 9 das especializações](611-feat-60-lotes-3-a-9.md) | aguardando revisão |
 | 612 | T-444 | [Veneno do Toxicologista no início do turno](612-t-444-veneno.md) | aguardando revisão |
+| 613 | AMBIENTE-TESTE | [Operações e isolamento do ambiente](613-ambiente-descartavel.md) | aguardando revisão |

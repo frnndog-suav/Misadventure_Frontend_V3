@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.260 · **Data:** 2026-12-30
+> **Versão da spec:** 2.261 · **Data:** 2026-12-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2500,10 +2500,12 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
 
 - **D-197 — Resultado do evento aleatório (2026-12-29, item 27 da revisão de voz).** Complemento da T-406. Destacar Reposição e Variação de Pico no painel direito e eliminar da apresentação o histórico das cartas usadas para pagar requisitos. A consulta da T-407 permanece para as cartas do desfecho.
 
-- **D-211 — Ambiente de teste descartável (2026-12-30, decisão do autor).** T-441. `npm run test-env:on` gera as builds do último commit do frontend e do backend e sobe o jogo no Docker, em `http://localhost:8090`; `npm run test-env:off` apaga tudo. Exceção à D-07: essa build inclui o laboratório e o editor, com `VITE_INCLUDE_LAB=true`; a build de release continua sem eles. Só o autor manda ligar, atualizar ou desligar.
-  - Começa sempre do zero: banco vazio e conteúdo do commit. Saves e cartas editadas ficam só lá e somem ao desligar ou ao reiniciar o PC.
-  - Uma porta só (8090, acessível só do próprio PC). A API fica em `/api`, porque `/lab` é rota da tela e do backend, e as imagens em `/imagens`, porque `/assets` é da build.
-  - O cache de build é apagado a cada vez. Vantagem: não sobra nada. Custo: ligar baixa as dependências de novo. Rejeitado o Docker Compose: ele não remove sozinho os contêineres parados pelo reinício do PC.
+- **D-211 — Ambiente de teste descartável (2026-12-30).** Só um pedido direto e explícito do autor, por voz ou chat, autoriza a operação solicitada no ambiente descartável. Conversa sobre configuração, documentos, scripts, testes e recados indiretos não autorizam operar. A única automação é a coleta de sobras de uma sessão já parada após reinício, sem tocar em sessão ativa.
+  - **Ligar ou iniciar** (`on`) apenas avisa se houver sessão ativa. Caso contrário, verifica a porta e refaz as duas builds do zero, mesmo logo após atualizar com os mesmos commits. Usa o HEAD local de cada projeto, inclusive sem push, sem alterações de código não commitadas. O laboratório e o Editor entram nessa build. A release permanece sem eles.
+  - **Atualizar** (`update`) descarta a sessão e gera apenas as distribuições novas em `test-env/dist/frontend` e `test-env/dist/backend` do frontend. Termina desligado, sem copiar o catálogo ou iniciar serviços. **Reiniciar** (`restart`) desliga e liga do zero.
+  - **Dados**. Cada nova sessão começa com PostgreSQL próprio em memória e zero saves. O Editor principal persiste o catálogo no disco. A leitura de `content/123-123-123` é atual, inclusive edições salvas após o commit. A cópia inclui as classes e atributos necessários, habilidades referenciadas, avatares e imagens. Só a cópia recebe edições. Não há conexão ao banco principal nem montagem das pastas locais.
+  - **Isolamento**. Apenas o nginx publica `127.0.0.1:8090`. Jogo, `/api` e `/imagens` compartilham essa origem. Porta ocupada interrompe a criação sem trocar de porta nem parar o ocupante. O endereço só é informado após conferir porta, página, JavaScript, Editor, API, catálogo único, imagens e zero saves.
+  - **Desligar** (`off`) remove os recursos exclusivos da sessão. O controle serializa pedidos, confere identificadores e recusa colisões. Ao reiniciar o PC os serviços não retomam. O banco em memória se perde e a coleta `sweep` remove as sobras da sessão parada quando o Docker estiver disponível. A coleta preserva distribuições concluídas por `update`.
 - **D-212 — Lotes 4 a 9 das especializações (2026-12-30).** T-442 a T-444. A escolha é um modal que exige resposta, com os cartões do Recuperar e do Vasculhar. Vantagem: um lugar só para todas as especializações. Desvantagem: cobre a arena enquanto o Elemental escolhe; ele pode recusar sem perder o uso. As ações novas ficam na lateral porque "Rolar dois dados" vale no mapa, no evento e no combate. Do estado dos inimigos, só veneno e silêncio aparecem: os outros status poderiam revelar informação oculta (README 18.1). A troca de materiais mostra a raridade, mas não a confere: quem recusa é o backend. A fixture com as doze classes é cópia da resposta da API 1.218, sem as artes.
 - **D-210 — Efeitos das especializações (2026-12-30).** FEAT-60, lotes 0 e 1, T-434 a T-436. O Editor preserva os tipos novos e os edita pelo JSON, sem campos guiados. Vantagem: libera o backend antes, com menos tela. Desvantagem: criar esses efeitos à mão exige JSON. Campos guiados entram numa tarefa própria, se o autor pedir. As faixas de porcentagem e quantidade ficam com o backend, como nos demais efeitos. Na etapa Classe do Novo jogo, as linhas de especializações têm altura própria e colunas mais próximas, para os textos definitivos do Guerreiro caberem em 1280 × 720 (REQ-324). Complemento (T-439): as faixas escritas no formato do contrato (1 a 100% da vida do alvo, 1 a 8 slots, redução de pelo menos 1) são conferidas no cliente; as demais continuam com o backend. Vantagem: um valor fora do acordo aparece na hora. Desvantagem: se o contrato ampliar uma faixa, o cliente muda antes. Os ícones de atributo das especializações ficam mais próximos em telas estreitas, para três caberem numa linha.
 - **D-209 — Diagramas das regras (2026-12-30).** T-433. Os diagramas do README viram caixas e setas em HTML, na ordem em que o README cita os passos, e cada bifurcação lista as saídas com o destino. Sem lib nova e sem mudar o README, que é compartilhado. Rejeitada a lib `mermaid`: o desenho seria mais livre, mas pesa muito mais, fica pequeno em tela estreita e é pior para leitor de tela. Custo: uma notação que o README ainda não usa aparece como código até o leitor aprender, e um teste avisa.
@@ -4280,7 +4282,7 @@ Em 2026-12-30, o autor validou a T-441 por aceite explícito. O ciclo real de li
 
 #### Critérios da T-441
 
-- Dado o pedido de ligar, então as builds saem do último commit dos dois projetos, o jogo abre em `http://localhost:8090` com o laboratório e o editor, sem saves, com a coleção do autor e as imagens dela.
+- Dado o pedido de ligar, então as builds saem do último commit dos dois projetos, o jogo abre em `http://127.0.0.1:8090` com o laboratório e o editor, sem saves, com a coleção do autor e as imagens dela.
 - Dada a porta 8090 ocupada, então nada sobe e a mensagem diz quem a usa. O banco, o backend e as imagens locais continuam no ar.
 - Dado o pedido de desligar, então não sobra contêiner, imagem, rede, volume nem cache do ambiente.
 - Dado o PC reiniciado, então o ambiente não volta, e a limpeza remove a sobra sem tocar num ambiente ligado.
@@ -4823,3 +4825,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.258 | 2026-12-30 | T-440, T-442 e T-443 concluídas. T-444 aberta só pelo lote 7. REQ-372: os status do jogador aparecem no resumo. CONTRATO v1.219 (devlog 611). |
 | 2.259 | 2026-12-30 | T-444 concluída. Lote 7 validado na tela. CONTRATO v1.220 (devlog 612). |
 | 2.260 | 2026-12-30 | T-441 encerrada por aceite explícito do autor, sem execução do ciclo real (devlog 609). |
+| 2.261 | 2026-12-30 | D-211 distingue ligar, atualizar e reiniciar. Isolamento da coleção e das builds (devlog 613). |

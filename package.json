@@ -15,6 +15,8 @@
     "format:check": "prettier --check .",
     "test:build": "npm run build && node scripts/check-release-build.mjs",
     "test-env:on": "node scripts/test-env.mjs on",
+    "test-env:update": "node scripts/test-env.mjs update",
+    "test-env:restart": "node scripts/test-env.mjs restart",
     "test-env:off": "node scripts/test-env.mjs off",
     "test-env:sweep": "node scripts/test-env.mjs sweep"
   },
