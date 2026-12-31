@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.258 · **Data:** 2026-12-30
+> **Versão da spec:** 2.259 · **Data:** 2026-12-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -4267,12 +4267,12 @@ Fora desta tarefa: criar os efeitos que faltam.
 
 - Os critérios dos REQ-371 e REQ-372, com fixtures para cada tipo de opção.
 
-- [ ] **T-444 — Validar os lotes 4 a 9 da FEAT-60 com o backend real** (REQ-369 a REQ-372, depende das anteriores).
+- [x] **T-444 — Validar os lotes 4 a 9 da FEAT-60 com o backend real** (REQ-369 a REQ-372, depende das anteriores).
 
 #### Critérios da T-444
 
 - Os cenários dos seis aditivos passam contra a API real, com o MSW desligado. O resultado é dado por lote.
-- Em 2026-12-30: lotes 4, 5, 6, 8 e 9 passaram. No lote 7 falta a transição do dano do veneno, que depende do backend (devlog 611).
+- Em 2026-12-30, os lotes 4, 5, 6, 8 e 9 passaram na API 1.218 (devlog 611). O lote 7 passou após a conferência visual do veneno na API 1.219 (devlog 612).
 
 - [ ] **T-441 — Criar o ambiente de teste descartável** (D-211).
 
@@ -4819,3 +4819,4 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.256 | 2026-12-30 | T-439 concluída com mocks. Cliente e Editor aceitam os cinco formatos do lote 3 da FEAT-60. Complemento da D-210 (devlog 610). |
 | 2.257 | 2026-12-30 | FEAT-60, lotes 4 a 9, planejados: REQ-371, REQ-372, D-212 e T-442 a T-444. CONTRATO v1.218 (devlog 611). |
 | 2.258 | 2026-12-30 | T-440, T-442 e T-443 concluídas. T-444 aberta só pelo lote 7. REQ-372: os status do jogador aparecem no resumo. CONTRATO v1.219 (devlog 611). |
+| 2.259 | 2026-12-30 | T-444 concluída. Lote 7 validado na tela. CONTRATO v1.220 (devlog 612). |
