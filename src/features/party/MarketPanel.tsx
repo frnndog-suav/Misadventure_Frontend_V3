@@ -29,6 +29,10 @@ const expansionLabel: Record<MarketExpansion, string> = {
   vaultGold: 'Expansão do ouro do cofre',
 }
 
+/** "+10%" ou "−15%", como recebido. */
+const percent = (value: number) =>
+  `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value)}%`
+
 const sourceLabel = { inventory: 'Inventário', tcgFolder: 'Pasta de TCG' }
 
 /** Oferta de venda de uma operação; equipamento, pela cópia (REQ-79). */
@@ -562,6 +566,12 @@ export function MarketPanel({
           {`Ouro na bolsa ${player.gold} (capacidade ${player.purseCapacity})`}
         </p>
         <p>Fator do mercado {market.factorPercent}%</p>
+        {(market.priceModifiers.buyPercent !== 0 ||
+          market.priceModifiers.sellPercent !== 0) && (
+          <p>
+            {`Seu ajuste, já nos preços: compra ${percent(market.priceModifiers.buyPercent)}, venda ${percent(market.priceModifiers.sellPercent)}`}
+          </p>
+        )}
         <h3 id="market-operations-title">Operações</h3>
         {operations.length === 0 && <p>Nenhuma operação.</p>}
         <ol aria-labelledby="market-operations-title">

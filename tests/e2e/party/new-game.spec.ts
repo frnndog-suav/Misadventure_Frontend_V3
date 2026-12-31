@@ -1,3 +1,4 @@
+import { publishedClassesFixture } from '../../../src/mocks/publishedClassesFixture'
 import {
   batchThreeClassesFixture,
   batchTwoClassesFixture,
@@ -889,4 +890,42 @@ test('REQ-324 e REQ-369: os sete textos do lote 3 cabem em 1280 × 720', async (
     ).toBe(0)
     await expect(next(page)).toBeInViewport({ ratio: 1 })
   }
+})
+
+test('REQ-324 e REQ-371: os 48 textos das especializações cabem em 1280 × 720', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript((classes) => {
+    const fetch = window.fetch
+    window.fetch = async (input, init) => {
+      if (String(input).endsWith('/catalog/classes'))
+        return Response.json(classes)
+      return fetch(input, init)
+    }
+  }, publishedClassesFixture)
+  await page.goto('/novo')
+  await identity(page)
+  await next(page).click()
+  const details = page.getByRole('region', { name: 'Detalhes da classe' })
+  let count = 0
+  const overflow: string[] = []
+  for (const { name, specializations } of publishedClassesFixture) {
+    await page.getByRole('radio', { name: new RegExp('^' + name) }).check()
+    await page.evaluate(() => document.fonts.ready)
+    for (const { description } of specializations) {
+      await expect(
+        details.getByText(description!, { exact: true }),
+      ).toBeVisible()
+      count += 1
+    }
+    const extra = await details.evaluate(
+      (el) => el.scrollHeight - el.clientHeight,
+    )
+    if (extra > 0) overflow.push(`${name}: ${extra}px`)
+    await expect(next(page)).toBeInViewport({ ratio: 1 })
+  }
+  expect(count).toBe(48)
+  expect(overflow).toEqual([])
 })

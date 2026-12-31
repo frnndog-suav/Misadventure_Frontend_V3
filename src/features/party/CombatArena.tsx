@@ -480,10 +480,23 @@ export function CombatArena({
         if (area ? !enemy : !accepts(option.targetIds)) continue
         const cardId = abilityCardId(option, host)
         const from = cardId ? ` de ${nameOf(cards, cardId, cardId)}` : ''
+        // REQ-372: o total de cargas é o recebido, e não o da carta.
+        const state = combat.abilityStates.find(
+          (entry) =>
+            entry.actorId === host.id &&
+            entry.abilityId === option.abilityId &&
+            (option.mountAbility
+              ? entry.mountAbility
+              : entry.equipmentSlot === option.equipmentSlot),
+        )
+        const charges =
+          state && state.chargesRequired !== null
+            ? ` · cargas ${state.charges ?? 0}/${state.chargesRequired}`
+            : ''
         options.push(
           <MenuOption
             key={JSON.stringify([ids, option])}
-            label={`Usar ${ability?.name ?? option.abilityId}${from}`}
+            label={`Usar ${ability?.name ?? option.abilityId}${from}${charges}`}
             option={option}
             targetId={area || !option.targetIds.length ? undefined : id}
             host={host}
@@ -667,27 +680,32 @@ export function CombatArena({
             })}
           </ul>
           <ul aria-label="Inimigos">
-            {view.enemies.map(({ id, health, maxHealth, announcement }) => (
-              <Fighter
-                key={id}
-                id={id}
-                side="enemy"
-                name={name(id)}
-                health={health}
-                maxHealth={maxHealth}
-                note={
-                  announcement
-                    ? `Anunciou ${name(announcement.abilityId)} em ${announcement.targetIds.map(name).join(', ')}`
-                    : undefined
-                }
-                down={health === 0}
-                acting={id === view.actorId}
-                targeted={!frame && id === boostTargetId}
-                frame={frame}
-                menu={health > 0 ? menuFor(id, true) : null}
-                menuKey={combat}
-              />
-            ))}
+            {view.enemies.map(
+              ({ id, health, maxHealth, announcement, afflictions }) => (
+                <Fighter
+                  key={id}
+                  id={id}
+                  side="enemy"
+                  name={name(id)}
+                  health={health}
+                  maxHealth={maxHealth}
+                  note={[
+                    ...afflictions,
+                    ...(announcement
+                      ? [
+                          `Anunciou ${name(announcement.abilityId)} em ${announcement.targetIds.map(name).join(', ')}`,
+                        ]
+                      : []),
+                  ].join(' · ')}
+                  down={health === 0}
+                  acting={id === view.actorId}
+                  targeted={!frame && id === boostTargetId}
+                  frame={frame}
+                  menu={health > 0 ? menuFor(id, true) : null}
+                  menuKey={combat}
+                />
+              ),
+            )}
           </ul>
         </div>
         <footer className="combat-arena__footer">

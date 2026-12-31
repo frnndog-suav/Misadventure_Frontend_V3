@@ -5,11 +5,11 @@ import './ZoneChoice.css'
 export type ZoneChoiceOption = {
   id: string
   label: string
-  description: string
+  description?: string
   icon?: string
 }
 
-function ChoiceCard({
+export function ChoiceCard({
   option: { label, description, icon },
   disabled,
   onChoose,
@@ -24,13 +24,13 @@ function ChoiceCard({
       type="button"
       className="zone-choice__card"
       aria-label={label}
-      aria-describedby={descriptionId}
+      aria-describedby={description ? descriptionId : undefined}
       disabled={disabled}
       onClick={onChoose}
     >
       {icon && <img src={icon} alt="" />}
       <strong>{label}</strong>
-      <span id={descriptionId}>{description}</span>
+      {description && <span id={descriptionId}>{description}</span>}
     </button>
   )
 }

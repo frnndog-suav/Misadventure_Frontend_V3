@@ -10,6 +10,8 @@ import {
   grayHarborFixture,
   shortSwordFixture,
 } from '../../mocks/catalogFixtures'
+import { fishingRodFixture } from '../../mocks/catalogFixtures'
+import { publishedClassesFixture } from '../../mocks/publishedClassesFixture'
 import { formFromCard, toInput } from './cardFormValues'
 import { formFromClass, toClassInput } from './classFormValues'
 import { partKindLabel } from './effectOptionHelp'
@@ -140,4 +142,35 @@ it('REQ-369: carta e classe preservam os formatos e passivos do lote 3', () => {
       classDefinition.specializations.map((s) => s.effects),
     )
   }
+})
+
+it('REQ-369: carta e classe preservam os efeitos das 48 especializações', () => {
+  const all = publishedClassesFixture.flatMap((c) =>
+    c.specializations.flatMap((s) => s.effects),
+  )
+  const form = formFromCard({ ...shortSwordFixture, effects: all } as Card)
+  expect(toInput(form)).toMatchObject({ effects: all })
+  for (const classDefinition of publishedClassesFixture) {
+    const input = toClassInput(
+      formFromClass({ status: 'published', classDefinition }),
+    )
+    expect(input?.specializations?.map((s) => s.effects)).toEqual(
+      classDefinition.specializations.map((s) => s.effects),
+    )
+  }
+  for (const { trigger, activation, duration } of all) {
+    if (trigger)
+      expect(partKindLabel('trigger', trigger.kind)).not.toBe(trigger.kind)
+    for (const { kind } of activation)
+      expect(partKindLabel('activation', kind)).not.toBe(kind)
+    expect(partKindLabel('duration', duration.kind)).not.toBe(duration.kind)
+  }
+})
+
+it('REQ-372: a ferramenta que quebra ao vasculhar continua assim ao salvar', () => {
+  const save = (card: Card) => toInput(formFromCard(card))
+  expect(
+    save({ ...fishingRodFixture, breakOnScavenge: true } as Card),
+  ).toMatchObject({ breakOnScavenge: true })
+  expect(save(fishingRodFixture)).not.toHaveProperty('breakOnScavenge')
 })

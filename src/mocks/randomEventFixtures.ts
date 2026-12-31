@@ -152,6 +152,7 @@ export const partyEventConsumableFixture: Party = {
             cardId: potion,
             effectIndex: 0,
             handPayment: null,
+            allyTargetIds: [],
           },
         ],
       },

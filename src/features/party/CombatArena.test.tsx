@@ -815,3 +815,69 @@ it('REQ-369: opções de efeito de especialização mostram o nome dela, inclusi
       }),
     ).toBeInTheDocument()
 })
+
+describe('REQ-372: estados e cargas na arena', () => {
+  it('REQ-372: veneno e silêncio aparecem com a duração; outro status, não', () => {
+    const party = combatScenario('party-combat-active')!.party
+    const combat = party.combat!
+    const enemy = combat.enemies[0]!
+    const status = (
+      kind: 'poisonOnAttack' | 'silenceEnemy' | 'revealPile',
+      remaining: number,
+    ) => ({
+      statusId: kind,
+      sourceCardId: null,
+      effectIndex: 0,
+      text: kind,
+      mark: 'debuff' as const,
+      activation: [{ kind }],
+      duration: { kind: 'forCombatCycles', amount: remaining },
+      remaining,
+    })
+    const withStatuses = {
+      ...party,
+      combat: {
+        ...combat,
+        enemies: [
+          {
+            ...enemy,
+            statuses: [status('poisonOnAttack', 2), status('silenceEnemy', 1)],
+          },
+          ...combat.enemies.slice(1),
+        ],
+      },
+    } as unknown as Party
+    setup(withStatuses)
+    expect(
+      screen.getByText(/Envenenado: 2 ciclos · Silenciado: 1 ciclo/),
+    ).toBeInTheDocument()
+  })
+
+  it('REQ-372: a Canalizada mostra o total de cargas recebido', () => {
+    const party = combatScenario('party-combat-active')!.party
+    const combat = party.combat!
+    const option = combat.abilities[0]!
+    const host = party.members.find(({ isHost }) => isHost)!
+    const charged = {
+      ...party,
+      combat: {
+        ...combat,
+        abilityStates: [
+          {
+            actorId: host.id,
+            equipmentSlot: option.equipmentSlot,
+            mountAbility: option.mountAbility,
+            abilityId: option.abilityId,
+            charges: 1,
+            chargesRequired: 2,
+          },
+        ],
+      },
+    } as unknown as Party
+    setup(charged)
+    fireEvent.click(fighter(/Lobo Cinzento/))
+    expect(
+      screen.getAllByRole('button', { name: /cargas 1\/2/ }).length,
+    ).toBeGreaterThan(0)
+  })
+})

@@ -759,3 +759,21 @@
 .new-game__points ul {
   padding-inline-start: 1.1rem;
 }
+
+/* T-443: os 48 textos definitivos cabem em 1280 × 720 (o Druida é o maior). */
+@media (min-width: 1280px) and (max-width: 1599px) and (min-height: 720px) {
+  .new-game__specializations {
+    row-gap: var(--space-2);
+  }
+  .new-game__divider {
+    margin-block-end: var(--space-2);
+  }
+  .new-game__specialization :is(p, .new-game__icon-named) {
+    gap: 0;
+    font-size: var(--text-sm);
+    line-height: 1.2;
+  }
+  .new-game__specialization .new-game__icons {
+    margin-block-start: 0;
+  }
+}

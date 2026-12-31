@@ -304,6 +304,10 @@ describe('REQ-50: PlayerState com o cofre e o Vasculhar', () => {
       'negotiate',
       'respondToTrade',
       'cancelTrade',
+      'inspectDeck',
+      'rollTwice',
+      'transmute',
+      'resolveEffectChoice',
       'completeDimension',
       'endTurn',
     ])

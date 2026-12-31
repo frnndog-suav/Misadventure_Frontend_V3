@@ -266,6 +266,7 @@ import {
   buildCheckTooSmallFixture,
   uploadedAvatarFixture,
 } from './newGameFixtures'
+import { effectChoiceAction, effectChoiceParty } from './effectChoiceFixtures'
 import {
   coverBackgroundFixture,
   mapBackgroundsFixture,
@@ -540,6 +541,8 @@ async function partyActionScenario(
     field(body, 'targetId'),
   )
   if (boss) return boss
+  const choice = effectChoiceAction(partyId, body)
+  if (choice) return choice
   // FEAT-18 (D-64 item 6): montaria, Estábulo, Transferir e rotas.
   const mount = mountAction(partyId, body)
   if (mount) return mount
@@ -1433,6 +1436,7 @@ function knownParty(
     completionParty(partyId) !== undefined ||
     questParty(partyId) !== undefined ||
     mountParty(partyId) !== undefined ||
+    effectChoiceParty(partyId) !== undefined ||
     knockoutParty(partyId) !== undefined ||
     combatScenario(partyId) !== undefined ||
     eventScenario(partyId) !== undefined ||
@@ -2496,6 +2500,7 @@ export const handlers: RequestHandler[] = [
           completionParty(params.partyId) ??
           questParty(params.partyId) ??
           mountParty(params.partyId) ??
+          effectChoiceParty(params.partyId) ??
           knockoutParty(params.partyId) ??
           combatScenario(params.partyId)?.party ??
           eventScenarioParty(params.partyId) ??
@@ -2547,6 +2552,7 @@ export const handlers: RequestHandler[] = [
       HttpResponse.json(
         questParty(params.partyId, 'inSession') ??
           mountParty(params.partyId) ??
+          effectChoiceParty(params.partyId) ??
           knockoutParty(params.partyId, 'inSession') ??
           combatScenario(params.partyId)?.party ??
           eventScenarioParty(params.partyId) ??

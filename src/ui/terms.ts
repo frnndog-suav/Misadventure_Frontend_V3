@@ -444,5 +444,10 @@ export const actionCatalog = {
   completeDimension:
     'Conclui a dimensão ou inicia o combate contra o chefe final.',
   negotiate: 'Troca itens com jogadores na mesma zona.',
+  inspectDeck:
+    'Mostra as próximas cartas do deck de atributos e deixa mudar a ordem.',
+  rollTwice:
+    'Rola dois dados e deixa escolher um para a próxima fuga ou teste do ferreiro.',
+  transmute: 'Troca dois materiais da mesma raridade por outro à escolha.',
   endTurn: 'Passa a vez para o próximo jogador.',
 } as const

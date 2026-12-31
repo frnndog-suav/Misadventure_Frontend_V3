@@ -85,3 +85,11 @@ describe('ItemCard', () => {
     expect(screen.getByText('Gosto de hortelã.')).toBeVisible()
   })
 })
+
+it('REQ-372: a ferramenta que quebra ao Vasculhar avisa; as outras não', () => {
+  if (fishingRodFixture.type !== 'item') throw new Error('fixture')
+  const { rerender } = render(<ItemCard card={fishingRodFixture} />)
+  expect(screen.queryByText('Quebra após 1 uso')).toBeNull()
+  rerender(<ItemCard card={{ ...fishingRodFixture, breakOnScavenge: true }} />)
+  expect(screen.getByText('Quebra após 1 uso')).toBeInTheDocument()
+})

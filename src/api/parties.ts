@@ -41,6 +41,7 @@ import {
   combatStateSchema,
   pendingCombatDecisionSchema,
   combatUpdateSchema,
+  effectChoiceSchema,
   triggeredEffectChoiceSchema,
   type AbilityAmplifyRequest,
   type AbilitySource,
@@ -48,6 +49,7 @@ import {
   type AttackBoostPreviewRequest,
   type CombatAction,
   type CombatDecisionAction,
+  type ResolveEffectChoiceAction,
   type ResolveTriggeredEffectAction,
 } from './combat'
 import {
@@ -149,6 +151,11 @@ export const partyActionTypeSchema = z.enum([
   ...randomEventActionTypes,
   ...combatActionTypes,
   ...tradeActionTypes,
+  // FEAT-60
+  'inspectDeck',
+  'rollTwice',
+  'transmute',
+  'resolveEffectChoice',
   'completeDimension',
   'endTurn',
 ])
@@ -344,8 +351,25 @@ export const playerStateSchema = z.object({
         'left',
         'none',
       ]),
+      /** FEAT-60: carta a mais do Naturalista. */
+      extra: z
+        .object({
+          cardId: z.string(),
+          delivery: z.enum([
+            'inventory',
+            'mountInventory',
+            'pending',
+            'left',
+            'none',
+            'returned',
+          ]),
+        })
+        .nullable()
+        .optional(),
     })
     .nullable(),
+  /** FEAT-60: o próximo Vasculhar da vez não gasta ponto. */
+  freeScavenge: z.boolean().default(false),
   ...randomEventPlayerFields,
   /** Mercado, expansões e resultados, prontos do backend (FEAT-16, D-62). */
   ...playerMarketFields,
@@ -482,6 +506,7 @@ export const partySchema = z.object({
   pendingCombatDecision: pendingCombatDecisionSchema.nullable().optional(),
   lastCombatResult: combatResultSchema.nullable().optional(),
   triggeredEffectChoice: triggeredEffectChoiceSchema.nullable().optional(),
+  effectChoice: effectChoiceSchema.nullable().optional(),
   createdAt: z.iso.datetime(),
   savedAt: z.iso.datetime(),
 })
@@ -971,6 +996,15 @@ export type PartyAction =
   | CombatAction
   | CombatDecisionAction
   | ResolveTriggeredEffectAction
+  | ResolveEffectChoiceAction
+  | SpecializationAction
+
+/** FEAT-60: ações que abrem a janela de escolha (REQ-372). */
+export type SpecializationAction =
+  | { type: 'inspectDeck' }
+  | { type: 'rollTwice' }
+  /** Duas unidades de material; o mesmo id pode se repetir. */
+  | { type: 'transmute'; cardIds: string[] }
 
 /** Movimentar (README 12.2); `zoneId` vem de `moveTargets`. */
 export interface MoveAction {
@@ -1018,6 +1052,8 @@ export type PrepareAction =
       cardId: string
       effectIndex: number
       payment?: { handCards: string[] }
+      /** FEAT-60: um de `allyTargetIds`; ausente = quem usa. */
+      targetMemberId?: string
     }
   /** FEAT-16: abre 1 booster do inventário (README 24.3). */
   | { type: 'prepare'; operation: 'openBooster'; cardId: string }
@@ -1198,6 +1234,10 @@ const actionNotAllowedDetails = z.object({
     // FEAT-53
     'techniqueUnavailable',
     'notInHand',
+    // FEAT-60
+    'staleEffectChoice',
+    'effectChoiceInvalid',
+    'targetUnavailable',
   ]),
   questId: z.string().optional(),
   questCardId: z.string().optional(),

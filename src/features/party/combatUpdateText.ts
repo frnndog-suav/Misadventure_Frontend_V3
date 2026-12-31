@@ -76,6 +76,8 @@ export function combatUpdateText(
       return `${update.actorId === null ? 'Efeito' : name(update.actorId)} → ${name(update.targetId)} · ${update.hit === false ? 'errou' : `${update.damage} de dano`} · ${update.targetHealth} PV${update.reflectedDamage ? ` · Reflexão: ${update.reflectedDamage} de dano` : ''}`
     case 'combatEscapeAttempted':
       return `${name(update.actorId)} · fuga ${update.succeeded ? 'bem-sucedida' : 'falhou'} · ${update.vigorSpent} Vigor${update.total === null ? '' : ` · total ${update.total}, limiar ${update.threshold}`}`
+    case 'combatGoldRolled':
+      return `${name(update.memberId)} rolou ${update.roll} (precisava de ${update.minimum}) · ${update.gold > 0 ? `+${update.gold} de ouro` : 'nenhum ouro'}`
     case 'combatEnded':
       return `Combate encerrado · ${combatResolutionLabel[update.result.resolution]}`
   }

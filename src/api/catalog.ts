@@ -340,6 +340,8 @@ export const itemCardSchema = z.object({
   effects: z.array(effectSchema),
   /** FEAT-32: só em ferramenta (texto kebab-case, exibido como recebido, D-59). */
   toolKind: z.string().nullable(),
+  /** FEAT-60: a ferramenta some depois de um Vasculhar. */
+  breakOnScavenge: z.boolean().optional(),
   /** FEAT-32: tipos de zona onde a ferramenta vasculha. */
   scavengeZoneTypes: z.array(zoneTypeSchema),
   /** FEAT-32: como em `equipmentCardSchema`. */

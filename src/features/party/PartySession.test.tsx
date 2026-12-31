@@ -37,6 +37,7 @@ import {
   resetCombatScenarios,
   combatFixture,
 } from '../../mocks/combatFixtures'
+import { tricksterChoiceFixture } from '../../mocks/effectChoiceFixtures'
 import { helperPresentation } from '../../mocks/helperPresentationFixtures'
 import { resetGroupCombatScenarios } from '../../mocks/groupCombatFixtures'
 import { handlers } from '../../mocks/handlers'
@@ -51,6 +52,7 @@ import {
   partyWithBoosterFixture,
 } from '../../mocks/marketFixtures'
 import { resetKnockoutScenarios } from '../../mocks/knockoutFixtures'
+import { publishedClassesFixture } from '../../mocks/publishedClassesFixture'
 import { resetQuestScenarios } from '../../mocks/questFixtures'
 import {
   eventMinimumNotMetFixture,
@@ -8150,5 +8152,139 @@ describe('REQ-318 e REQ-319: tempo da partida na tela', () => {
     expect(await screen.findByText('Save congelado.')).toBeInTheDocument()
     await waitFor(() => expect(log).toContain('acknowledge'))
     expect(log).not.toContain('active')
+  })
+})
+
+describe('REQ-371 e REQ-372: escolhas das especializações na partida', () => {
+  const choiceDialog = (name: string) => screen.findByRole('dialog', { name })
+  beforeEach(() =>
+    server.use(
+      http.get('*/catalog/classes', () =>
+        HttpResponse.json(publishedClassesFixture),
+      ),
+    ),
+  )
+  const track = () => {
+    const bodies: unknown[] = []
+    server.events.on('request:start', async ({ request }) => {
+      if (request.method === 'POST' && request.url.endsWith('/actions'))
+        bodies.push(await request.clone().json())
+    })
+    return bodies
+  }
+
+  it('REQ-371: reabrir o save mostra a janela; escolher envia e fecha', async () => {
+    const bodies = track()
+    renderParty('party-escolha-trapaceiro')
+    const dialog = await choiceDialog('Trapaceiro')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Dado 1: 12' }))
+    await findToast('Escolha confirmada.')
+    expect(screen.queryByRole('dialog', { name: 'Trapaceiro' })).toBeNull()
+    expect(bodies).toEqual([
+      {
+        type: 'resolveEffectChoice',
+        choiceId: tricksterChoiceFixture.effectChoice!.choiceId,
+        decision: 'choose',
+        optionIds: ['first'],
+      },
+    ])
+  })
+
+  it('REQ-371: recusar avisa e fecha', async () => {
+    renderParty('party-escolha-transmutador')
+    const dialog = await choiceDialog('Transmutador')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Recusar' }))
+    await findToast('Escolha recusada.')
+    expect(screen.queryByRole('dialog', { name: 'Transmutador' })).toBeNull()
+  })
+
+  it('REQ-371: recusada pelo backend, mostra a message e a janela continua', async () => {
+    server.use(
+      http.post('*/parties/:partyId/actions', () =>
+        HttpResponse.json(
+          {
+            error: {
+              ...actionNotAllowedFixture.error,
+              details: { reason: 'effectChoiceInvalid' },
+            },
+          },
+          { status: 409 },
+        ),
+      ),
+    )
+    renderParty('party-escolha-trapaceiro')
+    const dialog = await choiceDialog('Trapaceiro')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Dado 2: 12' }))
+    await findToast(new RegExp(actionNotAllowedFixture.error.message))
+    expect(await choiceDialog('Trapaceiro')).toBeInTheDocument()
+  })
+
+  it('REQ-372: "Rolar dois dados" abre a janela com a resposta', async () => {
+    renderParty('party-acoes-especializacao')
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Rolar dois dados' }),
+    )
+    expect(await choiceDialog('Trapaceiro')).toBeInTheDocument()
+  })
+
+  it('REQ-372: o Vasculhar grátis muda o botão e a carta extra entra no aviso', async () => {
+    const [scavenged] = partyScavengedFixture.members
+    const fish = scavenged.player.lastScavenge!.cardId
+    server.use(
+      http.post('*/parties/:partyId/actions', () =>
+        HttpResponse.json({
+          ...partyScavengedFixture,
+          members: [
+            {
+              ...scavenged,
+              player: {
+                ...scavenged.player,
+                lastScavenge: {
+                  cardId: fish,
+                  found: true,
+                  delivery: 'inventory',
+                  extra: { cardId: fish, delivery: 'returned' },
+                },
+              },
+            },
+          ],
+        }),
+      ),
+    )
+    const [ready] = partyFishingRodInSessionFixture.members
+    server.use(
+      http.post('*/parties/:partyId/session', () =>
+        HttpResponse.json({
+          ...partyFishingRodInSessionFixture,
+          members: [
+            { ...ready, player: { ...ready!.player, freeScavenge: true } },
+          ],
+        }),
+      ),
+    )
+    renderParty(partyFishingRodInSessionFixture.id)
+    const map = await screen.findByRole('region', { name: 'Mapa' })
+    fireEvent.click(within(map).getByRole('button', { current: 'location' }))
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'Vasculhar (sem gastar ponto)',
+      }),
+    )
+    const found = await screen.findByRole('group', { name: 'Vasculhar' })
+    fireEvent.click(
+      await within(found).findByRole('button', { name: /^Vasculhar / }),
+    )
+    // O aviso é o da carta achada, no centro da mesa (T-404).
+    await waitFor(() =>
+      expect(
+        screen
+          .getAllByRole('status')
+          .some(({ textContent }) =>
+            /^Você achou .+\. Carta extra: .+ voltou ao fundo do deck\.$/.test(
+              textContent,
+            ),
+          ),
+      ).toBe(true),
+    )
   })
 })

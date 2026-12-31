@@ -281,6 +281,10 @@ describe('REQ-44: PlayerState com inventário, equipamentos, bolsa e modificador
       'negotiate',
       'respondToTrade',
       'cancelTrade',
+      'inspectDeck',
+      'rollTwice',
+      'transmute',
+      'resolveEffectChoice',
       'completeDimension',
       'endTurn',
     ])

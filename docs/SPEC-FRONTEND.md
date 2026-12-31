@@ -1,6 +1,6 @@
 # Misadventures (frontend) — Especificação
 
-> **Versão da spec:** 2.256 · **Data:** 2026-12-30
+> **Versão da spec:** 2.258 · **Data:** 2026-12-30
 >
 > Spec-anchored: toda mudança de comportamento do frontend começa aqui, é aprovada pelo autor e só depois vira teste e código. As **regras do jogo** não ficam aqui: estão em [`README.md`](README.md) e são citadas por seção (D-03).
 
@@ -2463,10 +2463,12 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
   - **T-408 (D-202):** o uso sai do resumo e vai para uma barra acima da mão, no mapa e no encontro. O botão abre a escolha das cartas; indisponível, mostra o motivo recebido. No resumo a Técnica é só informação.
 - **REQ-363 — Design system.** Dado `docs/DESIGN-SYSTEM.md`, então ele lista tokens, componentes, variantes e quando usar cada um. Dado o laboratório, então a vitrine (REQ-07) mostra todos eles. Dada uma tela nova, então ela usa esses componentes; um teste falha quando um componente de `src/ui` não está no catálogo. A vitrine fica em `/lab/componentes`, no item "Componentes" do menu do laboratório. Cada componente e cada variante do documento tem uma demonstração, ou aponta para o componente que o mostra; as sobreposições abrem por botão. O teste também falha quando falta um componente ou um token no documento (D-187).
 
-### FEAT-60 — Efeitos das especializações (lotes 0 a 3, D-210)
+### FEAT-60 — Efeitos das especializações (lotes 0 a 9, D-210 e D-212)
 
 - **REQ-369 — Efeitos de especialização.** Dado um efeito com os gatilhos, as ativações ou o `limit` da FEAT-60, então o catálogo, a partida e o Editor o aceitam. Dado um status com `sourceCardId: null`, então "Origem:" mostra o nome da especialização de `sourceSpecialization`. Dada uma opção de efeito com origem `specialization`, então ela mostra o nome da especialização no lugar do da carta. Dado um `combatEffectActivated` com `cardId: null`, então o aviso mostra o `text` recebido. Dado um efeito desses aberto e salvo no Editor, então nada dele se perde, inclusive o `limit`. Os valores vêm prontos: a tela não confere a trava, não soma bônus e não conta usos.
 - **REQ-370 — Texto da especialização.** Dada uma especialização com `description`, então o texto aparece na escolha da provação, no resumo do host, na ficha completa do host e na ficha do ajudante; nas fichas, junto da situação da trava, também com a trava não cumprida. Dada `description: null`, então nada aparece no lugar.
+- **REQ-371 — Janela de escolha.** Dado `effectChoice` do jogador, então abre uma janela com o nome da especialização, o texto recebido e as opções, e nada mais da partida é acionável até a resposta. Elemento, dado e material: um clique envia `resolveEffectChoice` com aquela opção. Dois dados iguais continuam sendo duas opções. Carta de evento: a carta aparece, com "Mandar para o fundo" e "Manter". Com `ordered`, então as cartas aparecem na ordem recebida, com "Subir", "Descer" e "Confirmar ordem", e a ordem da tela é a enviada. Dado `canDecline: false`, então não há como recusar. Dada a sessão reaberta, então a mesma janela volta. Dada uma recusa do backend, então a janela continua e a mensagem aparece.
+- **REQ-372 — Ações e resultados das especializações.** Dados `inspectDeck`, `rollTwice` ou `transmute` em `availableActions`, então a lateral mostra o botão de cada um, em qualquer fase. "Trocar materiais" pede duas unidades do inventário antes de enviar. Dado um efeito com `allyTargetIds`, então escolho quem recebe, começando por mim. Dado `freeScavenge`, então o botão diz "Vasculhar (sem gastar ponto)". Dada `lastScavenge.extra`, então o aviso cita a carta extra e o destino dela. Dado `market.priceModifiers` diferente de zero, então o Mercado mostra o ajuste. Dada uma habilidade Canalizada, então o menu do combate mostra as cargas e o total de `chargesRequired`. Dado um inimigo envenenado ou silenciado, então o participante mostra o estado e a duração restante. Dado `combatGoldRolled`, então a apresentação mostra o dado e o ouro. Dado um status meu, então o meu resumo tem a seção "Status" com o texto recebido (o do Artista traz o dado) e o que resta; sem status, a seção não existe. Dada uma ferramenta com `breakOnScavenge`, então a carta diz "Quebra após 1 uso", e o Editor preserva e edita o campo.
 
 ### FEAT-55 — Modelos 3D pontuais (futura, D-198)
 
@@ -2502,6 +2504,7 @@ Quatorze pontos do autor, com imagens de referência. Das imagens vale só o arr
   - Começa sempre do zero: banco vazio e conteúdo do commit. Saves e cartas editadas ficam só lá e somem ao desligar ou ao reiniciar o PC.
   - Uma porta só (8090, acessível só do próprio PC). A API fica em `/api`, porque `/lab` é rota da tela e do backend, e as imagens em `/imagens`, porque `/assets` é da build.
   - O cache de build é apagado a cada vez. Vantagem: não sobra nada. Custo: ligar baixa as dependências de novo. Rejeitado o Docker Compose: ele não remove sozinho os contêineres parados pelo reinício do PC.
+- **D-212 — Lotes 4 a 9 das especializações (2026-12-30).** T-442 a T-444. A escolha é um modal que exige resposta, com os cartões do Recuperar e do Vasculhar. Vantagem: um lugar só para todas as especializações. Desvantagem: cobre a arena enquanto o Elemental escolhe; ele pode recusar sem perder o uso. As ações novas ficam na lateral porque "Rolar dois dados" vale no mapa, no evento e no combate. Do estado dos inimigos, só veneno e silêncio aparecem: os outros status poderiam revelar informação oculta (README 18.1). A troca de materiais mostra a raridade, mas não a confere: quem recusa é o backend. A fixture com as doze classes é cópia da resposta da API 1.218, sem as artes.
 - **D-210 — Efeitos das especializações (2026-12-30).** FEAT-60, lotes 0 e 1, T-434 a T-436. O Editor preserva os tipos novos e os edita pelo JSON, sem campos guiados. Vantagem: libera o backend antes, com menos tela. Desvantagem: criar esses efeitos à mão exige JSON. Campos guiados entram numa tarefa própria, se o autor pedir. As faixas de porcentagem e quantidade ficam com o backend, como nos demais efeitos. Na etapa Classe do Novo jogo, as linhas de especializações têm altura própria e colunas mais próximas, para os textos definitivos do Guerreiro caberem em 1280 × 720 (REQ-324). Complemento (T-439): as faixas escritas no formato do contrato (1 a 100% da vida do alvo, 1 a 8 slots, redução de pelo menos 1) são conferidas no cliente; as demais continuam com o backend. Vantagem: um valor fora do acordo aparece na hora. Desvantagem: se o contrato ampliar uma faixa, o cliente muda antes. Os ícones de atributo das especializações ficam mais próximos em telas estreitas, para três caberem numa linha.
 - **D-209 — Diagramas das regras (2026-12-30).** T-433. Os diagramas do README viram caixas e setas em HTML, na ordem em que o README cita os passos, e cada bifurcação lista as saídas com o destino. Sem lib nova e sem mudar o README, que é compartilhado. Rejeitada a lib `mermaid`: o desenho seria mais livre, mas pesa muito mais, fica pequeno em tela estreita e é pior para leitor de tela. Custo: uma notação que o README ainda não usa aparece como código até o leitor aprender, e um teste avisa.
 - **D-208 — Telas de leitura (2026-12-30).** T-421 a T-423. "Voltar" das Regras passa a levar à tela de origem, como em Configurações, com o componente `BackButton`. A miniatura do "Padrão" é um texto, porque o backend só informa a capa mais recente quando ela está em uso.
@@ -4244,11 +4247,32 @@ Fora desta tarefa: criar os efeitos que faltam.
 - Os sete textos cabem na etapa Classe do Novo jogo em 1280 × 720, sem rolar (REQ-324).
 - Ao terminar, avisar o backend de que o cliente aceita os formatos.
 
-- [ ] **T-440 — Validar o lote 3 da FEAT-60 com o backend real** (REQ-361, REQ-369 e REQ-370, depende da T-439 e do backend).
+- [x] **T-440 — Validar o lote 3 da FEAT-60 com o backend real** (REQ-361, REQ-369 e REQ-370, depende da T-439 e do backend).
 
 #### Critérios da T-440
 
 - Os dez cenários do aditivo passam contra a API real, com o MSW desligado.
+
+- [x] **T-442 — Aceitar os formatos dos lotes 4 a 9 da FEAT-60** (REQ-369 e REQ-372, D-212).
+
+#### Critérios da T-442
+
+- Em `src/api`, aceitar os gatilhos, ativações, durações, limite por vez, campos, ações, motivos de recusa e a transição dos lotes 4 a 9. Campo novo ausente (resposta anterior) tem valor neutro.
+- No Editor, abrir e salvar carta e classe com cada formato novo devolve o mesmo efeito, com nome em pt-BR e edição pelo JSON. `breakOnScavenge` tem uma caixa própria.
+- Os 48 textos cabem na etapa Classe do Novo jogo em 1280 × 720, sem rolar (REQ-324).
+
+- [x] **T-443 — Janela de escolha e ações das especializações** (REQ-371 e REQ-372, depende da T-442).
+
+#### Critérios da T-443
+
+- Os critérios dos REQ-371 e REQ-372, com fixtures para cada tipo de opção.
+
+- [ ] **T-444 — Validar os lotes 4 a 9 da FEAT-60 com o backend real** (REQ-369 a REQ-372, depende das anteriores).
+
+#### Critérios da T-444
+
+- Os cenários dos seis aditivos passam contra a API real, com o MSW desligado. O resultado é dado por lote.
+- Em 2026-12-30: lotes 4, 5, 6, 8 e 9 passaram. No lote 7 falta a transição do dano do veneno, que depende do backend (devlog 611).
 
 - [ ] **T-441 — Criar o ambiente de teste descartável** (D-211).
 
@@ -4793,3 +4817,5 @@ Tarefas para o futuro. Não iniciar sem autorização expressa do autor.
 | 2.254 | 2026-12-30 | FEAT-60, lote 3, planejado: T-439 e T-440. CONTRATO v1.205 (devlog 608). |
 | 2.255 | 2026-12-30 | Ambiente de teste descartável no Docker, com laboratório e editor. T-441, D-211 (devlog 609). |
 | 2.256 | 2026-12-30 | T-439 concluída com mocks. Cliente e Editor aceitam os cinco formatos do lote 3 da FEAT-60. Complemento da D-210 (devlog 610). |
+| 2.257 | 2026-12-30 | FEAT-60, lotes 4 a 9, planejados: REQ-371, REQ-372, D-212 e T-442 a T-444. CONTRATO v1.218 (devlog 611). |
+| 2.258 | 2026-12-30 | T-440, T-442 e T-443 concluídas. T-444 aberta só pelo lote 7. REQ-372: os status do jogador aparecem no resumo. CONTRATO v1.219 (devlog 611). |

@@ -322,6 +322,8 @@ export interface ItemForm {
   effects: EffectForm[]
   /** FEAT-32: vazio = `null`. */
   toolKind: string
+  /** FEAT-60 (REQ-372). */
+  breakOnScavenge: boolean
   scavengeZoneTypes: ZoneType[]
   /** FEAT-32: vazio = `null`. */
   scavengeTool: string
@@ -791,6 +793,7 @@ function emptyTypeForm(type: FormCardType): TypeForm {
         tags: [],
         effects: [],
         toolKind: '',
+        breakOnScavenge: false,
         scavengeZoneTypes: [],
         scavengeTool: '',
         priceMultiplier: '1',
@@ -1009,6 +1012,7 @@ function typeFormFromCard(card: Card): TypeForm {
         tags: [...card.tags],
         effects: card.effects.map(effectToForm),
         toolKind: card.toolKind ?? '',
+        breakOnScavenge: card.breakOnScavenge ?? false,
         scavengeZoneTypes: [...card.scavengeZoneTypes],
         scavengeTool: card.scavengeTool ?? '',
         priceMultiplier: String(card.priceMultiplier),
@@ -1472,6 +1476,7 @@ function typeInput(form: CardForm): CardInput | null {
         tags: form.tags,
         effects,
         toolKind: filled(form.toolKind) ? form.toolKind : null,
+        ...(form.breakOnScavenge && { breakOnScavenge: true }),
         scavengeZoneTypes: form.scavengeZoneTypes,
         scavengeTool: filled(form.scavengeTool) ? form.scavengeTool : null,
         priceMultiplier: price,

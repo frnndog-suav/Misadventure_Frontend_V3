@@ -1,4 +1,5 @@
 import type { Card, CombatEventCard } from '../../api/catalog'
+import type { Activation } from '../../api/effects'
 import type { Party, PartyActionResponse } from '../../api/parties'
 import { enemyInfoLabels } from '../../ui/labels'
 import { equippedAbility } from './combatOptions'
@@ -32,7 +33,27 @@ export type ArenaView = {
     maxHealth: number
     announcement: Combat['enemies'][number]['announcement']
     revealedInfo: Combat['enemies'][number]['revealedInfo']
+    /** Veneno e silêncio, com a duração restante (REQ-372). */
+    afflictions: string[]
   }[]
+}
+
+const afflictionLabel: Partial<Record<Activation['kind'], string>> = {
+  poisonOnAttack: 'Envenenado',
+  silenceEnemy: 'Silenciado',
+}
+
+/** Os demais status não aparecem: são informação oculta (D-212). */
+function afflictionsOf(statuses: Combat['enemies'][number]['statuses']) {
+  return statuses.flatMap(({ activation, duration, remaining }) => {
+    const label = activation
+      .map(({ kind }) => afflictionLabel[kind])
+      .find((text) => text !== undefined)
+    if (!label) return []
+    if (remaining === null) return [label]
+    const unit = duration.kind === 'forCombatCycles' ? 'ciclo' : 'turno'
+    return [`${label}: ${remaining} ${unit}${remaining === 1 ? '' : 's'}`]
+  })
 }
 
 /** Um momento da apresentação (REQ-341). */
@@ -83,13 +104,22 @@ export function arenaView(combat: Combat, members: Members): ArenaView {
       },
     ],
     enemies: combat.enemies.map(
-      ({ id, blockIndex, health, maxHealth, announcement, revealedInfo }) => ({
+      ({
         id,
         blockIndex,
         health,
         maxHealth,
         announcement,
         revealedInfo,
+        statuses,
+      }) => ({
+        id,
+        blockIndex,
+        health,
+        maxHealth,
+        announcement,
+        revealedInfo,
+        afflictions: afflictionsOf(statuses),
       }),
     ),
   }
@@ -97,7 +127,13 @@ export function arenaView(combat: Combat, members: Members): ArenaView {
 
 /** Nomes dos participantes e das habilidades dos inimigos (REQ-303, REQ-312). */
 export function combatantNames(
-  view: Pick<ArenaView, 'card' | 'enemies'> | null | undefined,
+  view:
+    | {
+        card: ArenaView['card']
+        enemies: Pick<ArenaView['enemies'][number], 'id' | 'blockIndex'>[]
+      }
+    | null
+    | undefined,
   members: Members,
 ): Map<string, string> {
   const names = new Map(
@@ -139,6 +175,7 @@ function rested(
       health: enemy.maxHealth,
       announcement: null,
       revealedInfo: [],
+      afflictions: [],
     })),
   }
 }
@@ -186,6 +223,7 @@ function endedView(
           maxHealth: health,
           announcement: null,
           revealedInfo: [],
+          afflictions: [],
         },
       ]
     }),
@@ -361,6 +399,12 @@ function framesOf(
           text: `${name(update.actorId)} mudou de fase`,
         },
       ]
+    case 'combatGoldRolled':
+      return say(
+        update.memberId,
+        `D20: ${update.roll} · ${update.gold > 0 ? `+${update.gold} de ouro` : 'nenhum ouro'}`,
+        1400,
+      )
     case 'combatParticipantKnockedOut':
       return say(update.memberId, 'Nocaute!')
     case 'combatParticipantRevived':

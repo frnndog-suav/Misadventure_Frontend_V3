@@ -64,7 +64,10 @@ export function EffectActivation({
   pending,
   onActivate,
   button,
+  allyName = (id) => id,
 }: {
+  /** Nome de quem pode receber o efeito (REQ-372). */
+  allyName?: (id: string) => string
   /** Texto do botão; no mini menu, "Ativar efeito {n}" (REQ-296). */
   button?: string
   activation: Activation
@@ -73,7 +76,10 @@ export function EffectActivation({
   pending: boolean
   onActivate: ActivateEffect
 }) {
-  const { cardId, effectIndex, source, handPayment } = activation
+  const { cardId, effectIndex, source, handPayment, allyTargetIds } = activation
+  const [recipient, setRecipient] = useState('')
+  // Só um id ainda oferecido vai no pedido.
+  const targetMemberId = allyTargetIds.find((id) => id === recipient)
   const [confirming, setConfirming] = useState(false)
   const [selected, setSelected] = useState<Record<number, number[]>>({})
   const copies = new Map<string, number>()
@@ -149,6 +155,23 @@ export function EffectActivation({
           </fieldset>
         )
       })}
+      {allyTargetIds.length > 0 && (
+        <label>
+          Quem recebe{' '}
+          <select
+            value={targetMemberId ?? ''}
+            disabled={pending}
+            onChange={(event) => setRecipient(event.target.value)}
+          >
+            <option value="">Você</option>
+            {allyTargetIds.map((id) => (
+              <option key={id} value={id}>
+                {allyName(id)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {confirming && (
         <p>
           Ativar {name} (efeito {effectIndex + 1})?
@@ -168,6 +191,7 @@ export function EffectActivation({
                   cardId,
                   effectIndex,
                   ...(handPayment === null ? {} : { payment: { handCards } }),
+                  ...(targetMemberId !== undefined && { targetMemberId }),
                 },
                 () => setSelected({}),
               )
@@ -197,7 +221,9 @@ export function EffectsPanel({
   classes = [],
   pending,
   onActivate,
+  allyName,
 }: {
+  allyName?: (id: string) => string
   player: PlayerState
   cards: Cards
   /** Para o nome da especialização que originou um status (REQ-369). */
@@ -261,6 +287,7 @@ export function EffectsPanel({
                   cards={cards}
                   pending={pending}
                   onActivate={onActivate}
+                  allyName={allyName}
                 />
               ))}
             </ul>

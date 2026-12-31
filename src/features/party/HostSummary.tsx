@@ -1,6 +1,7 @@
 import { Fragment, useId, type ReactNode } from 'react'
 import type { ClassDefinition } from '../../api/catalog'
 import type { ClassTechnique, PartyMember } from '../../api/parties'
+import { effectMarkLabels } from '../../ui/labels'
 import { Modal } from '../../ui/overlays/Modal'
 import { ResourceIcon } from '../../ui/ResourceIcon'
 import { TermText } from '../../ui/TermText'
@@ -128,6 +129,24 @@ export function HostSummary({
         </div>
       ),
     },
+    // REQ-372: no solo, é aqui que o jogador vê os próprios status.
+    ...(player.statuses.length > 0
+      ? [
+          {
+            title: 'Status',
+            content: (
+              <ul>
+                {player.statuses.map(({ statusId, mark, text, remaining }) => (
+                  <li key={statusId}>
+                    {effectMarkLabels[mark]}: {text}
+                    {remaining !== null && ` (restantes: ${remaining})`}
+                  </li>
+                ))}
+              </ul>
+            ),
+          },
+        ]
+      : []),
     ...(player.classTechniques.length > 0
       ? [
           {

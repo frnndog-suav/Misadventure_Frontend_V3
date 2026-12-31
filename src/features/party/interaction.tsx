@@ -24,6 +24,8 @@ export type InteractionControls = {
   cards: ReadonlyMap<string, Card>
   pending: boolean
   onActivate: ActivateEffect
+  /** Nome de quem pode receber um efeito (REQ-372). */
+  allyName?: (id: string) => string
   onUseAbility: (action: PartyAction) => void
   /** "Guardar {nome}" da carta em uso (REQ-309). */
   onUnequip?: (slot: EquipmentSlot, cardId: string) => void
@@ -99,6 +101,7 @@ export function useInteractionMenu(
               hand={controls.host.player.hand}
               cards={controls.cards}
               pending={controls.pending}
+              allyName={controls.allyName}
               button={`Ativar efeito ${activation.effectIndex + 1}`}
               onActivate={(action, onSuccess) => {
                 controls.onActivate(action, onSuccess)

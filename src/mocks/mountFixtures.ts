@@ -42,6 +42,7 @@ function withPlayer(id: string, player: Partial<PlayerState>): Party {
 const mineMarket = (stable: MarketView['stable']): MarketView => ({
   zoneId: mine,
   factorPercent: 115,
+  priceModifiers: { buyPercent: 0, sellPercent: 0 },
   stock: [],
   boosters: [],
   showcase: null,
@@ -143,7 +144,13 @@ const mountedPlayer = {
   ],
   mount: ponyMount,
   activatableEffects: [
-    { cardId: WP, effectIndex: 0, source: 'mount', handPayment: null },
+    {
+      cardId: WP,
+      effectIndex: 0,
+      source: 'mount',
+      handPayment: null,
+      allyTargetIds: [],
+    },
   ],
   usableAbilities: [
     {

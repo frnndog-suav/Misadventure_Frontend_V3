@@ -50,6 +50,7 @@ export function ItemCard({ card }: { card: ItemCardData }) {
             Vasculha em:{' '}
             {card.scavengeZoneTypes.map((z) => zoneTypeLabels[z]).join(', ')}
           </p>
+          {card.breakOnScavenge && <p>Quebra após 1 uso</p>}
         </>
       )}
       <ScavengeTool tool={card.scavengeTool} />

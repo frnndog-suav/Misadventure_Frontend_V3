@@ -230,6 +230,7 @@ export function watchedParty(
     pendingTrade: null,
     tradeOptions: null,
     triggeredEffectChoice: null,
+    effectChoice: null,
   }
 }
 

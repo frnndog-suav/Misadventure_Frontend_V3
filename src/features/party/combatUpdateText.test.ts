@@ -130,3 +130,25 @@ it.each([
     ),
   ).toBe(text)
 })
+
+describe('REQ-372: ouro do Ladrão', () => {
+  it.each([
+    [15, 10, 'Lia rolou 15 (precisava de 15) · +10 de ouro'],
+    [9, 0, 'Lia rolou 9 (precisava de 15) · nenhum ouro'],
+  ])('REQ-372: dado %i', (roll, gold, text) => {
+    expect(
+      combatUpdateText(
+        {
+          type: 'combatGoldRolled',
+          combatId: 'c',
+          memberId: 'a',
+          text: 'Ladrão',
+          roll,
+          minimum: 15,
+          gold,
+        },
+        () => 'Lia',
+      ),
+    ).toBe(text)
+  })
+})

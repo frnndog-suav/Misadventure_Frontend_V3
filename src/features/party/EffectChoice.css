@@ -1,0 +1,71 @@
+/* Janela de escolha das especializações (REQ-371). */
+.effect-choice__order {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style-position: inside;
+}
+
+.effect-choice__order li {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.effect-choice__order li > strong {
+  grid-column: 2;
+}
+
+.effect-choice__order img {
+  inline-size: 4rem;
+  block-size: 4rem;
+  object-fit: contain;
+}
+
+.effect-choice__order button,
+.transmute select {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.effect-choice__order button:disabled,
+.transmute select:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* A carta segue a altura da janela, para as decisões caberem junto. */
+.effect-choice__event {
+  inline-size: min(100%, 352px, 36dvh);
+  margin-inline: auto;
+}
+
+.zone-choice__actions {
+  gap: var(--space-2);
+}
+
+.specialization-actions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.transmute {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.transmute label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}

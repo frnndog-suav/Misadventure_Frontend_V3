@@ -157,6 +157,35 @@ describe('REQ-362: resumo do jogador', () => {
     ).toHaveTextContent('Cavaleiro')
   })
 
+  it('REQ-372: os meus status aparecem com o texto recebido e o que resta', async () => {
+    const status = {
+      sourceCardId: null,
+      effectIndex: 0,
+      mark: 'buff' as const,
+      activation: [{ kind: 'rollCombatBonus' as const }],
+      duration: { kind: 'untilEndOfTurn' as const },
+    }
+    serve({
+      statuses: [
+        {
+          ...status,
+          statusId: 'a',
+          text: 'Artista · D20 15',
+          remaining: null,
+        },
+        { ...status, statusId: 'b', text: 'Outro efeito.', remaining: 2 },
+      ] as unknown as Player['statuses'],
+    })
+    const dialog = await openSummary()
+    const items = within(
+      within(dialog).getByRole('region', { name: 'Status' }),
+    ).getAllByRole('listitem')
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Buff: Artista · D20 15',
+      'Buff: Outro efeito. (restantes: 2)',
+    ])
+  })
+
   it('REQ-362: a Técnica só é enviada com a quantidade pedida de cartas; depois o modal fecha e o aviso diz o que foi usado', async () => {
     const dialog = await openTechnique()
     const section = dialog

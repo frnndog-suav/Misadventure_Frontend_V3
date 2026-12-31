@@ -117,7 +117,9 @@ import {
 } from './CombatPanel'
 import { CombatRecruitment, CombatRecruitmentStage } from './CombatRecruitment'
 import { ModifierList } from './ModifierList'
+import { EffectChoiceDialog } from './EffectChoice'
 import { EscapeBanner } from './EscapeBanner'
+import { SpecializationActions } from './SpecializationActions'
 import { HostSummary } from './HostSummary'
 import { PaymentDissolve } from './PaymentDissolve'
 import type { PaymentBoxes } from './paymentBoxes'
@@ -231,6 +233,9 @@ function cardIdsOf(party: Party): string[] {
     ].flatMap((side) => side?.items.map(({ cardId }) => cardId) ?? []),
     ...eventReceiptCardIds(party.randomEventEncounter?.payments ?? []),
     ...(party.lastCombatResult ? [party.lastCombatResult.cardId] : []),
+    ...(party.effectChoice?.options.flatMap((option) =>
+      'cardId' in option ? [option.cardId] : [],
+    ) ?? []),
     ...(party.lastDimensionCompletion?.members.flatMap(({ cards }) =>
       cards.map(({ cardId }) => cardId),
     ) ?? []),
@@ -275,6 +280,7 @@ function cardIdsOf(party: Party): string[] {
             ...eventReceiptCardIds(player.lastRandomEvent.payments),
           ]),
       ...(player.lastScavenge === null ? [] : [player.lastScavenge.cardId]),
+      ...(player.lastScavenge?.extra ? [player.lastScavenge.extra.cardId] : []),
       ...(player.lastBoosterOpening
         ? [
             player.lastBoosterOpening.boosterCardId,
@@ -305,6 +311,7 @@ type PrepareControls = {
   onActivate: ActivateEffect
   /** "Usar {nome}" do mini menu (REQ-296). */
   onUseAbility: (action: PartyAction) => void
+  allyName: (id: string) => string
   pending: boolean
 }
 
@@ -322,6 +329,7 @@ function interactionsOf(
         onActivate: prepare.onActivate,
         onUseAbility: prepare.onUseAbility,
         onUnequip: prepare.onUnequip,
+        allyName: prepare.allyName,
       }
     : null
 }
@@ -497,6 +505,7 @@ function MemberState({
         classes={classes}
         pending={prepare?.pending ?? false}
         onActivate={prepare?.onActivate}
+        allyName={prepare?.allyName}
       />
       <p>Zona atual: {nameOf(cards, player.zoneId)}</p>
       <p>Ponto de respawn: {nameOf(cards, player.respawnZoneId)}</p>
@@ -851,6 +860,9 @@ function reasonText(error: ActionNotAllowedError, name: string): string {
     case 'combatDecisionPending':
     case 'staleTriggeredEffectChoice':
     case 'triggeredEffectUnavailable':
+    case 'staleEffectChoice':
+    case 'effectChoiceInvalid':
+    case 'targetUnavailable':
       return ''
     case 'questOfferUnavailable':
     case 'questNotOpen':
@@ -1154,6 +1166,9 @@ function vaultReasonText(error: ActionNotAllowedError, name: string): string {
     case 'combatDecisionPending':
     case 'staleTriggeredEffectChoice':
     case 'triggeredEffectUnavailable':
+    case 'staleEffectChoice':
+    case 'effectChoiceInvalid':
+    case 'targetUnavailable':
       return ''
     case 'questOfferUnavailable':
     case 'questNotOpen':
@@ -2071,7 +2086,11 @@ function HereActions({
             action="scavenge"
             onClick={() => onChoose('scavenge')}
             disabled={pending}
-            label="Vasculhar"
+            label={
+              host.player.freeScavenge
+                ? 'Vasculhar (sem gastar ponto)'
+                : 'Vasculhar'
+            }
           />
         )}
       {actions.includes('useVault') && (
@@ -2354,6 +2373,9 @@ function PreparedMatch({
           onTransfer,
           onActivate,
           onUseAbility,
+          allyName: (id) =>
+            party.members.find((member) => member.id === id)?.characterName ??
+            id,
           pending: moving,
         }
       : null
@@ -2414,6 +2436,7 @@ function PreparedMatch({
   const canShowScreen =
     host !== undefined &&
     !party.triggeredEffectChoice &&
+    !party.effectChoice &&
     !party.randomEventEncounter &&
     !outcome &&
     !combatStage &&
@@ -2763,6 +2786,23 @@ function foundCard(
     (action === 'scavenge' || (action === 'resolveReward' && resolvingScavenge))
     ? last.cardId
     : undefined
+}
+
+type ExtraScavenge = NonNullable<
+  NonNullable<PartyMember['player']['lastScavenge']>['extra']
+>
+
+/** Carta a mais do Vasculhar (REQ-372), com o destino recebido. */
+function extraText({ cardId, delivery }: ExtraScavenge, cards: Cards): string {
+  const end = {
+    inventory: 'foi para o inventário',
+    mountInventory: 'foi para o inventário extra',
+    pending: 'aguarda uma escolha',
+    left: 'ficou para trás',
+    none: 'não veio',
+    returned: 'voltou ao fundo do deck',
+  }[delivery]
+  return ` Carta extra: ${nameOf(cards, cardId)} ${end}.`
 }
 
 const noSteps: readonly WatchStep[] = []
@@ -3646,6 +3686,7 @@ function PartySessionView({ partyId }: { partyId: string }) {
           left: `Você deixou ${name}.`,
           none: `${name} não estava no deck de recompensas.`,
         }[last.delivery]
+        if (last.extra) status += extraText(last.extra, cards.cards)
       }
     } else if (action.variables.type === 'prepare') {
       status =
@@ -3672,6 +3713,16 @@ function PartySessionView({ partyId }: { partyId: string }) {
     } else if (action.variables.type === 'recover') {
       const { health, maxHealth, vigor } = host.player
       status = `Recuperou: vida ${health}/${maxHealth}, Vigor ${vigor}.`
+    } else if (action.variables.type === 'resolveEffectChoice') {
+      status =
+        action.variables.decision === 'decline'
+          ? 'Escolha recusada.'
+          : 'Escolha confirmada.'
+    } else if (
+      ['inspectDeck', 'rollTwice', 'transmute'].includes(action.variables.type)
+    ) {
+      // A janela de escolha já é o resultado (REQ-372).
+      status = ''
     } else if (action.variables.type === 'saveRespawnPoint') {
       status = `Ponto de respawn salvo em ${nameOf(cards.cards, host.player.respawnZoneId)}.`
     } else if (
@@ -4169,6 +4220,20 @@ function PartySessionView({ partyId }: { partyId: string }) {
           </button>
         </div>
       </Modal>
+      {/* REQ-371: sai da frente de "Reenviar ação" e da apresentação. */}
+      {party.effectChoice &&
+        party.effectChoice.memberId === host?.id &&
+        !playing &&
+        !watch &&
+        !stalled && (
+          <EffectChoiceDialog
+            choice={party.effectChoice}
+            cards={cards.cards}
+            classes={classes.data ?? []}
+            pending={sessionBlocked}
+            onResolve={(intent) => sendAction(intent, undefined, true)}
+          />
+        )}
       <main className="campaign hud-main">
         <PreparedMatch
           boost={boost.choice}
@@ -4488,6 +4553,16 @@ function PartySessionView({ partyId }: { partyId: string }) {
           moving={blocked}
           drawer={
             <>
+              {host && !watch && !playing && (
+                <SpecializationActions
+                  player={host.player}
+                  cards={cards.cards}
+                  pending={canPlayCombatTurn ? sessionBlocked : blocked}
+                  onAction={(intent) =>
+                    sendAction(intent, undefined, canPlayCombatTurn)
+                  }
+                />
+              )}
               {!seen.combat && seenHost && (
                 <PrepareAbilities
                   host={seenHost}

@@ -30,6 +30,7 @@ function player(overrides: Partial<PlayerState> = {}): PlayerState {
         effectIndex: 0,
         source: 'inventory',
         handPayment: null,
+        allyTargetIds: [],
       },
     ],
     availableActions: ['prepare', 'endTurn'],
@@ -212,6 +213,7 @@ describe('REQ-54: status e ativação em Preparar', () => {
               cardId: potion.id,
               effectIndex: 0,
               source: 'equipment',
+              allyTargetIds: [],
               handPayment: {
                 count: 2,
                 text: 'Escolha duas cartas conforme o custo recebido.',
@@ -268,6 +270,7 @@ describe('REQ-54: status e ativação em Preparar', () => {
               effectIndex: 0,
               source: 'inventory',
               handPayment: { count: 1, text: 'Escolha uma carta.' },
+              allyTargetIds: [],
             },
           ],
         })}
@@ -318,6 +321,7 @@ describe('REQ-54: status e ativação em Preparar', () => {
                 effectIndex: 0,
                 source: 'inventory',
                 handPayment,
+                allyTargetIds: [],
               },
             ],
           })}
@@ -369,4 +373,47 @@ it('REQ-369: o status de especialização mostra o nome dela como origem', () =>
     />,
   )
   expect(screen.getByText('Origem: Gladiador')).toBeInTheDocument()
+})
+
+describe('REQ-372: quem recebe o consumível', () => {
+  it('REQ-372: o aliado oferecido vai em targetMemberId; "Você" não envia o campo', () => {
+    const onActivate = vi.fn()
+    render(
+      <EffectsPanel
+        player={player({
+          activatableEffects: [
+            {
+              cardId: potion.id,
+              effectIndex: 0,
+              source: 'inventory',
+              handPayment: null,
+              allyTargetIds: ['ally'],
+            },
+          ],
+        })}
+        cards={cards}
+        pending={false}
+        onActivate={onActivate}
+        allyName={(id) => (id === 'ally' ? 'Bento' : id)}
+      />,
+    )
+    const activate = () => {
+      fireEvent.click(screen.getByRole('button', { name: activateName }))
+      fireEvent.click(screen.getByRole('button', { name: 'Sim' }))
+    }
+    activate()
+    expect(onActivate).toHaveBeenCalledTimes(1)
+    expect(onActivate.mock.calls[0]![0]).not.toHaveProperty('targetMemberId')
+    const select = screen.getByRole('combobox', { name: /Quem recebe/ })
+    expect(
+      within(select)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Você', 'Bento'])
+    fireEvent.change(select, { target: { value: 'ally' } })
+    activate()
+    expect(onActivate.mock.calls[1]![0]).toMatchObject({
+      targetMemberId: 'ally',
+    })
+  })
 })

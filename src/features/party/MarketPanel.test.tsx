@@ -1002,3 +1002,29 @@ describe('FEAT-33: mercado e abertura de boosters', () => {
     expect(result).toHaveTextContent('Força → cofre')
   })
 })
+
+describe('REQ-372: ajuste de preços', () => {
+  it('REQ-372: mostra os percentuais recebidos; com zero, nada aparece', async () => {
+    sessionWith({
+      market: {
+        ...market,
+        priceModifiers: { buyPercent: -10, sellPercent: 10 },
+      },
+    })
+    renderParty()
+    await openHere()
+    fireEvent.click(marketButton()!)
+    expect(
+      within(section()).getByText(
+        'Seu ajuste, já nos preços: compra −10%, venda +10%',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('REQ-372: sem ajuste, a linha não aparece', async () => {
+    renderParty()
+    await openHere()
+    fireEvent.click(marketButton()!)
+    expect(within(section()).queryByText(/Seu ajuste/)).toBeNull()
+  })
+})

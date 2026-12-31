@@ -44,6 +44,10 @@ export type StableView = z.infer<typeof stableViewSchema>
 export const marketViewSchema = z.object({
   zoneId: id,
   factorPercent: count,
+  /** FEAT-60: ajuste já incluído nos preços; ausente (backend anterior) = nenhum. */
+  priceModifiers: z
+    .object({ buyPercent: z.int(), sellPercent: z.int() })
+    .default({ buyPercent: 0, sellPercent: 0 }),
   stock: z.array(
     z.object({ cardId: id, price: count, copiesPerPurchase: positive }),
   ),

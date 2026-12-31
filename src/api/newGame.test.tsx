@@ -25,6 +25,7 @@ import {
   batchTwoClassesFixture,
   batchThreeClassesFixture,
 } from '../mocks/classFixtures'
+import { publishedClassesFixture } from '../mocks/publishedClassesFixture'
 import { mageDraftFixture, mageInput } from '../mocks/editorFixtures'
 import { classDefinitionSchema, useAvatars, useClasses } from './catalog'
 import type { ClassInput } from './editor'
@@ -349,4 +350,20 @@ it('REQ-369: o catálogo aceita as sete especializações com efeitos do lote 3'
       'illusionist',
     ]),
   )
+})
+
+it('REQ-369: o catálogo aceita as 48 especializações publicadas, sem perder nada', async () => {
+  server.use(
+    http.get('*/catalog/classes', () =>
+      HttpResponse.json(publishedClassesFixture),
+    ),
+  )
+  const { result } = renderHook(() => useClasses(), { wrapper })
+  await waitFor(() => expect(result.current.isSuccess).toBe(true))
+  const specs = result.current.data!.flatMap((c) => c.specializations)
+  expect(specs).toEqual(
+    publishedClassesFixture.flatMap((c) => c.specializations),
+  )
+  expect(specs).toHaveLength(48)
+  expect(specs.every((s) => s.description && s.effects.length)).toBe(true)
 })

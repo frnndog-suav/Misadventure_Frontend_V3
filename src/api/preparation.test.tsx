@@ -470,6 +470,7 @@ describe('REQ-30: Party preparado (dimension, turnOrder, player)', () => {
     expect(handCopies.map(({ cardId }) => cardId)).toEqual(hand)
     expect(player).toEqual({
       classTechniques: [],
+      freeScavenge: false,
       completionItems: [],
       questBoard: [],
       openQuests: [],

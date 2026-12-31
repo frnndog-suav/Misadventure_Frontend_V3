@@ -202,6 +202,7 @@ describe('REQ-54: estado autoritativo e motivos da ativação', () => {
         effectIndex: 2,
         source: 'equipment',
         handPayment,
+        allyTargetIds: [],
       }
       expect(activatableEffectSchema.parse(input)).toEqual(input)
     },
@@ -213,6 +214,7 @@ describe('REQ-54: estado autoritativo e motivos da ativação', () => {
       effectIndex: 0,
       source: 'hand',
       handPayment: null,
+      allyTargetIds: [],
     }
     expect(activatableEffectSchema.parse(input)).toEqual(input)
   })
@@ -256,6 +258,7 @@ describe('REQ-54: estado autoritativo e motivos da ativação', () => {
                 effectIndex: 0,
                 source: 'inventory',
                 handPayment: null,
+                allyTargetIds: [],
               },
             ],
             availableActions: ['prepare', 'endTurn'],
@@ -339,6 +342,14 @@ describe('REQ-369: formatos da FEAT-60', () => {
     { kind: 'whileFirstStrike' },
     { kind: 'whileSlotEmpty', slots: ['weapon'] },
     { kind: 'onLifeCostPaid' },
+    {
+      kind: 'whileUsingAbility',
+      forms: ['projectile'],
+      elements: ['fire'],
+      sourceTags: ['Garra'],
+      maxHealthPercent: 50,
+    },
+    { kind: 'onCombatWon' },
   ])('REQ-369: aceita o gatilho $kind com limite', (trigger) => {
     const input = { ...effect, trigger, limit: { uses: 2, per: 'combat' } }
     expect(effectSchema.parse(input)).toEqual(input)
@@ -354,6 +365,43 @@ describe('REQ-369: formatos da FEAT-60', () => {
       kind: 'enemyAuraFlat',
       changes: [{ modifier: 'accuracy', amount: -4 }],
     },
+    { kind: 'abilityVigorCostModifier', percent: -15 },
+    { kind: 'channelChargeModifier', amount: -1 },
+    { kind: 'enemyDebuffBoost', amount: 2, cycles: 1 },
+    { kind: 'chooseNextAbilityElement' },
+    { kind: 'restoreVigorInZone', amount: 4 },
+    { kind: 'ignoreZoneEntryHarm' },
+    { kind: 'healingBonus', percent: 30 },
+    {
+      kind: 'consumableBonus',
+      tags: ['Poção'],
+      percent: 50,
+      modifiers: true,
+      allies: true,
+    },
+    { kind: 'damageConsumableBonus', percent: 50, allEnemies: true },
+    {
+      kind: 'refinedEquipmentBonus',
+      modifier: 'defense',
+      amount: 1,
+      slots: ['torso', 'shield'],
+      max: 5,
+    },
+    { kind: 'craftMaterialDiscount', amount: 1 },
+    { kind: 'extraScavenge', count: 1 },
+    { kind: 'freeScavenge' },
+    { kind: 'marketPriceModifier', buyPercent: -15, sellPercent: 0 },
+    { kind: 'rollGold', minimum: 15, amount: 10 },
+    { kind: 'sanityWildcard' },
+    { kind: 'inspectEvent' },
+    { kind: 'orderDeck' },
+    { kind: 'chooseRoll' },
+    { kind: 'silenceEnemy' },
+    { kind: 'poisonOnAttack' },
+    { kind: 'rollCombatBonus' },
+    { kind: 'combatPact' },
+    { kind: 'charismaWildcard' },
+    { kind: 'transmuteMaterials' },
   ])('REQ-369: aceita a ativação $kind', (activation) => {
     expect(activationSchema.parse(activation)).toEqual(activation)
   })
@@ -382,11 +430,35 @@ describe('REQ-369: formatos da FEAT-60', () => {
       ],
     })),
     { limit: { uses: 0, per: 'combat' } },
-    { limit: { uses: 1, per: 'turn' } },
+    { limit: { uses: 1, per: 'week' } },
+    ...[0, 101].map((maxHealthPercent) => ({
+      trigger: {
+        kind: 'whileUsingAbility',
+        forms: [],
+        elements: [],
+        sourceTags: [],
+        maxHealthPercent,
+      },
+    })),
+    ...[
+      { kind: 'enemyDebuffBoost', amount: -1, cycles: 1 },
+      { kind: 'restoreVigorInZone', amount: 0 },
+      { kind: 'healingBonus', percent: 0 },
+      { kind: 'extraScavenge', count: 2 },
+    ].map((activation) => ({ activation: [activation] })),
     { trigger: { kind: 'whileHealthPercent', percent: 50 } },
     { trigger: { kind: 'onBasicAttack', tags: [] } },
   ])('REQ-369: recusa valor fora do contrato %#', (change) => {
     expect(effectSchema.safeParse({ ...effect, ...change }).success).toBe(false)
+  })
+
+  it('REQ-369: aceita o limite por vez e a duração até o combate ou a vez acabar', () => {
+    const input = {
+      ...effect,
+      duration: { kind: 'untilCombatOrTurnEnd' },
+      limit: { uses: 1, per: 'turn' },
+    }
+    expect(effectSchema.parse(input)).toEqual(input)
   })
 
   it('REQ-369: aceita status sem carta, com a especialização de origem', () => {

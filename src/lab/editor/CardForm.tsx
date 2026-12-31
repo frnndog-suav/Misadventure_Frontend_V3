@@ -1928,6 +1928,13 @@ function ItemFields({
         onChange={(toolKind) => set({ ...values, toolKind })}
         errors={errors}
       />
+      <CheckboxField
+        label="Quebra após 1 uso"
+        checked={values.breakOnScavenge}
+        onChange={(breakOnScavenge) => set({ ...values, breakOnScavenge })}
+        describedBy={errors.describedBy('breakOnScavenge')}
+      />
+      {errors.errorText('breakOnScavenge')}
       <fieldset aria-describedby={errors.describedBy('scavengeZoneTypes')}>
         <legend>Vasculha em</legend>
         {errors.errorText('scavengeZoneTypes')}

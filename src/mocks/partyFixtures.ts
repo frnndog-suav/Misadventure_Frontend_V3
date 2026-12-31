@@ -60,6 +60,7 @@ const member: Party['members'][number] = {
   avatarId: null,
   player: {
     completionItems: [],
+    freeScavenge: false,
     questBoard: [],
     openQuests: [],
     questChoices: [],
@@ -175,6 +176,7 @@ const member: Party['members'][number] = {
     market: {
       zoneId: 'fixture.gray-harbor',
       factorPercent: 115,
+      priceModifiers: { buyPercent: 0, sellPercent: 0 },
       stock: [
         { cardId: potion, price: 7, copiesPerPurchase: 1 },
         { cardId: 'fixture.arrows', price: 4, copiesPerPurchase: 10 },

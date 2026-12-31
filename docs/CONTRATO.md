@@ -1,6 +1,6 @@
 # Misadventures — Contrato frontend ↔ backend
 
-> **Versão do contrato:** 1.205 · **Data:** 2026-12-30
+> **Versão do contrato:** 1.219 · **Data:** 2026-12-30
 >
 > **Arquivo compartilhado:** a mesma cópia vive no repositório do frontend e no do backend. Quem altera incrementa a versão, registra no histórico (§5) e o autor copia o arquivo inteiro para o outro lado. O protocolo completo está em [`ROADMAP.md`](ROADMAP.md) §2.
 >
@@ -425,6 +425,21 @@ Base dos nomes no código dos dois lados e dos termos com destaque e tooltip (RE
 | Sem equipamento no slot | `whileSlotEmpty` | FEAT-60, lote 3 |
 | Ao pagar um custo com vida | `onLifeCostPaid` | FEAT-60, lote 3 |
 | Redução para todos os inimigos no combate | `enemyAuraFlat` | FEAT-60, lote 3 |
+| Bônus conforme a habilidade usada | `whileUsingAbility` | FEAT-60, lote 4 |
+| Custo em Vigor / cargas da habilidade | `abilityVigorCostModifier` / `channelChargeModifier` | FEAT-60, lote 4 |
+| Efeitos negativos mais fortes em inimigos | `enemyDebuffBoost` | FEAT-60, lote 4 |
+| Janela de escolha de um efeito | `effectChoice` / `resolveEffectChoice` | FEAT-60, lote 4 |
+| Até o fim do próximo combate ou da vez | `untilCombatOrTurnEnd` | FEAT-60, lote 5 |
+| Vigor para o dono e os aliados na zona | `restoreVigorInZone` | FEAT-60, lote 5 |
+| Ignora efeitos negativos de entrar em uma zona | `ignoreZoneEntryHarm` | FEAT-60, lote 5 |
+| Curas mais fortes | `healingBonus` | FEAT-60, lote 6 |
+| Consumíveis de uma etiqueta mais fortes | `consumableBonus` | FEAT-60, lote 6 |
+| Consumíveis de dano mais fortes, em todos os inimigos | `damageConsumableBonus` | FEAT-60, lote 6 |
+| Bônus por equipamento refinado | `refinedEquipmentBonus` | FEAT-60, lote 6 |
+| Menos materiais ao Criar | `craftMaterialDiscount` | FEAT-60, lote 6 |
+| Carta extra e uso grátis do Vasculhar | `extraScavenge`, `freeScavenge` | FEAT-60, lote 6 |
+| Preços do mercado | `marketPriceModifier` | FEAT-60, lote 6 |
+| Ao vencer um combate; rolagem por ouro | `onCombatWon`, `rollGold` | FEAT-60, lote 6 |
 | Trava da classe e da especialização | `lockMinimums` | aditivo FEAT-39 |
 
 ## 3. Features
@@ -6653,7 +6668,7 @@ Pico 30, vida máxima 26, trava cumprida e nenhum outro modificador.
 8. Trava não cumprida em qualquer das cinco → valores sem o efeito.
 9. Salvar no Editor um item com `whileTargetEnemyType` ou `onElementAbilityDamage` → `400` `CONTENT_INVALID`.
 
-### Aditivo FEAT-60 — Lote 3: Menestrel, Caçador, Assassino, Asceta, Mestre Marcial, Demonologista e Ilusionista — `acordado`
+### Aditivo FEAT-60 — Lote 3: Menestrel, Caçador, Assassino, Asceta, Mestre Marcial, Demonologista e Ilusionista — `validado`
 
 README 8.8 e B.39 (AM10 a AM12); SPEC-BACKEND REQ-362 a REQ-370. **Altera** `Trigger` e `Activation` (FEAT-11) e o conteúdo da FEAT-39. Sem rota, campo de resposta nem código de erro novo. **Ordem de entrega:** o frontend precisa aceitar os cinco formatos novos antes de eles entrarem no conteúdo.
 
@@ -6718,6 +6733,255 @@ Pico 30, trava cumprida e nenhum outro modificador.
 8. Ilusionista: inimigo com Precisão 12 → 8 em `effectiveModifiers`; com 3 → 0. `escape.threshold` 7 na fuga padrão, em combate e em evento. Dois Ilusionistas → 8, não 4.
 9. Trava não cumprida em qualquer das sete → valores sem o efeito.
 10. Salvar no Editor um item com qualquer um dos cinco formatos novos → `400` `CONTENT_INVALID`.
+
+### Aditivo FEAT-60 — Lote 4: Arqueiro, Punho Elemental, Dracônico, Trevoso, Invocador, Ocultista e Elemental — `validado`
+
+README 8.8 e B.39 (AM13 a AM15); SPEC-BACKEND REQ-371 a REQ-379. **Altera** `Trigger` e `Activation` (FEAT-11), `CombatState.abilityStates` e `CombatState.effects` (FEAT-13), `Party` (FEAT-05) e o conteúdo da FEAT-39. Traz a **janela de escolha única**, usada também pelos próximos lotes. Sem rota nem código de erro novo. **Sem validação do frontend.** **Ordem de entrega:** o frontend precisa aceitar os formatos novos antes de eles entrarem no conteúdo.
+
+#### Formato
+
+```ts
+// Trigger ganha:
+  /** Vale só na habilidade usada que passa em todos os filtros. Lista vazia = qualquer. */
+  | {
+      kind: 'whileUsingAbility'
+      forms: AbilityForm[] // a forma da habilidade ou a de liberação da Canalizada
+      elements: Element[] // o elemento que ela tem ao resolver
+      sourceTags: string[] // etiquetas do equipamento da habilidade, sem diferenciar maiúsculas
+      maxHealthPercent: number | null // 1..100; vida atual ≤ esse % da vida máxima
+    }
+
+// Activation ganha:
+  | { kind: 'abilityVigorCostModifier'; percent: number } // −15 = 15% a menos
+  | { kind: 'channelChargeModifier'; amount: number } // −1 = 1 carga a menos; mínimo 1
+  /** Status negativos que o dono aplica em inimigos. */
+  | { kind: 'enemyDebuffBoost'; amount: number; cycles: number } // ≥ 0
+  /** Só em especialização. Abre a janela de escolha com todos os elementos. */
+  | { kind: 'chooseNextAbilityElement' }
+
+// EffectLimit['per'] continua 'combatTurn' | 'combat'.
+
+// CombatState.abilityStates[] ganha:
+  /** Cargas que esta habilidade pede agora, já com os efeitos; `null` se não é Canalizada. */
+  chargesRequired: number | null
+
+// Party ganha:
+  effectChoice: EffectChoice | null
+
+interface EffectChoice {
+  choiceId: string
+  memberId: string
+  origin: { type: 'specialization'; classId: PlayerClass; specializationId: string; effectIndex: number }
+  text: string // o do efeito
+  options: EffectChoiceOption[]
+  /** Quantas opções enviar. */
+  min: number
+  max: number
+  /** `true` = a ordem de `optionIds` conta. */
+  ordered: boolean
+  canDecline: boolean
+}
+type EffectChoiceOption = { optionId: string } & (
+  | { type: 'element'; element: Element }
+  // os próximos lotes acrescentam tipos
+)
+
+// PartyAction ganha:
+  | { type: 'resolveEffectChoice'; choiceId: string; decision: 'choose'; optionIds: string[] }
+  | { type: 'resolveEffectChoice'; choiceId: string; decision: 'decline' }
+```
+
+- **Janela de escolha:** enquanto `effectChoice` não é `null`, o jogador de `memberId` tem `availableActions: ['resolveEffectChoice']` e qualquer outra ação recebe `409 ACTION_NOT_ALLOWED` com `choicePending`. Os ajudantes de IA nunca a deixam aberta. Ela resiste a fechar e reabrir a sessão.
+- **Recusas** (`409 ACTION_NOT_ALLOWED`): `choiceId` antigo → `staleEffectChoice`; opção desconhecida ou repetida, quantidade fora de `min` e `max`, ou recusar com `canDecline: false` → `effectChoiceInvalid`. Nada muda.
+- **Efeito que o jogador ativa:** a especialização pode ter um efeito com `trigger: null`, `cost: []`, `limit` e duração diferente de `whileSourceActive`. Em combate ele aparece em `combat.effects`, com `origin.type: 'specialization'`, `paymentCosts: []` e `vigorCost: 0`, e é usado com `activateCombatEffect`. Com o limite esgotado, sai de `effects` e aparece em `unavailableOptions` com o motivo pronto.
+- **`whileUsingAbility`:** especialização, equipamento e montaria, sem custo, com `whileSourceActive`. Ativações aceitas: `modifierFlat` de `attack`, `accuracy` e `piercing`, `abilityVigorCostModifier` e `channelChargeModifier`. O bônus não aparece em `effectiveModifiers`, `modifierBreakdown` nem `statuses`. O `vigorCost` e o texto do custo já vêm com o desconto.
+- **`abilityVigorCostModifier`** só com `whileUsingAbility`. Os percentuais somam entre si e com `elementVigorCostModifier`; o resultado é arredondado para baixo. O custo do Amplificar não muda.
+- **`channelChargeModifier`** também aceita `trigger: null`. A tela mostra as cargas de `chargesRequired`, e não as da carta.
+- **`enemyDebuffBoost`:** só passivo (`trigger: null`, `whileSourceActive`, sem custo), nas mesmas três fontes. Cada redução fixa do status fica `amount` maior, e a duração contada em ciclos ou turnos de combate ganha `cycles`. O status em `enemies[].statuses` já vem com os valores finais; o `text` não muda.
+- **`gainBaseHealth`** passa a valer como passivo, só em especialização. Soma na vida base antes do Pico: `maxHealth` já vem com ele, e `baseHealth` não muda.
+- **Onde não é aceito** → `400 CONTENT_INVALID`, como nos outros lotes.
+
+#### Conteúdo
+
+Textos em CONTEUDO-CLASSES v1.6. A gravação fica para o fim dos lotes.
+
+| Especialização | `description` |
+|---|---|
+| `archer` | Suas habilidades de Projétil ganham +4 de Ataque e custam 15% menos Vigor. |
+| `elemental-fist` | Suas habilidades elementais de manoplas e garras ganham +5 de Ataque e custam 20% menos Vigor. |
+| `draconic` | Ganhe +4 de vida base. Suas habilidades Dracônicas ganham +5 de Ataque e custam 20% menos Vigor. |
+| `fiendish` | Com metade da vida ou menos, suas habilidades Obscuras ganham +6 de Ataque. |
+| `summoner` | Suas habilidades Canalizadas pedem 1 carga a menos, no mínimo 1. |
+| `occultist` | Os efeitos negativos que você aplica em inimigos reduzem 2 a mais e duram 1 ciclo a mais. |
+| `elemental` | Uma vez por combate, escolha o elemento da sua próxima habilidade. |
+
+#### Telas a conferir no frontend
+
+Janela de escolha (nova), efeito da especialização na lista de efeitos do combate, cargas da habilidade Canalizada, custo em Vigor com desconto, vida máxima na ficha e formulário de efeitos do Editor (um gatilho e quatro ativações novos).
+
+#### Cenários de validação
+
+Pico 30, trava cumprida e nenhum outro modificador.
+
+1. `GET /catalog/classes` → as sete com `description` igual à tabela e `effects` não vazio.
+2. Arqueiro com habilidade de Projétil: o dano sobe pelo +4 de Ataque antes do Pico, e um custo de 20 de Vigor vira 17. Habilidade Direcionada → sem mudança.
+3. Punho Elemental: habilidade com elemento de uma manopla ou garra → +5 de Ataque e 20 de Vigor viram 16. Sem elemento, ou de outra arma → sem mudança.
+4. Dracônico: `maxHealth` 31 em vez de 26. Habilidade Dracônica → +5 de Ataque e −20% de Vigor.
+5. Trevoso com vida máxima 26: com 13 de vida, habilidade Obscura com +6 de Ataque; com 14, sem mudança.
+6. Invocador: habilidade que pede 3 cargas mostra `chargesRequired: 2` e libera no segundo uso. A que pede 1 continua em 1.
+7. Ocultista aplica um status de −3 de Defesa por 2 ciclos → −5 por 3 ciclos.
+8. Elemental: `activateCombatEffect` abre `effectChoice` com os 17 elementos, `min` e `max` 1 e `canDecline: true`. Escolher Fogo → a próxima habilidade é de Fogo, e a seguinte volta ao elemento dela. Recusar não gasta o uso. No mesmo combate, uma segunda vez → indisponível.
+9. Com a janela aberta, atacar → `409` com `choicePending`. Reabrir a sessão → a mesma janela.
+10. Trava não cumprida em qualquer das sete → valores sem o efeito.
+11. Salvar no Editor um item com qualquer formato novo → `400 CONTENT_INVALID`.
+
+### Aditivo FEAT-60 — Lote 5: Rastreador, Metamorfo, Xamã, Guardião, Trovador e Explorador — `validado`
+
+README 8.8 e B.39 (AM16 e AM17); SPEC-BACKEND REQ-380 a REQ-386. **Altera** `Activation` e `Duration` (FEAT-11) e o conteúdo da FEAT-39. Três gatilhos que já existiam no formato passam a executar. Sem rota, campo de resposta nem código de erro novo. **Sem validação do frontend.** **Ordem de entrega:** o frontend precisa aceitar os três formatos novos antes de eles entrarem no conteúdo.
+
+#### Formato
+
+```ts
+// Activation ganha:
+  | { kind: 'restoreVigorInZone'; amount: number } // ≥ 1; para o dono e os jogadores na mesma zona
+  | { kind: 'ignoreZoneEntryHarm' }
+
+// Duration ganha:
+  /** Acaba no fim do próximo combate do dono ou da vez dele, o que vier antes. */
+  | { kind: 'untilCombatOrTurnEnd' }
+```
+
+- **`onEnterZoneFilter` com `whileInThisZone` e `cost: []`**, em especialização, equipamento em uso e montaria: vale enquanto o dono está numa zona que passa no filtro, reavaliado a cada consulta. Não depende de ter entrado com a fonte ativa. Ativações: `modifierFlat`, `modifierPercent` e `combatAuraFlat`. Aparece em `effectiveModifiers` e `modifierBreakdown`, e não em `statuses`. Os 16 equipamentos da `123-123-123` com esse formato passam a valer como está escrito neles.
+- **`onEnterZoneFilter` com outra duração** e `cost: []`, nas mesmas fontes: resolve quando o dono termina um `move` numa zona que passa no filtro.
+- **`onZoneActionUsed`** com `times: 1` e `cost: []`, nas mesmas fontes: resolve depois de um `move` ou `recover` aceito. Outras ações, `times` maior e `consecutive` continuam aceitos no conteúdo e sem ação.
+- **`onEnterThisZone`** com `cost: []` em efeito de zona: resolve quando um jogador termina um `move` nela. `polarity: 'negative'` vira `mark: 'debuff'`.
+- **Status repetido:** o mesmo efeito da mesma fonte renova o status, sem somar.
+- **`restoreVigorInZone`** só com `onZoneActionUsed` ou `onEnterZoneFilter`. Nunca passa do Pico de cada um.
+- **`ignoreZoneEntryHarm`** só passivo (`trigger: null`, `whileSourceActive`), nas mesmas três fontes. Ignora os efeitos `onEnterThisZone` com `polarity: 'negative'`.
+- **Sem aviso próprio:** a resposta da ação já traz Vigor, vida, ouro e `statuses` depois dos efeitos.
+- **Onde não é aceito** → `400 CONTENT_INVALID`, como nos outros lotes.
+
+#### Conteúdo
+
+Textos em CONTEUDO-CLASSES v1.7. A gravação fica para o fim dos lotes.
+
+| Especialização | `description` |
+|---|---|
+| `tracker` | Depois de se mover, ganhe +10 de Precisão e +4 de Celeridade no primeiro combate da mesma vez. |
+| `shapeshifter` | Ganhe um bônus conforme a zona: Florestal, Campestre ou Rural, +10 de Esquiva; Montanhosa, Subterrânea ou Fortificada, +3 de Defesa; Vulcânica, Desértica ou Industrial, +3 de Ataque; Costeira, Lacustre, Fluvial ou Pantanosa, +5 de Celeridade; Urbana, Habitada ou Religiosa, +20 de Precisão. |
+| `shaman` | Ao entrar em zona Religiosa, Florestal ou Pantanosa, recupere 5 de Vigor. Suas habilidades Espirituais custam 20% menos Vigor. |
+| `guardian` | Em combate fora de zona Urbana, Fortificada ou Industrial, você e seus aliados ganham +3 de Defesa. |
+| `troubadour` | Ao Recuperar, você e os aliados na mesma zona restauram mais 4 de Vigor. |
+| `explorer` | Ignore os efeitos negativos de entrar em uma zona. |
+
+#### Telas a conferir no frontend
+
+Ficha e composição dos modificadores ao mudar de zona, status do Rastreador com a duração nova, Vigor dos aliados depois de Recuperar e formulário de efeitos do Editor (duas ativações e uma duração novas).
+
+#### Cenários de validação
+
+Pico 30, trava cumprida e nenhum outro modificador.
+
+1. `GET /catalog/classes` → as seis com `description` igual à tabela e `effects` não vazio.
+2. Rastreador move → status com +10 de Precisão e +4 de Celeridade. Mover de novo → um status só. Fim do combate ou da vez → o status some.
+3. Metamorfo em zona Urbana → +20 de Precisão antes do Pico; ao mover para uma Florestal, a Precisão volta e a Esquiva ganha +10. Vale dentro e fora de combate, com parcela em `modifierBreakdown`.
+4. Xamã com 10 de Vigor entra em zona Florestal → 15. Zona Urbana → sem mudança. Habilidade Espiritual de 20 de Vigor → 16.
+5. Guardião em combate numa zona Florestal → +3 de Defesa para ele e os aliados. Zona Urbana, ou fora de combate → sem mudança.
+6. Trovador usa Recuperar → 4 de Vigor a mais para ele e para cada aliado na mesma zona, até o Pico. Aliado em outra zona → sem mudança.
+7. Zona com efeito negativo de entrada: um jogador comum sofre o efeito; o Explorador, não. Efeito positivo vale para os dois.
+8. Trava não cumprida em qualquer das seis → valores sem o efeito.
+9. Salvar no Editor um item com um dos três formatos novos → `400 CONTENT_INVALID`.
+
+### Aditivo FEAT-60 — Lote 6: Sacerdote, Farmacêutico, Bombardeiro, Naturalista, Construtor, Inventor, Engenhoqueiro e Ladrão — `validado`
+
+README 8.8 e B.39 (AM18 a AM20); SPEC-BACKEND REQ-387 a REQ-396. **Altera** `Activation`, `Trigger` e `EffectLimit` (FEAT-11), `PlayerState`, a ação `prepare`/`activate` e o conteúdo da FEAT-39. Sem rota nem código de erro novo. **Sem validação do frontend.** **Ordem de entrega:** o frontend precisa aceitar os formatos novos antes de eles entrarem no conteúdo.
+
+#### Formato
+
+```ts
+// Trigger ganha:
+  | { kind: 'onCombatWon' }
+
+// Activation ganha:
+  | { kind: 'healingBonus'; percent: number }                     // ≥ 1
+  | { kind: 'consumableBonus'; tags: string[]; percent: number; modifiers: boolean; allies: boolean }
+  | { kind: 'damageConsumableBonus'; percent: number; allEnemies: boolean }
+  | { kind: 'refinedEquipmentBonus'; modifier: Modifier; amount: number; slots: EquipmentSlot[]; max: number }
+  | { kind: 'craftMaterialDiscount'; amount: number }             // só especialização
+  | { kind: 'extraScavenge'; count: 1 }                           // só especialização, com limit
+  | { kind: 'freeScavenge' }                                      // só especialização, com limit
+  | { kind: 'marketPriceModifier'; buyPercent: number; sellPercent: number } // só especialização
+  | { kind: 'rollGold'; minimum: number; amount: number }         // só com onCombatWon
+
+// EffectLimit.per ganha 'turn' (a vez do jogador):
+interface EffectLimit { uses: number; per: 'combatTurn' | 'combat' | 'turn' }
+```
+
+```ts
+// prepare/activate: quem recebe o efeito. Ausente = quem usa.
+interface PrepareActivate { /* … */ targetMemberId?: string }
+
+interface ActivatableEffect { /* … */ allyTargetIds: string[] } // [] = só em si
+
+interface PlayerState {
+  /** O próximo Vasculhar desta vez não gasta ponto de ação. */
+  freeScavenge: boolean
+  lastScavenge: { /* … */ extra: { cardId: string; delivery: 'inventory' | 'mountInventory' | 'pending' | 'left' | 'none' | 'returned' } | null } | null
+}
+
+interface MarketView { /* … */ priceModifiers: { buyPercent: number; sellPercent: number } }
+
+// CombatUpdate ganha:
+  | { type: 'combatGoldRolled'; combatId: string; memberId: string; text: string; roll: number; minimum: number; gold: number }
+```
+
+- **`healingBonus`** soma ao `heal` de tudo que o dono causa (README B.39, AM19), em si ou em aliado.
+- **`consumableBonus`** vale nos consumíveis com alguma das `tags`, sem diferenciar maiúsculas. Aumenta `heal` e `restoreVigor`; com `modifiers: true`, também os valores positivos de `modifierFlat`. Compra de cartas, resistência e remoção de debuffs não mudam.
+- **Arredondamento:** `⌊valor × (100 + soma dos percentuais) / 100⌋`. O texto do efeito não muda; o que aconteceu vem na vida, no Vigor e nos avisos.
+- **`allies: true`, fora de combate:** `allyTargetIds` lista os outros membros de pé na mesma zona, e `activate` aceita `targetMemberId` (um deles ou o próprio). Quem usa paga; o alvo recebe o efeito e o status. Alvo fora da lista → `409 ACTION_NOT_ALLOWED` com `reason: 'targetUnavailable'`. Num evento, só em si.
+- **`allies: true`, em combate:** a opção em `combat.effects` traz em `targetIds` o próprio jogador e os aliados de pé do combate, e `activateCombatEffect` pede `targetId`. Sem aliado de pé, `targetIds: []`, como hoje.
+- **`damageConsumableBonus`** aumenta `effectDamage` dos consumíveis. Com `allEnemies: true`, o efeito inteiro atinge todos os inimigos vivos: `targetIds: []` e sem `targetId` na ação.
+- **`refinedEquipmentBonus`** soma `amount` por equipamento em uso que funciona, está num dos `slots` e tem refino 1 ou mais, até `max`. Parcela da especialização em `modifierBreakdown`.
+- **`craftMaterialDiscount`** reduz cada material de `recipes[].materials` na oferta e no custo, com mínimo 1. Refinar e encantar não mudam.
+- **`extraScavenge`**: README B.39, AM20. A carta segue as regras de espaço do Vasculhar. Sem espaço, abre a escolha de recompensa; se a carta procurada já abriu uma, volta ao fundo do deck (`delivery: 'returned'`).
+- **`freeScavenge`**: `scavenge` entra em `availableActions` mesmo com 0 pontos.
+- **`marketPriceModifier`** muda os preços prontos de `market`: compra `⌈preço × (100 + buyPercent) / 100⌉` (estoque, booster, vitrine, serviços e Estábulo) e venda `⌊preço × (100 + sellPercent) / 100⌋`.
+- **`onCombatWon` + `rollGold`**: cada dono de pé rola o próprio D20 na vitória. `gold` é o que entrou na bolsa.
+
+#### Conteúdo
+
+Textos em CONTEUDO-CLASSES v1.8. A gravação fica para o fim dos lotes.
+
+| Especialização | `description` |
+|---|---|
+| `priest` | Suas curas são 30% mais fortes. Recuperar não conta. |
+| `pharmacist` | Suas Poções, Elixires, Unguentos, Infusões e Antídotos são 50% mais fortes e podem ser usados em um aliado na mesma zona. |
+| `bomber` | Seus consumíveis de dano são 50% mais fortes e atingem todos os inimigos. |
+| `naturalist` | Uma vez por vez, Vasculhar dá mais 1 carta. Seus consumíveis de Erva ou Planta curam e restauram 50% mais. |
+| `builder` | Ganhe +1 de Defesa por armadura ou escudo refinado em uso, até +5. |
+| `inventor` | Criar gasta 1 a menos de cada material, com mínimo de 1. |
+| `gadgeteer` | Uma vez por vez, use Vasculhar sem gastar ponto de ação. |
+| `thief` | Pague 15% menos no mercado. Ao vencer um combate, role um D20: com 15 ou mais, ganhe 10 de ouro. |
+
+#### Telas a conferir no frontend
+
+Escolha do aliado ao usar um consumível, dentro e fora de combate; bomba sem escolha de alvo; Vasculhar sem custo e carta extra no resultado; preços do mercado; materiais do Criar; aviso da rolagem do Ladrão; ficha do Construtor; formulário de efeitos do Editor.
+
+#### Cenários de validação
+
+Pico 30, trava cumprida e nenhum outro modificador.
+
+1. `GET /catalog/classes` → as oito com `description` igual à tabela e `effects` não vazio.
+2. Sacerdote com 10 de vida usa um consumível que cura 5 → 16. Recuperar → a mesma cura de quem não é Sacerdote.
+3. Farmacêutico usa uma Poção que cura 5 num aliado da mesma zona com 10 de vida → 17. Aliado em outra zona → fora de `allyTargetIds` e `409` com `targetUnavailable`. Em combate, `targetIds` traz os dois.
+4. Bombardeiro usa um consumível de 10 de dano contra dois inimigos sem elemento → 15 em cada um.
+5. Naturalista vasculha → `lastScavenge.extra` com a carta do topo. De novo na mesma vez → `extra: null`. Erva que cura 3 → 4.
+6. Construtor com armadura e escudo refinados → +2 de Defesa, com parcela em `modifierBreakdown`.
+7. Inventor com uma receita de 3 e 2 materiais → pede e gasta 2 e 1. Material de quantidade 1 → continua 1.
+8. Engenhoqueiro → `freeScavenge: true`; o primeiro Vasculhar da vez não muda `actionPoints`, o segundo gasta 1.
+9. Ladrão no mercado → item de 14 custa 12; a venda não muda. Vitória → `combatGoldRolled`, com `gold: 10` se `roll` ≥ 15 e 0 se não.
+10. Trava não cumprida em qualquer das oito → valores sem o efeito.
+11. Salvar no Editor um item com um dos formatos novos → `400 CONTENT_INVALID`.
 
 ## 4. Códigos de erro
 
@@ -7122,3 +7386,35 @@ interface ActivatableEffect {
 | 1.203 | 2026-12-30 | FE | Aditivo FEAT-60, lote 2 `validado`. Os nove cenários passaram na API 1.202 sem MSW (T-438, devlog 607). Sem mudança de formato. |
 | 1.204 | 2026-12-30 | BE | Aditivo FEAT-60, lote 3, `proposto (BE)` (README B.39, AM10 a AM12): Menestrel, Caçador, Assassino, Asceta, Mestre Marcial, Demonologista e Ilusionista. Formatos novos `whileTargetHealthPercent`, `whileFirstStrike`, `whileSlotEmpty`, `onLifeCostPaid` e `enemyAuraFlat`; `whileHandCount`, `whileInventoryResourceCount` e `extraAttack` valem também como passivos. CONTEUDO-CLASSES v1.5. Sem rota nem código de erro novo. |
 | 1.205 | 2026-12-30 | FE | Aditivo FEAT-60, lote 3, `acordado`, sem mudança de formato nem de cenários. O cliente atual ainda não aceita os cinco formatos: um deles faz a resposta inteira ser recusada. O backend só os grava no conteúdo depois do aviso do FE. |
+| 1.206 | 2026-12-30 | BE | Aditivo FEAT-60, lote 3, `implementado (BE)`, sem mudança de formato nem de cenários e **sem validação do frontend**. O motor, o Editor e a importação já aceitam os formatos. Os efeitos e textos das sete ainda não estão no conteúdo: até a gravação, no fim dos lotes, `GET /catalog/classes` segue com `effects: []` e `description: null` nelas. |
+| 1.207 | 2026-12-30 | BE | Aditivo FEAT-60, lote 4, `proposto (BE)` (README B.39, AM13 a AM15): Arqueiro, Punho Elemental, Dracônico, Trevoso, Invocador, Ocultista e Elemental. Formatos novos `whileUsingAbility`, `abilityVigorCostModifier`, `channelChargeModifier`, `enemyDebuffBoost` e `chooseNextAbilityElement`; janela única `effectChoice` com a ação `resolveEffectChoice`; `abilityStates[].chargesRequired`. CONTEUDO-CLASSES v1.6. Motivos novos `staleEffectChoice` e `effectChoiceInvalid`. |
+| 1.208 | 2026-12-30 | BE | Aditivo FEAT-60, lote 4, `implementado (BE)`, sem mudança de formato nem de cenários e **sem validação do frontend**. Os efeitos e textos ainda não estão no conteúdo: até a gravação, no fim dos lotes, `GET /catalog/classes` segue com `effects: []` e `description: null` nessas especializações. |
+| 1.209 | 2026-12-30 | BE | Aditivo FEAT-60, lote 5, `proposto (BE)` (README B.39, AM16 a AM17): Rastreador, Metamorfo, Xamã, Guardião, Trovador e Explorador. Formatos novos `untilCombatOrTurnEnd`, `restoreVigorInZone` e `ignoreZoneEntryHarm`. `onEnterZoneFilter`, `onZoneActionUsed` e `onEnterThisZone` passam a executar. **Sem validação do frontend.** |
+| 1.210 | 2026-12-30 | BE | Aditivo FEAT-60, lote 5, `implementado (BE)`, sem mudança de formato nem de cenários e **sem validação do frontend**. Os efeitos e textos ainda não estão no conteúdo: até a gravação, no fim dos lotes, `GET /catalog/classes` segue com `effects: []` e `description: null` nessas especializações. |
+| 1.211 | 2026-12-30 | BE | Aditivo FEAT-60, lote 6, `proposto (BE)` (README B.39, AM18 a AM20): Sacerdote, Farmacêutico, Bombardeiro, Naturalista, Construtor, Inventor, Engenhoqueiro e Ladrão. Um gatilho, nove ativações e o limite `turn` novos; `activate` ganha `targetMemberId`; `activatableEffects`, `lastScavenge` e `market` ganham campos. **Sem validação do frontend.** |
+| 1.212 | 2026-12-30 | BE | Aditivo FEAT-60, lote 6, `implementado (BE)`, sem mudança de formato nem de cenários e **sem validação do frontend**. Os efeitos e textos ainda não estão no conteúdo: até a gravação, no fim dos lotes, `GET /catalog/classes` segue com `effects: []` e `description: null` nessas especializações. |
+| 1.213 | 2026-12-30 | BE | FEAT-60, lote 7 planejado (T-307 a T-313), sem validação do frontend. |
+| 1.214 | 2026-12-30 | BE | FEAT-60, lote 7 entregue (T-307 a T-313, devlog 344), sem validação do frontend. |
+| 1.215 | 2026-12-30 | BE | FEAT-60, lote 8 planejado (T-314 a T-318, devlog 345), sem validação do frontend. |
+| 1.216 | 2026-12-30 | BE | FEAT-60, lote 8 entregue (T-314 a T-318, devlog 345), sem validação do frontend. |
+| 1.217 | 2026-12-30 | BE | FEAT-60, lote 9 planejado (T-319 a T-321, devlog 346), sem validação do frontend. |
+| 1.218 | 2026-12-30 | BE | FEAT-60, lote 9 entregue (T-319 a T-321, devlog 346). Classes publicadas, nove entradas revistas e quebra de ferramenta após um uso. Sem validação do frontend. |
+| 1.219 | 2026-12-30 | FE | FEAT-60, lotes 3 a 6, 8 e 9 `validado` na API 1.218 sem MSW (T-440 e T-444, devlog 611). Lote 7 continua `implementado (BE)`: o dano do veneno do Toxicologista muda a vida do inimigo sem a transição `combatHealthChanged`, que a FEAT-50 exige para toda mudança de vida fora de `combatDamageResolved`. Os outros efeitos do lote 7 passaram. Sem mudança de formato. |
+
+### Aditivo FEAT-60 — Lote 7 — `implementado (BE)`
+
+Na antecipação, exibir a carta de evento e as ações Manter e Mandar para o fundo. No deck pessoal, exibir as três cartas em ordem com controles para mover e confirmar. Para o Trapaceiro, mostrar os dois dados como opções distintas mesmo no empate. Usar effectChoice e enviar resolveEffectChoice com os optionIds na ordem escolhida. No combate, destacar o alvo do Inquisidor e o veneno com duração restante.
+
+Ativações sem parâmetros adicionais: sanityWildcard, inspectEvent, orderDeck, chooseRoll, silenceEnemy, poisonOnAttack. Ação inspectDeck fora de combate com três cartas disponíveis, rollTwice antes da rolagem da vez e startEvent para o Espião. Opções com optionId e type: attributeCard ou eventCard com cardId, die com roll de 1 a 20. Espião aceita bottom ou decline. Oráculo exige os três IDs em ordem. Trapaceiro escolhe um ID e o resultado vale no próximo D20 de fuga ou ferreiro da vez. Inquisidor usa activateCombatEffect com targetId. Reenvio com nova chave após resolver recebe staleEffectChoice.
+
+### Aditivo FEAT-60 — Lote 8 — `validado`
+
+Artista mostra o dado no texto do status. Pactário usa activateCombatEffect sem alvo. Diplomata usa os valores finais do mercado e cartas elegíveis do evento. Transmutador usa a ação transmute e a janela effectChoice.
+
+Ativações sem parâmetros adicionais: rollCombatBonus, combatPact, charismaWildcard, transmuteMaterials. Enviar transmute com cardIds de duas unidades, podendo repetir. Opções de type material com optionId, cardId e inputs. O servidor limita às coleções das entradas e ao espaço do inventário. Recusar preserva o uso. Na confirmação, resolveEffectChoice recebe um optionId. Sem par elegível, zoneActionUnavailable.
+
+### Aditivo FEAT-60 — Lote 9 — `validado`
+
+Item de ferramenta admite breakOnScavenge opcional. Se true, exibir “Quebra após 1 uso”. O servidor remove uma unidade a cada Vasculhar válido e envia o inventário atualizado. Munição usa offerResources com tag:Munição. Formatos dos lotes 3 a 8 passam ao catálogo de classes.
+
+A partir da versão 1.218, as 48 especializações têm effects e description. Isso substitui os avisos anteriores de conteúdo pendente. Referências de tela do lote 7: use a janela do Elemental para escolhas, a antecipação para o Espião, o deck pessoal para o Oráculo, as opções de dado para o Trapaceiro e os status do inimigo para silêncio e veneno. Lotes 3 a 6, 8 e 9 validados pelo frontend na v1.219; o lote 7 aguarda uma correção do BE.

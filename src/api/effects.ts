@@ -34,6 +34,16 @@ export const modifierComparisonSchema = z.object({
 })
 export type ModifierComparison = z.infer<typeof modifierComparisonSchema>
 
+/** Forma de uma habilidade (README 17), usada no filtro de `whileUsingAbility`. */
+const abilityFormSchema = z.enum([
+  'targeted',
+  'projectile',
+  'area',
+  'continuous',
+  'channeled',
+  'passive',
+])
+
 export const triggerSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('onEnterThisZone'),
@@ -125,6 +135,15 @@ export const triggerSchema = z.discriminatedUnion('kind', [
     slots: z.array(equipmentSlotSchema).min(1).max(8),
   }),
   z.object({ kind: z.literal('onLifeCostPaid') }),
+  /** Lista vazia = qualquer. */
+  z.object({
+    kind: z.literal('whileUsingAbility'),
+    forms: z.array(abilityFormSchema),
+    elements: z.array(elementSchema),
+    sourceTags: z.array(z.string()),
+    maxHealthPercent: z.number().min(1).max(100).nullable(),
+  }),
+  z.object({ kind: z.literal('onCombatWon') }),
   z.object({
     kind: z.literal('onCombatFleeAttempt'),
   }),
@@ -702,6 +721,69 @@ export const activationSchema = z.discriminatedUnion('kind', [
       z.object({ modifier: modifierSchema, amount: z.number().max(-1) }),
     ),
   }),
+  /** FEAT-60, lote 4. */
+  z.object({
+    kind: z.literal('abilityVigorCostModifier'),
+    percent: z.number(),
+  }),
+  z.object({ kind: z.literal('channelChargeModifier'), amount: z.number() }),
+  z.object({
+    kind: z.literal('enemyDebuffBoost'),
+    amount: z.number().min(0),
+    cycles: z.number().min(0),
+  }),
+  z.object({ kind: z.literal('chooseNextAbilityElement') }),
+  /** FEAT-60, lote 5. */
+  z.object({
+    kind: z.literal('restoreVigorInZone'),
+    amount: z.number().min(1),
+  }),
+  z.object({ kind: z.literal('ignoreZoneEntryHarm') }),
+  /** FEAT-60, lote 6. */
+  z.object({ kind: z.literal('healingBonus'), percent: z.number().min(1) }),
+  z.object({
+    kind: z.literal('consumableBonus'),
+    tags: z.array(z.string()),
+    percent: z.number(),
+    modifiers: z.boolean(),
+    allies: z.boolean(),
+  }),
+  z.object({
+    kind: z.literal('damageConsumableBonus'),
+    percent: z.number(),
+    allEnemies: z.boolean(),
+  }),
+  z.object({
+    kind: z.literal('refinedEquipmentBonus'),
+    modifier: modifierSchema,
+    amount: z.number(),
+    slots: z.array(equipmentSlotSchema),
+    max: z.number(),
+  }),
+  z.object({ kind: z.literal('craftMaterialDiscount'), amount: z.number() }),
+  z.object({ kind: z.literal('extraScavenge'), count: z.literal(1) }),
+  z.object({ kind: z.literal('freeScavenge') }),
+  z.object({
+    kind: z.literal('marketPriceModifier'),
+    buyPercent: z.number(),
+    sellPercent: z.number(),
+  }),
+  z.object({
+    kind: z.literal('rollGold'),
+    minimum: z.number(),
+    amount: z.number(),
+  }),
+  /** FEAT-60, lotes 7 e 8: sem parâmetros. */
+  z.object({ kind: z.literal('sanityWildcard') }),
+  z.object({ kind: z.literal('inspectEvent') }),
+  z.object({ kind: z.literal('orderDeck') }),
+  z.object({ kind: z.literal('chooseRoll') }),
+  z.object({ kind: z.literal('silenceEnemy') }),
+  z.object({ kind: z.literal('poisonOnAttack') }),
+  z.object({ kind: z.literal('rollCombatBonus') }),
+  z.object({ kind: z.literal('combatPact') }),
+  z.object({ kind: z.literal('charismaWildcard') }),
+  z.object({ kind: z.literal('transmuteMaterials') }),
 ])
 export type Activation = z.infer<typeof activationSchema>
 
@@ -919,6 +1001,8 @@ export const durationSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('untilLeaveDimension'),
   }),
+  /** FEAT-60: o que vier antes, o fim do próximo combate ou o da vez. */
+  z.object({ kind: z.literal('untilCombatOrTurnEnd') }),
 ])
 export type Duration = z.infer<typeof durationSchema>
 
@@ -933,7 +1017,7 @@ export const effectSchema = z.object({
   limit: z
     .object({
       uses: z.number().int().min(1),
-      per: z.enum(['combatTurn', 'combat']),
+      per: z.enum(['combatTurn', 'combat', 'turn']),
     })
     .optional(),
 })
@@ -993,5 +1077,7 @@ export const activatableEffectSchema = z.object({
         .optional(),
     })
     .nullable(),
+  /** FEAT-60: outros membros que podem receber o efeito; vazio = só quem usa. */
+  allyTargetIds: z.array(z.string()).default([]),
 })
 export type ActivatableEffect = z.infer<typeof activatableEffectSchema>

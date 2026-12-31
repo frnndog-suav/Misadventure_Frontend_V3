@@ -127,6 +127,47 @@ export const triggeredEffectChoiceSchema = z.object({
   ),
 })
 
+/** FEAT-60 (REQ-371): escolha que um efeito de especialização pede. */
+const choiceOption = z.object({ optionId: id })
+export const effectChoiceSchema = z.object({
+  choiceId: id,
+  memberId: id,
+  origin: specializationOrigin,
+  text: z.string(),
+  options: z.array(
+    z.discriminatedUnion('type', [
+      choiceOption.extend({
+        type: z.literal('element'),
+        element: elementSchema,
+      }),
+      choiceOption.extend({
+        type: z.enum(['attributeCard', 'eventCard']),
+        cardId: id,
+      }),
+      choiceOption.extend({
+        type: z.literal('die'),
+        roll: positive.max(20),
+      }),
+      choiceOption.extend({
+        type: z.literal('material'),
+        cardId: id,
+        inputs: z.array(id),
+      }),
+    ]),
+  ),
+  min: count,
+  max: count,
+  /** A ordem de `optionIds` conta. */
+  ordered: z.boolean(),
+  canDecline: z.boolean(),
+})
+export type EffectChoice = z.infer<typeof effectChoiceSchema>
+
+export type ResolveEffectChoiceAction = {
+  type: 'resolveEffectChoice'
+  choiceId: string
+} & ({ decision: 'choose'; optionIds: string[] } | { decision: 'decline' })
+
 const decision = z.object({ id, combatId: id, memberId: id })
 /** Antes do primeiro ciclo (T-336); ausente só em recibos anteriores. */
 const recruitment = decision.extend({ card: combatEventCardSchema.optional() })
@@ -243,6 +284,8 @@ export const combatStateSchema = z.object({
       cooldownRemaining: count,
       usesRemaining: count,
       charges: count.nullable(),
+      /** FEAT-60: cargas pedidas agora; `null` = não é Canalizada. */
+      chargesRequired: positive.nullable().default(null),
       active: z.boolean(),
     }),
   ),
@@ -429,6 +472,14 @@ export const combatUpdateSchema = z.discriminatedUnion('type', [
     threshold: count,
     vigorSpent: count,
     succeeded: z.boolean(),
+  }),
+  update.extend({
+    type: z.literal('combatGoldRolled'),
+    memberId: id,
+    text: z.string(),
+    roll: positive.max(20),
+    minimum: count,
+    gold: count,
   }),
   update.extend({ type: z.literal('combatEnded'), result: combatResultSchema }),
 ])
